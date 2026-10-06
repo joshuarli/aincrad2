@@ -566,7 +566,7 @@ fn links_inside_a_sheet_open_through_the_same_handler_as_links_in_the_story() {
     assert!(script.contains("if (openModal(keyOf(mention), mention)) event.preventDefault();"));
     assert!(script.contains("entry.content.cloneNode(true)"));
     // The tooltip is served the same way, from the entry and not from the mention.
-    assert!(script.contains("const mention = node?.closest?.(MENTION);")&&script.contains("tipLine('tip-text', entry.dataset.tip)"));
+    assert!(script.contains("const mention = event.target.closest?.(MENTION);")&&script.contains("if (holder && shown?.el === holder) {")&&script.contains("tipLine('tip-text', entry.dataset.tip)"));
 }
 #[test]
 fn a_life_story_links_the_people_and_places_it_names() {
@@ -912,22 +912,20 @@ fn the_page_has_a_contents_column_that_names_sections_and_nothing_of_the_runs_ma
     assert!(include_str!("app.js").contains("aria-current"),"the script marks the section being read");
 }
 #[test]
-fn a_tooltip_holds_for_a_grace_period_and_then_for_as_long_as_the_pointer_is_in_it() {
+fn tooltips_wait_for_hover_intent_and_never_stack() {
     let script=include_str!("app.js");
-    assert!(script.contains("const GRACE = 2000;"),"about two seconds");
-    // Closing is scheduled for when the grace has run out, never before, and is cancelled by the pointer returning.
-    assert!(script.contains("tip.closing = setTimeout(() => closeTips(shown.indexOf(tip)), Math.max(0, tip.since + GRACE - performance.now()));"));
-    assert!(script.contains("clearTimeout(tip.closing);"));
-    // The pointer in a tooltip holds it and the ones it was opened from; a term inside one opens a tooltip over it.
-    assert!(script.contains("const holder = node?.closest?.('.tip');")&&script.contains("holdTips(mention ? level + 1 : level);"));
-    // The countdown is a ring in the tooltip's corner that the stylesheet runs for exactly the grace.
+    assert!(script.contains("const HOVER_DELAY = 120;")&&script.contains("const GRACE = 500;"),"hover waits briefly and the timer runs for half a second");
+    assert!(script.contains("let shown = null;")&&!script.contains("const shown = [];"),"only one tooltip can exist at a time");
+    assert!(script.contains("pendingTarget = target;")&&script.contains("if (pendingTarget !== target) return;")&&script.contains("openTip(target, pointer);"),"a quick pass over a mention cancels before the tooltip appears");
+    assert!(script.contains("if (holder && shown?.el === holder) {"),"hovering the open tooltip keeps it visible without opening a nested one");
+    // The countdown ring sits inside the tooltip card's upper-right corner.
     assert!(script.contains("class=\"tip-timer\"")&&script.contains("el.style.setProperty('--grace', `${GRACE}ms`);"));
     let style=include_str!("style.css");
-    assert!(style.contains("animation: tip-grace var(--grace) linear forwards;")&&style.contains(".tip-timer { position: absolute; top: -9px; left: -9px;"));
+    assert!(style.contains("animation: tip-grace var(--grace) linear forwards;")&&style.contains(".tip-timer { position: absolute; top: 8px; right: 8px;"));
     // Focus still shows a tooltip, which describes its term; Escape closes the topmost thing, a tooltip before a dialog.
     assert!(script.contains("document.addEventListener('focusin'")&&script.contains("target.setAttribute('aria-describedby', el.id);"));
     let escape=script.split("if (event.key === 'Escape') {").nth(1).unwrap();
-    assert!(escape.find("closeTips(0)").unwrap()<escape.find("closeTop()").unwrap());
+    assert!(escape.find("closeTip()").unwrap()<escape.find("closeTop()").unwrap());
 }
 #[test]
 fn common_gauges_do_not_expand_the_codex_to_unused_weapon_techniques() {

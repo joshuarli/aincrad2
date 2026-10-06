@@ -456,15 +456,15 @@ of fact, a career, a boss pattern, a condition, a habit, a scale, and the report
 own words (level, col, last blow, damage dealt). An entity link is underlined in its kind's colour; a term has
 a dotted rule and a quiet tint by its family.
 
-Hovering or focusing any of them shows a small tooltip: what kind of thing it is,
-its name, and what its sheet opens with, links and all. A mention that stands for
-someone's figure carries a line of its own, shown under the name: the figure behind
-the word. Once shown, a tooltip
-ignores closing for two seconds, counted down by a small ring in its top-left
-corner, so the pointer can cross the gap to it; after that it stays while the
-pointer is on it or on its term. A term inside a tooltip opens a tooltip of its own
-beside it, and can be clicked. Tooltips work inside open sheets as in the story and
-are announced through `aria-describedby`; Escape closes a tooltip before a dialog.
+Hovering briefly or focusing any of them shows a small tooltip: what kind of thing
+it is, its name, and what its sheet opens with, links and all. A mention that stands
+for someone's figure carries a line of its own, shown under the name: the figure
+behind the word. A hover waits 120 ms before showing its tooltip, so a quick pass
+does not open one. Only one tooltip can be open at a time; it stays for 500 ms after
+the pointer leaves, counted down by a small ring in its upper-right corner, so the
+pointer can cross the gap to it. Terms inside a tooltip can be clicked. Tooltips
+work inside open sheets as in the story and are announced through
+`aria-describedby`; Escape closes a tooltip before a dialog.
 Touch has no hover, so a tap goes straight to the sheet. Clicking opens the full
 sheet as a floating dialog. Dialogs stack: a link inside a sheet opens another on
 top, a step down and to the right, leaving the one beneath as it was. Escape, the

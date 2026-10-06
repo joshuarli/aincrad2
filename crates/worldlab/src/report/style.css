@@ -450,8 +450,7 @@ main > section > p + p { margin-top: var(--space-4); }
 :is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
 
 /* ── Tooltip ─────────────────────────────────────────────────────────────── */
-/* Tooltips stack one over another; each takes the pointer, so it can be read and its terms
-   used. The ring in its corner is the time it holds on without the pointer. */
+/* One tooltip at a time; the ring counts down the short time it stays after the pointer leaves. */
 .tip {
     position: fixed;
     inset: 0 auto auto 0;
@@ -460,7 +459,7 @@ main > section > p + p { margin-top: var(--space-4); }
     gap: var(--space-1);
     width: max-content;
     max-width: min(23rem, calc(100vw - 1rem));
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    padding: var(--space-2) calc(var(--space-3) + 1rem) var(--space-3) var(--space-3);
     /* A term's tooltip is capped in its family's colour; anything else has none. */
     border-top: 3px solid var(--term, transparent);
     border-radius: var(--radius-2);
@@ -471,8 +470,10 @@ main > section > p + p { margin-top: var(--space-4); }
 }
 .tip a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
 .tip a:hover { background: color-mix(in srgb, currentColor 16%, transparent); text-decoration-color: currentColor; }
-.tip-timer { position: absolute; top: -9px; left: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--tip-bg); box-shadow: var(--shadow-1); }
-.tip-timer circle { fill: none; stroke: var(--term, var(--tip-text)); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; transform: rotate(-90deg); transform-origin: center; animation: tip-grace var(--grace) linear forwards; }
+.tip-timer { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; opacity: 0; }
+.tip-timer circle { fill: none; stroke: var(--term, var(--tip-text)); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; transform: rotate(-90deg); transform-origin: center; }
+.tip.is-closing .tip-timer { opacity: 1; }
+.tip.is-closing .tip-timer circle { animation: tip-grace var(--grace) linear forwards; }
 @keyframes tip-grace { to { stroke-dashoffset: 1; opacity: 0; } }
 .tip-kind { font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .68; }
 .tip-kind:empty { display: none; }

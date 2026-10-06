@@ -66,7 +66,7 @@ function focusTop() {
 // Opens an entry on top of whatever is open. Returns whether there was one to open.
 function openModal(key, from) {
     if (!library.has(key)) return false;
-    closeTips(0);
+    closeTip();
     // Something already open is returned to rather than opened twice: what was
     // opened from it closes, and it is as it was left.
     const at = stack.findIndex(open => open.key === key);
@@ -91,6 +91,7 @@ function openModal(key, from) {
 
 // Dismisses the topmost dialog only, and hands focus back to what opened it.
 function closeTop() {
+    closeTip();
     const top = stack.pop();
     if (!top) return;
     top.layer.remove();
@@ -133,9 +134,9 @@ document.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
     // Escape closes the topmost thing: a tooltip if one is up, else the topmost dialog.
     if (event.key === 'Escape') {
-        if (shown.length > 0) {
+        if (shown || hoverTimer) {
             event.preventDefault();
-            closeTips(0);
+            closeTip();
         } else if (stack.length > 0) {
             event.preventDefault();
             closeTop();
@@ -144,15 +145,15 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('hashchange', openFromAddress);
 
-// Tooltips follow hover and keyboard focus, in the story and inside any dialog alike. A
-// tooltip ignores closing for GRACE ms once shown, so the pointer can cross the gap to it; a
-// ring in its corner counts that down. After that it stays for as long as the pointer is on it
-// or on the term it describes. Terms inside a tooltip are links like any other and open
-// tooltips of their own, each over the last. Touch has no hover: a tap goes straight to the sheet.
-const GRACE = 2000;
-// Open tooltips, outermost first. One at index n was opened from a term inside the one at n - 1
-// (index 0: from the page or a dialog); `closing` is the timer that will close it.
-const shown = [];
+// Tooltips follow hover and keyboard focus, in the story and inside any dialog alike. Hover has
+// to settle briefly before one opens, and only one can be open; the short grace lets the pointer
+// cross to the tooltip without piling up previews. Touch has no hover: a tap opens the sheet.
+const HOVER_DELAY = 120;
+const GRACE = 500;
+let shown = null;
+let pendingTarget = null;
+let hoverTimer = 0;
+let closingTimer = 0;
 
 function tipLine(className, text) {
     const line = document.createElement('p');
@@ -161,22 +162,47 @@ function tipLine(className, text) {
     return line;
 }
 
-function closeTips(level) {
-    while (shown.length > level) {
-        const tip = shown.pop();
-        clearTimeout(tip.closing);
-        tip.target.removeAttribute('aria-describedby');
-        tip.el.remove();
-    }
+function cancelPendingTip() {
+    clearTimeout(hoverTimer);
+    hoverTimer = 0;
+    pendingTarget = null;
 }
 
-function openTip(target, level, event) {
+function cancelTipClose() {
+    clearTimeout(closingTimer);
+    closingTimer = 0;
+    shown?.el.classList.remove('is-closing');
+}
+
+function closeTip() {
+    cancelPendingTip();
+    cancelTipClose();
+    if (!shown) return;
+    shown.target.removeAttribute('aria-describedby');
+    shown.el.remove();
+    shown = null;
+}
+
+function closeTipAfterGrace() {
+    if (!shown || closingTimer) return;
+    shown.el.classList.add('is-closing');
+    closingTimer = setTimeout(() => {
+        closingTimer = 0;
+        closeTip();
+    }, GRACE);
+}
+
+function openTip(target, pointer) {
     const entry = library.get(keyOf(target));
     if (!entry) return;
-    closeTips(level);
+    if (shown?.target === target) {
+        cancelTipClose();
+        return;
+    }
+    closeTip();
     const el = document.createElement('div');
     el.className = 'tip';
-    el.id = `tip-${level}`;
+    el.id = 'tip';
     el.setAttribute('role', 'tooltip');
     el.dataset.kind = entry.dataset.kind;
     el.style.setProperty('--grace', `${GRACE}ms`);
@@ -193,60 +219,65 @@ function openTip(target, level, event) {
     el.append(text);
     tips.append(el);
     target.setAttribute('aria-describedby', el.id);
-    shown.push({ el, target, since: performance.now(), closing: 0 });
+    shown = { el, target };
     // A mention that wraps onto two lines is anchored on the line under the pointer.
     const rects = Array.from(target.getClientRects());
-    const anchor = rects.find(r => event && r.left <= event.clientX && event.clientX <= r.right && r.top <= event.clientY && event.clientY <= r.bottom) ?? rects[0];
+    const anchor = rects.find(r => pointer && r.left <= pointer.clientX && pointer.clientX <= r.right && r.top <= pointer.clientY && pointer.clientY <= r.bottom) ?? rects[0];
     const box = el.getBoundingClientRect();
     const margin = 8;
     const wide = document.documentElement.clientWidth - margin;
-    let left, top;
-    if (level > 0) {
-        // Beside the tooltip it was opened from, so that one stays readable.
-        const parent = shown[level - 1].el.getBoundingClientRect();
-        left = parent.right + margin + box.width <= wide ? parent.right + margin : Math.max(margin, parent.left - margin - box.width);
-        top = Math.min(Math.max(margin, anchor.top), document.documentElement.clientHeight - margin - box.height);
-    } else {
-        const above = anchor.top - box.height - margin;
-        top = above >= margin ? above : anchor.bottom + margin;
-        left = Math.min(Math.max(margin, anchor.left + anchor.width / 2 - box.width / 2), wide - box.width);
-    }
+    const above = anchor.top - box.height - margin;
+    const top = above >= margin ? above : anchor.bottom + margin;
+    const left = Math.min(Math.max(margin, anchor.left + anchor.width / 2 - box.width / 2), wide - box.width);
     el.style.transform = `translate(${left}px, ${top}px)`;
 }
 
-// The pointer holds open the tooltips that lead to what is under it; the rest start closing,
-// at once if their grace has run out and when it does if not.
-function holdTips(held) {
-    shown.forEach((tip, index) => {
-        if (index < held) {
-            clearTimeout(tip.closing);
-            tip.closing = 0;
-        } else if (!tip.closing) {
-            // Closing a tooltip closes the ones opened from it; its own timer dies with it.
-            tip.closing = setTimeout(() => closeTips(shown.indexOf(tip)), Math.max(0, tip.since + GRACE - performance.now()));
-        }
-    });
+function scheduleTip(target, event) {
+    if (pendingTarget === target) return;
+    cancelPendingTip();
+    pendingTarget = target;
+    const pointer = { clientX: event.clientX, clientY: event.clientY };
+    hoverTimer = setTimeout(() => {
+        hoverTimer = 0;
+        if (pendingTarget !== target) return;
+        pendingTarget = null;
+        openTip(target, pointer);
+    }, HOVER_DELAY);
 }
 
-function pointerAt(node, event) {
-    const holder = node?.closest?.('.tip');
-    const mention = node?.closest?.(MENTION);
-    // A tooltip is opened from a mention inside the one the pointer is in, or from the page.
-    const level = holder ? shown.findIndex(tip => tip.el === holder) + 1 : 0;
-    if (mention && !(shown[level]?.target === mention)) openTip(mention, level, event);
-    holdTips(mention ? level + 1 : level);
-}
 document.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'touch') pointerAt(event.target, event);
+    if (event.pointerType === 'touch') return;
+    const holder = event.target.closest?.('.tip');
+    if (holder && shown?.el === holder) {
+        cancelPendingTip();
+        cancelTipClose();
+        return;
+    }
+    const mention = event.target.closest?.(MENTION);
+    if (mention) {
+        if (shown?.target === mention) {
+            cancelPendingTip();
+            cancelTipClose();
+        } else {
+            closeTipAfterGrace();
+            scheduleTip(mention, event);
+        }
+    } else {
+        cancelPendingTip();
+        closeTipAfterGrace();
+    }
 });
-document.documentElement.addEventListener('pointerleave', () => holdTips(0));
+document.documentElement.addEventListener('pointerleave', () => {
+    cancelPendingTip();
+    closeTipAfterGrace();
+});
 document.addEventListener('focusin', event => {
     const target = event.target.closest?.(MENTION);
-    closeTips(0);
-    if (target && !handingBack) openTip(target, 0);
+    closeTip();
+    if (target && !handingBack) openTip(target, null);
 });
-document.addEventListener('focusout', () => closeTips(0));
-document.addEventListener('scroll', () => closeTips(0), { capture: true, passive: true });
+document.addEventListener('focusout', () => closeTip());
+document.addEventListener('scroll', () => closeTip(), { capture: true, passive: true });
 
 // Highlight the chapter currently crossing the upper third of the viewport.
 const tocLinks = new Map(
