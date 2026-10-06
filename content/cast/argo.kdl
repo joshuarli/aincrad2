@@ -1,0 +1,24 @@
+pack "world"
+
+// Argo, who sells what she learns. Written out of the content cards; this file is owned by hand.
+
+cast "argo" {
+    handle "Argo"
+    real-name "Tomo Hosaka"
+    tier "core"
+    age 16
+    background "high-schooler"
+    budget 30
+    comfort-food "instant yakisoba eaten at the keyboard"
+    weapon-type "knife"
+    temperament "curiosity" end="high" level=5
+    temperament "greed" end="high" level=2
+    temperament "loyalty" end="high" level=2
+    trait "sharp-dealer" 4
+    trait "capacious-memory" 3
+    trait "light-footed" 2
+    trait "aptitude-searching" 3
+    trait "quick-study" 1
+    trait "slight-build" 2
+    starts "Hooded and armed with a knife, already asking strangers what they have seen and writing down who told her."
+}

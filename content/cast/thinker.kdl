@@ -1,0 +1,55 @@
+pack "world"
+
+// Thinker, who wants everything shared out evenly, and Yulier, who keeps the list. Written out of the content cards; this file is owned by hand.
+
+cast "thinker" {
+    handle "Thinker"
+    tier "extended"
+    age 28
+    background "programmer"
+    budget 30
+    comfort-food "instant ramen at a desk"
+    weapon-type "sword"
+    temperament "greed" end="low" level=4
+    temperament "sociability" end="high" level=3
+    temperament "boldness" end="low" level=1
+    temperament "loyalty" end="high" level=3
+    temperament "ambition" end="high" level=2
+    trait "persuasive" 3
+    trait "warm-hearted" 3
+    trait "capacious-memory" 2
+    trait "quick-study" 1
+    trait "aptitude-sword" 1
+    trait "cool-under-pressure" 1
+    trait "hardy" 1
+    trait "restful-sleeper" 1
+    trait "easy-mark" 2
+    friend "yulier"
+    starts "Ran the largest game-news site outside; inside, with a plain sword he rarely draws, he is already arguing that food and coin should be shared out evenly."
+}
+
+cast "yulier" {
+    handle "Yulier"
+    tier "extended"
+    age 25
+    background "office-worker"
+    budget 30
+    comfort-food "zaru soba"
+    weapon-type "staff"
+    temperament "loyalty" end="high" level=5
+    temperament "boldness" end="high" level=2
+    temperament "sociability" end="low" level=1
+    temperament "ambition" end="high" level=2
+    trait "cool-under-pressure" 2
+    trait "iron-will" 1
+    trait "aptitude-staff" 2
+    trait "light-footed" 1
+    trait "capacious-memory" 1
+    trait "persuasive" 2
+    trait "hardy" 1
+    trait "sharp-dealer" 1
+    trait "warm-hearted" 1
+    trait "aptitude-combat" 1
+    friend "thinker"
+    starts "Standing with Thinker, staff in hand, keeping the list of who has agreed to what."
+}

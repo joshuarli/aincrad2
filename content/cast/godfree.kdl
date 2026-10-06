@@ -1,0 +1,31 @@
+pack "world"
+
+// Godfree, who sorts strangers into pairs. Written out of the content cards; this file is owned by hand.
+
+cast "godfree" {
+    handle "Godfree"
+    tier "extended"
+    age 35
+    background "tradesman"
+    budget 30
+    comfort-food "pork cutlet, rice and pickles"
+    weapon-type "greataxe"
+    temperament "sociability" end="high" level=4
+    temperament "boldness" end="high" level=3
+    temperament "loyalty" end="high" level=3
+    temperament "greed" end="low" level=2
+    temperament "curiosity" end="low" level=2
+    trait "strong-backed" 3
+    trait "aptitude-greataxe" 2
+    trait "hardy" 2
+    trait "warm-hearted" 2
+    trait "hearty-appetite" 1
+    trait "knack-charge" 1
+    trait "persuasive" 1
+    trait "restful-sleeper" 1
+    trait "steady-hands" 1
+    trait "easy-mark" 1
+    // The world has no such trait yet; the card counted it as part of the background, so it costs nothing:
+    // trait "aptitude-carpentry" 1
+    starts "Two-handed axe and a laugh that carries across the plaza, sorting strangers into pairs whether or not they asked."
+}

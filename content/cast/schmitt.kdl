@@ -1,0 +1,29 @@
+pack "world"
+
+// Schmitt, who trusts steel. Written out of the content cards; this file is owned by hand.
+
+cast "schmitt" {
+    handle "Schmitt"
+    tier "extended"
+    age 21
+    background "university-student"
+    budget 30
+    comfort-food "beef bowl with extra meat"
+    weapon-type "spear"
+    temperament "boldness" end="low" level=2
+    temperament "greed" end="high" level=2
+    temperament "ambition" end="high" level=3
+    temperament "loyalty" end="low" level=1
+    temperament "sociability" end="high" level=1
+    trait "aptitude-spear" 3
+    trait "knack-guard" 1
+    trait "strong-backed" 3
+    trait "hardy" 2
+    trait "aptitude-combat" 2
+    trait "sharp-dealer" 1
+    trait "hearty-appetite" 1
+    trait "capacious-memory" 1
+    trait "aptitude-searching" 1
+    trait "weak-nerve" 1
+    starts "Carries a lance and wears the heaviest armour a beginner's purse buys, sure that the safest place is behind the most steel."
+}

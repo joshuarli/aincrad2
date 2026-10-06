@@ -1,47 +1,30 @@
-//! A person's character sheet: who they were outside and what they are made of, bought
-//! from a budget of points. It is dealt once, when the person is made, and never changes.
+//! Dealing a person's character sheet. It is dealt once, when the person is made, and
+//! never changes. What a sheet is, what it costs and what it is held to are the pack's.
 
 use a2_base::ids::*;
 use a2_base::Permille;
-use a2_base::fixed::mul_div;
 use a2_base::rng::Pcg32;
 use a2_content::{Content,Purchase,TraitAbout,TraitDef,TraitFamily};
-use serde::{Deserialize,Serialize};
+pub use a2_content::sheet::{cost,refund,refund_cap,validate,Sheet};
 use crate::rng::{stream,RngTag};
 
 /// The families points can buy. Flaws and fears give points back and are taken, not bought.
 const BOUGHT:[TraitFamily;5]=[TraitFamily::Gift,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping];
 
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Sheet {
-    pub background:BackgroundId, pub age:u8, pub comfort_food:ComfortFoodId,
-    /// The points the sheet was built from. What it holds costs exactly this.
-    pub budget:u8,
-    /// Every trait held that is not a temperament axis, at its level 1..=5, ascending by trait.
-    pub traits:Vec<(TraitId,u8)>,
+/// Whether `def` could be added to `sheet`: it is not held, nor is its opposite, and nobody has two knacks.
+fn may_take(content:&Content,sheet:&Sheet,def:&TraitDef)->bool {
+    sheet.level(def.id)==0&&def.opposite.is_none_or(|opposite|sheet.level(opposite)==0)
+        &&(def.family!=TraitFamily::Knack||!sheet.traits.iter().any(|(held,_)|content.traits[held.index()].family==TraitFamily::Knack))
 }
-
-impl Sheet {
-    /// The level `kind` is held at; 0 is not holding it.
-    pub fn level(&self,kind:TraitId)->u8 {self.traits.binary_search_by_key(&kind,|held|held.0).map_or(0,|at|self.traits[at].1)}
-    fn hold(&mut self,kind:TraitId,level:u8) {
-        match self.traits.binary_search_by_key(&kind,|held|held.0) {Ok(at)=>self.traits[at].1=level,Err(at)=>self.traits.insert(at,(kind,level))}
-    }
-    /// Whether `def` could be added: it is not held, nor is its opposite, and nobody has two knacks.
-    fn may_take(&self,content:&Content,def:&TraitDef)->bool {
-        self.level(def.id)==0&&def.opposite.is_none_or(|opposite|self.level(opposite)==0)
-            &&(def.family!=TraitFamily::Knack||!self.traits.iter().any(|(held,_)|content.traits[held.index()].family==TraitFamily::Knack))
-    }
-    /// What `left` points can buy of one kind of purchase: each trait, the level it would be held at, and the price.
-    fn purchases(&self,content:&Content,purchase:Purchase,left:i32)->Vec<(TraitId,u8,i32)> {
-        match purchase {
-            Purchase::New(family)=>content.traits.iter().filter(|def|def.family==family&&def.weight>0&&dealt(content,def)&&self.may_take(content,def)&&def.cost(1)<=left).map(|def|(def.id,1,def.cost(1))).collect(),
-            Purchase::Raise=>self.traits.iter().filter_map(|&(kind,level)|{
-                let def=&content.traits[kind.index()];
-                let price=if def.weight>0&&level<5 {def.cost(level+1)-def.cost(level)} else {return None;};
-                (price<=left).then_some((kind,level+1,price))
-            }).collect(),
-        }
+/// What `left` points can buy `sheet` of one kind of purchase: each trait, the level it would be held at, and the price.
+fn purchases(content:&Content,sheet:&Sheet,purchase:Purchase,left:i32)->Vec<(TraitId,u8,i32)> {
+    match purchase {
+        Purchase::New(family)=>content.traits.iter().filter(|def|def.family==family&&def.weight>0&&dealt(content,def)&&may_take(content,sheet,def)&&def.cost(1)<=left).map(|def|(def.id,1,def.cost(1))).collect(),
+        Purchase::Raise=>sheet.traits.iter().filter_map(|&(kind,level)|{
+            let def=&content.traits[kind.index()];
+            let price=if def.weight>0&&level<5 {def.cost(level+1)-def.cost(level)} else {return None;};
+            (price<=left).then_some((kind,level+1,price))
+        }).collect(),
     }
 }
 
@@ -54,38 +37,6 @@ fn dealt(content:&Content,def:&TraitDef)->bool {
         TraitAbout::Nothing=>!def.modifiers.is_empty(),
         TraitAbout::Skill(_)|TraitAbout::Technique(_)|TraitAbout::Feared(_)=>true,
     }
-}
-
-/// The level of `kind` the sheet's background comes with, which is free.
-fn granted(content:&Content,sheet:&Sheet,kind:TraitId)->u8 {
-    content.backgrounds[sheet.background.index()].grants.iter().find(|(given,_)|*given==kind).map_or(0,|(_,level)|*level)
-}
-/// What each held trait costs beyond what the background gave of it; negative for a flaw.
-fn prices<'a>(content:&'a Content,sheet:&'a Sheet)->impl Iterator<Item=i32>+'a {
-    sheet.traits.iter().map(|&(kind,level)|{let def=&content.traits[kind.index()];def.cost(level)-def.cost(granted(content,sheet,kind).min(level))})
-}
-/// The points a sheet spends: its background, and every trait it holds above what the
-/// background came with, flaws counting against the rest.
-pub fn cost(content:&Content,sheet:&Sheet)->i32 {i32::from(content.backgrounds[sheet.background.index()].cost)+prices(content,sheet).sum::<i32>()}
-/// The points a sheet's flaws and fears give back.
-pub fn refund(content:&Content,sheet:&Sheet)->i32 {-prices(content,sheet).filter(|price|*price<0).sum::<i32>()}
-/// The most a sheet built from `budget` may be given back.
-pub fn refund_cap(content:&Content,budget:u8)->i32 {i32::try_from(mul_div(i64::from(budget),i64::from(content.population.refund_cap),1000)).expect("a share of a budget fits")}
-
-/// Whether a sheet is one a person may have, however it was come by: dealt, or authored.
-pub fn validate(content:&Content,sheet:&Sheet)->Result<(),String> {
-    let background=content.backgrounds.get(sheet.background.index()).ok_or("sheet names no background of the pack")?;
-    if !(background.age_min..=background.age_max).contains(&sheet.age) {return Err("sheet age is outside its background's".into());}
-    if !background.comfort_foods.contains(&sheet.comfort_food) {return Err("sheet comfort food is not one of its background's".into());}
-    if sheet.traits.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("sheet traits are not in ascending order".into());}
-    if sheet.traits.iter().any(|&(kind,level)|!(1..=5).contains(&level)||content.traits.get(kind.index()).is_none_or(|def|def.family==TraitFamily::Temperament)) {return Err("sheet holds something that is no trait at a level from 1 to 5".into());}
-    if sheet.traits.iter().any(|(kind,_)|content.traits[kind.index()].opposite.is_some_and(|opposite|sheet.level(opposite)>0)) {return Err("sheet holds a trait and its opposite".into());}
-    if sheet.traits.iter().filter(|(kind,_)|content.traits[kind.index()].family==TraitFamily::Knack).count()>1 {return Err("sheet holds more than one knack".into());}
-    if background.grants.iter().any(|&(kind,level)|sheet.level(kind)<level) {return Err("sheet lacks what its background comes with".into());}
-    let spent=cost(content,sheet);
-    if spent!=i32::from(sheet.budget) {return Err(format!("sheet costs {spent} of a budget of {}",sheet.budget));}
-    if refund(content,sheet)>refund_cap(content,sheet.budget) {return Err("sheet is given back more than its budget allows".into());}
-    Ok(())
 }
 
 /// One of `shares` drawn by its share; nothing when there are none.
@@ -123,7 +74,7 @@ pub fn generate(content:&Content,seed:u64,player:PlayerId)->Sheet {
     let (cap,mut refunded)=(refund_cap(content,sheet.budget),0);
     for _ in 0..2 {
         if !rng.roll(Permille::new(i32::from(population.flaw_chance))) {break;}
-        let open:Vec<&TraitDef>=content.traits.iter().filter(|def|matches!(def.family,TraitFamily::Flaw|TraitFamily::Fear)&&dealt(content,def)&&sheet.may_take(content,def)).collect();
+        let open:Vec<&TraitDef>=content.traits.iter().filter(|def|matches!(def.family,TraitFamily::Flaw|TraitFamily::Fear)&&dealt(content,def)&&may_take(content,&sheet,def)).collect();
         if open.is_empty() {break;}
         let flaw=*one_of(&mut rng,&open);
         let level=if rng.roll(Permille::new(i32::from(population.flaw_level_two))) {2} else {1};
@@ -132,13 +83,13 @@ pub fn generate(content:&Content,seed:u64,player:PlayerId)->Sheet {
         refunded+=back;left+=back;sheet.hold(flaw.id,level);
     }
     while left>0 {
-        let offers:Vec<_>=population.buys.iter().map(|&(purchase,share)|(sheet.purchases(content,purchase,left),share)).collect();
+        let offers:Vec<_>=population.buys.iter().map(|&(purchase,share)|(purchases(content,&sheet,purchase,left),share)).collect();
         let open:Vec<(usize,u16)>=offers.iter().enumerate().filter(|(_,(offer,_))|!offer.is_empty()).map(|(index,(_,share))|(index,*share)).collect();
         // Every kind of purchase with a share is spent out: whatever else can still be afforded will do.
         let any:Vec<_>;
         let offer=match by_share(&mut rng,&open) {
             Some(index)=>&offers[index].0,
-            None=>{any=BOUGHT.iter().map(|family|Purchase::New(*family)).chain([Purchase::Raise]).flat_map(|purchase|sheet.purchases(content,purchase,left)).collect();&any}
+            None=>{any=BOUGHT.iter().map(|family|Purchase::New(*family)).chain([Purchase::Raise]).flat_map(|purchase|purchases(content,&sheet,purchase,left)).collect();&any}
         };
         if offer.is_empty() {break;}
         let &(kind,level,price)=one_of(&mut rng,offer);
@@ -151,6 +102,7 @@ pub fn generate(content:&Content,seed:u64,player:PlayerId)->Sheet {
 mod tests {
     use super::*;
     use std::sync::Arc;
+    use a2_base::fixed::mul_div;
     use a2_base::SimTime;
     use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,StressCause};
     use a2_content::runtime::SkillName;
@@ -179,7 +131,8 @@ mod tests {
 
     #[test]
     fn a_sheet_is_dealt_the_same_for_the_same_seed_and_person_whoever_else_there_is() {
-        let (content,battle)=shipped();
+        // This is about the sheets that are dealt, so nobody here is authored.
+        let (mut content,battle)=shipped();content.population.cast=false;
         let world=World::new(&content,&battle,3);
         for player in &world.players {assert_eq!(player.sheet,generate(&content,3,player.id));}
         let mut fewer=content.clone();fewer.population.count=5;
@@ -234,7 +187,7 @@ mod tests {
         assert_eq!(refused(&|sheet|sheet.hold(named("keen-eyed"),6)),"sheet holds something that is no trait at a level from 1 to 5");
         assert_eq!(refused(&|sheet|sheet.traits.swap(0,1)),"sheet traits are not in ascending order");
         assert_eq!(refused(&|sheet|sheet.age=background.age_max+1),"sheet age is outside its background's");
-        assert_eq!(refused(&|sheet|sheet.comfort_food=ComfortFoodId(u16::MAX)),"sheet comfort food is not one of its background's");
+        assert_eq!(refused(&|sheet|sheet.comfort_food=ComfortFoodId(u16::MAX)),"sheet comfort food is no dish of the pack");
         assert_eq!(refused(&|sheet|sheet.background=BackgroundId(u16::MAX)),"sheet names no background of the pack");
         // Eight points back where a third of twenty is the most, spent so that the sheet still adds up.
         assert_eq!(refused(&|sheet|{sheet.traits.retain(|held|held.0!=named("quick-study"));for (name,level) in [("afraid-of-heights",3),("slow-learner",1),("aptitude-sword",4),("aptitude-spear",2),("aptitude-knife",1),("aptitude-mace",1)] {sheet.hold(named(name),level);}}),"sheet is given back more than its budget allows");
@@ -251,7 +204,7 @@ mod tests {
         for (given,plain) in world.players.iter().zip(&plain.players).filter(|(given,_)|given.id!=PlayerId(2)) {assert_eq!(given.sheet,plain.sheet);}
         world.validate_invariants().unwrap();
         let mut rich=dealt.clone();
-        let more=content.traits.iter().find(|def|def.weight>0&&rich.level(def.id)==0&&rich.may_take(&content,def)).unwrap();
+        let more=content.traits.iter().find(|def|def.weight>0&&rich.level(def.id)==0&&may_take(&content,&rich,def)).unwrap();
         rich.hold(more.id,1);
         assert!(World::new_shared_given(content.clone(),battle.clone(),5,&[(PlayerId(2),rich)]).unwrap_err().contains("of a budget of 20"));
         assert!(World::new_shared_given(content.clone(),battle.clone(),5,&[(PlayerId(100),dealt.clone())]).is_err(),"nobody is the hundred-and-first");
@@ -416,6 +369,74 @@ mod tests {
         };
         assert_eq!((found(0,Some((keen,5))),found(1000,None),found(900,Some((keen,5)))),(0,40,40));
         let plain=found(500,None);assert!((8..32).contains(&plain),"an even chance without it: {plain}");
+    }
+
+    #[test]
+    fn the_cast_take_the_first_places_as_written_and_everyone_after_them_is_who_they_were() {
+        let (content,battle)=shipped();
+        let mut without=content.clone();without.population.cast=false;
+        let (world,plain)=(World::new(&content,&battle,3),World::new(&without,&battle,3));
+        let cast:Vec<_>=content.cast_present().collect();
+        assert_eq!((cast.len(),content.cast.len()),(23,35),"the core and the friends tied to them, of everyone written");
+        let place=|world:&World,name:&str|world.players.iter().find(|player|content.names[player.name.index()]==name).unwrap().id;
+        for (member,player) in cast.iter().zip(&world.players) {
+            assert_eq!((player.name,&player.sheet,&player.base_traits),(member.handle,&member.sheet,&player.traits));
+            for (axis,drawn) in &plain.players[player.id.index()].traits {
+                let written=member.temperament.iter().find(|(named,_)|named==axis).map(|(_,value)|*value);
+                assert_eq!(player.traits[axis],written.unwrap_or(*drawn),"an axis nobody wrote is drawn as anyone's");
+            }
+            // Their friends are the ones written who are here, tied as the friends of a generated group are.
+            let friends:Vec<_>=member.friends.iter().filter(|friend|cast.iter().any(|other|other.id==**friend)).map(|friend|place(&world,&content.names[content.cast[friend.index()].handle.index()])).collect();
+            assert_eq!(player.relations.iter().map(|tie|tie.to).collect::<std::collections::BTreeSet<_>>(),friends.into_iter().collect());
+            let group=&plain.players[0].relations[0];
+            for tie in &player.relations {assert_eq!((tie.familiarity,tie.trust,tie.affinity,tie.respect,tie.friend),(group.familiarity,group.trust,group.affinity,group.respect,true));}
+        }
+        let kirito=&world.players[place(&world,"Kirito").index()];
+        let boldness=content.traits.iter().find(|def|def.name=="boldness").unwrap().id;
+        assert_eq!((kirito.traits[&boldness],kirito.sheet.budget,kirito.sheet.age),(Permille::new(900),40,14));
+        assert_eq!(kirito.relations.iter().map(|tie|tie.to).collect::<Vec<_>>(),[place(&world,"Klein")]);
+        assert_eq!(world.players[place(&world,"Klein").index()].relations.len(),6,"his five, and the one he met that afternoon");
+        // Asuna's one friend is in larger worlds only; what she begins with is hers alone.
+        let asuna=place(&world,"Asuna");
+        assert!(world.players[asuna.index()].relations.is_empty());
+        for player in &world.players {assert_eq!(player.conditions.iter().map(|held|content.conditions[held.kind.index()].name.as_str()).collect::<Vec<_>>(),if player.id==asuna {vec!["broken-nerve"]} else {Vec::new()});}
+        // Everyone after them is who they would have been, in the groups of friends they would have had.
+        for (now,then) in world.players.iter().zip(&plain.players).skip(cast.len()) {
+            assert_eq!((now.name,&now.sheet,&now.traits),(then.name,&then.sheet,&then.traits));
+            assert!(!content.cast.iter().any(|member|member.handle==now.name),"nobody is given a name that is someone's");
+        }
+        let first=u32::try_from(cast.len()).unwrap();
+        for (now,then) in world.players[cast.len()..].iter().zip(&plain.players) {
+            assert_eq!(now.relations.iter().map(|tie|tie.to.0).collect::<Vec<_>>(),then.relations.iter().map(|tie|tie.to.0+first).collect::<Vec<_>>());
+        }
+        world.validate_invariants().unwrap();
+        // A world large enough holds everyone written, and then Asuna has her friend.
+        let mut large=content.clone();large.population.count=large.population.cast_extended_from;
+        let world=World::new(&large,&battle,3);
+        assert_eq!(world.players.iter().take(content.cast.len()).map(|player|player.name).collect::<Vec<_>>(),content.cast.iter().map(|member|member.handle).collect::<Vec<_>>());
+        assert_eq!(world.players[place(&world,"Asuna").index()].relations.iter().map(|tie|tie.to).collect::<Vec<_>>(),[place(&world,"Mito")]);
+        world.validate_invariants().unwrap();
+        // And one too small holds the first of them and nobody else.
+        let mut small=content.clone();small.population.count=3;
+        let world=World::new(&small,&battle,3);
+        assert_eq!(world.players.iter().map(|player|player.name).collect::<Vec<_>>(),cast[..3].iter().map(|member|member.handle).collect::<Vec<_>>());
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn with_the_cast_off_a_world_is_the_one_a_pack_with_nobody_written_makes() {
+        let (content,battle)=shipped();
+        let mut off=content.clone();off.population.cast=false;
+        // The same pack had nobody been written: no cast, and none of their names, which come after everyone's.
+        let mut bare=content.clone();bare.names.truncate(bare.names.len()-bare.cast.len());bare.cast.clear();
+        for seed in [1,2] {
+            let (mut switched,mut unwritten)=(World::new(&off,&battle,seed),World::new(&bare,&battle,seed));
+            switched.run_until(SimTime(2*1440));unwritten.run_until(SimTime(2*1440));
+            // All that differs is which pack each says it came from.
+            unwritten.content_fp=switched.content_fp;
+            assert_eq!(switched.hash(),unwritten.hash(),"seed {seed}");
+            assert_ne!(World::new(&content,&battle,seed).players[0].name,switched.players[0].name);
+        }
     }
 
     #[test]

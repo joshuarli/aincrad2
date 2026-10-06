@@ -1,0 +1,25 @@
+pack "world"
+
+// Sasha, who takes in the children who have nobody. Written out of the content cards; this file is owned by hand.
+
+cast "sasha" {
+    handle "Sasha"
+    tier "core"
+    age 24
+    background "teacher"
+    // 30 points when everything below can be held; 27 is what the sheet costs until then.
+    budget 27
+    comfort-food "rice and miso soup"
+    weapon-type "knife"
+    temperament "loyalty" end="high" level=5
+    temperament "greed" end="low" level=4
+    temperament "boldness" end="low" level=3
+    temperament "sociability" end="high" level=1
+    trait "warm-hearted" 3
+    trait "iron-will" 2
+    trait "persuasive" 2
+    trait "capacious-memory" 2
+    // The world has no such trait yet:
+    // trait "aptitude-cooking" 2
+    starts "At the church in the Town of Beginnings with a short blade she does not want, counting the children who have nobody and deciding they will have her."
+}

@@ -1,0 +1,55 @@
+pack "world"
+
+// Griselda and Grimlock, who logged in as husband and wife. Written out of the content cards; this file is owned by hand.
+
+cast "griselda" {
+    handle "Griselda"
+    real-name "Yuuko"
+    tier "extended"
+    age 28
+    background "office-worker"
+    budget 30
+    comfort-food "nikujaga"
+    weapon-type "sword"
+    temperament "boldness" end="high" level=3
+    temperament "ambition" end="high" level=3
+    temperament "loyalty" end="high" level=3
+    temperament "greed" end="low" level=2
+    temperament "sociability" end="high" level=2
+    temperament "longing" end="low" level=2
+    trait "persuasive" 3
+    trait "sharp-dealer" 1
+    trait "aptitude-sword" 3
+    trait "iron-will" 1
+    trait "cool-under-pressure" 1
+    trait "quick-study" 1
+    trait "hardy" 1
+    trait "knack-parry" 1
+    friend "grimlock"
+    starts "Logged in beside her husband with sword and shield and, to his surprise, is less frightened than he is."
+}
+
+cast "grimlock" {
+    handle "Grimlock"
+    tier "extended"
+    age 30
+    background "office-worker"
+    budget 30
+    comfort-food "nikujaga the way his wife makes it"
+    weapon-type "hammer"
+    temperament "greed" end="high" level=3
+    temperament "curiosity" end="low" level=4
+    temperament "boldness" end="low" level=3
+    temperament "sociability" end="low" level=2
+    temperament "longing" end="high" level=3
+    trait "aptitude-smithing" 4
+    trait "steady-hands" 3
+    trait "capacious-memory" 2
+    trait "sharp-dealer" 2
+    trait "persuasive" 2
+    trait "aptitude-hammer" 1
+    trait "keeps-everything" 1
+    trait "weak-nerve" 1
+    friend "griselda"
+    starts "Came in with his wife, carries a smith's hammer, and is frightened in a way she does not seem to be."
+}

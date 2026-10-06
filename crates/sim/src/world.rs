@@ -81,31 +81,47 @@ impl World {
     fn spawn(&mut self,given:&[(PlayerId,crate::sheet::Sheet)]) {
         let population=self.content.population.clone();
         let mut rng=stream(self.seed,RngTag::Spawn,0,0);
-        let mut names:Vec<NameId>=(0..self.content.names.len()).map(|i|NameId(u16::try_from(i).expect("name fits"))).filter(|id|!self.content.is_retired(*id)).collect();
+        // The authored people of this world take its first places, in their order.
+        let content=Arc::clone(&self.content);
+        let cast:Vec<_>=content.cast_present().collect();
+        // A handle is its owner's alone: it is no name for anybody generated, whether or not its owner is here.
+        let mut names:Vec<NameId>=(0..self.content.names.len()).map(|i|NameId(u16::try_from(i).expect("name fits"))).filter(|id|!self.content.is_retired(*id)&&!content.cast.iter().any(|member|member.handle==*id)).collect();
         let mut name_rng=stream(self.seed,RngTag::Names,0,0);for i in (1..names.len()).rev(){let j=name_rng.range(0,u32::try_from(i+1).expect("names fit")) as usize;names.swap(i,j);}
         assert!(names.len()>=usize::from(population.count),"population requires distinct names");
         for raw in 0..u32::from(population.count) {
             let id=PlayerId(raw);
+            let authored=cast.get(raw as usize).copied();
             let mut traits=BTreeMap::new();
             let mut rng=stream(self.seed,RngTag::Traits,u64::from(raw),0);
             for &(kind,lo,mode,hi) in &population.trait_ranges {
                 let value=if lo==hi {u32::from(lo)} else {sample_triangle(&mut rng,lo,mode,hi)};
                 traits.insert(kind,Permille::new(i32::try_from(value).expect("trait fits")));
             }
-            let sheet=given.iter().find(|(who,_)|*who==id).map_or_else(||crate::sheet::generate(&self.content,self.seed,id),|(_,sheet)|sheet.clone());
+            // Where an authored person stands on an axis is written; every other axis keeps what was drawn for it.
+            if let Some(member)=authored {traits.extend(member.temperament.iter().copied());}
+            let sheet=given.iter().find(|(who,_)|*who==id).map_or_else(||authored.map_or_else(||crate::sheet::generate(&self.content,self.seed,id),|member|member.sheet.clone()),|(_,sheet)|sheet.clone());
             let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
-            let name=names[raw as usize];
+            let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet});
-            let weapon=self.create_item(population.weapon,id); self.players[id.index()].weapon=Some(weapon);
+            let weapon=self.create_item(starting_weapon(&self.content,authored.map(|member|member.weapon_type)),id); self.players[id.index()].weapon=Some(weapon);
             self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
+            if let Some(member)=authored {for &condition in &member.starts_with {self.apply_condition(id,condition,1);}}
         }
-        let mut grouped=0u16;
-        while grouped<population.friend_count.min(population.count) {
+        // Whoever an authored person calls a friend, and is here, was a friend before the first day.
+        for (raw,member) in cast.iter().enumerate() {
+            let mut friends:Vec<_>=member.friends.iter().filter_map(|friend|cast.iter().position(|other|other.id==*friend)).map(|at|PlayerId(u32::try_from(at).expect("players fit"))).collect();
+            friends.sort();
+            self.players[raw].relations.extend(friends.into_iter().map(friend_from_before));
+        }
+        // The groups of friends are formed among everybody else.
+        let first=u16::try_from(cast.len()).expect("the cast is within the population");
+        let (grouping,mut grouped)=(population.friend_count.min(population.count-first),0u16);
+        while grouped<grouping {
             let size=if population.friend_min==population.friend_max {population.friend_min} else {u16::try_from(rng.range(u32::from(population.friend_min),u32::from(population.friend_max)+1)).expect("group fits")};
-            if size==0 {break;} let end=(grouped+size).min(population.friend_count).min(population.count);
-            for raw in grouped..end {for other in grouped..end {if raw!=other {self.players[usize::from(raw)].relations.push(Relationship {to:PlayerId(u32::from(other)),familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});}}} grouped=end;
+            if size==0 {break;} let end=(grouped+size).min(grouping);
+            for raw in grouped..end {for other in grouped..end {if raw!=other {self.players[usize::from(first+raw)].relations.push(friend_from_before(PlayerId(u32::from(first+other))));}}} grouped=end;
         }
         if !self.players.is_empty() {self.schedule(SimTime(360),EventKind::DayStart);}
     }
@@ -395,6 +411,15 @@ fn validate_content_functions(content:&Content)->Result<(),String> {
     }
     Ok(())
 }
+
+/// The tie to someone who was a friend before the game began.
+fn friend_from_before(to:PlayerId)->Relationship {Relationship {to,familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()}}
+
+/// The kind of weapon a new person is handed. `authored` is the type of weapon written
+/// for an authored person, which comes before anything their sheet would suggest. A pack
+/// has one starting weapon and no way yet to hand one out by type, so until it has, that
+/// one is what everybody gets and the type goes unread.
+fn starting_weapon(content:&Content,_authored:Option<WeaponTypeId>)->ItemKindId {content.population.weapon}
 
 fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {assert!(lo<=mode&&mode<=hi,"invalid trait distribution");let weights:Vec<(u32,u32)>=(u32::from(lo)..=u32::from(hi)).map(|v|{let w=if v<=u32::from(mode){u32::try_from(a2_base::fixed::mul_div(i64::from(v-u32::from(lo)+1),1000,i64::from(mode-lo)+1)).expect("weight fits")}else{u32::try_from(a2_base::fixed::mul_div(i64::from(u32::from(hi)-v+1),1000,i64::from(hi-mode)+1)).expect("weight fits")};(v,w)}).collect();let total:u32=weights.iter().map(|(_,w)|*w).sum();let roll=rng.range(0,total);let mut sum=0;weights.into_iter().find_map(|(v,w)|{sum+=w;(roll<sum).then_some(v)}).expect("weighted trait sample")}
 

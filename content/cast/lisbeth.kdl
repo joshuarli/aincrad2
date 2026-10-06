@@ -1,0 +1,23 @@
+pack "world"
+
+// Lisbeth, who wants an anvil of her own. Written out of the content cards; this file is owned by hand.
+
+cast "lisbeth" {
+    handle "Lisbeth"
+    real-name "Rika Shinozaki"
+    tier "core"
+    age 15
+    background "middle-schooler"
+    budget 30
+    comfort-food "hamburg steak with a fried egg on top"
+    weapon-type "mace"
+    temperament "sociability" end="high" level=3
+    temperament "ambition" end="high" level=2
+    temperament "boldness" end="high" level=1
+    trait "aptitude-smithing" 5
+    trait "strong-backed" 2
+    trait "steady-hands" 3
+    trait "aptitude-mace" 1
+    trait "quick-study" 1
+    starts "Knows nobody, carries a mace, and has gone back three times already to watch the town smith work the anvil she wants for herself."
+}

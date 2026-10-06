@@ -62,17 +62,20 @@ definition!(
     /// `trait_ranges` are the temperament axes, each drawn from its triangle. The rest is
     /// how a sheet is dealt: the points everyone is built from, the permille of them flaws
     /// may give back, the chance of a flaw and of its second level, and the shares by which
-    /// a background, a weapon aptitude and each purchase are drawn.
+    /// a background, a weapon aptitude and each purchase are drawn. `cast` puts the authored
+    /// people among the population, and `cast_extended_from` is the population from which
+    /// the extended ones are among them too.
     PopulationDef { count:u16, start:LocationId, start_minute:u32,
     wallet:u32, weapon:ItemKindId, potion:ItemKindId, potion_count:u16, combat_skill:SkillId,
     friend_count:u16, friend_min:u16, friend_max:u16, trait_ranges:Vec<(TraitId,u16,u16,u16)>,
     sheet_budget:u8, refund_cap:u16, flaw_chance:u16, flaw_level_two:u16,
-    backgrounds:Vec<(BackgroundId,u16)>, weapon_types:Vec<(WeaponTypeId,u16)>, buys:Vec<(Purchase,u16)> });
+    backgrounds:Vec<(BackgroundId,u16)>, weapon_types:Vec<(WeaponTypeId,u16)>, buys:Vec<(Purchase,u16)>,
+    cast:bool, cast_extended_from:u16 });
 impl Default for PopulationDef {
     fn default() -> Self { Self { count:0,start:LocationId(0),start_minute:0,wallet:0,
         weapon:ItemKindId(0),potion:ItemKindId(0),potion_count:0,combat_skill:SkillId(0),friend_count:0,
         friend_min:0,friend_max:0,trait_ranges:Vec::new(),sheet_budget:0,refund_cap:0,flaw_chance:0,flaw_level_two:0,
-        backgrounds:Vec::new(),weapon_types:Vec::new(),buys:Vec::new() } }
+        backgrounds:Vec::new(),weapon_types:Vec::new(),buys:Vec::new(),cast:false,cast_extended_from:0 } }
 }
 definition!(LocationDef { id:LocationId, name:String, kind:LocationKind, safe:bool,
     level_min:u16, level_max:u16, hidden:bool, difficulty:u16, inn_price:u16,
@@ -136,6 +139,18 @@ definition!(
     /// what it costs of the budget, the dishes one of which is home, and the first line of
     /// a biography, in which `{age}` stands for the age.
     BackgroundDef { id:BackgroundId, name:String, title:String, age_min:u8, age_max:u8, cost:u8, grants:Vec<(TraitId,u8)>, comfort_foods:Vec<ComfortFoodId>, first_line:String });
+spelled!(
+    /// Which worlds an authored person is in: the core and those tied to them in every
+    /// world with a cast, the extended only in a world large enough to hold them.
+    CastTier { Core => "core", Tied => "tied", Extended => "extended" }
+);
+definition!(
+    /// An authored person: the name they go by and the one they had outside, a sheet,
+    /// where they stand on the temperament axes their author chose (every other axis is
+    /// drawn as anyone's is), the kind of weapon they carry, who their friends were on the
+    /// first day, their first evening in words, and the conditions they begin it with.
+    /// All of it is read once, when the person is made; after that they are anyone.
+    CastDef { id:CastId, name:String, handle:NameId, real_name:String, tier:CastTier, sheet:crate::sheet::Sheet, temperament:Vec<(TraitId,Permille)>, weapon_type:WeaponTypeId, friends:Vec<CastId>, starts:String, starts_with:Vec<ConditionId> });
 definition!(DriftRuleDef { id:DriftRuleId, name:String, changes:Vec<(TraitId,i16)> });
 definition!(CurveDef { id:CurveId, name:String, curve:Curve });
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -188,6 +203,12 @@ impl ScaleDef {
     }
 }
 impl crate::Content {
+    /// The authored people who are in a world of this pack, in the order they take its
+    /// first places: nobody with the cast off, and never more than the population.
+    pub fn cast_present(&self)->impl Iterator<Item=&CastDef> {
+        let population=&self.population;
+        self.cast.iter().filter(move |member|population.cast&&(member.tier!=CastTier::Extended||population.count>=population.cast_extended_from)).take(usize::from(population.count))
+    }
     /// Where a temperament value stands on its axis: the end it leans to and how far, from
     /// 0 at the middle to 5. The level is the rung of the `temperament-level` scale that
     /// the value's distance from the middle has reached.

@@ -1,0 +1,57 @@
+pack "world"
+
+// Asuna, who had never played a game, and Mito, the classmate who talked her into this one. Written out of the content cards; this file is owned by hand.
+
+cast "asuna" {
+    handle "Asuna"
+    real-name "Asuna Yuuki"
+    tier "core"
+    age 15
+    background "middle-schooler"
+    // 40 points when everything below can be held; 33 is what the sheet costs until then.
+    budget 33
+    comfort-food "the housekeeper's miso soup with plain white rice"
+    weapon-type "rapier"
+    temperament "ambition" end="high" level=5
+    temperament "longing" end="high" level=5
+    temperament "boldness" end="high" level=3
+    temperament "sociability" end="low" level=2
+    temperament "loyalty" end="high" level=3
+    trait "aptitude-rapier" 5
+    trait "knack-riposte" 1
+    trait "light-footed" 4
+    trait "quick-study" 2
+    trait "slight-build" 2
+    trait "afraid-of-dark-places" 1
+    trait "restless-sleeper" 1
+    // The world has no such trait yet:
+    // trait "aptitude-cooking" 3
+    // trait "aptitude-tailoring" 1
+    friend "mito"
+    starts "Shut in a rented room in the Town of Beginnings with a broken nerve and a rapier she has barely drawn, never having played a game before this one; she would pay anything for a bath."
+    starts-with "broken-nerve"
+}
+
+cast "mito" {
+    handle "Mito"
+    real-name "Misumi Tozawa"
+    tier "extended"
+    age 15
+    background "hardcore-gamer"
+    budget 30
+    comfort-food "cup noodles with an egg cracked in"
+    weapon-type "halberd"
+    temperament "ambition" end="high" level=3
+    temperament "boldness" end="high" level=1
+    temperament "sociability" end="low" level=2
+    temperament "longing" end="high" level=2
+    trait "aptitude-halberd" 3
+    trait "quick-study" 3
+    trait "aptitude-combat" 3
+    trait "light-footed" 2
+    trait "keen-eyed" 1
+    trait "knack-first-strike" 1
+    trait "rattled-easily" 1
+    friend "asuna"
+    starts "The classmate who talked Asuna into logging in, armed with a scythe-bladed polearm and unable to coax her friend out of the inn."
+}

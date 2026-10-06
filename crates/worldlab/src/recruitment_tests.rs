@@ -62,6 +62,9 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let mut content = crate::test_support::content().clone();
     assert_eq!(content.tuning.gossip_facts, 0);
     content.population.count = 6;
+    // The six are anybody. An authored person may begin with a condition, and clearing
+    // the queue below would lose its end.
+    content.population.cast = false;
     let mut world = World::new(&content,&a2_battle::BattlePack::default(),1);
     for id in 0..6 { world.setup_external(PlayerId(id), u16::try_from(id).unwrap()).unwrap(); world.players[id as usize].body.level = 8; }
     // Only the controlled episodes drive this fixture; unrelated initial wakes

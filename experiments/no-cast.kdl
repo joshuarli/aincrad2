@@ -1,0 +1,2 @@
+// The world without the authored people: everyone is generated, as before there was a cast.
+patch population { cast #false }

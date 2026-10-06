@@ -1,0 +1,190 @@
+pack "world"
+
+// Klein and the five friends of his old guild who logged in with him. Written out of the content cards; this file is owned by hand.
+
+cast "klein" {
+    handle "Klein"
+    real-name "Ryotaro Tsuboi"
+    tier "core"
+    age 22
+    background "office-worker"
+    budget 30
+    comfort-food "delivery pizza with a ginger ale"
+    weapon-type "curved-sword"
+    temperament "sociability" end="high" level=4
+    temperament "loyalty" end="high" level=5
+    temperament "boldness" end="high" level=2
+    temperament "greed" end="low" level=2
+    trait "persuasive" 2
+    trait "sharp-dealer" 1
+    trait "warm-hearted" 3
+    trait "aptitude-curved-sword" 2
+    trait "aptitude-katana" 1
+    trait "hardy" 2
+    trait "iron-will" 1
+    trait "strong-backed" 1
+    trait "aptitude-combat" 1
+    trait "hearty-appetite" 1
+    friend "kirito"
+    friend "dale"
+    friend "harry-one"
+    friend "dynamm"
+    friend "kunimittz"
+    friend "issin"
+    starts "Searching the plaza crowd for the five friends who logged in with him, cutlass at his belt, while the pizza he ordered for half past five goes cold at home."
+}
+
+cast "dale" {
+    handle "Dale"
+    tier "tied"
+    age 25
+    background "tradesman"
+    // 30 points when everything below can be held; 28 is what the sheet costs until then.
+    budget 28
+    comfort-food "pork cutlet on rice"
+    weapon-type "greatsword"
+    temperament "loyalty" end="high" level=4
+    temperament "sociability" end="high" level=2
+    temperament "ambition" end="low" level=2
+    temperament "boldness" end="high" level=2
+    trait "strong-backed" 3
+    trait "aptitude-greatsword" 2
+    trait "hardy" 2
+    trait "knack-charge" 1
+    trait "hearty-appetite" 1
+    trait "steady-hands" 1
+    trait "warm-hearted" 2
+    // The world has no such trait yet:
+    // trait "aptitude-carpentry" 2
+    friend "klein"
+    friend "harry-one"
+    friend "dynamm"
+    friend "kunimittz"
+    friend "issin"
+    starts "The biggest man of Klein's old guild, a two-handed sword over his shoulder, and the first of them Klein finds in the plaza."
+}
+
+cast "harry-one" {
+    handle "Harry One"
+    tier "tied"
+    age 23
+    background "hardcore-gamer"
+    budget 30
+    comfort-food "pizza toast"
+    weapon-type "sword"
+    temperament "loyalty" end="high" level=4
+    temperament "curiosity" end="high" level=2
+    temperament "sociability" end="high" level=1
+    temperament "boldness" end="low" level=1
+    trait "aptitude-sword" 2
+    trait "knack-guard" 1
+    trait "quick-study" 2
+    trait "aptitude-combat" 2
+    trait "cool-under-pressure" 1
+    trait "capacious-memory" 2
+    trait "light-footed" 1
+    trait "keen-eyed" 1
+    trait "hardy" 1
+    trait "sharp-dealer" 1
+    trait "travels-light" 1
+    friend "klein"
+    friend "dale"
+    friend "dynamm"
+    friend "kunimittz"
+    friend "issin"
+    starts "The careful one of Klein's old guild, sword and shield, reading every notice on the plaza boards twice."
+}
+
+cast "dynamm" {
+    handle "Dynamm"
+    tier "tied"
+    age 24
+    background "service-worker"
+    // 30 points when everything below can be held; 27 is what the sheet costs until then.
+    budget 27
+    comfort-food "fried rice with gyoza"
+    weapon-type "curved-sword"
+    temperament "sociability" end="high" level=4
+    temperament "loyalty" end="high" level=3
+    temperament "boldness" end="high" level=2
+    temperament "ambition" end="low" level=1
+    trait "aptitude-curved-sword" 2
+    trait "persuasive" 2
+    trait "warm-hearted" 2
+    trait "light-footed" 2
+    trait "knack-feint" 1
+    trait "hardy" 1
+    trait "sharp-dealer" 2
+    trait "hearty-appetite" 1
+    // The world has no such trait yet:
+    // trait "deft-fingers" 1
+    // trait "aptitude-mixing" 2
+    friend "klein"
+    friend "dale"
+    friend "harry-one"
+    friend "kunimittz"
+    friend "issin"
+    starts "Red bandana, cutlass, talking to everyone within reach while he looks for Klein."
+}
+
+cast "kunimittz" {
+    handle "Kunimittz"
+    tier "tied"
+    age 22
+    background "university-student"
+    // 30 points when everything below can be held; 26 is what the sheet costs until then.
+    budget 26
+    comfort-food "convenience-store onigiri"
+    weapon-type "spear"
+    temperament "loyalty" end="high" level=4
+    temperament "curiosity" end="high" level=2
+    temperament "sociability" end="low" level=1
+    temperament "boldness" end="high" level=1
+    trait "aptitude-spear" 2
+    trait "capacious-memory" 2
+    trait "aptitude-searching" 2
+    trait "field-sense" 2
+    trait "hardy" 2
+    trait "knack-first-strike" 1
+    trait "small-appetite" 1
+    // The world has no such trait yet:
+    // trait "aptitude-cooking" 2
+    // trait "aptitude-fishing" 1
+    friend "klein"
+    friend "dale"
+    friend "harry-one"
+    friend "dynamm"
+    friend "issin"
+    starts "Youngest of Klein's old guild, waiting with a spear at the fountain where they agreed to meet."
+}
+
+cast "issin" {
+    handle "Issin"
+    tier "tied"
+    age 26
+    background "cook"
+    // 30 points when everything below can be held; 21 is what the sheet costs until then.
+    budget 21
+    comfort-food "staff curry from a restaurant kitchen"
+    weapon-type "halberd"
+    temperament "loyalty" end="high" level=4
+    temperament "ambition" end="low" level=2
+    temperament "sociability" end="high" level=2
+    temperament "greed" end="low" level=2
+    trait "aptitude-halberd" 2
+    trait "strong-backed" 2
+    trait "iron-will" 1
+    trait "knack-aimed-blow" 1
+    trait "hearty-appetite" 1
+    trait "restful-sleeper" 1
+    trait "warm-hearted" 2
+    // The world has no such trait yet:
+    // trait "aptitude-cooking" 3
+    // trait "deft-fingers" 2
+    friend "klein"
+    friend "dale"
+    friend "harry-one"
+    friend "dynamm"
+    friend "kunimittz"
+    starts "Eldest of Klein's old guild, leaning on a halberd and asking where everyone is going to eat."
+}

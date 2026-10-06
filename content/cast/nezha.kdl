@@ -1,0 +1,30 @@
+pack "world"
+
+// Nezha, who is falling behind the friends he logged in with. Written out of the content cards; this file is owned by hand.
+
+cast "nezha" {
+    handle "Nezha"
+    tier "extended"
+    age 17
+    background "high-schooler"
+    // 30 points when everything below can be held; 24 is what the sheet costs until then.
+    budget 24
+    comfort-food "omurice"
+    weapon-type "hammer"
+    temperament "boldness" end="low" level=3
+    temperament "loyalty" end="high" level=3
+    temperament "sociability" end="low" level=1
+    temperament "ambition" end="high" level=1
+    temperament "greed" end="low" level=1
+    trait "aptitude-smithing" 4
+    trait "steady-hands" 3
+    trait "quick-study" 2
+    trait "sharp-dealer" 1
+    trait "strong-backed" 1
+    trait "aptitude-hammer" 1
+    trait "aptitude-searching" 1
+    trait "weak-nerve" 1
+    // The world has no such trait yet:
+    // trait "deft-fingers" 2
+    starts "Logged in beside five friends from an earlier game and is already falling behind them, with a hammer whose reach he cannot judge."
+}
