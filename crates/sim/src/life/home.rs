@@ -475,7 +475,7 @@ impl World {
         }
     }
     fn end_sale(&mut self,dwelling:DwellingId) {
-        let unsold:Vec<SaleLot>=self.dwellings[dwelling.index()].sale.drain(..).collect();
+        let unsold=std::mem::take(&mut self.dwellings[dwelling.index()].sale);
         for lot in unsold {if let Good::Item {item}=lot.good {self.items[item.index()].owner=ItemOwner::Destroyed;}}
         self.dwellings[dwelling.index()].sale_until_day=0;
     }
