@@ -442,9 +442,11 @@ with fallen players included and ascending player ID breaking ties. It also has
 the compiled world's full bestiary, every place and every floor boss; each entry
 opens its existing sheet. The story starts with its chapters instead of a second
 top-ten board. On windows narrower than 900 px, the guide becomes a scrollable
-panel above the story. The seed is in the page title and nowhere else. A sheet
-shows only what says something new: a kind line is not repeated as a fact, a fact
-the heading or table already gives is left out, and what is empty is not mentioned.
+panel above the story. Wallet-loss events remain in the chronicle and can still
+affect drift, but they are omitted from life-story beats and their causal prose.
+The seed is in the page title and nowhere else. A sheet shows only what says
+something new: a kind line is not repeated as a fact, a fact the heading or table
+already gives is left out, and what is empty is not mentioned.
 
 Every entity in the prose (player, place, boss, creature, item, recorded fight) is a
 link, battle logs included, and so is every term of the game: a status, wound, body

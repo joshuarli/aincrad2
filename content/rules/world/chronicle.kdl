@@ -345,7 +345,7 @@ chronicle "near-death" {
 }
 
 chronicle "wealth-loss" {
-    significance 100
+    significance 0
     template "{p0} watched a fortune bleed away at {loc}: {reasons}."
 }
 

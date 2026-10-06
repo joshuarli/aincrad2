@@ -30,9 +30,6 @@ template "biography-near-death" {
 template "biography-near-death-misinformed" {
     text "Nearly died in {location} after acting on misinformation."
 }
-template "biography-wealth-loss" {
-    text "Lost {value} col from recent savings."
-}
 template "biography-career-turn" {
     text "Changed profession to {career} after {cause}."
 }
@@ -45,9 +42,6 @@ template "biography-cause-death" {
 template "biography-cause-close-call" {
     text "a close call in {location}"
 }
-template "biography-cause-wealth-loss" {
-    text "losing {value} col from savings"
-}
 template "biography-cause-broken-promise" {
     text "{other}'s broken promise"
 }
@@ -56,9 +50,6 @@ template "biography-cause-own-broken-promise" {
 }
 template "biography-cause-other-close-call" {
     text "{other} nearly dying in {location}"
-}
-template "biography-cause-other-wealth-loss" {
-    text "{other}'s loss of {value} col"
 }
 template "biography-refusal" {
     text "Refused {other}'s proposal, citing an earlier broken promise."

@@ -315,6 +315,14 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
 }
 #[test]
+fn wallet_loss_is_recorded_but_not_repeated_as_a_life_story_beat() {
+    let mut saved=fixture();let loss=event(&mut saved,"wealth-loss",vec![PlayerId(0)],100);saved.world.chronicle[loss.index()].value=157;
+    let html=render(&saved);
+    let kind=&saved.content.chronicle_kinds[saved.world.chronicle[loss.index()].kind.index()];
+    assert_eq!(kind.name,"wealth-loss");assert_eq!(kind.significance,0);
+    assert!(!html.contains("Lost 157 col from recent savings."));
+}
+#[test]
 fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dismisses_one_at_a_time() {
     let mut saved=fixture();event(&mut saved,"death",vec![PlayerId(0)],100);
     let html=render(&saved);

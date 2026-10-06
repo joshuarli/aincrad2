@@ -146,15 +146,13 @@ impl Context<'_> {
                 Some((line,if kind=="death"{Emphasis::Death}else{Emphasis::Consequence},Theme::Survival))
             }
             "death"=>Some((self.point(event,"biography-other-death",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
-            "wealth-loss" if personal&&event.value>0=>Some((self.point(event,"biography-wealth-loss",&[]),Emphasis::Consequence,Theme::Survival)),
             "career-change"|"trait-drift" if personal=>{
                 let causes=self.causes(event);
-                let cause=causes.iter().rev().find(|cause|matches!(self.kind(cause),"death"|"near-death"|"wealth-loss"|"commitment-broken"))?;
+                let cause=causes.iter().rev().find(|cause|matches!(self.kind(cause),"death"|"near-death"|"commitment-broken"))?;
                 let other=cause.actors.first().copied()?;
                 let source=match (self.kind(cause),other==player) {
                     ("death",true)=>return None,("death",false)=>"biography-cause-death",
                     ("near-death",true)=>"biography-cause-close-call",("near-death",false)=>"biography-cause-other-close-call",
-                    ("wealth-loss",true)=>"biography-cause-wealth-loss",("wealth-loss",false)=>"biography-cause-other-wealth-loss",
                     (_,true)=>"biography-cause-own-broken-promise",(_,false)=>"biography-cause-broken-promise",
                 };
                 let counterpart=self.player(other);
@@ -404,8 +402,8 @@ mod tests {
     #[test]
     fn crowded_lives_keep_exact_milestone_dates_and_do_not_repeat_death() {
         let (content,mut world)=fixture();
-        for id in 0..25 {world.chronicle.push(recorded(&content,id,id,"wealth-loss",&[0],i32::try_from(id+1).unwrap()));}
-        world.chronicle.push(recorded(&content,25,30,"wealth-loss",&[0],50));
+        for id in 0..25 {world.chronicle.push(recorded(&content,id,id,"near-death",&[0],i32::try_from(id+1).unwrap()));}
+        world.chronicle.push(recorded(&content,25,30,"near-death",&[0],50));
         let mut discovery=recorded(&content,26,30,"discovery",&[0],0);discovery.location=content.locations.iter().find(|location|location.hidden).unwrap().id;world.chronicle.push(discovery);
         world.chronicle.push(recorded(&content,27,30,"death",&[0],0));
         world.players[0].life=Life::Dead {at:SimTime(30),event:EventId(27)};world.time=SimTime(30);
@@ -413,10 +411,18 @@ mod tests {
         let biography=BiographyIndex::new(&world,&content,&scores);let lines=biography.lines(PlayerId(0));
         assert_eq!(lines.len(),3);assert_eq!(lines.iter().filter(|line|line.text.contains("Died")).count(),1);
         assert!(lines.iter().all(|line|line.from==line.to));
-        let loss=lines.iter().position(|line|line.evidence.contains(&EventId(25))).unwrap();
-        assert_eq!(lines[loss].evidence,vec![EventId(25)]);assert_eq!(lines[loss].from,SimTime(30));
+        let near_death=lines.iter().position(|line|line.evidence==vec![EventId(25)]).unwrap();
+        assert_eq!(lines[near_death].from,SimTime(30));
         let discovery=lines.iter().position(|line|line.evidence==vec![EventId(26)]).unwrap();
-        let death=lines.iter().position(|line|line.evidence==vec![EventId(27)]).unwrap();assert!(loss<discovery&&discovery<death);
+        let death=lines.iter().position(|line|line.evidence==vec![EventId(27)]).unwrap();assert!(near_death<discovery&&discovery<death);
+    }
+    #[test]
+    fn wealth_loss_events_do_not_surface_in_a_life_story() {
+        let (content,mut world)=fixture();
+        world.chronicle.push(recorded(&content,0,10,"wealth-loss",&[0],157));world.time=SimTime(10);
+        let biography=BiographyIndex::new(&world,&content,&[9999]);let lines=biography.lines(PlayerId(0));
+        assert!(lines.iter().all(|line|!line.text.contains("col from recent savings")));
+        assert!(lines.iter().all(|line|!line.evidence.contains(&EventId(0))));
     }
     #[test]
     fn broken_obligation_noise_cannot_crowd_out_supported_story_arcs() {
