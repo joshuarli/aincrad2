@@ -455,8 +455,8 @@ impl World {
             Proposal::Exchange {give,want,..}=> {
                 if self.validate_bundle(c.created_by,give).is_err()||self.validate_bundle(c.recipient,want).is_err()||!self.bundle_fits(c.recipient,give,Some(want))||!self.bundle_fits(c.created_by,want,Some(give)){return;}
                 let offered=self.players[c.created_by.index()].beliefs.clone();let requested=self.players[c.recipient.index()].beliefs.clone();
-                self.debit_bundle(c.created_by,give);self.debit_bundle(c.recipient,want);
-                self.credit_bundle(c.created_by,c.recipient,give,&offered);self.credit_bundle(c.recipient,c.created_by,want,&requested);
+                let (gave,wanted)=(self.debit_bundle(c.created_by,give),self.debit_bundle(c.recipient,want));
+                self.credit_bundle(c.created_by,c.recipient,give,&offered,&gave,id);self.credit_bundle(c.recipient,c.created_by,want,&requested,&wanted,id);
                 for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}
                 self.record_paid_knowledge_exchange(c.created_by,c.recipient,give,want,id);self.record_paid_knowledge_exchange(c.recipient,c.created_by,want,give,id);
                 // A deal is told by the col that changed hands in it, whichever way it went.
@@ -467,19 +467,19 @@ impl World {
             Proposal::Commission {..}=> {
                 if c.obligations[0].status==OStatus::Pending {
                     let Duty::Give(bundle)=&c.obligations[0].duty else {unreachable!()};
-                    if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle);self.terminal_obligation(id,0,OStatus::Met);}
+                    if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle,id);self.terminal_obligation(id,0,OStatus::Met);}
                 }
                 if self.commitments[id.index()].obligations[1].status==OStatus::Met&&self.commitments[id.index()].obligations[2].status==OStatus::Pending {
                     // The piece that was worked on goes back, or what was made to order is handed over.
                     match self.commitments[id.index()].obligations[2].duty.clone() {
                         Duty::ReturnItem(item) if self.items[item.index()].owner==ItemOwner::Player(c.recipient)&&self.players[c.created_by.index()].unique_items.len()<16=>{self.transfer_item(item,ItemOwner::Player(c.created_by));self.terminal_obligation(id,2,OStatus::Met);}
-                        Duty::Give(bundle) if self.validate_bundle(c.recipient,&bundle).is_ok()&&self.bundle_fits(c.created_by,&bundle,None)=>{self.move_bundle(c.recipient,c.created_by,&bundle);self.terminal_obligation(id,2,OStatus::Met);}
+                        Duty::Give(bundle) if self.validate_bundle(c.recipient,&bundle).is_ok()&&self.bundle_fits(c.created_by,&bundle,None)=>{self.move_bundle(c.recipient,c.created_by,&bundle,id);self.terminal_obligation(id,2,OStatus::Met);}
                         _=>{}
                     }
                 }
                 if self.commitments[id.index()].obligations[2].status==OStatus::Met&&self.commitments[id.index()].obligations[3].status==OStatus::Pending {
                     let Duty::Give(bundle)=&c.obligations[3].duty else {unreachable!()};
-                    if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle);self.terminal_obligation(id,3,OStatus::Met);}
+                    if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle,id);self.terminal_obligation(id,3,OStatus::Met);}
                 }
             },
             Proposal::Pay {amount,..}=>if self.players[c.created_by.index()].wallet>=*amount {self.players[c.created_by.index()].wallet-=*amount;self.players[c.recipient.index()].wallet=self.players[c.recipient.index()].wallet.checked_add(*amount).expect("wallet overflow");self.terminal_obligation(id,0,OStatus::Met);},
@@ -487,7 +487,7 @@ impl World {
                 if self.join_party(c.created_by,c.recipient).is_err(){return;}
                 if self.players[c.created_by.index()].party.is_none()||self.players[c.created_by.index()].party!=self.players[c.recipient.index()].party{return;}
                 for (i,o) in c.obligations.iter().enumerate(){if o.status!=OStatus::Pending{continue;}
-        if let Duty::Give(bundle)=&o.duty {if self.validate_bundle(o.who,bundle).is_err(){return;}let other=if o.who==c.created_by {c.recipient}else{c.created_by};if !self.bundle_fits(other,bundle,None){return;}self.move_bundle(o.who,other,bundle);}self.terminal_obligation(id,i,OStatus::Met);}
+        if let Duty::Give(bundle)=&o.duty {if self.validate_bundle(o.who,bundle).is_err(){return;}let other=if o.who==c.created_by {c.recipient}else{c.created_by};if !self.bundle_fits(other,bundle,None){return;}self.move_bundle(o.who,other,bundle,id);}self.terminal_obligation(id,i,OStatus::Met);}
             },
             Proposal::Friend|Proposal::RaidSignup {..}=>{},
             Proposal::Tenancy {dwelling}=>self.settle_tenancy(id,*dwelling),
@@ -537,20 +537,20 @@ impl World {
             if c.obligations[2].status==OStatus::Pending {
                 match c.obligations[2].duty.clone() {
                     Duty::ReturnItem(item) if self.items[item.index()].owner==ItemOwner::Player(maker)&&self.players[customer.index()].unique_items.len()<16=>{self.transfer_item(item,ItemOwner::Player(customer));self.terminal_obligation(id,2,OStatus::Met);}
-                    Duty::Give(bundle) if self.validate_bundle(maker,&bundle).is_ok()&&self.bundle_fits(customer,&bundle,None)=>{self.move_bundle(maker,customer,&bundle);self.terminal_obligation(id,2,OStatus::Met);}
+                    Duty::Give(bundle) if self.validate_bundle(maker,&bundle).is_ok()&&self.bundle_fits(customer,&bundle,None)=>{self.move_bundle(maker,customer,&bundle,id);self.terminal_obligation(id,2,OStatus::Met);}
                     _=>{}
                 }
             }
             if self.commitments[id.index()].obligations[2].status==OStatus::Met&&c.obligations[3].status==OStatus::Pending {
                 let Duty::Give(payment)=&c.obligations[3].duty else {unreachable!("an order is paid for in goods")};
-                if self.validate_bundle(customer,payment).is_ok()&&self.bundle_fits(maker,payment,None) {self.move_bundle(customer,maker,payment);self.terminal_obligation(id,3,OStatus::Met);}
+                if self.validate_bundle(customer,payment).is_ok()&&self.bundle_fits(maker,payment,None) {self.move_bundle(customer,maker,payment,id);self.terminal_obligation(id,3,OStatus::Met);}
             }
             return;
         }
         let Duty::Give(handed)=&c.obligations[0].duty else {unreachable!("an order begins with a handing over")};
         for good in &handed.goods {
             let back=Bundle {goods:vec![good.clone()]};
-            if self.validate_bundle(maker,&back).is_ok()&&self.bundle_fits(customer,&back,None) {self.move_bundle(maker,customer,&back);}
+            if self.validate_bundle(maker,&back).is_ok()&&self.bundle_fits(customer,&back,None) {self.move_bundle(maker,customer,&back,id);}
         }
         // There is nothing worked to hand back and nothing to pay for; the work not done is the maker's word broken.
         self.terminal_obligation(id,2,OStatus::Void);self.terminal_obligation(id,3,OStatus::Void);
@@ -618,20 +618,25 @@ impl World {
     }
 
     // Both sides are validated before either mutates, so duplicate goods cannot spend collateral twice.
-    fn move_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle) {
-        let facts=self.players[from.index()].beliefs.clone();self.debit_bundle(from,bundle);self.credit_bundle(from,to,bundle,&facts);
+    fn move_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle,under:CommitmentId) {
+        let facts=self.players[from.index()].beliefs.clone();let lots=self.debit_bundle(from,bundle);self.credit_bundle(from,to,bundle,&facts,&lots,under);
     }
 
-    fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle) {
+    /// Takes a bundle from whoever gives it, and says what of it was of lots they held.
+    fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle)->Vec<crate::life::LotHeld> {
+        let mut lots=Vec::new();
         for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},
             Good::Stock {stock,amount}=>self.spend_stock(from,*stock,*amount).expect("validated stock"),
             Good::Parts {part,qty}=>self.take_parts(from,*part,*qty).expect("validated parts"),
-            Good::Graded {kind,grade,qty}=>self.take_graded(from,*kind,*grade,*qty).expect("validated pantry")}}
+            Good::Graded {kind,grade,qty}=>{lots.extend(self.lots_cut(from,*kind,*grade,*qty));self.take_graded(from,*kind,*grade,*qty).expect("validated pantry")}}}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[from.index()].inventory.retain(|_,qty|*qty>0);
+        lots
     }
 
-    fn credit_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle,facts:&[Belief]) {
+    /// Gives a bundle to whoever it is for. `lots` is what of it was of lots its giver
+    /// held, which are the taker's now, and `under` the agreement it changed hands by.
+    fn credit_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle,facts:&[Belief],lots:&[crate::life::LotHeld],under:CommitmentId) {
         for good in &bundle.goods {match good {
             Good::Col {amount}=>{self.players[to.index()].wallet=self.players[to.index()].wallet.checked_add(*amount).expect("wallet overflow");},
             Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
@@ -641,6 +646,7 @@ impl World {
             Good::Parts {part,qty}=>self.add_parts(to,*part,*qty).expect("the holding was checked to fit"),
             Good::Graded {kind,grade,qty}=>{self.add_graded(to,*kind,*grade,*qty).expect("the pantry was checked to fit");self.note_graded_given(from,to,*kind,*qty);},
         }}
+        self.pass_lots(from,to,lots,Some(under));
         // A key that changed hands is a key gained, however it was come by.
         let keys:Vec<ItemKindId>=bundle.goods.iter().filter_map(|good|match good {Good::Items {kind,..} if self.content.key(*kind).is_some()=>Some(*kind),_=>None}).collect();
         for kind in keys {self.learn_key_source(to,kind,Source::Told(from),Permille::new(i32::from(self.content.tuning.confidence_tell)));}
@@ -1501,7 +1507,7 @@ mod tests {
         assert_eq!(world.validate_bundle(PlayerId(0), &bundle), Ok(()));
         assert_eq!(world.validate_bundle(PlayerId(1), &bundle), Err(Failure::InvalidParams));
         world.time = SimTime(90);
-        world.move_bundle(PlayerId(0), PlayerId(1), &bundle);
+        world.move_bundle(PlayerId(0), PlayerId(1), &bundle, CommitmentId(0));
         let heard = world.players[1].beliefs.iter().find(|belief| belief.key == key).unwrap();
         assert_eq!((heard.value, heard.confidence.get(), &heard.source, heard.hops, heard.learned), (0, 540, &Source::Told(PlayerId(0)), 1, world.time));
         assert_eq!(world.validate_bundle(PlayerId(1), &bundle), Ok(()));

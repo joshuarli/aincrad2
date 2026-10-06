@@ -15,12 +15,14 @@ pub mod water;
 pub mod home;
 pub mod leisure;
 pub mod apothecary;
+pub mod lots;
 pub use apothecary::{Apothecary, Shelf};
 pub use making::{Batch, ChestState, Dealings, Making, ITEM_KINDS};
 pub use larder::{Graded, Larder, Tally, WaterState, MAX_PANTRY};
 pub use water::{Angling, Record, WaterTally, MAX_RECORDS};
 pub use home::{places, places_of, DwellingState, Home, StationAccess};
 pub use leisure::{leisure_words, Earning, Had, Leisure, RECENT_PASTIMES};
+pub use lots::{Lot, LotHeld, MAX_LOTS_HELD};
 
 impl World {
     /// What each part of daily life does when a day begins. The order is part of the
@@ -65,6 +67,7 @@ impl World {
         self.validate_water()?;
         self.validate_home()?;
         self.validate_apothecary()?;
+        self.validate_lots()?;
         self.validate_leisure()
     }
 }

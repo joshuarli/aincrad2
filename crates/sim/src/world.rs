@@ -12,7 +12,18 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=25;
+pub const SAVE_FORMAT:u32=26;
+/// The chronicle value of a thing changing hands, which says where it went: to someone
+/// (the event then names them and, after them, whoever it left), to the ground of a
+/// place, out of the world, or into a home as one of its furnishings. In the last three
+/// the event names whoever had it last.
+pub const TRANSFER_TO_SOMEONE:i32=0;
+pub const TRANSFER_LEFT_LYING:i32=1;
+pub const TRANSFER_DESTROYED:i32=2;
+pub const TRANSFER_INTO_A_HOME:i32=3;
+/// The chronicle value of a mending, which says whose work it was: its owner's own, or a shop's.
+pub const MENDED_BY_HAND:i32=0;
+pub const MENDED_AT_A_SHOP:i32=1;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
@@ -43,6 +54,8 @@ pub struct World {
     pub waters:Vec<crate::life::WaterState>, pub chests:Vec<crate::life::ChestState>, pub batches:Vec<crate::life::Batch>, pub dwellings:Vec<crate::life::DwellingState>, pub weather:a2_base::Weather,
     /// The recipes something has been made by, ascending.
     pub first_made:Vec<RecipeId>,
+    /// Every count of something made or caught that is followed from hand to hand, by its id.
+    pub lots:Vec<crate::life::Lot>,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
     #[serde(skip,default="empty_content")] pub content:Arc<Content>,
@@ -86,7 +99,7 @@ impl World {
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
-            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),first_made:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
+            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         world
@@ -349,7 +362,7 @@ impl World {
     pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None,grade:0});self.players[player.index()].unique_items.push(id);id}
     pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
-        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}self.items[item.index()].owner=owner.clone();let actors=self.items[item.index()].owners.last().copied().into_iter().collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,0);}
+        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,went);}
     pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.iter().cloned().collect()).unwrap_or_default();self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,value});id}
     pub fn validate_invariants(&self)->Result<(),String> {
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();

@@ -56,6 +56,7 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
     if text.contains("{water}") { text = text.replace("{water}", &usize::try_from(event.value).ok().and_then(|water| content.waters.get(water)).expect("a found water is one of the pack").name); }
     if text.contains("{dwelling}") { text = text.replace("{dwelling}", &content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name); }
     a2_sim::life::leisure_words(content, &mut text, event.value);
+    a2_sim::life::lots::lot_words(world, event, &mut text);
     text = text.replace("{value}", &event.value.to_string());
     if let Some(item) = event.item { text = text.replace("{item}", &content.items[world.items[item.index()].kind.index()].name); }
     if text.contains("{recipe}") { text = text.replace("{recipe}", &content.recipe_word(event.value)); }

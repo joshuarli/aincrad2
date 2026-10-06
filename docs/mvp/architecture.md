@@ -509,6 +509,7 @@ element size plus nested owned allocations.
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
 | Making | `Making`, 40 B inline: five `u16` stocks, five `u8` part counts and the handle of the known recipes, a vector at capacity × 2 B |
 | Larder | `Larder`, 24 B inline: one pantry vector at capacity × 6 B (a kind, a grade and a count), at most 24 entries: 144 B of backing |
+| Followed lots | `Larder.lots`: a vector of `LotHeld` (a lot and how many of it the pantry holds), 8 B each, at most 12: 96 B of backing plus the 24 B handle inline. The world keeps one 20 B `Lot` for each count it follows (kind, grade, count, the event that tells its making or its catch, and the lot its main ingredient was taken from). Kept for the telling: no rule reads it and no view shows it |
 | Home and leisure | `Home { dwelling, heir }` is 12 B inline with no heap. `Leisure` holds nothing yet |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 

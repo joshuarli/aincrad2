@@ -49,3 +49,27 @@ chronicle "taken-apart" {
     significance 300
     template "{p0} took {item} apart at {loc} to learn how it was made."
 }
+
+// A thing made, or a count of something made that the world goes on following: `{made}`
+// is the thing, or what the recipe makes. Kept for every one-of-a-kind thing, and for
+// food, drink and remedies only when they are better than a tavern serves or of a rare kind.
+chronicle "made" {
+    significance 300
+    template "{p0} made {made} at {loc}."
+}
+
+// What became of a followed count: `{lot}` is how many of what, and whose making or catch.
+chronicle "lot-passed" {
+    significance 150
+    template "{p0} passed {lot} to {p1} at {loc}."
+}
+
+chronicle "lot-used" {
+    significance 150
+    template "{p0} had {lot} at {loc}."
+}
+
+chronicle "lot-sold" {
+    significance 150
+    template "{p0} sold {lot} to a shop at {loc}."
+}
