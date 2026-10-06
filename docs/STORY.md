@@ -49,12 +49,12 @@ to 129), matches that are not repeats:
 
 **Open.**
 
-1. **`broken-commitment-refusal` is still common.** In seed 2 it touches 112 of 200
-   lives, well past the quarter of lives S3 allows. The pattern is §5.2 as written and
-   a refusal cites a break only where the memory decided the answer, so this is a
-   finding about how often one side breaks a promise (539 breaks in the first thirty
-   days of seed 1), not about the pattern. It needs a look at the simulation, not a
-   tighter clause.
+1. **`broken-commitment-refusal` was common for a reason in the simulation, now
+   fixed, and wants a batch.** On ten worlds it matched 152 to 272 times each, in
+   over half of all lives. The cause was inviters who left in the turn they invited
+   and were recorded as breaking faith (D71). With that rule, a 40-day run of seed 2
+   went from 59 matches in 64 lives to 12 in 18. Full-length worlds have not been run
+   since, so the figures in the table above predate the fix.
 2. **The behaviour gate of S0 was not run.** There is no batch from before the schema
    work to compare with, because the checkpoint this started from could not run a
    world. Compare against a batch of the last commit before it if the gate matters.

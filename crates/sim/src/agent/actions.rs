@@ -662,7 +662,10 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
         }
     }
     let available = MAX_ACTS_PER_TURN - essential.len();
-    essential.extend(offers.into_iter().filter(|act| !joining || !matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })).take(available));
+    // An invitation to a party is an offer to be found here. Whoever accepts one waits where it
+    // was made, so it is not made by someone joining another party or on their way out of the place.
+    let staying = !joining && !matches!(action, Action::Travel { .. });
+    essential.extend(offers.into_iter().filter(|act| staying || !matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })).take(available));
     if joining { action = Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }; }
     // Work just taken on is handed over as the reply is given, which this decision could
     // not yet see: the maker looks again at once instead of going on with something

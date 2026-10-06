@@ -543,7 +543,9 @@ then waits within the episode/window limit when no usable owned replacement or
 affordable local supply exists. An unknown route receives no truth fallback.
 The terminal commission releases that wait.
 
-Party invitation willingness is in [knowledge-and-social.md §10](knowledge-and-social.md#10-parties-and-raids).
+An optional party invitation is an offer to be found here: it is not made in a turn
+whose action is travel, since whoever accepts waits where they were asked
+([DECISIONS.md](DECISIONS.md) D71). Party invitation willingness is in [knowledge-and-social.md §10](knowledge-and-social.md#10-parties-and-raids).
 
 Service occupation announcements use ordinary Tell acts to local recipients
 outside the speaker's own party, ordered by the speaker's familiarity (absent

@@ -617,6 +617,17 @@ mod tests {
     }
 
     #[test]
+    fn nobody_invites_someone_to_a_party_on_their_way_out_of_the_place() {
+        let mut content = pack();
+        let actor = view();
+        let invite = Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, via: Some(StoryletId(0)) };
+        let mut turn = |action| finish_turn(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![invite.clone()], action);
+        // Whoever said yes would wait where they were asked for someone already gone.
+        assert!(turn(Action::Travel { to: LocationId(1) }).acts.is_empty());
+        assert_eq!(turn(Action::Wait { minutes: 30 }).acts, vec![invite.clone()]);
+    }
+
+    #[test]
     fn a_locally_visible_party_member_is_not_an_available_invitation_target() {
         let mut actor = view();
         actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });

@@ -1251,3 +1251,24 @@ biography uses elsewhere: several matches of one storylet in one life are separa
 lines, with no counted form. `World.stories` is removed; the `storylet-offer` event is
 the record of who used which offer.
 
+### D71 — Nobody invites someone to a party on their way out
+
+**Decision.** An optional party invitation is not offered in a turn whose action is
+travel. Invitations made by a method, which proposes and then attends the answer, are
+unchanged.
+
+**Why.** Someone who invited and left in the same turn was still counted as present
+while they walked. Whoever accepted was held waiting for that journey to end, was never
+attached to the party, and at the deadline stood at the meeting place while the inviter
+was recorded as breaking faith. In a 40-day world of 200 people (seed 2) that was 578
+of 759 broken promises, 79% of them broken by the inviter, and it put a refusal over a
+broken promise into 64 lives.
+
+**Measured** on that world: party invitations broken fell from 578 to 89, and
+`broken-commitment-refusal` from 59 matches in 64 lives to 12 in 18.
+
+**Cost.** People invite less: invitations sent fell from 14,300 to 6,265, parties
+formed from them from 2,599 to 1,423, and `recurring-party` matches from 43 to 21.
+This is one seed; judge party formation with a batch. If it is too low, the
+alternative is for an inviter to wait for answers before leaving.
+
