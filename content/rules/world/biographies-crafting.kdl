@@ -39,6 +39,23 @@ template "biography-tempered-for" {
     text "Brought {other}'s weapon to +{value} at the forge, in {location}."
     many "Tempered the weapons of {other} at the forge, in {location}: {count} temperings that took."
 }
+// The bench as a working life, told once. A clause's `text` is for one of the thing and
+// its `many` for more.
 template "biography-maker" {
-    text "Worked as a {career} and made {count} things, the best of them {grade}."
+    text "Worked as a {career}: {clauses}."
+}
+template "biography-maker-made" {
+    text "one thing made, {grade}"
+    many "{count} things made, the best of them {grade}"
+}
+template "biography-maker-carried" {
+    text "the work carried by {others}"
+}
+template "biography-maker-orders" {
+    text "one of them made to order"
+    many "{count} of them made to order"
+}
+template "biography-maker-tempered" {
+    text "one weapon tempered for someone else"
+    many "{count} weapons tempered for others"
 }

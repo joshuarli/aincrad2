@@ -271,6 +271,14 @@ template "biography-vista-found" {
     text "Found a view worth the walk in {location}."
     many "Found {count} views worth the walk, in {location}."
 }
+// What someone went back to with a free hour: the one thing, or each with its days, the
+// one had most first.
 template "biography-pastime" {
-    text "Went back to it most days: {pastime}."
+    text "What they went back to with a free hour was {pastime}: {days} days of it."
+}
+template "biography-pastimes" {
+    text "Went back with a free hour to {pastimes}."
+}
+template "biography-pastime-days" {
+    text "{pastime} on {days} days"
 }

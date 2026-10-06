@@ -29,10 +29,35 @@ template "biography-water-secret-bought" {
     text "Paid {other} {value} col for the way to a hidden water."
     many "Paid for the way to a hidden water {times}: {other}, {value} col."
 }
-// A life lived by the line, told once: with what was sold of the catch, and without.
-template "biography-angler" {
-    text "Lived by the line: {hours} hours by the water and {caught} fish landed."
+// The water as a working life, told once: as a living for whoever took up a trade that
+// asks for the skill, and as what was done when there was time for anyone else who
+// landed something. A clause's `text` is for one of the thing and its `many` for more.
+template "biography-water-trade" {
+    text "Lived by the line: {clauses}."
 }
-template "biography-angler-sold" {
-    text "Lived by the line: {hours} hours by the water, {caught} fish landed and {passed} of them sold."
+template "biography-water-leisure" {
+    text "Fished when there was time: {clauses}."
+}
+template "biography-water-hours" {
+    text "one hour by the water"
+    many "{count} hours by the water"
+}
+template "biography-water-caught" {
+    text "one fish landed"
+    many "{count} fish landed"
+}
+template "biography-water-best" {
+    text "the best of them {fish}"
+}
+template "biography-water-sold" {
+    text "one sold for {col} col"
+    many "{count} sold for {col} col"
+}
+template "biography-water-cooks" {
+    text "one passed to someone who cooks"
+    many "{count} passed to those who cook"
+}
+template "biography-water-traded" {
+    text "one traded away"
+    many "{count} traded away"
 }

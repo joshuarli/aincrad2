@@ -144,17 +144,42 @@ sign-ups; recurring parties; and the 15 most significant events.
 
 ### `bio` and `sample`
 
-A biography is the noticeable turning points of a life, with twelve lines as a
-display ceiling rather than a target; a sparse life stays sparse.
+A biography is what a person's days went on and the noticeable turning points
+of the life, with twelve lines as a display ceiling rather than a target; a
+sparse life stays sparse.
 `BiographyIndex` indexes player events and recognizes story patterns once per
 run, then exposes lines with text, time bounds, complete evidence IDs and, for
 lines resting on a kept fight, the fight. Templates are authored in
-`content/rules/world/biographies.kdl`; presentation requires them. The rules:
+`content/rules/world/biographies*.kdl` (and beside the leisure and fighting
+rules); presentation requires them. The rules:
 
-- Routine hunting, purchases, sales, conversation, equipment attempts, initial
-  careers, level progression and routine goal completion are not lines.
-  Failed obligations, refusals and minor trait drift need a supported consequence
-  or an explicit link to a meaningful loss.
+- No single routine event is a line: a hunt, a purchase, a sale, a conversation,
+  an equipment attempt, an initial career, level progression, routine goal
+  completion. Failed obligations, refusals and minor trait drift need a
+  supported consequence or an explicit link to a meaningful loss.
+- Routine is told once, as a working life. Each chapter is one line that spans
+  the days of it, cites no event and rests on counts: a frame and a row of
+  clauses, a clause present only where there is something to count (`text` for
+  one of the thing, `many` for more). The chapters are the field (fights won by
+  ground and companion, fights run from, spells in bed, ground explored, loot
+  sold), the town (conversations by town and partner, knowledge sold and to
+  whom, bargains and with whom, guides written), a trade at the water (hours,
+  fish, the best of them, what was sold, traded and passed to cooks) or the
+  bench (things made and the best grade, who has carried them, orders,
+  temperings), their word (promises kept and broken), where they slept and
+  with whom, what a free hour went on, and drink and what it cost. Counts come
+  from the chronicle and from the tallies each person keeps; nothing is
+  re-simulated.
+- A chapter has several frames, each true of some working lives only (hunted
+  alone, never ran, ran more than won, one ground only, most fights in the
+  world, and so on), and every true frame is offered; the row of clauses is
+  not part of what kind of line a frame is. One line of the chapter that was
+  the person's living is always told, in the rarest frame true of them: a
+  trade for whoever took one up and has something to show for it, otherwise
+  the field or the town, whichever had more of fights won or conversations.
+  The field, the town and a trade are told in one line each at most. A pastime
+  that practises the skill of the person's trade is their work: it is left out
+  of their free hours, and so is the way of life it earns.
 - Deaths, close calls, boss encounters, rescues, hidden discoveries and recorded
   consequences of losses are emphasized. Career or trait changes appear with the
   event their recorded reason references. A refusal after a broken promise keeps
@@ -177,7 +202,8 @@ lines resting on a kept fight, the fight. Templates are authored in
   lives have is told in a life with at most two rarer things and what more than
   half have only where nothing else is. A gathered line is as rare as the
   rarest thing in it. Deaths and floor clears are told first and regardless.
-  Two lines of one theme at most.
+  Two lines of one theme at most. A way of life earned and later lost is one
+  line from the one day to the other.
 - A milestone uses its exact date; a date range is for a sustained arc or for
   several events gathered into one line, never a
   run of routine receipts. Lines describe the protagonist implicitly, with

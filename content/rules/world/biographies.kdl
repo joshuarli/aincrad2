@@ -34,6 +34,9 @@ template "biography-list-more" {
 template "biography-times" {
     text "{count} times"
 }
+template "biography-times-1" {
+    text "once"
+}
 template "biography-times-2" {
     text "twice"
 }
@@ -152,7 +155,7 @@ template "biography-rescued" {
 }
 template "biography-lasting-injury" {
     text "Came away from {location} with {injury}."
-    many "Came away from {location} with {count} lasting injuries: {injury}."
+    many "Took lasting injuries in {location} {times}: {injury}."
 }
 template "biography-abandoned" {
     text "Was left on the ground in {location} when {other} ran."
