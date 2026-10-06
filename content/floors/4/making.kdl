@@ -1,0 +1,229 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 4 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "marsh-antivenom" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Marsh Antivenom" qty=2
+    difficulty 155
+    minutes 65
+    ingredient "Canal Watercress" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    in-book "Cups at the Boat Steps"
+}
+
+recipe "boatmans-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Boatman's Tonic" qty=2
+    difficulty 178
+    minutes 70
+    ingredient "Canal Soy Sauce" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "Cups at the Boat Steps"
+}
+
+recipe "floodgate-slow-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Floodgate Slow Draught" qty=2
+    difficulty 201
+    minutes 75
+    ingredient "Drowned Orchard Pear" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Cups at the Boat Steps"
+}
+
+recipe "rovia-reed-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Rovia Reed Bandage" qty=2
+    difficulty 220
+    minutes 55
+    ingredient "Canal Watercress" 1
+    fuel "fibre" 6
+    in-book "Folds That Drain"
+}
+
+recipe "rovia-flood-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Rovia Flood Net" qty=1
+    difficulty 175
+    minutes 90
+    ingredient "Canal Watercress" 1
+    fuel "fibre" 8
+    fuel "metal" 2
+    in-book "Folds That Drain"
+}
+
+recipe "rovia-reed-smoke-pot" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Rovia Reed Smoke Pot" qty=2
+    difficulty 185
+    minutes 50
+    ingredient "Reed Hearts" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    part "pot" 1
+    in-book "Cups at the Boat Steps"
+}
+
+recipe "make-rovia-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rovia Plain Sword" qty=1
+    difficulty 200
+    minutes 110
+    fuel "metal" 55
+    fuel "bone" 9
+    part "grip" 1
+    in-book "The Quay Workshop"
+}
+
+recipe "make-rovia-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rovia Plain Knife" qty=1
+    difficulty 200
+    minutes 110
+    fuel "metal" 55
+    fuel "bone" 9
+    part "grip" 1
+    in-book "The Quay Workshop"
+}
+
+recipe "make-rovia-plain-hammer" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rovia Plain Hammer" qty=1
+    difficulty 200
+    minutes 110
+    fuel "metal" 55
+    fuel "bone" 9
+    part "haft" 1
+    part "grip" 1
+    in-book "The Quay Workshop"
+}
+
+recipe "make-rovia-plain-staff" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rovia Plain Staff" qty=1
+    difficulty 200
+    minutes 110
+    fuel "metal" 55
+    fuel "bone" 9
+    part "haft" 1
+    part "grip" 1
+    in-book "The Quay Workshop"
+}
+
+recipe "make-rovia-plain-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rovia Plain Greataxe" qty=1
+    difficulty 200
+    minutes 110
+    fuel "metal" 55
+    fuel "bone" 9
+    part "haft" 1
+    part "grip" 1
+    in-book "The Quay Workshop"
+}
+
+recipe "make-rovia-plain-greatsword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rovia Plain Greatsword" qty=1
+    difficulty 200
+    minutes 110
+    fuel "metal" 55
+    fuel "bone" 9
+    part "grip" 1
+    in-book "The Quay Workshop"
+}
+
+recipe "make-rovia-plain-halberd" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rovia Plain Halberd" qty=1
+    difficulty 200
+    minutes 110
+    fuel "metal" 55
+    fuel "bone" 9
+    part "haft" 1
+    part "grip" 1
+    in-book "The Quay Workshop"
+}
+
+recipe "make-rovia-plain-armguards" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Rovia Plain Armguards" qty=1
+    difficulty 200
+    minutes 110
+    fuel "hide" 70
+    fuel "fibre" 30
+    part "fittings" 1
+    in-book "Folds That Drain"
+}
+
+recipe "make-rovia-plain-leggings" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Rovia Plain Leggings" qty=1
+    difficulty 200
+    minutes 110
+    fuel "hide" 70
+    fuel "fibre" 30
+    part "fittings" 1
+    in-book "Folds That Drain"
+}
+
+pages "Cups at the Boat Steps" {
+    teaches "marsh-antivenom"
+    teaches "boatmans-tonic"
+    teaches "floodgate-slow-draught"
+    teaches "rovia-reed-smoke-pot"
+}
+
+pages "Folds That Drain" {
+    teaches "rovia-reed-bandage"
+    teaches "rovia-flood-net"
+    teaches "make-rovia-plain-armguards"
+    teaches "make-rovia-plain-leggings"
+}
+
+pages "The Quay Workshop" {
+    teaches "make-rovia-plain-sword"
+    teaches "make-rovia-plain-knife"
+    teaches "make-rovia-plain-hammer"
+    teaches "make-rovia-plain-staff"
+    teaches "make-rovia-plain-greataxe"
+    teaches "make-rovia-plain-greatsword"
+    teaches "make-rovia-plain-halberd"
+}
+

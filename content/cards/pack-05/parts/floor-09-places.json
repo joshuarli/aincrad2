@@ -1,0 +1,910 @@
+{
+  "part": "floor-09-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "black-keep-level-1",
+      "name": "Black Keep Level 1",
+      "floor": 9,
+      "labyrinth": "black-keep",
+      "order": 1,
+      "level_min": 41,
+      "level_max": 43,
+      "stair_difficulty": 440,
+      "barred_by": "blackfang-wyvern",
+      "describe": "A square guard court has black stone paving and a line of iron pegs along one wall. Wind whistles through the empty peg holes.",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "black-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "iron-jaw-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "castle-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "watch-fort-rivet-chest"
+      ],
+      "holds": "The second peg is loose and lifts a paving slab that shelters the first stair’s search mark."
+    },
+    {
+      "card": "level",
+      "id": "black-keep-level-2",
+      "name": "Black Keep Level 2",
+      "floor": 9,
+      "labyrinth": "black-keep",
+      "order": 2,
+      "level_min": 41,
+      "level_max": 43,
+      "stair_difficulty": 480,
+      "barred_by": null,
+      "describe": "A stair room turns around a narrow shaft with openings cut at each landing. Cold air rises from the bottom and carries the smell of wet wool.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "crag-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "ash-wing-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "dark-elf-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "black-keep-wool-case"
+      ],
+      "holds": "The east opening is a dead drop; the stair continues through the opening with three old hound claw marks on its sill."
+    },
+    {
+      "card": "level",
+      "id": "black-keep-level-3",
+      "name": "Black Keep Level 3",
+      "floor": 9,
+      "labyrinth": "black-keep",
+      "order": 3,
+      "level_min": 42,
+      "level_max": 44,
+      "stair_difficulty": 520,
+      "barred_by": null,
+      "describe": "A narrow bailey runs between black walls with a broken shield rack at its far end. The rack rocks when the crosswind passes.",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "dark-elf-lancer",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "dark-elf-knight",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "basalt-ram",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "fort-angler-s-box"
+      ],
+      "holds": "The shield rack’s shadow falls across a door seam at midday, which is the only way to find the third stair from the floor."
+    },
+    {
+      "card": "level",
+      "id": "black-keep-level-4",
+      "name": "Black Keep Level 4",
+      "floor": 9,
+      "labyrinth": "black-keep",
+      "order": 4,
+      "level_min": 42,
+      "level_max": 44,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "The fourth level has two short towers linked by a covered bridge, and sleet taps the roof tiles above. The bridge floor slopes toward the keep.",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "blackrock-crawler",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "ridge-vulture",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "basalt-web-spider",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "watch-fort-inner-store"
+      ],
+      "holds": "A short iron chain beneath the bridge rail marks the side passage to the stair and keeps a party from following the exposed roof."
+    },
+    {
+      "card": "level",
+      "id": "black-keep-level-5",
+      "name": "Black Keep Level 5",
+      "floor": 9,
+      "labyrinth": "black-keep",
+      "order": 5,
+      "level_min": 42,
+      "level_max": 44,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "A cold store holds racks of wool, empty oil jars and one sealed inner door. Frost has formed in a line beneath its hinge.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "dark-elf-knight",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 28
+        },
+        {
+          "monster": "ridge-vulture",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 26
+        },
+        {
+          "monster": "basalt-web-spider",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 24
+        },
+        {
+          "monster": "keep-door-bearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 22
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-cold-audience-pay-chest"
+      ],
+      "holds": "The frost ends at a loose lower hinge pin; lifting it opens the stair without forcing the barred door."
+    },
+    {
+      "card": "level",
+      "id": "black-keep-level-6",
+      "name": "Black Keep Level 6",
+      "floor": 9,
+      "labyrinth": "black-keep",
+      "order": 6,
+      "level_min": 42,
+      "level_max": 44,
+      "stair_difficulty": 640,
+      "barred_by": null,
+      "describe": "The last landing is a roofed court where chains hang from beams above a black dais. Every chain turns toward the same draft.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "castle-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "crag-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "keep-door-bearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair to the audience room is behind the dais; the chain nearest the north wall points away from it and marks the false door."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "black-moor",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The moor has no deep shelter, and sleet beads on black grass before wind pushes it across the open ground."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "basalt-steps",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The narrow shelves expose a fighter to crosswind, and their fractured lips hide a sudden drop beyond the next step."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "hound-fields",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The walls hide a crouched approach but do not break the wind, which sweeps across the fields cold and unsteady."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "wyvern-crags",
+      "ground": [
+        "heights",
+        "narrow",
+        "overlooked"
+      ],
+      "note": "Wind cuts across the exposed crags, and the broken ridge narrows each approach to a ledge above open air."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "old-watch-fort",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "Dusty floors slope toward gaps in the tower wall, and cramped turns prevent a party from changing places easily."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "queens-way",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The hidden road lies beyond the windbreak, but basalt walls make its bends blind and easy to hold."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 9,
+      "of": [
+        {
+          "creature": "black-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "iron-jaw-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "castle-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "crag-wyvern",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "ash-wing-wyvern",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "dark-elf-soldier",
+          "kinds": [
+            "elf",
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "dark-elf-lancer",
+          "kinds": [
+            "elf",
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "dark-elf-knight",
+          "kinds": [
+            "elf",
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "basalt-ram",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "blackrock-crawler",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "ridge-vulture",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "basalt-web-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "keep-door-bearer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "blackfang-wyvern",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "varang-the-black-wyvern",
+          "kinds": [
+            "bird"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "wyvern-burn-salve",
+      "name": "Wyvern Burn Salve",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "This highland bilberry draught is called Wyvern Burn Salve; its 810 vitality comes back over 1800 ticks. It gives no protection from poison and sets no bone.",
+      "heals": 810,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4296,
+      "sold_by": [
+        "karn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 355,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "highland-bilberry",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "ridge-tonic",
+      "name": "Ridge Tonic",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Ridge Tonic is a small bog myrtle tips infusion that gives hasted for 600 ticks. It restores no vitality and mends no armor.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 5370,
+      "sold_by": [
+        "karn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 378,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "ridge-kale",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "blackland-draught",
+      "name": "Blackland Draught",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "nerve-draught",
+      "describe": "A bitter bog myrtle tips tea called Blackland Draught ends the shaken state. It gives no strength, closes no wound and restores no vitality.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 2280,
+      "sold_by": [
+        "karn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 401,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "black-heather-tips",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "karn-ash-antidote",
+      "name": "Karn Ash Antidote",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Karn apothecaries pound bog myrtle tips into Karn Ash Antidote to draw out poison and keep it from taking hold for 720 ticks. It does not stop bleeding.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 720,
+      "price": 2500,
+      "sold_by": [
+        "karn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 420,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "bog-myrtle-tips",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "karn-wool-smoke-pot",
+      "name": "Karn Wool Smoke Pot",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A lidded pot of bog myrtle and wool scraps makes dense smoke in a black-iron doorway and gives a party room to withdraw.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 420,
+      "price": 2380,
+      "sold_by": [
+        "karn-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 385,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "bog-myrtle-tips",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "karn-bilberry-fire-flask",
+      "name": "Karn Bilberry Fire Flask",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A small oil flask bursts against dry fort timber and burns briefly; it is poor against wet basalt and wyvern scale.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 2550,
+      "sold_by": [
+        "karn-apothecary"
+      ],
+      "making": {
+        "craft": "smithing",
+        "station": "forge",
+        "difficulty": 395,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "yellow-cloudberry",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "cask",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "karn-hearth-end-room",
+      "name": "Karn Hearth End Room",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 7730,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room beside the old ridge hearth stays warmer than the stone street outside.",
+      "drawback": "The householder banks the fire early and the warmth fades before morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "karn-wool-window-room",
+      "name": "Karn Wool Window Room",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 9019,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A weaver lets a room above folded wool with a view of the sheltered wall.",
+      "drawback": "The shutters stay closed against sleet and wool dust gathers at the sill."
+    },
+    {
+      "card": "dwelling",
+      "id": "karn-old-road-room",
+      "name": "Karn Old Road Room",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 10307,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A clerk’s spare room faces the old road and has a desk deep enough for maps.",
+      "drawback": "Hounds pass the road at changing hours and their collar bells carry up the wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "karn-deep-bath-room",
+      "name": "Karn Deep Bath Room",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 11596,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 5,
+      "describe": "Two beds share a stone bath kept warm from a covered hearth.",
+      "drawback": "The bathing hour is short when the town stores fuel for winter."
+    },
+    {
+      "card": "dwelling",
+      "id": "veld-coal-stair-room",
+      "name": "Veld Coal Stair Room",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "let-room",
+      "rent_weekly": 12884,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "cellar"
+      ],
+      "furnish_slots": 4,
+      "describe": "A small room above the coal stair has a sheltered door and a dry place for boots.",
+      "drawback": "Coal dust works into the bedding despite the lidded bin."
+    },
+    {
+      "card": "dwelling",
+      "id": "veld-bilberry-room",
+      "name": "Veld Bilberry Room",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "let-room",
+      "rent_weekly": 14173,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "The bilberry keeper rents a clean room with a shelf for fruit baskets.",
+      "drawback": "The harvest occupies the stair landing for several weeks."
+    },
+    {
+      "card": "dwelling",
+      "id": "veld-pantry-window-room",
+      "name": "Veld Pantry Window Room",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "let-room",
+      "rent_weekly": 15461,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "larder",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A pantry room looks across the fortified village lane toward the pasture wall.",
+      "drawback": "The window faces the gate and admits every horn call from the road."
+    },
+    {
+      "card": "dwelling",
+      "id": "veld-warm-loft-room",
+      "name": "Veld Warm Loft Room",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "let-room",
+      "rent_weekly": 16750,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "loom",
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A weaver’s upper room is lined with wool and has a small bench under the rafters.",
+      "drawback": "The roof loses heat quickly after the loom fire is banked."
+    },
+    {
+      "card": "dwelling",
+      "id": "karn-sheltered-wall-house",
+      "name": "Karn Sheltered Wall House",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "lease",
+      "rent_weekly": 46707,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A six-bed house against the ridge has a kitchen and cellar suited to a company’s stores.",
+      "drawback": "The outer wall sweats in a thaw and the cellar door sticks in frost."
+    },
+    {
+      "card": "dwelling",
+      "id": "veld-oat-cellar-house",
+      "name": "Veld Oat Cellar House",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "lease",
+      "rent_weekly": 54760,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long village house has a cellar and larder beneath a dry common room.",
+      "drawback": "The oat sacks leave little space to turn at the foot of the stairs."
+    },
+    {
+      "card": "dwelling",
+      "id": "karn-rivet-square-house",
+      "name": "Karn Rivet Square House",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "lease",
+      "rent_weekly": 62813,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "shopfront",
+        "stable"
+      ],
+      "furnish_slots": 6,
+      "describe": "A former smithy has a forge and shopfront facing the covered square.",
+      "drawback": "The forge rings through the neighboring rooms while armor is being fitted."
+    },
+    {
+      "card": "dwelling",
+      "id": "veld-south-pasture-house",
+      "name": "Veld South Pasture House",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "lease",
+      "rent_weekly": 70866,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "stable",
+        "garden"
+      ],
+      "furnish_slots": 6,
+      "describe": "A six-bed lease at the pasture gate has a kitchen and a stable for a company’s mounts.",
+      "drawback": "The gate opens before sunrise and the stable animals stamp through the wall."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The shelf of floor 10: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Viper Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6872
+        sell-price 1718
+    }
+
+    remedy "Viper Antidote" {
+        kind "antidote"
+        describe "Viper Antidote is a bitter mash of young bamboo shoots and vinegar that ends poisoning and wards off another dose for 900 ticks. It will not close a wound."
+    }
+
+    item "Steady-Hand Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8590
+        sell-price 2147
+    }
+
+    remedy "Steady-Hand Tonic" {
+        kind "tonic"
+        describe "Young bamboo shoots give Steady Hand Tonic its pale brew. A cup grants hasted for 600 ticks on the hill crossings but cannot heal the drinker."
+    }
+
+    item "Banner Hall Slow Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3590
+        sell-price 897
+    }
+
+    remedy "Banner Hall Slow Draught" {
+        kind "slow-draught"
+        heals 880
+        describe "Red-gate persimmon thickens the measured dose of Banner Hall Slow Draught. Its 880 vitality returns over 1800 ticks; the drink neither clears venom nor staunches bleeding."
+    }
+
+    item "Sazanka Bamboo Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3810
+        sell-price 952
+    }
+
+    remedy "Sazanka Bamboo Bandage" {
+        kind "bandage"
+        condition "dressed"
+        describe "Sazanka tailors sew Sazanka Bamboo Bandage from firm fibre, with young bamboo shoots worked into the pad. It stops bleeding but treats neither poison nor a fracture."
+    }
+
+    item "Sazanka Bamboo Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3690
+        sell-price 922
+    }
+
+    remedy "Sazanka Bamboo Net" {
+        kind "net"
+        describe "A bamboo-ribbed hand net catches a viper or boar snout long enough to pass a narrow stair landing."
+    }
+
+    item "Sazanka Mugwort Venom Phial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3860
+        sell-price 965
+    }
+
+    remedy "Sazanka Mugwort Venom Phial" {
+        kind "venom-phial"
+        describe "A small lacquered phial carries a bitter edge coating for a serpent-folk blade; it cannot poison a blunt strike."
+    }
+
+}
+
+battle {
+    item "viper-antidote" ability="drink-antidote" mirrors-item="Viper Antidote"
+    item "steady-hand-tonic" ability="drink-tonic" mirrors-item="Steady-Hand Tonic"
+    item "banner-hall-slow-draught" ability="drink-slow-draught" mirrors-item="Banner Hall Slow Draught"
+    item "sazanka-bamboo-bandage" ability="bind-wound" mirrors-item="Sazanka Bamboo Bandage"
+    item "sazanka-bamboo-net" ability="throw-net" mirrors-item="Sazanka Bamboo Net"
+    item "sazanka-mugwort-venom-phial" ability="coat-blade" mirrors-item="Sazanka Mugwort Venom Phial"
+}

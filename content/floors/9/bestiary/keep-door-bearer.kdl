@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Keep Door Bearer. Keep Door Bearer is a dark elf porter in iron shoulder plates carrying a gate bar, distinguished by a blue mark painted on the bar's square end. A first encounter in Black Keep usually begins at the stair bar drive.
+
+world {
+    monster "Keep Door Bearer" {
+        level 43
+        col-min 2196
+        col-max 2456
+        drop "Dark Elf Rivet" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "keep-door-bearer-opening-sign"
+    cue "keep-door-bearer-strike-showing"
+    cue "keep-door-bearer-second-shift"
+
+    // Keep Door Bearer sets the bar across the stair and drives it into whoever hurt the guard.
+    ability "keep-door-bearer-stair-bar-drive" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="keep-door-bearer-opening-sign" specificity=1
+        telegraph at=9 cue="keep-door-bearer-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Keep Door Bearer turns its plated back toward the line and keeps the doorway shut.
+    ability "keep-door-bearer-doorway-back-check" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="keep-door-bearer-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "keep-door-bearer-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="mace" power=4 channel="blunt" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "keep-door-bearer-stair-bar-drive"
+        grants "keep-door-bearer-doorway-back-check"
+    }
+
+    // The stair bar drive begins as soon as a blue mark painted on the bar's square end points toward a gap in the party.
+    species "keep-door-bearer" body="humanoid" doctrine="kobold-guard" bulk=920 tags="humanoid guardian" mirrors-monster="Keep Door Bearer" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        carries "keep-door-bearer-weapon-1"
+        carries "dark-elf-cuirass"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "keep-door-bearer-opening-sign" "a blue mark painted on the bar's square end"
+    term "cue" "keep-door-bearer-strike-showing" "stair-bar drive"
+    term "cue" "keep-door-bearer-second-shift" "the keep door bearer shifting toward black keep"
+    term "ability" "keep-door-bearer-stair-bar-drive" "stair bar drive"
+    term "ability" "keep-door-bearer-doorway-back-check" "doorway back check"
+    term "equipment" "keep-door-bearer-weapon-1" "mace"
+    term "species" "keep-door-bearer" "keep door bearer" plural="keep door bearers"
+}

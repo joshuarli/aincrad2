@@ -1,0 +1,90 @@
+// Imported from content cards.
+// The shelf of floor 5: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Shock Salts" {
+        rarity "common"
+        kind "consumable"
+        buy-price 656
+        sell-price 164
+    }
+
+    remedy "Shock Salts" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+        describe "Grave marjoram lends its smell to Shock Salts, a brief dose for hands left shaken in the ruins. Neither lost vitality nor poison is treated."
+    }
+
+    item "Stoneguard Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 820
+        sell-price 205
+    }
+
+    remedy "Stoneguard Tonic" {
+        kind "tonic"
+        describe "The grave-marjoram cup called Stoneguard Tonic gives hasted for 600 ticks along Karluin's broken approaches. A sword wound receives no healing from it."
+    }
+
+    item "Catacomb Slow Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 430
+        sell-price 107
+    }
+
+    remedy "Catacomb Slow Draught" {
+        kind "slow-draught"
+        heals 530
+        describe "Wash dates are simmered for Catacomb Slow Draught, returning 530 vitality across 1800 ticks on the climb. Venom and bleeding need a different remedy."
+    }
+
+    item "Karluin Caper Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 650
+        sell-price 162
+    }
+
+    remedy "Karluin Caper Antidote" {
+        kind "antidote"
+        describe "The grave-marjoram dose in Karluin Caper Antidote clears poisoning and holds off another dose for 720 ticks. It offers no help with setting bone."
+    }
+
+    item "Karluin Ash Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 530
+        sell-price 132
+    }
+
+    remedy "Karluin Ash Smoke Pot" {
+        kind "smoke-pot"
+        describe "A lidded clay pot of grave marjoram throws smoke across a narrow door, giving a party room to change places."
+    }
+
+    item "Karluin Fig Fire Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 700
+        sell-price 175
+    }
+
+    remedy "Karluin Fig Fire Flask" {
+        kind "fire-flask"
+        describe "A small oil flask with a clay stopper breaks against a stone page or dry bone pile and burns for a brief interval."
+    }
+
+}
+
+battle {
+    item "shock-salts" ability="drink-nerve" mirrors-item="Shock Salts"
+    item "stoneguard-tonic" ability="drink-tonic" mirrors-item="Stoneguard Tonic"
+    item "catacomb-slow-draught" ability="drink-slow-draught" mirrors-item="Catacomb Slow Draught"
+    item "karluin-caper-antidote" ability="drink-antidote" mirrors-item="Karluin Caper Antidote"
+    item "karluin-ash-smoke-pot" ability="throw-smoke" mirrors-item="Karluin Ash Smoke Pot"
+    item "karluin-fig-fire-flask" ability="throw-flask" mirrors-item="Karluin Fig Fire Flask"
+}

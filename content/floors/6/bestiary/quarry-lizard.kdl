@@ -1,44 +1,53 @@
 // Imported from content cards.
-// Quarry Lizard. Quarry Lizard belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Quarry Lizard. Quarry Lizard is a grey quarry lizard with pale eyes and blunt stone-colored scales, marked by a white dust line along the jaw hinge. On Sun Quarry, it opens with its bench shadow bite.
 
 world {
     monster "Quarry Lizard" {
         level 25
-        col-min 524
-        col-max 1048
-        drop "Quarry Scale" chance=650 quantity=1
+        col-min 563
+        col-max 793
+        drop "Quarry Scale" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "lizard-claws-spread"
-    cue "lizard-tail-stiff"
+    cue "quarry-lizard-opening-sign"
+    cue "quarry-lizard-strike-showing"
+    cue "quarry-lizard-second-shift"
 
-    // rock-scramble bite
-    ability "lizard-rock-scramble" tags="melee heavy pointed natural" {
+    // Quarry Lizard lies flat against a quarry bench and bites the boot crossing its shadow.
+    ability "quarry-lizard-bench-shadow-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=19 resolve=2 recovery=28
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2450 accuracy=2 channel="pierce" {
-            on-hit {
-                effect "apply-status" "off-balance" ticks=19
-            }
-        }
-        telegraph at=0 cue="lizard-claws-spread" specificity=1
-        telegraph at=11 cue="lizard-tail-stiff" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="quarry-lizard-opening-sign" specificity=1
+        telegraph at=9 cue="quarry-lizard-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "quarry-lizard-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "lizard-rock-scramble"
+    // Quarry Lizard runs along the bench edge with its body pressed to the wall.
+    ability "quarry-lizard-wall-line-run" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="quarry-lizard-second-shift" specificity=1
+        cooldown 120
     }
 
-    equipment "quarry-lizard-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "quarry-lizard-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "quarry-lizard-bench-shadow-bite"
+        grants "quarry-lizard-wall-line-run"
+    }
+
+    equipment "quarry-lizard-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -46,33 +55,36 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch lizard rock scramble: its late tell is the safest moment to commit a dodge or counter.
-    species "quarry-lizard" body="lizard" doctrine="cautious" bulk=1100 tags="lizard skirmisher" mirrors-monster="Quarry Lizard" {
+    // White jaw dust parts beneath the quarry bench before its teeth meet the crossing boot.
+    species "quarry-lizard" body="lizard" doctrine="cautious" bulk=930 tags="beast lizard skirmisher" mirrors-monster="Quarry Lizard" {
         attribute "might" 11
-        attribute "agility" 13
-        attribute "endurance" 11
-        attribute "perception" 12
+        attribute "agility" 11
+        attribute "endurance" 10
+        attribute "perception" 11
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "quarry-lizard-jaws"
-        natural "quarry-lizard-tail"
+        natural "quarry-lizard-weapon-1"
+        natural "quarry-lizard-weapon-2"
         natural "quarry-lizard-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "lizard-claws-spread" "all four claws spreading flat on the rock"
-    term "cue" "lizard-tail-stiff" "the tail stiffening straight behind"
-    term "ability" "lizard-rock-scramble" "rock-scramble bite"
-    term "equipment" "quarry-lizard-jaws" "jaws"
-    term "equipment" "quarry-lizard-tail" "tail"
+    term "cue" "quarry-lizard-opening-sign" "a white dust line along the jaw hinge"
+    term "cue" "quarry-lizard-strike-showing" "bench-shadow bite"
+    term "cue" "quarry-lizard-second-shift" "the quarry lizard shifting toward sun quarry"
+    term "ability" "quarry-lizard-bench-shadow-bite" "bench shadow bite"
+    term "ability" "quarry-lizard-wall-line-run" "wall line run"
+    term "equipment" "quarry-lizard-weapon-1" "jaws"
+    term "equipment" "quarry-lizard-weapon-2" "tail"
     term "species" "quarry-lizard" "quarry lizard" plural="quarry lizards"
 }

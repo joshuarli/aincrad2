@@ -1,0 +1,495 @@
+{
+  "part": "floor-06-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "sun-quarry",
+      "floor": 6,
+      "name": "Sun Quarry",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 25,
+      "level_max": 28,
+      "description": "White quarry benches descend in broad steps with no shade between them. The cut faces shine hard enough to hide a moving lizard against the glare.",
+      "connects": [
+        {
+          "to": "split-ravine",
+          "minutes": 30
+        },
+        {
+          "to": "stachion",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quarry-lizard",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "chisel-golem",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "scree-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "split-ravine",
+      "floor": 6,
+      "name": "Split Ravine",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 26,
+      "level_max": 29,
+      "description": "Two stone shelves face each other across a crack that swallows sound before it reaches the bottom. A rope rail runs only along the lower shelf.",
+      "connects": [
+        {
+          "to": "gosukai",
+          "minutes": 25
+        },
+        {
+          "to": "red-canyon",
+          "minutes": 30
+        },
+        {
+          "to": "sun-quarry",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "redscale-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "razor-kite",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "canyon-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "red-canyon",
+      "floor": 6,
+      "name": "Red Canyon",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 27,
+      "level_max": 30,
+      "description": "Red stone ribs divide the canyon into short gullies, each ending at a blind wall or a sharp turn. Dry brush collects in the lee of the tallest spires.",
+      "connects": [
+        {
+          "to": "cliff-road",
+          "minutes": 30
+        },
+        {
+          "to": "gale-cleft",
+          "minutes": 20
+        },
+        {
+          "to": "split-ravine",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quarry-lizard",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "stoneback-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "cliff-vulture",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "cliff-road",
+      "floor": 6,
+      "name": "Cliff Road",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 28,
+      "level_max": 31,
+      "description": "A cart road clings to the sheer wall below a row of nesting ledges. Its outer wheel track has crumbled away in several places.",
+      "connects": [
+        {
+          "to": "mason-vault",
+          "minutes": 30
+        },
+        {
+          "to": "red-canyon",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cliff-vulture",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "razor-kite",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "redscale-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "mason-vault",
+      "floor": 6,
+      "name": "Mason Vault",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 29,
+      "level_max": 31,
+      "description": "Half-finished statues stand in a cool underground store, each with a tool groove left open in its joints. Dust gathers in clean lines below the ceiling slots.",
+      "connects": [
+        {
+          "to": "cliff-road",
+          "minutes": 30
+        },
+        {
+          "to": "pentagonal-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "quarry-golem",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "block-warden",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "stone-tick",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "gale-cleft",
+      "floor": 6,
+      "name": "Gale Cleft",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 30,
+      "level_max": 31,
+      "description": "A wind-cut crack opens behind a hanging slab, though the gust inside can be heard before the dark seam is found. Pale grit runs uphill over its floor.",
+      "connects": [
+        {
+          "to": "red-canyon",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "stoneback-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "chisel-golem",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "block-warden",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-plain-sword",
+      "name": "Stachion Plain Sword",
+      "type": "sword",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 255,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 1575,
+      "sell_price": 525,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "Cut for the quarry benches, this Stachion plain sword has a modest finish; the straight blade has a round guard that will not catch a towline or a sleeve."
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-plain-rapier",
+      "name": "Stachion Plain Rapier",
+      "type": "rapier",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "pierce",
+      "accuracy": 6,
+      "penetration": 260,
+      "durability": 261,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 1638,
+      "sell_price": 546,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "Cut for the quarry benches, this Stachion plain rapier has a modest finish; its narrow point fits between layered coats and does not crowd a shield arm."
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-plain-knife",
+      "name": "Stachion Plain Knife",
+      "type": "knife",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 266,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 1701,
+      "sell_price": 567,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "Cut for the quarry benches, this Stachion plain knife has a modest finish; a short grip leaves the other hand free to catch a ladder or branch."
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-plain-mace",
+      "name": "Stachion Plain Mace",
+      "type": "mace",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 272,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 1764,
+      "sell_price": 588,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "Cut for the quarry benches, this Stachion plain mace has a modest finish; a plain iron head turns a blow toward the joints of a shell or coat."
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-plain-hand-axe",
+      "name": "Stachion Plain Hand Axe",
+      "type": "hand-axe",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 278,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 1827,
+      "sell_price": 609,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "Cut for the quarry benches, this Stachion plain hand axe has a modest finish; a compact haft fits beneath a belt and clears a boat rail."
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-plain-greataxe",
+      "name": "Stachion Plain Greataxe",
+      "type": "greataxe",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 283,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 1890,
+      "sell_price": 630,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "Cut for the quarry benches, this Stachion plain great axe has a modest finish; the long haft gives the edge a broad arc but needs room to turn."
+    },
+    {
+      "card": "weapon",
+      "id": "stachion-plain-greatsword",
+      "name": "Stachion Plain Greatsword",
+      "type": "greatsword",
+      "floor": 6,
+      "rarity": "common",
+      "power": 7,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 289,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 1953,
+      "sell_price": 651,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-smith"
+        }
+      ],
+      "flavor": "Cut for the quarry benches, this Stachion plain greatsword has a modest finish; the straight two-handed blade reaches across the width of a narrow stair."
+    },
+    {
+      "card": "armor",
+      "id": "stachion-plain-armguards",
+      "name": "Stachion Plain Armguards",
+      "floor": 6,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 281,
+      "buy_price": 5181,
+      "sell_price": 1727,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-armorer"
+        }
+      ],
+      "flavor": "Stachion arm wraps fit under a stoneworker's sleeve and leave the elbow clear."
+    },
+    {
+      "card": "armor",
+      "id": "stachion-plain-leggings",
+      "name": "Stachion Plain Leggings",
+      "floor": 6,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 287,
+      "buy_price": 5424,
+      "sell_price": 1808,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stachion-armorer"
+        }
+      ],
+      "flavor": "Gosukai hide leggings take the scrape of a quarry stair without binding the knee."
+    }
+  ]
+}

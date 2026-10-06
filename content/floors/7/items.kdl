@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Salt-Bite Salve" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 1676
-        sell-price 545
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Riverwind Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 2095
-        sell-price 628
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Volupta Gaming Token" {
         rarity "uncommon"
@@ -209,6 +193,110 @@ world {
         sell-price 1342
     }
 
+    // The sunscale jawplate weights a short mace head, with salt dried white in the former tooth sockets.
+    item "Sunscale Cove Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 282
+        buy-price 0
+        sell-price 5370
+    }
+
+    // Rixio's straight blades have rounded guards without crevices for salt to settle in; spray dries along the bare iron.
+    item "Rixio Plain Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 275
+        buy-price 2517
+        sell-price 839
+    }
+
+    // A small knife with rough cord under the fingers, leaving the second hand free to catch the wet bank.
+    item "Rixio Plain Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 281
+        buy-price 2619
+        sell-price 873
+    }
+
+    // There is no ornament on the square hammerhead; its broad iron face takes the shore's salt pits plainly.
+    item "Rixio Plain Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 286
+        buy-price 2721
+        sell-price 907
+    }
+
+    // The short axe handle lies below a boatman's belt and can be drawn without knocking a low gunwale.
+    item "Rixio Plain Hand Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 292
+        buy-price 2823
+        sell-price 941
+    }
+
+    // Oiled wood carries a wide, plain edge; turning it requires the open beach rather than a crowded riverboat.
+    item "Rixio Plain Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 298
+        buy-price 2925
+        sell-price 975
+    }
+
+    // Salt spray leaves a white line down the long blade, which reaches from one side of a beach stair to the other.
+    item "Rixio Plain Greatsword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 303
+        buy-price 3027
+        sell-price 1009
+    }
+
+    // A narrow hookless axe head shares a socket with the point, kept simple so the shore patrol can scrub off dried salt.
+    item "Rixio Plain Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 309
+        buy-price 3129
+        sell-price 1043
+    }
+
     // Regional mail protection made for the hazards of Floor 7.
     item "Riverguard Helm" {
         rarity "common"
@@ -259,6 +347,26 @@ world {
         sell-price 4123
     }
 
+    // Rixio arm guards are cut short at the palm so a wet towline can still be caught.
+    item "Rixio Plain Armguards" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 311
+        buy-price 8289
+        sell-price 2763
+    }
+
+    // Rixio hide leggings have a smooth outer seam that does not snag on salt grass.
+    item "Rixio Plain Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 317
+        buy-price 8682
+        sell-price 2894
+    }
+
 }
 
 battle {    item "coast-draught" ability="drink-draught" mirrors-item="Coast Draught"
@@ -300,6 +408,39 @@ battle {    item "coast-draught" ability="drink-draught" mirrors-item="Coast Dra
     equipment "igneous-greatblade" slot="main-hand" integrity=316 encumbrance=10 tags="able-to-parry" mirrors-item="Igneous Greatblade" {
         weapon family="greatsword" power=31 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "sunscale-cove-maul" slot="main-hand" integrity=282 encumbrance=8 tags="able-to-parry" mirrors-item="Sunscale Cove Maul" {
+        weapon family="mace" power=27 channel="blunt" penetration=180 reach=0 hands=1 block=4
+    }
+
+    equipment "rixio-plain-sword" slot="main-hand" integrity=275 encumbrance=5 tags="able-to-parry" mirrors-item="Rixio Plain Sword" {
+        weapon family="sword" power=25 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "rixio-plain-knife" slot="main-hand" integrity=281 encumbrance=2 tags="able-to-parry" mirrors-item="Rixio Plain Knife" {
+        weapon family="knife" power=25 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "rixio-plain-hammer" slot="main-hand" integrity=286 encumbrance=8 tags="able-to-parry" mirrors-item="Rixio Plain Hammer" {
+        weapon family="hammer" power=25 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "rixio-plain-hand-axe" slot="main-hand" integrity=292 encumbrance=4 tags="able-to-parry" mirrors-item="Rixio Plain Hand Axe" {
+        weapon family="hand-axe" power=25 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "rixio-plain-greataxe" slot="main-hand" integrity=298 encumbrance=10 tags="able-to-parry" mirrors-item="Rixio Plain Greataxe" {
+        weapon family="greataxe" power=27 channel="slash" penetration=130 reach=1 hands=2 block=5
+    }
+
+    equipment "rixio-plain-greatsword" slot="main-hand" integrity=303 encumbrance=10 tags="able-to-parry" mirrors-item="Rixio Plain Greatsword" {
+        weapon family="greatsword" power=27 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "rixio-plain-halberd" slot="main-hand" integrity=309 encumbrance=9 tags="able-to-parry" mirrors-item="Rixio Plain Halberd" {
+        weapon family="halberd" power=26 channel="pierce" penetration=240 reach=1 hands=2 block=5
     }
 
     equipment "riverguard-helm" slot="head" integrity=306 encumbrance=3 mirrors-item="Riverguard Helm" {
@@ -352,6 +493,24 @@ battle {    item "coast-draught" ability="drink-draught" mirrors-item="Coast Dra
             protection "fire" 1
         }
     }
+
+    equipment "rixio-plain-armguards" slot="arms" integrity=311 encumbrance=4 mirrors-item="Rixio Plain Armguards" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "rixio-plain-leggings" slot="legs" integrity=317 encumbrance=5 mirrors-item="Rixio Plain Leggings" {
+        armor layer=1 {
+            covers "leg" 810
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
 }
 
 text {
@@ -363,9 +522,19 @@ text {
     term "equipment" "palmwood-staff" "Palmwood Staff"
     term "equipment" "estuary-halberd" "Estuary Halberd"
     term "equipment" "igneous-greatblade" "Igneous Greatblade"
+    term "equipment" "sunscale-cove-maul" "Sunscale Cove Maul"
+    term "equipment" "rixio-plain-sword" "Rixio Plain Sword"
+    term "equipment" "rixio-plain-knife" "Rixio Plain Knife"
+    term "equipment" "rixio-plain-hammer" "Rixio Plain Hammer"
+    term "equipment" "rixio-plain-hand-axe" "Rixio Plain Hand Axe"
+    term "equipment" "rixio-plain-greataxe" "Rixio Plain Greataxe"
+    term "equipment" "rixio-plain-greatsword" "Rixio Plain Greatsword"
+    term "equipment" "rixio-plain-halberd" "Rixio Plain Halberd"
     term "equipment" "riverguard-helm" "Riverguard Helm"
     term "equipment" "lizard-scale-coat" "Lizard Scale Coat"
     term "equipment" "tide-bracers" "Tide Bracers"
     term "equipment" "dune-greaves" "Dune Greaves"
     term "equipment" "sunscale-shield" "Sunscale Shield"
+    term "equipment" "rixio-plain-armguards" "Rixio Plain Armguards"
+    term "equipment" "rixio-plain-leggings" "Rixio Plain Leggings"
 }

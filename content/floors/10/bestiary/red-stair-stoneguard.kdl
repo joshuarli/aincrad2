@@ -1,0 +1,77 @@
+// Imported from content cards.
+// Red Stair Stoneguard. Red Stair Stoneguard is a narrow stone guardian built from red gate blocks, distinguished by a clean diagonal seam across the left cheek block. A first encounter in Thousand Snake Castle usually begins at the gate block feint.
+
+world {
+    monster "Red Stair Stoneguard" {
+        level 48
+        col-min 3496
+        col-max 3796
+        drop "Castle Rivet" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "red-stair-stoneguard-opening-sign"
+    cue "red-stair-stoneguard-strike-showing"
+    cue "red-stair-stoneguard-second-shift"
+
+    // Red Stair Stoneguard turns its square shoulder into the stair and feints with a hand-sized stone.
+    ability "red-stair-stoneguard-gate-block-feint" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="red-stair-stoneguard-opening-sign" specificity=1
+        telegraph at=9 cue="red-stair-stoneguard-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Red Stair Stoneguard shifts one block foot to leave a gap, then closes it on the first pursuer.
+    ability "red-stair-stoneguard-stair-gap-close" tags="melee movement blunt natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="red-stair-stoneguard-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "red-stair-stoneguard-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="staff" power=5 channel="blunt" penetration=150 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "red-stair-stoneguard-gate-block-feint"
+        grants "red-stair-stoneguard-stair-gap-close"
+    }
+
+    // The gate block feint begins as soon as a clean diagonal seam across the left cheek block points toward a gap in the party.
+    species "red-stair-stoneguard" body="giant" doctrine="duelist" bulk=2050 tags="giant ambusher" mirrors-monster="Red Stair Stoneguard" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        carries "red-stair-stoneguard-weapon-1"
+        carries "serpent-scale-do"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "red-stair-stoneguard-opening-sign" "a clean diagonal seam across the left cheek block"
+    term "cue" "red-stair-stoneguard-strike-showing" "gate-block feint"
+    term "cue" "red-stair-stoneguard-second-shift" "the red stair stoneguard shifting toward thousand snake castle"
+    term "ability" "red-stair-stoneguard-gate-block-feint" "gate block feint"
+    term "ability" "red-stair-stoneguard-stair-gap-close" "stair gap close"
+    term "equipment" "red-stair-stoneguard-weapon-1" "staff"
+    term "species" "red-stair-stoneguard" "red stair stoneguard" plural="red stair stoneguards"
+}

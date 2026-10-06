@@ -1,52 +1,61 @@
 // Imported from content cards.
-// Dark Elf Lancer. Dark Elf Lancer belongs to the elf family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Dark Elf Lancer. Dark Elf Lancer is a dark elf lancer with a narrow steel point and a grey mantle; a pair of bone toggles at the collar is the surest mark of it on Old Watch Fort. Its opening attack is called the shield gap thrust.
 
 world {
     monster "Dark Elf Lancer" {
         level 40
-        col-min 2148
-        col-max 4296
-        drop "Wyvern Membrane" chance=650 quantity=1
+        col-min 2193
+        col-max 2443
+        drop "Dark Elf Rivet" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "varang-one-wing-high"
-    cue "varang-body-roll"
+    cue "dark-elf-lancer-opening-sign"
+    cue "dark-elf-lancer-strike-showing"
+    cue "dark-elf-lancer-second-shift"
 
-    // black wing cleave
-    ability "varang-wing-cleave" tags="melee area edged natural" {
-        intent "damage" "area"
-        phases startup=23 resolve=3 recovery=35
-        cost stamina=15
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1450 accuracy=-3 channel="slash" {
-            on-hit {
-                effect "push" bands=1
-            }
-        }
-        telegraph at=0 cue="varang-one-wing-high" specificity=1
-        telegraph at=15 cue="varang-body-roll" specificity=3
+    // Dark Elf Lancer measures the exposed gap between two shields and thrusts through it.
+    ability "dark-elf-lancer-shield-gap-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="dark-elf-lancer-opening-sign" specificity=1
+        telegraph at=9 cue="dark-elf-lancer-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "dark-elf-lancer-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+    // Dark Elf Lancer withdraws along a basalt step before the return blow can land.
+    ability "dark-elf-lancer-step-back-withdraw" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="dark-elf-lancer-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "dark-elf-lancer-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="spear" power=4 channel="pierce" penetration=220 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
-        grants "varang-wing-cleave"
+        grants "dark-elf-lancer-shield-gap-thrust"
+        grants "dark-elf-lancer-step-back-withdraw"
     }
 
-    // Watch varang wing cleave: its late tell is the safest moment to commit a dodge or counter.
-    species "dark-elf-lancer" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Dark Elf Lancer" {
+    // Two bone collar toggles come level with the spear as the lancer chooses a shield gap.
+    species "dark-elf-lancer" body="humanoid" doctrine="skilled" bulk=920 tags="elf humanoid skirmisher" mirrors-monster="Dark Elf Lancer" {
         attribute "might" 12
-        attribute "agility" 14
-        attribute "endurance" 12
-        attribute "perception" 13
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "dark-elf-lancer-blade"
+        carries "dark-elf-lancer-weapon-1"
         carries "dark-elf-cuirass"
         ability "advance"
         ability "guard"
@@ -54,9 +63,11 @@ battle {
 }
 
 text {
-    term "cue" "varang-one-wing-high" "one black wing rising nearly vertical"
-    term "cue" "varang-body-roll" "the wyvern's body beginning a hard roll"
-    term "ability" "varang-wing-cleave" "black wing cleave"
-    term "equipment" "dark-elf-lancer-blade" "weapon"
+    term "cue" "dark-elf-lancer-opening-sign" "a pair of bone toggles at the collar"
+    term "cue" "dark-elf-lancer-strike-showing" "shield-gap thrust"
+    term "cue" "dark-elf-lancer-second-shift" "the dark elf lancer shifting toward old watch fort"
+    term "ability" "dark-elf-lancer-shield-gap-thrust" "shield gap thrust"
+    term "ability" "dark-elf-lancer-step-back-withdraw" "step back withdraw"
+    term "equipment" "dark-elf-lancer-weapon-1" "spear"
     term "species" "dark-elf-lancer" "dark elf lancer" plural="dark elf lancers"
 }

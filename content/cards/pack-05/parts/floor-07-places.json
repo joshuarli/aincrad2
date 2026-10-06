@@ -1,0 +1,903 @@
+{
+  "part": "floor-07-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "wyrm-labyrinth-level-1",
+      "name": "Wyrm Labyrinth Level 1",
+      "floor": 7,
+      "labyrinth": "wyrm-labyrinth",
+      "order": 1,
+      "level_min": 33,
+      "level_max": 35,
+      "stair_difficulty": 380,
+      "barred_by": "sunscale-crocodile",
+      "describe": "A warm entry court has four dry gutters cut toward a drain in the middle. Brown water laps at the outer channel but does not cross the sill.",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "river-lizardman",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "lizardman-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "lizardman-shieldbearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "tide-cave-guard-chest"
+      ],
+      "holds": "The drain lip is hollow on its southern side and conceals the stair that bypasses the flooded gutter."
+    },
+    {
+      "card": "level",
+      "id": "wyrm-labyrinth-level-2",
+      "name": "Wyrm Labyrinth Level 2",
+      "floor": 7,
+      "labyrinth": "wyrm-labyrinth",
+      "order": 2,
+      "level_min": 33,
+      "level_max": 35,
+      "stair_difficulty": 420,
+      "barred_by": null,
+      "describe": "A sloped passage carries sea air inward over a line of damp black stones. Each stone is polished where many feet have slipped.",
+      "ground": [
+        "deep-water",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "shore-jackal",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "palm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "surf-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "wyrm-passage-cloth-case"
+      ],
+      "holds": "A palm-sized shell wedged at the top of the slope marks the safe edge of the second stair."
+    },
+    {
+      "card": "level",
+      "id": "wyrm-labyrinth-level-3",
+      "name": "Wyrm Labyrinth Level 3",
+      "floor": 7,
+      "labyrinth": "wyrm-labyrinth",
+      "order": 3,
+      "level_min": 34,
+      "level_max": 36,
+      "stair_difficulty": 460,
+      "barred_by": null,
+      "describe": "The third level opens into a round room with channels cut toward four wall vents. Salt has crusted the vent mouths white.",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "river-crocodile",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "red-dune-monitor",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "mudjaw-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "tide-cave-rod-box"
+      ],
+      "holds": "A dry channel under the east wall ends at a stair hatch; standing water covers its outline from above."
+    },
+    {
+      "card": "level",
+      "id": "wyrm-labyrinth-level-4",
+      "name": "Wyrm Labyrinth Level 4",
+      "floor": 7,
+      "labyrinth": "wyrm-labyrinth",
+      "order": 4,
+      "level_min": 34,
+      "level_max": 36,
+      "stair_difficulty": 500,
+      "barred_by": null,
+      "describe": "An inner ramp circles a warm stone pillar, broad enough for two fighters except where a crack divides the outer edge. The stone hums faintly underfoot.",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "encounters": [
+        {
+          "monster": "tide-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "razor-claw-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "estuary-stone-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "tide-store-swivel-box"
+      ],
+      "holds": "The fourth stair lies behind the pillar’s lee, where falling grit does not reach the cracked outer track."
+    },
+    {
+      "card": "level",
+      "id": "wyrm-labyrinth-level-5",
+      "name": "Wyrm Labyrinth Level 5",
+      "floor": 7,
+      "labyrinth": "wyrm-labyrinth",
+      "order": 5,
+      "level_min": 34,
+      "level_max": 36,
+      "stair_difficulty": 540,
+      "barred_by": null,
+      "describe": "The fifth landing overlooks a trough of hot water fed from the tower’s deep wall. White mineral rings climb above the current water mark.",
+      "ground": [
+        "dark",
+        "deep-water"
+      ],
+      "encounters": [
+        {
+          "monster": "river-lizardman",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 28
+        },
+        {
+          "monster": "mudjaw-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 26
+        },
+        {
+          "monster": "estuary-stone-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 24
+        },
+        {
+          "monster": "tidepool-skate",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 22
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "cove-runner-s-pay-chest"
+      ],
+      "holds": "A raised plug at the north end cuts the trough and leaves the only dry route to the next level open."
+    },
+    {
+      "card": "level",
+      "id": "wyrm-labyrinth-level-6",
+      "name": "Wyrm Labyrinth Level 6",
+      "floor": 7,
+      "labyrinth": "wyrm-labyrinth",
+      "order": 6,
+      "level_min": 34,
+      "level_max": 36,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The upper hall has four dry channels leading toward the crucible door. Warmth rises through their seams and dries the floor unevenly.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "lizardman-shieldbearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "razor-claw-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "tidepool-skate",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The channel that stays cool is the one that leads to the boss room; the warm three turn back toward the stair."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "river-levee",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The levee crest is firm until rain cuts its sides, and wet clay makes a quick change of direction slow."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "salt-marsh",
+      "ground": [
+        "deep-water",
+        "loose-footing",
+        "narrow"
+      ],
+      "note": "Soft mud lies below a thin salt crust, and pools conceal low attackers until they are already within reach."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "palm-shore",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The open strand offers little cover, while the broken surf hides feet and low shells until a wave draws back."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "red-dune-estuary",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "Sand moves beneath the heel and the warm estuary wind turns every exposed ridge into a line of drifting grit."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "tide-cave",
+      "ground": [
+        "dark",
+        "narrow",
+        "deep-water"
+      ],
+      "note": "A low ceiling and incoming tide divide the cave into a wet bottleneck and dry pockets with little room to pass."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "smugglers-cove",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The concealed cove has one approach between rock walls, and surf drives cold spray across its otherwise warm sand."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 7,
+      "of": [
+        {
+          "creature": "river-lizardman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "lizardman-spearman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "lizardman-shieldbearer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "shore-jackal",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "palm-ape",
+          "kinds": [
+            "giant",
+            "beast"
+          ]
+        },
+        {
+          "creature": "surf-turtle",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "river-crocodile",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "red-dune-monitor",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "mudjaw-crocodile",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "tide-crab",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "razor-claw-crab",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "estuary-stone-ape",
+          "kinds": [
+            "giant",
+            "beast"
+          ]
+        },
+        {
+          "creature": "tidepool-skate",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "sunscale-crocodile",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "aghiera-the-igneous-wyrm",
+          "kinds": [
+            "bird"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "salt-bite-salve",
+      "name": "Salt Bite Salve",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Rixio apothecaries pound river cucumber into Salt Bite Salve to draw out poison and keep it from taking hold for 900 ticks. It does not stop bleeding.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 900,
+      "price": 1676,
+      "sold_by": [
+        "rixio-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 275,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "river-cucumber",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "riverwind-tonic",
+      "name": "Riverwind Tonic",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Rixio brewers steep river cucumber into Riverwind Tonic; the drink gives hasted for 600 ticks. It does not cure poison or close cuts.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 2095,
+      "sold_by": [
+        "rixio-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 298,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "shore-ginger",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "coast-draught",
+      "name": "Coast Draught",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "This shore coconut draught is called Coast Draught; its 670 vitality comes back over 1800 ticks. It gives no protection from poison and sets no bone.",
+      "heals": 670,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 950,
+      "sold_by": [
+        "rixio-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 321,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "river-papaya",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "rixio-nerve-draught",
+      "name": "Rixio Nerve Draught",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "nerve-draught",
+      "describe": "Rixio Nerve Draught clears shaken hands with a short dose of river cucumber. It restores no vitality and does not steady a poisoned body.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 1170,
+      "sold_by": [
+        "rixio-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 340,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "salt-glasswort",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "rixio-estuary-net",
+      "name": "Rixio Estuary Net",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A fine rope net weighted with shell slugs catches a tide crab before it disappears beneath a wave.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 1050,
+      "sold_by": [
+        "rixio-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 295,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "river-cucumber",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "rixio-ginger-venom-phial",
+      "name": "Rixio Ginger Venom Phial",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "venom-phial",
+      "describe": "A narrow vinegar phial coats a blade with shore ginger and bitter leaf; it is meant for crocodile hide and does not heal a cut.",
+      "puts": "poisoned",
+      "lasts_ticks": 450,
+      "price": 1220,
+      "sold_by": [
+        "rixio-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 325,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "salt-glasswort",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "rixio-quay-window-room",
+      "name": "Rixio Quay Window Room",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 3019,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room above the net weighers looks across the river to the low green bank.",
+      "drawback": "The scales clank each time a loaded boat reaches the quay."
+    },
+    {
+      "card": "dwelling",
+      "id": "rixio-sail-mender-loft",
+      "name": "Rixio Sail Mender Loft",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 3522,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A sail mender rents the upper room once the day’s cloth is folded and tied.",
+      "drawback": "Salt dust hangs in the rafters and works into every blanket."
+    },
+    {
+      "card": "dwelling",
+      "id": "rixio-cool-bath-room",
+      "name": "Rixio Cool Bath Room",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 4025,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "Two beds stand behind a tiled bath where the water stays shaded from the noon sun.",
+      "drawback": "The bath door opens onto the busy fish market lane."
+    },
+    {
+      "card": "dwelling",
+      "id": "rixio-brown-river-room",
+      "name": "Rixio Brown River Room",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 4529,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "larder",
+        "cellar"
+      ],
+      "furnish_slots": 5,
+      "describe": "A clerk’s spare room sits above a quiet store of river rice and oil jars.",
+      "drawback": "The store owner checks the locks at midnight and again before dawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "volupta-lime-yard-room",
+      "name": "Volupta Lime Yard Room",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "let-room",
+      "rent_weekly": 5032,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "garden",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room opens onto a lime tree yard screened from the gaming courtyards.",
+      "drawback": "Dice and singing carry over the wall until the halls close."
+    },
+    {
+      "card": "dwelling",
+      "id": "volupta-upper-table-room",
+      "name": "Volupta Upper Table Room",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "let-room",
+      "rent_weekly": 5535,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 4,
+      "describe": "A cook rents two beds above the brown sugar table and serves a bowl before the evening rush.",
+      "drawback": "The stove keeps the room warm even in the wet season."
+    },
+    {
+      "card": "dwelling",
+      "id": "volupta-quiet-bath-loft",
+      "name": "Volupta Quiet Bath Loft",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "let-room",
+      "rent_weekly": 6039,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A bath attendant lets a clean loft above the quietest bathhouse in town.",
+      "drawback": "The floorboards creak whenever the bath water is carried upstairs."
+    },
+    {
+      "card": "dwelling",
+      "id": "volupta-east-court-room",
+      "name": "Volupta East Court Room",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "let-room",
+      "rent_weekly": 6542,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A small room faces an open court where players settle wagers before returning to the river road.",
+      "drawback": "The courtyard gate is barred only after the last table has closed."
+    },
+    {
+      "card": "dwelling",
+      "id": "rixio-river-breeze-house",
+      "name": "Rixio River Breeze House",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "lease",
+      "rent_weekly": 18244,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A broad house on the shaded quay has a kitchen, cellar and gear bench for a company hall.",
+      "drawback": "Warm river air keeps the cellar damp and the front shutters swell in rain."
+    },
+    {
+      "card": "dwelling",
+      "id": "volupta-lime-court-house",
+      "name": "Volupta Lime Court House",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "lease",
+      "rent_weekly": 21390,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "shopfront",
+        "garden"
+      ],
+      "furnish_slots": 6,
+      "describe": "A six-bed lease around a lime courtyard has a kitchen and shopfront close to the market.",
+      "drawback": "The market awnings are taken down each night and their ropes scrape the upper windows."
+    },
+    {
+      "card": "dwelling",
+      "id": "rixio-salt-quay-house",
+      "name": "Rixio Salt Quay House",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "lease",
+      "rent_weekly": 24536,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "forge",
+        "dock"
+      ],
+      "furnish_slots": 6,
+      "describe": "A former sail store gives a guild table, a forge and a covered dock for river boats.",
+      "drawback": "The dock gate is shared with merchants who unload before sunrise."
+    },
+    {
+      "card": "dwelling",
+      "id": "volupta-brown-sugar-house",
+      "name": "Volupta Brown Sugar House",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "lease",
+      "rent_weekly": 27682,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long house above the sugar store has a cellar and enough common space for six beds.",
+      "drawback": "The sweet smell draws insects through the open yard in the wet months."
+    }
+  ]
+}

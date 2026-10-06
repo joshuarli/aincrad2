@@ -1,0 +1,896 @@
+{
+  "part": "floor-10-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "thousand-snake-castle-level-1",
+      "name": "Thousand Snake Castle Level 1",
+      "floor": 10,
+      "labyrinth": "thousand-snake-castle",
+      "order": 1,
+      "level_min": 46,
+      "level_max": 48,
+      "stair_difficulty": 470,
+      "barred_by": "white-coil-general",
+      "describe": "A low entry hall has timber screens painted with green coils. The painted eyes are worn away where travelers brush past.",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "green-scale-snakefolk",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "snakefolk-spearman",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "white-coil-sentinel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "ronin-shrine-guard-box"
+      ],
+      "holds": "The eye-less screen slides aside from the bottom and reveals a dry stair behind the wall."
+    },
+    {
+      "card": "level",
+      "id": "thousand-snake-castle-level-2",
+      "name": "Thousand Snake Castle Level 2",
+      "floor": 10,
+      "labyrinth": "thousand-snake-castle",
+      "order": 2,
+      "level_min": 46,
+      "level_max": 48,
+      "stair_difficulty": 510,
+      "barred_by": null,
+      "describe": "The second court is built around a narrow stone drain that carries mist down toward the lower terraces. Bamboo knocks beyond the east wall.",
+      "ground": [
+        "loose-footing",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "castle-ashigaru",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "serpent-castle-duelist",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "iron-mask-samurai",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "snake-castle-linen-case"
+      ],
+      "holds": "A copper pin in the drain grate marks the safe stair; the grate itself hides a drop into the lower hall."
+    },
+    {
+      "card": "level",
+      "id": "thousand-snake-castle-level-3",
+      "name": "Thousand Snake Castle Level 3",
+      "floor": 10,
+      "labyrinth": "thousand-snake-castle",
+      "order": 3,
+      "level_min": 47,
+      "level_max": 49,
+      "stair_difficulty": 550,
+      "barred_by": null,
+      "describe": "A long gallery has tiled walls and shallow alcoves, each just deep enough for a person to stand. A draft moves from one alcove to the next.",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "bamboo-viper",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "red-ring-serpent",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "castle-constrictor",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "shrine-bamboo-chest"
+      ],
+      "holds": "The draft dies at the alcove with two nail holes; its rear board swings open onto the stair."
+    },
+    {
+      "card": "level",
+      "id": "thousand-snake-castle-level-4",
+      "name": "Thousand Snake Castle Level 4",
+      "floor": 10,
+      "labyrinth": "thousand-snake-castle",
+      "order": 4,
+      "level_min": 47,
+      "level_max": 49,
+      "stair_difficulty": 590,
+      "barred_by": null,
+      "describe": "The fourth stair climbs between red gate blocks set close enough to brush a shoulder. Dust leaves thin red stripes on the steps.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "hill-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "razorback-boar",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "bamboo-bell-spider",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "shrine-copper-store"
+      ],
+      "holds": "A stone lip above the third turn catches the dust and shows where the stair continues behind the inner gate post."
+    },
+    {
+      "card": "level",
+      "id": "thousand-snake-castle-level-5",
+      "name": "Thousand Snake Castle Level 5",
+      "floor": 10,
+      "labyrinth": "thousand-snake-castle",
+      "order": 5,
+      "level_min": 47,
+      "level_max": 49,
+      "stair_difficulty": 630,
+      "barred_by": null,
+      "describe": "The fifth level contains a practice court with cut posts and a dry well. Footprints stop in a clean ring around the well.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "serpent-castle-duelist",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 28
+        },
+        {
+          "monster": "iron-mask-samurai",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 26
+        },
+        {
+          "monster": "bamboo-bell-spider",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 24
+        },
+        {
+          "monster": "red-stair-stoneguard",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 22
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-banner-road-pay-box"
+      ],
+      "holds": "A narrow stair is concealed beneath the well’s wooden cover; clearing the cover before a fight leaves the exit usable."
+    },
+    {
+      "card": "level",
+      "id": "thousand-snake-castle-level-6",
+      "name": "Thousand Snake Castle Level 6",
+      "floor": 10,
+      "labyrinth": "thousand-snake-castle",
+      "order": 6,
+      "level_min": 47,
+      "level_max": 49,
+      "stair_difficulty": 670,
+      "barred_by": null,
+      "describe": "The top gallery runs beneath hanging serpent banners and polished pillars. Their cloth ends stir though the windows are shut.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "white-coil-sentinel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "red-ring-serpent",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "red-stair-stoneguard",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The banner with a repaired lower hem hangs over the door to the final hall; the other banners conceal shallow recesses."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bamboo-hills",
+      "ground": [
+        "wooded",
+        "narrow"
+      ],
+      "note": "The bamboo blocks long sight and bends back after a passage, while cool mist stays low among the roots after dawn."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "stone-terraces",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "The steep stair edges break a formation into single file, and dust from the fields slides toward the lower wall."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "serpent-road",
+      "ground": [
+        "narrow",
+        "heights",
+        "overlooked"
+      ],
+      "note": "The outer edge falls away below the paving, and each blind turn gives little warning of lateral movement."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "red-gate-pass",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The pass compresses travelers beneath the gate and a clear crosswind carries loose grit down the stair."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ronin-shrine",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The halls are low enough to spoil an overhead swing, and damp wood darkens the floorboards near the outer court."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "hidden-forge",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "Water hides the forge entrance and chills the stones inside, while the narrow threshold gives no room to pass a shield."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 10,
+      "of": [
+        {
+          "creature": "green-scale-snakefolk",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "snakefolk-spearman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "white-coil-sentinel",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "castle-ashigaru",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "serpent-castle-duelist",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "iron-mask-samurai",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "bamboo-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "red-ring-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "castle-constrictor",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "hill-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "razorback-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "bamboo-bell-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "red-stair-stoneguard",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "white-coil-general",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "kagachi-the-samurai-lord",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "viper-antidote",
+      "name": "Viper Antidote",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Viper Antidote is a bitter mash of young bamboo shoots and vinegar that ends poisoning and wards off another dose for 900 ticks. It will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 900,
+      "price": 6872,
+      "sold_by": [
+        "sazanka-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 395,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "young-bamboo-shoots",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "steady-hand-tonic",
+      "name": "Steady Hand Tonic",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Take Steady Hand Tonic before crossing difficult ground; its young bamboo shoots brew gives hasted for 600 ticks. It cannot heal a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 8590,
+      "sold_by": [
+        "sazanka-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 418,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "sazanka-white-miso",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "eastern-draught",
+      "name": "Eastern Draught",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Drink Eastern Draught before a long climb: the red gate persimmon base restores 880 vitality across 1800 ticks. It does not end venom or staunch a cut.",
+      "heals": 880,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 3590,
+      "sold_by": [
+        "sazanka-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 441,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "red-gate-persimmon",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sazanka-bamboo-bandage",
+      "name": "Sazanka Bamboo Bandage",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Sazanka tailors sew Sazanka Bamboo Bandage from firm fibre, with young bamboo shoots worked into the pad. It stops bleeding but treats neither poison nor a fracture.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 3810,
+      "sold_by": [
+        "sazanka-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 460,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "road-mugwort",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "sazanka-bamboo-net",
+      "name": "Sazanka Bamboo Net",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A bamboo-ribbed hand net catches a viper or boar snout long enough to pass a narrow stair landing.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 3690,
+      "sold_by": [
+        "sazanka-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 415,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "young-bamboo-shoots",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "sazanka-mugwort-venom-phial",
+      "name": "Sazanka Mugwort Venom Phial",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "venom-phial",
+      "describe": "A small lacquered phial carries a bitter edge coating for a serpent-folk blade; it cannot poison a blunt strike.",
+      "puts": "poisoned",
+      "lasts_ticks": 450,
+      "price": 3860,
+      "sold_by": [
+        "sazanka-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 445,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "road-mugwort",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "sazanka-tile-gate-room",
+      "name": "Sazanka Tile Gate Room",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 12368,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room above the tiled gate street has a deep sill and a view of the hill road.",
+      "drawback": "Rain ticks loudly against the tile edge above the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "sazanka-coverlet-loft-room",
+      "name": "Sazanka Coverlet Loft Room",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 14430,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom",
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "A cloth seller lets the loft over folded coverlets, away from the busiest street.",
+      "drawback": "The shopkeeper climbs the stair to count stock before dawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "sazanka-cedar-bath-room",
+      "name": "Sazanka Cedar Bath Room",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 16491,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "Two beds stand beside a cedar-lined bath kept warm through the evening.",
+      "drawback": "The bath scent stays in clothing long after the water is drained."
+    },
+    {
+      "card": "dwelling",
+      "id": "sazanka-terrace-window-room",
+      "name": "Sazanka Terrace Window Room",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 18553,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room with two narrow windows overlooks the lower stone terraces.",
+      "drawback": "The stair is steep and passing travelers brush the outer wall."
+    },
+    {
+      "card": "dwelling",
+      "id": "kuroe-bamboo-eaves-room",
+      "name": "Kuroe Bamboo Eaves Room",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "let-room",
+      "rent_weekly": 20615,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A village room under the bamboo eaves has a dry place for boots and a low workbench.",
+      "drawback": "Hollow stalks knock against the roof whenever the hill wind turns."
+    },
+    {
+      "card": "dwelling",
+      "id": "kuroe-persimmon-room",
+      "name": "Kuroe Persimmon Room",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "let-room",
+      "rent_weekly": 22676,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "A fruit keeper rents a quiet room above the red-gate persimmon baskets.",
+      "drawback": "The baskets are carried through the room before market opens."
+    },
+    {
+      "card": "dwelling",
+      "id": "kuroe-fitter-spare-room",
+      "name": "Kuroe Fitter Spare Room",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "let-room",
+      "rent_weekly": 24738,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The armorer’s spare room has a loom and a window onto the rising castle road.",
+      "drawback": "The fitter tests every strap on the stair rail, which keeps the house awake."
+    },
+    {
+      "card": "dwelling",
+      "id": "kuroe-mugwort-kitchen-room",
+      "name": "Kuroe Mugwort Kitchen Room",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "let-room",
+      "rent_weekly": 26799,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "curing-rack"
+      ],
+      "furnish_slots": 5,
+      "describe": "A kitchen room has a small drying rack for mugwort and space for two travelers.",
+      "drawback": "Herbs dry over the stove and leave a bitter smell in the bedding."
+    },
+    {
+      "card": "dwelling",
+      "id": "sazanka-terrace-edge-house",
+      "name": "Sazanka Terrace Edge House",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "lease",
+      "rent_weekly": 74731,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A six-bed house faces the stone terraces and has a kitchen and cellar for a company hall.",
+      "drawback": "The terrace stair carries every footstep up to the bedrooms."
+    },
+    {
+      "card": "dwelling",
+      "id": "kuroe-bean-cellar-house",
+      "name": "Kuroe Bean Cellar House",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "lease",
+      "rent_weekly": 87616,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "A broad village lease has a shared kitchen and cool cellar beneath a timber room.",
+      "drawback": "The cellar floods ankle-deep when rain runs down from the upper road."
+    },
+    {
+      "card": "dwelling",
+      "id": "sazanka-copper-gate-house",
+      "name": "Sazanka Copper Gate House",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "lease",
+      "rent_weekly": 100501,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "shopfront",
+        "stable"
+      ],
+      "furnish_slots": 6,
+      "describe": "A former gate smithy has a forge and shopfront beside the tiled road.",
+      "drawback": "The smithy closes late, and the hammer sounds cross the whole courtyard."
+    },
+    {
+      "card": "dwelling",
+      "id": "kuroe-fitter-yard-house",
+      "name": "Kuroe Fitter Yard House",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "lease",
+      "rent_weekly": 113386,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "stable",
+        "bath",
+        "garden"
+      ],
+      "furnish_slots": 6,
+      "describe": "A six-bed house by the castle road has a stable, bath and covered yard for a working party.",
+      "drawback": "The yard is shared with the village fitter and stays crowded during repairs."
+    }
+  ]
+}

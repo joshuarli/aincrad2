@@ -1,72 +1,89 @@
 // Imported from content cards.
-// Ruin Gargoyle. Ruin Gargoyle belongs to the stone family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Ruin Gargoyle. Ruin Gargoyle is a winged stone watcher with a hooked beak and chipped toes and ranges through Broken Forum. Its one pale patch where rain has polished the left shoulder is usually seen before the cornice peck begins.
 
 world {
     monster "Ruin Gargoyle" {
         level 24
-        col-min 328
-        col-max 656
-        drop "Old Bronze Clasp" chance=650 quantity=1
-        drop "Ash Scorpion Stinger" chance=250 quantity=1
+        col-min 367
+        col-max 597
+        drop "Gargoyle Stone" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "scorpion-tail-high"
-    cue "scorpion-stinger-pauses"
+    cue "ruin-gargoyle-opening-sign"
+    cue "ruin-gargoyle-strike-showing"
+    cue "ruin-gargoyle-second-shift"
 
-    // high tail feint
-    ability "scorpion-tail-feint" tags="melee heavy pointed natural" {
+    // Ruin Gargoyle drops from a broken cornice and pecks at the back of a helm.
+    ability "ruin-gargoyle-cornice-peck" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=30
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2450 accuracy=2 channel="pierce" {
-            on-hit {
-                effect "apply-status" "poisoned" ticks=54
-            }
-        }
-        telegraph at=0 cue="scorpion-tail-high" specificity=1
-        telegraph at=12 cue="scorpion-stinger-pauses" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="ruin-gargoyle-opening-sign" specificity=1
+        telegraph at=9 cue="ruin-gargoyle-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "ruin-gargoyle-fist" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "scorpion-tail-feint"
+    // Ruin Gargoyle folds its wings across the chest and lets a sword glance from stone.
+    ability "ruin-gargoyle-stone-wing-cover" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="ruin-gargoyle-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "ruin-gargoyle-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ruin-gargoyle-cornice-peck"
+        grants "ruin-gargoyle-stone-wing-cover"
+    }
+
+    equipment "ruin-gargoyle-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "ruin-gargoyle-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 
-    // Watch scorpion tail feint: its late tell is the safest moment to commit a dodge or counter.
-    species "ruin-gargoyle" body="bird" doctrine="cautious" bulk=500 tags="bird ambusher" mirrors-monster="Ruin Gargoyle" {
-        attribute "might" 10
-        attribute "agility" 12
+    // The first warning is a change in one pale patch where rain has polished the left shoulder; dodge toward Broken Forum before the cornice peck lands.
+    species "ruin-gargoyle" body="bird" doctrine="duelist" bulk=620 tags="bird ambusher" mirrors-monster="Ruin Gargoyle" {
+        attribute "might" 11
+        attribute "agility" 10
         attribute "endurance" 10
         attribute "perception" 11
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
-        natural "ruin-gargoyle-fist"
+        natural "ruin-gargoyle-weapon-1"
+        natural "ruin-gargoyle-weapon-2"
         natural "ruin-gargoyle-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "scorpion-tail-high" "the segmented tail lifting high over the back"
-    term "cue" "scorpion-stinger-pauses" "the stinger pausing directly above the head"
-    term "ability" "scorpion-tail-feint" "high tail feint"
-    term "equipment" "ruin-gargoyle-fist" "stone limb"
+    term "cue" "ruin-gargoyle-opening-sign" "one pale patch where rain has polished the left shoulder"
+    term "cue" "ruin-gargoyle-strike-showing" "cornice peck"
+    term "cue" "ruin-gargoyle-second-shift" "the ruin gargoyle shifting toward broken forum"
+    term "ability" "ruin-gargoyle-cornice-peck" "cornice peck"
+    term "ability" "ruin-gargoyle-stone-wing-cover" "stone wing cover"
+    term "equipment" "ruin-gargoyle-weapon-1" "beak"
+    term "equipment" "ruin-gargoyle-weapon-2" "claws"
     term "species" "ruin-gargoyle" "ruin gargoyle" plural="ruin gargoyles"
 }

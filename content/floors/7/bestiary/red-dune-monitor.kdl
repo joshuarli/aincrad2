@@ -1,44 +1,53 @@
 // Imported from content cards.
-// Red-Dune Monitor. Red-Dune Monitor belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+// Red-Dune Monitor. Red Dune Monitor moves through Red Dune Estuary with a black spot at the tip of the crest exposed. It uses the crest side bite when a traveler enters reach.
 
 world {
     monster "Red-Dune Monitor" {
         level 32
-        col-min 838
-        col-max 1676
-        drop "Palm Ape Sinew" chance=650 quantity=1
+        col-min 886
+        col-max 1146
+        drop "Red-Dune Hide" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "wyrm-throat-swells"
-    cue "wyrm-jaw-straight"
+    cue "red-dune-monitor-opening-sign"
+    cue "red-dune-monitor-strike-showing"
+    cue "red-dune-monitor-second-shift"
 
-    // narrow fire breath
-    ability "aghiera-flame-line" tags="melee heavy fire natural" {
+    // Red Dune Monitor waits beside a dune shadow and bites the hand that lowers a shield.
+    ability "red-dune-monitor-crest-side-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=30 resolve=2 recovery=41
-        cost stamina=16
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3000 accuracy=-1 channel="fire" {
-            on-hit {
-                effect "apply-status" "burning" ticks=66
-            }
-        }
-        telegraph at=0 cue="wyrm-throat-swells" specificity=1
-        telegraph at=19 cue="wyrm-jaw-straight" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="red-dune-monitor-opening-sign" specificity=1
+        telegraph at=9 cue="red-dune-monitor-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "red-dune-monitor-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "aghiera-flame-line"
+    // Red Dune Monitor runs along the sandbar while the first attacker is recovering.
+    ability "red-dune-monitor-sandbar-run" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="red-dune-monitor-second-shift" specificity=1
+        cooldown 120
     }
 
-    equipment "red-dune-monitor-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "red-dune-monitor-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "red-dune-monitor-crest-side-bite"
+        grants "red-dune-monitor-sandbar-run"
+    }
+
+    equipment "red-dune-monitor-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -46,33 +55,36 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch aghiera flame line: its late tell is the safest moment to commit a dodge or counter.
-    species "red-dune-monitor" body="lizard" doctrine="cautious" bulk=1100 tags="lizard skirmisher" mirrors-monster="Red-Dune Monitor" {
-        attribute "might" 11
-        attribute "agility" 13
+    // The crest side bite has a small warning: a black spot at the tip of the crest turns toward the person standing nearest Red Dune Estuary.
+    species "red-dune-monitor" body="lizard" doctrine="opportunist" bulk=930 tags="beast lizard ambusher" mirrors-monster="Red-Dune Monitor" {
+        attribute "might" 12
+        attribute "agility" 14
         attribute "endurance" 11
-        attribute "perception" 12
+        attribute "perception" 14
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
-        natural "red-dune-monitor-jaws"
-        natural "red-dune-monitor-tail"
+        natural "red-dune-monitor-weapon-1"
+        natural "red-dune-monitor-weapon-2"
         natural "red-dune-monitor-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "wyrm-throat-swells" "the wyrm's throat swelling with a deep breath"
-    term "cue" "wyrm-jaw-straight" "the jaw lowering into a narrow straight line"
-    term "ability" "aghiera-flame-line" "narrow fire breath"
-    term "equipment" "red-dune-monitor-jaws" "jaws"
-    term "equipment" "red-dune-monitor-tail" "tail"
-    term "species" "red-dune-monitor" "red-dune monitor" plural="red-dune monitors"
+    term "cue" "red-dune-monitor-opening-sign" "a black spot at the tip of the crest"
+    term "cue" "red-dune-monitor-strike-showing" "crest-side bite"
+    term "cue" "red-dune-monitor-second-shift" "the red dune monitor shifting toward red dune estuary"
+    term "ability" "red-dune-monitor-crest-side-bite" "crest side bite"
+    term "ability" "red-dune-monitor-sandbar-run" "sandbar run"
+    term "equipment" "red-dune-monitor-weapon-1" "jaws"
+    term "equipment" "red-dune-monitor-weapon-2" "tail"
+    term "species" "red-dune-monitor" "red-dune monitor" plural="red dune monitors"
 }

@@ -1,0 +1,231 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 5 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "shock-salts" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Shock Salts" qty=2
+    difficulty 195
+    minutes 80
+    ingredient "Grave Marjoram" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Wine beneath the Paving"
+}
+
+recipe "stoneguard-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Stoneguard Tonic" qty=2
+    difficulty 218
+    minutes 70
+    ingredient "Wall Capers" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "Wine beneath the Paving"
+}
+
+recipe "catacomb-slow-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Catacomb Slow Draught" qty=2
+    difficulty 241
+    minutes 75
+    ingredient "Wash Dates" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Wine beneath the Paving"
+}
+
+recipe "karluin-caper-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Karluin Caper Antidote" qty=2
+    difficulty 260
+    minutes 65
+    ingredient "Dry Shallot" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    in-book "Wine beneath the Paving"
+}
+
+recipe "karluin-ash-smoke-pot" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Karluin Ash Smoke Pot" qty=2
+    difficulty 225
+    minutes 50
+    ingredient "Grave Marjoram" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    part "pot" 1
+    in-book "Wine beneath the Paving"
+}
+
+recipe "karluin-fig-fire-flask" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Fig Fire Flask" qty=2
+    difficulty 235
+    minutes 80
+    ingredient "Ruin Fig" 1
+    ingredient "Cooking Oil" 1
+    fuel "metal" 2
+    part "cask" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Plain Sword" qty=1
+    difficulty 240
+    minutes 110
+    fuel "metal" 83
+    fuel "bone" 13
+    part "grip" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-rapier" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Plain Rapier" qty=1
+    difficulty 240
+    minutes 110
+    fuel "metal" 83
+    fuel "bone" 13
+    part "grip" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Plain Knife" qty=1
+    difficulty 240
+    minutes 110
+    fuel "metal" 83
+    fuel "bone" 13
+    part "grip" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-hammer" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Plain Hammer" qty=1
+    difficulty 240
+    minutes 110
+    fuel "metal" 83
+    fuel "bone" 13
+    part "haft" 1
+    part "grip" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-staff" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Plain Staff" qty=1
+    difficulty 240
+    minutes 110
+    fuel "metal" 83
+    fuel "bone" 13
+    part "haft" 1
+    part "grip" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-hand-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Plain Hand Axe" qty=1
+    difficulty 240
+    minutes 110
+    fuel "metal" 83
+    fuel "bone" 13
+    part "haft" 1
+    part "grip" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karluin Plain Greataxe" qty=1
+    difficulty 240
+    minutes 110
+    fuel "metal" 83
+    fuel "bone" 13
+    part "haft" 1
+    part "grip" 1
+    in-book "Tools for Old Stone"
+}
+
+recipe "make-karluin-plain-armguards" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Karluin Plain Armguards" qty=1
+    difficulty 240
+    minutes 110
+    fuel "fibre" 126
+    fuel "hide" 14
+    part "fittings" 1
+    in-book "Keeping Dust outside"
+}
+
+recipe "make-karluin-plain-leggings" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Karluin Plain Leggings" qty=1
+    difficulty 240
+    minutes 110
+    fuel "fibre" 126
+    fuel "hide" 14
+    part "fittings" 1
+    in-book "Keeping Dust outside"
+}
+
+pages "Keeping Dust outside" {
+    teaches "make-karluin-plain-armguards"
+    teaches "make-karluin-plain-leggings"
+}
+
+pages "Tools for Old Stone" {
+    teaches "karluin-fig-fire-flask"
+    teaches "make-karluin-plain-sword"
+    teaches "make-karluin-plain-rapier"
+    teaches "make-karluin-plain-knife"
+    teaches "make-karluin-plain-hammer"
+    teaches "make-karluin-plain-staff"
+    teaches "make-karluin-plain-hand-axe"
+    teaches "make-karluin-plain-greataxe"
+}
+
+pages "Wine beneath the Paving" {
+    teaches "shock-salts"
+    teaches "stoneguard-tonic"
+    teaches "catacomb-slow-draught"
+    teaches "karluin-caper-antidote"
+    teaches "karluin-ash-smoke-pot"
+}
+

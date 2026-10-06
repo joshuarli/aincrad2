@@ -1,0 +1,229 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 8 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "venom-leaf-paste" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Venom-Leaf Paste" qty=2
+    difficulty 315
+    minutes 65
+    ingredient "Flood Fern Tips" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    in-book "Casks above the Roots"
+}
+
+recipe "bridgewalker-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bridgewalker Tonic" qty=2
+    difficulty 338
+    minutes 70
+    ingredient "Tree Lemongrass" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "Casks above the Roots"
+}
+
+recipe "crown-tree-slow-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Crown Tree Slow Draught" qty=2
+    difficulty 361
+    minutes 75
+    ingredient "Rose Apple" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Casks above the Roots"
+}
+
+recipe "frieven-resin-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Frieven Resin Bandage" qty=2
+    difficulty 380
+    minutes 55
+    ingredient "Tree Lemongrass" 1
+    fuel "fibre" 6
+    in-book "Cloth Kept High"
+}
+
+recipe "frieven-bridge-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Frieven Bridge Net" qty=1
+    difficulty 335
+    minutes 90
+    ingredient "Flood Fern Tips" 1
+    fuel "fibre" 8
+    fuel "metal" 2
+    in-book "Cloth Kept High"
+}
+
+recipe "frieven-fern-smoke-pot" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Frieven Fern Smoke Pot" qty=2
+    difficulty 345
+    minutes 50
+    ingredient "Tree Lemongrass" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    part "pot" 1
+    in-book "Casks above the Roots"
+}
+
+recipe "make-frieven-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Frieven Plain Sword" qty=1
+    difficulty 360
+    minutes 110
+    fuel "metal" 275
+    fuel "bone" 45
+    part "grip" 1
+    in-book "The Bridge House Bench"
+}
+
+recipe "make-frieven-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Frieven Plain Knife" qty=1
+    difficulty 360
+    minutes 110
+    fuel "metal" 275
+    fuel "bone" 45
+    part "grip" 1
+    in-book "The Bridge House Bench"
+}
+
+recipe "make-frieven-plain-hammer" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Frieven Plain Hammer" qty=1
+    difficulty 360
+    minutes 110
+    fuel "metal" 275
+    fuel "bone" 45
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bridge House Bench"
+}
+
+recipe "make-frieven-plain-hand-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Frieven Plain Hand Axe" qty=1
+    difficulty 360
+    minutes 110
+    fuel "metal" 275
+    fuel "bone" 45
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bridge House Bench"
+}
+
+recipe "make-frieven-plain-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Frieven Plain Greataxe" qty=1
+    difficulty 360
+    minutes 110
+    fuel "metal" 275
+    fuel "bone" 45
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bridge House Bench"
+}
+
+recipe "make-frieven-plain-greatsword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Frieven Plain Greatsword" qty=1
+    difficulty 360
+    minutes 110
+    fuel "metal" 275
+    fuel "bone" 45
+    part "grip" 1
+    in-book "The Bridge House Bench"
+}
+
+recipe "make-frieven-plain-halberd" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Frieven Plain Halberd" qty=1
+    difficulty 360
+    minutes 110
+    fuel "metal" 275
+    fuel "bone" 45
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bridge House Bench"
+}
+
+recipe "make-frieven-plain-armguards" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Frieven Plain Armguards" qty=1
+    difficulty 360
+    minutes 110
+    fuel "hide" 350
+    fuel "fibre" 150
+    part "fittings" 1
+    in-book "Cloth Kept High"
+}
+
+recipe "make-frieven-plain-leggings" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Frieven Plain Leggings" qty=1
+    difficulty 360
+    minutes 110
+    fuel "hide" 350
+    fuel "fibre" 150
+    part "fittings" 1
+    in-book "Cloth Kept High"
+}
+
+pages "Casks above the Roots" {
+    teaches "venom-leaf-paste"
+    teaches "bridgewalker-tonic"
+    teaches "crown-tree-slow-draught"
+    teaches "frieven-fern-smoke-pot"
+}
+
+pages "Cloth Kept High" {
+    teaches "frieven-resin-bandage"
+    teaches "frieven-bridge-net"
+    teaches "make-frieven-plain-armguards"
+    teaches "make-frieven-plain-leggings"
+}
+
+pages "The Bridge House Bench" {
+    teaches "make-frieven-plain-sword"
+    teaches "make-frieven-plain-knife"
+    teaches "make-frieven-plain-hammer"
+    teaches "make-frieven-plain-hand-axe"
+    teaches "make-frieven-plain-greataxe"
+    teaches "make-frieven-plain-greatsword"
+    teaches "make-frieven-plain-halberd"
+}
+

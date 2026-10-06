@@ -40,10 +40,10 @@ world {
     }
 
     key "Shellback Keel" {
-        describe "The field beast's central keel is exposed only after its heavy shell has been broken, not merely after the soft body beneath is killed."
-        from how="drop" id="Great Shellback"
+        describe "The central keel comes loose when the Shellback's shell breaks, exposing the beast beneath its stone covering."
+        from how="boss-part" id="Great Shellback"
         harvest part="shell" state="broken"
-        chance 200
+        chance 1000
     }
 
     item "Lake Serpent Throat Plate" {

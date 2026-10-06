@@ -1,0 +1,3206 @@
+{
+  "part": "floor-04-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "reed-crab",
+      "name": "Reed Crab",
+      "plural": "Reed Crabs",
+      "floor": 4,
+      "zones": [
+        "caldera-lake",
+        "crab-pot-grotto",
+        "floodgate-labyrinth"
+      ],
+      "level": 18,
+      "role": "bruiser",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 10,
+        "agility": 13,
+        "endurance": 11,
+        "perception": 7,
+        "will": 9,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "reed-crab-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "reed-crab-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "reed-crab-gunwale-pinch",
+        "reed-crab-shell-shove"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It holds close to Caldera Lake even while pursuing a target, and stops at the dry flagstones above the tide mark."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "reed-crab-shell",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 231,
+      "col_max": 408,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Reed Crab is a mud-red crab with a fan of reed roots caught across its shell, marked by yellow silt packed into the seams of its right claw. On Caldera Lake, it opens with its gunwale pinch.",
+      "tell": "Watch yellow silt packed into the seams of its right claw; a shift there gives away the gunwale pinch before the strike reaches you.",
+      "verbs": [
+        "clamped",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "iron-shell-crab",
+      "name": "Iron Shell Crab",
+      "plural": "Iron Shell Crabs",
+      "floor": 4,
+      "zones": [
+        "drowned-orchard",
+        "crab-pot-grotto",
+        "floodgate-labyrinth"
+      ],
+      "level": 21,
+      "role": "guardian",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 10,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "iron-shell-crab-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "iron-shell-crab-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "iron-shell-crab-two-claw-hook",
+        "iron-shell-crab-low-shell-bump"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "A scrape to a grey seam of grit around the lower shell rim draws it away from the direct line; it will not cross the dry flagstones above the tide mark."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "iron-shell-plate",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 249,
+      "col_max": 408,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Iron Shell Crab, a black-shelled crab whose claws ring against stone, keeps to Drowned Orchard. Look for a grey seam of grit around the lower shell rim before its two claw hook reaches the path.",
+      "tell": "The Iron Shell Crab does not need a roar: a grey seam of grit around the lower shell rim turns toward you before the two claw hook starts.",
+      "verbs": [
+        "set",
+        "folded",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "marsh-serpent",
+      "name": "Marsh Serpent",
+      "plural": "Marsh Serpents",
+      "floor": 4,
+      "zones": [
+        "canal-reach",
+        "reed-marsh",
+        "floodgate-labyrinth"
+      ],
+      "level": 18,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 10,
+        "agility": 11,
+        "endurance": 9,
+        "perception": 11,
+        "will": 9,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "marsh-serpent-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "marsh-serpent-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "marsh-serpent-pale-throat-dart",
+        "marsh-serpent-reed-mat-slip"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "It circles back toward Canal Reach when a target retreats, but gives up at the dry flagstones above the tide mark."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "marsh-serpent-scale",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 243,
+      "col_max": 408,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Marsh Serpent is a water snake with a pale throat and reed-dark back with three pale bars that break apart whenever it bends. Anyone who meets it on Canal Reach must watch for its pale throat dart.",
+      "tell": "When three pale bars that break apart whenever it bends comes into view, keep a step clear; the pale throat dart starts from that side.",
+      "verbs": [
+        "lifted",
+        "slideed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lake-serpent",
+      "name": "Lake Serpent",
+      "plural": "Lake Serpents",
+      "floor": 4,
+      "zones": [
+        "caldera-lake",
+        "sunken-chapel",
+        "floodgate-labyrinth"
+      ],
+      "level": 22,
+      "role": "guardian",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 10,
+        "agility": 7,
+        "endurance": 10,
+        "perception": 10,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lake-serpent-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "lake-serpent-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "lake-serpent-neck-thrust",
+        "lake-serpent-platform-body-sweep"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "It uses a white crescent scar beneath its jaw to hide its approach, then abandons a chase beyond the dry flagstones above the tide mark."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "neck",
+          "drop": null,
+          "disables": [
+            "lake-serpent-neck-thrust"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "lake-serpent-fang",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 240,
+      "col_max": 408,
+      "world": {
+        "hp": 1056,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Lake Serpent is a long lake snake with a blue-black neck and a jaw scar; a white crescent scar beneath its jaw distinguishes it from other things around Caldera Lake. It answers a close approach with the neck thrust.",
+      "tell": "Look at a white crescent scar beneath its jaw, not the eyes; the neck thrust begins when it turns toward the nearest path.",
+      "verbs": [
+        "held",
+        "whiped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reed-fishman",
+      "name": "Reed Fishman",
+      "plural": "Reed Fishmen",
+      "floor": 4,
+      "zones": [
+        "canal-reach",
+        "floodgate-labyrinth"
+      ],
+      "level": 18,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "reed-fishman-weapon-1",
+          "name": "spear",
+          "type": "spear",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "shell-lamellar"
+      ],
+      "hide": null,
+      "moves": [
+        "reed-fishman-towpath-hook",
+        "reed-fishman-waterline-rise"
+      ],
+      "behavior": {
+        "doctrine": "vanguard",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "It guards the route nearest Canal Reach; no prize draws it across the dry flagstones above the tide mark for long."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "fishman-cord",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 240,
+      "col_max": 408,
+      "world": {
+        "hp": 864,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Reed Fishman is a small fish-man with dull green scales and a short boat hook and ranges through Canal Reach. Its round gill slits that open wide in the warm rain is usually seen before the towpath hook begins.",
+      "tell": "The first warning is a change in round gill slits that open wide in the warm rain; dodge toward Canal Reach before the towpath hook lands.",
+      "verbs": [
+        "planted",
+        "stepped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fishman-netter",
+      "name": "Fishman Netter",
+      "plural": "Fishmen Netters",
+      "floor": 4,
+      "zones": [
+        "canal-reach",
+        "crab-pot-grotto",
+        "floodgate-labyrinth"
+      ],
+      "level": 19,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "fishman-netter-weapon-1",
+          "name": "knife",
+          "type": "knife",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "shell-lamellar"
+      ],
+      "hide": null,
+      "moves": [
+        "fishman-netter-weighted-cast",
+        "fishman-netter-quay-side-haul"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 490,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "When a net weight carved from pale river shell is covered, it breaks off to find a clear approach and will not enter the dry flagstones above the tide mark."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "fishman-cord",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 246,
+      "col_max": 408,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Fishman Netter is a fish-man with a coiled cord net and one clouded eye, carrying a net weight carved from pale river shell into Canal Reach. A fighter who closes the distance first meets the weighted cast.",
+      "tell": "A veteran watches a net weight carved from pale river shell and leaves room beside Canal Reach; that is where the weighted cast reaches.",
+      "verbs": [
+        "cast",
+        "kept",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fishman-spearman",
+      "name": "Fishman Spearman",
+      "plural": "Fishmen Spearmans",
+      "floor": 4,
+      "zones": [
+        "floodgate-labyrinth"
+      ],
+      "level": 20,
+      "role": "fodder",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fishman-spearman-weapon-1",
+          "name": "spear",
+          "type": "spear",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "shell-lamellar"
+      ],
+      "hide": null,
+      "moves": [
+        "fishman-spearman-forked-thrust",
+        "fishman-spearman-low-spear-sweep"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It leaves a narrow trace near Floodgate Labyrinth and returns to it if pressed; it does not cross the dry flagstones above the tide mark."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "marsh-oil",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 252,
+      "col_max": 408,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Fishman Spearman is a broad-shouldered fish-man carrying a forked ash spear; a copper ring through its left gill cover is the surest mark of it on Floodgate Labyrinth. Its opening attack is called the forked thrust.",
+      "tell": "Do not wait for the weapon or jaw: a copper ring through its left gill cover shifts first, then the forked thrust follows.",
+      "verbs": [
+        "drove",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fishman-captain",
+      "name": "Fishman Captain",
+      "plural": "Fishmen Captains",
+      "floor": 4,
+      "zones": [
+        "sunken-chapel",
+        "floodgate-labyrinth"
+      ],
+      "level": 22,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fishman-captain-weapon-1",
+          "name": "hand axe",
+          "type": "hand-axe",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "shell-lamellar",
+        "floodgate-buckler"
+      ],
+      "hide": null,
+      "moves": [
+        "fishman-captain-shell-rim-ram",
+        "fishman-captain-left-hand-catch"
+      ],
+      "behavior": {
+        "doctrine": "kobold-guard",
+        "boldness": 680,
+        "retreat_below": 160,
+        "focus": "threat",
+        "notes": "The creature keeps a red knot tied around the left wrist turned toward its refuge and gives up a pursuit at the dry flagstones above the tide mark."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": null,
+          "disables": [
+            "fishman-captain-left-hand-catch"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "marsh-oil",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 249,
+      "col_max": 408,
+      "world": {
+        "hp": 1056,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Fishman Captain moves through Sunken Chapel with a red knot tied around the left wrist exposed. It uses the shell rim ram when a traveler enters reach.",
+      "tell": "The shell rim ram has a small warning: a red knot tied around the left wrist turns toward the person standing nearest Sunken Chapel.",
+      "verbs": [
+        "raised",
+        "caught",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mud-turtle",
+      "name": "Mud Turtle",
+      "plural": "Mud Turtles",
+      "floor": 4,
+      "zones": [
+        "reed-marsh",
+        "drowned-orchard",
+        "sunken-chapel",
+        "floodgate-labyrinth"
+      ],
+      "level": 19,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 10,
+        "agility": 15,
+        "endurance": 11,
+        "perception": 8,
+        "will": 10,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "mud-turtle-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "mud-turtle-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "mud-turtle-branch-side-bite",
+        "mud-turtle-channel-roll"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 540,
+        "retreat_below": 240,
+        "focus": "weakest",
+        "notes": "It will follow a wounded target only as far as the dry flagstones above the tide mark, then turns back toward Reed Marsh."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "reed-crab-shell",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 234,
+      "col_max": 408,
+      "world": {
+        "hp": 912,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Mud Turtle is a squat turtle with a soft brown shell and a hooked beak whose a patch of duckweed that never leaves the top of its shell can be seen in Reed Marsh. The branch side bite is its answer to a nearby fighter.",
+      "tell": "Keep Reed Marsh behind you and watch a patch of duckweed that never leaves the top of its shell; its movement is the last safe cue for the branch side bite.",
+      "verbs": [
+        "waited",
+        "tucked",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reed-heron",
+      "name": "Reed Heron",
+      "plural": "Reed Herons",
+      "floor": 4,
+      "zones": [
+        "reed-marsh",
+        "floodgate-labyrinth"
+      ],
+      "level": 17,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 13,
+        "endurance": 9,
+        "perception": 8,
+        "will": 8,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "reed-heron-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "reed-heron-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "reed-heron-shallows-bill-stab",
+        "reed-heron-reed-rise-wingbeat"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Its ground is Reed Marsh; even a close pursuer cannot draw it over the dry flagstones above the tide mark."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "marsh-serpent-scale",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 234,
+      "col_max": 408,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The reed heron is a grey heron with reed-stained legs and a straight black bill, with a single white feather laid along the right wing. It holds to Reed Marsh and attacks first with the shallows bill stab.",
+      "tell": "If a single white feather laid along the right wing rises above the path, step aside before the shallows bill stab crosses it.",
+      "verbs": [
+        "stabbed",
+        "beat",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "canal-leech",
+      "name": "Canal Leech",
+      "plural": "Canal Leeches",
+      "floor": 4,
+      "zones": [
+        "caldera-lake",
+        "drowned-orchard"
+      ],
+      "level": 20,
+      "role": "pack-hunter",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 10,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 9,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "canal-leech-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "canal-leech-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "canal-leech-ring-mouth-latch",
+        "canal-leech-water-tail-lash"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "A fighter who blocks its way should leave a dark red band just behind its mouth untouched; it retreats from the line at the dry flagstones above the tide mark."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "marsh-oil",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 237,
+      "col_max": 408,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Canal Leech is a thick water leech with a ringed mouth and a blunt tail with a dark red band just behind its mouth easy to spot. In Caldera Lake, the ring mouth latch comes before it gives ground.",
+      "tell": "The Canal Leech gives no loud warning; a change in a dark red band just behind its mouth is enough to call the ring mouth latch.",
+      "verbs": [
+        "fastened",
+        "lasheed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sluice-gear-crab",
+      "name": "Sluice Gear Crab",
+      "plural": "Sluice Gear Crabs",
+      "floor": 4,
+      "zones": [
+        "floodgate-labyrinth"
+      ],
+      "level": 23,
+      "role": "guardian",
+      "body": "spider",
+      "bulk": 620,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 14,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sluice-gear-crab-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "sluice-gear-crab-weapon-2",
+          "name": "vine lash",
+          "type": "lash",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "sluice-gear-crab-gate-tooth-clamp",
+        "sluice-gear-crab-limestone-leg-sweep"
+      ],
+      "behavior": {
+        "doctrine": "honorable",
+        "boldness": 530,
+        "retreat_below": 220,
+        "focus": "nearest",
+        "notes": "It leaves a scrape beside Floodgate Labyrinth after each fight and does not pass the dry flagstones above the tide mark when the path is clear."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "iron-shell-plate",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 252,
+      "col_max": 408,
+      "world": {
+        "hp": 1104,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Sluice Gear Crab is a pale cave crab with jointed legs and a shell scored by old gate teeth, found around Floodgate Labyrinth. Its four square dents in a shell plate above the rear legs shows the side from which the gate tooth clamp will start.",
+      "tell": "When the Sluice Gear Crab turns its four square dents in a shell plate above the rear legs toward the line, do not answer with a long swing.",
+      "verbs": [
+        "stepped",
+        "backed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stone-drip-eel",
+      "name": "Stone Drip Eel",
+      "plural": "Stone Drip Eels",
+      "floor": 4,
+      "zones": [
+        "floodgate-labyrinth"
+      ],
+      "level": 23,
+      "role": "skirmisher",
+      "body": "fish",
+      "bulk": 700,
+      "attributes": {
+        "might": 10,
+        "agility": 10,
+        "endurance": 10,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stone-drip-eel-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "stone-drip-eel-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "stone-drip-eel-groove-snap",
+        "stone-drip-eel-silver-spot-turn"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 330,
+        "focus": "weakest",
+        "notes": "It uses the edge of Floodgate Labyrinth as cover and breaks pursuit once the dry flagstones above the tide mark lies between it and the path."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lake-serpent-fang",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 246,
+      "col_max": 408,
+      "world": {
+        "hp": 1104,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Stone Drip Eel is a narrow cave fish with a lamp-black back and a blunt stone-colored head, distinguished by two silver spots behind each gill. A first encounter in Floodgate Labyrinth usually begins at the groove snap.",
+      "tell": "The groove snap begins as soon as two silver spots behind each gill points toward a gap in the party.",
+      "verbs": [
+        "surged",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "great-shellback",
+      "title": "Great Shellback",
+      "floor": 4,
+      "room": "sunken-chapel",
+      "creature": {
+        "id": "great-shellback",
+        "name": "Great Shellback",
+        "plural": "Great Shellbacks",
+        "floor": 4,
+        "zones": [
+          "sunken-chapel"
+        ],
+        "level": 23,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 3900,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "great-shellback-weapon-1",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          },
+          {
+            "id": "great-shellback-weapon-2",
+            "name": "claws",
+            "type": "claw",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 7,
+          "fire": 1
+        },
+        "moves": [
+          "great-shellback-altar-side-shove",
+          "great-shellback-keel-scrape",
+          "great-shellback-four-foot-brace",
+          "great-shellback-nave-wash",
+          "great-shellback-false-tail-dip"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It holds to the chapel pool and will not pass through the submerged arch after a dry gust clears the nave."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 260
+          }
+        ],
+        "weak_to": [
+          {
+            "channel": "fire",
+            "share": 180
+          }
+        ],
+        "breakable": [
+          {
+            "part": "shell",
+            "drop": "shellback-keel",
+            "disables": [
+              "great-shellback-keel-scrape"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 3680,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Great Shellback is a freshwater turtle that has outgrown the chapel pool. Its shell has worn a smooth track from the altar to the flooded nave.",
+        "tell": "The wet flags stop shining just before it shoves; do not mistake the drop in water for a retreat.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Shell Across the Nave",
+          "moves": [
+            "great-shellback-altar-side-shove",
+            "great-shellback-keel-scrape"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Keeps the shell between the altar and the shallow basin, then shoves anyone who tries the dry aisle."
+        },
+        {
+          "below": 450,
+          "pattern": "Keel Turn",
+          "moves": [
+            "great-shellback-four-foot-brace",
+            "great-shellback-nave-wash"
+          ],
+          "adds": {
+            "monster": "reed-crab",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "Turns its broken side toward the basin and rolls across the chapel instead of holding the nave."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Dry Altar Turn",
+        "moves": [
+          "great-shellback-false-tail-dip"
+        ]
+      },
+      "reward": "shellback-quay-mace",
+      "recommended_party": 8,
+      "recommended_level": 23
+    },
+    {
+      "card": "boss",
+      "id": "wythege-the-hippocampus",
+      "title": "Wythege The Hippocampus",
+      "floor": 4,
+      "room": "hippocampus-basin",
+      "creature": {
+        "id": "wythege-the-hippocampus",
+        "name": "Wythege The Hippocampus",
+        "plural": "Wythege The Hippocampuses",
+        "floor": 4,
+        "zones": [
+          "hippocampus-basin"
+        ],
+        "level": 25,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 11800,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "wythege-the-hippocampus-weapon-1",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          },
+          {
+            "id": "wythege-the-hippocampus-weapon-2",
+            "name": "tail",
+            "type": "tail",
+            "power": 5,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "wythege-the-hippocampus-west-platform-feint",
+          "wythege-the-hippocampus-basin-coil",
+          "wythege-the-hippocampus-sluice-wake",
+          "wythege-the-hippocampus-deep-water-circle",
+          "wythege-the-hippocampus-tail-lip-sweep",
+          "wythege-the-hippocampus-platform-bite",
+          "wythege-the-hippocampus-tail-guard",
+          "wythege-the-hippocampus-false-head-lift",
+          "wythege-the-hippocampus-false-current-turn"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It circles the four stone platforms and leaves the open basin only to follow a raider into the lower water."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "wythege-fin-spine",
+            "disables": [
+              "wythege-the-hippocampus-tail-lip-sweep"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 10500,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Wythege The Hippocampus is a long basin serpent with a mane of water-dark fins. Its tail cuts the shallow ring around each raised platform.",
+        "tell": "When the water pulls from the west platform, watch the tail instead of the lifted neck.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Platforms in Reach",
+          "moves": [
+            "wythege-the-hippocampus-west-platform-feint",
+            "wythege-the-hippocampus-basin-coil"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Moves between the raised platforms and bites whichever raider leaves the front rank."
+        },
+        {
+          "below": 680,
+          "pattern": "Sluice Wake",
+          "moves": [
+            "wythege-the-hippocampus-sluice-wake",
+            "wythege-the-hippocampus-deep-water-circle"
+          ],
+          "adds": {
+            "monster": "fishman-netter",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Calls a surge through the basin and keeps its neck high until the water settles."
+        },
+        {
+          "below": 350,
+          "pattern": "Tail at the Rim",
+          "moves": [
+            "wythege-the-hippocampus-tail-lip-sweep",
+            "wythege-the-hippocampus-platform-bite",
+            "wythege-the-hippocampus-tail-guard"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Circles the basin lip with its tail between the party and the nearest platform."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The High Neck Crossing",
+        "moves": [
+          "wythege-the-hippocampus-false-head-lift",
+          "wythege-the-hippocampus-false-current-turn"
+        ]
+      },
+      "reward": "hippocampus-glaive",
+      "recommended_party": 20,
+      "recommended_level": 23
+    },
+    {
+      "card": "move",
+      "id": "reed-crab-gunwale-pinch",
+      "name": "gunwale pinch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reed-crab-opening-sign",
+          "looks_like": "yellow silt packed into the seams of its right claw",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "reed-crab-strike-showing",
+          "looks_like": "gunwale pinch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clamped",
+        "turned",
+        "pressed"
+      ],
+      "description": "Reed Crab clamps one pincer around a boat gunwale and snaps at the nearest wrist."
+    },
+    {
+      "card": "move",
+      "id": "reed-crab-shell-shove",
+      "name": "shell shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reed-crab-second-shift",
+          "looks_like": "the reed crab shifting toward caldera lake",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "clamped",
+        "withdrew"
+      ],
+      "description": "Reed Crab turns its rounded shell toward the oar and drives sideways into ankle-deep water."
+    },
+    {
+      "card": "move",
+      "id": "iron-shell-crab-two-claw-hook",
+      "name": "two claw hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-shell-crab-opening-sign",
+          "looks_like": "a grey seam of grit around the lower shell rim",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "iron-shell-crab-strike-showing",
+          "looks_like": "two-claw hook",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "folded",
+        "pressed"
+      ],
+      "description": "Iron Shell Crab sets both claws wide and hooks at a shield edge."
+    },
+    {
+      "card": "move",
+      "id": "iron-shell-crab-low-shell-bump",
+      "name": "low shell bump",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-shell-crab-second-shift",
+          "looks_like": "the iron shell crab shifting toward drowned orchard",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "folded",
+        "set",
+        "withdrew"
+      ],
+      "description": "Iron Shell Crab folds its legs beneath the iron plates and bumps forward without showing its joints."
+    },
+    {
+      "card": "move",
+      "id": "marsh-serpent-pale-throat-dart",
+      "name": "pale throat dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-serpent-opening-sign",
+          "looks_like": "three pale bars that break apart whenever it bends",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "marsh-serpent-strike-showing",
+          "looks_like": "pale-throat dart",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "slideed",
+        "pressed"
+      ],
+      "description": "Marsh Serpent lifts its forebody above a channel and darts for the leading calf."
+    },
+    {
+      "card": "move",
+      "id": "marsh-serpent-reed-mat-slip",
+      "name": "reed mat slip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-serpent-second-shift",
+          "looks_like": "the marsh serpent shifting toward canal reach",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slideed",
+        "lifted",
+        "withdrew"
+      ],
+      "description": "Marsh Serpent slides under the reed mat until only its eyes remain above the water."
+    },
+    {
+      "card": "move",
+      "id": "lake-serpent-neck-thrust",
+      "name": "neck thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-serpent-opening-sign",
+          "looks_like": "a white crescent scar beneath its jaw",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "lake-serpent-strike-showing",
+          "looks_like": "neck-thrust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held",
+        "whiped",
+        "pressed"
+      ],
+      "description": "Lake Serpent holds its neck high and drives a straight bite toward the nearest shoulder."
+    },
+    {
+      "card": "move",
+      "id": "lake-serpent-platform-body-sweep",
+      "name": "platform body sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-serpent-second-shift",
+          "looks_like": "the lake serpent shifting toward caldera lake",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whiped",
+        "held",
+        "withdrew"
+      ],
+      "description": "Lake Serpent whips its long body across a platform to turn two pursuers at once."
+    },
+    {
+      "card": "move",
+      "id": "reed-fishman-towpath-hook",
+      "name": "towpath hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reed-fishman-opening-sign",
+          "looks_like": "round gill slits that open wide in the warm rain",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "reed-fishman-strike-showing",
+          "looks_like": "towpath hook",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted",
+        "stepped",
+        "pressed"
+      ],
+      "description": "Reed Fishman plants the hook across a towpath and jabs at whoever tries to pass."
+    },
+    {
+      "card": "move",
+      "id": "reed-fishman-waterline-rise",
+      "name": "waterline rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reed-fishman-second-shift",
+          "looks_like": "the reed fishman shifting toward canal reach",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped",
+        "planted",
+        "withdrew"
+      ],
+      "description": "Reed Fishman steps into the water with its blade low and rises beside the last fighter."
+    },
+    {
+      "card": "move",
+      "id": "fishman-netter-weighted-cast",
+      "name": "weighted cast",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-netter-opening-sign",
+          "looks_like": "a net weight carved from pale river shell",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "fishman-netter-strike-showing",
+          "looks_like": "weighted cast",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cast",
+        "kept",
+        "pressed"
+      ],
+      "description": "Fishman Netter casts the weighted net past the front rank to catch a retreating ankle."
+    },
+    {
+      "card": "move",
+      "id": "fishman-netter-quay-side-haul",
+      "name": "quay side haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 900,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-netter-second-shift",
+          "looks_like": "the fishman netter shifting toward canal reach",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kept",
+        "cast",
+        "withdrew"
+      ],
+      "description": "Fishman Netter keeps the cord taut and draws the captive toward a low stone quay."
+    },
+    {
+      "card": "move",
+      "id": "fishman-spearman-forked-thrust",
+      "name": "forked thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-spearman-opening-sign",
+          "looks_like": "a copper ring through its left gill cover",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "fishman-spearman-strike-showing",
+          "looks_like": "forked thrust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove",
+        "turned",
+        "pressed"
+      ],
+      "description": "Fishman Spearman drives the spear in a short thrust from behind another fighter."
+    },
+    {
+      "card": "move",
+      "id": "fishman-spearman-low-spear-sweep",
+      "name": "low spear sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-spearman-second-shift",
+          "looks_like": "the fishman spearman shifting toward floodgate labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "drove",
+        "withdrew"
+      ],
+      "description": "Fishman Spearman turns the shaft crosswise and sweeps at both knees beside the channel."
+    },
+    {
+      "card": "move",
+      "id": "fishman-captain-shell-rim-ram",
+      "name": "shell rim ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-captain-opening-sign",
+          "looks_like": "a red knot tied around the left wrist",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "fishman-captain-strike-showing",
+          "looks_like": "shell-rim ram",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised",
+        "caught",
+        "pressed"
+      ],
+      "description": "Fishman Captain raises the shell buckler and rams its rim into the closest shield."
+    },
+    {
+      "card": "move",
+      "id": "fishman-captain-left-hand-catch",
+      "name": "left hand catch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fishman-captain-second-shift",
+          "looks_like": "the fishman captain shifting toward sunken chapel",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "caught",
+        "raised",
+        "withdrew"
+      ],
+      "description": "Fishman Captain catches a blade on the buckler and pulls the arm down with the left hand."
+    },
+    {
+      "card": "move",
+      "id": "mud-turtle-branch-side-bite",
+      "name": "branch side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mud-turtle-opening-sign",
+          "looks_like": "a patch of duckweed that never leaves the top of its shell",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "mud-turtle-strike-showing",
+          "looks_like": "branch-side bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "tucked",
+        "pressed"
+      ],
+      "description": "Mud Turtle waits beneath a fallen pear branch and bites the boot that steps over it."
+    },
+    {
+      "card": "move",
+      "id": "mud-turtle-channel-roll",
+      "name": "channel roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mud-turtle-second-shift",
+          "looks_like": "the mud turtle shifting toward reed marsh",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tucked",
+        "waited",
+        "withdrew"
+      ],
+      "description": "Mud Turtle tucks its head away and rolls its shell into the narrowest channel."
+    },
+    {
+      "card": "move",
+      "id": "reed-heron-shallows-bill-stab",
+      "name": "shallows bill stab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reed-heron-opening-sign",
+          "looks_like": "a single white feather laid along the right wing",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "reed-heron-strike-showing",
+          "looks_like": "shallows bill-stab",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "beat",
+        "pressed"
+      ],
+      "description": "Reed Heron stabs down at a hand reaching into the shallows."
+    },
+    {
+      "card": "move",
+      "id": "reed-heron-reed-rise-wingbeat",
+      "name": "reed rise wingbeat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reed-heron-second-shift",
+          "looks_like": "the reed heron shifting toward reed marsh",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "stabbed",
+        "withdrew"
+      ],
+      "description": "Reed Heron beats upward through the reeds and leaves its bill behind like a spear."
+    },
+    {
+      "card": "move",
+      "id": "canal-leech-ring-mouth-latch",
+      "name": "ring mouth latch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "canal-leech-opening-sign",
+          "looks_like": "a dark red band just behind its mouth",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "canal-leech-strike-showing",
+          "looks_like": "ring-mouth latch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fastened",
+        "lasheed",
+        "pressed"
+      ],
+      "description": "Canal Leech fastens its mouth to a calf and twists until the leg turns inward."
+    },
+    {
+      "card": "move",
+      "id": "canal-leech-water-tail-lash",
+      "name": "water tail lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "canal-leech-second-shift",
+          "looks_like": "the canal leech shifting toward caldera lake",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lasheed",
+        "fastened",
+        "withdrew"
+      ],
+      "description": "Canal Leech lashes its tail across the water to upset whoever comes to pull it free."
+    },
+    {
+      "card": "move",
+      "id": "sluice-gear-crab-gate-tooth-clamp",
+      "name": "gate tooth clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sluice-gear-crab-opening-sign",
+          "looks_like": "four square dents in a shell plate above the rear legs",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "sluice-gear-crab-strike-showing",
+          "looks_like": "gate-tooth clamp",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped",
+        "backed",
+        "pressed"
+      ],
+      "description": "Sluice Gear Crab steps into the dry aisle and catches a weapon shaft between its front legs."
+    },
+    {
+      "card": "move",
+      "id": "sluice-gear-crab-limestone-leg-sweep",
+      "name": "limestone leg sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sluice-gear-crab-second-shift",
+          "looks_like": "the sluice gear crab shifting toward floodgate labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "backed",
+        "stepped",
+        "withdrew"
+      ],
+      "description": "Sluice Gear Crab backs away from a fallen foe before sweeping the limestone grit aside."
+    },
+    {
+      "card": "move",
+      "id": "stone-drip-eel-groove-snap",
+      "name": "groove snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-drip-eel-opening-sign",
+          "looks_like": "two silver spots behind each gill",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "stone-drip-eel-strike-showing",
+          "looks_like": "groove-snap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "surged",
+        "turned",
+        "pressed"
+      ],
+      "description": "Stone Drip Eel surges from a flooded groove and snaps at a hand lowered near the floor."
+    },
+    {
+      "card": "move",
+      "id": "stone-drip-eel-silver-spot-turn",
+      "name": "silver spot turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-drip-eel-second-shift",
+          "looks_like": "the stone drip eel shifting toward floodgate labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "surged",
+        "withdrew"
+      ],
+      "description": "Stone Drip Eel turns in a tight circle to drive a cold ribbon of water across the chamber."
+    },
+    {
+      "card": "move",
+      "id": "great-shellback-altar-side-shove",
+      "name": "altar side shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-shellback-altar-side-shove-first-sign",
+          "looks_like": "the shell settling against the altar flags",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "great-shellback-altar-side-shove-tell-clear",
+          "looks_like": "altar side shove",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The altar side shove begins as Great Shellback sets its shell against the nearest stone edge and drives forward within the chapel altar and submerged nave."
+    },
+    {
+      "card": "move",
+      "id": "great-shellback-keel-scrape",
+      "name": "keel scrape",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-shellback-keel-scrape-first-sign",
+          "looks_like": "the shell dragging across the chapel altar and submerged nave",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "great-shellback-keel-scrape-tell-clear",
+          "looks_like": "keel scrape",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the chapel altar and submerged nave, Great Shellback uses the keel scrape and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "great-shellback-four-foot-brace",
+      "name": "four foot brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-shellback-four-foot-brace-first-sign",
+          "looks_like": "the shell turning toward the far side of the chapel altar and submerged nave",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "great-shellback-four-foot-brace-tell-clear",
+          "looks_like": "four foot brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The four foot brace starts after Great Shellback turns its shell toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "great-shellback-nave-wash",
+      "name": "nave wash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-shellback-nave-wash-first-sign",
+          "looks_like": "loose grit lifting beside the shell in the chapel altar and submerged nave",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "great-shellback-nave-wash-tell-clear",
+          "looks_like": "nave wash",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the chapel altar and submerged nave when Great Shellback strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "great-shellback-false-tail-dip",
+      "name": "false tail dip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-shellback-altar-side-shove-first-sign",
+          "looks_like": "the shell settling against the altar flags",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "great-shellback-false-tail-dip-tell-clear",
+          "looks_like": "false tail dip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "great-shellback-altar-side-shove",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false tail dip begins on the same shell line as the altar side shove. After the late cue, Great Shellback drops its shell low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-west-platform-feint",
+      "name": "west platform feint",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-west-platform-feint-first-sign",
+          "looks_like": "the neck lifting above the west platform",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "wythege-the-hippocampus-west-platform-feint-tell-clear",
+          "looks_like": "west platform feint",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The west platform feint begins as Wythege The Hippocampus sets its tail against the nearest stone edge and drives forward within the four raised platforms and waist-deep basin."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-basin-coil",
+      "name": "basin coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-basin-coil-first-sign",
+          "looks_like": "the tail dragging across the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "wythege-the-hippocampus-basin-coil-tell-clear",
+          "looks_like": "basin coil",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the four raised platforms and waist-deep basin, Wythege The Hippocampus uses the basin coil and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-sluice-wake",
+      "name": "sluice wake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-sluice-wake-first-sign",
+          "looks_like": "the tail turning toward the far side of the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "wythege-the-hippocampus-sluice-wake-tell-clear",
+          "looks_like": "sluice wake",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The sluice wake starts after Wythege The Hippocampus turns its tail toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-deep-water-circle",
+      "name": "deep water circle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-deep-water-circle-first-sign",
+          "looks_like": "loose grit lifting beside the tail in the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "wythege-the-hippocampus-deep-water-circle-tell-clear",
+          "looks_like": "deep water circle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the four raised platforms and waist-deep basin when Wythege The Hippocampus strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-tail-lip-sweep",
+      "name": "tail lip sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-tail-lip-sweep-first-sign",
+          "looks_like": "the tail drawing back over the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "wythege-the-hippocampus-tail-lip-sweep-tell-clear",
+          "looks_like": "tail lip sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Wythege The Hippocampus begins the tail lip sweep as it drops its tail low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-platform-bite",
+      "name": "platform bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 5,
+      "startup": 27,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 16,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-platform-bite-first-sign",
+          "looks_like": "the body shifting between the party and the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "wythege-the-hippocampus-platform-bite-tell-clear",
+          "looks_like": "platform bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Wythege The Hippocampus uses the platform bite to cover the route; it steps between the raid and the center of the room in the four raised platforms and waist-deep basin."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-tail-guard",
+      "name": "tail guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 5,
+      "startup": 21,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-tail-guard-first-sign",
+          "looks_like": "the lower edge of the tail moving across the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "wythege-the-hippocampus-tail-guard-tell-clear",
+          "looks_like": "tail guard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Across the four raised platforms and waist-deep basin, Wythege The Hippocampus sweeps low with its tail across the available path; the attack reaches anyone beside it."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-false-head-lift",
+      "name": "false head lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1550,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-sluice-wake-first-sign",
+          "looks_like": "the tail turning toward the far side of the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "wythege-the-hippocampus-false-head-lift-tell-clear",
+          "looks_like": "false head lift",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "wythege-the-hippocampus-sluice-wake",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false head lift begins on the same tail line as the sluice wake. After the late cue, Wythege The Hippocampus turns its tail from the high side of the room and sends the strike along a new line."
+    },
+    {
+      "card": "move",
+      "id": "wythege-the-hippocampus-false-current-turn",
+      "name": "false current turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wythege-the-hippocampus-deep-water-circle-first-sign",
+          "looks_like": "loose grit lifting beside the tail in the four raised platforms and waist-deep basin",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "wythege-the-hippocampus-false-current-turn-tell-clear",
+          "looks_like": "false current turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "wythege-the-hippocampus-deep-water-circle",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false current turn begins on the same tail line as the deep water circle. After the late cue, Wythege The Hippocampus leaves its tail still, then whips its weight from the other side."
+    },
+    {
+      "card": "weapon",
+      "id": "shellback-quay-mace",
+      "name": "Shellback Quay Mace",
+      "type": "mace",
+      "floor": 4,
+      "rarity": "rare",
+      "power": 6,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 180,
+      "durability": 217,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 1310,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "great-shellback"
+        }
+      ],
+      "flavor": "A mace made from the shell broken from Great Shellback; its weight keeps a blow steady on the wet quay."
+    }
+  ]
+}

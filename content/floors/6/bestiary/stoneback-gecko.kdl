@@ -1,45 +1,53 @@
 // Imported from content cards.
-// Stoneback Gecko. Stoneback Gecko belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Stoneback Gecko. Stoneback Gecko is a broad gecko with pebble-like scales and a low belly with a pale ridge of scales running from skull to hip. Anyone who meets it on Red Canyon must watch for its low belly snap.
 
 world {
     monster "Stoneback Gecko" {
         level 29
-        col-min 524
-        col-max 1048
-        drop "Quarry Scale" chance=650 quantity=1
-        drop "Cliff Vulture Quill" chance=500 quantity=1
+        col-min 569
+        col-max 819
+        drop "Quarry Scale" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "vulture-talons-close"
-    cue "vulture-wings-brake"
+    cue "stoneback-gecko-opening-sign"
+    cue "stoneback-gecko-strike-showing"
+    cue "stoneback-gecko-second-shift"
 
-    // dropped quarry stone
-    ability "vulture-stone-drop" tags="melee heavy blunt natural" {
+    // Stoneback Gecko keeps its belly over the stone and snaps at a weapon hand that reaches down.
+    ability "stoneback-gecko-low-belly-snap" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=21 resolve=2 recovery=31
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2600 accuracy=-2 channel="blunt" {
-            on-hit {
-                effect "apply-status" "dazed" ticks=24
-            }
-        }
-        telegraph at=0 cue="vulture-talons-close" specificity=2
-        telegraph at=13 cue="vulture-wings-brake" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="stoneback-gecko-opening-sign" specificity=1
+        telegraph at=9 cue="stoneback-gecko-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "stoneback-gecko-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "vulture-stone-drop"
+    // Stoneback Gecko turns its armored back toward a blow and pushes the attacker toward the wall.
+    ability "stoneback-gecko-ridge-back-turn" tags="melee counter pointed natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="stoneback-gecko-second-shift" specificity=1
+        cooldown 180
     }
 
-    equipment "stoneback-gecko-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "stoneback-gecko-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stoneback-gecko-low-belly-snap"
+        grants "stoneback-gecko-ridge-back-turn"
+    }
+
+    equipment "stoneback-gecko-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -47,33 +55,36 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch vulture stone drop: its late tell is the safest moment to commit a dodge or counter.
-    species "stoneback-gecko" body="lizard" doctrine="guard-when-low" bulk=1100 tags="lizard guardian" mirrors-monster="Stoneback Gecko" {
-        attribute "might" 13
-        attribute "agility" 11
-        attribute "endurance" 13
-        attribute "perception" 11
+    // A pale back ridge sinks almost flat before the gecko snaps at a low weapon hand.
+    species "stoneback-gecko" body="lizard" doctrine="guard-when-low" bulk=930 tags="beast lizard guardian" mirrors-monster="Stoneback Gecko" {
+        attribute "might" 11
+        attribute "agility" 10
+        attribute "endurance" 11
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "stoneback-gecko-jaws"
-        natural "stoneback-gecko-tail"
+        natural "stoneback-gecko-weapon-1"
+        natural "stoneback-gecko-weapon-2"
         natural "stoneback-gecko-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "vulture-talons-close" "the vulture's talons closing around a loose stone"
-    term "cue" "vulture-wings-brake" "the wings braking hard above the target"
-    term "ability" "vulture-stone-drop" "dropped quarry stone"
-    term "equipment" "stoneback-gecko-jaws" "jaws"
-    term "equipment" "stoneback-gecko-tail" "tail"
+    term "cue" "stoneback-gecko-opening-sign" "a pale ridge of scales running from skull to hip"
+    term "cue" "stoneback-gecko-strike-showing" "low-belly snap"
+    term "cue" "stoneback-gecko-second-shift" "the stoneback gecko shifting toward red canyon"
+    term "ability" "stoneback-gecko-low-belly-snap" "low belly snap"
+    term "ability" "stoneback-gecko-ridge-back-turn" "ridge back turn"
+    term "equipment" "stoneback-gecko-weapon-1" "jaws"
+    term "equipment" "stoneback-gecko-weapon-2" "tail"
     term "species" "stoneback-gecko" "stoneback gecko" plural="stoneback geckos"
 }

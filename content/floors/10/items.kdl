@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Viper Antidote" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 6872
-        sell-price 2233
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Steady-Hand Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 8590
-        sell-price 2577
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Hidden Forge Seal" {
         rarity "uncommon"
@@ -209,6 +193,136 @@ world {
         sell-price 5498
     }
 
+    // The general's broken head crest is fixed below the spear point, its pale coil set against a plain castle shaft.
+    item "White Coil Crest Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 0
+        sell-price 22010
+    }
+
+    // No bright crest breaks the plain round guard; the straight sword rests quietly against the terrace walker's sleeve.
+    item "Sazanka Plain Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 344
+        buy-price 10308
+        sell-price 3436
+    }
+
+    // Sazanka smiths keep this curved sword free of bright crests; the forward curve keeps a cut close when the road bends around a wall.
+    item "Sazanka Plain Curved Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 10629
+        sell-price 3543
+    }
+
+    // Its short hilt leaves the other hand available for a bamboo rail, with no tassel to tangle among the stems.
+    item "Sazanka Plain Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 10950
+        sell-price 3650
+    }
+
+    // The hammer's square face bears file marks instead of a clan device, and its flat back clears the shrine doorway.
+    item "Sazanka Plain Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 11271
+        sell-price 3757
+    }
+
+    // Pale wood is rubbed smooth where travelers brace the staff between the hill's retaining stones.
+    item "Sazanka Plain Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 11592
+        sell-price 3864
+    }
+
+    // The small axe sits low at the belt beneath loose sleeves; the head has a straight cutting lip and no crest.
+    item "Sazanka Plain Hand Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 11913
+        sell-price 3971
+    }
+
+    // A long plain haft carries the broad axe head; the sweep needs terrace width rather than a bamboo passage.
+    item "Sazanka Plain Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 12234
+        sell-price 4078
+    }
+
+    // This bare two-handed blade reaches across a castle stair, with no banner cord on either leather grip.
+    item "Sazanka Plain Greatsword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 12555
+        sell-price 4185
+    }
+
+    // Sazanka smiths keep this war pick free of bright crests; the narrow point is set for a careful strike at stone or plate.
+    item "Sazanka Plain War Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 12876
+        sell-price 4292
+    }
+
     // Regional plate protection made for the hazards of Floor 10.
     item "Sazanka Headguard" {
         rarity "common"
@@ -259,6 +373,26 @@ world {
         sell-price 16887
     }
 
+    // Sazanka leather arm guards lace below the sleeve to keep a sword wrist free.
+    item "Sazanka Plain Armguards" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 396
+        buy-price 33948
+        sell-price 11316
+    }
+
+    // Sazanka hide leggings fit close at the ankle for the long stone stair.
+    item "Sazanka Plain Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 402
+        buy-price 35559
+        sell-price 11853
+    }
+
 }
 
 battle {    item "eastern-draught" ability="drink-draught" mirrors-item="Eastern Draught"
@@ -301,6 +435,50 @@ battle {    item "eastern-draught" ability="drink-draught" mirrors-item="Eastern
     equipment "kagachi-katana" slot="main-hand" integrity=382 encumbrance=5 tags="able-to-parry" mirrors-item="Kagachi Katana" {
         weapon family="katana" power=33 channel="slash" penetration=90 reach=0 hands=2 block=7
         modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "white-coil-crest-spear" slot="main-hand" integrity=352 encumbrance=7 tags="able-to-parry" mirrors-item="White Coil Crest Spear" {
+        weapon family="spear" power=33 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sazanka-plain-sword" slot="main-hand" integrity=344 encumbrance=5 tags="able-to-parry" mirrors-item="Sazanka Plain Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "sazanka-plain-curved-sword" slot="main-hand" integrity=348 encumbrance=5 tags="able-to-parry" mirrors-item="Sazanka Plain Curved Sword" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "sazanka-plain-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Sazanka Plain Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "sazanka-plain-hammer" slot="main-hand" integrity=356 encumbrance=8 tags="able-to-parry" mirrors-item="Sazanka Plain Hammer" {
+        weapon family="hammer" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "sazanka-plain-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Sazanka Plain Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "sazanka-plain-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Sazanka Plain Hand Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "sazanka-plain-greataxe" slot="main-hand" integrity=368 encumbrance=10 tags="able-to-parry" mirrors-item="Sazanka Plain Greataxe" {
+        weapon family="greataxe" power=33 channel="slash" penetration=130 reach=1 hands=2 block=5
+    }
+
+    equipment "sazanka-plain-greatsword" slot="main-hand" integrity=372 encumbrance=10 tags="able-to-parry" mirrors-item="Sazanka Plain Greatsword" {
+        weapon family="greatsword" power=33 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "sazanka-plain-war-pick" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Sazanka Plain War Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=280 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
     }
 
     equipment "sazanka-headguard" slot="head" integrity=390 encumbrance=3 mirrors-item="Sazanka Headguard" {
@@ -353,6 +531,24 @@ battle {    item "eastern-draught" ability="drink-draught" mirrors-item="Eastern
             protection "fire" 1
         }
     }
+
+    equipment "sazanka-plain-armguards" slot="arms" integrity=396 encumbrance=4 mirrors-item="Sazanka Plain Armguards" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "sazanka-plain-leggings" slot="legs" integrity=402 encumbrance=5 mirrors-item="Sazanka Plain Leggings" {
+        armor layer=1 {
+            covers "leg" 810
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
 }
 
 text {
@@ -364,9 +560,21 @@ text {
     term "equipment" "iron-mask-katana" "Iron-Mask Katana"
     term "equipment" "white-coil-nodachi" "White-Coil Nodachi"
     term "equipment" "kagachi-katana" "Kagachi Katana"
+    term "equipment" "white-coil-crest-spear" "White Coil Crest Spear"
+    term "equipment" "sazanka-plain-sword" "Sazanka Plain Sword"
+    term "equipment" "sazanka-plain-curved-sword" "Sazanka Plain Curved Sword"
+    term "equipment" "sazanka-plain-knife" "Sazanka Plain Knife"
+    term "equipment" "sazanka-plain-hammer" "Sazanka Plain Hammer"
+    term "equipment" "sazanka-plain-staff" "Sazanka Plain Staff"
+    term "equipment" "sazanka-plain-hand-axe" "Sazanka Plain Hand Axe"
+    term "equipment" "sazanka-plain-greataxe" "Sazanka Plain Greataxe"
+    term "equipment" "sazanka-plain-greatsword" "Sazanka Plain Greatsword"
+    term "equipment" "sazanka-plain-war-pick" "Sazanka Plain War Pick"
     term "equipment" "sazanka-headguard" "Sazanka Headguard"
     term "equipment" "serpent-scale-do" "Serpent Scale Do"
     term "equipment" "castle-kote" "Castle Kote"
     term "equipment" "hill-traveler-greaves" "Hill Traveler Greaves"
     term "equipment" "white-coil-cloak" "White-Coil Cloak"
+    term "equipment" "sazanka-plain-armguards" "Sazanka Plain Armguards"
+    term "equipment" "sazanka-plain-leggings" "Sazanka Plain Leggings"
 }

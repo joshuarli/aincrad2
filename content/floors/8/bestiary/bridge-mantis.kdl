@@ -1,72 +1,95 @@
 // Imported from content cards.
-// Bridge Mantis. Bridge Mantis belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Bridge Mantis. Bridge Mantis is a long mantis with a dark green body and hooked forelimbs, carrying a white knot of silk around the left knee joint into Bridge Grove. A fighter who closes the distance first meets the rail side hook.
 
 world {
     monster "Bridge Mantis" {
         level 38
-        col-min 1342
-        col-max 4026
-        drop "Ironarm Knuckle" chance=450 quantity=1
-        drop "Canopy Feather" chance=250 quantity=1
+        col-min 1381
+        col-max 1611
+        drop "Mantis Blade" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "hornbill-wings-lock"
-    cue "hornbill-beak-level"
+    cue "bridge-mantis-opening-sign"
+    cue "bridge-mantis-strike-showing"
+    cue "bridge-mantis-second-shift"
 
-    // hornbill beak drive
-    ability "hornbill-beak-drive" tags="melee heavy pointed natural" {
+    // Bridge Mantis holds a forelimb over the bridge rail and hooks the first person crossing.
+    ability "bridge-mantis-rail-side-hook" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=18 resolve=2 recovery=27
-        cost stamina=11
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2450 accuracy=4 channel="pierce" {
-            on-hit {
-                effect "drain" gauge="poise" amount=100
-            }
-        }
-        telegraph at=0 cue="hornbill-wings-lock" specificity=2
-        telegraph at=11 cue="hornbill-beak-level" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="bridge-mantis-opening-sign" specificity=1
+        telegraph at=9 cue="bridge-mantis-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "bridge-mantis-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-47
-        grants "hornbill-beak-drive"
+    // Bridge Mantis raises its other forelimb above a fallen mantis and turns to meet pursuit.
+    ability "bridge-mantis-bridge-line-guard" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="bridge-mantis-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "bridge-mantis-weapon-1" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bridge-mantis-rail-side-hook"
+        grants "bridge-mantis-bridge-line-guard"
+    }
+
+    equipment "bridge-mantis-weapon-2" slot="stinger" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "bridge-mantis-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
+            protection "slash" 5
             protection "pierce" 4
-            protection "blunt" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch hornbill beak drive: its late tell is the safest moment to commit a dodge or counter.
-    species "bridge-mantis" body="insect" doctrine="captain" bulk=500 tags="insect elite" mirrors-monster="Bridge Mantis" {
-        attribute "might" 14
-        attribute "agility" 12
-        attribute "endurance" 14
-        attribute "perception" 12
+    // A veteran watches a white knot of silk around the left knee joint and leaves room beside Bridge Grove; that is where the rail side hook reaches.
+    species "bridge-mantis" body="insect" doctrine="captain" bulk=480 tags="insect guardian" mirrors-monster="Bridge Mantis" {
+        attribute "might" 13
+        attribute "agility" 10
+        attribute "endurance" 12
+        attribute "perception" 11
         attribute "experience" 20
-        attribute "will" 14
+        attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        natural "bridge-mantis-sting"
+        natural "bridge-mantis-weapon-1"
+        natural "bridge-mantis-weapon-2"
         natural "bridge-mantis-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "hornbill-wings-lock" "the hornbill's wings locking flat behind"
-    term "cue" "hornbill-beak-level" "the heavy beak leveling straight ahead"
-    term "ability" "hornbill-beak-drive" "hornbill beak drive"
-    term "equipment" "bridge-mantis-sting" "stinger"
+    term "cue" "bridge-mantis-opening-sign" "a white knot of silk around the left knee joint"
+    term "cue" "bridge-mantis-strike-showing" "rail-side hook"
+    term "cue" "bridge-mantis-second-shift" "the bridge mantis shifting toward bridge grove"
+    term "ability" "bridge-mantis-rail-side-hook" "rail side hook"
+    term "ability" "bridge-mantis-bridge-line-guard" "bridge line guard"
+    term "equipment" "bridge-mantis-weapon-1" "mandibles"
+    term "equipment" "bridge-mantis-weapon-2" "claws"
     term "species" "bridge-mantis" "bridge mantis" plural="bridge mantises"
 }

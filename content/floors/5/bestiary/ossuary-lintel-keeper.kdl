@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Ossuary Lintel Keeper. Ossuary Lintel Keeper is a root-bound idol grown around a lintel block, found around Colossus Labyrinth. Its three dry root loops hanging like fingers below its stone brow shows the side from which the lintel root lash will start.
+
+world {
+    monster "Ossuary Lintel Keeper" {
+        level 27
+        col-min 391
+        col-max 656
+        drop "Guardian Core" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "ossuary-lintel-keeper-opening-sign"
+    cue "ossuary-lintel-keeper-strike-showing"
+    cue "ossuary-lintel-keeper-second-shift"
+
+    // Ossuary Lintel Keeper draws a root from the masonry and lashes the ankles of whoever crosses.
+    ability "ossuary-lintel-keeper-lintel-root-lash" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="ossuary-lintel-keeper-opening-sign" specificity=1
+        telegraph at=9 cue="ossuary-lintel-keeper-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Ossuary Lintel Keeper sinks its lower roots into a seam and lifts the lintel edge as a shield.
+    ability "ossuary-lintel-keeper-stone-brow-shelter" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="ossuary-lintel-keeper-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "ossuary-lintel-keeper-weapon-1" slot="vines" natural=#true {
+        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ossuary-lintel-keeper-lintel-root-lash"
+        grants "ossuary-lintel-keeper-stone-brow-shelter"
+    }
+
+    equipment "ossuary-lintel-keeper-weapon-2" slot="jaws" natural=#true {
+        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "ossuary-lintel-keeper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // When the Ossuary Lintel Keeper turns its three dry root loops hanging like fingers below its stone brow toward the line, do not answer with a long swing.
+    species "ossuary-lintel-keeper" body="plant" doctrine="skilled" bulk=1750 tags="plant skirmisher" mirrors-monster="Ossuary Lintel Keeper" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ossuary-lintel-keeper-weapon-1"
+        natural "ossuary-lintel-keeper-weapon-2"
+        natural "ossuary-lintel-keeper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ossuary-lintel-keeper-opening-sign" "three dry root loops hanging like fingers below its stone brow"
+    term "cue" "ossuary-lintel-keeper-strike-showing" "lintel root lash"
+    term "cue" "ossuary-lintel-keeper-second-shift" "the ossuary lintel keeper shifting toward colossus labyrinth"
+    term "ability" "ossuary-lintel-keeper-lintel-root-lash" "lintel root lash"
+    term "ability" "ossuary-lintel-keeper-stone-brow-shelter" "stone brow shelter"
+    term "equipment" "ossuary-lintel-keeper-weapon-1" "vine lash"
+    term "equipment" "ossuary-lintel-keeper-weapon-2" "stone fists"
+    term "species" "ossuary-lintel-keeper" "ossuary lintel keeper" plural="ossuary lintel keepers"
+}

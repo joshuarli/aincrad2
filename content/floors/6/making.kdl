@@ -1,0 +1,228 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 6 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "dust-eye-wash" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dust Eye Wash" qty=2
+    difficulty 235
+    minutes 70
+    ingredient "Wild Cumin Seed" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "The Cool Side of the Wall"
+}
+
+recipe "surefoot-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Surefoot Tonic" qty=2
+    difficulty 258
+    minutes 70
+    ingredient "Wild Cumin Seed" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "The Cool Side of the Wall"
+}
+
+recipe "pentagon-slow-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pentagon Slow Draught" qty=2
+    difficulty 281
+    minutes 75
+    ingredient "Gosukai Apricot Preserve" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "The Cool Side of the Wall"
+}
+
+recipe "stachion-linen-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Stachion Linen Bandage" qty=2
+    difficulty 300
+    minutes 55
+    ingredient "Canyon Thyme" 1
+    fuel "fibre" 6
+    in-book "Leather off the Stone"
+}
+
+recipe "stachion-scree-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Stachion Scree Net" qty=1
+    difficulty 255
+    minutes 90
+    ingredient "Mountain Spinach" 1
+    fuel "fibre" 8
+    fuel "metal" 2
+    in-book "Leather off the Stone"
+}
+
+recipe "stachion-cumin-fire-flask" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Cumin Fire Flask" qty=2
+    difficulty 275
+    minutes 80
+    ingredient "Rock Melon" 1
+    ingredient "Cooking Oil" 1
+    fuel "metal" 2
+    part "cask" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Sword" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 124
+    fuel "bone" 20
+    part "grip" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-rapier" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Rapier" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 124
+    fuel "bone" 20
+    part "grip" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Knife" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 124
+    fuel "bone" 20
+    part "grip" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-mace" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Mace" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 124
+    fuel "bone" 20
+    part "haft" 1
+    part "grip" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-hand-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Hand Axe" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 124
+    fuel "bone" 20
+    part "haft" 1
+    part "grip" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Greataxe" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 124
+    fuel "bone" 20
+    part "haft" 1
+    part "grip" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-greatsword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Greatsword" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 124
+    fuel "bone" 20
+    part "grip" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-armguards" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Armguards" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 198
+    fuel "hide" 22
+    part "fittings" 1
+    in-book "The Quarry Bench"
+}
+
+recipe "make-stachion-plain-leggings" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stachion Plain Leggings" qty=1
+    difficulty 280
+    minutes 110
+    fuel "metal" 198
+    fuel "hide" 22
+    part "fittings" 1
+    in-book "The Quarry Bench"
+}
+
+pages "Leather off the Stone" {
+    teaches "stachion-linen-bandage"
+    teaches "stachion-scree-net"
+}
+
+pages "The Cool Side of the Wall" {
+    teaches "dust-eye-wash"
+    teaches "surefoot-tonic"
+    teaches "pentagon-slow-draught"
+}
+
+pages "The Quarry Bench" {
+    teaches "stachion-cumin-fire-flask"
+    teaches "make-stachion-plain-sword"
+    teaches "make-stachion-plain-rapier"
+    teaches "make-stachion-plain-knife"
+    teaches "make-stachion-plain-mace"
+    teaches "make-stachion-plain-hand-axe"
+    teaches "make-stachion-plain-greataxe"
+    teaches "make-stachion-plain-greatsword"
+    teaches "make-stachion-plain-armguards"
+    teaches "make-stachion-plain-leggings"
+}
+

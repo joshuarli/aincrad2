@@ -1,0 +1,897 @@
+{
+  "part": "floor-06-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "pentagonal-labyrinth-level-1",
+      "name": "Pentagonal Labyrinth Level 1",
+      "floor": 6,
+      "labyrinth": "pentagonal-labyrinth",
+      "order": 1,
+      "level_min": 29,
+      "level_max": 31,
+      "stair_difficulty": 350,
+      "barred_by": "great-stoneback",
+      "describe": "The first room is a block store with shallow sockets cut into its walls. A few sockets still hold chalk lines from the masons.",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "quarry-lizard",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "redscale-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "stoneback-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "mason-vault-socket-chest"
+      ],
+      "holds": "One chalk line continues behind a stack of square offcuts and points to the stair without crossing the open shaft."
+    },
+    {
+      "card": "level",
+      "id": "pentagonal-labyrinth-level-2",
+      "name": "Pentagonal Labyrinth Level 2",
+      "floor": 6,
+      "labyrinth": "pentagonal-labyrinth",
+      "order": 2,
+      "level_min": 29,
+      "level_max": 31,
+      "stair_difficulty": 390,
+      "barred_by": null,
+      "describe": "A narrow gallery joins two faces of the tower, with a crack down the middle that catches every footstep. Dust sifts from the ceiling joints.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "cliff-vulture",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "razor-kite",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "quarry-golem",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "pentagon-leather-case"
+      ],
+      "holds": "The second stair is reached from the lower shelf; climbing the grooved wall directly leads to a loose capstone."
+    },
+    {
+      "card": "level",
+      "id": "pentagonal-labyrinth-level-3",
+      "name": "Pentagonal Labyrinth Level 3",
+      "floor": 6,
+      "labyrinth": "pentagonal-labyrinth",
+      "order": 3,
+      "level_min": 30,
+      "level_max": 32,
+      "stair_difficulty": 430,
+      "barred_by": null,
+      "describe": "A pentagonal room has five shallow channels meeting at its center. Grit gathers at each corner but not along the channels.",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "chisel-golem",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "block-warden",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "scree-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "vault-line-box"
+      ],
+      "holds": "The cleanest groove hides a low latch; pressing it opens the stair and avoids the stone slab set to fall above the door."
+    },
+    {
+      "card": "level",
+      "id": "pentagonal-labyrinth-level-4",
+      "name": "Pentagonal Labyrinth Level 4",
+      "floor": 6,
+      "labyrinth": "pentagonal-labyrinth",
+      "order": 4,
+      "level_min": 30,
+      "level_max": 32,
+      "stair_difficulty": 470,
+      "barred_by": null,
+      "describe": "A vertical shaft cuts through the fourth level, its steps winding around a square pillar. Cold air rises from a seam below the landing.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "canyon-bat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "stone-tick",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "quarry-seam-mason",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "mason-angle-coffer"
+      ],
+      "holds": "The pillar has a hand-wide ledge on its shaded face where a searcher can look down without standing on the broken edge."
+    },
+    {
+      "card": "level",
+      "id": "pentagonal-labyrinth-level-5",
+      "name": "Pentagonal Labyrinth Level 5",
+      "floor": 6,
+      "labyrinth": "pentagonal-labyrinth",
+      "order": 5,
+      "level_min": 30,
+      "level_max": 32,
+      "stair_difficulty": 510,
+      "barred_by": null,
+      "describe": "The fifth room stores unfinished stone limbs in separate alcoves. A chisel mark on the floor continues beneath one arm.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "block-warden",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 28
+        },
+        {
+          "monster": "scree-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 26
+        },
+        {
+          "monster": "quarry-seam-mason",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 24
+        },
+        {
+          "monster": "red-scree-salamander",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 22
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-last-gauge-box"
+      ],
+      "holds": "Follow the chisel mark under the left statue; its base lifts onto the only stair that does not cross the loose rubble."
+    },
+    {
+      "card": "level",
+      "id": "pentagonal-labyrinth-level-6",
+      "name": "Pentagonal Labyrinth Level 6",
+      "floor": 6,
+      "labyrinth": "pentagonal-labyrinth",
+      "order": 6,
+      "level_min": 30,
+      "level_max": 32,
+      "stair_difficulty": 550,
+      "barred_by": null,
+      "describe": "A bare five-sided chamber is scored by straight grooves that meet at a capped socket. Small stones tremble there when the tower shifts.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "stoneback-gecko",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "chisel-golem",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "red-scree-salamander",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The capstone over the upper stair is held by a wedge from the previous level, so pulling it free before the raid keeps the stair clear."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "sun-quarry",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "Sun warms the bare faces while chips skitter from the upper benches and make the lower path uncertain."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "split-ravine",
+      "ground": [
+        "narrow",
+        "heights",
+        "overlooked"
+      ],
+      "note": "A crosswind moves along the shelves without warning, and each exposed edge leaves little room to absorb a shove."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "red-canyon",
+      "ground": [
+        "narrow",
+        "overlooked",
+        "loose-footing"
+      ],
+      "note": "The ribs cast cool strips of shade and the gusts between them throw grit against anyone who pauses in the open."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cliff-road",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "There is room for one cart or two people abreast, and loose chips fall whenever a wing beats above the road."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "mason-vault",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The stone room stays cold beneath the quarry, and scattered offcuts turn a straight charge into a stumbling one."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "gale-cleft",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "note": "The cleft funnels cold air toward its blind end and the narrow floor gives a fighter no spare width to evade a rush."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 6,
+      "of": [
+        {
+          "creature": "quarry-lizard",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "redscale-lizard",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "stoneback-gecko",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cliff-vulture",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "razor-kite",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "quarry-golem",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "chisel-golem",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "block-warden",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "scree-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "canyon-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "stone-tick",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "quarry-seam-mason",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "red-scree-salamander",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "great-stoneback",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-irrational-cube",
+          "kinds": [
+            "giant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "dust-eye-wash",
+      "name": "Dust Eye Wash",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Take Dust Eye Wash before crossing difficult ground; its mountain spinach brew gives braced for 600 ticks and clears smoke blind. It cannot heal a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "smoke-blind",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 1048,
+      "sold_by": [
+        "stachion-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 235,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "wild-cumin-seed",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "surefoot-tonic",
+      "name": "Surefoot Tonic",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "A measured cup of Surefoot Tonic brings hasted for 600 ticks. The mountain spinach infusion does not replace food or lost vitality.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 1310,
+      "sold_by": [
+        "stachion-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 258,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "wild-cumin-seed",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "quarry-draught",
+      "name": "Quarry Draught",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Stachion apothecaries bottle Quarry Draught after the cliff apricot thickens; it restores 600 vitality over 1800 ticks, not all at once. It cannot stop bleeding.",
+      "heals": 600,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 630,
+      "sold_by": [
+        "stachion-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 281,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "gosukai-apricot-preserve",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "stachion-linen-bandage",
+      "name": "Stachion Linen Bandage",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "The soft pad in Stachion Linen Bandage carries mountain spinach against a cut and ends bleeding. It is no use for bruises, broken bones or lost vitality.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 850,
+      "sold_by": [
+        "stachion-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 300,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "canyon-thyme",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "stachion-scree-net",
+      "name": "Stachion Scree Net",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A short square net weighted for a stone tick or centipede holds hooked legs long enough to cross a quarry shelf.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 730,
+      "sold_by": [
+        "stachion-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 255,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "mountain-spinach",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "stachion-cumin-fire-flask",
+      "name": "Stachion Cumin Fire Flask",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A sealed oil flask lights the resin and dry brush carried into the vault, but will not crack a golem core.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 900,
+      "sold_by": [
+        "stachion-apothecary"
+      ],
+      "making": {
+        "craft": "smithing",
+        "station": "forge",
+        "difficulty": 275,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "rock-melon",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "cask",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "stachion-numbered-court-room",
+      "name": "Stachion Numbered Court Room",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 1886,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over a quiet numbered court has a stone bench and a view of the quarry road.",
+      "drawback": "The city bell repeats the street number before each shift change."
+    },
+    {
+      "card": "dwelling",
+      "id": "stachion-shaded-gauge-loft",
+      "name": "Stachion Shaded Gauge Loft",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 2201,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "shopfront"
+      ],
+      "furnish_slots": 4,
+      "describe": "A gauge maker lets the loft above his shop, away from the sunlit side of the square.",
+      "drawback": "The metal measures hanging overhead click together whenever the door opens."
+    },
+    {
+      "card": "dwelling",
+      "id": "stachion-cold-wall-room",
+      "name": "Stachion Cold Wall Room",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 2515,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "cellar"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room is built against a shaded retaining wall and stays cool after the quarry closes.",
+      "drawback": "The stone draws heat from bedding through the cold half of the night."
+    },
+    {
+      "card": "dwelling",
+      "id": "stachion-cistern-bath-room",
+      "name": "Stachion Cistern Bath Room",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 2830,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 5,
+      "describe": "A pair of beds share a tiled bath fed from the city cistern.",
+      "drawback": "The cistern keeper closes the water at noon for repairs."
+    },
+    {
+      "card": "dwelling",
+      "id": "gosukai-offcut-loft",
+      "name": "Gosukai Offcut Loft",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "let-room",
+      "rent_weekly": 3145,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A quarry family rents a loft above its pile of clean stone offcuts.",
+      "drawback": "The cart ramp below carries blocks from dawn until the last light."
+    },
+    {
+      "card": "dwelling",
+      "id": "gosukai-apricot-stair-room",
+      "name": "Gosukai Apricot Stair Room",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "let-room",
+      "rent_weekly": 3459,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "A stair room over the preserve kitchen smells of apricot and wood smoke.",
+      "drawback": "The stair is steep and the preserve pans take every warm corner."
+    },
+    {
+      "card": "dwelling",
+      "id": "gosukai-spinach-court-room",
+      "name": "Gosukai Spinach Court Room",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "let-room",
+      "rent_weekly": 3774,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "garden",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A low room opens on a court where mountain spinach grows in the runoff from a spring.",
+      "drawback": "Water crosses the paving during a hard rain and soaks the threshold."
+    },
+    {
+      "card": "dwelling",
+      "id": "gosukai-ravine-window-room",
+      "name": "Gosukai Ravine Window Room",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "let-room",
+      "rent_weekly": 4088,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A deep window looks into the worked amphitheater and catches the evening shade.",
+      "drawback": "The quarry crews call across the ravine until the late shift ends."
+    },
+    {
+      "card": "dwelling",
+      "id": "stachion-true-edge-house",
+      "name": "Stachion True Edge House",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "lease",
+      "rent_weekly": 11403,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "forge",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long stone house has a kitchen, a forge and a clear court where a company can repair its gear.",
+      "drawback": "The forge smoke settles between the square walls on still mornings."
+    },
+    {
+      "card": "dwelling",
+      "id": "gosukai-seep-cellar-lease",
+      "name": "Gosukai Seep Cellar Lease",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "lease",
+      "rent_weekly": 13369,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "A six-bed house around a spring seep has a cellar for water jars and a broad shared kitchen.",
+      "drawback": "The seep raises damp through the floor after several days of rain."
+    },
+    {
+      "card": "dwelling",
+      "id": "stachion-square-gauge-house",
+      "name": "Stachion Square Gauge House",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "lease",
+      "rent_weekly": 15335,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "shopfront",
+        "bath",
+        "view"
+      ],
+      "furnish_slots": 6,
+      "describe": "A mason’s house facing the numbered square has a shopfront and a bath behind the workroom.",
+      "drawback": "Customers knock on the front shutter long after the shop closes."
+    },
+    {
+      "card": "dwelling",
+      "id": "gosukai-stone-amphitheater-house",
+      "name": "Gosukai Stone Amphitheater House",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "lease",
+      "rent_weekly": 17301,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "stable",
+        "kitchen",
+        "cellar"
+      ],
+      "furnish_slots": 6,
+      "describe": "A thick-walled house cut into the quarry settlement has a stable and a kitchen for a working party.",
+      "drawback": "A stable door opens onto the narrowest part of the village stair."
+    }
+  ]
+}

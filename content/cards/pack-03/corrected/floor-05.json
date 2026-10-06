@@ -103,16 +103,16 @@
       "name": "Centurion Crested Helm",
       "floor": 5,
       "rarity": "rare",
-      "describe": "A complete crest channel survives only if the centurion's head remains uncrippled, denying the hunter the usual head-stunning opening.",
+      "describe": "Breaking the centurion's head frees the crest channel from its dented helm; the fragments still carry the long bronze socket.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "the-buried-centurion"
       },
       "harvest": {
         "part": "head",
-        "state": "intact"
+        "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-crest-channel-mace",
         "make-linen-crest-hammer"
@@ -2875,7 +2875,7 @@
       "card": "chest",
       "id": "labyrinth-linen-case",
       "floor": 5,
-      "zone": "colossus-labyrinth",
+      "zone": "colossus-labyrinth-level-2",
       "describe": "A shallow linen case sits behind a plaster repair that follows an older crack in the wall.",
       "searching_min": 570,
       "loot": {
@@ -2889,7 +2889,7 @@
       "card": "chest",
       "id": "cistern-sounder-s-box",
       "floor": 5,
-      "zone": "colossus-labyrinth",
+      "zone": "colossus-labyrinth-level-3",
       "describe": "A line measurer's box rests above the water stain, inside a drain whose outer opening has collapsed.",
       "searching_min": 660,
       "loot": {
@@ -2917,7 +2917,7 @@
       "card": "chest",
       "id": "catacomb-eye-chest",
       "floor": 5,
-      "zone": "colossus-labyrinth",
+      "zone": "colossus-labyrinth-level-4",
       "describe": "The chest's bronze eye fitting lies beneath a false tray filled with deliberately worthless stone chips.",
       "searching_min": 760,
       "loot": {
@@ -2931,7 +2931,7 @@
       "card": "chest",
       "id": "the-buried-pay-box",
       "floor": 5,
-      "zone": "colossus-labyrinth",
+      "zone": "colossus-labyrinth-level-5",
       "describe": "A narrow pay box is hidden in the hollow back of a fallen stone seat, reachable only after moving behind it.",
       "searching_min": 910,
       "loot": {

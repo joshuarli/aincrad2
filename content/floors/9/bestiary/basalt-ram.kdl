@@ -1,41 +1,63 @@
 // Imported from content cards.
-// Basalt Ram. Basalt Ram belongs to the basalt family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Basalt Ram. Basalt Ram is a black ram with stone-hard horns and a heavy winter coat whose a pale notch on the left horn tip can be seen in Black Moor. The wall side gore is its answer to a nearby fighter.
 
 world {
     monster "Basalt Ram" {
         level 38
-        col-min 2148
-        col-max 4296
-        drop "Ash-Wing Talon" chance=650 quantity=1
+        col-min 2178
+        col-max 2378
+        drop "Basalt Horn" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "varang-tail-loops"
-    cue "varang-spur-stills"
+    cue "basalt-ram-opening-sign"
+    cue "basalt-ram-strike-showing"
+    cue "basalt-ram-second-shift"
 
-    // tail-spur lance
-    ability "varang-tail-lance" tags="melee heavy pointed natural" {
+    // Basalt Ram lowers both horns and drives along the dry wall toward a shield.
+    ability "basalt-ram-wall-side-gore" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=25 resolve=2 recovery=37
-        cost stamina=16
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3000 accuracy=-1 channel="pierce" {
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "apply-status" "bleeding" ticks=58
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="varang-tail-loops" specificity=2
-        telegraph at=16 cue="varang-spur-stills" specificity=3
+        telegraph at=0 cue="basalt-ram-opening-sign" specificity=1
+        telegraph at=9 cue="basalt-ram-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
         aimable
     }
 
-    equipment "basalt-ram-fist" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "varang-tail-lance"
+    // Basalt Ram scrapes one horn against basalt, then charges the sound of a drawn blade.
+    ability "basalt-ram-horn-scrape-charge" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="basalt-ram-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "basalt-ram-weapon-1" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "basalt-ram-wall-side-gore"
+        grants "basalt-ram-horn-scrape-charge"
+    }
+
+    equipment "basalt-ram-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "basalt-ram-hide" slot="hide" natural=#true {
@@ -45,28 +67,33 @@ battle {
             protection "slash" 5
             protection "pierce" 4
             protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch varang tail lance: its late tell is the safest moment to commit a dodge or counter.
-    species "basalt-ram" body="ox" doctrine="bold" bulk=2600 tags="ox bruiser" mirrors-monster="Basalt Ram" {
-        attribute "might" 14
-        attribute "agility" 12
-        attribute "endurance" 12
-        attribute "perception" 12
+    // The pale notch on its left horn points along the wall just before the ram drives forward.
+    species "basalt-ram" body="ox" doctrine="bold" bulk=2600 tags="beast ox bruiser" mirrors-monster="Basalt Ram" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 14
+        attribute "perception" 8
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        natural "basalt-ram-fist"
+        natural "basalt-ram-weapon-1"
+        natural "basalt-ram-weapon-2"
         natural "basalt-ram-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "varang-tail-loops" "the barbed tail looping above the back"
-    term "cue" "varang-spur-stills" "the tail spur becoming completely still over the target"
-    term "ability" "varang-tail-lance" "tail-spur lance"
-    term "equipment" "basalt-ram-fist" "stone limb"
+    term "cue" "basalt-ram-opening-sign" "a pale notch on the left horn tip"
+    term "cue" "basalt-ram-strike-showing" "wall-side gore"
+    term "cue" "basalt-ram-second-shift" "the basalt ram shifting toward black moor"
+    term "ability" "basalt-ram-wall-side-gore" "wall side gore"
+    term "ability" "basalt-ram-horn-scrape-charge" "horn scrape charge"
+    term "equipment" "basalt-ram-weapon-1" "horns"
+    term "equipment" "basalt-ram-weapon-2" "tail"
     term "species" "basalt-ram" "basalt ram" plural="basalt rams"
 }

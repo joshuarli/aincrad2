@@ -678,10 +678,10 @@ pub(crate) mod tests {
         let (life, _) = authored(&dir, crate::import_life::owns).unwrap();
         assert!(!has(&life, "trout-rod") && has(&life, "herbal-draught") && life.has(Kind::WeaponType, "horn"), "a life pack forgets what a life pack brought, and nothing else");
         assert!(whole.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty()) && life.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
-        // The arsenal of the tree is one pack in two directories: the ten floors as they were
-        // first written, and the first three as the frontier pack leaves them.
-        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01 and 04 are an arsenal pack") };
-        assert_eq!((parts.len(), frontier.len()), (11, 8));
+        // The arsenal and both frontier rewrites are read together so every floor keeps
+        // the creatures and levels its life references.
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };
+        assert_eq!((parts.len(), frontier.len()), (11, 29));
         let (_, kept) = into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
         assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");
         assert_eq!(sources(&dir), before);

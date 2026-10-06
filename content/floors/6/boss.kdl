@@ -1,118 +1,307 @@
 // Imported from content cards.
-// The Irrational Cube, lord of floor 6. The floor lord of The Stone Canyons. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.
+// The Irrational Cube, lord of floor 6. The Irrational Cube is a stone guardian assembled from faces of different grain. Each turn exposes a new corner but leaves one side of the chamber open.
 
 world {
-    pattern "Opening Measure (The Irrational Cube)" {
+    pattern "Five Straight Lines" {
     }
 
-    pattern "Broken Rhythm (The Irrational Cube)" {
+    pattern "The Missing Corner" {
     }
 
-    pattern "Last Gate (The Irrational Cube)" {
+    pattern "Right Face Forward" {
     }
 
-    pattern "False Pattern (The Irrational Cube)" {
+    pattern "The Fifth Side Falls" {
     }
 
     boss "The Irrational Cube" {
         location "Cube Court"
-        sentinel "Quarry Lizard"
+        sentinel "Block Warden"
         reward "Right-Angle Blade"
-        recommended-power 6200
+        recommended-power 12400
         xp 2000
-        col 24800
+        col 49600
         raid-min-level 29
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Opening Measure (The Irrational Cube)" hp=5529
-        phase 2 below-hp=600 pattern="Broken Rhythm (The Irrational Cube)" hp=4147
-        phase 3 below-hp=300 pattern="Last Gate (The Irrational Cube)" hp=4147
+        phase 1 below-hp=1000 pattern="Five Straight Lines" hp=4435
+        phase 2 below-hp=680 pattern="The Missing Corner" hp=4573
+        phase 3 below-hp=350 pattern="Right Face Forward" hp=4851
     }
 }
 
 battle {
-    equipment "the-irrational-cube-weapon" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
+    cue "the-irrational-cube-center-groove-step-first-sign"
+    cue "the-irrational-cube-center-groove-step-tell-clear"
+    cue "the-irrational-cube-flat-face-hammer-first-sign"
+    cue "the-irrational-cube-flat-face-hammer-tell-clear"
+    cue "the-irrational-cube-corner-shift-first-sign"
+    cue "the-irrational-cube-corner-shift-tell-clear"
+    cue "the-irrational-cube-five-line-sweep-first-sign"
+    cue "the-irrational-cube-five-line-sweep-tell-clear"
+    cue "the-irrational-cube-left-face-brace-first-sign"
+    cue "the-irrational-cube-left-face-brace-tell-clear"
+    cue "the-irrational-cube-open-side-strike-first-sign"
+    cue "the-irrational-cube-open-side-strike-tell-clear"
+    cue "the-irrational-cube-right-angle-drop-first-sign"
+    cue "the-irrational-cube-right-angle-drop-tell-clear"
+    cue "the-irrational-cube-false-fifth-face-turn-tell-clear"
+    cue "the-irrational-cube-false-corner-retreat-tell-clear"
+
+    // A left stone face aligns with the chamber's central score before a short arm blow strikes along it.
+    ability "the-irrational-cube-center-groove-step" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-irrational-cube-center-groove-step-first-sign" specificity=1
+        telegraph at=9 cue="the-irrational-cube-center-groove-step-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // From the scored pentagonal floor and bare chamber walls, The Irrational Cube uses the flat face hammer and drags its weight along the full width of the room.
+    ability "the-irrational-cube-flat-face-hammer" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="the-irrational-cube-flat-face-hammer-first-sign" specificity=1
+        telegraph at=23 cue="the-irrational-cube-flat-face-hammer-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Rotating its arm toward the far wall, the cube brings a corner through the space a fighter has just entered.
+    ability "the-irrational-cube-corner-shift" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-irrational-cube-corner-shift-first-sign" specificity=1
+        telegraph at=11 cue="the-irrational-cube-corner-shift-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dust rises under the left arm before a wide stone stroke crosses the five floor lines and loosens nearby stances.
+    ability "the-irrational-cube-five-line-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="the-irrational-cube-five-line-sweep-first-sign" specificity=1
+        telegraph at=17 cue="the-irrational-cube-five-line-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The left face draws back from the wall, then swings low into the nearest body as the cube braces.
+    ability "the-irrational-cube-left-face-brace" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-irrational-cube-left-face-brace-first-sign" specificity=1
+        telegraph at=9 cue="the-irrational-cube-left-face-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The mass shifts across the party's passage and an arm strike forces its target out of the open side.
+    ability "the-irrational-cube-open-side-strike" tags="melee heavy blunt area natural" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=33
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="the-irrational-cube-open-side-strike-first-sign" specificity=1
+        telegraph at=22 cue="the-irrational-cube-open-side-strike-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // A squared lower edge descends over the chamber floor, hitting the surrounding line and making planted feet liable to slip.
+    ability "the-irrational-cube-right-angle-drop" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=29
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="the-irrational-cube-right-angle-drop-first-sign" specificity=1
+        telegraph at=16 cue="the-irrational-cube-right-angle-drop-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A false fifth-face story starts with the corner shift's wallward rotation, then claims a strike arrives along the upper chamber edge.
+    ability "the-irrational-cube-false-fifth-face-turn" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-irrational-cube-corner-shift-first-sign" specificity=1
+        telegraph at=10 cue="the-irrational-cube-false-fifth-face-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // In the reported retreat, the familiar dust lifts without the broad stroke; the left arm stays put while the bulk swings from elsewhere.
+    ability "the-irrational-cube-false-corner-retreat" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-irrational-cube-five-line-sweep-first-sign" specificity=1
+        telegraph at=8 cue="the-irrational-cube-false-corner-retreat-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "the-irrational-cube-weapon-1" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "cube-face-drop"
-        grants "cube-edge-sweep"
-        grants "cube-corner-thrust"
-        grants "cube-floor-slam"
+        grants "the-irrational-cube-center-groove-step"
+        grants "the-irrational-cube-flat-face-hammer"
+        grants "the-irrational-cube-corner-shift"
+        grants "the-irrational-cube-five-line-sweep"
+        grants "the-irrational-cube-left-face-brace"
+        grants "the-irrational-cube-open-side-strike"
+        grants "the-irrational-cube-right-angle-drop"
+        grants "the-irrational-cube-false-fifth-face-turn"
+        grants "the-irrational-cube-false-corner-retreat"
+    }
+
+    equipment "the-irrational-cube-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "the-irrational-cube-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 8
-            protection "pierce" 6
-            protection "blunt" 8
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
             protection "fire" 1
         }
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on cube corner thrust rather than trusting old route notes.
-    species "the-irrational-cube" body="giant" doctrine="captain" bulk=12000 tags="giant boss fieldboss" {
-        attribute "might" 18
-        attribute "agility" 14
+    // Count the floor lines rather than the faces; the open corner closes when grit begins to move.
+    species "the-irrational-cube" body="giant" doctrine="skilled" bulk=11800 tags="giant boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 12
         attribute "endurance" 18
-        attribute "perception" 14
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 18
+        attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        natural "the-irrational-cube-weapon"
+        scale "vitality" 8750
+        scale "blood" 6562
+        scale "shock" 4375
+        scale "poise" 4375
+        natural "the-irrational-cube-weapon-1"
+        natural "the-irrational-cube-weapon-2"
         natural "the-irrational-cube-hide"
         natural "fists"
         ability "advance"
         ability "guard"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Turns one flat face toward the party and strikes along the grooves cut into the court.
     doctrine "the-irrational-cube-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="cube-face-drop" target="highest(threat)"
-        rule do="cube-edge-sweep"
+        rule do="the-irrational-cube-flat-face-hammer" target="highest(threat)"
+        rule do="the-irrational-cube-center-groove-step" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Moves its weight to the empty corner and leaves the center of the chamber clear for a short count.
     doctrine "the-irrational-cube-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="cube-corner-thrust" target="highest(threat)"
-        rule do="cube-edge-sweep"
+        rule do="the-irrational-cube-corner-shift" target="highest(threat)"
+        rule do="the-irrational-cube-five-line-sweep"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Closes the open side of its shape and strikes from the face that had been turned away.
     doctrine "the-irrational-cube-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="cube-corner-thrust" target="highest(threat)"
-        rule do="cube-floor-slam"
+        rule do="the-irrational-cube-open-side-strike"
+        rule do="the-irrational-cube-left-face-brace" target="highest(threat)"
+        rule do="the-irrational-cube-right-angle-drop"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="The Irrational Cube" species="the-irrational-cube" sentinel="quarry-lizard" {
+    boss mirrors-boss="The Irrational Cube" species="the-irrational-cube" sentinel="block-warden" {
         phase below=1000 doctrine="the-irrational-cube-phase-1"
-        phase below=600 doctrine="the-irrational-cube-phase-2" adds=1 per=5
-        phase below=300 doctrine="the-irrational-cube-phase-3" status="berserk"
-        pattern "Opening Measure (The Irrational Cube)" tag="opening-measure-the-irrational-cube"
-        pattern "Broken Rhythm (The Irrational Cube)" tag="broken-rhythm-the-irrational-cube"
-        pattern "Last Gate (The Irrational Cube)" tag="last-gate-the-irrational-cube"
-        pattern "False Pattern (The Irrational Cube)" tag="false-pattern-the-irrational-cube"
+        phase below=680 doctrine="the-irrational-cube-phase-2" adds=2 status="braced"
+        phase below=350 doctrine="the-irrational-cube-phase-3" status="berserk"
+        pattern "Five Straight Lines" tag="five-straight-lines"
+        pattern "The Missing Corner" tag="the-missing-corner"
+        pattern "Right Face Forward" tag="right-face-forward"
+        pattern "The Fifth Side Falls" tag="the-fifth-side-falls"
         drop part="left-arm" item="Irrational Cornerstone"
     }
 }
 
 text {
-    term "equipment" "the-irrational-cube-weapon" "boss weapon"
+    term "cue" "the-irrational-cube-center-groove-step-first-sign" "the left face turning toward the center groove"
+    term "cue" "the-irrational-cube-center-groove-step-tell-clear" "center groove step"
+    term "cue" "the-irrational-cube-flat-face-hammer-first-sign" "the left arm dragging across the scored pentagonal floor and bare chamber walls"
+    term "cue" "the-irrational-cube-flat-face-hammer-tell-clear" "flat face hammer"
+    term "cue" "the-irrational-cube-corner-shift-first-sign" "the left arm turning toward the far side of the scored pentagonal floor and bare chamber walls"
+    term "cue" "the-irrational-cube-corner-shift-tell-clear" "corner shift"
+    term "cue" "the-irrational-cube-five-line-sweep-first-sign" "loose grit lifting beside the left arm in the scored pentagonal floor and bare chamber walls"
+    term "cue" "the-irrational-cube-five-line-sweep-tell-clear" "five line sweep"
+    term "cue" "the-irrational-cube-left-face-brace-first-sign" "the left arm drawing back over the scored pentagonal floor and bare chamber walls"
+    term "cue" "the-irrational-cube-left-face-brace-tell-clear" "left face brace"
+    term "cue" "the-irrational-cube-open-side-strike-first-sign" "the body shifting between the party and the scored pentagonal floor and bare chamber walls"
+    term "cue" "the-irrational-cube-open-side-strike-tell-clear" "open side strike"
+    term "cue" "the-irrational-cube-right-angle-drop-first-sign" "the lower edge of the left arm moving across the scored pentagonal floor and bare chamber walls"
+    term "cue" "the-irrational-cube-right-angle-drop-tell-clear" "right angle drop"
+    term "cue" "the-irrational-cube-false-fifth-face-turn-tell-clear" "false fifth face turn"
+    term "cue" "the-irrational-cube-false-corner-retreat-tell-clear" "false corner retreat"
+    term "ability" "the-irrational-cube-center-groove-step" "center groove step"
+    term "ability" "the-irrational-cube-flat-face-hammer" "flat face hammer"
+    term "ability" "the-irrational-cube-corner-shift" "corner shift"
+    term "ability" "the-irrational-cube-five-line-sweep" "five line sweep"
+    term "ability" "the-irrational-cube-left-face-brace" "left face brace"
+    term "ability" "the-irrational-cube-open-side-strike" "open side strike"
+    term "ability" "the-irrational-cube-right-angle-drop" "right angle drop"
+    term "ability" "the-irrational-cube-false-fifth-face-turn" "false fifth face turn"
+    term "ability" "the-irrational-cube-false-corner-retreat" "false corner retreat"
+    term "equipment" "the-irrational-cube-weapon-1" "stone fists"
+    term "equipment" "the-irrational-cube-weapon-2" "claws"
     term "species" "the-irrational-cube" "the irrational cube" plural="the irrational cubes"
 }

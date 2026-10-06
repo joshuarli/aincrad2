@@ -40,10 +40,10 @@ world {
     }
 
     key "Stoneback Crown Scale" {
-        describe "The scale covering the field lizard's crown must be taken without crippling its head, leaving its bite and sight available throughout the hunt."
-        from how="drop" id="Great Stoneback"
-        harvest part="head" state="intact"
-        chance 200
+        describe "The Stoneback's crown scale lifts from the fractured ridge when its head breaks, leaving the bite without its armored brow."
+        from how="boss-part" id="Great Stoneback"
+        harvest part="head" state="broken"
+        chance 1000
     }
 
     item "Redscale Tail Collar" {

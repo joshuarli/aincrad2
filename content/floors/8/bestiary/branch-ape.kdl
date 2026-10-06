@@ -1,63 +1,81 @@
 // Imported from content cards.
-// Branch Ape. Branch Ape belongs to the ape family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Branch Ape. Branch Ape is a young tree ape with long feet and a pale throat, marked by a loop of vine snagged around its left ankle. On Canopy Road, it opens with its fruit club run.
 
 world {
     monster "Branch Ape" {
         level 33
-        col-min 1342
-        col-max 2684
-        drop "Ape Sinew" chance=650 quantity=1
+        col-min 1372
+        col-max 1572
+        drop "Ape Sinew" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "ape-knuckles-down"
-    cue "ape-back-level"
+    cue "branch-ape-opening-sign"
+    cue "branch-ape-strike-showing"
+    cue "branch-ape-second-shift"
 
-    // branch-line charge
-    ability "ape-branch-charge" tags="melee heavy blunt natural" {
+    // Branch Ape runs along a branch and clubs the nearest shoulder with a hollow fruit.
+    ability "branch-ape-fruit-club-run" tags="melee skill blunt natural" {
         intent "damage" "single"
-        phases startup=23 resolve=3 recovery=34
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2700 accuracy=-4 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="blunt" {
             on-hit {
                 effect "push" bands=1
             }
         }
-        telegraph at=0 cue="ape-knuckles-down" specificity=1
-        telegraph at=14 cue="ape-back-level" specificity=3
+        telegraph at=0 cue="branch-ape-opening-sign" specificity=1
+        telegraph at=9 cue="branch-ape-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "branch-ape-fists" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=30 hands=0
+    // Branch Ape leaps down onto a rope bridge and shakes it until the planks turn.
+    ability "branch-ape-bridge-shake-drop" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="branch-ape-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "branch-ape-weapon-1" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "ape-branch-charge"
+        grants "branch-ape-fruit-club-run"
+        grants "branch-ape-bridge-shake-drop"
     }
 
     equipment "branch-ape-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 9
-            protection "pierce" 5
-            protection "blunt" 9
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
             protection "fire" 1
         }
     }
 
-    // Watch ape branch charge: its late tell is the safest moment to commit a dodge or counter.
-    species "branch-ape" body="giant" doctrine="bold" bulk=2600 tags="giant bruiser" mirrors-monster="Branch Ape" {
+    // The vine loop on its left ankle pulls straight as the branch ape starts the fruit-club run.
+    species "branch-ape" body="giant" doctrine="mob" bulk=2050 tags="beast giant fodder" mirrors-monster="Branch Ape" {
         attribute "might" 14
-        attribute "agility" 12
-        attribute "endurance" 12
-        attribute "perception" 12
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 8
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "branch-ape-fists"
+        natural "branch-ape-weapon-1"
         natural "branch-ape-hide"
         natural "fists"
         ability "advance"
@@ -66,9 +84,11 @@ battle {
 }
 
 text {
-    term "cue" "ape-knuckles-down" "both knuckles dropping to the branch"
-    term "cue" "ape-back-level" "the ape's back flattening into a running line"
-    term "ability" "ape-branch-charge" "branch-line charge"
-    term "equipment" "branch-ape-fists" "fists"
+    term "cue" "branch-ape-opening-sign" "a loop of vine snagged around its left ankle"
+    term "cue" "branch-ape-strike-showing" "fruit-club run"
+    term "cue" "branch-ape-second-shift" "the branch ape shifting toward canopy road"
+    term "ability" "branch-ape-fruit-club-run" "fruit club run"
+    term "ability" "branch-ape-bridge-shake-drop" "bridge shake drop"
+    term "equipment" "branch-ape-weapon-1" "stone fists"
     term "species" "branch-ape" "branch ape" plural="branch apes"
 }

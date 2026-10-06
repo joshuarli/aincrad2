@@ -1,63 +1,74 @@
 // Imported from content cards.
-// Grave Soldier. Grave Soldier belongs to the dead family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Grave Soldier. Grave Soldier, a tomb guard with bronze scales sewn over a linen coat, keeps to Lower Catacombs. Look for a square bronze clasp stamped with three shallow lines before its corridor spear reaches the path.
 
 world {
     monster "Grave Soldier" {
         level 23
-        col-min 328
-        col-max 656
-        drop "Grave Bone" chance=650 quantity=1
-        drop "Old Bronze Clasp" chance=500 quantity=1
+        col-min 367
+        col-max 597
+        drop "Old Bronze Clasp" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "grave-shield-close"
-    cue "grave-shield-edge-forward"
+    cue "grave-soldier-opening-sign"
+    cue "grave-soldier-strike-showing"
+    cue "grave-soldier-second-shift"
 
-    // grave shield bash
-    ability "grave-shield-bash" tags="melee heavy blunt natural" {
+    // Grave Soldier sets a short spear across the corridor and stabs at a shoulder.
+    ability "grave-soldier-corridor-spear" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=30
-        cost stamina=13
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2450 channel="blunt" {
-            on-hit {
-                effect "apply-status" "staggered" ticks=13
-            }
-        }
-        telegraph at=0 cue="grave-shield-close" specificity=2
-        telegraph at=12 cue="grave-shield-edge-forward" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="grave-soldier-opening-sign" specificity=1
+        telegraph at=9 cue="grave-soldier-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "grave-soldier-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=40 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-50
-        grants "grave-shield-bash"
+    // Grave Soldier locks a round shield against the wall and pushes outward from the hips.
+    ability "grave-soldier-wall-braced-shove" tags="melee counter pointed natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="grave-soldier-second-shift" specificity=1
+        cooldown 180
     }
 
-    // Watch grave shield bash: its late tell is the safest moment to commit a dodge or counter.
-    species "grave-soldier" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Grave Soldier" {
+    equipment "grave-soldier-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="spear" power=4 channel="pierce" penetration=220 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "grave-soldier-corridor-spear"
+        grants "grave-soldier-wall-braced-shove"
+    }
+
+    // The Grave Soldier does not need a roar: a square bronze clasp stamped with three shallow lines turns toward you before the corridor spear starts.
+    species "grave-soldier" body="humanoid" doctrine="guard-when-low" bulk=920 tags="humanoid guardian" mirrors-monster="Grave Soldier" {
         attribute "might" 12
         attribute "agility" 10
-        attribute "endurance" 12
+        attribute "endurance" 8
         attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "grave-soldier-blade"
+        carries "grave-soldier-weapon-1"
         carries "grave-mail"
+        carries "ossuary-shield"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "grave-shield-close" "a corroded shield drawn tight to the chest"
-    term "cue" "grave-shield-edge-forward" "the shield edge turning toward the target"
-    term "ability" "grave-shield-bash" "grave shield bash"
-    term "equipment" "grave-soldier-blade" "grave weapon"
+    term "cue" "grave-soldier-opening-sign" "a square bronze clasp stamped with three shallow lines"
+    term "cue" "grave-soldier-strike-showing" "corridor spear"
+    term "cue" "grave-soldier-second-shift" "the grave soldier shifting toward lower catacombs"
+    term "ability" "grave-soldier-corridor-spear" "corridor spear"
+    term "ability" "grave-soldier-wall-braced-shove" "wall braced shove"
+    term "equipment" "grave-soldier-weapon-1" "spear"
     term "species" "grave-soldier" "grave soldier" plural="grave soldiers"
 }

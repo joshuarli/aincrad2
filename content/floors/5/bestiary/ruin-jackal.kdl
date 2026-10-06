@@ -1,71 +1,82 @@
 // Imported from content cards.
-// Ruin Jackal. Ruin Jackal belongs to the vermin family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Ruin Jackal. Ruin Jackal is a narrow jackal with a pale muzzle and a dark stripe down its spine whose a black stripe that ends at the left shoulder can be seen in Ash Hills. The column edge snap is its answer to a nearby fighter.
 
 world {
     monster "Ruin Jackal" {
         level 23
-        col-min 328
-        col-max 656
-        drop "Gargoyle Stone" chance=650 quantity=1
+        col-min 361
+        col-max 571
+        drop "Reaver Buckle" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "colossus-hand-opens"
-    cue "colossus-fingers-hook"
+    cue "ruin-jackal-opening-sign"
+    cue "ruin-jackal-strike-showing"
+    cue "ruin-jackal-second-shift"
 
-    // vacant hand crush
-    ability "fuscus-grab-crush" tags="melee heavy blunt natural" {
-        intent "damage" "control" "single"
-        phases startup=25 resolve=2 recovery=38
-        cost stamina=16
+    // Ruin Jackal shows its teeth from the edge of a column and darts at an overextended hand.
+    ability "ruin-jackal-column-edge-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3000 accuracy=-3 channel="blunt" {
-            on-hit {
-                effect "apply-status" "pinned" ticks=14
-            }
-        }
-        telegraph at=0 cue="colossus-hand-opens" specificity=2
-        telegraph at=16 cue="colossus-fingers-hook" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="ruin-jackal-opening-sign" specificity=1
+        telegraph at=9 cue="ruin-jackal-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "ruin-jackal-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "fuscus-grab-crush"
+    // Ruin Jackal passes close without biting, then turns on the heel that follows it.
+    ability "ruin-jackal-heel-turn-feint" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="ruin-jackal-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "ruin-jackal-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ruin-jackal-column-edge-snap"
+        grants "ruin-jackal-heel-turn-feint"
     }
 
     equipment "ruin-jackal-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // Watch fuscus grab crush: its late tell is the safest moment to commit a dodge or counter.
-    species "ruin-jackal" body="quadruped" doctrine="wolf-pack" bulk=900 tags="quadruped packhunter" mirrors-monster="Ruin Jackal" {
+    // The stripe ending at its left shoulder stretches around the column before the jackal snaps.
+    species "ruin-jackal" body="quadruped" doctrine="duelist" bulk=980 tags="beast quadruped ambusher" mirrors-monster="Ruin Jackal" {
         attribute "might" 10
-        attribute "agility" 12
+        attribute "agility" 13
         attribute "endurance" 10
-        attribute "perception" 10
+        attribute "perception" 9
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        natural "ruin-jackal-fangs"
+        natural "ruin-jackal-weapon-1"
         natural "ruin-jackal-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "colossus-hand-opens" "the stone hand opening with the palm forward"
-    term "cue" "colossus-fingers-hook" "all five fingers hooking inward"
-    term "ability" "fuscus-grab-crush" "vacant hand crush"
-    term "equipment" "ruin-jackal-fangs" "fangs"
+    term "cue" "ruin-jackal-opening-sign" "a black stripe that ends at the left shoulder"
+    term "cue" "ruin-jackal-strike-showing" "column-edge snap"
+    term "cue" "ruin-jackal-second-shift" "the ruin jackal shifting toward ash hills"
+    term "ability" "ruin-jackal-column-edge-snap" "column edge snap"
+    term "ability" "ruin-jackal-heel-turn-feint" "heel turn feint"
+    term "equipment" "ruin-jackal-weapon-1" "jaws"
     term "species" "ruin-jackal" "ruin jackal" plural="ruin jackals"
 }

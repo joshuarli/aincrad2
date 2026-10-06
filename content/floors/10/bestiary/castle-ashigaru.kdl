@@ -1,63 +1,78 @@
 // Imported from content cards.
-// Castle Ashigaru. Castle Ashigaru belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Castle Ashigaru. Castle Ashigaru is a castle footman in ash-grey lamellar with a short blade; a red stitch through the right sleeve distinguishes it from other things around Stone Terraces. It answers a close approach with the file breaking shoulder.
 
 world {
     monster "Castle Ashigaru" {
         level 42
-        col-min 3436
-        col-max 6872
-        drop "White-Coil Fang" chance=650 quantity=1
-        drop "Samurai Mask Shard" chance=250 quantity=1
+        col-min 3481
+        col-max 3731
+        drop "Castle Rivet" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "katana-hand-hilt"
-    cue "duelist-scabbard-turns"
+    cue "castle-ashigaru-opening-sign"
+    cue "castle-ashigaru-strike-showing"
+    cue "castle-ashigaru-second-shift"
 
-    // false draw into thrust
-    ability "duelist-draw-feint" tags="melee skill pointed natural" {
+    // Castle Ashigaru pushes through the single file with its shoulder and cuts at the nearest hand.
+    ability "castle-ashigaru-file-breaking-shoulder" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=14 resolve=1 recovery=24
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=1550 accuracy=8 channel="pierce" {
-            on-hit {
-                effect "apply-status" "off-balance" ticks=19
-            }
-        }
-        telegraph at=0 cue="katana-hand-hilt" specificity=1
-        telegraph at=8 cue="duelist-scabbard-turns" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="castle-ashigaru-opening-sign" specificity=1
+        telegraph at=9 cue="castle-ashigaru-strike-showing" specificity=3
         interrupt by="stagger"
         aimable
     }
 
-    equipment "castle-ashigaru-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "duelist-draw-feint"
+    // Castle Ashigaru turns its back to the wall and drives the sword hilt into a crowded chest.
+    ability "castle-ashigaru-wall-side-pommel" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="castle-ashigaru-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
     }
 
-    // Watch duelist draw feint: its late tell is the safest moment to commit a dodge or counter.
-    species "castle-ashigaru" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Castle Ashigaru" {
-        attribute "might" 15
-        attribute "agility" 13
-        attribute "endurance" 15
-        attribute "perception" 13
+    equipment "castle-ashigaru-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="sword" power=4 channel="slash" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "castle-ashigaru-file-breaking-shoulder"
+        grants "castle-ashigaru-wall-side-pommel"
+    }
+
+    // Red stitching on the right sleeve bunches forward before the ashigaru breaks the file with a shoulder.
+    species "castle-ashigaru" body="humanoid" doctrine="mob" bulk=920 tags="humanoid fodder" mirrors-monster="Castle Ashigaru" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "castle-ashigaru-blade"
-        carries "hill-traveler-greaves"
+        carries "castle-ashigaru-weapon-1"
+        carries "serpent-scale-do"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "katana-hand-hilt" "one hand settling on a sheathed hilt"
-    term "cue" "duelist-scabbard-turns" "the scabbard rotating outward instead of clearing"
-    term "ability" "duelist-draw-feint" "false draw into thrust"
-    term "equipment" "castle-ashigaru-blade" "weapon"
-    term "species" "castle-ashigaru" "castle ashigaru" plural="castle ashigaru"
+    term "cue" "castle-ashigaru-opening-sign" "a red stitch through the right sleeve"
+    term "cue" "castle-ashigaru-strike-showing" "file-breaking shoulder"
+    term "cue" "castle-ashigaru-second-shift" "the castle ashigaru shifting toward stone terraces"
+    term "ability" "castle-ashigaru-file-breaking-shoulder" "file breaking shoulder"
+    term "ability" "castle-ashigaru-wall-side-pommel" "wall side pommel"
+    term "equipment" "castle-ashigaru-weapon-1" "sword"
+    term "species" "castle-ashigaru" "castle ashigaru" plural="castle ashigarus"
 }

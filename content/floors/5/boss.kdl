@@ -1,118 +1,307 @@
 // Imported from content cards.
-// Fuscus The Vacant Colossus, lord of floor 5. The floor lord of The Dry Ruins. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.
+// Fuscus The Vacant Colossus, lord of floor 5. Fuscus The Vacant Colossus is a stone court guardian shaped to stand beside an empty throne. Its left arm is set slightly forward, as if the court had once given it a shield.
 
 world {
-    pattern "Opening Measure (Fuscus The Vacant Colossus)" {
+    pattern "Empty Seat" {
     }
 
-    pattern "Broken Rhythm (Fuscus The Vacant Colossus)" {
+    pattern "Stone Measure" {
     }
 
-    pattern "Last Gate (Fuscus The Vacant Colossus)" {
+    pattern "The Vacant Reach" {
     }
 
-    pattern "False Pattern (Fuscus The Vacant Colossus)" {
+    pattern "The Throneward Sweep" {
     }
 
     boss "Fuscus The Vacant Colossus" {
         location "Vacant Court"
-        sentinel "Dust Skeleton"
+        sentinel "Reaver Champion"
         reward "Vacant Edge"
-        recommended-power 5400
+        recommended-power 10800
         xp 2000
-        col 21600
+        col 43200
         raid-min-level 25
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Opening Measure (Fuscus The Vacant Colossus)" hp=4838
-        phase 2 below-hp=600 pattern="Broken Rhythm (Fuscus The Vacant Colossus)" hp=3628
-        phase 3 below-hp=300 pattern="Last Gate (Fuscus The Vacant Colossus)" hp=3628
+        phase 1 below-hp=1000 pattern="Empty Seat" hp=3897
+        phase 2 below-hp=680 pattern="Stone Measure" hp=4019
+        phase 3 below-hp=350 pattern="The Vacant Reach" hp=4263
     }
 }
 
 battle {
-    equipment "fuscus-the-vacant-colossus-weapon" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=180 hands=0
+    cue "fuscus-the-vacant-colossus-throneward-arm-sweep-first-sign"
+    cue "fuscus-the-vacant-colossus-throneward-arm-sweep-tell-clear"
+    cue "fuscus-the-vacant-colossus-groove-step-maul-first-sign"
+    cue "fuscus-the-vacant-colossus-groove-step-maul-tell-clear"
+    cue "fuscus-the-vacant-colossus-dais-brace-first-sign"
+    cue "fuscus-the-vacant-colossus-dais-brace-tell-clear"
+    cue "fuscus-the-vacant-colossus-floor-line-shock-first-sign"
+    cue "fuscus-the-vacant-colossus-floor-line-shock-tell-clear"
+    cue "fuscus-the-vacant-colossus-right-side-advance-first-sign"
+    cue "fuscus-the-vacant-colossus-right-side-advance-tell-clear"
+    cue "fuscus-the-vacant-colossus-empty-seat-reach-first-sign"
+    cue "fuscus-the-vacant-colossus-empty-seat-reach-tell-clear"
+    cue "fuscus-the-vacant-colossus-stone-palm-fall-first-sign"
+    cue "fuscus-the-vacant-colossus-stone-palm-fall-tell-clear"
+    cue "fuscus-the-vacant-colossus-false-throne-turn-tell-clear"
+    cue "fuscus-the-vacant-colossus-false-arm-feint-tell-clear"
+
+    // Fuscus draws its stone arm level with the empty throne and swings through the approach to the seat.
+    ability "fuscus-the-vacant-colossus-throneward-arm-sweep" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="blunt"
+        telegraph at=0 cue="fuscus-the-vacant-colossus-throneward-arm-sweep-first-sign" specificity=1
+        telegraph at=9 cue="fuscus-the-vacant-colossus-throneward-arm-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // From the sunken court, floor grooves and vacant throne, Fuscus The Vacant Colossus uses the groove step maul and drags its weight along the full width of the room.
+    ability "fuscus-the-vacant-colossus-groove-step-maul" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="fuscus-the-vacant-colossus-groove-step-maul-first-sign" specificity=1
+        telegraph at=23 cue="fuscus-the-vacant-colossus-groove-step-maul-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Turning its arm toward the court's far edge, the colossus braces beside the dais and delivers a close stone blow.
+    ability "fuscus-the-vacant-colossus-dais-brace" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="blunt"
+        telegraph at=0 cue="fuscus-the-vacant-colossus-dais-brace-first-sign" specificity=1
+        telegraph at=11 cue="fuscus-the-vacant-colossus-dais-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Court grit springs up under the left arm; a broad strike crosses the floor lines and can break several fighters' footing.
+    ability "fuscus-the-vacant-colossus-floor-line-shock" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="fuscus-the-vacant-colossus-floor-line-shock-first-sign" specificity=1
+        telegraph at=17 cue="fuscus-the-vacant-colossus-floor-line-shock-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The left arm retracts beside the throne before the body advances from the right, bringing a low sweep across one opponent.
+    ability "fuscus-the-vacant-colossus-right-side-advance" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="blunt"
+        telegraph at=0 cue="fuscus-the-vacant-colossus-right-side-advance-first-sign" specificity=1
+        telegraph at=9 cue="fuscus-the-vacant-colossus-right-side-advance-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Its bulk fills the space before the vacant seat; the reaching arm drives a fighter back out of that opening.
+    ability "fuscus-the-vacant-colossus-empty-seat-reach" tags="melee heavy blunt area natural" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=33
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="fuscus-the-vacant-colossus-empty-seat-reach-first-sign" specificity=1
+        telegraph at=22 cue="fuscus-the-vacant-colossus-empty-seat-reach-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // A stone palm falls across the grooved court, its broad edge battering everyone close enough and leaving them liable to stumble.
+    ability "fuscus-the-vacant-colossus-stone-palm-fall" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=29
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="fuscus-the-vacant-colossus-stone-palm-fall-first-sign" specificity=1
+        telegraph at=16 cue="fuscus-the-vacant-colossus-stone-palm-fall-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The reported throne turn shares the dais-facing arm movement, then brings a blow down the higher side of the court instead.
+    ability "fuscus-the-vacant-colossus-false-throne-turn" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=5 channel="blunt"
+        telegraph at=0 cue="fuscus-the-vacant-colossus-dais-brace-first-sign" specificity=1
+        telegraph at=10 cue="fuscus-the-vacant-colossus-false-throne-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Those who tell of an arm feint saw grit lift, but describe a still left arm and an abrupt body swing from the other direction.
+    ability "fuscus-the-vacant-colossus-false-arm-feint" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="blunt"
+        telegraph at=0 cue="fuscus-the-vacant-colossus-floor-line-shock-first-sign" specificity=1
+        telegraph at=8 cue="fuscus-the-vacant-colossus-false-arm-feint-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "fuscus-the-vacant-colossus-weapon-1" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "fuscus-fist-fall"
-        grants "fuscus-foot-sweep"
-        grants "fuscus-grab-crush"
-        grants "fuscus-headbutt"
+        grants "fuscus-the-vacant-colossus-throneward-arm-sweep"
+        grants "fuscus-the-vacant-colossus-groove-step-maul"
+        grants "fuscus-the-vacant-colossus-dais-brace"
+        grants "fuscus-the-vacant-colossus-floor-line-shock"
+        grants "fuscus-the-vacant-colossus-right-side-advance"
+        grants "fuscus-the-vacant-colossus-empty-seat-reach"
+        grants "fuscus-the-vacant-colossus-stone-palm-fall"
+        grants "fuscus-the-vacant-colossus-false-throne-turn"
+        grants "fuscus-the-vacant-colossus-false-arm-feint"
+    }
+
+    equipment "fuscus-the-vacant-colossus-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "fuscus-the-vacant-colossus-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 7
-            protection "pierce" 5
-            protection "blunt" 7
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
             protection "fire" 1
         }
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on fuscus grab crush rather than trusting old route notes.
-    species "fuscus-the-vacant-colossus" body="giant" doctrine="captain" bulk=11750 tags="giant boss fieldboss" {
+    // Watch the floor grooves: Fuscus shifts its weight onto the open corner before striking along a line.
+    species "fuscus-the-vacant-colossus" body="giant" doctrine="guard-when-low" bulk=11800 tags="giant boss fieldboss" {
         attribute "might" 17
-        attribute "agility" 13
-        attribute "endurance" 17
+        attribute "agility" 12
+        attribute "endurance" 18
         attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 17
+        attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        natural "fuscus-the-vacant-colossus-weapon"
+        scale "vitality" 8750
+        scale "blood" 6562
+        scale "shock" 4375
+        scale "poise" 4375
+        natural "fuscus-the-vacant-colossus-weapon-1"
+        natural "fuscus-the-vacant-colossus-weapon-2"
         natural "fuscus-the-vacant-colossus-hide"
         natural "fists"
         ability "advance"
         ability "guard"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Holds the throne side of the court and strikes only when raiders cross the floor grooves.
     doctrine "fuscus-the-vacant-colossus-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="fuscus-fist-fall" target="highest(threat)"
-        rule do="fuscus-foot-sweep"
+        rule do="fuscus-the-vacant-colossus-groove-step-maul" target="highest(threat)"
+        rule do="fuscus-the-vacant-colossus-throneward-arm-sweep" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Braces its back against the dais and uses the grooves to funnel a party into one lane.
     doctrine "fuscus-the-vacant-colossus-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="fuscus-grab-crush" target="highest(threat)"
-        rule do="fuscus-foot-sweep"
+        rule do="fuscus-the-vacant-colossus-dais-brace" target="highest(threat)"
+        rule do="fuscus-the-vacant-colossus-floor-line-shock"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Leaves the throne behind and advances with its right side turned toward the broken arm.
     doctrine "fuscus-the-vacant-colossus-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="fuscus-grab-crush" target="highest(threat)"
-        rule do="fuscus-headbutt" target="highest(threat)"
+        rule do="fuscus-the-vacant-colossus-empty-seat-reach"
+        rule do="fuscus-the-vacant-colossus-right-side-advance" target="highest(threat)"
+        rule do="fuscus-the-vacant-colossus-stone-palm-fall"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Fuscus The Vacant Colossus" species="fuscus-the-vacant-colossus" sentinel="dust-skeleton" {
+    boss mirrors-boss="Fuscus The Vacant Colossus" species="fuscus-the-vacant-colossus" sentinel="reaver-champion" {
         phase below=1000 doctrine="fuscus-the-vacant-colossus-phase-1"
-        phase below=600 doctrine="fuscus-the-vacant-colossus-phase-2" adds=1 per=5
-        phase below=300 doctrine="fuscus-the-vacant-colossus-phase-3" status="berserk"
-        pattern "Opening Measure (Fuscus The Vacant Colossus)" tag="opening-measure-fuscus-the-vacant-colossus"
-        pattern "Broken Rhythm (Fuscus The Vacant Colossus)" tag="broken-rhythm-fuscus-the-vacant-colossus"
-        pattern "Last Gate (Fuscus The Vacant Colossus)" tag="last-gate-fuscus-the-vacant-colossus"
-        pattern "False Pattern (Fuscus The Vacant Colossus)" tag="false-pattern-fuscus-the-vacant-colossus"
+        phase below=680 doctrine="fuscus-the-vacant-colossus-phase-2" adds=2 status="braced"
+        phase below=350 doctrine="fuscus-the-vacant-colossus-phase-3" status="berserk"
+        pattern "Empty Seat" tag="empty-seat"
+        pattern "Stone Measure" tag="stone-measure"
+        pattern "The Vacant Reach" tag="the-vacant-reach"
+        pattern "The Throneward Sweep" tag="the-throneward-sweep"
         drop part="left-arm" item="Fuscus Empty Mask"
     }
 }
 
 text {
-    term "equipment" "fuscus-the-vacant-colossus-weapon" "boss weapon"
-    term "species" "fuscus-the-vacant-colossus" "fuscus the vacant colossus" plural="fuscus the vacant colossuss"
+    term "cue" "fuscus-the-vacant-colossus-throneward-arm-sweep-first-sign" "the left arm drawing level with the empty throne"
+    term "cue" "fuscus-the-vacant-colossus-throneward-arm-sweep-tell-clear" "throneward arm sweep"
+    term "cue" "fuscus-the-vacant-colossus-groove-step-maul-first-sign" "the left arm dragging across the sunken court, floor grooves and vacant throne"
+    term "cue" "fuscus-the-vacant-colossus-groove-step-maul-tell-clear" "groove step maul"
+    term "cue" "fuscus-the-vacant-colossus-dais-brace-first-sign" "the left arm turning toward the far side of the sunken court, floor grooves and vacant throne"
+    term "cue" "fuscus-the-vacant-colossus-dais-brace-tell-clear" "dais brace"
+    term "cue" "fuscus-the-vacant-colossus-floor-line-shock-first-sign" "loose grit lifting beside the left arm in the sunken court, floor grooves and vacant throne"
+    term "cue" "fuscus-the-vacant-colossus-floor-line-shock-tell-clear" "floor line shock"
+    term "cue" "fuscus-the-vacant-colossus-right-side-advance-first-sign" "the left arm drawing back over the sunken court, floor grooves and vacant throne"
+    term "cue" "fuscus-the-vacant-colossus-right-side-advance-tell-clear" "right side advance"
+    term "cue" "fuscus-the-vacant-colossus-empty-seat-reach-first-sign" "the body shifting between the party and the sunken court, floor grooves and vacant throne"
+    term "cue" "fuscus-the-vacant-colossus-empty-seat-reach-tell-clear" "empty seat reach"
+    term "cue" "fuscus-the-vacant-colossus-stone-palm-fall-first-sign" "the lower edge of the left arm moving across the sunken court, floor grooves and vacant throne"
+    term "cue" "fuscus-the-vacant-colossus-stone-palm-fall-tell-clear" "stone palm fall"
+    term "cue" "fuscus-the-vacant-colossus-false-throne-turn-tell-clear" "false throne turn"
+    term "cue" "fuscus-the-vacant-colossus-false-arm-feint-tell-clear" "false arm feint"
+    term "ability" "fuscus-the-vacant-colossus-throneward-arm-sweep" "throneward arm sweep"
+    term "ability" "fuscus-the-vacant-colossus-groove-step-maul" "groove step maul"
+    term "ability" "fuscus-the-vacant-colossus-dais-brace" "dais brace"
+    term "ability" "fuscus-the-vacant-colossus-floor-line-shock" "floor line shock"
+    term "ability" "fuscus-the-vacant-colossus-right-side-advance" "right side advance"
+    term "ability" "fuscus-the-vacant-colossus-empty-seat-reach" "empty seat reach"
+    term "ability" "fuscus-the-vacant-colossus-stone-palm-fall" "stone palm fall"
+    term "ability" "fuscus-the-vacant-colossus-false-throne-turn" "false throne turn"
+    term "ability" "fuscus-the-vacant-colossus-false-arm-feint" "false arm feint"
+    term "equipment" "fuscus-the-vacant-colossus-weapon-1" "stone fists"
+    term "equipment" "fuscus-the-vacant-colossus-weapon-2" "claws"
+    term "species" "fuscus-the-vacant-colossus" "fuscus the vacant colossus" plural="fuscus the vacant colossuses"
 }

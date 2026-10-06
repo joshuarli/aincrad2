@@ -103,16 +103,16 @@
       "name": "Stoneback Crown Scale",
       "floor": 6,
       "rarity": "rare",
-      "describe": "The scale covering the field lizard's crown must be taken without crippling its head, leaving its bite and sight available throughout the hunt.",
+      "describe": "The Stoneback's crown scale lifts from the fractured ridge when its head breaks, leaving the bite without its armored brow.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "great-stoneback"
       },
       "harvest": {
         "part": "head",
-        "state": "intact"
+        "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-stoneback-socket-pick",
         "make-cleft-crown-greataxe"
@@ -2869,7 +2869,7 @@
       "card": "chest",
       "id": "pentagon-leather-case",
       "floor": 6,
-      "zone": "pentagonal-labyrinth",
+      "zone": "pentagonal-labyrinth-level-2",
       "describe": "A leather pattern case occupies the triangular gap where two wall linings fail to meet.",
       "searching_min": 620,
       "loot": {
@@ -2883,7 +2883,7 @@
       "card": "chest",
       "id": "vault-line-box",
       "floor": 6,
-      "zone": "pentagonal-labyrinth",
+      "zone": "pentagonal-labyrinth-level-3",
       "describe": "The surveyor's line box is concealed inside a long wooden measuring frame hung against the ceiling.",
       "searching_min": 710,
       "loot": {
@@ -2911,7 +2911,7 @@
       "card": "chest",
       "id": "mason-angle-coffer",
       "floor": 6,
-      "zone": "pentagonal-labyrinth",
+      "zone": "pentagonal-labyrinth-level-4",
       "describe": "The angle pin lies below a row of ordinary pins in a coffer whose bottom is thicker than its sides.",
       "searching_min": 800,
       "loot": {
@@ -2925,7 +2925,7 @@
       "card": "chest",
       "id": "the-last-gauge-box",
       "floor": 6,
-      "zone": "pentagonal-labyrinth",
+      "zone": "pentagonal-labyrinth-level-5",
       "describe": "A narrow box sits in the dead space behind the final measuring pillar before the court approach.",
       "searching_min": 940,
       "loot": {

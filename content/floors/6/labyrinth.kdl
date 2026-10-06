@@ -1,0 +1,102 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 6 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Pentagonal Labyrinth" {
+    entrance "floor-6-labyrinth-door"
+    level "Pentagonal Labyrinth" stair="floor-6-level-1-stair" difficulty=350 barred-by="Great Stoneback" {
+        describe "The first room is a block store with shallow sockets cut into its walls. A few sockets still hold chalk lines from the masons."
+        holds "One chalk line continues behind a stack of square offcuts and points to the stair without crossing the open shaft."
+    }
+    level "Pentagonal Labyrinth Level 2" stair="floor-6-level-2-stair" difficulty=390 {
+        describe "A narrow gallery joins two faces of the tower, with a crack down the middle that catches every footstep. Dust sifts from the ceiling joints."
+        holds "The second stair is reached from the lower shelf; climbing the grooved wall directly leads to a loose capstone."
+    }
+    level "Pentagonal Labyrinth Level 3" stair="floor-6-level-3-stair" difficulty=430 {
+        describe "A pentagonal room has five shallow channels meeting at its center. Grit gathers at each corner but not along the channels."
+        holds "The cleanest groove hides a low latch; pressing it opens the stair and avoids the stone slab set to fall above the door."
+    }
+    level "Pentagonal Labyrinth Level 4" stair="floor-6-level-4-stair" difficulty=470 {
+        describe "A vertical shaft cuts through the fourth level, its steps winding around a square pillar. Cold air rises from a seam below the landing."
+        holds "The pillar has a hand-wide ledge on its shaded face where a searcher can look down without standing on the broken edge."
+    }
+    level "Pentagonal Labyrinth Level 5" stair="floor-6-level-5-stair" difficulty=510 {
+        describe "The fifth room stores unfinished stone limbs in separate alcoves. A chisel mark on the floor continues beneath one arm."
+        holds "Follow the chisel mark under the left statue; its base lifts onto the only stair that does not cross the loose rubble."
+    }
+    level "Pentagonal Labyrinth Level 6" stair="floor-6-level-6-stair" difficulty=550 {
+        describe "A bare five-sided chamber is scored by straight grooves that meet at a capped socket. Small stones tremble there when the tower shifts."
+        holds "The capstone over the upper stair is held by a wedge from the previous level, so pulling it free before the raid keeps the stair clear."
+    }
+}
+
+ground "Sun Quarry" {
+    is "open"
+    is "heights"
+    note "Sun warms the bare faces while chips skitter from the upper benches and make the lower path uncertain."
+}
+
+ground "Split Ravine" {
+    is "narrow"
+    is "heights"
+    is "overlooked"
+    note "A crosswind moves along the shelves without warning, and each exposed edge leaves little room to absorb a shove."
+}
+
+ground "Red Canyon" {
+    is "narrow"
+    is "overlooked"
+    is "loose-footing"
+    note "The ribs cast cool strips of shade and the gusts between them throw grit against anyone who pauses in the open."
+}
+
+ground "Cliff Road" {
+    is "narrow"
+    is "heights"
+    note "There is room for one cart or two people abreast, and loose chips fall whenever a wing beats above the road."
+}
+
+ground "Mason Vault" {
+    is "dark"
+    is "narrow"
+    note "The stone room stays cold beneath the quarry, and scattered offcuts turn a straight charge into a stumbling one."
+}
+
+ground "Gale Cleft" {
+    is "narrow"
+    is "heights"
+    note "The cleft funnels cold air toward its blind end and the narrow floor gives a fighter no spare width to evade a rush."
+}
+
+ground "Pentagonal Labyrinth" {
+    is "open"
+    is "heights"
+}
+
+ground "Pentagonal Labyrinth Level 2" {
+    is "narrow"
+    is "heights"
+}
+
+ground "Pentagonal Labyrinth Level 3" {
+    is "loose-footing"
+    is "overlooked"
+}
+
+ground "Pentagonal Labyrinth Level 4" {
+    is "narrow"
+    is "heights"
+}
+
+ground "Pentagonal Labyrinth Level 5" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "Pentagonal Labyrinth Level 6" {
+    is "narrow"
+    is "heights"
+}
+

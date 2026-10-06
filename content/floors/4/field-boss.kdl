@@ -1,0 +1,206 @@
+// Imported from content cards.
+// Great Shellback, the field boss of floor 4, whose fall opens the way into its labyrinth. Great Shellback is a freshwater turtle that has outgrown the chapel pool. Its shell has worn a smooth track from the altar to the flooded nave.
+
+world {
+    pattern "Shell Across the Nave" {
+    }
+
+    pattern "Keel Turn" {
+    }
+
+    pattern "The Dry Altar Turn" {
+    }
+
+    boss "Great Shellback" {
+        location "Sunken Chapel"
+        sentinel "Reed Crab"
+        reward "Shellback Altar Maul"
+        recommended-power 3680
+        xp 2000
+        col 14720
+        raid-min-level 19
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Shell Across the Nave" hp=2024
+        phase 2 below-hp=450 pattern="Keel Turn" hp=1656
+    }
+}
+
+battle {
+    cue "great-shellback-altar-side-shove-first-sign"
+    cue "great-shellback-altar-side-shove-tell-clear"
+    cue "great-shellback-keel-scrape-first-sign"
+    cue "great-shellback-keel-scrape-tell-clear"
+    cue "great-shellback-four-foot-brace-first-sign"
+    cue "great-shellback-four-foot-brace-tell-clear"
+    cue "great-shellback-nave-wash-first-sign"
+    cue "great-shellback-nave-wash-tell-clear"
+    cue "great-shellback-false-tail-dip-tell-clear"
+
+    // The shell settles against the altar flags before its sharp rim scrapes forward beside the stone.
+    ability "great-shellback-altar-side-shove" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="slash"
+        telegraph at=0 cue="great-shellback-altar-side-shove-first-sign" specificity=1
+        telegraph at=9 cue="great-shellback-altar-side-shove-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dragging its keel out of the submerged nave, the turtle knocks a fighter back beneath the altar's lip.
+    ability "great-shellback-keel-scrape" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="great-shellback-keel-scrape-first-sign" specificity=1
+        telegraph at=23 cue="great-shellback-keel-scrape-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Four feet spread on the chapel floor; the plated flank swings toward the far passage with its cutting edge exposed.
+    ability "great-shellback-four-foot-brace" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="slash"
+        telegraph at=0 cue="great-shellback-four-foot-brace-first-sign" specificity=1
+        telegraph at=11 cue="great-shellback-four-foot-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // A shell stroke churns the nave's silt into a wash, its broken edges catching the legs around it and disturbing their footing.
+    ability "great-shellback-nave-wash" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="great-shellback-nave-wash-first-sign" specificity=1
+        telegraph at=17 cue="great-shellback-nave-wash-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The reported tail dip starts with the altar-side settling, then lowers the shell for a close crosswise cut instead of the forward shove.
+    ability "great-shellback-false-tail-dip" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="slash"
+        telegraph at=0 cue="great-shellback-altar-side-shove-first-sign" specificity=1
+        telegraph at=9 cue="great-shellback-false-tail-dip-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "great-shellback-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "great-shellback-altar-side-shove"
+        grants "great-shellback-keel-scrape"
+        grants "great-shellback-four-foot-brace"
+        grants "great-shellback-nave-wash"
+        grants "great-shellback-false-tail-dip"
+    }
+
+    equipment "great-shellback-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "great-shellback-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    // The wet flags stop shining just before it shoves; do not mistake the drop in water for a retreat.
+    species "great-shellback" body="turtle" doctrine="bold" bulk=3900 tags="beast turtle boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3333
+        scale "blood" 2499
+        scale "shock" 1666
+        scale "poise" 1666
+        natural "great-shellback-weapon-1"
+        natural "great-shellback-weapon-2"
+        natural "great-shellback-hide"
+        ability "advance"
+    }
+
+    // Keeps the shell between the altar and the shallow basin, then shoves anyone who tries the dry aisle.
+    doctrine "great-shellback-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-shellback-keel-scrape" target="highest(threat)"
+        rule do="great-shellback-altar-side-shove" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Turns its broken side toward the basin and rolls across the chapel instead of holding the nave.
+    doctrine "great-shellback-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-shellback-four-foot-brace" target="highest(threat)"
+        rule do="great-shellback-nave-wash"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Great Shellback" species="great-shellback" sentinel="reed-crab" {
+        phase below=1000 doctrine="great-shellback-phase-1"
+        phase below=450 doctrine="great-shellback-phase-2" adds=1 status="berserk"
+        pattern "Shell Across the Nave" tag="shell-across-the-nave"
+        pattern "Keel Turn" tag="keel-turn"
+        pattern "The Dry Altar Turn" tag="the-dry-altar-turn"
+        drop part="shell" item="Shellback Keel"
+    }
+}
+
+text {
+    term "cue" "great-shellback-altar-side-shove-first-sign" "the shell settling against the altar flags"
+    term "cue" "great-shellback-altar-side-shove-tell-clear" "altar side shove"
+    term "cue" "great-shellback-keel-scrape-first-sign" "the shell dragging across the chapel altar and submerged nave"
+    term "cue" "great-shellback-keel-scrape-tell-clear" "keel scrape"
+    term "cue" "great-shellback-four-foot-brace-first-sign" "the shell turning toward the far side of the chapel altar and submerged nave"
+    term "cue" "great-shellback-four-foot-brace-tell-clear" "four foot brace"
+    term "cue" "great-shellback-nave-wash-first-sign" "loose grit lifting beside the shell in the chapel altar and submerged nave"
+    term "cue" "great-shellback-nave-wash-tell-clear" "nave wash"
+    term "cue" "great-shellback-false-tail-dip-tell-clear" "false tail dip"
+    term "ability" "great-shellback-altar-side-shove" "altar side shove"
+    term "ability" "great-shellback-keel-scrape" "keel scrape"
+    term "ability" "great-shellback-four-foot-brace" "four foot brace"
+    term "ability" "great-shellback-nave-wash" "nave wash"
+    term "ability" "great-shellback-false-tail-dip" "false tail dip"
+    term "equipment" "great-shellback-weapon-1" "jaws"
+    term "equipment" "great-shellback-weapon-2" "claws"
+    term "species" "great-shellback" "great shellback" plural="great shellbacks"
+}

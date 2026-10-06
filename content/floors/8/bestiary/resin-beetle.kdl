@@ -1,72 +1,90 @@
 // Imported from content cards.
-// Resin Beetle. Resin Beetle belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Resin Beetle. Resin Beetle is a heavy beetle with a clear amber shell and sticky feet; a strand of resin stretched between its back plates distinguishes it from other things around Canopy Road. It answers a close approach with the overhead resin catch.
 
 world {
     monster "Resin Beetle" {
         level 34
-        col-min 1342
-        col-max 2684
-        drop "Ironarm Knuckle" chance=650 quantity=1
-        drop "Mantis Blade" chance=250 quantity=1
+        col-min 1378
+        col-max 1598
+        drop "Resin Shell" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "beetle-head-tucks"
-    cue "beetle-legs-scrape"
+    cue "resin-beetle-opening-sign"
+    cue "resin-beetle-strike-showing"
+    cue "resin-beetle-second-shift"
 
-    // resin shell ram
-    ability "beetle-shell-ram" tags="melee heavy blunt natural" {
+    // Resin Beetle clings below a limb and catches the first boot that passes overhead.
+    ability "resin-beetle-overhead-resin-catch" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=22 resolve=3 recovery=33
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2600 accuracy=-4 channel="blunt" {
-            on-hit {
-                effect "push" bands=1
-            }
-        }
-        telegraph at=0 cue="beetle-head-tucks" specificity=2
-        telegraph at=13 cue="beetle-legs-scrape" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="resin-beetle-opening-sign" specificity=1
+        telegraph at=9 cue="resin-beetle-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "resin-beetle-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-47
-        grants "beetle-shell-ram"
+    // Resin Beetle folds legs under the shell and rolls against the bridge rope.
+    ability "resin-beetle-rope-side-roll" tags="melee counter edged natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="resin-beetle-second-shift" specificity=1
+        cooldown 180
+    }
+
+    equipment "resin-beetle-weapon-1" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "resin-beetle-overhead-resin-catch"
+        grants "resin-beetle-rope-side-roll"
+    }
+
+    equipment "resin-beetle-weapon-2" slot="stinger" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "resin-beetle-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
+            protection "slash" 5
             protection "pierce" 4
-            protection "blunt" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch beetle shell ram: its late tell is the safest moment to commit a dodge or counter.
-    species "resin-beetle" body="insect" doctrine="guard-when-low" bulk=500 tags="insect guardian" mirrors-monster="Resin Beetle" {
-        attribute "might" 14
+    // A resin strand between back plates stretches as the beetle reaches for an overhead boot.
+    species "resin-beetle" body="insect" doctrine="guard-when-low" bulk=480 tags="insect guardian" mirrors-monster="Resin Beetle" {
+        attribute "might" 12
         attribute "agility" 12
-        attribute "endurance" 14
-        attribute "perception" 12
+        attribute "endurance" 11
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "resin-beetle-sting"
+        natural "resin-beetle-weapon-1"
+        natural "resin-beetle-weapon-2"
         natural "resin-beetle-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "beetle-head-tucks" "the beetle tucking its head beneath the shell lip"
-    term "cue" "beetle-legs-scrape" "all six legs scraping backward at once"
-    term "ability" "beetle-shell-ram" "resin shell ram"
-    term "equipment" "resin-beetle-sting" "stinger"
+    term "cue" "resin-beetle-opening-sign" "a strand of resin stretched between its back plates"
+    term "cue" "resin-beetle-strike-showing" "overhead resin catch"
+    term "cue" "resin-beetle-second-shift" "the resin beetle shifting toward canopy road"
+    term "ability" "resin-beetle-overhead-resin-catch" "overhead resin catch"
+    term "ability" "resin-beetle-rope-side-roll" "rope side roll"
+    term "equipment" "resin-beetle-weapon-1" "mandibles"
+    term "equipment" "resin-beetle-weapon-2" "claws"
     term "species" "resin-beetle" "resin beetle" plural="resin beetles"
 }

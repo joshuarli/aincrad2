@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The shelf of floor 8: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Venom-Leaf Paste" {
+        rarity "common"
+        kind "consumable"
+        buy-price 2684
+        sell-price 671
+    }
+
+    remedy "Venom-Leaf Paste" {
+        kind "antidote"
+        describe "Flood fern tips are crushed into Venom Leaf Paste until their sharp taste fills the pad. It ends poisoning and wards off a fresh dose for 900 ticks, but a broken bone remains broken."
+    }
+
+    item "Bridgewalker Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3355
+        sell-price 838
+    }
+
+    remedy "Bridgewalker Tonic" {
+        kind "tonic"
+        describe "The warmth from Bridgewalker Tonic lasts 600 ticks and gives hasted. It is a tonic, not a draught for lost vitality."
+    }
+
+    item "Crown Tree Slow Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1460
+        sell-price 365
+    }
+
+    remedy "Crown Tree Slow Draught" {
+        kind "slow-draught"
+        heals 740
+        describe "Crown Tree Slow Draught is a rose apple and sugar draught taken in measured swallows; it restores 740 vitality over 1800 ticks. It does not close a wound or clear poison."
+    }
+
+    item "Frieven Resin Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1680
+        sell-price 420
+    }
+
+    remedy "Frieven Resin Bandage" {
+        kind "bandage"
+        condition "dressed"
+        describe "A strip of woven cloth and flood fern tips makes Frieven Resin Bandage, a field bandage for bleeding. It cannot close a deep gash or mend a broken part."
+    }
+
+    item "Frieven Bridge Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1560
+        sell-price 390
+    }
+
+    remedy "Frieven Bridge Net" {
+        kind "net"
+        describe "A compact net with resin-sealed knots catches a cicada or mantis on a bridge before it can climb above the rail."
+    }
+
+    item "Frieven Fern Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1730
+        sell-price 432
+    }
+
+    remedy "Frieven Fern Smoke Pot" {
+        kind "smoke-pot"
+        describe "A bark cup of dried flood fern makes a short curtain between two tree trunks, useful for leaving a large branch."
+    }
+
+}
+
+battle {
+    item "venom-leaf-paste" ability="drink-antidote" mirrors-item="Venom-Leaf Paste"
+    item "bridgewalker-tonic" ability="drink-tonic" mirrors-item="Bridgewalker Tonic"
+    item "crown-tree-slow-draught" ability="drink-slow-draught" mirrors-item="Crown Tree Slow Draught"
+    item "frieven-resin-bandage" ability="bind-wound" mirrors-item="Frieven Resin Bandage"
+    item "frieven-bridge-net" ability="throw-net" mirrors-item="Frieven Bridge Net"
+    item "frieven-fern-smoke-pot" ability="throw-smoke" mirrors-item="Frieven Fern Smoke Pot"
+}

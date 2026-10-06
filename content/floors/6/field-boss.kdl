@@ -1,0 +1,206 @@
+// Imported from content cards.
+// Great Stoneback, the field boss of floor 6, whose fall opens the way into its labyrinth. Great Stoneback is an old canyon lizard with scales thickened by grit and sun. The hanging slab above its head carries a fresh pale scrape.
+
+world {
+    pattern "Cleft Headwall" {
+    }
+
+    pattern "Stoneback Lunge" {
+    }
+
+    pattern "The Crowned Retreat" {
+    }
+
+    boss "Great Stoneback" {
+        location "Gale Cleft"
+        sentinel "Stoneback Gecko"
+        reward "Stoneback Crown Axe"
+        recommended-power 4960
+        xp 2000
+        col 19840
+        raid-min-level 27
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Cleft Headwall" hp=2728
+        phase 2 below-hp=450 pattern="Stoneback Lunge" hp=2232
+    }
+}
+
+battle {
+    cue "great-stoneback-slab-head-drive-first-sign"
+    cue "great-stoneback-slab-head-drive-tell-clear"
+    cue "great-stoneback-scree-side-tail-first-sign"
+    cue "great-stoneback-scree-side-tail-tell-clear"
+    cue "great-stoneback-cleft-brace-first-sign"
+    cue "great-stoneback-cleft-brace-tell-clear"
+    cue "great-stoneback-gust-turn-sweep-first-sign"
+    cue "great-stoneback-gust-turn-sweep-tell-clear"
+    cue "great-stoneback-false-crown-lift-tell-clear"
+
+    // The crown braces beneath the hanging slab before a forward lunge puts the stoneback's pointed head into the gap.
+    ability "great-stoneback-slab-head-drive" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="great-stoneback-slab-head-drive-first-sign" specificity=1
+        telegraph at=9 cue="great-stoneback-slab-head-drive-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Its head drags beside the scree as the tail cuts across the cleft, driving the struck climber away from the sheltered wall.
+    ability "great-stoneback-scree-side-tail" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="great-stoneback-scree-side-tail-first-sign" specificity=1
+        telegraph at=23 cue="great-stoneback-scree-side-tail-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // A turn toward the far end of the cleft sets the crown for a short piercing thrust from the braced body.
+    ability "great-stoneback-cleft-brace" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="pierce"
+        telegraph at=0 cue="great-stoneback-cleft-brace-first-sign" specificity=1
+        telegraph at=11 cue="great-stoneback-cleft-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Grit lifts beside the head as wind catches the turning body; a broad pointed sweep can send the surrounding fighters stumbling.
+    ability "great-stoneback-gust-turn-sweep" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="great-stoneback-gust-turn-sweep-first-sign" specificity=1
+        telegraph at=17 cue="great-stoneback-gust-turn-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The alleged crown lift uses the same slabward brace but dips into a low crosswise head thrust rather than the forward drive.
+    ability "great-stoneback-false-crown-lift" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="great-stoneback-slab-head-drive-first-sign" specificity=1
+        telegraph at=9 cue="great-stoneback-false-crown-lift-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "great-stoneback-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "great-stoneback-slab-head-drive"
+        grants "great-stoneback-scree-side-tail"
+        grants "great-stoneback-cleft-brace"
+        grants "great-stoneback-gust-turn-sweep"
+        grants "great-stoneback-false-crown-lift"
+    }
+
+    equipment "great-stoneback-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "great-stoneback-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The wind dies in the cleft before it drives; keep a foot against the wall when the dust stops moving.
+    species "great-stoneback" body="lizard" doctrine="bold" bulk=3900 tags="beast lizard boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3333
+        scale "blood" 2499
+        scale "shock" 1666
+        scale "poise" 1666
+        natural "great-stoneback-weapon-1"
+        natural "great-stoneback-weapon-2"
+        natural "great-stoneback-hide"
+        ability "advance"
+    }
+
+    // Keeps its head low beneath the hanging slab and drives straight through the narrow cleft.
+    doctrine "great-stoneback-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-stoneback-scree-side-tail" target="highest(threat)"
+        rule do="great-stoneback-slab-head-drive" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Rears against the gust and turns its shoulders to sweep the whole passage clear.
+    doctrine "great-stoneback-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="great-stoneback-cleft-brace" target="highest(threat)"
+        rule do="great-stoneback-gust-turn-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Great Stoneback" species="great-stoneback" sentinel="stoneback-gecko" {
+        phase below=1000 doctrine="great-stoneback-phase-1"
+        phase below=450 doctrine="great-stoneback-phase-2" adds=1 status="berserk"
+        pattern "Cleft Headwall" tag="cleft-headwall"
+        pattern "Stoneback Lunge" tag="stoneback-lunge"
+        pattern "The Crowned Retreat" tag="the-crowned-retreat"
+        drop part="head" item="Stoneback Crown Scale"
+    }
+}
+
+text {
+    term "cue" "great-stoneback-slab-head-drive-first-sign" "the head bracing below the hanging slab"
+    term "cue" "great-stoneback-slab-head-drive-tell-clear" "slab head drive"
+    term "cue" "great-stoneback-scree-side-tail-first-sign" "the head dragging across the low cleft, loose scree and wind-cut stone"
+    term "cue" "great-stoneback-scree-side-tail-tell-clear" "scree side tail"
+    term "cue" "great-stoneback-cleft-brace-first-sign" "the head turning toward the far side of the low cleft, loose scree and wind-cut stone"
+    term "cue" "great-stoneback-cleft-brace-tell-clear" "cleft brace"
+    term "cue" "great-stoneback-gust-turn-sweep-first-sign" "loose grit lifting beside the head in the low cleft, loose scree and wind-cut stone"
+    term "cue" "great-stoneback-gust-turn-sweep-tell-clear" "gust turn sweep"
+    term "cue" "great-stoneback-false-crown-lift-tell-clear" "false crown lift"
+    term "ability" "great-stoneback-slab-head-drive" "slab head drive"
+    term "ability" "great-stoneback-scree-side-tail" "scree side tail"
+    term "ability" "great-stoneback-cleft-brace" "cleft brace"
+    term "ability" "great-stoneback-gust-turn-sweep" "gust turn sweep"
+    term "ability" "great-stoneback-false-crown-lift" "false crown lift"
+    term "equipment" "great-stoneback-weapon-1" "jaws"
+    term "equipment" "great-stoneback-weapon-2" "tail"
+    term "species" "great-stoneback" "great stoneback" plural="great stonebacks"
+}

@@ -1,0 +1,160 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 7 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Rixio Quay Window Room" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 3019
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room above the net weighers looks across the river to the low green bank."
+    drawback "The scales clank each time a loaded boat reaches the quay."
+}
+
+dwelling "Rixio Sail Mender Loft" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 3522
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A sail mender rents the upper room once the day’s cloth is folded and tied."
+    drawback "Salt dust hangs in the rafters and works into every blanket."
+}
+
+dwelling "Rixio Cool Bath Room" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 4025
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "Two beds stand behind a tiled bath where the water stays shaded from the noon sun."
+    drawback "The bath door opens onto the busy fish market lane."
+}
+
+dwelling "Rixio Brown River Room" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 4529
+    beds 3
+    comfort 4
+    feature "larder"
+    feature "cellar"
+    furnish-slots 5
+    describe "A clerk’s spare room sits above a quiet store of river rice and oil jars."
+    drawback "The store owner checks the locks at midnight and again before dawn."
+}
+
+dwelling "Volupta Lime Yard Room" {
+    location "Volupta"
+    rung "let-room"
+    rent-weekly 5032
+    beds 2
+    comfort 3
+    feature "garden"
+    feature "view"
+    furnish-slots 4
+    describe "The room opens onto a lime tree yard screened from the gaming courtyards."
+    drawback "Dice and singing carry over the wall until the halls close."
+}
+
+dwelling "Volupta Upper Table Room" {
+    location "Volupta"
+    rung "let-room"
+    rent-weekly 5535
+    beds 2
+    comfort 3
+    feature "kitchen"
+    furnish-slots 4
+    describe "A cook rents two beds above the brown sugar table and serves a bowl before the evening rush."
+    drawback "The stove keeps the room warm even in the wet season."
+}
+
+dwelling "Volupta Quiet Bath Loft" {
+    location "Volupta"
+    rung "let-room"
+    rent-weekly 6039
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A bath attendant lets a clean loft above the quietest bathhouse in town."
+    drawback "The floorboards creak whenever the bath water is carried upstairs."
+}
+
+dwelling "Volupta East Court Room" {
+    location "Volupta"
+    rung "let-room"
+    rent-weekly 6542
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A small room faces an open court where players settle wagers before returning to the river road."
+    drawback "The courtyard gate is barred only after the last table has closed."
+}
+
+dwelling "Rixio River Breeze House" {
+    location "Rixio"
+    rung "lease"
+    rent-weekly 18244
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A broad house on the shaded quay has a kitchen, cellar and gear bench for a company hall."
+    drawback "Warm river air keeps the cellar damp and the front shutters swell in rain."
+}
+
+dwelling "Volupta Lime Court House" {
+    location "Volupta"
+    rung "lease"
+    rent-weekly 21390
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "shopfront"
+    feature "garden"
+    furnish-slots 6
+    describe "A six-bed lease around a lime courtyard has a kitchen and shopfront close to the market."
+    drawback "The market awnings are taken down each night and their ropes scrape the upper windows."
+}
+
+dwelling "Rixio Salt Quay House" {
+    location "Rixio"
+    rung "lease"
+    rent-weekly 24536
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "forge"
+    feature "dock"
+    furnish-slots 6
+    describe "A former sail store gives a guild table, a forge and a covered dock for river boats."
+    drawback "The dock gate is shared with merchants who unload before sunrise."
+}
+
+dwelling "Volupta Brown Sugar House" {
+    location "Volupta"
+    rung "lease"
+    rent-weekly 27682
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A long house above the sugar store has a cellar and enough common space for six beds."
+    drawback "The sweet smell draws insects through the open yard in the wet months."
+}
+

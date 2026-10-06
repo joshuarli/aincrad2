@@ -1,43 +1,58 @@
 // Imported from content cards.
-// Mudjaw Crocodile. Mudjaw Crocodile belongs to the river family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+// Mudjaw Crocodile. Mudjaw Crocodile is a broad crocodile with a mud-caked jaw and a scarred tail whose a pale scar crossing the third tail plate can be seen in Red Dune Estuary. The third plate tail sweep is its answer to a nearby fighter.
 
 world {
     monster "Mudjaw Crocodile" {
         level 34
-        col-min 838
-        col-max 2514
-        drop "Palm Ape Sinew" chance=450 quantity=1
+        col-min 886
+        col-max 1146
+        drop "Crocodile Tooth" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "wyrm-head-cants"
+    cue "mudjaw-crocodile-opening-sign"
+    cue "mudjaw-crocodile-strike-showing"
+    cue "mudjaw-crocodile-second-shift"
 
-    // wide fire breath
-    ability "aghiera-flame-fan" tags="melee area fire natural" {
+    // Mudjaw Crocodile strikes low with its tail to open a gap, then turns its jaws toward the loudest foe.
+    ability "mudjaw-crocodile-third-plate-tail-sweep" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="blunt"
+        telegraph at=0 cue="mudjaw-crocodile-opening-sign" specificity=1
+        telegraph at=9 cue="mudjaw-crocodile-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Mudjaw Crocodile holds the channel mouth while two smaller hunters circle the bank.
+    ability "mudjaw-crocodile-channel-mouth-bite" tags="melee area pointed natural" {
         intent "damage" "area"
-        phases startup=30 resolve=3 recovery=42
-        cost stamina=17
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1450 accuracy=-4 channel="fire" {
+        effect "damage" scale=1100 accuracy=2 channel="pierce" {
             on-hit {
-                effect "apply-status" "burning" ticks=42
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="wyrm-throat-swells" specificity=1
-        telegraph at=19 cue="wyrm-head-cants" specificity=3
+        telegraph at=0 cue="mudjaw-crocodile-second-shift" specificity=1
         interrupt by="stagger"
-        cooldown 300
+        cooldown 260
     }
 
-    equipment "mudjaw-crocodile-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "aghiera-flame-fan"
+    equipment "mudjaw-crocodile-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "mudjaw-crocodile-third-plate-tail-sweep"
+        grants "mudjaw-crocodile-channel-mouth-bite"
     }
 
-    equipment "mudjaw-crocodile-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "mudjaw-crocodile-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -45,32 +60,36 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch aghiera flame fan: its late tell is the safest moment to commit a dodge or counter.
-    species "mudjaw-crocodile" body="lizard" doctrine="captain" bulk=1100 tags="lizard elite" mirrors-monster="Mudjaw Crocodile" {
-        attribute "might" 13
-        attribute "agility" 11
-        attribute "endurance" 13
-        attribute "perception" 11
+    // A scar over the third tail plate rolls sideways before the mudjaw's low sweep.
+    species "mudjaw-crocodile" body="lizard" doctrine="captain" bulk=930 tags="beast lizard guardian" mirrors-monster="Mudjaw Crocodile" {
+        attribute "might" 12
+        attribute "agility" 16
+        attribute "endurance" 11
+        attribute "perception" 14
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "mudjaw-crocodile-jaws"
-        natural "mudjaw-crocodile-tail"
+        natural "mudjaw-crocodile-weapon-1"
+        natural "mudjaw-crocodile-weapon-2"
         natural "mudjaw-crocodile-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "wyrm-head-cants" "the head canting to begin a broad sweep"
-    term "ability" "aghiera-flame-fan" "wide fire breath"
-    term "equipment" "mudjaw-crocodile-jaws" "jaws"
-    term "equipment" "mudjaw-crocodile-tail" "tail"
+    term "cue" "mudjaw-crocodile-opening-sign" "a pale scar crossing the third tail plate"
+    term "cue" "mudjaw-crocodile-strike-showing" "third-plate tail sweep"
+    term "cue" "mudjaw-crocodile-second-shift" "the mudjaw crocodile shifting toward red dune estuary"
+    term "ability" "mudjaw-crocodile-third-plate-tail-sweep" "third plate tail sweep"
+    term "ability" "mudjaw-crocodile-channel-mouth-bite" "channel mouth bite"
+    term "equipment" "mudjaw-crocodile-weapon-1" "jaws"
+    term "equipment" "mudjaw-crocodile-weapon-2" "tail"
     term "species" "mudjaw-crocodile" "mudjaw crocodile" plural="mudjaw crocodiles"
 }

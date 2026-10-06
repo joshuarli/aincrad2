@@ -1,0 +1,495 @@
+{
+  "part": "floor-05-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "ash-hills",
+      "floor": 5,
+      "name": "Ash Hills",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 21,
+      "level_max": 24,
+      "description": "Dry grey grass covers low hills above roads made before Karluin had a wall. Dust lifts from the slopes in a thin sheet with every passing wind.",
+      "connects": [
+        {
+          "to": "broken-forum",
+          "minutes": 30
+        },
+        {
+          "to": "karluin",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ruin-jackal",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "dry-hill-reaver",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "dust-skeleton",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "broken-forum",
+      "floor": 5,
+      "name": "Broken Forum",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 22,
+      "level_max": 25,
+      "description": "Fallen columns divide the old plaza into short lanes and blind corners. At noon the remaining arch throws one narrow band of shade across the paving.",
+      "connects": [
+        {
+          "to": "ash-hills",
+          "minutes": 30
+        },
+        {
+          "to": "dry-wash",
+          "minutes": 30
+        },
+        {
+          "to": "shiyaya",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dust-skeleton",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "stone-page",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "ruin-gargoyle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dry-wash",
+      "floor": 5,
+      "name": "Dry Wash",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 23,
+      "level_max": 26,
+      "description": "A stony wash is the easiest road through the hills until something climbs down from its banks. Pebbles rattle from undercut ledges after the heat of the day.",
+      "connects": [
+        {
+          "to": "broken-forum",
+          "minutes": 30
+        },
+        {
+          "to": "grave-field",
+          "minutes": 30
+        },
+        {
+          "to": "sealed-ossuary",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ossuary-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "ash-scorpion",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "dry-hill-reaver",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "grave-field",
+      "floor": 5,
+      "name": "Grave Field",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 24,
+      "level_max": 27,
+      "description": "Low markers stand in measured ranks along a bare ridge, each worn smooth on the side that faces the wash. A few carry strips of faded linen under their caps.",
+      "connects": [
+        {
+          "to": "dry-wash",
+          "minutes": 30
+        },
+        {
+          "to": "lower-catacombs",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dust-skeleton",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "ossuary-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "reaver-champion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lower-catacombs",
+      "floor": 5,
+      "name": "Lower Catacombs",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 25,
+      "level_max": 27,
+      "description": "Burial corridors descend through rooms of different stone, with the oldest doors set narrower than a shoulder. The air smells of dry mortar and old wax.",
+      "connects": [
+        {
+          "to": "colossus-labyrinth",
+          "minutes": 40
+        },
+        {
+          "to": "grave-field",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "grave-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "catacomb-guardian",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "tomb-beetle",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "sealed-ossuary",
+      "floor": 5,
+      "name": "Sealed Ossuary",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 26,
+      "level_max": 27,
+      "description": "A white-stone chamber sits behind a wall that gives a hollow note when tapped. Bone niches line the back, all sealed with fitted clay lids.",
+      "connects": [
+        {
+          "to": "dry-wash",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ash-scorpion",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "reaver-champion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "stone-page",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "karluin-plain-sword",
+      "name": "Karluin Plain Sword",
+      "type": "sword",
+      "floor": 5,
+      "rarity": "common",
+      "power": 6,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 235,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 984,
+      "sell_price": 328,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-smith"
+        }
+      ],
+      "flavor": "Karluin's short crossguard lies flat beside a tomb wall; the undecorated blade is easy to draw in a dust-filled passage."
+    },
+    {
+      "card": "weapon",
+      "id": "karluin-plain-rapier",
+      "name": "Karluin Plain Rapier",
+      "type": "rapier",
+      "floor": 5,
+      "rarity": "common",
+      "power": 6,
+      "channel": "pierce",
+      "accuracy": 6,
+      "penetration": 260,
+      "durability": 240,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 1023,
+      "sell_price": 341,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-smith"
+        }
+      ],
+      "flavor": "A small cup shelters the fingers from bone splinters while the narrow point reaches through layered burial coats."
+    },
+    {
+      "card": "weapon",
+      "id": "karluin-plain-knife",
+      "name": "Karluin Plain Knife",
+      "type": "knife",
+      "floor": 5,
+      "rarity": "common",
+      "power": 6,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 245,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 1062,
+      "sell_price": 354,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-smith"
+        }
+      ],
+      "flavor": "The ash grip has a thumb hollow worn smooth at the smith's bench, useful when a catacomb lantern fills the other hand."
+    },
+    {
+      "card": "weapon",
+      "id": "karluin-plain-hammer",
+      "name": "Karluin Plain Hammer",
+      "type": "hammer",
+      "floor": 5,
+      "rarity": "common",
+      "power": 6,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 250,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 1101,
+      "sell_price": 367,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-smith"
+        }
+      ],
+      "flavor": "A low square head clears an ossuary lintel without the snagging corners of a hooked maul."
+    },
+    {
+      "card": "weapon",
+      "id": "karluin-plain-staff",
+      "name": "Karluin Plain Staff",
+      "type": "staff",
+      "floor": 5,
+      "rarity": "common",
+      "power": 6,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 60,
+      "durability": 255,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 1140,
+      "sell_price": 380,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-smith"
+        }
+      ],
+      "flavor": "There is no bronze on the dark wooden shaft to ring against the catacomb wall as it braces a descent."
+    },
+    {
+      "card": "weapon",
+      "id": "karluin-plain-hand-axe",
+      "name": "Karluin Plain Hand Axe",
+      "type": "hand-axe",
+      "floor": 5,
+      "rarity": "common",
+      "power": 6,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 260,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 1179,
+      "sell_price": 393,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-smith"
+        }
+      ],
+      "flavor": "A stubby haft fits below the belt, leaving Karluin's grave-walkers room to stoop beneath stone doors."
+    },
+    {
+      "card": "weapon",
+      "id": "karluin-plain-greataxe",
+      "name": "Karluin Plain Greataxe",
+      "type": "greataxe",
+      "floor": 5,
+      "rarity": "common",
+      "power": 6,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 265,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 1218,
+      "sell_price": 406,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-smith"
+        }
+      ],
+      "flavor": "The blade bears the smith's file strokes instead of bronze trim; its wide swing needs the open broken court."
+    },
+    {
+      "card": "armor",
+      "id": "karluin-plain-armguards",
+      "name": "Karluin Plain Armguards",
+      "floor": 5,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 256,
+      "buy_price": 3237,
+      "sell_price": 1079,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-armorer"
+        }
+      ],
+      "flavor": "Karluin arm guards use a dust flap over the wrist seam; the plain leather keeps ash from the glove."
+    },
+    {
+      "card": "armor",
+      "id": "karluin-plain-leggings",
+      "name": "Karluin Plain Leggings",
+      "floor": 5,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 262,
+      "buy_price": 3390,
+      "sell_price": 1130,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karluin-armorer"
+        }
+      ],
+      "flavor": "Karluin hide greaves overlap the boot tops so broken paving cannot catch a strap."
+    }
+  ]
+}

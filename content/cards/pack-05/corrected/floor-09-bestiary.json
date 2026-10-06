@@ -1,0 +1,3150 @@
+{
+  "part": "floor-09-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "black-hound",
+      "name": "Black Hound",
+      "plural": "Black Hounds",
+      "floor": 9,
+      "zones": [
+        "black-moor",
+        "hound-fields",
+        "black-keep"
+      ],
+      "level": 37,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 980,
+      "attributes": {
+        "might": 13,
+        "agility": 13,
+        "endurance": 12,
+        "perception": 9,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "black-hound-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "black-hound-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "black-hound-wall-run-bite",
+        "black-hound-two-hound-wrench"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "The white chest patch stays low beside the moor wall while companions close on a weak leg; windward basalt ends the pack's chase."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "black-hound-hide",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2181,
+      "col_max": 2391,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Black Hound is a black-coated highland hound with a broad muzzle, marked by a white patch shaped like a broken tooth on its chest. On Black Moor, it opens with its wall run bite.",
+      "tell": "The tooth-shaped white chest patch nearly brushes basalt when the hound begins its wall-side run.",
+      "verbs": [
+        "ran",
+        "held",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "iron-jaw-hound",
+      "name": "Iron-Jaw Hound",
+      "plural": "Iron Jaw Hounds",
+      "floor": 9,
+      "zones": [
+        "basalt-steps",
+        "queens-way",
+        "black-keep"
+      ],
+      "level": 39,
+      "role": "bruiser",
+      "body": "quadruped",
+      "bulk": 980,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 12,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "iron-jaw-hound-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "iron-jaw-hound-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "iron-jaw-hound-shield-rim-clamp",
+        "iron-jaw-hound-right-ear-bite"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "A scrape to a pale scar from nose to right ear draws it away from the direct line; it will not cross the windward face of a basalt wall."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "iron-jaw-hound-shield-rim-clamp"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "iron-jaw-fang",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2190,
+      "col_max": 2430,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Iron Jaw Hound, a heavy hound with iron-dark teeth and a short neck, keeps to Basalt Steps. Look for a pale scar from nose to right ear before its shield rim clamp reaches the path.",
+      "tell": "The Iron Jaw Hound does not need a roar: a pale scar from nose to right ear turns toward you before the shield rim clamp starts.",
+      "verbs": [
+        "set",
+        "closed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "castle-hound",
+      "name": "Castle Hound",
+      "plural": "Castle Hounds",
+      "floor": 9,
+      "zones": [
+        "hound-fields",
+        "black-keep"
+      ],
+      "level": 42,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 980,
+      "attributes": {
+        "might": 14,
+        "agility": 6,
+        "endurance": 13,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "castle-hound-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "castle-hound-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "castle-hound-doorway-call",
+        "castle-hound-bell-collar-turn"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "Its brass collar bell gathers the pack behind the doorway guard, but no call takes it around the wall's windward face."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "black-hound-hide",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2184,
+      "col_max": 2404,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Castle Hound is a rangy fortress hound with a clipped tail and red leather collar with a small brass bell wired to its collar. Anyone who meets it on Hound Fields must watch for its doorway call.",
+      "tell": "The brass collar bell falls forward when the castle hound settles into its doorway stand.",
+      "verbs": [
+        "planted",
+        "raised",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crag-wyvern",
+      "name": "Crag Wyvern",
+      "plural": "Crag Wyverns",
+      "floor": 9,
+      "zones": [
+        "basalt-steps",
+        "wyvern-crags",
+        "black-keep"
+      ],
+      "level": 39,
+      "role": "guardian",
+      "body": "bird",
+      "bulk": 620,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 9,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crag-wyvern-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "crag-wyvern-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "crag-wyvern-ridge-beak-drop",
+        "crag-wyvern-overhang-fold"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "It uses a dark membrane along the left wing joint to hide its approach, then abandons a chase beyond the windward face of a basalt wall."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wyvern-membrane",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2181,
+      "col_max": 2391,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Crag Wyvern is a small cliff wyvern with a blunt horn and ash-colored wings; a dark membrane along the left wing joint distinguishes it from other things around Basalt Steps. It answers a close approach with the ridge beak drop.",
+      "tell": "Dark membrane at the left wing joint folds before the beak drops from the ridge.",
+      "verbs": [
+        "dropped",
+        "folded",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ash-wing-wyvern",
+      "name": "Ash-Wing Wyvern",
+      "plural": "Ash Wing Wyverns",
+      "floor": 9,
+      "zones": [
+        "wyvern-crags",
+        "queens-way",
+        "black-keep"
+      ],
+      "level": 41,
+      "role": "guardian",
+      "body": "bird",
+      "bulk": 620,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ash-wing-wyvern-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "ash-wing-wyvern-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ash-wing-wyvern-soot-wing-rake",
+        "ash-wing-wyvern-ledge-wide-stand"
+      ],
+      "behavior": {
+        "doctrine": "vanguard",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Orange wing flecks span the ledge before its beak takes the nearest climber; the windward wall face lies outside that stand."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ash-wing-talon",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2193,
+      "col_max": 2443,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ash Wing Wyvern is a pale wyvern whose wing edges are darkened by volcanic soot and ranges through Wyvern Crags. Its a row of orange flecks across the right wing is usually seen before the soot wing rake begins.",
+      "tell": "Orange right-wing flecks spread across the ledge at the start of its raking stroke.",
+      "verbs": [
+        "took",
+        "stood",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-soldier",
+      "name": "Dark Elf Soldier",
+      "plural": "Dark Elf Soldiers",
+      "floor": 9,
+      "zones": [
+        "basalt-steps",
+        "old-watch-fort",
+        "black-keep"
+      ],
+      "level": 38,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-soldier-weapon-1",
+          "name": "sword",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "dark-elf-cuirass",
+        "queens-road-cloak"
+      ],
+      "hide": null,
+      "moves": [
+        "dark-elf-soldier-wall-line-slash",
+        "dark-elf-soldier-wool-coat-guard"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "When a silver thread wrapped around the left glove is covered, it breaks off to find a clear approach and will not enter the windward face of a basalt wall."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "dark-elf-rivet",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2196,
+      "col_max": 2456,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Dark Elf Soldier is a dark elf in a black wool coat over fitted mail, carrying a silver thread wrapped around the left glove into Basalt Steps. A fighter who closes the distance first meets the wall line slash.",
+      "tell": "A veteran watches a silver thread wrapped around the left glove and leaves room beside Basalt Steps; that is where the wall line slash reaches.",
+      "verbs": [
+        "set",
+        "covered",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-lancer",
+      "name": "Dark Elf Lancer",
+      "plural": "Dark Elf Lancers",
+      "floor": 9,
+      "zones": [
+        "old-watch-fort",
+        "black-keep"
+      ],
+      "level": 40,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-lancer-weapon-1",
+          "name": "spear",
+          "type": "spear",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "dark-elf-cuirass"
+      ],
+      "hide": null,
+      "moves": [
+        "dark-elf-lancer-shield-gap-thrust",
+        "dark-elf-lancer-step-back-withdraw"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 330,
+        "focus": "weakest",
+        "notes": "Bone collar toggles mark its careful withdrawal after a thrust at a weak shield gap; it abandons pursuit beyond the sheltered wall."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "dark-elf-rivet",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2193,
+      "col_max": 2443,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Dark Elf Lancer is a dark elf lancer with a narrow steel point and a grey mantle; a pair of bone toggles at the collar is the surest mark of it on Old Watch Fort. Its opening attack is called the shield gap thrust.",
+      "tell": "Two bone collar toggles come level with the spear as the lancer chooses a shield gap.",
+      "verbs": [
+        "measureed",
+        "withdrawed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dark-elf-knight",
+      "name": "Dark Elf Knight",
+      "plural": "Dark Elf Knights",
+      "floor": 9,
+      "zones": [
+        "old-watch-fort",
+        "black-keep"
+      ],
+      "level": 42,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dark-elf-knight-weapon-1",
+          "name": "greatsword",
+          "type": "greatsword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "dark-elf-cuirass",
+        "queens-road-cloak"
+      ],
+      "hide": null,
+      "moves": [
+        "dark-elf-knight-right-arm-stair-cut",
+        "dark-elf-knight-red-sash-command"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "The creature keeps a gold thread at the right shoulder seam turned toward its refuge and gives up a pursuit at the windward face of a basalt wall."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": [
+            "dark-elf-knight-right-arm-stair-cut"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "dark-elf-rivet",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2193,
+      "col_max": 2443,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Dark Elf Knight moves through Old Watch Fort with a gold thread at the right shoulder seam exposed. It uses the right arm stair cut when a traveler enters reach.",
+      "tell": "The right arm stair cut has a small warning: a gold thread at the right shoulder seam turns toward the person standing nearest Old Watch Fort.",
+      "verbs": [
+        "struck",
+        "ordered",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "basalt-ram",
+      "name": "Basalt Ram",
+      "plural": "Basalt Rams",
+      "floor": 9,
+      "zones": [
+        "black-moor",
+        "queens-way",
+        "black-keep"
+      ],
+      "level": 38,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 2600,
+      "attributes": {
+        "might": 15,
+        "agility": 13,
+        "endurance": 14,
+        "perception": 8,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "basalt-ram-weapon-1",
+          "name": "horns",
+          "type": "horn",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "basalt-ram-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "basalt-ram-wall-side-gore",
+        "basalt-ram-horn-scrape-charge"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "The notched horn scrapes dry stone before an unwavering charge at the loudest blade; it stops where the wall meets the wind."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "basalt-horn",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2178,
+      "col_max": 2378,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Basalt Ram is a black ram with stone-hard horns and a heavy winter coat whose a pale notch on the left horn tip can be seen in Black Moor. The wall side gore is its answer to a nearby fighter.",
+      "tell": "The pale notch on its left horn points along the wall just before the ram drives forward.",
+      "verbs": [
+        "lowered",
+        "scraped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "blackrock-crawler",
+      "name": "Blackrock Crawler",
+      "plural": "Blackrock Crawlers",
+      "floor": 9,
+      "zones": [
+        "black-moor",
+        "black-keep"
+      ],
+      "level": 37,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 13,
+        "agility": 13,
+        "endurance": 12,
+        "perception": 15,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "blackrock-crawler-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "blackrock-crawler-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "blackrock-crawler-stone-flake-bite",
+        "blackrock-crawler-crack-side-slip"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "A grey shell edge slides under a basalt flake as the nearest hand approaches; wind over the outer wall ends its short chase."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wyvern-membrane",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2199,
+      "col_max": 2469,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The blackrock crawler is a flat beetle that lives under loose black stones, with a thin grey line around the shell edge. It holds to Black Moor and attacks first with the stone flake bite.",
+      "tell": "A thin grey shell edge lifts the basalt flake a moment before the crawler bites beneath it.",
+      "verbs": [
+        "waited",
+        "slideed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ridge-vulture",
+      "name": "Ridge Vulture",
+      "plural": "Ridge Vultures",
+      "floor": 9,
+      "zones": [
+        "hound-fields",
+        "wyvern-crags",
+        "black-keep"
+      ],
+      "level": 40,
+      "role": "fodder",
+      "body": "bird",
+      "bulk": 620,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 11,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ridge-vulture-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ridge-vulture-wounded-arm-peck",
+        "ridge-vulture-wall-side-grit-beat"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "A fighter who blocks its way should leave a black quill missing from the left wing untouched; it retreats from the line at the windward face of a basalt wall."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ash-wing-talon",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2187,
+      "col_max": 2417,
+      "world": {
+        "hp": 1920,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ridge Vulture is a large vulture with a bald crown and ragged grey primaries with a black quill missing from the left wing easy to spot. In Hound Fields, the wounded arm peck comes before it gives ground.",
+      "tell": "The Ridge Vulture gives no loud warning; a change in a black quill missing from the left wing is enough to call the wounded arm peck.",
+      "verbs": [
+        "descended",
+        "beat",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "basalt-web-spider",
+      "name": "Basalt Web Spider",
+      "plural": "Basalt Web Spiders",
+      "floor": 9,
+      "zones": [
+        "black-keep"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 620,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "basalt-web-spider-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "basalt-web-spider-weapon-2",
+          "name": "vine lash",
+          "type": "lash",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "basalt-web-spider-crack-hook",
+        "basalt-web-spider-late-web-line"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 540,
+        "retreat_below": 240,
+        "focus": "weakest",
+        "notes": "A silk-wound foreleg probes a slow ankle from a keep crack, yielding ground before reaching the exposed wall face."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "wyvern-membrane",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2199,
+      "col_max": 2469,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Basalt Web Spider is a black spider that nests in the warm seams beneath ridge stone, found around Black Keep. Its a white silk line wound around the left foreleg shows the side from which the crack hook will start.",
+      "tell": "The silk wrapped around its left foreleg unrolls from the crack before the ankle hook.",
+      "verbs": [
+        "waited",
+        "pulled",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "keep-door-bearer",
+      "name": "Keep Door Bearer",
+      "plural": "Keep Door Bearers",
+      "floor": 9,
+      "zones": [
+        "black-keep"
+      ],
+      "level": 43,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "keep-door-bearer-weapon-1",
+          "name": "mace",
+          "type": "mace",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "dark-elf-cuirass"
+      ],
+      "hide": null,
+      "moves": [
+        "keep-door-bearer-stair-bar-drive",
+        "keep-door-bearer-doorway-back-check"
+      ],
+      "behavior": {
+        "doctrine": "kobold-guard",
+        "boldness": 680,
+        "retreat_below": 160,
+        "focus": "threat",
+        "notes": "The blue-ended bar covers its plated back as pressure mounts at the stair; it holds the lee doorway instead of entering the wind."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "dark-elf-rivet",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 2196,
+      "col_max": 2456,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Keep Door Bearer is a dark elf porter in iron shoulder plates carrying a gate bar, distinguished by a blue mark painted on the bar's square end. A first encounter in Black Keep usually begins at the stair bar drive.",
+      "tell": "The stair bar drive begins as soon as a blue mark painted on the bar's square end points toward a gap in the party.",
+      "verbs": [
+        "set",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "blackfang-wyvern",
+      "title": "Blackfang Wyvern",
+      "floor": 9,
+      "room": "queens-way",
+      "creature": {
+        "id": "blackfang-wyvern",
+        "name": "Blackfang Wyvern",
+        "plural": "Blackfang Wyverns",
+        "floor": 9,
+        "zones": [
+          "queens-way"
+        ],
+        "level": 43,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 3900,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "blackfang-wyvern-weapon-1",
+            "name": "beak",
+            "type": "beak",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          },
+          {
+            "id": "blackfang-wyvern-weapon-2",
+            "name": "claws",
+            "type": "claw",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 2,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "blackfang-wyvern-roadward-beak-drop",
+          "blackfang-wyvern-wall-side-wing-rake",
+          "blackfang-wyvern-frost-mark-turn",
+          "blackfang-wyvern-paved-road-charge",
+          "blackfang-wyvern-false-right-wing-pass"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It uses the basalt wall as its back and will not leave the paved road for the steep outer crag."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-wing",
+            "drop": "blackfang-keelbone",
+            "disables": [
+              "blackfang-wyvern-wall-side-wing-rake"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6880,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Blackfang Wyvern is a ridge hunter with a hard beak and one torn wing edge. Frost gathered on the queen road is scratched away in a straight line below its perch.",
+        "tell": "A folded right wing against the wall precedes the beak pass; a spread wing means the road is blocked.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Paved Road Dive",
+          "moves": [
+            "blackfang-wyvern-roadward-beak-drop",
+            "blackfang-wyvern-wall-side-wing-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Drops onto the clear road and strikes the foremost raider before taking the wall-side perch."
+        },
+        {
+          "below": 450,
+          "pattern": "Keel and Claw",
+          "moves": [
+            "blackfang-wyvern-frost-mark-turn",
+            "blackfang-wyvern-paved-road-charge"
+          ],
+          "adds": {
+            "monster": "crag-wyvern",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "Keeps its right wing close and attacks with beak and claws from the hidden road bend."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Right Wing Pass",
+        "moves": [
+          "blackfang-wyvern-false-right-wing-pass"
+        ]
+      },
+      "reward": "blackfang-wing-pick",
+      "recommended_party": 8,
+      "recommended_level": 43
+    },
+    {
+      "card": "boss",
+      "id": "varang-the-black-wyvern",
+      "title": "Varang The Black Wyvern",
+      "floor": 9,
+      "room": "iron-audience",
+      "creature": {
+        "id": "varang-the-black-wyvern",
+        "name": "Varang The Black Wyvern",
+        "plural": "Varang The Black Wyverns",
+        "floor": 9,
+        "zones": [
+          "iron-audience"
+        ],
+        "level": 45,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 11800,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "varang-the-black-wyvern-weapon-1",
+            "name": "fire breath",
+            "type": "breath",
+            "power": 8,
+            "channel": "fire",
+            "accuracy": 0,
+            "penetration": 120
+          },
+          {
+            "id": "varang-the-black-wyvern-weapon-2",
+            "name": "beak",
+            "type": "beak",
+            "power": 5,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 2,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "varang-the-black-wyvern-chain-screen-peck",
+          "varang-the-black-wyvern-dais-side-wingbeat",
+          "varang-the-black-wyvern-beam-shadow-breath",
+          "varang-the-black-wyvern-court-line-charge",
+          "varang-the-black-wyvern-left-wing-brace",
+          "varang-the-black-wyvern-chain-pull-turn",
+          "varang-the-black-wyvern-far-wall-fire",
+          "varang-the-black-wyvern-false-chain-flight",
+          "varang-the-black-wyvern-false-dais-drop"
+        ],
+        "behavior": {
+          "doctrine": "cautious",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "nearest",
+          "notes": "It keeps to the roofed court and will not cross the bright strip beneath the west audience door."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "varang-wing-spur",
+            "disables": [
+              "varang-the-black-wyvern-left-wing-brace"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 18900,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Varang The Black Wyvern is a black-winged keeper of the iron audience court. The hanging chains bear old claw marks where it has turned behind them.",
+        "tell": "A chain moving without a draft means Varang has opened its left wing beneath the beams.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Chain Court",
+          "moves": [
+            "varang-the-black-wyvern-chain-screen-peck",
+            "varang-the-black-wyvern-dais-side-wingbeat"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Uses the hanging chains to screen its approach, striking only when the center opens."
+        },
+        {
+          "below": 680,
+          "pattern": "Dais and Shadow",
+          "moves": [
+            "varang-the-black-wyvern-beam-shadow-breath",
+            "varang-the-black-wyvern-court-line-charge"
+          ],
+          "adds": {
+            "monster": "basalt-ram",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Moves behind the dais and forces the raid to cross a narrow line beneath the beams."
+        },
+        {
+          "below": 350,
+          "pattern": "Black Wing Guard",
+          "moves": [
+            "varang-the-black-wyvern-left-wing-brace",
+            "varang-the-black-wyvern-chain-pull-turn",
+            "varang-the-black-wyvern-far-wall-fire"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Holds its left wing tight and retreats to the far wall after a breath attack."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Chain-Borne Flight",
+        "moves": [
+          "varang-the-black-wyvern-false-chain-flight",
+          "varang-the-black-wyvern-false-dais-drop"
+        ]
+      },
+      "reward": "wyvern-blackblade",
+      "recommended_party": 20,
+      "recommended_level": 43
+    },
+    {
+      "card": "move",
+      "id": "black-hound-wall-run-bite",
+      "name": "wall run bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-hound-opening-sign",
+          "looks_like": "a white patch shaped like a broken tooth on its chest",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "black-hound-strike-showing",
+          "looks_like": "wall-run bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran",
+        "held",
+        "pressed"
+      ],
+      "description": "Black Hound runs low along a basalt wall and bites the last leg in line."
+    },
+    {
+      "card": "move",
+      "id": "black-hound-two-hound-wrench",
+      "name": "two hound wrench",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-hound-second-shift",
+          "looks_like": "the black hound shifting toward black moor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held",
+        "ran",
+        "withdrew"
+      ],
+      "description": "Black Hound holds the bite until a second hound catches the other side."
+    },
+    {
+      "card": "move",
+      "id": "iron-jaw-hound-shield-rim-clamp",
+      "name": "shield rim clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-jaw-hound-opening-sign",
+          "looks_like": "a pale scar from nose to right ear",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "iron-jaw-hound-strike-showing",
+          "looks_like": "shield-rim clamp",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "closed",
+        "pressed"
+      ],
+      "description": "Iron Jaw Hound sets its jaw on a shield rim and drives forward with both hind legs."
+    },
+    {
+      "card": "move",
+      "id": "iron-jaw-hound-right-ear-bite",
+      "name": "right ear bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-jaw-hound-second-shift",
+          "looks_like": "the iron jaw hound shifting toward basalt steps",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "closed",
+        "set",
+        "withdrew"
+      ],
+      "description": "Iron Jaw Hound closes on the wrist above a dropped shield and will not release."
+    },
+    {
+      "card": "move",
+      "id": "castle-hound-doorway-call",
+      "name": "doorway call",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "castle-hound-opening-sign",
+          "looks_like": "a small brass bell wired to its collar",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "castle-hound-strike-showing",
+          "looks_like": "doorway call",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted",
+        "raised",
+        "pressed"
+      ],
+      "description": "Castle Hound plants itself between a doorway and the pack, then snaps at the nearest knee."
+    },
+    {
+      "card": "move",
+      "id": "castle-hound-bell-collar-turn",
+      "name": "bell collar turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "castle-hound-second-shift",
+          "looks_like": "the castle hound shifting toward hound fields",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised",
+        "planted",
+        "withdrew"
+      ],
+      "description": "Castle Hound raises its head to call the next hound and wheels toward whoever answered."
+    },
+    {
+      "card": "move",
+      "id": "crag-wyvern-ridge-beak-drop",
+      "name": "ridge beak drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crag-wyvern-opening-sign",
+          "looks_like": "a dark membrane along the left wing joint",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "crag-wyvern-strike-showing",
+          "looks_like": "ridge beak-drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "folded",
+        "pressed"
+      ],
+      "description": "Crag Wyvern drops from a ridge and strikes with its beak at a lifted helm."
+    },
+    {
+      "card": "move",
+      "id": "crag-wyvern-overhang-fold",
+      "name": "overhang fold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crag-wyvern-second-shift",
+          "looks_like": "the crag wyvern shifting toward basalt steps",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "folded",
+        "dropped",
+        "withdrew"
+      ],
+      "description": "Crag Wyvern folds its wings tight and crawls beneath an overhang as its strength fails."
+    },
+    {
+      "card": "move",
+      "id": "ash-wing-wyvern-soot-wing-rake",
+      "name": "soot wing rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-wing-wyvern-opening-sign",
+          "looks_like": "a row of orange flecks across the right wing",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ash-wing-wyvern-strike-showing",
+          "looks_like": "soot-wing rake",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took",
+        "stood",
+        "pressed"
+      ],
+      "description": "Ash Wing Wyvern takes the narrow ledge first and rakes the next climber with its wing."
+    },
+    {
+      "card": "move",
+      "id": "ash-wing-wyvern-ledge-wide-stand",
+      "name": "ledge wide stand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-wing-wyvern-second-shift",
+          "looks_like": "the ash wing wyvern shifting toward wyvern crags",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stood",
+        "took",
+        "withdrew"
+      ],
+      "description": "Ash Wing Wyvern stands across a ledge with both wings spread, forcing a single approach."
+    },
+    {
+      "card": "move",
+      "id": "dark-elf-soldier-wall-line-slash",
+      "name": "wall line slash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dark-elf-soldier-opening-sign",
+          "looks_like": "a silver thread wrapped around the left glove",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "dark-elf-soldier-strike-showing",
+          "looks_like": "wall-line slash",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "covered",
+        "pressed"
+      ],
+      "description": "Dark Elf Soldier sets a short sword against the wall and slashes as a fighter squeezes by."
+    },
+    {
+      "card": "move",
+      "id": "dark-elf-soldier-wool-coat-guard",
+      "name": "wool coat guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dark-elf-soldier-second-shift",
+          "looks_like": "the dark elf soldier shifting toward basalt steps",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "covered",
+        "set",
+        "withdrew"
+      ],
+      "description": "Dark Elf Soldier covers the throat behind a small shield once its coat is cut."
+    },
+    {
+      "card": "move",
+      "id": "dark-elf-lancer-shield-gap-thrust",
+      "name": "shield gap thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dark-elf-lancer-opening-sign",
+          "looks_like": "a pair of bone toggles at the collar",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "dark-elf-lancer-strike-showing",
+          "looks_like": "shield-gap thrust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "measureed",
+        "withdrawed",
+        "pressed"
+      ],
+      "description": "Dark Elf Lancer measures the exposed gap between two shields and thrusts through it."
+    },
+    {
+      "card": "move",
+      "id": "dark-elf-lancer-step-back-withdraw",
+      "name": "step back withdraw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dark-elf-lancer-second-shift",
+          "looks_like": "the dark elf lancer shifting toward old watch fort",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "withdrawed",
+        "measureed",
+        "withdrew"
+      ],
+      "description": "Dark Elf Lancer withdraws along a basalt step before the return blow can land."
+    },
+    {
+      "card": "move",
+      "id": "dark-elf-knight-right-arm-stair-cut",
+      "name": "right arm stair cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dark-elf-knight-opening-sign",
+          "looks_like": "a gold thread at the right shoulder seam",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "dark-elf-knight-strike-showing",
+          "looks_like": "right-arm stair cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "ordered",
+        "pressed"
+      ],
+      "description": "Dark Elf Knight strikes with the right arm while the left holds the stair line."
+    },
+    {
+      "card": "move",
+      "id": "dark-elf-knight-red-sash-command",
+      "name": "red sash command",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dark-elf-knight-second-shift",
+          "looks_like": "the dark elf knight shifting toward old watch fort",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ordered",
+        "struck",
+        "withdrew"
+      ],
+      "description": "Dark Elf Knight orders a nearby soldier into the gap and turns to the loudest attacker."
+    },
+    {
+      "card": "move",
+      "id": "basalt-ram-wall-side-gore",
+      "name": "wall side gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basalt-ram-opening-sign",
+          "looks_like": "a pale notch on the left horn tip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "basalt-ram-strike-showing",
+          "looks_like": "wall-side gore",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lowered",
+        "scraped",
+        "pressed"
+      ],
+      "description": "Basalt Ram lowers both horns and drives along the dry wall toward a shield."
+    },
+    {
+      "card": "move",
+      "id": "basalt-ram-horn-scrape-charge",
+      "name": "horn scrape charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basalt-ram-second-shift",
+          "looks_like": "the basalt ram shifting toward black moor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "scraped",
+        "lowered",
+        "withdrew"
+      ],
+      "description": "Basalt Ram scrapes one horn against basalt, then charges the sound of a drawn blade."
+    },
+    {
+      "card": "move",
+      "id": "blackrock-crawler-stone-flake-bite",
+      "name": "stone flake bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackrock-crawler-opening-sign",
+          "looks_like": "a thin grey line around the shell edge",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "blackrock-crawler-strike-showing",
+          "looks_like": "stone-flake bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "slideed",
+        "pressed"
+      ],
+      "description": "Blackrock Crawler waits under a basalt flake and bites the hand that turns it over."
+    },
+    {
+      "card": "move",
+      "id": "blackrock-crawler-crack-side-slip",
+      "name": "crack side slip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackrock-crawler-second-shift",
+          "looks_like": "the blackrock crawler shifting toward black moor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slideed",
+        "waited",
+        "withdrew"
+      ],
+      "description": "Blackrock Crawler slides into a crack and lets a rock slab fall across the path."
+    },
+    {
+      "card": "move",
+      "id": "ridge-vulture-wounded-arm-peck",
+      "name": "wounded arm peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ridge-vulture-opening-sign",
+          "looks_like": "a black quill missing from the left wing",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ridge-vulture-strike-showing",
+          "looks_like": "wounded-arm peck",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "descended",
+        "beat",
+        "pressed"
+      ],
+      "description": "Ridge Vulture descends onto a wounded fighter and pecks at the exposed forearm."
+    },
+    {
+      "card": "move",
+      "id": "ridge-vulture-wall-side-grit-beat",
+      "name": "wall side grit beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ridge-vulture-second-shift",
+          "looks_like": "the ridge vulture shifting toward hound fields",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "descended",
+        "withdrew"
+      ],
+      "description": "Ridge Vulture beats its wings beside a dry wall and drives sleet grit into both eyes."
+    },
+    {
+      "card": "move",
+      "id": "basalt-web-spider-crack-hook",
+      "name": "crack hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basalt-web-spider-opening-sign",
+          "looks_like": "a white silk line wound around the left foreleg",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "basalt-web-spider-strike-showing",
+          "looks_like": "crack-hook",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "pulled",
+        "pressed"
+      ],
+      "description": "Basalt Web Spider waits for a long weapon to pass, then hooks the ankle from a crack."
+    },
+    {
+      "card": "move",
+      "id": "basalt-web-spider-late-web-line",
+      "name": "late web line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basalt-web-spider-second-shift",
+          "looks_like": "the basalt web spider shifting toward black keep",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pulled",
+        "waited",
+        "withdrew"
+      ],
+      "description": "Basalt Web Spider pulls a web line across a narrow trail only after one fighter has crossed."
+    },
+    {
+      "card": "move",
+      "id": "keep-door-bearer-stair-bar-drive",
+      "name": "stair bar drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keep-door-bearer-opening-sign",
+          "looks_like": "a blue mark painted on the bar's square end",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "keep-door-bearer-strike-showing",
+          "looks_like": "stair-bar drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "turned",
+        "pressed"
+      ],
+      "description": "Keep Door Bearer sets the bar across the stair and drives it into whoever hurt the guard."
+    },
+    {
+      "card": "move",
+      "id": "keep-door-bearer-doorway-back-check",
+      "name": "doorway back check",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keep-door-bearer-second-shift",
+          "looks_like": "the keep door bearer shifting toward black keep",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "set",
+        "withdrew"
+      ],
+      "description": "Keep Door Bearer turns its plated back toward the line and keeps the doorway shut."
+    },
+    {
+      "card": "move",
+      "id": "blackfang-wyvern-roadward-beak-drop",
+      "name": "roadward beak drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackfang-wyvern-roadward-beak-drop-first-sign",
+          "looks_like": "the right wing folding against the basalt wall",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "blackfang-wyvern-roadward-beak-drop-tell-clear",
+          "looks_like": "roadward beak drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The roadward beak drop begins as Blackfang Wyvern sets its right wing against the nearest stone edge and drives forward within the hidden queen road, frost marks and black stone fall."
+    },
+    {
+      "card": "move",
+      "id": "blackfang-wyvern-wall-side-wing-rake",
+      "name": "wall side wing rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackfang-wyvern-wall-side-wing-rake-first-sign",
+          "looks_like": "the right wing dragging across the hidden queen road, frost marks and black stone fall",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "blackfang-wyvern-wall-side-wing-rake-tell-clear",
+          "looks_like": "wall side wing rake",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Dragging a wing edge along the wall, the wyvern rakes a guard with its points and drives them toward the fallen stones."
+    },
+    {
+      "card": "move",
+      "id": "blackfang-wyvern-frost-mark-turn",
+      "name": "frost mark turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackfang-wyvern-frost-mark-turn-first-sign",
+          "looks_like": "the right wing turning toward the far side of the hidden queen road, frost marks and black stone fall",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "blackfang-wyvern-frost-mark-turn-tell-clear",
+          "looks_like": "frost mark turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The wing turns toward the road's far frost marks as the beak stabs along a changed line."
+    },
+    {
+      "card": "move",
+      "id": "blackfang-wyvern-paved-road-charge",
+      "name": "paved road charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackfang-wyvern-paved-road-charge-first-sign",
+          "looks_like": "loose grit lifting beside the right wing in the hidden queen road, frost marks and black stone fall",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "blackfang-wyvern-paved-road-charge-tell-clear",
+          "looks_like": "paved road charge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Grit jumps beneath the wing before the wyvern charges the paved stretch; its pointed body edges catch the nearby line and disturb their footing."
+    },
+    {
+      "card": "move",
+      "id": "blackfang-wyvern-false-right-wing-pass",
+      "name": "false right wing pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blackfang-wyvern-roadward-beak-drop-first-sign",
+          "looks_like": "the right wing folding against the basalt wall",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "blackfang-wyvern-false-right-wing-pass-tell-clear",
+          "looks_like": "false right wing pass",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "blackfang-wyvern-roadward-beak-drop",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false wing pass uses the same wallward fold, then drops low into a pointed sweep across one fighter instead of the beak drop."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-chain-screen-peck",
+      "name": "chain screen peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-chain-screen-peck-first-sign",
+          "looks_like": "the left wing extending beneath the hanging chains",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "varang-the-black-wyvern-chain-screen-peck-tell-clear",
+          "looks_like": "chain screen peck",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "A left wing extends beneath the hanging chains, screening a beak thrust toward the audience court's front rank."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-dais-side-wingbeat",
+      "name": "dais side wingbeat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-dais-side-wingbeat-first-sign",
+          "looks_like": "the left wing dragging across the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "varang-the-black-wyvern-dais-side-wingbeat-tell-clear",
+          "looks_like": "dais side wingbeat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The dragging wing snaps across the black dais with a heavy pointed edge, sending its victim away from the steps."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-beam-shadow-breath",
+      "name": "beam shadow breath",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-beam-shadow-breath-first-sign",
+          "looks_like": "the left wing turning toward the far side of the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "varang-the-black-wyvern-beam-shadow-breath-tell-clear",
+          "looks_like": "beam shadow breath",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Turning the left wing toward the far court, the wyvern breathes fire through the strip of shadow beneath a roof beam."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-court-line-charge",
+      "name": "court line charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-court-line-charge-first-sign",
+          "looks_like": "loose grit lifting beside the left wing in the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "varang-the-black-wyvern-court-line-charge-tell-clear",
+          "looks_like": "court line charge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Court dust rises beside the wing before a charge carries beak and pointed edges into the close line, threatening their balance."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-left-wing-brace",
+      "name": "left wing brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-left-wing-brace-first-sign",
+          "looks_like": "the left wing drawing back over the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "varang-the-black-wyvern-left-wing-brace-tell-clear",
+          "looks_like": "left wing brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The withdrawn left wing braces against the dais side before its hard tip jabs the closest guard."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-chain-pull-turn",
+      "name": "chain pull turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 5,
+      "startup": 27,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 16,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-chain-pull-turn-first-sign",
+          "looks_like": "the body shifting between the party and the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "varang-the-black-wyvern-chain-pull-turn-tell-clear",
+          "looks_like": "chain pull turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Its body blocks the party's route near the chains; a turning strike drives a fighter backward beneath their hanging ends."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-far-wall-fire",
+      "name": "far wall fire",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1300,
+      "accuracy": 5,
+      "startup": 21,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-far-wall-fire-first-sign",
+          "looks_like": "the lower edge of the left wing moving across the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "varang-the-black-wyvern-far-wall-fire-tell-clear",
+          "looks_like": "far wall fire",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The lower wing travels across the court while a sheet of fire reaches those beside the far wall and leaves footing uncertain."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-false-chain-flight",
+      "name": "false chain flight",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1550,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-beam-shadow-breath-first-sign",
+          "looks_like": "the left wing turning toward the far side of the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "varang-the-black-wyvern-false-chain-flight-tell-clear",
+          "looks_like": "false chain flight",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "varang-the-black-wyvern-beam-shadow-breath",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The mistaken chain flight starts with the breath's turned wing, but describes a piercing stroke along a higher court line."
+    },
+    {
+      "card": "move",
+      "id": "varang-the-black-wyvern-false-dais-drop",
+      "name": "false dais drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "varang-the-black-wyvern-court-line-charge-first-sign",
+          "looks_like": "loose grit lifting beside the left wing in the roofed audience court, hanging chains and black dais",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "varang-the-black-wyvern-false-dais-drop-tell-clear",
+          "looks_like": "false dais drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "varang-the-black-wyvern-court-line-charge",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "In the false dais account, dust rises for a charge that never comes; the left wing remains still while a jab swings in from the other side."
+    },
+    {
+      "card": "weapon",
+      "id": "blackfang-wing-pick",
+      "name": "Blackfang Wing Pick",
+      "type": "war-pick",
+      "floor": 9,
+      "rarity": "rare",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 260,
+      "durability": 327,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 13760,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "blackfang-wyvern"
+        }
+      ],
+      "flavor": "A piece of Blackfang's shattered right wing forms the pick's narrow keel, dark beneath its sharpened iron cap."
+    }
+  ]
+}

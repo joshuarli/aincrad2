@@ -1,0 +1,230 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 7 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "salt-bite-salve" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Salt-Bite Salve" qty=2
+    difficulty 275
+    minutes 65
+    ingredient "River Cucumber" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    in-book "Cool Cups, Warm Casks"
+}
+
+recipe "riverwind-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Riverwind Tonic" qty=2
+    difficulty 298
+    minutes 70
+    ingredient "Shore Ginger" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "Cool Cups, Warm Casks"
+}
+
+recipe "tide-cave-slow-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Tide Cave Slow Draught" qty=2
+    difficulty 321
+    minutes 75
+    ingredient "River Papaya" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Cool Cups, Warm Casks"
+}
+
+recipe "rixio-nerve-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Rixio Nerve Draught" qty=2
+    difficulty 340
+    minutes 80
+    ingredient "Salt Glasswort" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Cool Cups, Warm Casks"
+}
+
+recipe "rixio-estuary-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Rixio Estuary Net" qty=1
+    difficulty 295
+    minutes 90
+    ingredient "River Cucumber" 1
+    fuel "fibre" 8
+    fuel "metal" 2
+    in-book "Sailcloth on the Brow"
+}
+
+recipe "rixio-ginger-venom-phial" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Rixio Ginger Venom Phial" qty=2
+    difficulty 325
+    minutes 60
+    ingredient "Salt Glasswort" 1
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    part "pot" 1
+    in-book "Cool Cups, Warm Casks"
+}
+
+recipe "make-rixio-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Sword" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 179
+    fuel "bone" 29
+    part "grip" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Knife" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 179
+    fuel "bone" 29
+    part "grip" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-hammer" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Hammer" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 179
+    fuel "bone" 29
+    part "haft" 1
+    part "grip" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-hand-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Hand Axe" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 179
+    fuel "bone" 29
+    part "haft" 1
+    part "grip" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Greataxe" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 179
+    fuel "bone" 29
+    part "haft" 1
+    part "grip" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-greatsword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Greatsword" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 179
+    fuel "bone" 29
+    part "grip" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-halberd" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Halberd" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 179
+    fuel "bone" 29
+    part "haft" 1
+    part "grip" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-armguards" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Armguards" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 288
+    fuel "hide" 32
+    part "fittings" 1
+    in-book "The Salt Road Workshop"
+}
+
+recipe "make-rixio-plain-leggings" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rixio Plain Leggings" qty=1
+    difficulty 320
+    minutes 110
+    fuel "metal" 288
+    fuel "hide" 32
+    part "fittings" 1
+    in-book "The Salt Road Workshop"
+}
+
+pages "Cool Cups, Warm Casks" {
+    teaches "salt-bite-salve"
+    teaches "riverwind-tonic"
+    teaches "tide-cave-slow-draught"
+    teaches "rixio-nerve-draught"
+    teaches "rixio-ginger-venom-phial"
+}
+
+pages "Sailcloth on the Brow" {
+    teaches "rixio-estuary-net"
+}
+
+pages "The Salt Road Workshop" {
+    teaches "make-rixio-plain-sword"
+    teaches "make-rixio-plain-knife"
+    teaches "make-rixio-plain-hammer"
+    teaches "make-rixio-plain-hand-axe"
+    teaches "make-rixio-plain-greataxe"
+    teaches "make-rixio-plain-greatsword"
+    teaches "make-rixio-plain-halberd"
+    teaches "make-rixio-plain-armguards"
+    teaches "make-rixio-plain-leggings"
+}
+

@@ -1,106 +1,298 @@
 // Imported from content cards.
-// Kagachi The Samurai Lord, lord of floor 10. The floor lord of The Thousand Serpents. Its size and body plan make the breakable right-arm a raid objective rather than incidental damage.
+// Kagachi The Samurai Lord, lord of floor 10. Kagachi The Samurai Lord is a castle swordsman in a dark mask and a long black blade. The polished hall keeps a clear reflection of the right arm beneath the hanging banners.
 
 world {
-    pattern "Opening Measure (Kagachi The Samurai Lord)" {
+    pattern "Banners at Rest" {
     }
 
-    pattern "Broken Rhythm (Kagachi The Samurai Lord)" {
+    pattern "Pillar Measure" {
     }
 
-    pattern "Last Gate (Kagachi The Samurai Lord)" {
+    pattern "Lord of the Long Hall" {
     }
 
-    pattern "False Pattern (Kagachi The Samurai Lord)" {
+    pattern "The Right-Handed Sheath" {
     }
 
     boss "Kagachi The Samurai Lord" {
         location "Serpent Banner Hall"
-        sentinel "Green-Scale Snakefolk"
+        sentinel "Iron-Mask Samurai"
         reward "Kagachi Katana"
-        recommended-power 9600
+        recommended-power 19200
         xp 2000
-        col 38400
+        col 76800
         raid-min-level 46
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Opening Measure (Kagachi The Samurai Lord)" hp=8467
-        phase 2 below-hp=600 pattern="Broken Rhythm (Kagachi The Samurai Lord)" hp=6350
-        phase 3 below-hp=300 pattern="Last Gate (Kagachi The Samurai Lord)" hp=6350
+        phase 1 below-hp=1000 pattern="Banners at Rest" hp=6720
+        phase 2 below-hp=680 pattern="Pillar Measure" hp=6930
+        phase 3 below-hp=350 pattern="Lord of the Long Hall" hp=7350
     }
 }
 
 battle {
-    equipment "kagachi-the-samurai-lord-weapon" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="katana" power=6 channel="slash" penetration=180 hands=2 block=5
-        modifier stat="accuracy" kind="flat" amount=-50
-        grants "kagachi-draw-cut"
-        grants "kagachi-rising-draw"
-        grants "kagachi-banner-cleave"
-        grants "kagachi-hilt-crush"
+    cue "kagachi-the-samurai-lord-first-pillar-cut-first-sign"
+    cue "kagachi-the-samurai-lord-first-pillar-cut-tell-clear"
+    cue "kagachi-the-samurai-lord-banner-line-draw-first-sign"
+    cue "kagachi-the-samurai-lord-banner-line-draw-tell-clear"
+    cue "kagachi-the-samurai-lord-pillar-step-turn-first-sign"
+    cue "kagachi-the-samurai-lord-pillar-step-turn-tell-clear"
+    cue "kagachi-the-samurai-lord-center-line-thrust-first-sign"
+    cue "kagachi-the-samurai-lord-center-line-thrust-tell-clear"
+    cue "kagachi-the-samurai-lord-right-arm-sweep-first-sign"
+    cue "kagachi-the-samurai-lord-right-arm-sweep-tell-clear"
+    cue "kagachi-the-samurai-lord-hall-length-advance-first-sign"
+    cue "kagachi-the-samurai-lord-hall-length-advance-tell-clear"
+    cue "kagachi-the-samurai-lord-sheath-side-guard-first-sign"
+    cue "kagachi-the-samurai-lord-sheath-side-guard-tell-clear"
+    cue "kagachi-the-samurai-lord-false-right-hand-sheathe-tell-clear"
+    cue "kagachi-the-samurai-lord-false-pillar-retreat-tell-clear"
+
+    // The first pillar cut begins as Kagachi The Samurai Lord sets its right arm against the nearest stone edge and drives forward within the polished hall, hanging banners and bare pillar line.
+    ability "kagachi-the-samurai-lord-first-pillar-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="slash"
+        telegraph at=0 cue="kagachi-the-samurai-lord-first-pillar-cut-first-sign" specificity=1
+        telegraph at=9 cue="kagachi-the-samurai-lord-first-pillar-cut-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on kagachi banner cleave rather than trusting old route notes.
-    species "kagachi-the-samurai-lord" body="humanoid" doctrine="captain" bulk=13000 tags="humanoid boss fieldboss" {
-        attribute "might" 19
-        attribute "agility" 15
-        attribute "endurance" 19
-        attribute "perception" 15
+    // The right arm trails beneath the banners before a heavy draw-cut drives its target away from the pillar line.
+    ability "kagachi-the-samurai-lord-banner-line-draw" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="slash" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="kagachi-the-samurai-lord-banner-line-draw-first-sign" specificity=1
+        telegraph at=23 cue="kagachi-the-samurai-lord-banner-line-draw-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // The sword arm turns toward the hall's far end and delivers a short cut from the changed pillar-side stance.
+    ability "kagachi-the-samurai-lord-pillar-step-turn" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="slash"
+        telegraph at=0 cue="kagachi-the-samurai-lord-pillar-step-turn-first-sign" specificity=1
+        telegraph at=11 cue="kagachi-the-samurai-lord-pillar-step-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dust rises beside the right arm before a central sword stroke opens across the line, cutting nearby fighters and unsettling their feet.
+    ability "kagachi-the-samurai-lord-center-line-thrust" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="kagachi-the-samurai-lord-center-line-thrust-first-sign" specificity=1
+        telegraph at=17 cue="kagachi-the-samurai-lord-center-line-thrust-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A drawn-back arm lets the blade sweep low across the closest foe beneath the banners.
+    ability "kagachi-the-samurai-lord-right-arm-sweep" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="slash"
+        telegraph at=0 cue="kagachi-the-samurai-lord-right-arm-sweep-first-sign" specificity=1
+        telegraph at=9 cue="kagachi-the-samurai-lord-right-arm-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The lord fills the hall's passage with its advance; a heavy cutting stroke forces a guard backward along the bare pillars.
+    ability "kagachi-the-samurai-lord-hall-length-advance" tags="melee heavy edged area natural" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=33
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 accuracy=5 channel="slash" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="kagachi-the-samurai-lord-hall-length-advance-first-sign" specificity=1
+        telegraph at=22 cue="kagachi-the-samurai-lord-hall-length-advance-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // A lowered sword arm guards the sheath side with a broad cut that reaches the close line and can leave their stance broken.
+    ability "kagachi-the-samurai-lord-sheath-side-guard" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=29
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=5 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="kagachi-the-samurai-lord-sheath-side-guard-first-sign" specificity=1
+        telegraph at=16 cue="kagachi-the-samurai-lord-sheath-side-guard-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The false sheathing story shares the pillar turn's first arm movement, then describes a cut from the hall's higher side.
+    ability "kagachi-the-samurai-lord-false-right-hand-sheathe" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=5 channel="slash"
+        telegraph at=0 cue="kagachi-the-samurai-lord-pillar-step-turn-first-sign" specificity=1
+        telegraph at=10 cue="kagachi-the-samurai-lord-false-right-hand-sheathe-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The supposed pillar retreat begins with the central stroke's rising dust but leaves the sword arm still until a cut arrives from another line.
+    ability "kagachi-the-samurai-lord-false-pillar-retreat" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="slash"
+        telegraph at=0 cue="kagachi-the-samurai-lord-center-line-thrust-first-sign" specificity=1
+        telegraph at=8 cue="kagachi-the-samurai-lord-false-pillar-retreat-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "kagachi-the-samurai-lord-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="katana" power=6 channel="slash" penetration=150 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "kagachi-the-samurai-lord-first-pillar-cut"
+        grants "kagachi-the-samurai-lord-banner-line-draw"
+        grants "kagachi-the-samurai-lord-pillar-step-turn"
+        grants "kagachi-the-samurai-lord-center-line-thrust"
+        grants "kagachi-the-samurai-lord-right-arm-sweep"
+        grants "kagachi-the-samurai-lord-hall-length-advance"
+        grants "kagachi-the-samurai-lord-sheath-side-guard"
+        grants "kagachi-the-samurai-lord-false-right-hand-sheathe"
+        grants "kagachi-the-samurai-lord-false-pillar-retreat"
+    }
+
+    equipment "kagachi-the-samurai-lord-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Watch the reflection under the first pillar; the real blade moves after the arm does.
+    species "kagachi-the-samurai-lord" body="humanoid" doctrine="duelist" bulk=11800 tags="humanoid boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 19
+        attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        carries "kagachi-the-samurai-lord-weapon"
-        carries "white-coil-cloak"
+        scale "vitality" 8750
+        scale "blood" 6562
+        scale "shock" 4375
+        scale "poise" 4375
+        natural "kagachi-the-samurai-lord-hide"
+        carries "kagachi-the-samurai-lord-weapon-1"
         ability "advance"
         ability "guard"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Keeps the katana low under the still banners and cuts whoever crosses the center line.
     doctrine "kagachi-the-samurai-lord-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="kagachi-draw-cut" target="highest(threat)"
-        rule do="kagachi-rising-draw" target="highest(threat)"
+        rule do="kagachi-the-samurai-lord-banner-line-draw" target="highest(threat)"
+        rule do="kagachi-the-samurai-lord-first-pillar-cut" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Uses the pillars as measured steps, giving ground only far enough to draw a committed swing.
     doctrine "kagachi-the-samurai-lord-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="kagachi-rising-draw" target="highest(threat)"
-        rule do="kagachi-banner-cleave"
+        rule do="kagachi-the-samurai-lord-pillar-step-turn" target="highest(threat)"
+        rule do="kagachi-the-samurai-lord-center-line-thrust"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Leaves the pillars behind and takes the full length of the hall with one continuous advance.
     doctrine "kagachi-the-samurai-lord-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="kagachi-hilt-crush" target="highest(threat)"
-        rule do="kagachi-banner-cleave"
+        rule do="kagachi-the-samurai-lord-hall-length-advance"
+        rule do="kagachi-the-samurai-lord-right-arm-sweep" target="highest(threat)"
+        rule do="kagachi-the-samurai-lord-sheath-side-guard"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Kagachi The Samurai Lord" species="kagachi-the-samurai-lord" sentinel="green-scale-snakefolk" {
+    boss mirrors-boss="Kagachi The Samurai Lord" species="kagachi-the-samurai-lord" sentinel="iron-mask-samurai" {
         phase below=1000 doctrine="kagachi-the-samurai-lord-phase-1"
-        phase below=600 doctrine="kagachi-the-samurai-lord-phase-2" adds=1 per=5
-        phase below=300 doctrine="kagachi-the-samurai-lord-phase-3" status="berserk"
-        pattern "Opening Measure (Kagachi The Samurai Lord)" tag="opening-measure-kagachi-the-samurai-lord"
-        pattern "Broken Rhythm (Kagachi The Samurai Lord)" tag="broken-rhythm-kagachi-the-samurai-lord"
-        pattern "Last Gate (Kagachi The Samurai Lord)" tag="last-gate-kagachi-the-samurai-lord"
-        pattern "False Pattern (Kagachi The Samurai Lord)" tag="false-pattern-kagachi-the-samurai-lord"
+        phase below=680 doctrine="kagachi-the-samurai-lord-phase-2" adds=2 status="braced"
+        phase below=350 doctrine="kagachi-the-samurai-lord-phase-3" status="berserk"
+        pattern "Banners at Rest" tag="banners-at-rest"
+        pattern "Pillar Measure" tag="pillar-measure"
+        pattern "Lord of the Long Hall" tag="lord-of-the-long-hall"
+        pattern "The Right-Handed Sheath" tag="the-right-handed-sheath"
         drop part="right-arm" item="Kagachi Serpent Crest"
     }
 }
 
 text {
-    term "equipment" "kagachi-the-samurai-lord-weapon" "boss weapon"
+    term "cue" "kagachi-the-samurai-lord-first-pillar-cut-first-sign" "the right arm drawing back beside the first pillar"
+    term "cue" "kagachi-the-samurai-lord-first-pillar-cut-tell-clear" "first pillar cut"
+    term "cue" "kagachi-the-samurai-lord-banner-line-draw-first-sign" "the right arm dragging across the polished hall, hanging banners and bare pillar line"
+    term "cue" "kagachi-the-samurai-lord-banner-line-draw-tell-clear" "banner line draw"
+    term "cue" "kagachi-the-samurai-lord-pillar-step-turn-first-sign" "the right arm turning toward the far side of the polished hall, hanging banners and bare pillar line"
+    term "cue" "kagachi-the-samurai-lord-pillar-step-turn-tell-clear" "pillar step turn"
+    term "cue" "kagachi-the-samurai-lord-center-line-thrust-first-sign" "loose grit lifting beside the right arm in the polished hall, hanging banners and bare pillar line"
+    term "cue" "kagachi-the-samurai-lord-center-line-thrust-tell-clear" "center line thrust"
+    term "cue" "kagachi-the-samurai-lord-right-arm-sweep-first-sign" "the right arm drawing back over the polished hall, hanging banners and bare pillar line"
+    term "cue" "kagachi-the-samurai-lord-right-arm-sweep-tell-clear" "right arm sweep"
+    term "cue" "kagachi-the-samurai-lord-hall-length-advance-first-sign" "the body shifting between the party and the polished hall, hanging banners and bare pillar line"
+    term "cue" "kagachi-the-samurai-lord-hall-length-advance-tell-clear" "hall length advance"
+    term "cue" "kagachi-the-samurai-lord-sheath-side-guard-first-sign" "the lower edge of the right arm moving across the polished hall, hanging banners and bare pillar line"
+    term "cue" "kagachi-the-samurai-lord-sheath-side-guard-tell-clear" "sheath side guard"
+    term "cue" "kagachi-the-samurai-lord-false-right-hand-sheathe-tell-clear" "false right hand sheathe"
+    term "cue" "kagachi-the-samurai-lord-false-pillar-retreat-tell-clear" "false pillar retreat"
+    term "ability" "kagachi-the-samurai-lord-first-pillar-cut" "first pillar cut"
+    term "ability" "kagachi-the-samurai-lord-banner-line-draw" "banner line draw"
+    term "ability" "kagachi-the-samurai-lord-pillar-step-turn" "pillar step turn"
+    term "ability" "kagachi-the-samurai-lord-center-line-thrust" "center line thrust"
+    term "ability" "kagachi-the-samurai-lord-right-arm-sweep" "right arm sweep"
+    term "ability" "kagachi-the-samurai-lord-hall-length-advance" "hall length advance"
+    term "ability" "kagachi-the-samurai-lord-sheath-side-guard" "sheath side guard"
+    term "ability" "kagachi-the-samurai-lord-false-right-hand-sheathe" "false right hand sheathe"
+    term "ability" "kagachi-the-samurai-lord-false-pillar-retreat" "false pillar retreat"
+    term "equipment" "kagachi-the-samurai-lord-weapon-1" "katana"
     term "species" "kagachi-the-samurai-lord" "kagachi the samurai lord" plural="kagachi the samurai lords"
 }

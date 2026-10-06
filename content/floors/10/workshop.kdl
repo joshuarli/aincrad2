@@ -40,10 +40,10 @@ world {
     }
 
     key "White-Coil Crest" {
-        describe "The general's pale crest retains its narrow fixing tongue if the head stays uncrippled, leaving no safe head-stun shortcut."
-        from how="drop" id="White-Coil General"
-        harvest part="head" state="intact"
-        chance 200
+        describe "The pale crest falls from the general's broken headguard, its fixing tongue bent outward by the blow that ends his measured advance."
+        from how="boss-part" id="White-Coil General"
+        harvest part="head" state="broken"
+        chance 1000
     }
 
     item "Razorback Root Tusk" {

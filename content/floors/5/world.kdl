@@ -34,72 +34,72 @@ location "Shiyaya" {
     tavern-session 1260 1380
 }
 
-// Dry slopes of grey grass and pale dust under a hard sun.
+// Dry grey grass covers low hills above roads made before Karluin had a wall. Dust lifts from the slopes in a thin sheet with every passing wind.
 location "Ash Hills" {
     kind "field"
     safe #false
     level-min 21
     level-max 24
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Ash Hills"
 }
 
-// Fallen columns form lanes and blind corners across an abandoned plaza.
+// Fallen columns divide the old plaza into short lanes and blind corners. At noon the remaining arch throws one narrow band of shade across the paving.
 location "Broken Forum" {
     kind "field"
     safe #false
     level-min 22
     level-max 25
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Broken Forum"
 }
 
-// A stony riverbed used as the safest road until things climb from its banks.
+// A stony wash is the easiest road through the hills until something climbs down from its banks. Pebbles rattle from undercut ledges after the heat of the day.
 location "Dry Wash" {
     kind "field"
     safe #false
     level-min 23
     level-max 26
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Dry Wash"
 }
 
-// Low stone markers run in ranks across a treeless ridge.
+// Low markers stand in measured ranks along a bare ridge, each worn smooth on the side that faces the wash. A few carry strips of faded linen under their caps.
 location "Grave Field" {
     kind "field"
     safe #false
     level-min 24
     level-max 27
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Grave Field"
 }
 
-// Tight burial corridors descend through several generations of tombs.
+// Burial corridors descend through rooms of different stone, with the oldest doors set narrower than a shoulder. The air smells of dry mortar and old wax.
 location "Lower Catacombs" {
     kind "field"
     safe #false
     level-min 25
     level-max 27
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 1
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Lower Catacombs"
 }
 
-// A white-stone chamber behind a wall that sounds hollow when struck.
+// A white-stone chamber sits behind a wall that gives a hollow note when tapped. Bone niches line the back, all sealed with fitted clay lids.
 location "Sealed Ossuary" {
     kind "field"
     safe #false
@@ -113,17 +113,82 @@ location "Sealed Ossuary" {
     encounter-table "Sealed Ossuary"
 }
 
-// A square tower of dead courts, cisterns and oversized guardian statues.
+// A broad entry court has a broken column laid across its center, its capital sunk into powder. The air carries the dry rasp of stone on stone.
 location "Colossus Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 27
+    level-min 25
     level-max 27
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
     encounter-table "Colossus Labyrinth"
+}
+
+// A burial gallery narrows between bronze plaques, all rubbed blank at hand height. Dust gathers in a straight line beneath the eastern wall.
+location "Colossus Labyrinth Level 2" {
+    kind "labyrinth"
+    safe #false
+    level-min 25
+    level-max 27
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colossus Labyrinth Level 2"
+}
+
+// A low cistern court holds a dry basin and a ring of old water marks. The stones under the rim give a hollow note when struck.
+location "Colossus Labyrinth Level 3" {
+    kind "labyrinth"
+    safe #false
+    level-min 26
+    level-max 28
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colossus Labyrinth Level 3"
+}
+
+// The fourth court has a giant carved chair facing a wall with no inscription. Its feet have left deep grooves in the grit.
+location "Colossus Labyrinth Level 4" {
+    kind "labyrinth"
+    safe #false
+    level-min 26
+    level-max 28
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colossus Labyrinth Level 4"
+}
+
+// A line of narrow tomb doors crosses the fifth hall, with pale bone dust pressed into each threshold. One door is warmer than the rest.
+location "Colossus Labyrinth Level 5" {
+    kind "labyrinth"
+    safe #false
+    level-min 26
+    level-max 28
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colossus Labyrinth Level 5"
+}
+
+// The last chamber is built around a white stone column split from crown to base. Its crack whistles when a party passes.
+location "Colossus Labyrinth Level 6" {
+    kind "labyrinth"
+    safe #false
+    level-min 26
+    level-max 28
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Colossus Labyrinth Level 6"
 }
 
 // A broad sunken court with one empty giant throne.
@@ -202,7 +267,7 @@ edge "floor-5-route-7" {
     encounter-rate 0
 }
 
-edge "floor-5-route-8" {
+edge "floor-5-labyrinth-door" {
     from "Colossus Labyrinth"
     to "Lower Catacombs"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-5-route-8" {
     encounter-rate 0
 }
 
-edge "floor-5-route-9" {
+edge "floor-5-level-1-stair" {
     from "Colossus Labyrinth"
+    to "Colossus Labyrinth Level 2"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-5-level-2-stair" {
+    from "Colossus Labyrinth Level 2"
+    to "Colossus Labyrinth Level 3"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-5-level-3-stair" {
+    from "Colossus Labyrinth Level 3"
+    to "Colossus Labyrinth Level 4"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-5-level-4-stair" {
+    from "Colossus Labyrinth Level 4"
+    to "Colossus Labyrinth Level 5"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-5-level-5-stair" {
+    from "Colossus Labyrinth Level 5"
+    to "Colossus Labyrinth Level 6"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-5-level-6-stair" {
+    from "Colossus Labyrinth Level 6"
     to "Vacant Court"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,13 @@ vendor "karluin-smith" {
     stock "Bronze-Leaf Spear" price=1130
     stock "Catacomb Greatsword" price=1180
     stock "Ash Halberd" price=1229
+    stock "Karluin Plain Sword" price=984
+    stock "Karluin Plain Rapier" price=1023
+    stock "Karluin Plain Knife" price=1062
+    stock "Karluin Plain Hammer" price=1101
+    stock "Karluin Plain Staff" price=1140
+    stock "Karluin Plain Hand Axe" price=1179
+    stock "Karluin Plain Greataxe" price=1218
 }
 
 vendor "karluin-armorer" {
@@ -245,6 +357,8 @@ vendor "karluin-armorer" {
     stock "Stoneguard Vambraces" price=4034
     stock "Reaver Greaves" price=4433
     stock "Ossuary Shield" price=4831
+    stock "Karluin Plain Armguards" price=3237
+    stock "Karluin Plain Leggings" price=3390
 }
 
 vendor "karluin-general" {
@@ -258,65 +372,135 @@ vendor "karluin-apothecary" {
     smith #false
     stock "Shock Salts" price=656
     stock "Stoneguard Tonic" price=820
+    stock "Catacomb Slow Draught" price=430
+    stock "Karluin Caper Antidote" price=650
+    stock "Karluin Ash Smoke Pot" price=530
+    stock "Karluin Fig Fire Flask" price=700
 }
 
 encounter-table "Ash Hills" {
-    group "Dust Skeleton" count=1 weight=2
-    group "Dust Skeleton" count=2 weight=1
-    group "Grave Soldier" count=1 weight=1
-    group "Grave Soldier" count=2 weight=1
-    group "Ossuary Hound" count=1 weight=1
-    group "Ossuary Hound" count=2 weight=1
-    group "Ossuary Hound" count=3 weight=1
+    group "Ruin Jackal" count=1 weight=17
+    group "Ruin Jackal" count=2 weight=11
+    group "Ruin Jackal" count=3 weight=5
+    group "Dry-Hill Reaver" count=1 weight=16
+    group "Dry-Hill Reaver" count=2 weight=11
+    group "Dry-Hill Reaver" count=3 weight=5
+    group "Dust Skeleton" count=1 weight=22
+    group "Dust Skeleton" count=2 weight=11
 }
 
 encounter-table "Broken Forum" {
-    group "Stone Page" count=1 weight=2
-    group "Stone Page" count=2 weight=1
-    group "Ruin Gargoyle" count=1 weight=1
-    group "Ruin Gargoyle" count=2 weight=1
-    group "Catacomb Guardian" count=1 weight=1
-    group "Catacomb Guardian" count=2 weight=1
+    group "Dust Skeleton" count=1 weight=22
+    group "Dust Skeleton" count=2 weight=11
+    group "Stone Page" count=1 weight=22
+    group "Stone Page" count=2 weight=11
+    group "Ruin Gargoyle" count=1 weight=16
+    group "Ruin Gargoyle" count=2 weight=11
+    group "Ruin Gargoyle" count=3 weight=5
 }
 
 encounter-table "Dry Wash" {
-    group "Dust Skeleton" count=1 weight=2
-    group "Dust Skeleton" count=2 weight=1
-    group "Grave Soldier" count=1 weight=1
-    group "Grave Soldier" count=2 weight=1
-    group "Ossuary Hound" count=1 weight=1
-    group "Ossuary Hound" count=2 weight=1
-    group "Ossuary Hound" count=3 weight=1
+    group "Ossuary Hound" count=2 weight=17
+    group "Ossuary Hound" count=3 weight=11
+    group "Ossuary Hound" count=4 weight=5
+    group "Ash Scorpion" count=1 weight=16
+    group "Ash Scorpion" count=2 weight=11
+    group "Ash Scorpion" count=3 weight=5
+    group "Dry-Hill Reaver" count=1 weight=16
+    group "Dry-Hill Reaver" count=2 weight=11
+    group "Dry-Hill Reaver" count=3 weight=5
 }
 
 encounter-table "Grave Field" {
-    group "Stone Page" count=1 weight=2
-    group "Stone Page" count=2 weight=1
-    group "Ruin Gargoyle" count=1 weight=1
-    group "Ruin Gargoyle" count=2 weight=1
-    group "Catacomb Guardian" count=1 weight=1
-    group "Catacomb Guardian" count=2 weight=1
+    group "Dust Skeleton" count=1 weight=22
+    group "Dust Skeleton" count=2 weight=11
+    group "Ossuary Hound" count=2 weight=16
+    group "Ossuary Hound" count=3 weight=11
+    group "Ossuary Hound" count=4 weight=5
+    group "Reaver Champion" count=1 weight=22
+    group "Reaver Champion" count=2 weight=11
 }
 
 encounter-table "Lower Catacombs" {
-    group "Ash Scorpion" count=1 weight=2
-    group "Ash Scorpion" count=2 weight=1
-    group "Tomb Beetle" count=1 weight=1
-    group "Tomb Beetle" count=2 weight=1
-    group "Tomb Beetle" count=3 weight=1
-    group "Ruin Jackal" count=1 weight=1
-    group "Ruin Jackal" count=2 weight=1
-    group "Ruin Jackal" count=3 weight=1
+    group "Grave Soldier" count=1 weight=22
+    group "Grave Soldier" count=2 weight=11
+    group "Catacomb Guardian" count=1 weight=22
+    group "Catacomb Guardian" count=2 weight=11
+    group "Tomb Beetle" count=2 weight=16
+    group "Tomb Beetle" count=3 weight=11
+    group "Tomb Beetle" count=4 weight=5
 }
 
 encounter-table "Sealed Ossuary" {
-    group "The Buried Centurion" count=1 weight=1
+    group "Ash Scorpion" count=1 weight=17
+    group "Ash Scorpion" count=2 weight=11
+    group "Ash Scorpion" count=3 weight=5
+    group "Reaver Champion" count=1 weight=22
+    group "Reaver Champion" count=2 weight=11
+    group "Stone Page" count=1 weight=22
+    group "Stone Page" count=2 weight=11
 }
 
 encounter-table "Colossus Labyrinth" {
-    group "Dry-Hill Reaver" count=1 weight=2
-    group "Dry-Hill Reaver" count=2 weight=1
-    group "Reaver Champion" count=1 weight=1
-    group "Reaver Champion" count=2 weight=1
+    group "Dust Skeleton" count=1 weight=22
+    group "Dust Skeleton" count=2 weight=11
+    group "Grave Soldier" count=1 weight=22
+    group "Grave Soldier" count=2 weight=11
+    group "Ossuary Hound" count=2 weight=16
+    group "Ossuary Hound" count=3 weight=11
+    group "Ossuary Hound" count=4 weight=5
+}
+
+encounter-table "Colossus Labyrinth Level 2" {
+    group "Stone Page" count=1 weight=22
+    group "Stone Page" count=2 weight=11
+    group "Ruin Gargoyle" count=1 weight=16
+    group "Ruin Gargoyle" count=2 weight=11
+    group "Ruin Gargoyle" count=3 weight=5
+    group "Catacomb Guardian" count=1 weight=22
+    group "Catacomb Guardian" count=2 weight=11
+}
+
+encounter-table "Colossus Labyrinth Level 3" {
+    group "Ash Scorpion" count=1 weight=17
+    group "Ash Scorpion" count=2 weight=11
+    group "Ash Scorpion" count=3 weight=5
+    group "Tomb Beetle" count=2 weight=16
+    group "Tomb Beetle" count=3 weight=11
+    group "Tomb Beetle" count=4 weight=5
+    group "Ruin Jackal" count=1 weight=16
+    group "Ruin Jackal" count=2 weight=11
+    group "Ruin Jackal" count=3 weight=5
+}
+
+encounter-table "Colossus Labyrinth Level 4" {
+    group "Dry-Hill Reaver" count=1 weight=17
+    group "Dry-Hill Reaver" count=2 weight=11
+    group "Dry-Hill Reaver" count=3 weight=5
+    group "Reaver Champion" count=1 weight=22
+    group "Reaver Champion" count=2 weight=11
+    group "Ossuary Lintel Keeper" count=1 weight=16
+    group "Ossuary Lintel Keeper" count=2 weight=11
+    group "Ossuary Lintel Keeper" count=3 weight=5
+}
+
+encounter-table "Colossus Labyrinth Level 5" {
+    group "Reaver Champion" count=1 weight=22
+    group "Reaver Champion" count=2 weight=11
+    group "Ossuary Lintel Keeper" count=1 weight=16
+    group "Ossuary Lintel Keeper" count=2 weight=11
+    group "Ossuary Lintel Keeper" count=3 weight=5
+    group "Grave Moth" count=1 weight=22
+    group "Grave Moth" count=2 weight=11
+}
+
+encounter-table "Colossus Labyrinth Level 6" {
+    group "Catacomb Guardian" count=1 weight=22
+    group "Catacomb Guardian" count=2 weight=11
+    group "Dry-Hill Reaver" count=1 weight=16
+    group "Dry-Hill Reaver" count=2 weight=11
+    group "Dry-Hill Reaver" count=3 weight=5
+    group "Grave Moth" count=1 weight=22
+    group "Grave Moth" count=2 weight=11
 }
 

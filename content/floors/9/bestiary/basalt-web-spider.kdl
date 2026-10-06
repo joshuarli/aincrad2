@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Basalt Web Spider. Basalt Web Spider is a black spider that nests in the warm seams beneath ridge stone, found around Black Keep. Its a white silk line wound around the left foreleg shows the side from which the crack hook will start.
+
+world {
+    monster "Basalt Web Spider" {
+        level 43
+        col-min 2199
+        col-max 2469
+        drop "Wyvern Membrane" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "basalt-web-spider-opening-sign"
+    cue "basalt-web-spider-strike-showing"
+    cue "basalt-web-spider-second-shift"
+
+    // Basalt Web Spider waits for a long weapon to pass, then hooks the ankle from a crack.
+    ability "basalt-web-spider-crack-hook" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="basalt-web-spider-opening-sign" specificity=1
+        telegraph at=9 cue="basalt-web-spider-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Basalt Web Spider pulls a web line across a narrow trail only after one fighter has crossed.
+    ability "basalt-web-spider-late-web-line" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="basalt-web-spider-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "basalt-web-spider-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "basalt-web-spider-crack-hook"
+        grants "basalt-web-spider-late-web-line"
+    }
+
+    equipment "basalt-web-spider-weapon-2" slot="natural" natural=#true {
+        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "basalt-web-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The silk wrapped around its left foreleg unrolls from the crack before the ankle hook.
+    species "basalt-web-spider" body="spider" doctrine="opportunist" bulk=620 tags="spider ambusher" mirrors-monster="Basalt Web Spider" {
+        attribute "might" 14
+        attribute "agility" 12
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "basalt-web-spider-weapon-1"
+        natural "basalt-web-spider-weapon-2"
+        natural "basalt-web-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "basalt-web-spider-opening-sign" "a white silk line wound around the left foreleg"
+    term "cue" "basalt-web-spider-strike-showing" "crack-hook"
+    term "cue" "basalt-web-spider-second-shift" "the basalt web spider shifting toward black keep"
+    term "ability" "basalt-web-spider-crack-hook" "crack hook"
+    term "ability" "basalt-web-spider-late-web-line" "late web line"
+    term "equipment" "basalt-web-spider-weapon-1" "claws"
+    term "equipment" "basalt-web-spider-weapon-2" "vine lash"
+    term "species" "basalt-web-spider" "basalt web spider" plural="basalt web spiders"
+}

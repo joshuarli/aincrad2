@@ -1,64 +1,82 @@
 // Imported from content cards.
-// Red-Faced Ape. Red-Faced Ape belongs to the ape family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Red-Faced Ape. Red Faced Ape, a broad ape with a rust-red face and grey hands, keeps to Black Crown Tree. Look for a fresh strip of bark held in its right fist before its bark chip throw reaches the path.
 
 world {
     monster "Red-Faced Ape" {
         level 35
-        col-min 1342
-        col-max 2684
-        drop "Ape Sinew" chance=650 quantity=1
-        drop "Ironarm Knuckle" chance=500 quantity=1
+        col-min 1381
+        col-max 1611
+        drop "Ape Sinew" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "ape-arms-high"
-    cue "ape-hands-clasp"
+    cue "red-faced-ape-opening-sign"
+    cue "red-faced-ape-strike-showing"
+    cue "red-faced-ape-second-shift"
 
-    // ironarm double hammer
-    ability "ironarm-hammer" tags="melee heavy blunt natural" {
+    // Red Faced Ape throws bark chips from behind a trunk before reaching for an isolated wrist.
+    ability "red-faced-ape-bark-chip-throw" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=25 resolve=3 recovery=37
-        cost stamina=16
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3000 accuracy=-4 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "staggered" ticks=16
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="ape-arms-high" specificity=1
-        telegraph at=16 cue="ape-hands-clasp" specificity=3
+        telegraph at=0 cue="red-faced-ape-opening-sign" specificity=1
+        telegraph at=9 cue="red-faced-ape-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "red-faced-ape-fists" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=30 hands=0
+    // Red Faced Ape backs onto a broad limb and slips behind a curtain of leaves.
+    ability "red-faced-ape-leaf-curtain-retreat" tags="melee movement blunt natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="red-faced-ape-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "red-faced-ape-weapon-1" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "ironarm-hammer"
+        grants "red-faced-ape-bark-chip-throw"
+        grants "red-faced-ape-leaf-curtain-retreat"
+    }
+
+    equipment "red-faced-ape-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "red-faced-ape-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 9
-            protection "pierce" 5
-            protection "blunt" 9
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
             protection "fire" 1
         }
     }
 
-    // Watch ironarm hammer: its late tell is the safest moment to commit a dodge or counter.
-    species "red-faced-ape" body="giant" doctrine="cautious" bulk=2600 tags="giant skirmisher" mirrors-monster="Red-Faced Ape" {
-        attribute "might" 12
-        attribute "agility" 14
-        attribute "endurance" 12
-        attribute "perception" 13
+    // The Red Faced Ape does not need a roar: a fresh strip of bark held in its right fist turns toward you before the bark chip throw starts.
+    species "red-faced-ape" body="giant" doctrine="cautious" bulk=2050 tags="beast giant skirmisher" mirrors-monster="Red-Faced Ape" {
+        attribute "might" 14
+        attribute "agility" 7
+        attribute "endurance" 14
+        attribute "perception" 11
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
-        natural "red-faced-ape-fists"
+        natural "red-faced-ape-weapon-1"
+        natural "red-faced-ape-weapon-2"
         natural "red-faced-ape-hide"
         natural "fists"
         ability "advance"
@@ -67,9 +85,12 @@ battle {
 }
 
 text {
-    term "cue" "ape-arms-high" "both long arms rising together"
-    term "cue" "ape-hands-clasp" "the hands clasping overhead"
-    term "ability" "ironarm-hammer" "ironarm double hammer"
-    term "equipment" "red-faced-ape-fists" "fists"
-    term "species" "red-faced-ape" "red-faced ape" plural="red-faced apes"
+    term "cue" "red-faced-ape-opening-sign" "a fresh strip of bark held in its right fist"
+    term "cue" "red-faced-ape-strike-showing" "bark-chip throw"
+    term "cue" "red-faced-ape-second-shift" "the red faced ape shifting toward black crown tree"
+    term "ability" "red-faced-ape-bark-chip-throw" "bark chip throw"
+    term "ability" "red-faced-ape-leaf-curtain-retreat" "leaf curtain retreat"
+    term "equipment" "red-faced-ape-weapon-1" "stone fists"
+    term "equipment" "red-faced-ape-weapon-2" "claws"
+    term "species" "red-faced-ape" "red-faced ape" plural="red faced apes"
 }

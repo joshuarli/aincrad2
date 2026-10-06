@@ -1,0 +1,206 @@
+// Imported from content cards.
+// Silk Matron, the field boss of floor 8, whose fall opens the way into its labyrinth. Silk Matron is a large grey spider that has bound the high nest to its branches. The web at the platform mouth is thick enough to hold a falling plank.
+
+world {
+    pattern "Nest Web" {
+    }
+
+    pattern "Silk Drop" {
+    }
+
+    pattern "The High Thread Fall" {
+    }
+
+    boss "Silk Matron" {
+        location "High Nest"
+        sentinel "Bridge Mantis"
+        reward "Matron Spinneret Halberd"
+        recommended-power 6240
+        xp 2000
+        col 24960
+        raid-min-level 35
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Nest Web" hp=3432
+        phase 2 below-hp=450 pattern="Silk Drop" hp=2808
+    }
+}
+
+battle {
+    cue "silk-matron-nest-thread-pull-first-sign"
+    cue "silk-matron-nest-thread-pull-tell-clear"
+    cue "silk-matron-silk-frame-drop-first-sign"
+    cue "silk-matron-silk-frame-drop-tell-clear"
+    cue "silk-matron-spinneret-brace-first-sign"
+    cue "silk-matron-spinneret-brace-tell-clear"
+    cue "silk-matron-platform-leg-sweep-first-sign"
+    cue "silk-matron-platform-leg-sweep-tell-clear"
+    cue "silk-matron-false-high-thread-tell-clear"
+
+    // The nest thread pull begins as Silk Matron sets its spinnerets against the nearest stone edge and drives forward within the woven platform, hanging silk and high branch ladder.
+    ability "silk-matron-nest-thread-pull" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="slash"
+        telegraph at=0 cue="silk-matron-nest-thread-pull-first-sign" specificity=1
+        telegraph at=9 cue="silk-matron-nest-thread-pull-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // From the woven platform, hanging silk and high branch ladder, Silk Matron uses the silk frame drop and drags its weight along the full width of the room.
+    ability "silk-matron-silk-frame-drop" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="slash" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="silk-matron-silk-frame-drop-first-sign" specificity=1
+        telegraph at=23 cue="silk-matron-silk-frame-drop-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Turning the spinnerets toward the ladder side, the spider braces and brings a sharp leg through the closest opening.
+    ability "silk-matron-spinneret-brace" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="slash"
+        telegraph at=0 cue="silk-matron-spinneret-brace-first-sign" specificity=1
+        telegraph at=11 cue="silk-matron-spinneret-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dust falls from the silk beside its abdomen before a wide leg stroke cuts across the platform and can trip the nearby line.
+    ability "silk-matron-platform-leg-sweep" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="silk-matron-platform-leg-sweep-first-sign" specificity=1
+        telegraph at=17 cue="silk-matron-platform-leg-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The rumored high thread starts with the same lifted abdomen but lowers into a close slash across the nest instead of pulling forward.
+    ability "silk-matron-false-high-thread" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="slash"
+        telegraph at=0 cue="silk-matron-nest-thread-pull-first-sign" specificity=1
+        telegraph at=9 cue="silk-matron-false-high-thread-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "silk-matron-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "silk-matron-nest-thread-pull"
+        grants "silk-matron-silk-frame-drop"
+        grants "silk-matron-spinneret-brace"
+        grants "silk-matron-platform-leg-sweep"
+        grants "silk-matron-false-high-thread"
+    }
+
+    equipment "silk-matron-weapon-2" slot="natural" natural=#true {
+        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "silk-matron-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // A taut thread above the nest means the abdomen is lifting; cut the line before it draws tight.
+    species "silk-matron" body="spider" doctrine="bold" bulk=3900 tags="spider boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3333
+        scale "blood" 2499
+        scale "shock" 1666
+        scale "poise" 1666
+        natural "silk-matron-weapon-1"
+        natural "silk-matron-weapon-2"
+        natural "silk-matron-hide"
+        ability "advance"
+    }
+
+    // Keeps the nest center behind a low web and pulls raiders into the woven platform.
+    doctrine "silk-matron-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="silk-matron-silk-frame-drop" target="highest(threat)"
+        rule do="silk-matron-nest-thread-pull" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drops from the upper frame and attacks through the silk strands instead of rebuilding them.
+    doctrine "silk-matron-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="silk-matron-spinneret-brace" target="highest(threat)"
+        rule do="silk-matron-platform-leg-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Silk Matron" species="silk-matron" sentinel="bridge-mantis" {
+        phase below=1000 doctrine="silk-matron-phase-1"
+        phase below=450 doctrine="silk-matron-phase-2" adds=1 status="berserk"
+        pattern "Nest Web" tag="nest-web"
+        pattern "Silk Drop" tag="silk-drop"
+        pattern "The High Thread Fall" tag="the-high-thread-fall"
+        drop part="spinnerets" item="Matron Silk Bundle"
+    }
+}
+
+text {
+    term "cue" "silk-matron-nest-thread-pull-first-sign" "the abdomen lifting above the nest frame"
+    term "cue" "silk-matron-nest-thread-pull-tell-clear" "nest thread pull"
+    term "cue" "silk-matron-silk-frame-drop-first-sign" "the spinnerets dragging across the woven platform, hanging silk and high branch ladder"
+    term "cue" "silk-matron-silk-frame-drop-tell-clear" "silk frame drop"
+    term "cue" "silk-matron-spinneret-brace-first-sign" "the spinnerets turning toward the far side of the woven platform, hanging silk and high branch ladder"
+    term "cue" "silk-matron-spinneret-brace-tell-clear" "spinneret brace"
+    term "cue" "silk-matron-platform-leg-sweep-first-sign" "loose grit lifting beside the spinnerets in the woven platform, hanging silk and high branch ladder"
+    term "cue" "silk-matron-platform-leg-sweep-tell-clear" "platform leg sweep"
+    term "cue" "silk-matron-false-high-thread-tell-clear" "false high thread"
+    term "ability" "silk-matron-nest-thread-pull" "nest thread pull"
+    term "ability" "silk-matron-silk-frame-drop" "silk frame drop"
+    term "ability" "silk-matron-spinneret-brace" "spinneret brace"
+    term "ability" "silk-matron-platform-leg-sweep" "platform leg sweep"
+    term "ability" "silk-matron-false-high-thread" "false high thread"
+    term "equipment" "silk-matron-weapon-1" "claws"
+    term "equipment" "silk-matron-weapon-2" "vine lash"
+    term "species" "silk-matron" "silk matron" plural="silk matrons"
+}

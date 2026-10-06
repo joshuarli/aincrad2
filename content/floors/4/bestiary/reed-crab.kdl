@@ -1,72 +1,99 @@
 // Imported from content cards.
-// Reed Crab. Reed Crab belongs to the crab family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Reed Crab. Reed Crab is a mud-red crab with a fan of reed roots caught across its shell, marked by yellow silt packed into the seams of its right claw. On Caldera Lake, it opens with its gunwale pinch.
 
 world {
     monster "Reed Crab" {
         level 18
-        col-min 204
+        col-min 231
         col-max 408
-        drop "Reed Crab Shell" chance=650 quantity=1
+        drop "Reed Crab Shell" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "claw-opens-wide"
-    cue "claw-turns-flat"
+    cue "reed-crab-opening-sign"
+    cue "reed-crab-strike-showing"
+    cue "reed-crab-second-shift"
 
-    // crushing claw clamp
-    ability "crab-clamp" tags="melee heavy blunt natural" {
-        intent "damage" "control" "single"
-        phases startup=20 resolve=2 recovery=32
-        cost stamina=13
+    // Reed Crab clamps one pincer around a boat gunwale and snaps at the nearest wrist.
+    ability "reed-crab-gunwale-pinch" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2500 accuracy=-2 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "pinned" ticks=10
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="claw-opens-wide" specificity=2
-        telegraph at=12 cue="claw-turns-flat" specificity=3
+        telegraph at=0 cue="reed-crab-opening-sign" specificity=1
+        telegraph at=9 cue="reed-crab-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "reed-crab-claw" slot="jaws" natural=#true {
-        weapon family="mandible" power=5 channel="blunt" penetration=80 hands=0
+    // Reed Crab turns its rounded shell toward the oar and drives sideways into ankle-deep water.
+    ability "reed-crab-shell-shove" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="reed-crab-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "reed-crab-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "crab-clamp"
+        grants "reed-crab-gunwale-pinch"
+        grants "reed-crab-shell-shove"
+    }
+
+    equipment "reed-crab-weapon-2" slot="natural" natural=#true {
+        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "reed-crab-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 7
-            protection "pierce" 4
+            protection "slash" 6
+            protection "pierce" 5
             protection "blunt" 7
             protection "fire" 1
         }
     }
 
-    // Watch crab clamp: its late tell is the safest moment to commit a dodge or counter.
-    species "reed-crab" body="turtle" doctrine="bold" bulk=1500 tags="turtle fodder" mirrors-monster="Reed Crab" {
+    // Watch yellow silt packed into the seams of its right claw; a shift there gives away the gunwale pinch before the strike reaches you.
+    species "reed-crab" body="turtle" doctrine="bold" bulk=1400 tags="beast turtle bruiser" mirrors-monster="Reed Crab" {
         attribute "might" 10
-        attribute "agility" 10
-        attribute "endurance" 10
-        attribute "perception" 10
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 7
         attribute "experience" 18
-        attribute "will" 10
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "reed-crab-claw"
+        natural "reed-crab-weapon-1"
+        natural "reed-crab-weapon-2"
         natural "reed-crab-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "claw-opens-wide" "one claw opening wider than a normal snap"
-    term "cue" "claw-turns-flat" "the claw turning flat across the target"
-    term "ability" "crab-clamp" "crushing claw clamp"
-    term "equipment" "reed-crab-claw" "claw"
+    term "cue" "reed-crab-opening-sign" "yellow silt packed into the seams of its right claw"
+    term "cue" "reed-crab-strike-showing" "gunwale pinch"
+    term "cue" "reed-crab-second-shift" "the reed crab shifting toward caldera lake"
+    term "ability" "reed-crab-gunwale-pinch" "gunwale pinch"
+    term "ability" "reed-crab-shell-shove" "shell shove"
+    term "equipment" "reed-crab-weapon-1" "claws"
+    term "equipment" "reed-crab-weapon-2" "stone fists"
     term "species" "reed-crab" "reed crab" plural="reed crabs"
 }

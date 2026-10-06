@@ -1,72 +1,82 @@
 // Imported from content cards.
-// Ossuary Hound. Ossuary Hound belongs to the dead family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Ossuary Hound. Ossuary Hound is a lean hound whose ribs show through pale grave dust with one black ear with a clean round notch. Anyone who meets it on Dry Wash must watch for its marker run bite.
 
 world {
     monster "Ossuary Hound" {
         level 22
-        col-min 328
-        col-max 656
-        drop "Grave Bone" chance=650 quantity=1
-        drop "Gargoyle Stone" chance=500 quantity=1
+        col-min 367
+        col-max 597
+        drop "Grave Bone" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "gargoyle-wings-fold"
-    cue "gargoyle-shadow-stills"
+    cue "ossuary-hound-opening-sign"
+    cue "ossuary-hound-strike-showing"
+    cue "ossuary-hound-second-shift"
 
-    // stone drop
-    ability "gargoyle-drop" tags="melee heavy blunt natural" {
+    // Ossuary Hound runs low for the weakest ankle while two more circle behind.
+    ability "ossuary-hound-marker-run-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=23 resolve=3 recovery=35
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2700 accuracy=-4 channel="blunt" {
-            on-hit {
-                effect "apply-status" "off-balance" ticks=29
-            }
-        }
-        telegraph at=0 cue="gargoyle-wings-fold" specificity=1
-        telegraph at=14 cue="gargoyle-shadow-stills" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="ossuary-hound-opening-sign" specificity=1
+        telegraph at=9 cue="ossuary-hound-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "ossuary-hound-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=40 hands=1 block=6
+    // Ossuary Hound grips a boot and shakes its head against the nearest marker stone.
+    ability "ossuary-hound-notched-ear-shake" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="ossuary-hound-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "ossuary-hound-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "gargoyle-drop"
+        grants "ossuary-hound-marker-run-bite"
+        grants "ossuary-hound-notched-ear-shake"
     }
 
     equipment "ossuary-hound-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // Watch gargoyle drop: its late tell is the safest moment to commit a dodge or counter.
-    species "ossuary-hound" body="quadruped" doctrine="wolf-pack" bulk=900 tags="quadruped packhunter" mirrors-monster="Ossuary Hound" {
+    // When one black ear with a clean round notch comes into view, keep a step clear; the marker run bite starts from that side.
+    species "ossuary-hound" body="quadruped" doctrine="wolf-pack" bulk=980 tags="beast quadruped packhunter" mirrors-monster="Ossuary Hound" {
         attribute "might" 10
-        attribute "agility" 12
+        attribute "agility" 8
         attribute "endurance" 10
-        attribute "perception" 10
+        attribute "perception" 11
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
+        natural "ossuary-hound-weapon-1"
         natural "ossuary-hound-hide"
-        carries "ossuary-hound-blade"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "gargoyle-wings-fold" "stone wings folding tight against the back"
-    term "cue" "gargoyle-shadow-stills" "the gargoyle's shadow stopping directly overhead"
-    term "ability" "gargoyle-drop" "stone drop"
-    term "equipment" "ossuary-hound-blade" "grave weapon"
+    term "cue" "ossuary-hound-opening-sign" "one black ear with a clean round notch"
+    term "cue" "ossuary-hound-strike-showing" "marker-run bite"
+    term "cue" "ossuary-hound-second-shift" "the ossuary hound shifting toward dry wash"
+    term "ability" "ossuary-hound-marker-run-bite" "marker run bite"
+    term "ability" "ossuary-hound-notched-ear-shake" "notched ear shake"
+    term "equipment" "ossuary-hound-weapon-1" "jaws"
     term "species" "ossuary-hound" "ossuary hound" plural="ossuary hounds"
 }

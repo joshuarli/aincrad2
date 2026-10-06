@@ -1,0 +1,543 @@
+{
+  "part": "floor-10-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "bamboo-hills",
+      "floor": 10,
+      "name": "Bamboo Hills",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 44,
+      "description": "Bamboo grows close enough to turn the hillside tracks into green corridors. Hollow stalks knock together above the path whenever the breeze changes.",
+      "connects": [
+        {
+          "to": "sazanka",
+          "minutes": 20
+        },
+        {
+          "to": "stone-terraces",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bamboo-viper",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "hill-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "green-scale-snakefolk",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "stone-terraces",
+      "floor": 10,
+      "name": "Stone Terraces",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 42,
+      "level_max": 45,
+      "description": "Dry terraces overlook long stairways and retaining walls cut from dark stone. Small plots of buckwheat remain between the upper steps.",
+      "connects": [
+        {
+          "to": "bamboo-hills",
+          "minutes": 30
+        },
+        {
+          "to": "kuroe",
+          "minutes": 25
+        },
+        {
+          "to": "serpent-road",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "snakefolk-spearman",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "castle-ashigaru",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "hill-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "serpent-road",
+      "floor": 10,
+      "name": "Serpent Road",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 43,
+      "level_max": 46,
+      "description": "A paved road coils around the mountain in narrow exposed turns. Bamboo screens stand where a traveler might otherwise see the next bend.",
+      "connects": [
+        {
+          "to": "hidden-forge",
+          "minutes": 20
+        },
+        {
+          "to": "red-gate-pass",
+          "minutes": 30
+        },
+        {
+          "to": "stone-terraces",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bamboo-viper",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "red-ring-serpent",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "snakefolk-spearman",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "red-gate-pass",
+      "floor": 10,
+      "name": "Red Gate Pass",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 44,
+      "level_max": 47,
+      "description": "A high red gate stands above the switchback path, watched from ledges cut into the stone. Its lower beam is polished where hands have steadied themselves.",
+      "connects": [
+        {
+          "to": "ronin-shrine",
+          "minutes": 30
+        },
+        {
+          "to": "serpent-road",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "white-coil-sentinel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "iron-mask-samurai",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "razorback-boar",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "ronin-shrine",
+      "floor": 10,
+      "name": "Ronin Shrine",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 45,
+      "level_max": 48,
+      "description": "The abandoned shrine has low timber halls and a training yard open to the weather. Old practice cuts cross the posts at shoulder height.",
+      "connects": [
+        {
+          "to": "red-gate-pass",
+          "minutes": 30
+        },
+        {
+          "to": "thousand-snake-castle",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "serpent-castle-duelist",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "iron-mask-samurai",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "red-ring-serpent",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hidden-forge",
+      "floor": 10,
+      "name": "Hidden Forge",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 46,
+      "level_max": 48,
+      "description": "A small smithy lies behind a waterfall and a split rock door. Its cold hearth holds a row of clean tongs beneath a bamboo shelf.",
+      "connects": [
+        {
+          "to": "serpent-road",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "white-coil-sentinel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "serpent-castle-duelist",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "hill-boar",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-sword",
+      "name": "Sazanka Plain Sword",
+      "type": "sword",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 344,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 10308,
+      "sell_price": 3436,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "No bright crest breaks the plain round guard; the straight sword rests quietly against the terrace walker's sleeve."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-curved-sword",
+      "name": "Sazanka Plain Curved Sword",
+      "type": "curved-sword",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 348,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 10629,
+      "sell_price": 3543,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "Sazanka smiths keep this curved sword free of bright crests; the forward curve keeps a cut close when the road bends around a wall."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-knife",
+      "name": "Sazanka Plain Knife",
+      "type": "knife",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 10950,
+      "sell_price": 3650,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "Its short hilt leaves the other hand available for a bamboo rail, with no tassel to tangle among the stems."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-hammer",
+      "name": "Sazanka Plain Hammer",
+      "type": "hammer",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 356,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 11271,
+      "sell_price": 3757,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "The hammer's square face bears file marks instead of a clan device, and its flat back clears the shrine doorway."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-staff",
+      "name": "Sazanka Plain Staff",
+      "type": "staff",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 11592,
+      "sell_price": 3864,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "Pale wood is rubbed smooth where travelers brace the staff between the hill's retaining stones."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-hand-axe",
+      "name": "Sazanka Plain Hand Axe",
+      "type": "hand-axe",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 11913,
+      "sell_price": 3971,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "The small axe sits low at the belt beneath loose sleeves; the head has a straight cutting lip and no crest."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-greataxe",
+      "name": "Sazanka Plain Greataxe",
+      "type": "greataxe",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 368,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 12234,
+      "sell_price": 4078,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "A long plain haft carries the broad axe head; the sweep needs terrace width rather than a bamboo passage."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-greatsword",
+      "name": "Sazanka Plain Greatsword",
+      "type": "greatsword",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 372,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 12555,
+      "sell_price": 4185,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "This bare two-handed blade reaches across a castle stair, with no banner cord on either leather grip."
+    },
+    {
+      "card": "weapon",
+      "id": "sazanka-plain-war-pick",
+      "name": "Sazanka Plain War Pick",
+      "type": "war-pick",
+      "floor": 10,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 280,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 12876,
+      "sell_price": 4292,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-smith"
+        }
+      ],
+      "flavor": "Sazanka smiths keep this war pick free of bright crests; the narrow point is set for a careful strike at stone or plate."
+    },
+    {
+      "card": "armor",
+      "id": "sazanka-plain-armguards",
+      "name": "Sazanka Plain Armguards",
+      "floor": 10,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 396,
+      "buy_price": 33948,
+      "sell_price": 11316,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-armorer"
+        }
+      ],
+      "flavor": "Sazanka leather arm guards lace below the sleeve to keep a sword wrist free."
+    },
+    {
+      "card": "armor",
+      "id": "sazanka-plain-leggings",
+      "name": "Sazanka Plain Leggings",
+      "floor": 10,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 402,
+      "buy_price": 35559,
+      "sell_price": 11853,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "sazanka-armorer"
+        }
+      ],
+      "flavor": "Sazanka hide leggings fit close at the ankle for the long stone stair."
+    }
+  ]
+}

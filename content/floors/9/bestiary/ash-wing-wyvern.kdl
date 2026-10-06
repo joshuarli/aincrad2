@@ -1,72 +1,94 @@
 // Imported from content cards.
-// Ash-Wing Wyvern. Ash-Wing Wyvern belongs to the wyvern family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Ash-Wing Wyvern. Ash Wing Wyvern is a pale wyvern whose wing edges are darkened by volcanic soot and ranges through Wyvern Crags. Its a row of orange flecks across the right wing is usually seen before the soot wing rake begins.
 
 world {
     monster "Ash-Wing Wyvern" {
         level 41
-        col-min 2148
-        col-max 4296
-        drop "Iron-Jaw Fang" chance=650 quantity=1
-        drop "Dark Elf Rivet" chance=250 quantity=1
+        col-min 2193
+        col-max 2443
+        drop "Ash-Wing Talon" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "knight-blade-high"
-    cue "knight-step-square"
+    cue "ash-wing-wyvern-opening-sign"
+    cue "ash-wing-wyvern-strike-showing"
+    cue "ash-wing-wyvern-second-shift"
 
-    // black-iron cleave
-    ability "knight-black-cleave" tags="melee heavy edged natural" {
+    // Ash Wing Wyvern takes the narrow ledge first and rakes the next climber with its wing.
+    ability "ash-wing-wyvern-soot-wing-rake" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=21 resolve=3 recovery=33
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2700 accuracy=-1 channel="slash" {
-            on-hit {
-                effect "drain" gauge="poise" amount=150
-            }
-        }
-        telegraph at=0 cue="knight-blade-high" specificity=1
-        telegraph at=13 cue="knight-step-square" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="ash-wing-wyvern-opening-sign" specificity=1
+        telegraph at=9 cue="ash-wing-wyvern-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "ash-wing-wyvern-beak" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "knight-black-cleave"
+    // Ash Wing Wyvern stands across a ledge with both wings spread, forcing a single approach.
+    ability "ash-wing-wyvern-ledge-wide-stand" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ash-wing-wyvern-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "ash-wing-wyvern-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ash-wing-wyvern-soot-wing-rake"
+        grants "ash-wing-wyvern-ledge-wide-stand"
+    }
+
+    equipment "ash-wing-wyvern-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "ash-wing-wyvern-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 
-    // Watch knight black cleave: its late tell is the safest moment to commit a dodge or counter.
-    species "ash-wing-wyvern" body="bird" doctrine="cautious" bulk=500 tags="bird skirmisher" mirrors-monster="Ash-Wing Wyvern" {
-        attribute "might" 12
-        attribute "agility" 14
+    // Orange right-wing flecks spread across the ledge at the start of its raking stroke.
+    species "ash-wing-wyvern" body="bird" doctrine="vanguard" bulk=620 tags="bird guardian" mirrors-monster="Ash-Wing Wyvern" {
+        attribute "might" 13
+        attribute "agility" 15
         attribute "endurance" 12
         attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "ash-wing-wyvern-beak"
+        natural "ash-wing-wyvern-weapon-1"
+        natural "ash-wing-wyvern-weapon-2"
         natural "ash-wing-wyvern-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "knight-blade-high" "a black blade rising behind the helm"
-    term "cue" "knight-step-square" "the armored feet squaring beneath the shoulders"
-    term "ability" "knight-black-cleave" "black-iron cleave"
-    term "equipment" "ash-wing-wyvern-beak" "beak"
-    term "species" "ash-wing-wyvern" "ash-wing wyvern" plural="ash-wing wyverns"
+    term "cue" "ash-wing-wyvern-opening-sign" "a row of orange flecks across the right wing"
+    term "cue" "ash-wing-wyvern-strike-showing" "soot-wing rake"
+    term "cue" "ash-wing-wyvern-second-shift" "the ash wing wyvern shifting toward wyvern crags"
+    term "ability" "ash-wing-wyvern-soot-wing-rake" "soot wing rake"
+    term "ability" "ash-wing-wyvern-ledge-wide-stand" "ledge wide stand"
+    term "equipment" "ash-wing-wyvern-weapon-1" "beak"
+    term "equipment" "ash-wing-wyvern-weapon-2" "claws"
+    term "species" "ash-wing-wyvern" "ash-wing wyvern" plural="ash wing wyverns"
 }

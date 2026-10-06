@@ -1,45 +1,57 @@
 // Imported from content cards.
-// Bamboo Viper. Bamboo Viper belongs to the serpent family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Bamboo Viper. Bamboo Viper is a green bamboo snake with a pale belly and a narrow head; a small split at the end of its tongue is the surest mark of it on Bamboo Hills. Its opening attack is called the culm side bite.
 
 world {
     monster "Bamboo Viper" {
         level 41
-        col-min 3436
-        col-max 6872
-        drop "Castle Rivet" chance=650 quantity=1
+        col-min 3472
+        col-max 3692
+        drop "Bamboo Viper Venom" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "kagachi-hand-on-hilt"
-    cue "kagachi-thumb-breaks-seal"
+    cue "bamboo-viper-opening-sign"
+    cue "bamboo-viper-strike-showing"
+    cue "bamboo-viper-second-shift"
 
-    // lord's draw cut
-    ability "kagachi-draw-cut" tags="melee heavy edged natural" {
+    // Bamboo Viper hangs above the path and bites the first neck that passes under its coil.
+    ability "bamboo-viper-culm-side-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=18 resolve=2 recovery=31
-        cost stamina=15
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3100 accuracy=7 channel="slash" {
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "apply-status" "bleeding" ticks=54
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="kagachi-hand-on-hilt" specificity=1
-        telegraph at=11 cue="kagachi-thumb-breaks-seal" specificity=3
+        telegraph at=0 cue="bamboo-viper-opening-sign" specificity=1
+        telegraph at=9 cue="bamboo-viper-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
         aimable
     }
 
-    equipment "bamboo-viper-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "kagachi-draw-cut"
+    // Bamboo Viper slides down a bamboo culm and disappears through the next wall of stems.
+    ability "bamboo-viper-stem-wall-slide" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="bamboo-viper-second-shift" specificity=1
+        cooldown 120
     }
 
-    equipment "bamboo-viper-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "bamboo-viper-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bamboo-viper-culm-side-bite"
+        grants "bamboo-viper-stem-wall-slide"
+    }
+
+    equipment "bamboo-viper-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -47,33 +59,35 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch kagachi draw cut: its late tell is the safest moment to commit a dodge or counter.
-    species "bamboo-viper" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Bamboo Viper" {
+    // The fork split at its tongue tip withdraws while the viper steadies its hanging coil to bite.
+    species "bamboo-viper" body="serpent" doctrine="cautious" bulk=1100 tags="serpent skirmisher" mirrors-monster="Bamboo Viper" {
         attribute "might" 13
-        attribute "agility" 15
-        attribute "endurance" 13
-        attribute "perception" 14
+        attribute "agility" 12
+        attribute "endurance" 12
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "bamboo-viper-fangs"
-        natural "bamboo-viper-tail"
+        natural "bamboo-viper-weapon-1"
+        natural "bamboo-viper-weapon-2"
         natural "bamboo-viper-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "kagachi-hand-on-hilt" "the samurai lord's hand resting on the sheathed hilt"
-    term "cue" "kagachi-thumb-breaks-seal" "the thumb lifting the guard a finger-width"
-    term "ability" "kagachi-draw-cut" "lord's draw cut"
-    term "equipment" "bamboo-viper-fangs" "fangs"
-    term "equipment" "bamboo-viper-tail" "tail"
+    term "cue" "bamboo-viper-opening-sign" "a small split at the end of its tongue"
+    term "cue" "bamboo-viper-strike-showing" "culm-side bite"
+    term "cue" "bamboo-viper-second-shift" "the bamboo viper shifting toward bamboo hills"
+    term "ability" "bamboo-viper-culm-side-bite" "culm side bite"
+    term "ability" "bamboo-viper-stem-wall-slide" "stem wall slide"
+    term "equipment" "bamboo-viper-weapon-1" "jaws"
+    term "equipment" "bamboo-viper-weapon-2" "tail"
     term "species" "bamboo-viper" "bamboo viper" plural="bamboo vipers"
 }

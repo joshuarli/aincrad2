@@ -1,0 +1,495 @@
+{
+  "part": "floor-08-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "canopy-road",
+      "floor": 8,
+      "name": "Canopy Road",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 33,
+      "level_max": 36,
+      "description": "A giant limb forms a road wider than a town street, with dark water visible far below either edge. Bark ridges rise like low curbs along the path.",
+      "connects": [
+        {
+          "to": "bridge-grove",
+          "minutes": 30
+        },
+        {
+          "to": "frieven",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "branch-ape",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "resin-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "canopy-hornbill",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bridge-grove",
+      "floor": 8,
+      "name": "Bridge Grove",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 34,
+      "level_max": 37,
+      "description": "Plank bridges bind a close stand of giant trees, each rope fixed around a different trunk. The knots creak at separate pitches when the wind turns.",
+      "connects": [
+        {
+          "to": "canopy-road",
+          "minutes": 30
+        },
+        {
+          "to": "flooded-roots",
+          "minutes": 30
+        },
+        {
+          "to": "sluve",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "branch-ape",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "bridge-mantis",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "resin-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "flooded-roots",
+      "floor": 8,
+      "name": "Flooded Roots",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 38,
+      "description": "Boats thread between roots thicker than houses, where the water is black even at noon. Pale fish turn in the calmer hollows.",
+      "connects": [
+        {
+          "to": "bridge-grove",
+          "minutes": 30
+        },
+        {
+          "to": "high-nest",
+          "minutes": 20
+        },
+        {
+          "to": "resin-glade",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "green-tree-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "root-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "bark-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "resin-glade",
+      "floor": 8,
+      "name": "Resin Glade",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 39,
+      "description": "Amber resin runs down pale trunks into shallow basins that shine in the wet shade. Heavy insects gather where the fresh drops strike.",
+      "connects": [
+        {
+          "to": "flooded-roots",
+          "minutes": 30
+        },
+        {
+          "to": "hollow-trunk",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "resin-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "saw-wing-cicada",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "green-tree-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hollow-trunk",
+      "floor": 8,
+      "name": "Hollow Trunk",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 39,
+      "description": "A dead giant tree rises hollow inside, climbed by shelves and knots instead of stairs. The trunk narrows overhead until a strip of sky closes.",
+      "connects": [
+        {
+          "to": "black-crown-tree",
+          "minutes": 40
+        },
+        {
+          "to": "resin-glade",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ironarm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "ringed-tree-serpent",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "canopy-hornbill",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "high-nest",
+      "floor": 8,
+      "name": "High Nest",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 38,
+      "level_max": 39,
+      "description": "A woven platform sits above the ordinary branch line, screened by leaves and old silk. Feathers and nut shells have collected in one corner.",
+      "connects": [
+        {
+          "to": "flooded-roots",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bridge-mantis",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "bark-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "root-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-plain-sword",
+      "name": "Frieven Plain Sword",
+      "type": "sword",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 300,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 4029,
+      "sell_price": 1343,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "Frieven's plain sword carries no resin on the grip; the straight blade has a round guard that will not catch a towline or a sleeve."
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-plain-knife",
+      "name": "Frieven Plain Knife",
+      "type": "knife",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 306,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 4194,
+      "sell_price": 1398,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "Frieven's plain knife carries no resin on the grip; a short grip leaves the other hand free to catch a ladder or branch."
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-plain-hammer",
+      "name": "Frieven Plain Hammer",
+      "type": "hammer",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 311,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 4359,
+      "sell_price": 1453,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "Frieven's plain hammer carries no resin on the grip; the square face strikes stone and armor without a hooked edge."
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-plain-hand-axe",
+      "name": "Frieven Plain Hand Axe",
+      "type": "hand-axe",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 317,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 4524,
+      "sell_price": 1508,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "Frieven's plain hand axe carries no resin on the grip; a compact haft fits beneath a belt and clears a boat rail."
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-plain-greataxe",
+      "name": "Frieven Plain Greataxe",
+      "type": "greataxe",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 323,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 4689,
+      "sell_price": 1563,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "Frieven's plain great axe carries no resin on the grip; the long haft gives the edge a broad arc but needs room to turn."
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-plain-greatsword",
+      "name": "Frieven Plain Greatsword",
+      "type": "greatsword",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 328,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 4854,
+      "sell_price": 1618,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "Frieven's plain greatsword carries no resin on the grip; the straight two-handed blade reaches across the width of a narrow stair."
+    },
+    {
+      "card": "weapon",
+      "id": "frieven-plain-halberd",
+      "name": "Frieven Plain Halberd",
+      "type": "halberd",
+      "floor": 8,
+      "rarity": "common",
+      "power": 9,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 240,
+      "durability": 334,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 5019,
+      "sell_price": 1673,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-smith"
+        }
+      ],
+      "flavor": "Frieven's plain halberd carries no resin on the grip; a simple head joins a point and a cutting edge for work at the front of a file."
+    },
+    {
+      "card": "armor",
+      "id": "frieven-plain-armguards",
+      "name": "Frieven Plain Armguards",
+      "floor": 8,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 336,
+      "buy_price": 13263,
+      "sell_price": 4421,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-armorer"
+        }
+      ],
+      "flavor": "Frieven leather sleeves are stitched close so a bridge rope slides over the wrist."
+    },
+    {
+      "card": "armor",
+      "id": "frieven-plain-leggings",
+      "name": "Frieven Plain Leggings",
+      "floor": 8,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 342,
+      "buy_price": 13890,
+      "sell_price": 4630,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "frieven-armorer"
+        }
+      ],
+      "flavor": "Frieven hide leggings close at the ankle before a branch crossing."
+    }
+  ]
+}

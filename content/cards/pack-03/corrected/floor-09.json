@@ -107,16 +107,16 @@
       "name": "Blackfang Keelbone",
       "floor": 9,
       "rarity": "rare",
-      "describe": "The keel's clean right attachment survives only if that wing remains functional, allowing Blackfang to keep making dangerous airborne turns.",
+      "describe": "A keelbone comes free at the broken root of Blackfang's right wing; the wyvern can no longer wheel above that side.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "blackfang-wyvern"
       },
       "harvest": {
         "part": "right-wing",
-        "state": "intact"
+        "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-blackfang-keel-pick",
         "make-queen-s-keel-axe"
@@ -2869,7 +2869,7 @@
       "card": "chest",
       "id": "black-keep-wool-case",
       "floor": 9,
-      "zone": "black-keep",
+      "zone": "black-keep-level-2",
       "describe": "A narrow wool-pattern case fits between a shutter frame and the thick stone wall outside it.",
       "searching_min": 790,
       "loot": {
@@ -2883,7 +2883,7 @@
       "card": "chest",
       "id": "fort-angler-s-box",
       "floor": 9,
-      "zone": "black-keep",
+      "zone": "black-keep-level-3",
       "describe": "An old angler's box lies above the chimney breast, beyond the soot-darkened ledge visible from the room.",
       "searching_min": 870,
       "loot": {
@@ -2911,7 +2911,7 @@
       "card": "chest",
       "id": "watch-fort-inner-store",
       "floor": 9,
-      "zone": "black-keep",
+      "zone": "black-keep-level-4",
       "describe": "The opposed-hook clasp rests in the inner store's shallow wall drawer beneath rows of ordinary rusted pins.",
       "searching_min": 930,
       "loot": {
@@ -2925,7 +2925,7 @@
       "card": "chest",
       "id": "the-cold-audience-pay-chest",
       "floor": 9,
-      "zone": "black-keep",
+      "zone": "black-keep-level-5",
       "describe": "The pay chest stands behind a hollow stone screen whose outward face is solid with carved folds.",
       "searching_min": 1040,
       "loot": {

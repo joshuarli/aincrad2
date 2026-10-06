@@ -1,63 +1,79 @@
 // Imported from content cards.
-// White-Coil Sentinel. White-Coil Sentinel belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// White-Coil Sentinel. White Coil Sentinel is a tall snake-folk sentinel in pale plates and a crested helm with a silver coil embossed above the brow. Anyone who meets it on Red Gate Pass must watch for its stair mouth spear.
 
 world {
     monster "White-Coil Sentinel" {
         level 47
-        col-min 3436
-        col-max 10308
-        drop "Green-Scale Plate" chance=450 quantity=1
-        drop "Castle Rivet" chance=500 quantity=1
+        col-min 3493
+        col-max 3783
+        drop "White-Coil Fang" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "ashigaru-spear-on-rim"
-    cue "ashigaru-back-foot-locks"
+    cue "white-coil-sentinel-opening-sign"
+    cue "white-coil-sentinel-strike-showing"
+    cue "white-coil-sentinel-second-shift"
 
-    // ranked wall thrust
-    ability "ashigaru-wall-thrust" tags="melee skill pointed natural" {
+    // White Coil Sentinel stands at the top stair and lowers a long guard spear across the steps.
+    ability "white-coil-sentinel-stair-mouth-spear" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=16 resolve=1 recovery=25
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=1600 accuracy=5 channel="pierce" {
-            on-hit {
-                effect "apply-status" "braced" ticks=75
-            }
-        }
-        telegraph at=0 cue="ashigaru-spear-on-rim" specificity=2
-        telegraph at=10 cue="ashigaru-back-foot-locks" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="white-coil-sentinel-opening-sign" specificity=1
+        telegraph at=9 cue="white-coil-sentinel-strike-showing" specificity=3
         interrupt by="stagger"
         aimable
     }
 
-    equipment "white-coil-sentinel-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "ashigaru-wall-thrust"
+    // White Coil Sentinel plants its heel between two floor seams and catches a blow on the shaft.
+    ability "white-coil-sentinel-seam-held-parry" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="white-coil-sentinel-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
     }
 
-    // Watch ashigaru wall thrust: its late tell is the safest moment to commit a dodge or counter.
-    species "white-coil-sentinel" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="White-Coil Sentinel" {
-        attribute "might" 15
-        attribute "agility" 13
-        attribute "endurance" 15
-        attribute "perception" 13
+    equipment "white-coil-sentinel-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="spear" power=4 channel="pierce" penetration=220 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "white-coil-sentinel-stair-mouth-spear"
+        grants "white-coil-sentinel-seam-held-parry"
+    }
+
+    // When a silver coil embossed above the brow comes into view, keep a step clear; the stair mouth spear starts from that side.
+    species "white-coil-sentinel" body="humanoid" doctrine="vanguard" bulk=920 tags="humanoid guardian" mirrors-monster="White-Coil Sentinel" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 15
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "white-coil-sentinel-blade"
-        carries "castle-kote"
+        carries "white-coil-sentinel-weapon-1"
+        carries "serpent-scale-do"
+        carries "white-coil-cloak"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "ashigaru-spear-on-rim" "the spear shaft settling on the shield rim"
-    term "cue" "ashigaru-back-foot-locks" "the rear sandal locking square behind"
-    term "ability" "ashigaru-wall-thrust" "ranked wall thrust"
-    term "equipment" "white-coil-sentinel-blade" "weapon"
-    term "species" "white-coil-sentinel" "white-coil sentinel" plural="white-coil sentinels"
+    term "cue" "white-coil-sentinel-opening-sign" "a silver coil embossed above the brow"
+    term "cue" "white-coil-sentinel-strike-showing" "stair-mouth spear"
+    term "cue" "white-coil-sentinel-second-shift" "the white coil sentinel shifting toward red gate pass"
+    term "ability" "white-coil-sentinel-stair-mouth-spear" "stair mouth spear"
+    term "ability" "white-coil-sentinel-seam-held-parry" "seam held parry"
+    term "equipment" "white-coil-sentinel-weapon-1" "spear"
+    term "species" "white-coil-sentinel" "white-coil sentinel" plural="white coil sentinels"
 }

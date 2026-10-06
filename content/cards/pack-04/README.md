@@ -51,6 +51,11 @@ a2-cards import-cards content/cards/pack-01 content/cards/pack-04/corrected --in
 and checks only the frontier parts. `import-cards` writes the whole arsenal of the
 tree, so importing pack 01 by itself takes these floors back to what they were.
 
+Pack 05 now rewrites floors 4 to 10 as well. The current arsenal import includes
+all three directories (`pack-01`, `pack-04/corrected`, `pack-05/corrected`);
+[pack 05's README](../pack-05/README.md) gives the complete commands. Omitting
+either frontier rewrite would replace its floors with their original draft.
+
 ## How it was checked
 
 The check holds every card to the request: exactly its shape's fields, with one that

@@ -1,0 +1,495 @@
+{
+  "part": "floor-07-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "river-levee",
+      "floor": 7,
+      "name": "River Levee",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 29,
+      "level_max": 32,
+      "description": "A raised track follows slow brown water through grass and reed beds. Old flood marks on the posts reach higher than a rider’s head.",
+      "connects": [
+        {
+          "to": "rixio",
+          "minutes": 20
+        },
+        {
+          "to": "salt-marsh",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "river-lizardman",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "shore-jackal",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "river-crocodile",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "salt-marsh",
+      "floor": 7,
+      "name": "Salt Marsh",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 30,
+      "level_max": 33,
+      "description": "Brackish pools divide the grass into islands no wider than a small house. Salt crusts the upper reeds where the last high water stopped.",
+      "connects": [
+        {
+          "to": "palm-shore",
+          "minutes": 30
+        },
+        {
+          "to": "river-levee",
+          "minutes": 30
+        },
+        {
+          "to": "volupta",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "river-lizardman",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "surf-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "tide-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "palm-shore",
+      "floor": 7,
+      "name": "Palm Shore",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 31,
+      "level_max": 34,
+      "description": "Hard pale sand runs beside a loud line of white surf, broken by palms bent inland from years of wind. Crab tracks cross the beach before dawn.",
+      "connects": [
+        {
+          "to": "red-dune-estuary",
+          "minutes": 30
+        },
+        {
+          "to": "salt-marsh",
+          "minutes": 30
+        },
+        {
+          "to": "smugglers-cove",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "palm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "razor-claw-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "shore-jackal",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "red-dune-estuary",
+      "floor": 7,
+      "name": "Red-Dune Estuary",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 32,
+      "level_max": 35,
+      "description": "Red sandbars shift around channels where the river reaches the sea. The water leaves a dry rim on one side of each dune and a wet shelf on the other.",
+      "connects": [
+        {
+          "to": "palm-shore",
+          "minutes": 30
+        },
+        {
+          "to": "tide-cave",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "red-dune-monitor",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "mudjaw-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "tide-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "tide-cave",
+      "floor": 7,
+      "name": "Tide Cave",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 33,
+      "level_max": 35,
+      "description": "The cave mouth floods with the tide while its back chambers remain dry. Shell grit crunches underfoot beyond the last reach of the water.",
+      "connects": [
+        {
+          "to": "red-dune-estuary",
+          "minutes": 30
+        },
+        {
+          "to": "wyrm-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mudjaw-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "razor-claw-crab",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "river-crocodile",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "smugglers-cove",
+      "floor": 7,
+      "name": "Smuggler's Cove",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 34,
+      "level_max": 35,
+      "description": "A split in the coastal rock opens onto a beach hidden from the palm shore. Driftwood has been stacked above the highest tide mark beneath a black ledge.",
+      "connects": [
+        {
+          "to": "palm-shore",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "mudjaw-crocodile",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "lizardman-spearman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "red-dune-monitor",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-plain-sword",
+      "name": "Rixio Plain Sword",
+      "type": "sword",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 275,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 2517,
+      "sell_price": 839,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "Rixio's straight blades have rounded guards without crevices for salt to settle in; spray dries along the bare iron."
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-plain-knife",
+      "name": "Rixio Plain Knife",
+      "type": "knife",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 281,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 2619,
+      "sell_price": 873,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A small knife with rough cord under the fingers, leaving the second hand free to catch the wet bank."
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-plain-hammer",
+      "name": "Rixio Plain Hammer",
+      "type": "hammer",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 286,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 2721,
+      "sell_price": 907,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "There is no ornament on the square hammerhead; its broad iron face takes the shore's salt pits plainly."
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-plain-hand-axe",
+      "name": "Rixio Plain Hand Axe",
+      "type": "hand-axe",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 292,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 2823,
+      "sell_price": 941,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "The short axe handle lies below a boatman's belt and can be drawn without knocking a low gunwale."
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-plain-greataxe",
+      "name": "Rixio Plain Greataxe",
+      "type": "greataxe",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 298,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 2925,
+      "sell_price": 975,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "Oiled wood carries a wide, plain edge; turning it requires the open beach rather than a crowded riverboat."
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-plain-greatsword",
+      "name": "Rixio Plain Greatsword",
+      "type": "greatsword",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 303,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 3027,
+      "sell_price": 1009,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "Salt spray leaves a white line down the long blade, which reaches from one side of a beach stair to the other."
+    },
+    {
+      "card": "weapon",
+      "id": "rixio-plain-halberd",
+      "name": "Rixio Plain Halberd",
+      "type": "halberd",
+      "floor": 7,
+      "rarity": "common",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 240,
+      "durability": 309,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 3129,
+      "sell_price": 1043,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-smith"
+        }
+      ],
+      "flavor": "A narrow hookless axe head shares a socket with the point, kept simple so the shore patrol can scrub off dried salt."
+    },
+    {
+      "card": "armor",
+      "id": "rixio-plain-armguards",
+      "name": "Rixio Plain Armguards",
+      "floor": 7,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 311,
+      "buy_price": 8289,
+      "sell_price": 2763,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-armorer"
+        }
+      ],
+      "flavor": "Rixio arm guards are cut short at the palm so a wet towline can still be caught."
+    },
+    {
+      "card": "armor",
+      "id": "rixio-plain-leggings",
+      "name": "Rixio Plain Leggings",
+      "floor": 7,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 317,
+      "buy_price": 8682,
+      "sell_price": 2894,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rixio-armorer"
+        }
+      ],
+      "flavor": "Rixio hide leggings have a smooth outer seam that does not snag on salt grass."
+    }
+  ]
+}

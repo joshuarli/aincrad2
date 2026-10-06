@@ -51,9 +51,9 @@ exists, the ledger first:
 | Beliefs with confidence and provenance, lies, guides written, copied and sold, a wrong boss story that kills, blame for the teller | A map as a thing; a scout's partial account; a briefing. Today a raid's plan is agreed by rule at formation (the surest belief among those who mustered), which is the one group mind in the simulation |
 | Durability, mending, provenance on every unique item | Tempering along more than one axis |
 | Anatomy, techniques with tells, phased bosses, doctrines, orders, fifteen weapon types a person can hold with use-based family proficiency; spec nodes that work, of which enrichment's eight knacks are the only ones written; six fighting styles chosen from the sheet | A build. A person is one `combat` skill, their family proficiency and perhaps a knack. Nothing but the sheet hands out a node, no skill has one, and no type has more than five named techniques, so two fencers of one level carry the same things |
-| A labyrinth on floor 1 of four tiers found in order, each hop a hidden route that is a fact | Depth that costs anything (exploring a tier finds the next with certainty). On floors 2 to 10 the labyrinth is one location. No field boss gates one: Bullbous Bow, Nephila Regina and the seven above them are in the bestiary as ordinary encounter groups |
+| A labyrinth on floor 1 of four tiers; six levels on each of floors 2 to 10, each gated by its field boss. Floors 1 to 3 have hidden rooms and traps | Calibrated climbs on the upper floors, rooms and traps beyond floor 3, and the raid campaign content |
 | A `market-price` fact from player trades, `vendor-price` beliefs that go stale | A price that moves. Vendors are bottomless at one price |
-| Floors 2 to 10 in the tree: for each, ten locations, twelve creatures (one of them a field boss), a boss, four shops selling eleven pieces of gear and a draught, one quest, a stair edge from the floor below | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. These floors are not calibrated and retain content mismatches: all nine bosses name their phases "Opening Measure", "Broken Rhythm" and "Last Gate"; the Storm Hornet fights with a bull-man's shoulder check and the Windwasp drops ox horn; Urbus sells six weapons at 240 to 300 col where Tolbana asks 900 for one, and a bed in Sazanka is 1,718 col a night. Floors 4 to 10 remain unbuilt |
+| Floors 2 to 10 in the tree, rewritten with thirteen ordinary creatures, a field boss and floor boss, six labyrinth levels, ground, shop gear, remedies, tools and additional dwellings beside their life content | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. Floors 4 to 10 remain unbuilt until their stage is calibrated with battle sweeps and world batches |
 | The `boss-strength` fact, which everyone can hold | Anything that reads it |
 
 Enrichment will have added, before this starts: person stats and modifiers,
@@ -1256,7 +1256,7 @@ content/
   pack.kdl       floors 1 2 3, then 4 5 6, then 7 8 9 10, each added when it passes
 ```
 
-**What exists and what does not.** Four card packs are in the tree. Pack 01 gave
+**What exists and what does not.** Five card packs are in the tree. Pack 01 gave
 floors 2 to 10 their base: places, twelve creatures, a boss, gear, four shops. Pack 02
 gave the game its vocabulary of people (traits, conditions, pastimes, the cast), what
 belongs to no floor (staples, plain dishes and drinks, furnishings, primers), and the
@@ -1272,17 +1272,17 @@ first floor's apothecary shelf with its conditions and books, what each temperam
 likes to do, the four ways of life that come of what happened to a person, and a last
 technique for every weapon type but the bare hand.
 
-So floors 4 to 10 have a base and a life and cannot be climbed, and on no floor is
-there a room, a trap, a kit, a manual, a market whose prices move, or a support skill
+Pack 05 gives floors 4 to 10 the same rewrite: 716 cards in three parts a floor,
+including a six-bed lease fit to be a guild hall on each. These seven floors compile
+with their field bosses and six-level labyrinths, but remain unbuilt until the
+calibration of their stage. Floors 1 to 3 have rooms and traps; the upper floors
+still need those, kits, manuals, markets whose prices move and support skills
 beyond first aid and foraging.
 
-**Two requests are out.**
+**One request remains out.**
 
-- [content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md) asks, for floors 4
-  to 10, for what pack 04 gave floors 2 and 3, in the same card shapes: 716 cards,
-  three parts a floor. It is answered a run of floors at a time: 4 to 6 for F5, 7 to
-  10 for F8. It also asks each floor for a lease fit to be a guild's hall, which F4
-  needs from the fourth floor up.
+[content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md) is answered by
+pack 05, with the accepted corrections recorded in its README.
 - [content/WHIMSY-PROMPT.md](content/WHIMSY-PROMPT.md) asks for the words of
   [WHIMSY.md](WHIMSY.md), for floors 1 to 3: 322 cards.
 
@@ -1307,24 +1307,16 @@ recipes, market curves and every tuning number: they are rules with a reader in
 code, not a floor's vocabulary, and each is a handful of entries whose substance
 this document already gives.
 
-**Before the answer for floors 4 to 10 can land.** The frontier check
-(`crates/cards/src/frontier_check.rs`) holds the parts and the bounds of floors 1 to 3
-and refuses any other floor. It needs a row of bounds for each of floors 4 to 10 (the
-request's §4 gives them), the parts and counts of those floors (nine plain weapons on
-the tenth), the katana among what a creature of the tenth floor may carry, and the
-kinds the two old remedies take floor by floor, which are not an antidote and a tonic
-everywhere. Four things the request asks are checked nowhere yet: that no two
-creatures of the castle share a body plan and a doctrine (a test of the compiler
-refuses the pair, and fails today on the Windwasp and the Hollow Warden, which share
-theirs with floor 1's wasp and nepent), that no wandering group is of more than
-four, that no boss keeps a phase name of the draft, and that one lease a floor is a
-hall. Pack 03's cards change with it as they did
-for floors 2 and 3: each field boss's key becomes a part of a boss, had by breaking the
-part (six of the seven ask today for the part left whole), and each labyrinth chest
-moves to the level its card names. And two zones are spelled two ways: Smuggler's Cove
-and Queen's Way are `smugglers-cove` and `queens-way` to pack 01, whose ids the
-rewrite goes by, and `smuggler-s-cove` and `queen-s-way` to the check of a zone's ways
-out, so one of the two has to give.
+**How the upper-floor answer lands.** The frontier checker has all ten floors'
+part counts and bounds, accepts a complete set of parts for each represented floor,
+and checks the tenth floor's katana use and nine missing shop weapons, each floor's
+old remedy kinds, groups of at most four, distinctive phase names and a guild hall.
+The compiler's creature tests enforce different body-and-doctrine pairs on the same
+floor or adjacent floors, and distinct techniques when a pair recurs farther away.
+Pack 03's seven field-boss keys now come from broken boss parts at certainty, and
+its labyrinth chests stand on the levels their cards list. Zone ways are compared
+through the arsenal's authored ids and existing names, so Smuggler's Cove and
+Queen's Way retain their names without breaking their life references.
 
 A request's inventory is generated from the tree and the packs by a script written
 for the purpose. `a2-cards inventory` prints ids and names only, which is what an

@@ -204,7 +204,7 @@ chest "lower-catacomb-tool-chest" {
 }
 
 chest "labyrinth-linen-case" {
-    location "Colossus Labyrinth"
+    location "Colossus Labyrinth Level 2"
     describe "A shallow linen case sits behind a plaster repair that follows an older crack in the wall."
     searching-min 570
     book "Keeping Dust outside"
@@ -212,7 +212,7 @@ chest "labyrinth-linen-case" {
 }
 
 chest "cistern-sounder-s-box" {
-    location "Colossus Labyrinth"
+    location "Colossus Labyrinth Level 3"
     describe "A line measurer's box rests above the water stain, inside a drain whose outer opening has collapsed."
     searching-min 660
     book "Down the Cistern Mouth"
@@ -228,7 +228,7 @@ chest "ossuary-dry-coffer" {
 }
 
 chest "catacomb-eye-chest" {
-    location "Colossus Labyrinth"
+    location "Colossus Labyrinth Level 4"
     describe "The chest's bronze eye fitting lies beneath a false tray filled with deliberately worthless stone chips."
     searching-min 760
     key "Catacomb Bronze Eye"
@@ -236,7 +236,7 @@ chest "catacomb-eye-chest" {
 }
 
 chest "the-buried-pay-box" {
-    location "Colossus Labyrinth"
+    location "Colossus Labyrinth Level 5"
     describe "A narrow pay box is hidden in the hollow back of a fallen stone seat, reachable only after moving behind it."
     searching-min 910
     gear "Amber Barb Pick"

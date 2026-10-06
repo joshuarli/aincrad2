@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Bamboo Bell Spider. Bamboo Bell Spider is a pale spider whose web runs between hollow bamboo stems, found around Thousand Snake Castle. Its a bronze seed shell caught in the web below its head shows the side from which the bamboo bell pull will start.
+
+world {
+    monster "Bamboo Bell Spider" {
+        level 48
+        col-min 3490
+        col-max 3770
+        drop "Samurai Mask Shard" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "bamboo-bell-spider-opening-sign"
+    cue "bamboo-bell-spider-strike-showing"
+    cue "bamboo-bell-spider-second-shift"
+
+    // Bamboo Bell Spider tugs a web strand until the hollow stems knock together and draws a fighter toward it.
+    ability "bamboo-bell-spider-bamboo-bell-pull" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="bamboo-bell-spider-opening-sign" specificity=1
+        telegraph at=9 cue="bamboo-bell-spider-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Bamboo Bell Spider throws a short silk line across the stair behind the front rank.
+    ability "bamboo-bell-spider-rear-line-silk" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=2 channel="slash"
+        telegraph at=0 cue="bamboo-bell-spider-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "bamboo-bell-spider-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bamboo-bell-spider-bamboo-bell-pull"
+        grants "bamboo-bell-spider-rear-line-silk"
+    }
+
+    equipment "bamboo-bell-spider-weapon-2" slot="natural" natural=#true {
+        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "bamboo-bell-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The bronze seed shell in its web rises as the spider pulls the line that knocks the culms together.
+    species "bamboo-bell-spider" body="spider" doctrine="support" bulk=620 tags="spider skirmisher" mirrors-monster="Bamboo Bell Spider" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 13
+        attribute "perception" 7
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bamboo-bell-spider-weapon-1"
+        natural "bamboo-bell-spider-weapon-2"
+        natural "bamboo-bell-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bamboo-bell-spider-opening-sign" "a bronze seed shell caught in the web below its head"
+    term "cue" "bamboo-bell-spider-strike-showing" "bamboo-bell pull"
+    term "cue" "bamboo-bell-spider-second-shift" "the bamboo bell spider shifting toward thousand snake castle"
+    term "ability" "bamboo-bell-spider-bamboo-bell-pull" "bamboo bell pull"
+    term "ability" "bamboo-bell-spider-rear-line-silk" "rear line silk"
+    term "equipment" "bamboo-bell-spider-weapon-1" "claws"
+    term "equipment" "bamboo-bell-spider-weapon-2" "vine lash"
+    term "species" "bamboo-bell-spider" "bamboo bell spider" plural="bamboo bell spiders"
+}

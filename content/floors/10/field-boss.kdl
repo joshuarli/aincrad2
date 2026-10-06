@@ -1,0 +1,199 @@
+// Imported from content cards.
+// White-Coil General, the field boss of floor 10, whose fall opens the way into its labyrinth. White Coil General is a spear captain in a pale crest and fitted scale coat. Water from the hidden fall beads on the forge hearth without putting out its cold ash.
+
+world {
+    pattern "Forge Door" {
+    }
+
+    pattern "Crest and Spear" {
+    }
+
+    pattern "The Crest-Broken Retreat" {
+    }
+
+    boss "White-Coil General" {
+        location "Hidden Forge"
+        sentinel "White-Coil Sentinel"
+        reward "White Coil Crest Spear"
+        recommended-power 7680
+        xp 2000
+        col 30720
+        raid-min-level 44
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Forge Door" hp=4224
+        phase 2 below-hp=450 pattern="Crest and Spear" hp=3456
+    }
+}
+
+battle {
+    cue "white-coil-general-hearth-door-thrust-first-sign"
+    cue "white-coil-general-hearth-door-thrust-tell-clear"
+    cue "white-coil-general-crest-side-turn-first-sign"
+    cue "white-coil-general-crest-side-turn-tell-clear"
+    cue "white-coil-general-forge-bar-brace-first-sign"
+    cue "white-coil-general-forge-bar-brace-tell-clear"
+    cue "white-coil-general-threshold-spear-sweep-first-sign"
+    cue "white-coil-general-threshold-spear-sweep-tell-clear"
+    cue "white-coil-general-false-crest-retreat-tell-clear"
+
+    // The crested head lowers beside the cold hearth before a straight spear thrust reaches through the split doorway.
+    ability "white-coil-general-hearth-door-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="white-coil-general-hearth-door-thrust-first-sign" specificity=1
+        telegraph at=9 cue="white-coil-general-hearth-door-thrust-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Turning its head along the forge face, the general drives a heavy spear stroke into a guard and forces them back from the shelf.
+    ability "white-coil-general-crest-side-turn" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="white-coil-general-crest-side-turn-first-sign" specificity=1
+        telegraph at=23 cue="white-coil-general-crest-side-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // A look toward the forge's far bar sets the stance for a close pointed strike across the doorway.
+    ability "white-coil-general-forge-bar-brace" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="pierce"
+        telegraph at=0 cue="white-coil-general-forge-bar-brace-first-sign" specificity=1
+        telegraph at=11 cue="white-coil-general-forge-bar-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dust lifts beneath the crest as a broad spear pass rakes the threshold, catching neighboring fighters and threatening their footing.
+    ability "white-coil-general-threshold-spear-sweep" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="white-coil-general-threshold-spear-sweep-first-sign" specificity=1
+        telegraph at=17 cue="white-coil-general-threshold-spear-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The reported retreat lowers the crest just like the hearth thrust but brings the spear low across the nearest fighter afterward.
+    ability "white-coil-general-false-crest-retreat" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="white-coil-general-hearth-door-thrust-first-sign" specificity=1
+        telegraph at=9 cue="white-coil-general-false-crest-retreat-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "white-coil-general-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="spear" power=6 channel="pierce" penetration=220 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "white-coil-general-hearth-door-thrust"
+        grants "white-coil-general-crest-side-turn"
+        grants "white-coil-general-forge-bar-brace"
+        grants "white-coil-general-threshold-spear-sweep"
+        grants "white-coil-general-false-crest-retreat"
+    }
+
+    equipment "white-coil-general-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // When the crest drops beside the hearth, the spear line is coming through the doorway.
+    species "white-coil-general" body="humanoid" doctrine="bold" bulk=3900 tags="humanoid boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3333
+        scale "blood" 2499
+        scale "shock" 1666
+        scale "poise" 1666
+        natural "white-coil-general-hide"
+        carries "white-coil-general-weapon-1"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Stands between the cold hearth and the rock door, using the threshold to keep the fight in single file.
+    doctrine "white-coil-general-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="white-coil-general-crest-side-turn" target="highest(threat)"
+        rule do="white-coil-general-hearth-door-thrust" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Turns the crest toward the waterfall and drives the spear at anyone who takes the dry side.
+    doctrine "white-coil-general-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="white-coil-general-forge-bar-brace" target="highest(threat)"
+        rule do="white-coil-general-threshold-spear-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="White-Coil General" species="white-coil-general" sentinel="white-coil-sentinel" {
+        phase below=1000 doctrine="white-coil-general-phase-1"
+        phase below=450 doctrine="white-coil-general-phase-2" adds=1 status="berserk"
+        pattern "Forge Door" tag="forge-door"
+        pattern "Crest and Spear" tag="crest-and-spear"
+        pattern "The Crest-Broken Retreat" tag="the-crest-broken-retreat"
+        drop part="head" item="White-Coil Crest"
+    }
+}
+
+text {
+    term "cue" "white-coil-general-hearth-door-thrust-first-sign" "the crested head lowering beside the hearth"
+    term "cue" "white-coil-general-hearth-door-thrust-tell-clear" "hearth door thrust"
+    term "cue" "white-coil-general-crest-side-turn-first-sign" "the head dragging across the cold forge, split rock door and bamboo shelf"
+    term "cue" "white-coil-general-crest-side-turn-tell-clear" "crest side turn"
+    term "cue" "white-coil-general-forge-bar-brace-first-sign" "the head turning toward the far side of the cold forge, split rock door and bamboo shelf"
+    term "cue" "white-coil-general-forge-bar-brace-tell-clear" "forge bar brace"
+    term "cue" "white-coil-general-threshold-spear-sweep-first-sign" "loose grit lifting beside the head in the cold forge, split rock door and bamboo shelf"
+    term "cue" "white-coil-general-threshold-spear-sweep-tell-clear" "threshold spear sweep"
+    term "cue" "white-coil-general-false-crest-retreat-tell-clear" "false crest retreat"
+    term "ability" "white-coil-general-hearth-door-thrust" "hearth door thrust"
+    term "ability" "white-coil-general-crest-side-turn" "crest side turn"
+    term "ability" "white-coil-general-forge-bar-brace" "forge bar brace"
+    term "ability" "white-coil-general-threshold-spear-sweep" "threshold spear sweep"
+    term "ability" "white-coil-general-false-crest-retreat" "false crest retreat"
+    term "equipment" "white-coil-general-weapon-1" "spear"
+    term "species" "white-coil-general" "white-coil general" plural="white coil generals"
+}

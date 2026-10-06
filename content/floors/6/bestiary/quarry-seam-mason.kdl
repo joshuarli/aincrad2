@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Quarry Seam Mason. Quarry Seam Mason is a masked stone cutter carrying a square mallet and a wedge, found around Pentagonal Labyrinth. Its a chalk line across its left sleeve shows the side from which the floor groove mallet will start.
+
+world {
+    monster "Quarry Seam Mason" {
+        level 31
+        col-min 575
+        col-max 845
+        drop "Warden Joint Pin" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "quarry-seam-mason-opening-sign"
+    cue "quarry-seam-mason-strike-showing"
+    cue "quarry-seam-mason-second-shift"
+
+    // Quarry Seam Mason plants a wedge in a floor groove and swings the mallet at the knee beside it.
+    ability "quarry-seam-mason-floor-groove-mallet" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="quarry-seam-mason-opening-sign" specificity=1
+        telegraph at=9 cue="quarry-seam-mason-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Quarry Seam Mason holds the mallet head low across the passage and waits for a step forward.
+    ability "quarry-seam-mason-low-head-check" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="quarry-seam-mason-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "quarry-seam-mason-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="hammer" power=4 channel="blunt" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "quarry-seam-mason-floor-groove-mallet"
+        grants "quarry-seam-mason-low-head-check"
+    }
+
+    // Chalk across the mason's sleeve draws back from the floor wedge before the kneeward mallet swing.
+    species "quarry-seam-mason" body="humanoid" doctrine="mob" bulk=920 tags="humanoid fodder" mirrors-monster="Quarry Seam Mason" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        carries "quarry-seam-mason-weapon-1"
+        carries "redscale-vest"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "quarry-seam-mason-opening-sign" "a chalk line across its left sleeve"
+    term "cue" "quarry-seam-mason-strike-showing" "floor-groove mallet"
+    term "cue" "quarry-seam-mason-second-shift" "the quarry seam mason shifting toward pentagonal labyrinth"
+    term "ability" "quarry-seam-mason-floor-groove-mallet" "floor groove mallet"
+    term "ability" "quarry-seam-mason-low-head-check" "low head check"
+    term "equipment" "quarry-seam-mason-weapon-1" "hammer"
+    term "species" "quarry-seam-mason" "quarry seam mason" plural="quarry seam masons"
+}

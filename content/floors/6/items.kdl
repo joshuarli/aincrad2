@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Dust Eye Wash" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 1048
-        sell-price 341
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Surefoot Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 1310
-        sell-price 393
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Mason Mark" {
         rarity "uncommon"
@@ -209,6 +193,110 @@ world {
         sell-price 839
     }
 
+    // Stoneback crown fragments sit behind the great axe's edge, grey and red like the quarry's freshly split rock.
+    item "Stoneback Crown Axe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 78
+        per-plus 4
+        max-plus 5
+        durability 262
+        buy-price 0
+        sell-price 3360
+    }
+
+    // The guard has blunt ends that slide past a quarry apron, above a straight blade with a dull grey spine.
+    item "Stachion Plain Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 255
+        buy-price 1575
+        sell-price 525
+    }
+
+    // This thin point can reach a joint in a layered coat; the narrow guard leaves a shield hand clear on the quarry steps.
+    item "Stachion Plain Rapier" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 261
+        buy-price 1638
+        sell-price 546
+    }
+
+    // A flat grip presses close to the belt when a climber bends against a stone shelf.
+    item "Stachion Plain Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 266
+        buy-price 1701
+        sell-price 567
+    }
+
+    // Cut for the quarry benches, this Stachion plain mace has a modest finish; a plain iron head turns a blow toward the joints of a shell or coat.
+    item "Stachion Plain Mace" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 272
+        buy-price 1764
+        sell-price 588
+    }
+
+    // Its compact cutting head clears a belt pouch when drawn on Stachion's crowded quarry benches.
+    item "Stachion Plain Hand Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 278
+        buy-price 1827
+        sell-price 609
+    }
+
+    // The axe's long handle shows pale quarry dust in the grain; the broad edge needs more space than a cleft allows.
+    item "Stachion Plain Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 283
+        buy-price 1890
+        sell-price 630
+    }
+
+    // The two-handed blade spans a quarry stair, its plain leather grips darkened by the stone workers' gloves.
+    item "Stachion Plain Greatsword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 289
+        buy-price 1953
+        sell-price 651
+    }
+
     // Regional plate protection made for the hazards of Floor 6.
     item "Quarry Helm" {
         rarity "common"
@@ -259,6 +347,26 @@ world {
         sell-price 2577
     }
 
+    // Stachion arm wraps fit under a stoneworker's sleeve and leave the elbow clear.
+    item "Stachion Plain Armguards" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 281
+        buy-price 5181
+        sell-price 1727
+    }
+
+    // Gosukai hide leggings take the scrape of a quarry stair without binding the knee.
+    item "Stachion Plain Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 287
+        buy-price 5424
+        sell-price 1808
+    }
+
 }
 
 battle {    item "quarry-draught" ability="drink-draught" mirrors-item="Quarry Draught"
@@ -300,6 +408,40 @@ battle {    item "quarry-draught" ability="drink-draught" mirrors-item="Quarry D
     equipment "right-angle-blade" slot="main-hand" integrity=294 encumbrance=10 tags="able-to-parry" mirrors-item="Right-Angle Blade" {
         weapon family="greatsword" power=29 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "stoneback-crown-axe" slot="main-hand" integrity=262 encumbrance=10 tags="able-to-parry" mirrors-item="Stoneback Crown Axe" {
+        weapon family="greataxe" power=27 channel="slash" penetration=180 reach=1 hands=2 block=5
+    }
+
+    equipment "stachion-plain-sword" slot="main-hand" integrity=255 encumbrance=5 tags="able-to-parry" mirrors-item="Stachion Plain Sword" {
+        weapon family="sword" power=23 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "stachion-plain-rapier" slot="main-hand" integrity=261 encumbrance=4 tags="able-to-parry" mirrors-item="Stachion Plain Rapier" {
+        weapon family="rapier" power=21 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=6
+    }
+
+    equipment "stachion-plain-knife" slot="main-hand" integrity=266 encumbrance=2 tags="able-to-parry" mirrors-item="Stachion Plain Knife" {
+        weapon family="knife" power=23 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "stachion-plain-mace" slot="main-hand" integrity=272 encumbrance=7 tags="able-to-parry" mirrors-item="Stachion Plain Mace" {
+        weapon family="mace" power=23 channel="blunt" penetration=100 reach=0 hands=1 block=4
+    }
+
+    equipment "stachion-plain-hand-axe" slot="main-hand" integrity=278 encumbrance=4 tags="able-to-parry" mirrors-item="Stachion Plain Hand Axe" {
+        weapon family="hand-axe" power=23 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "stachion-plain-greataxe" slot="main-hand" integrity=283 encumbrance=10 tags="able-to-parry" mirrors-item="Stachion Plain Greataxe" {
+        weapon family="greataxe" power=25 channel="slash" penetration=130 reach=1 hands=2 block=5
+    }
+
+    equipment "stachion-plain-greatsword" slot="main-hand" integrity=289 encumbrance=10 tags="able-to-parry" mirrors-item="Stachion Plain Greatsword" {
+        weapon family="greatsword" power=25 channel="slash" penetration=150 reach=1 hands=2 block=5
     }
 
     equipment "quarry-helm" slot="head" integrity=278 encumbrance=3 mirrors-item="Quarry Helm" {
@@ -352,6 +494,24 @@ battle {    item "quarry-draught" ability="drink-draught" mirrors-item="Quarry D
             protection "fire" 1
         }
     }
+
+    equipment "stachion-plain-armguards" slot="arms" integrity=281 encumbrance=4 mirrors-item="Stachion Plain Armguards" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "stachion-plain-leggings" slot="legs" integrity=287 encumbrance=5 mirrors-item="Stachion Plain Leggings" {
+        armor layer=1 {
+            covers "leg" 810
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
 }
 
 text {
@@ -363,9 +523,19 @@ text {
     term "equipment" "block-halberd" "Block Halberd"
     term "equipment" "golem-splitter" "Golem Splitter"
     term "equipment" "right-angle-blade" "Right-Angle Blade"
+    term "equipment" "stoneback-crown-axe" "Stoneback Crown Axe"
+    term "equipment" "stachion-plain-sword" "Stachion Plain Sword"
+    term "equipment" "stachion-plain-rapier" "Stachion Plain Rapier"
+    term "equipment" "stachion-plain-knife" "Stachion Plain Knife"
+    term "equipment" "stachion-plain-mace" "Stachion Plain Mace"
+    term "equipment" "stachion-plain-hand-axe" "Stachion Plain Hand Axe"
+    term "equipment" "stachion-plain-greataxe" "Stachion Plain Greataxe"
+    term "equipment" "stachion-plain-greatsword" "Stachion Plain Greatsword"
     term "equipment" "quarry-helm" "Quarry Helm"
     term "equipment" "redscale-vest" "Redscale Vest"
     term "equipment" "mason-bracers" "Mason Bracers"
     term "equipment" "cliffwalker-greaves" "Cliffwalker Greaves"
     term "equipment" "block-ward-shield" "Block-Ward Shield"
+    term "equipment" "stachion-plain-armguards" "Stachion Plain Armguards"
+    term "equipment" "stachion-plain-leggings" "Stachion Plain Leggings"
 }

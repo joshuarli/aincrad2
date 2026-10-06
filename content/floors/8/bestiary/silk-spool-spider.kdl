@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Silk Spool Spider. Silk Spool Spider is a grey spider that builds a low web between the nest posts, found around Black Crown Tree. Its a bead of amber resin at the center of its abdomen shows the side from which the bridge mouth strand will start.
+
+world {
+    monster "Silk Spool Spider" {
+        level 39
+        col-min 1393
+        col-max 1663
+        drop "Mantis Blade" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "silk-spool-spider-opening-sign"
+    cue "silk-spool-spider-strike-showing"
+    cue "silk-spool-spider-second-shift"
+
+    // Silk Spool Spider plants its legs at the bridge mouth and snaps a strand across the front rank.
+    ability "silk-spool-spider-bridge-mouth-strand" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="silk-spool-spider-opening-sign" specificity=1
+        telegraph at=9 cue="silk-spool-spider-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Silk Spool Spider pulls the strand tight until the crossing rope bows toward the water.
+    ability "silk-spool-spider-rope-bow-pull" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="silk-spool-spider-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "silk-spool-spider-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "silk-spool-spider-bridge-mouth-strand"
+        grants "silk-spool-spider-rope-bow-pull"
+    }
+
+    equipment "silk-spool-spider-weapon-2" slot="natural" natural=#true {
+        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "silk-spool-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // An amber resin bead rises with the abdomen before the spider snaps its bridge-mouth strand.
+    species "silk-spool-spider" body="spider" doctrine="vanguard" bulk=620 tags="spider guardian" mirrors-monster="Silk Spool Spider" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "silk-spool-spider-weapon-1"
+        natural "silk-spool-spider-weapon-2"
+        natural "silk-spool-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "silk-spool-spider-opening-sign" "a bead of amber resin at the center of its abdomen"
+    term "cue" "silk-spool-spider-strike-showing" "bridge-mouth strand"
+    term "cue" "silk-spool-spider-second-shift" "the silk spool spider shifting toward black crown tree"
+    term "ability" "silk-spool-spider-bridge-mouth-strand" "bridge mouth strand"
+    term "ability" "silk-spool-spider-rope-bow-pull" "rope bow pull"
+    term "equipment" "silk-spool-spider-weapon-1" "claws"
+    term "equipment" "silk-spool-spider-weapon-2" "vine lash"
+    term "species" "silk-spool-spider" "silk spool spider" plural="silk spool spiders"
+}

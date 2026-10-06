@@ -34,72 +34,72 @@ location "Veld" {
     tavern-session 1260 1380
 }
 
-// Dark grass and basalt boulders stretch under a low grey sky.
+// Dark grass and basalt boulders stretch beneath a low grey sky. Rain gathers on the stones but the wind carries it sideways from the ridge.
 location "Black Moor" {
     kind "field"
     safe #false
     level-min 37
     level-max 40
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Black Moor"
 }
 
-// Natural terraces climb toward the inner ridges in long hard shelves.
+// Natural terraces climb toward the inner ridges in long shelves. Their edges are sharp where winter has split the basalt.
 location "Basalt Steps" {
     kind "field"
     safe #false
     level-min 38
     level-max 41
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Basalt Steps"
 }
 
-// Open grazing ground cut by dry walls and patrol tracks.
+// Open grazing ground lies between low dry walls and the castle patrol tracks. Hounds have worn several paths through the grass to the same gate.
 location "Hound Fields" {
     kind "field"
     safe #false
     level-min 39
     level-max 42
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Hound Fields"
 }
 
-// Knife-edged ridges rise above the road, pocked with nesting holes.
+// Knife-edged ridges rise above the road, pocked with nesting holes and white droppings. The highest rock disappears whenever a cloud settles over it.
 location "Wyvern Crags" {
     kind "field"
     safe #false
     level-min 40
     level-max 43
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Wyvern Crags"
 }
 
-// A ruined outwork of the castle with cramped stairs and half-fallen towers.
+// The ruined outwork has cramped stairs and half-fallen towers joined by short halls. A cold draft moves through arrow slits clogged with feathers.
 location "Old Watch Fort" {
     kind "field"
     safe #false
     level-min 41
     level-max 43
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 1
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Old Watch Fort"
 }
 
-// A concealed paved road behind a basalt fall, still kept strangely clear.
+// A concealed paved road runs behind a fall of black stone, still clear of weeds and loose rock. Old hoof marks remain in the frost near its upper gate.
 location "Queen's Way" {
     kind "field"
     safe #false
@@ -113,17 +113,82 @@ location "Queen's Way" {
     encounter-table "Queen's Way"
 }
 
-// A fortress-labyrinth of narrow baileys, stairs and black iron doors.
+// A square guard court has black stone paving and a line of iron pegs along one wall. Wind whistles through the empty peg holes.
 location "Black Keep" {
     kind "labyrinth"
     safe #false
-    level-min 43
+    level-min 41
     level-max 43
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
     encounter-table "Black Keep"
+}
+
+// A stair room turns around a narrow shaft with openings cut at each landing. Cold air rises from the bottom and carries the smell of wet wool.
+location "Black Keep Level 2" {
+    kind "labyrinth"
+    safe #false
+    level-min 41
+    level-max 43
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Keep Level 2"
+}
+
+// A narrow bailey runs between black walls with a broken shield rack at its far end. The rack rocks when the crosswind passes.
+location "Black Keep Level 3" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 44
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Keep Level 3"
+}
+
+// The fourth level has two short towers linked by a covered bridge, and sleet taps the roof tiles above. The bridge floor slopes toward the keep.
+location "Black Keep Level 4" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 44
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Keep Level 4"
+}
+
+// A cold store holds racks of wool, empty oil jars and one sealed inner door. Frost has formed in a line beneath its hinge.
+location "Black Keep Level 5" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 44
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Keep Level 5"
+}
+
+// The last landing is a roofed court where chains hang from beams above a black dais. Every chain turns toward the same draft.
+location "Black Keep Level 6" {
+    kind "labyrinth"
+    safe #false
+    level-min 42
+    level-max 44
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Keep Level 6"
 }
 
 // A roofed court with a central dais and chains hanging from high beams.
@@ -180,17 +245,17 @@ edge "floor-9-route-4" {
 
 edge "floor-9-route-5" {
     from "Hound Fields"
-    to "Wyvern Crags"
-    minutes 30
-    hidden #false
+    to "Queen's Way"
+    minutes 20
+    hidden #true
     encounter-rate 0
 }
 
 edge "floor-9-route-6" {
     from "Hound Fields"
-    to "Queen's Way"
-    minutes 20
-    hidden #true
+    to "Wyvern Crags"
+    minutes 30
+    hidden #false
     encounter-rate 0
 }
 
@@ -202,7 +267,7 @@ edge "floor-9-route-7" {
     encounter-rate 0
 }
 
-edge "floor-9-route-8" {
+edge "floor-9-labyrinth-door" {
     from "Black Keep"
     to "Old Watch Fort"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-9-route-8" {
     encounter-rate 0
 }
 
-edge "floor-9-route-9" {
+edge "floor-9-level-1-stair" {
     from "Black Keep"
+    to "Black Keep Level 2"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-9-level-2-stair" {
+    from "Black Keep Level 2"
+    to "Black Keep Level 3"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-9-level-3-stair" {
+    from "Black Keep Level 3"
+    to "Black Keep Level 4"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-9-level-4-stair" {
+    from "Black Keep Level 4"
+    to "Black Keep Level 5"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-9-level-5-stair" {
+    from "Black Keep Level 5"
+    to "Black Keep Level 6"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-9-level-6-stair" {
+    from "Black Keep Level 6"
     to "Iron Audience"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,13 @@ vendor "karn-smith" {
     stock "Castle Halberd" price=7409
     stock "Hound Mace" price=7731
     stock "Basalt Axe" price=8053
+    stock "Karn Plain Sword" price=6444
+    stock "Karn Plain Curved Sword" price=6711
+    stock "Karn Plain Knife" price=6978
+    stock "Karn Plain Spear" price=7245
+    stock "Karn Plain Hammer" price=7512
+    stock "Karn Plain Staff" price=7779
+    stock "Karn Plain Hand Axe" price=8046
 }
 
 vendor "karn-armorer" {
@@ -245,6 +357,8 @@ vendor "karn-armorer" {
     stock "Ridge Vambraces" price=26440
     stock "Houndskin Greaves" price=29051
     stock "Queen's Road Cloak" price=31662
+    stock "Karn Plain Armguards" price=21219
+    stock "Karn Plain Leggings" price=22227
 }
 
 vendor "karn-general" {
@@ -258,64 +372,132 @@ vendor "karn-apothecary" {
     smith #false
     stock "Wyvern Burn Salve" price=4296
     stock "Ridge Tonic" price=5370
+    stock "Karn Nerve Draught" price=2280
+    stock "Karn Ash Antidote" price=2500
+    stock "Karn Wool Smoke Pot" price=2380
+    stock "Karn Bilberry Fire Flask" price=2550
 }
 
 encounter-table "Black Moor" {
-    group "Black Hound" count=1 weight=1
-    group "Black Hound" count=2 weight=1
-    group "Black Hound" count=3 weight=1
-    group "Iron-Jaw Hound" count=1 weight=1
-    group "Iron-Jaw Hound" count=2 weight=1
-    group "Castle Hound" count=1 weight=1
-    group "Castle Hound" count=2 weight=1
+    group "Black Hound" count=2 weight=17
+    group "Black Hound" count=3 weight=11
+    group "Black Hound" count=4 weight=5
+    group "Blackrock Crawler" count=1 weight=16
+    group "Blackrock Crawler" count=2 weight=11
+    group "Blackrock Crawler" count=3 weight=5
+    group "Basalt Ram" count=1 weight=22
+    group "Basalt Ram" count=2 weight=11
 }
 
 encounter-table "Basalt Steps" {
-    group "Crag Wyvern" count=1 weight=2
-    group "Crag Wyvern" count=2 weight=1
-    group "Ash-Wing Wyvern" count=1 weight=1
-    group "Ash-Wing Wyvern" count=2 weight=1
+    group "Iron-Jaw Hound" count=1 weight=22
+    group "Iron-Jaw Hound" count=2 weight=11
+    group "Dark Elf Soldier" count=1 weight=22
+    group "Dark Elf Soldier" count=2 weight=11
+    group "Crag Wyvern" count=1 weight=22
+    group "Crag Wyvern" count=2 weight=11
 }
 
 encounter-table "Hound Fields" {
-    group "Black Hound" count=1 weight=1
-    group "Black Hound" count=2 weight=1
-    group "Black Hound" count=3 weight=1
-    group "Iron-Jaw Hound" count=1 weight=1
-    group "Iron-Jaw Hound" count=2 weight=1
-    group "Castle Hound" count=1 weight=1
-    group "Castle Hound" count=2 weight=1
+    group "Black Hound" count=2 weight=17
+    group "Black Hound" count=3 weight=11
+    group "Black Hound" count=4 weight=5
+    group "Castle Hound" count=1 weight=22
+    group "Castle Hound" count=2 weight=11
+    group "Ridge Vulture" count=2 weight=16
+    group "Ridge Vulture" count=3 weight=11
+    group "Ridge Vulture" count=4 weight=5
 }
 
 encounter-table "Wyvern Crags" {
-    group "Crag Wyvern" count=1 weight=2
-    group "Crag Wyvern" count=2 weight=1
-    group "Ash-Wing Wyvern" count=1 weight=1
-    group "Ash-Wing Wyvern" count=2 weight=1
-    group "Basalt Ram" count=1 weight=1
-    group "Basalt Ram" count=2 weight=1
+    group "Crag Wyvern" count=1 weight=22
+    group "Crag Wyvern" count=2 weight=11
+    group "Ash-Wing Wyvern" count=1 weight=22
+    group "Ash-Wing Wyvern" count=2 weight=11
+    group "Ridge Vulture" count=2 weight=16
+    group "Ridge Vulture" count=3 weight=11
+    group "Ridge Vulture" count=4 weight=5
 }
 
 encounter-table "Old Watch Fort" {
-    group "Dark Elf Soldier" count=1 weight=2
-    group "Dark Elf Soldier" count=2 weight=1
-    group "Dark Elf Lancer" count=1 weight=1
-    group "Dark Elf Lancer" count=2 weight=1
-    group "Dark Elf Knight" count=1 weight=1
-    group "Dark Elf Knight" count=2 weight=1
+    group "Dark Elf Soldier" count=1 weight=22
+    group "Dark Elf Soldier" count=2 weight=11
+    group "Dark Elf Lancer" count=1 weight=16
+    group "Dark Elf Lancer" count=2 weight=11
+    group "Dark Elf Lancer" count=3 weight=5
+    group "Dark Elf Knight" count=1 weight=22
+    group "Dark Elf Knight" count=2 weight=11
 }
 
 encounter-table "Queen's Way" {
-    group "Blackfang Wyvern" count=1 weight=1
+    group "Iron-Jaw Hound" count=1 weight=22
+    group "Iron-Jaw Hound" count=2 weight=11
+    group "Ash-Wing Wyvern" count=1 weight=22
+    group "Ash-Wing Wyvern" count=2 weight=11
+    group "Basalt Ram" count=1 weight=22
+    group "Basalt Ram" count=2 weight=11
 }
 
 encounter-table "Black Keep" {
-    group "Basalt Ram" count=1 weight=2
-    group "Basalt Ram" count=2 weight=1
-    group "Blackrock Crawler" count=1 weight=1
-    group "Blackrock Crawler" count=2 weight=1
-    group "Blackrock Crawler" count=3 weight=1
-    group "Ridge Vulture" count=1 weight=1
-    group "Ridge Vulture" count=2 weight=1
+    group "Black Hound" count=2 weight=17
+    group "Black Hound" count=3 weight=11
+    group "Black Hound" count=4 weight=5
+    group "Iron-Jaw Hound" count=1 weight=22
+    group "Iron-Jaw Hound" count=2 weight=11
+    group "Castle Hound" count=1 weight=22
+    group "Castle Hound" count=2 weight=11
+}
+
+encounter-table "Black Keep Level 2" {
+    group "Crag Wyvern" count=1 weight=22
+    group "Crag Wyvern" count=2 weight=11
+    group "Ash-Wing Wyvern" count=1 weight=22
+    group "Ash-Wing Wyvern" count=2 weight=11
+    group "Dark Elf Soldier" count=1 weight=22
+    group "Dark Elf Soldier" count=2 weight=11
+}
+
+encounter-table "Black Keep Level 3" {
+    group "Dark Elf Lancer" count=1 weight=17
+    group "Dark Elf Lancer" count=2 weight=11
+    group "Dark Elf Lancer" count=3 weight=5
+    group "Dark Elf Knight" count=1 weight=22
+    group "Dark Elf Knight" count=2 weight=11
+    group "Basalt Ram" count=1 weight=22
+    group "Basalt Ram" count=2 weight=11
+}
+
+encounter-table "Black Keep Level 4" {
+    group "Blackrock Crawler" count=1 weight=17
+    group "Blackrock Crawler" count=2 weight=11
+    group "Blackrock Crawler" count=3 weight=5
+    group "Ridge Vulture" count=2 weight=16
+    group "Ridge Vulture" count=3 weight=11
+    group "Ridge Vulture" count=4 weight=5
+    group "Basalt Web Spider" count=1 weight=16
+    group "Basalt Web Spider" count=2 weight=11
+    group "Basalt Web Spider" count=3 weight=5
+}
+
+encounter-table "Black Keep Level 5" {
+    group "Dark Elf Knight" count=1 weight=18
+    group "Dark Elf Knight" count=2 weight=9
+    group "Ridge Vulture" count=2 weight=13
+    group "Ridge Vulture" count=3 weight=8
+    group "Ridge Vulture" count=4 weight=4
+    group "Basalt Web Spider" count=1 weight=12
+    group "Basalt Web Spider" count=2 weight=8
+    group "Basalt Web Spider" count=3 weight=4
+    group "Keep Door Bearer" count=1 weight=14
+    group "Keep Door Bearer" count=2 weight=7
+}
+
+encounter-table "Black Keep Level 6" {
+    group "Castle Hound" count=1 weight=22
+    group "Castle Hound" count=2 weight=11
+    group "Crag Wyvern" count=1 weight=22
+    group "Crag Wyvern" count=2 weight=11
+    group "Keep Door Bearer" count=1 weight=22
+    group "Keep Door Bearer" count=2 weight=11
 }
 

@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Red Scree Salamander. Red Scree Salamander is a pale salamander that lives under the warm red shelves, distinguished by a row of dark spots visible only when its ribs widen. A first encounter in Pentagonal Labyrinth usually begins at the crack tongue flick.
+
+world {
+    monster "Red Scree Salamander" {
+        level 31
+        col-min 584
+        col-max 884
+        drop "Redscale Plate" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "red-scree-salamander-opening-sign"
+    cue "red-scree-salamander-strike-showing"
+    cue "red-scree-salamander-second-shift"
+
+    // Red Scree Salamander slides along a crack and flicks its tongue at a hand braced on the wall.
+    ability "red-scree-salamander-crack-tongue-flick" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="red-scree-salamander-opening-sign" specificity=1
+        telegraph at=9 cue="red-scree-salamander-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Red Scree Salamander turns on one foreleg and darts back through the slit it entered.
+    ability "red-scree-salamander-shelf-slit-retreat" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="red-scree-salamander-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "red-scree-salamander-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "red-scree-salamander-crack-tongue-flick"
+        grants "red-scree-salamander-shelf-slit-retreat"
+    }
+
+    equipment "red-scree-salamander-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The crack tongue flick begins as soon as a row of dark spots visible only when its ribs widen points toward a gap in the party.
+    species "red-scree-salamander" body="quadruped" doctrine="skilled" bulk=980 tags="beast quadruped skirmisher" mirrors-monster="Red Scree Salamander" {
+        attribute "might" 12
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "red-scree-salamander-weapon-1"
+        natural "red-scree-salamander-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "red-scree-salamander-opening-sign" "a row of dark spots visible only when its ribs widen"
+    term "cue" "red-scree-salamander-strike-showing" "crack tongue-flick"
+    term "cue" "red-scree-salamander-second-shift" "the red scree salamander shifting toward pentagonal labyrinth"
+    term "ability" "red-scree-salamander-crack-tongue-flick" "crack tongue flick"
+    term "ability" "red-scree-salamander-shelf-slit-retreat" "shelf slit retreat"
+    term "equipment" "red-scree-salamander-weapon-1" "jaws"
+    term "species" "red-scree-salamander" "red scree salamander" plural="red scree salamanders"
+}

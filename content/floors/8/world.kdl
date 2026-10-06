@@ -34,72 +34,72 @@ location "Sluve" {
     tavern-session 1260 1380
 }
 
-// Huge limbs form a road wider than a town street, with nothing below but water.
+// A giant limb forms a road wider than a town street, with dark water visible far below either edge. Bark ridges rise like low curbs along the path.
 location "Canopy Road" {
     kind "field"
     safe #false
     level-min 33
     level-max 36
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Canopy Road"
 }
 
-// Rope and plank bridges bind together a stand of closely grown giants.
+// Plank bridges bind a close stand of giant trees, each rope fixed around a different trunk. The knots creak at separate pitches when the wind turns.
 location "Bridge Grove" {
     kind "field"
     safe #false
     level-min 34
     level-max 37
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Bridge Grove"
 }
 
-// The only low route, threading boats between roots thicker than houses.
+// Boats thread between roots thicker than houses, where the water is black even at noon. Pale fish turn in the calmer hollows.
 location "Flooded Roots" {
     kind "field"
     safe #false
     level-min 35
     level-max 38
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Flooded Roots"
 }
 
-// Amber resin runs down pale bark and draws swarms of heavy insects.
+// Amber resin runs down pale trunks into shallow basins that shine in the wet shade. Heavy insects gather where the fresh drops strike.
 location "Resin Glade" {
     kind "field"
     safe #false
     level-min 36
     level-max 39
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Resin Glade"
 }
 
-// A vertical dungeon inside a dead giant tree, climbed by shelves and knots.
+// A dead giant tree rises hollow inside, climbed by shelves and knots instead of stairs. The trunk narrows overhead until a strip of sky closes.
 location "Hollow Trunk" {
     kind "field"
     safe #false
     level-min 37
     level-max 39
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 1
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Hollow Trunk"
 }
 
-// A woven platform hidden above the ordinary branch line.
+// A woven platform sits above the ordinary branch line, screened by leaves and old silk. Feathers and nut shells have collected in one corner.
 location "High Nest" {
     kind "field"
     safe #false
@@ -113,17 +113,82 @@ location "High Nest" {
     encounter-table "High Nest"
 }
 
-// A charcoal-barked giant whose hollow crown contains stacked natural chambers.
+// The first hollow chamber rises around a living root whose bark has been worn smooth by palms. Rain falls through a hole far above.
 location "Black Crown Tree" {
     kind "labyrinth"
     safe #false
-    level-min 39
+    level-min 37
     level-max 39
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
     encounter-table "Black Crown Tree"
+}
+
+// A hanging bridge joins two branches across a dark drop. Its middle plank has been replaced with pale wood that bends more than the others.
+location "Black Crown Tree Level 2" {
+    kind "labyrinth"
+    safe #false
+    level-min 37
+    level-max 39
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Crown Tree Level 2"
+}
+
+// The third room is a flooded bowl at the meeting of three roots. A dead leaf turns slowly in a quiet eddy under the ceiling.
+location "Black Crown Tree Level 3" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 40
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Crown Tree Level 3"
+}
+
+// A trunk shelf runs around a central hollow, with nests built into the upper curve. The wood gives a low hollow knock when struck.
+location "Black Crown Tree Level 4" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 40
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Crown Tree Level 4"
+}
+
+// The fifth level climbs through a charred trunk cavity, where old resin has hardened into clear steps. Small wings click behind the bark.
+location "Black Crown Tree Level 5" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 40
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Crown Tree Level 5"
+}
+
+// At the crown, five limbs meet around a live column with sap moving beneath its skin. The boughs tremble though no wind reaches them.
+location "Black Crown Tree Level 6" {
+    kind "labyrinth"
+    safe #false
+    level-min 38
+    level-max 40
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Black Crown Tree Level 6"
 }
 
 // A wide chamber where five main limbs meet around a living central column.
@@ -180,17 +245,17 @@ edge "floor-8-route-4" {
 
 edge "floor-8-route-5" {
     from "Flooded Roots"
-    to "Resin Glade"
-    minutes 30
-    hidden #false
+    to "High Nest"
+    minutes 20
+    hidden #true
     encounter-rate 0
 }
 
 edge "floor-8-route-6" {
     from "Flooded Roots"
-    to "High Nest"
-    minutes 20
-    hidden #true
+    to "Resin Glade"
+    minutes 30
+    hidden #false
     encounter-rate 0
 }
 
@@ -202,7 +267,7 @@ edge "floor-8-route-7" {
     encounter-rate 0
 }
 
-edge "floor-8-route-8" {
+edge "floor-8-labyrinth-door" {
     from "Black Crown Tree"
     to "Hollow Trunk"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-8-route-8" {
     encounter-rate 0
 }
 
-edge "floor-8-route-9" {
+edge "floor-8-level-1-stair" {
     from "Black Crown Tree"
+    to "Black Crown Tree Level 2"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-8-level-2-stair" {
+    from "Black Crown Tree Level 2"
+    to "Black Crown Tree Level 3"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-8-level-3-stair" {
+    from "Black Crown Tree Level 3"
+    to "Black Crown Tree Level 4"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-8-level-4-stair" {
+    from "Black Crown Tree Level 4"
+    to "Black Crown Tree Level 5"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-8-level-5-stair" {
+    from "Black Crown Tree Level 5"
+    to "Black Crown Tree Level 6"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-8-level-6-stair" {
+    from "Black Crown Tree Level 6"
     to "Crown Heart"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,13 @@ vendor "frieven-smith" {
     stock "Mantis Pick" price=4631
     stock "Canopy Spear" price=4832
     stock "Ironarm Staff" price=5033
+    stock "Frieven Plain Sword" price=4029
+    stock "Frieven Plain Knife" price=4194
+    stock "Frieven Plain Hammer" price=4359
+    stock "Frieven Plain Hand Axe" price=4524
+    stock "Frieven Plain Greataxe" price=4689
+    stock "Frieven Plain Greatsword" price=4854
+    stock "Frieven Plain Halberd" price=5019
 }
 
 vendor "frieven-armorer" {
@@ -245,6 +357,8 @@ vendor "frieven-armorer" {
     stock "Ironarm Bracers" price=16525
     stock "Bridgewalker Greaves" price=18157
     stock "Barkcloak" price=19789
+    stock "Frieven Plain Armguards" price=13263
+    stock "Frieven Plain Leggings" price=13890
 }
 
 vendor "frieven-general" {
@@ -258,64 +372,135 @@ vendor "frieven-apothecary" {
     smith #false
     stock "Venom-Leaf Paste" price=2684
     stock "Bridgewalker Tonic" price=3355
+    stock "Crown Tree Slow Draught" price=1460
+    stock "Frieven Resin Bandage" price=1680
+    stock "Frieven Bridge Net" price=1560
+    stock "Frieven Fern Smoke Pot" price=1730
 }
 
 encounter-table "Canopy Road" {
-    group "Branch Ape" count=1 weight=2
-    group "Branch Ape" count=2 weight=1
-    group "Red-Faced Ape" count=1 weight=1
-    group "Red-Faced Ape" count=2 weight=1
-    group "Ironarm Ape" count=1 weight=1
-    group "Ironarm Ape" count=2 weight=1
+    group "Branch Ape" count=2 weight=17
+    group "Branch Ape" count=3 weight=11
+    group "Branch Ape" count=4 weight=5
+    group "Resin Beetle" count=1 weight=22
+    group "Resin Beetle" count=2 weight=11
+    group "Canopy Hornbill" count=1 weight=16
+    group "Canopy Hornbill" count=2 weight=11
+    group "Canopy Hornbill" count=3 weight=5
 }
 
 encounter-table "Bridge Grove" {
-    group "Resin Beetle" count=1 weight=2
-    group "Resin Beetle" count=2 weight=1
-    group "Saw-Wing Cicada" count=1 weight=1
-    group "Saw-Wing Cicada" count=2 weight=1
-    group "Saw-Wing Cicada" count=3 weight=1
-    group "Bridge Mantis" count=1 weight=1
-    group "Bridge Mantis" count=2 weight=1
+    group "Branch Ape" count=2 weight=17
+    group "Branch Ape" count=3 weight=11
+    group "Branch Ape" count=4 weight=5
+    group "Bridge Mantis" count=1 weight=22
+    group "Bridge Mantis" count=2 weight=11
+    group "Resin Beetle" count=1 weight=22
+    group "Resin Beetle" count=2 weight=11
 }
 
 encounter-table "Flooded Roots" {
-    group "Branch Ape" count=1 weight=2
-    group "Branch Ape" count=2 weight=1
-    group "Red-Faced Ape" count=1 weight=1
-    group "Red-Faced Ape" count=2 weight=1
-    group "Ironarm Ape" count=1 weight=1
-    group "Ironarm Ape" count=2 weight=1
+    group "Green Tree Serpent" count=1 weight=17
+    group "Green Tree Serpent" count=2 weight=11
+    group "Green Tree Serpent" count=3 weight=5
+    group "Root Turtle" count=1 weight=16
+    group "Root Turtle" count=2 weight=11
+    group "Root Turtle" count=3 weight=5
+    group "Bark Viper" count=1 weight=22
+    group "Bark Viper" count=2 weight=11
 }
 
 encounter-table "Resin Glade" {
-    group "Resin Beetle" count=1 weight=2
-    group "Resin Beetle" count=2 weight=1
-    group "Saw-Wing Cicada" count=1 weight=1
-    group "Saw-Wing Cicada" count=2 weight=1
-    group "Saw-Wing Cicada" count=3 weight=1
-    group "Bridge Mantis" count=1 weight=1
-    group "Bridge Mantis" count=2 weight=1
+    group "Resin Beetle" count=1 weight=22
+    group "Resin Beetle" count=2 weight=11
+    group "Saw-Wing Cicada" count=1 weight=22
+    group "Saw-Wing Cicada" count=2 weight=11
+    group "Green Tree Serpent" count=1 weight=16
+    group "Green Tree Serpent" count=2 weight=11
+    group "Green Tree Serpent" count=3 weight=5
 }
 
 encounter-table "Hollow Trunk" {
-    group "Green Tree Serpent" count=1 weight=2
-    group "Green Tree Serpent" count=2 weight=1
-    group "Ringed Tree Serpent" count=1 weight=1
-    group "Ringed Tree Serpent" count=2 weight=1
-    group "Ringed Tree Serpent" count=3 weight=1
-    group "Bark Viper" count=1 weight=1
-    group "Bark Viper" count=2 weight=1
+    group "Ironarm Ape" count=1 weight=22
+    group "Ironarm Ape" count=2 weight=11
+    group "Ringed Tree Serpent" count=2 weight=16
+    group "Ringed Tree Serpent" count=3 weight=11
+    group "Ringed Tree Serpent" count=4 weight=5
+    group "Canopy Hornbill" count=1 weight=16
+    group "Canopy Hornbill" count=2 weight=11
+    group "Canopy Hornbill" count=3 weight=5
 }
 
 encounter-table "High Nest" {
-    group "Silk Matron" count=1 weight=1
+    group "Bridge Mantis" count=1 weight=22
+    group "Bridge Mantis" count=2 weight=11
+    group "Bark Viper" count=1 weight=22
+    group "Bark Viper" count=2 weight=11
+    group "Root Turtle" count=1 weight=16
+    group "Root Turtle" count=2 weight=11
+    group "Root Turtle" count=3 weight=5
 }
 
 encounter-table "Black Crown Tree" {
-    group "Canopy Hornbill" count=1 weight=2
-    group "Canopy Hornbill" count=2 weight=1
-    group "Root Turtle" count=1 weight=1
-    group "Root Turtle" count=2 weight=1
+    group "Branch Ape" count=2 weight=17
+    group "Branch Ape" count=3 weight=11
+    group "Branch Ape" count=4 weight=5
+    group "Red-Faced Ape" count=1 weight=16
+    group "Red-Faced Ape" count=2 weight=11
+    group "Red-Faced Ape" count=3 weight=5
+    group "Ironarm Ape" count=1 weight=22
+    group "Ironarm Ape" count=2 weight=11
+}
+
+encounter-table "Black Crown Tree Level 2" {
+    group "Resin Beetle" count=1 weight=22
+    group "Resin Beetle" count=2 weight=11
+    group "Saw-Wing Cicada" count=1 weight=22
+    group "Saw-Wing Cicada" count=2 weight=11
+    group "Bridge Mantis" count=1 weight=22
+    group "Bridge Mantis" count=2 weight=11
+}
+
+encounter-table "Black Crown Tree Level 3" {
+    group "Green Tree Serpent" count=1 weight=17
+    group "Green Tree Serpent" count=2 weight=11
+    group "Green Tree Serpent" count=3 weight=5
+    group "Ringed Tree Serpent" count=2 weight=16
+    group "Ringed Tree Serpent" count=3 weight=11
+    group "Ringed Tree Serpent" count=4 weight=5
+    group "Bark Viper" count=1 weight=22
+    group "Bark Viper" count=2 weight=11
+}
+
+encounter-table "Black Crown Tree Level 4" {
+    group "Canopy Hornbill" count=1 weight=17
+    group "Canopy Hornbill" count=2 weight=11
+    group "Canopy Hornbill" count=3 weight=5
+    group "Root Turtle" count=1 weight=16
+    group "Root Turtle" count=2 weight=11
+    group "Root Turtle" count=3 weight=5
+    group "Silk Spool Spider" count=1 weight=22
+    group "Silk Spool Spider" count=2 weight=11
+}
+
+encounter-table "Black Crown Tree Level 5" {
+    group "Resin Beetle" count=1 weight=22
+    group "Resin Beetle" count=2 weight=11
+    group "Silk Spool Spider" count=1 weight=22
+    group "Silk Spool Spider" count=2 weight=11
+    group "Black Crown Centipede" count=1 weight=16
+    group "Black Crown Centipede" count=2 weight=11
+    group "Black Crown Centipede" count=3 weight=5
+}
+
+encounter-table "Black Crown Tree Level 6" {
+    group "Bridge Mantis" count=1 weight=22
+    group "Bridge Mantis" count=2 weight=11
+    group "Root Turtle" count=1 weight=16
+    group "Root Turtle" count=2 weight=11
+    group "Root Turtle" count=3 weight=5
+    group "Black Crown Centipede" count=1 weight=16
+    group "Black Crown Centipede" count=2 weight=11
+    group "Black Crown Centipede" count=3 weight=5
 }
 

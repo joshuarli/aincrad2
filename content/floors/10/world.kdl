@@ -34,72 +34,72 @@ location "Kuroe" {
     tavern-session 1260 1380
 }
 
-// Dense bamboo turns every path into a green corridor.
+// Bamboo grows close enough to turn the hillside tracks into green corridors. Hollow stalks knock together above the path whenever the breeze changes.
 location "Bamboo Hills" {
     kind "field"
     safe #false
     level-min 41
     level-max 44
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Bamboo Hills"
 }
 
-// Dry stepped fields overlook long stairways and retaining walls.
+// Dry terraces overlook long stairways and retaining walls cut from dark stone. Small plots of buckwheat remain between the upper steps.
 location "Stone Terraces" {
     kind "field"
     safe #false
     level-min 42
     level-max 45
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Stone Terraces"
 }
 
-// A paved road coils around the mountain in narrow exposed turns.
+// A paved road coils around the mountain in narrow exposed turns. Bamboo screens stand where a traveler might otherwise see the next bend.
 location "Serpent Road" {
     kind "field"
     safe #false
     level-min 43
     level-max 46
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Serpent Road"
 }
 
-// A high gate and switchback path watched from stone ledges.
+// A high red gate stands above the switchback path, watched from ledges cut into the stone. Its lower beam is polished where hands have steadied themselves.
 location "Red Gate Pass" {
     kind "field"
     safe #false
     level-min 44
     level-max 47
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Red Gate Pass"
 }
 
-// An abandoned hill shrine with training courts and low timber halls.
+// The abandoned shrine has low timber halls and a training yard open to the weather. Old practice cuts cross the posts at shoulder height.
 location "Ronin Shrine" {
     kind "field"
     safe #false
     level-min 45
     level-max 48
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 1
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Ronin Shrine"
 }
 
-// A small smithy concealed behind a waterfall and a split rock door.
+// A small smithy lies behind a waterfall and a split rock door. Its cold hearth holds a row of clean tongs beneath a bamboo shelf.
 location "Hidden Forge" {
     kind "field"
     safe #false
@@ -113,17 +113,82 @@ location "Hidden Forge" {
     encounter-table "Hidden Forge"
 }
 
-// A many-courted castle full of serpent carvings, stairs and narrow galleries.
+// A low entry hall has timber screens painted with green coils. The painted eyes are worn away where travelers brush past.
 location "Thousand Snake Castle" {
     kind "labyrinth"
     safe #false
-    level-min 47
+    level-min 46
     level-max 48
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
     encounter-table "Thousand Snake Castle"
+}
+
+// The second court is built around a narrow stone drain that carries mist down toward the lower terraces. Bamboo knocks beyond the east wall.
+location "Thousand Snake Castle Level 2" {
+    kind "labyrinth"
+    safe #false
+    level-min 46
+    level-max 48
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Thousand Snake Castle Level 2"
+}
+
+// A long gallery has tiled walls and shallow alcoves, each just deep enough for a person to stand. A draft moves from one alcove to the next.
+location "Thousand Snake Castle Level 3" {
+    kind "labyrinth"
+    safe #false
+    level-min 47
+    level-max 49
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Thousand Snake Castle Level 3"
+}
+
+// The fourth stair climbs between red gate blocks set close enough to brush a shoulder. Dust leaves thin red stripes on the steps.
+location "Thousand Snake Castle Level 4" {
+    kind "labyrinth"
+    safe #false
+    level-min 47
+    level-max 49
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Thousand Snake Castle Level 4"
+}
+
+// The fifth level contains a practice court with cut posts and a dry well. Footprints stop in a clean ring around the well.
+location "Thousand Snake Castle Level 5" {
+    kind "labyrinth"
+    safe #false
+    level-min 47
+    level-max 49
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Thousand Snake Castle Level 5"
+}
+
+// The top gallery runs beneath hanging serpent banners and polished pillars. Their cloth ends stir though the windows are shut.
+location "Thousand Snake Castle Level 6" {
+    kind "labyrinth"
+    safe #false
+    level-min 47
+    level-max 49
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Thousand Snake Castle Level 6"
 }
 
 // A long polished hall beneath hanging banners, with no cover between the pillars.
@@ -179,18 +244,18 @@ edge "floor-10-route-4" {
 }
 
 edge "floor-10-route-5" {
-    from "Red Gate Pass"
-    to "Serpent Road"
-    minutes 30
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-10-route-6" {
     from "Hidden Forge"
     to "Serpent Road"
     minutes 20
     hidden #true
+    encounter-rate 0
+}
+
+edge "floor-10-route-6" {
+    from "Red Gate Pass"
+    to "Serpent Road"
+    minutes 30
+    hidden #false
     encounter-rate 0
 }
 
@@ -202,7 +267,7 @@ edge "floor-10-route-7" {
     encounter-rate 0
 }
 
-edge "floor-10-route-8" {
+edge "floor-10-labyrinth-door" {
     from "Ronin Shrine"
     to "Thousand Snake Castle"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-10-route-8" {
     encounter-rate 0
 }
 
-edge "floor-10-route-9" {
+edge "floor-10-level-1-stair" {
+    from "Thousand Snake Castle"
+    to "Thousand Snake Castle Level 2"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-10-level-2-stair" {
+    from "Thousand Snake Castle Level 2"
+    to "Thousand Snake Castle Level 3"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-10-level-3-stair" {
+    from "Thousand Snake Castle Level 3"
+    to "Thousand Snake Castle Level 4"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-10-level-4-stair" {
+    from "Thousand Snake Castle Level 4"
+    to "Thousand Snake Castle Level 5"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-10-level-5-stair" {
+    from "Thousand Snake Castle Level 5"
+    to "Thousand Snake Castle Level 6"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-10-level-6-stair" {
     from "Serpent Banner Hall"
-    to "Thousand Snake Castle"
+    to "Thousand Snake Castle Level 6"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,15 @@ vendor "sazanka-smith" {
     stock "Red-Gate Halberd" price=11854
     stock "Hidden Forge Katana" price=12370
     stock "Iron-Mask Katana" price=12885
+    stock "Sazanka Plain Sword" price=10308
+    stock "Sazanka Plain Curved Sword" price=10629
+    stock "Sazanka Plain Knife" price=10950
+    stock "Sazanka Plain Hammer" price=11271
+    stock "Sazanka Plain Staff" price=11592
+    stock "Sazanka Plain Hand Axe" price=11913
+    stock "Sazanka Plain Greataxe" price=12234
+    stock "Sazanka Plain Greatsword" price=12555
+    stock "Sazanka Plain War Pick" price=12876
 }
 
 vendor "sazanka-armorer" {
@@ -245,6 +359,8 @@ vendor "sazanka-armorer" {
     stock "Castle Kote" price=42304
     stock "Hill Traveler Greaves" price=46482
     stock "White-Coil Cloak" price=50660
+    stock "Sazanka Plain Armguards" price=33948
+    stock "Sazanka Plain Leggings" price=35559
 }
 
 vendor "sazanka-general" {
@@ -258,62 +374,143 @@ vendor "sazanka-apothecary" {
     smith #false
     stock "Viper Antidote" price=6872
     stock "Steady-Hand Tonic" price=8590
+    stock "Banner Hall Slow Draught" price=3590
+    stock "Sazanka Bamboo Bandage" price=3810
+    stock "Sazanka Bamboo Net" price=3690
+    stock "Sazanka Mugwort Venom Phial" price=3860
 }
 
 encounter-table "Bamboo Hills" {
-    group "Green-Scale Snakefolk" count=1 weight=2
-    group "Green-Scale Snakefolk" count=2 weight=1
-    group "Snakefolk Spearman" count=1 weight=1
-    group "Snakefolk Spearman" count=2 weight=1
-    group "White-Coil Sentinel" count=1 weight=1
-    group "White-Coil Sentinel" count=2 weight=1
+    group "Bamboo Viper" count=1 weight=17
+    group "Bamboo Viper" count=2 weight=11
+    group "Bamboo Viper" count=3 weight=5
+    group "Hill Boar" count=1 weight=22
+    group "Hill Boar" count=2 weight=11
+    group "Green-Scale Snakefolk" count=1 weight=16
+    group "Green-Scale Snakefolk" count=2 weight=11
+    group "Green-Scale Snakefolk" count=3 weight=5
 }
 
 encounter-table "Stone Terraces" {
-    group "Castle Ashigaru" count=1 weight=2
-    group "Castle Ashigaru" count=2 weight=1
-    group "Serpent Castle Duelist" count=1 weight=1
-    group "Serpent Castle Duelist" count=2 weight=1
-    group "Iron-Mask Samurai" count=1 weight=1
-    group "Iron-Mask Samurai" count=2 weight=1
+    group "Snakefolk Spearman" count=1 weight=17
+    group "Snakefolk Spearman" count=2 weight=11
+    group "Snakefolk Spearman" count=3 weight=5
+    group "Castle Ashigaru" count=2 weight=16
+    group "Castle Ashigaru" count=3 weight=11
+    group "Castle Ashigaru" count=4 weight=5
+    group "Hill Boar" count=1 weight=22
+    group "Hill Boar" count=2 weight=11
 }
 
 encounter-table "Serpent Road" {
-    group "Green-Scale Snakefolk" count=1 weight=2
-    group "Green-Scale Snakefolk" count=2 weight=1
-    group "Snakefolk Spearman" count=1 weight=1
-    group "Snakefolk Spearman" count=2 weight=1
-    group "White-Coil Sentinel" count=1 weight=1
-    group "White-Coil Sentinel" count=2 weight=1
+    group "Bamboo Viper" count=1 weight=17
+    group "Bamboo Viper" count=2 weight=11
+    group "Bamboo Viper" count=3 weight=5
+    group "Red-Ring Serpent" count=2 weight=16
+    group "Red-Ring Serpent" count=3 weight=11
+    group "Red-Ring Serpent" count=4 weight=5
+    group "Snakefolk Spearman" count=1 weight=16
+    group "Snakefolk Spearman" count=2 weight=11
+    group "Snakefolk Spearman" count=3 weight=5
 }
 
 encounter-table "Red Gate Pass" {
-    group "Castle Ashigaru" count=1 weight=2
-    group "Castle Ashigaru" count=2 weight=1
-    group "Serpent Castle Duelist" count=1 weight=1
-    group "Serpent Castle Duelist" count=2 weight=1
-    group "Iron-Mask Samurai" count=1 weight=1
-    group "Iron-Mask Samurai" count=2 weight=1
+    group "White-Coil Sentinel" count=1 weight=22
+    group "White-Coil Sentinel" count=2 weight=11
+    group "Iron-Mask Samurai" count=1 weight=22
+    group "Iron-Mask Samurai" count=2 weight=11
+    group "Razorback Boar" count=2 weight=16
+    group "Razorback Boar" count=3 weight=11
+    group "Razorback Boar" count=4 weight=5
 }
 
 encounter-table "Ronin Shrine" {
-    group "Bamboo Viper" count=1 weight=2
-    group "Bamboo Viper" count=2 weight=1
-    group "Red-Ring Serpent" count=1 weight=1
-    group "Red-Ring Serpent" count=2 weight=1
-    group "Red-Ring Serpent" count=3 weight=1
-    group "Castle Constrictor" count=1 weight=1
-    group "Castle Constrictor" count=2 weight=1
+    group "Serpent Castle Duelist" count=1 weight=17
+    group "Serpent Castle Duelist" count=2 weight=11
+    group "Serpent Castle Duelist" count=3 weight=5
+    group "Iron-Mask Samurai" count=1 weight=22
+    group "Iron-Mask Samurai" count=2 weight=11
+    group "Red-Ring Serpent" count=2 weight=16
+    group "Red-Ring Serpent" count=3 weight=11
+    group "Red-Ring Serpent" count=4 weight=5
 }
 
 encounter-table "Hidden Forge" {
-    group "White-Coil General" count=1 weight=1
+    group "White-Coil Sentinel" count=1 weight=22
+    group "White-Coil Sentinel" count=2 weight=11
+    group "Serpent Castle Duelist" count=1 weight=16
+    group "Serpent Castle Duelist" count=2 weight=11
+    group "Serpent Castle Duelist" count=3 weight=5
+    group "Hill Boar" count=1 weight=22
+    group "Hill Boar" count=2 weight=11
 }
 
 encounter-table "Thousand Snake Castle" {
-    group "Hill Boar" count=1 weight=2
-    group "Hill Boar" count=2 weight=1
-    group "Razorback Boar" count=1 weight=1
-    group "Razorback Boar" count=2 weight=1
+    group "Green-Scale Snakefolk" count=1 weight=17
+    group "Green-Scale Snakefolk" count=2 weight=11
+    group "Green-Scale Snakefolk" count=3 weight=5
+    group "Snakefolk Spearman" count=1 weight=16
+    group "Snakefolk Spearman" count=2 weight=11
+    group "Snakefolk Spearman" count=3 weight=5
+    group "White-Coil Sentinel" count=1 weight=22
+    group "White-Coil Sentinel" count=2 weight=11
+}
+
+encounter-table "Thousand Snake Castle Level 2" {
+    group "Castle Ashigaru" count=2 weight=17
+    group "Castle Ashigaru" count=3 weight=11
+    group "Castle Ashigaru" count=4 weight=5
+    group "Serpent Castle Duelist" count=1 weight=16
+    group "Serpent Castle Duelist" count=2 weight=11
+    group "Serpent Castle Duelist" count=3 weight=5
+    group "Iron-Mask Samurai" count=1 weight=22
+    group "Iron-Mask Samurai" count=2 weight=11
+}
+
+encounter-table "Thousand Snake Castle Level 3" {
+    group "Bamboo Viper" count=1 weight=17
+    group "Bamboo Viper" count=2 weight=11
+    group "Bamboo Viper" count=3 weight=5
+    group "Red-Ring Serpent" count=2 weight=16
+    group "Red-Ring Serpent" count=3 weight=11
+    group "Red-Ring Serpent" count=4 weight=5
+    group "Castle Constrictor" count=1 weight=22
+    group "Castle Constrictor" count=2 weight=11
+}
+
+encounter-table "Thousand Snake Castle Level 4" {
+    group "Hill Boar" count=1 weight=22
+    group "Hill Boar" count=2 weight=11
+    group "Razorback Boar" count=2 weight=16
+    group "Razorback Boar" count=3 weight=11
+    group "Razorback Boar" count=4 weight=5
+    group "Bamboo Bell Spider" count=1 weight=16
+    group "Bamboo Bell Spider" count=2 weight=11
+    group "Bamboo Bell Spider" count=3 weight=5
+}
+
+encounter-table "Thousand Snake Castle Level 5" {
+    group "Serpent Castle Duelist" count=1 weight=14
+    group "Serpent Castle Duelist" count=2 weight=9
+    group "Serpent Castle Duelist" count=3 weight=4
+    group "Iron-Mask Samurai" count=1 weight=17
+    group "Iron-Mask Samurai" count=2 weight=8
+    group "Bamboo Bell Spider" count=1 weight=12
+    group "Bamboo Bell Spider" count=2 weight=8
+    group "Bamboo Bell Spider" count=3 weight=4
+    group "Red Stair Stoneguard" count=1 weight=11
+    group "Red Stair Stoneguard" count=2 weight=7
+    group "Red Stair Stoneguard" count=3 weight=3
+}
+
+encounter-table "Thousand Snake Castle Level 6" {
+    group "White-Coil Sentinel" count=1 weight=22
+    group "White-Coil Sentinel" count=2 weight=11
+    group "Red-Ring Serpent" count=2 weight=16
+    group "Red-Ring Serpent" count=3 weight=11
+    group "Red-Ring Serpent" count=4 weight=5
+    group "Red Stair Stoneguard" count=1 weight=16
+    group "Red Stair Stoneguard" count=2 weight=11
+    group "Red Stair Stoneguard" count=3 weight=5
 }
 

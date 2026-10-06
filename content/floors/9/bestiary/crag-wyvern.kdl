@@ -1,72 +1,89 @@
 // Imported from content cards.
-// Crag Wyvern. Crag Wyvern belongs to the wyvern family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Crag Wyvern. Crag Wyvern is a small cliff wyvern with a blunt horn and ash-colored wings; a dark membrane along the left wing joint distinguishes it from other things around Basalt Steps. It answers a close approach with the ridge beak drop.
 
 world {
     monster "Crag Wyvern" {
         level 39
-        col-min 2148
-        col-max 4296
-        drop "Iron-Jaw Fang" chance=650 quantity=1
-        drop "Ash-Wing Talon" chance=250 quantity=1
+        col-min 2181
+        col-max 2391
+        drop "Wyvern Membrane" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "elf-shield-overlap"
-    cue "elf-point-through-gap"
+    cue "crag-wyvern-opening-sign"
+    cue "crag-wyvern-strike-showing"
+    cue "crag-wyvern-second-shift"
 
-    // shielded thrust
-    ability "dark-elf-shield-thrust" tags="melee skill pointed natural" {
+    // Crag Wyvern drops from a ridge and strikes with its beak at a lifted helm.
+    ability "crag-wyvern-ridge-beak-drop" tags="melee skill blunt natural" {
         intent "damage" "single"
-        phases startup=16 resolve=1 recovery=25
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=1600 accuracy=4 channel="pierce" {
-            on-hit {
-                effect "apply-status" "braced" ticks=70
-            }
-        }
-        telegraph at=0 cue="elf-shield-overlap" specificity=2
-        telegraph at=10 cue="elf-point-through-gap" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="blunt"
+        telegraph at=0 cue="crag-wyvern-opening-sign" specificity=1
+        telegraph at=9 cue="crag-wyvern-strike-showing" specificity=3
         interrupt by="stagger"
         aimable
     }
 
-    equipment "crag-wyvern-beak" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "dark-elf-shield-thrust"
+    // Crag Wyvern folds its wings tight and crawls beneath an overhang as its strength fails.
+    ability "crag-wyvern-overhang-fold" tags="melee counter pointed natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="crag-wyvern-second-shift" specificity=1
+        cooldown 180
+    }
+
+    equipment "crag-wyvern-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "crag-wyvern-ridge-beak-drop"
+        grants "crag-wyvern-overhang-fold"
+    }
+
+    equipment "crag-wyvern-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "crag-wyvern-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 
-    // Watch dark elf shield thrust: its late tell is the safest moment to commit a dodge or counter.
-    species "crag-wyvern" body="bird" doctrine="cautious" bulk=500 tags="bird ambusher" mirrors-monster="Crag Wyvern" {
-        attribute "might" 12
-        attribute "agility" 14
+    // Dark membrane at the left wing joint folds before the beak drops from the ridge.
+    species "crag-wyvern" body="bird" doctrine="guard-when-low" bulk=620 tags="bird guardian" mirrors-monster="Crag Wyvern" {
+        attribute "might" 13
+        attribute "agility" 15
         attribute "endurance" 12
-        attribute "perception" 13
+        attribute "perception" 9
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        natural "crag-wyvern-beak"
+        natural "crag-wyvern-weapon-1"
+        natural "crag-wyvern-weapon-2"
         natural "crag-wyvern-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "elf-shield-overlap" "the shield edge overlapping the spear hand"
-    term "cue" "elf-point-through-gap" "the spear point sliding through the shield gap"
-    term "ability" "dark-elf-shield-thrust" "shielded thrust"
-    term "equipment" "crag-wyvern-beak" "beak"
+    term "cue" "crag-wyvern-opening-sign" "a dark membrane along the left wing joint"
+    term "cue" "crag-wyvern-strike-showing" "ridge beak-drop"
+    term "cue" "crag-wyvern-second-shift" "the crag wyvern shifting toward basalt steps"
+    term "ability" "crag-wyvern-ridge-beak-drop" "ridge beak drop"
+    term "ability" "crag-wyvern-overhang-fold" "overhang fold"
+    term "equipment" "crag-wyvern-weapon-1" "beak"
+    term "equipment" "crag-wyvern-weapon-2" "claws"
     term "species" "crag-wyvern" "crag wyvern" plural="crag wyverns"
 }

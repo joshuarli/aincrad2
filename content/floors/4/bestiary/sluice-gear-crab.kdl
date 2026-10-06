@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Sluice Gear Crab. Sluice Gear Crab is a pale cave crab with jointed legs and a shell scored by old gate teeth, found around Floodgate Labyrinth. Its four square dents in a shell plate above the rear legs shows the side from which the gate tooth clamp will start.
+
+world {
+    monster "Sluice Gear Crab" {
+        level 23
+        col-min 252
+        col-max 408
+        drop "Iron-Shell Plate" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "sluice-gear-crab-opening-sign"
+    cue "sluice-gear-crab-strike-showing"
+    cue "sluice-gear-crab-second-shift"
+
+    // Sluice Gear Crab steps into the dry aisle and catches a weapon shaft between its front legs.
+    ability "sluice-gear-crab-gate-tooth-clamp" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="sluice-gear-crab-opening-sign" specificity=1
+        telegraph at=9 cue="sluice-gear-crab-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Sluice Gear Crab backs away from a fallen foe before sweeping the limestone grit aside.
+    ability "sluice-gear-crab-limestone-leg-sweep" tags="melee counter edged natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="sluice-gear-crab-second-shift" specificity=1
+        cooldown 180
+    }
+
+    equipment "sluice-gear-crab-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "sluice-gear-crab-gate-tooth-clamp"
+        grants "sluice-gear-crab-limestone-leg-sweep"
+    }
+
+    equipment "sluice-gear-crab-weapon-2" slot="natural" natural=#true {
+        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "sluice-gear-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // When the Sluice Gear Crab turns its four square dents in a shell plate above the rear legs toward the line, do not answer with a long swing.
+    species "sluice-gear-crab" body="spider" doctrine="honorable" bulk=620 tags="spider guardian" mirrors-monster="Sluice Gear Crab" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sluice-gear-crab-weapon-1"
+        natural "sluice-gear-crab-weapon-2"
+        natural "sluice-gear-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sluice-gear-crab-opening-sign" "four square dents in a shell plate above the rear legs"
+    term "cue" "sluice-gear-crab-strike-showing" "gate-tooth clamp"
+    term "cue" "sluice-gear-crab-second-shift" "the sluice gear crab shifting toward floodgate labyrinth"
+    term "ability" "sluice-gear-crab-gate-tooth-clamp" "gate tooth clamp"
+    term "ability" "sluice-gear-crab-limestone-leg-sweep" "limestone leg sweep"
+    term "equipment" "sluice-gear-crab-weapon-1" "claws"
+    term "equipment" "sluice-gear-crab-weapon-2" "vine lash"
+    term "species" "sluice-gear-crab" "sluice gear crab" plural="sluice gear crabs"
+}

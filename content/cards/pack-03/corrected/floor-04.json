@@ -107,16 +107,16 @@
       "name": "Shellback Keel",
       "floor": 4,
       "rarity": "rare",
-      "describe": "The field beast's central keel is exposed only after its heavy shell has been broken, not merely after the soft body beneath is killed.",
+      "describe": "The central keel comes loose when the Shellback's shell breaks, exposing the beast beneath its stone covering.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "great-shellback"
       },
       "harvest": {
         "part": "shell",
         "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-shellback-quay-mace",
         "make-chapel-keel-greatsword"
@@ -2868,7 +2868,7 @@
       "card": "chest",
       "id": "floodgate-oilcloth-case",
       "floor": 4,
-      "zone": "floodgate-labyrinth",
+      "zone": "floodgate-labyrinth-level-2",
       "describe": "A book case wrapped in oilcloth rests inside the hollow base of a gatekeeper's stool.",
       "searching_min": 510,
       "loot": {
@@ -2882,7 +2882,7 @@
       "card": "chest",
       "id": "grotto-boatwright-box",
       "floor": 4,
-      "zone": "floodgate-labyrinth",
+      "zone": "floodgate-labyrinth-level-3",
       "describe": "A slim boatwright's box was pushed into a dry crack above the highest old water mark.",
       "searching_min": 610,
       "loot": {
@@ -2910,7 +2910,7 @@
       "card": "chest",
       "id": "floodgate-hinge-coffer",
       "floor": 4,
-      "zone": "floodgate-labyrinth",
+      "zone": "floodgate-labyrinth-level-4",
       "describe": "Spare hinges cover a narrow compartment at the bottom of the gatekeeper's maintenance coffer.",
       "searching_min": 710,
       "loot": {
@@ -2924,7 +2924,7 @@
       "card": "chest",
       "id": "grotto-cutler-chest",
       "floor": 4,
-      "zone": "floodgate-labyrinth",
+      "zone": "floodgate-labyrinth-level-5",
       "describe": "The cutler's chest faces the cave wall beneath a rotted boat stern, so its lock is invisible from the path.",
       "searching_min": 870,
       "loot": {

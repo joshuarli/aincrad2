@@ -1,0 +1,3106 @@
+{
+  "part": "floor-10-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "green-scale-snakefolk",
+      "name": "Green Scale Snakefolk",
+      "plural": "Green Scale Snakefolks",
+      "floor": 10,
+      "zones": [
+        "bamboo-hills",
+        "thousand-snake-castle"
+      ],
+      "level": 41,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "green-scale-snakefolk-weapon-1",
+          "name": "knife",
+          "type": "knife",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "serpent-scale-do"
+      ],
+      "hide": null,
+      "moves": [
+        "green-scale-snakefolk-screen-side-cut",
+        "green-scale-snakefolk-wall-hook-turn"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 490,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "It holds close to Bamboo Hills even while pursuing a target, and stops at the high stair beyond the last bamboo screen."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "green-scale-plate",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3499,
+      "col_max": 3809,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Green Scale Snakefolk is a snake-folk scout with a green scale coat and a short hooked knife, marked by a pale scale crescent over the left cheek. On Bamboo Hills, it opens with its screen side cut.",
+      "tell": "Watch a pale scale crescent over the left cheek; a shift there gives away the screen side cut before the strike reaches you.",
+      "verbs": [
+        "stayed",
+        "drew",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "snakefolk-spearman",
+      "name": "Snakefolk Spearman",
+      "plural": "Snakefolk Spearmmen",
+      "floor": 10,
+      "zones": [
+        "stone-terraces",
+        "serpent-road",
+        "thousand-snake-castle"
+      ],
+      "level": 43,
+      "role": "ambusher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "snakefolk-spearman-weapon-1",
+          "name": "spear",
+          "type": "spear",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "serpent-scale-do"
+      ],
+      "hide": null,
+      "moves": [
+        "snakefolk-spearman-belt-line-thrust",
+        "snakefolk-spearman-pillar-side-slip"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 560,
+        "retreat_below": 260,
+        "focus": "threat",
+        "notes": "A scrape to a white knot fixed below the spearhead draws it away from the direct line; it will not cross the high stair beyond the last bamboo screen."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "white-coil-fang",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3490,
+      "col_max": 3770,
+      "world": {
+        "hp": 2064,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Snakefolk Spearman, a lean snake-folk guard with a lacquered spear and a white cord belt, keeps to Stone Terraces. Look for a white knot fixed below the spearhead before its belt line thrust reaches the path.",
+      "tell": "The Snakefolk Spearman does not need a roar: a white knot fixed below the spearhead turns toward you before the belt line thrust starts.",
+      "verbs": [
+        "showed",
+        "leted",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "white-coil-sentinel",
+      "name": "White Coil Sentinel",
+      "plural": "White Coil Sentinels",
+      "floor": 10,
+      "zones": [
+        "red-gate-pass",
+        "hidden-forge",
+        "thousand-snake-castle"
+      ],
+      "level": 47,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "white-coil-sentinel-weapon-1",
+          "name": "spear",
+          "type": "spear",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "serpent-scale-do",
+        "white-coil-cloak"
+      ],
+      "hide": null,
+      "moves": [
+        "white-coil-sentinel-stair-mouth-spear",
+        "white-coil-sentinel-seam-held-parry"
+      ],
+      "behavior": {
+        "doctrine": "vanguard",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "It circles back toward Red Gate Pass when a target retreats, but gives up at the high stair beyond the last bamboo screen."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "white-coil-fang",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3493,
+      "col_max": 3783,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "White Coil Sentinel is a tall snake-folk sentinel in pale plates and a crested helm with a silver coil embossed above the brow. Anyone who meets it on Red Gate Pass must watch for its stair mouth spear.",
+      "tell": "When a silver coil embossed above the brow comes into view, keep a step clear; the stair mouth spear starts from that side.",
+      "verbs": [
+        "stood",
+        "planted",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "castle-ashigaru",
+      "name": "Castle Ashigaru",
+      "plural": "Castle Ashigarus",
+      "floor": 10,
+      "zones": [
+        "stone-terraces",
+        "thousand-snake-castle"
+      ],
+      "level": 42,
+      "role": "fodder",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "castle-ashigaru-weapon-1",
+          "name": "sword",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "serpent-scale-do"
+      ],
+      "hide": null,
+      "moves": [
+        "castle-ashigaru-file-breaking-shoulder",
+        "castle-ashigaru-wall-side-pommel"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It uses a red stitch through the right sleeve to hide its approach, then abandons a chase beyond the high stair beyond the last bamboo screen."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "castle-rivet",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3481,
+      "col_max": 3731,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Castle Ashigaru is a castle footman in ash-grey lamellar with a short blade; a red stitch through the right sleeve distinguishes it from other things around Stone Terraces. It answers a close approach with the file breaking shoulder.",
+      "tell": "Look at a red stitch through the right sleeve, not the eyes; the file breaking shoulder begins when it turns toward the nearest path.",
+      "verbs": [
+        "pushed",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "serpent-castle-duelist",
+      "name": "Serpent Castle Duelist",
+      "plural": "Serpent Castle Duelists",
+      "floor": 10,
+      "zones": [
+        "ronin-shrine",
+        "hidden-forge",
+        "thousand-snake-castle"
+      ],
+      "level": 45,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "serpent-castle-duelist-weapon-1",
+          "name": "rapier",
+          "type": "rapier",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "serpent-scale-do"
+      ],
+      "hide": null,
+      "moves": [
+        "serpent-castle-duelist-right-hand-point-cut",
+        "serpent-castle-duelist-pillar-step-retreat"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "It guards the route nearest Ronin Shrine; no prize draws it across the high stair beyond the last bamboo screen for long."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": [
+            "serpent-castle-duelist-right-hand-point-cut"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "samurai-mask-shard",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3502,
+      "col_max": 3822,
+      "world": {
+        "hp": 2160,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Serpent Castle Duelist is a castle swordsman with a long narrow blade and wrapped wrists and ranges through Ronin Shrine. Its a black cord around the right hand is usually seen before the right hand point cut begins.",
+      "tell": "The first warning is a change in a black cord around the right hand; dodge toward Ronin Shrine before the right hand point cut lands.",
+      "verbs": [
+        "kept",
+        "stepped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "iron-mask-samurai",
+      "name": "Iron Mask Samurai",
+      "plural": "Iron Mask Samurais",
+      "floor": 10,
+      "zones": [
+        "red-gate-pass",
+        "ronin-shrine",
+        "thousand-snake-castle"
+      ],
+      "level": 47,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "iron-mask-samurai-weapon-1",
+          "name": "katana",
+          "type": "katana",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 1,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "serpent-scale-do",
+        "white-coil-cloak"
+      ],
+      "hide": null,
+      "moves": [
+        "iron-mask-samurai-mask-bow-cut",
+        "iron-mask-samurai-fallen-foe-pause"
+      ],
+      "behavior": {
+        "doctrine": "honorable",
+        "boldness": 530,
+        "retreat_below": 220,
+        "focus": "nearest",
+        "notes": "When a red cord passed through the mask's left cheek is covered, it breaks off to find a clear approach and will not enter the high stair beyond the last bamboo screen."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "samurai-mask-shard",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3487,
+      "col_max": 3757,
+      "world": {
+        "hp": 2256,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Iron Mask Samurai is a masked castle warrior in dark iron scales and a two-handed blade, carrying a red cord passed through the mask's left cheek into Red Gate Pass. A fighter who closes the distance first meets the mask bow cut.",
+      "tell": "A veteran watches a red cord passed through the mask's left cheek and leaves room beside Red Gate Pass; that is where the mask bow cut reaches.",
+      "verbs": [
+        "bowed",
+        "lowered",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bamboo-viper",
+      "name": "Bamboo Viper",
+      "plural": "Bamboo Vipers",
+      "floor": 10,
+      "zones": [
+        "bamboo-hills",
+        "serpent-road",
+        "thousand-snake-castle"
+      ],
+      "level": 41,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bamboo-viper-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "bamboo-viper-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "bamboo-viper-culm-side-bite",
+        "bamboo-viper-stem-wall-slide"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "It leaves a narrow trace near Bamboo Hills and returns to it if pressed; it does not cross the high stair beyond the last bamboo screen."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "bamboo-viper-venom",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3472,
+      "col_max": 3692,
+      "world": {
+        "hp": 1968,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Bamboo Viper is a green bamboo snake with a pale belly and a narrow head; a small split at the end of its tongue is the surest mark of it on Bamboo Hills. Its opening attack is called the culm side bite.",
+      "tell": "Do not wait for the weapon or jaw: a small split at the end of its tongue shifts first, then the culm side bite follows.",
+      "verbs": [
+        "hung",
+        "slideed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-ring-serpent",
+      "name": "Red Ring Serpent",
+      "plural": "Red Ring Serpents",
+      "floor": 10,
+      "zones": [
+        "serpent-road",
+        "ronin-shrine",
+        "thousand-snake-castle"
+      ],
+      "level": 44,
+      "role": "pack-hunter",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 14,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 14,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-ring-serpent-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "red-ring-serpent-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "red-ring-serpent-small-target-strike",
+        "red-ring-serpent-post-loop-sweep"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "The creature keeps a black ring broken by one cream scale turned toward its refuge and gives up a pursuit at the high stair beyond the last bamboo screen."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "bamboo-viper-venom",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3484,
+      "col_max": 3744,
+      "world": {
+        "hp": 2112,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Red Ring Serpent moves through Serpent Road with a black ring broken by one cream scale exposed. It uses the small target strike when a traveler enters reach.",
+      "tell": "The small target strike has a small warning: a black ring broken by one cream scale turns toward the person standing nearest Serpent Road.",
+      "verbs": [
+        "struck",
+        "wraped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "castle-constrictor",
+      "name": "Castle Constrictor",
+      "plural": "Castle Constrictors",
+      "floor": 10,
+      "zones": [
+        "thousand-snake-castle"
+      ],
+      "level": 46,
+      "role": "bruiser",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 14,
+        "agility": 10,
+        "endurance": 13,
+        "perception": 7,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "castle-constrictor-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "castle-constrictor-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "castle-constrictor-gallery-coil",
+        "castle-constrictor-body-line-press"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It will follow a wounded target only as far as the high stair beyond the last bamboo screen, then turns back toward Thousand Snake Castle."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "white-coil-fang",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3490,
+      "col_max": 3770,
+      "world": {
+        "hp": 2208,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Castle Constrictor is a broad castle snake with dull green scales and a scarred jaw whose a diagonal scar across the first three body rings can be seen in Thousand Snake Castle. The gallery coil is its answer to a nearby fighter.",
+      "tell": "Keep Thousand Snake Castle behind you and watch a diagonal scar across the first three body rings; its movement is the last safe cue for the gallery coil.",
+      "verbs": [
+        "pushed",
+        "kept",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hill-boar",
+      "name": "Hill Boar",
+      "plural": "Hill Boars",
+      "floor": 10,
+      "zones": [
+        "bamboo-hills",
+        "stone-terraces",
+        "hidden-forge",
+        "thousand-snake-castle"
+      ],
+      "level": 42,
+      "role": "bruiser",
+      "body": "tusker",
+      "bulk": 1450,
+      "attributes": {
+        "might": 16,
+        "agility": 9,
+        "endurance": 13,
+        "perception": 7,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hill-boar-weapon-1",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "hill-boar-weapon-2",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "hill-boar-terrace-tusk-charge",
+        "hill-boar-stone-gap-head-swing"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Its ground is Bamboo Hills; even a close pursuer cannot draw it over the high stair beyond the last bamboo screen."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "razorback-tusk",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3463,
+      "col_max": 3653,
+      "world": {
+        "hp": 2016,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The hill boar is a dark hill boar with a short mane and pale tusks, with a clump of bamboo leaves caught behind one ear. It holds to Bamboo Hills and attacks first with the terrace tusk charge.",
+      "tell": "If a clump of bamboo leaves caught behind one ear rises above the path, step aside before the terrace tusk charge crosses it.",
+      "verbs": [
+        "rooted",
+        "swinged",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "razorback-boar",
+      "name": "Razorback Boar",
+      "plural": "Razorback Boars",
+      "floor": 10,
+      "zones": [
+        "red-gate-pass",
+        "thousand-snake-castle"
+      ],
+      "level": 45,
+      "role": "fodder",
+      "body": "tusker",
+      "bulk": 1450,
+      "attributes": {
+        "might": 16,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "razorback-boar-weapon-1",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "razorback-boar-weapon-2",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "razorback-boar-forehead-drive",
+        "razorback-boar-stair-dust-charge"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "A fighter who blocks its way should leave a white streak across the forehead plate untouched; it retreats from the line at the high stair beyond the last bamboo screen."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "razorback-boar-forehead-drive"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "razorback-tusk",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3478,
+      "col_max": 3718,
+      "world": {
+        "hp": 2160,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Razorback Boar is a huge boar with a raised ridge of hair and one chipped tusk with a white streak across the forehead plate easy to spot. In Red Gate Pass, the forehead drive comes before it gives ground.",
+      "tell": "The Razorback Boar gives no loud warning; a change in a white streak across the forehead plate is enough to call the forehead drive.",
+      "verbs": [
+        "lowered",
+        "snorted",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bamboo-bell-spider",
+      "name": "Bamboo Bell Spider",
+      "plural": "Bamboo Bell Spiders",
+      "floor": 10,
+      "zones": [
+        "thousand-snake-castle"
+      ],
+      "level": 48,
+      "role": "skirmisher",
+      "body": "spider",
+      "bulk": 620,
+      "attributes": {
+        "might": 15,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 7,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bamboo-bell-spider-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "bamboo-bell-spider-weapon-2",
+          "name": "vine lash",
+          "type": "lash",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "bamboo-bell-spider-bamboo-bell-pull",
+        "bamboo-bell-spider-rear-line-silk"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 490,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "It leaves a scrape beside Thousand Snake Castle after each fight and does not pass the high stair beyond the last bamboo screen when the path is clear."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "samurai-mask-shard",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3490,
+      "col_max": 3770,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Bamboo Bell Spider is a pale spider whose web runs between hollow bamboo stems, found around Thousand Snake Castle. Its a bronze seed shell caught in the web below its head shows the side from which the bamboo bell pull will start.",
+      "tell": "When the Bamboo Bell Spider turns its a bronze seed shell caught in the web below its head toward the line, do not answer with a long swing.",
+      "verbs": [
+        "tuged",
+        "threw",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-stair-stoneguard",
+      "name": "Red Stair Stoneguard",
+      "plural": "Red Stair Stoneguards",
+      "floor": 10,
+      "zones": [
+        "thousand-snake-castle"
+      ],
+      "level": 48,
+      "role": "ambusher",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-stair-stoneguard-weapon-1",
+          "name": "staff",
+          "type": "staff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "serpent-scale-do"
+      ],
+      "hide": null,
+      "moves": [
+        "red-stair-stoneguard-gate-block-feint",
+        "red-stair-stoneguard-stair-gap-close"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 560,
+        "retreat_below": 260,
+        "focus": "threat",
+        "notes": "It uses the edge of Thousand Snake Castle as cover and breaks pursuit once the high stair beyond the last bamboo screen lies between it and the path."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "castle-rivet",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 3496,
+      "col_max": 3796,
+      "world": {
+        "hp": 2304,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Red Stair Stoneguard is a narrow stone guardian built from red gate blocks, distinguished by a clean diagonal seam across the left cheek block. A first encounter in Thousand Snake Castle usually begins at the gate block feint.",
+      "tell": "The gate block feint begins as soon as a clean diagonal seam across the left cheek block points toward a gap in the party.",
+      "verbs": [
+        "turned",
+        "shifted",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "white-coil-general",
+      "title": "White Coil General",
+      "floor": 10,
+      "room": "hidden-forge",
+      "creature": {
+        "id": "white-coil-general",
+        "name": "White Coil General",
+        "plural": "White Coil Generals",
+        "floor": 10,
+        "zones": [
+          "hidden-forge"
+        ],
+        "level": 48,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 3900,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "white-coil-general-weapon-1",
+            "name": "spear",
+            "type": "spear",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 1,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 2,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "white-coil-general-hearth-door-thrust",
+          "white-coil-general-crest-side-turn",
+          "white-coil-general-forge-bar-brace",
+          "white-coil-general-threshold-spear-sweep",
+          "white-coil-general-false-crest-retreat"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It holds the split rock threshold and will not give ground onto the wet stone behind the forge."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "white-coil-crest",
+            "disables": [
+              "white-coil-general-hearth-door-thrust"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7680,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "White Coil General is a spear captain in a pale crest and fitted scale coat. Water from the hidden fall beads on the forge hearth without putting out its cold ash.",
+        "tell": "When the crest drops beside the hearth, the spear line is coming through the doorway.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Forge Door",
+          "moves": [
+            "white-coil-general-hearth-door-thrust",
+            "white-coil-general-crest-side-turn"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands between the cold hearth and the rock door, using the threshold to keep the fight in single file."
+        },
+        {
+          "below": 450,
+          "pattern": "Crest and Spear",
+          "moves": [
+            "white-coil-general-forge-bar-brace",
+            "white-coil-general-threshold-spear-sweep"
+          ],
+          "adds": {
+            "monster": "white-coil-sentinel",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "Turns the crest toward the waterfall and drives the spear at anyone who takes the dry side."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Crest-Broken Retreat",
+        "moves": [
+          "white-coil-general-false-crest-retreat"
+        ]
+      },
+      "reward": "white-coil-guard-spear",
+      "recommended_party": 8,
+      "recommended_level": 48
+    },
+    {
+      "card": "boss",
+      "id": "kagachi-the-samurai-lord",
+      "title": "Kagachi The Samurai Lord",
+      "floor": 10,
+      "room": "serpent-banner-hall",
+      "creature": {
+        "id": "kagachi-the-samurai-lord",
+        "name": "Kagachi The Samurai Lord",
+        "plural": "Kagachi The Samurai Lords",
+        "floor": 10,
+        "zones": [
+          "serpent-banner-hall"
+        ],
+        "level": 50,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 11800,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "kagachi-the-samurai-lord-weapon-1",
+            "name": "katana",
+            "type": "katana",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 1,
+            "penetration": 150
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 2,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "kagachi-the-samurai-lord-first-pillar-cut",
+          "kagachi-the-samurai-lord-banner-line-draw",
+          "kagachi-the-samurai-lord-pillar-step-turn",
+          "kagachi-the-samurai-lord-center-line-thrust",
+          "kagachi-the-samurai-lord-right-arm-sweep",
+          "kagachi-the-samurai-lord-hall-length-advance",
+          "kagachi-the-samurai-lord-sheath-side-guard",
+          "kagachi-the-samurai-lord-false-right-hand-sheathe",
+          "kagachi-the-samurai-lord-false-pillar-retreat"
+        ],
+        "behavior": {
+          "doctrine": "duelist",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Kagachi stays between the banner line and the far door, and will not turn its back on the open hall."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "kagachi-serpent-crest",
+            "disables": [
+              "kagachi-the-samurai-lord-right-arm-sweep"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 21000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Kagachi The Samurai Lord is a castle swordsman in a dark mask and a long black blade. The polished hall keeps a clear reflection of the right arm beneath the hanging banners.",
+        "tell": "Watch the reflection under the first pillar; the real blade moves after the arm does.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Banners at Rest",
+          "moves": [
+            "kagachi-the-samurai-lord-first-pillar-cut",
+            "kagachi-the-samurai-lord-banner-line-draw"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Keeps the katana low under the still banners and cuts whoever crosses the center line."
+        },
+        {
+          "below": 680,
+          "pattern": "Pillar Measure",
+          "moves": [
+            "kagachi-the-samurai-lord-pillar-step-turn",
+            "kagachi-the-samurai-lord-center-line-thrust"
+          ],
+          "adds": {
+            "monster": "iron-mask-samurai",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Uses the pillars as measured steps, giving ground only far enough to draw a committed swing."
+        },
+        {
+          "below": 350,
+          "pattern": "Lord of the Long Hall",
+          "moves": [
+            "kagachi-the-samurai-lord-right-arm-sweep",
+            "kagachi-the-samurai-lord-hall-length-advance",
+            "kagachi-the-samurai-lord-sheath-side-guard"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Leaves the pillars behind and takes the full length of the hall with one continuous advance."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Right-Handed Sheath",
+        "moves": [
+          "kagachi-the-samurai-lord-false-right-hand-sheathe",
+          "kagachi-the-samurai-lord-false-pillar-retreat"
+        ]
+      },
+      "reward": "kagachi-katana",
+      "recommended_party": 20,
+      "recommended_level": 48
+    },
+    {
+      "card": "move",
+      "id": "green-scale-snakefolk-screen-side-cut",
+      "name": "screen side cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-scale-snakefolk-opening-sign",
+          "looks_like": "a pale scale crescent over the left cheek",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "green-scale-snakefolk-strike-showing",
+          "looks_like": "screen-side cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stayed",
+        "drew",
+        "pressed"
+      ],
+      "description": "Green Scale Snakefolk stays behind a bamboo screen and cuts at the ankle of a fighter who passes."
+    },
+    {
+      "card": "move",
+      "id": "green-scale-snakefolk-wall-hook-turn",
+      "name": "wall hook turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 900,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-scale-snakefolk-second-shift",
+          "looks_like": "the green scale snakefolk shifting toward bamboo hills",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew",
+        "stayed",
+        "withdrew"
+      ],
+      "description": "Green Scale Snakefolk draws the hook along a retaining wall to turn the next strike aside."
+    },
+    {
+      "card": "move",
+      "id": "snakefolk-spearman-belt-line-thrust",
+      "name": "belt line thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snakefolk-spearman-opening-sign",
+          "looks_like": "a white knot fixed below the spearhead",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "snakefolk-spearman-strike-showing",
+          "looks_like": "belt-line thrust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showed",
+        "leted",
+        "pressed"
+      ],
+      "description": "Snakefolk Spearman shows the spear point at eye level, then thrusts at the belt line."
+    },
+    {
+      "card": "move",
+      "id": "snakefolk-spearman-pillar-side-slip",
+      "name": "pillar side slip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snakefolk-spearman-second-shift",
+          "looks_like": "the snakefolk spearman shifting toward stone terraces",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leted",
+        "showed",
+        "withdrew"
+      ],
+      "description": "Snakefolk Spearman lets a rushing blade pass along the shaft before stepping behind the pillar."
+    },
+    {
+      "card": "move",
+      "id": "white-coil-sentinel-stair-mouth-spear",
+      "name": "stair mouth spear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-sentinel-opening-sign",
+          "looks_like": "a silver coil embossed above the brow",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "white-coil-sentinel-strike-showing",
+          "looks_like": "stair-mouth spear",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stood",
+        "planted",
+        "pressed"
+      ],
+      "description": "White Coil Sentinel stands at the top stair and lowers a long guard spear across the steps."
+    },
+    {
+      "card": "move",
+      "id": "white-coil-sentinel-seam-held-parry",
+      "name": "seam held parry",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-sentinel-second-shift",
+          "looks_like": "the white coil sentinel shifting toward red gate pass",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted",
+        "stood",
+        "withdrew"
+      ],
+      "description": "White Coil Sentinel plants its heel between two floor seams and catches a blow on the shaft."
+    },
+    {
+      "card": "move",
+      "id": "castle-ashigaru-file-breaking-shoulder",
+      "name": "file breaking shoulder",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "castle-ashigaru-opening-sign",
+          "looks_like": "a red stitch through the right sleeve",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "castle-ashigaru-strike-showing",
+          "looks_like": "file-breaking shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pushed",
+        "turned",
+        "pressed"
+      ],
+      "description": "Castle Ashigaru pushes through the single file with its shoulder and cuts at the nearest hand."
+    },
+    {
+      "card": "move",
+      "id": "castle-ashigaru-wall-side-pommel",
+      "name": "wall side pommel",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "castle-ashigaru-second-shift",
+          "looks_like": "the castle ashigaru shifting toward stone terraces",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "pushed",
+        "withdrew"
+      ],
+      "description": "Castle Ashigaru turns its back to the wall and drives the sword hilt into a crowded chest."
+    },
+    {
+      "card": "move",
+      "id": "serpent-castle-duelist-right-hand-point-cut",
+      "name": "right hand point cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "serpent-castle-duelist-opening-sign",
+          "looks_like": "a black cord around the right hand",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "serpent-castle-duelist-strike-showing",
+          "looks_like": "right-hand point-cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kept",
+        "stepped",
+        "pressed"
+      ],
+      "description": "Serpent Castle Duelist keeps its blade point on the enemy hand and cuts only when the fingers open."
+    },
+    {
+      "card": "move",
+      "id": "serpent-castle-duelist-pillar-step-retreat",
+      "name": "pillar step retreat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "serpent-castle-duelist-second-shift",
+          "looks_like": "the serpent castle duelist shifting toward ronin shrine",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped",
+        "kept",
+        "withdrew"
+      ],
+      "description": "Serpent Castle Duelist steps sideways behind a pillar before the second stroke can reach."
+    },
+    {
+      "card": "move",
+      "id": "iron-mask-samurai-mask-bow-cut",
+      "name": "mask bow cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-mask-samurai-opening-sign",
+          "looks_like": "a red cord passed through the mask's left cheek",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "iron-mask-samurai-strike-showing",
+          "looks_like": "mask-bow cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bowed",
+        "lowered",
+        "pressed"
+      ],
+      "description": "Iron Mask Samurai bows once, then cuts a clear line from shoulder to hip."
+    },
+    {
+      "card": "move",
+      "id": "iron-mask-samurai-fallen-foe-pause",
+      "name": "fallen foe pause",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "iron-mask-samurai-second-shift",
+          "looks_like": "the iron mask samurai shifting toward red gate pass",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lowered",
+        "bowed",
+        "withdrew"
+      ],
+      "description": "Iron Mask Samurai lowers the blade beside a fallen foe and waits for the next challenger."
+    },
+    {
+      "card": "move",
+      "id": "bamboo-viper-culm-side-bite",
+      "name": "culm side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bamboo-viper-opening-sign",
+          "looks_like": "a small split at the end of its tongue",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "bamboo-viper-strike-showing",
+          "looks_like": "culm-side bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hung",
+        "slideed",
+        "pressed"
+      ],
+      "description": "Bamboo Viper hangs above the path and bites the first neck that passes under its coil."
+    },
+    {
+      "card": "move",
+      "id": "bamboo-viper-stem-wall-slide",
+      "name": "stem wall slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bamboo-viper-second-shift",
+          "looks_like": "the bamboo viper shifting toward bamboo hills",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slideed",
+        "hung",
+        "withdrew"
+      ],
+      "description": "Bamboo Viper slides down a bamboo culm and disappears through the next wall of stems."
+    },
+    {
+      "card": "move",
+      "id": "red-ring-serpent-small-target-strike",
+      "name": "small target strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-ring-serpent-opening-sign",
+          "looks_like": "a black ring broken by one cream scale",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "red-ring-serpent-strike-showing",
+          "looks_like": "small-target strike",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "wraped",
+        "pressed"
+      ],
+      "description": "Red Ring Serpent strikes at the smallest target while another serpent blocks the stair behind."
+    },
+    {
+      "card": "move",
+      "id": "red-ring-serpent-post-loop-sweep",
+      "name": "post loop sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-ring-serpent-second-shift",
+          "looks_like": "the red ring serpent shifting toward serpent road",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wraped",
+        "struck",
+        "withdrew"
+      ],
+      "description": "Red Ring Serpent wraps one loop around a stone post and sweeps the tail through the file."
+    },
+    {
+      "card": "move",
+      "id": "castle-constrictor-gallery-coil",
+      "name": "gallery coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "castle-constrictor-opening-sign",
+          "looks_like": "a diagonal scar across the first three body rings",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "castle-constrictor-strike-showing",
+          "looks_like": "gallery coil",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pushed",
+        "kept",
+        "pressed"
+      ],
+      "description": "Castle Constrictor pushes down a gallery and catches a shield bearer in its coils."
+    },
+    {
+      "card": "move",
+      "id": "castle-constrictor-body-line-press",
+      "name": "body line press",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "castle-constrictor-second-shift",
+          "looks_like": "the castle constrictor shifting toward thousand snake castle",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kept",
+        "pushed",
+        "withdrew"
+      ],
+      "description": "Castle Constrictor keeps its head low and forces the line backward with its whole body."
+    },
+    {
+      "card": "move",
+      "id": "hill-boar-terrace-tusk-charge",
+      "name": "terrace tusk charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-boar-opening-sign",
+          "looks_like": "a clump of bamboo leaves caught behind one ear",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "hill-boar-strike-showing",
+          "looks_like": "terrace tusk-charge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rooted",
+        "swinged",
+        "pressed"
+      ],
+      "description": "Hill Boar roots through the terrace edge and charges the first boot it uncovers."
+    },
+    {
+      "card": "move",
+      "id": "hill-boar-stone-gap-head-swing",
+      "name": "stone gap head swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-boar-second-shift",
+          "looks_like": "the hill boar shifting toward bamboo hills",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swinged",
+        "rooted",
+        "withdrew"
+      ],
+      "description": "Hill Boar swings its head between two retaining stones and throws grit into the stair."
+    },
+    {
+      "card": "move",
+      "id": "razorback-boar-forehead-drive",
+      "name": "forehead drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "razorback-boar-opening-sign",
+          "looks_like": "a white streak across the forehead plate",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "razorback-boar-strike-showing",
+          "looks_like": "forehead drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lowered",
+        "snorted",
+        "pressed"
+      ],
+      "description": "Razorback Boar lowers its head and drives the forehead through a line of shields."
+    },
+    {
+      "card": "move",
+      "id": "razorback-boar-stair-dust-charge",
+      "name": "stair dust charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "razorback-boar-second-shift",
+          "looks_like": "the razorback boar shifting toward red gate pass",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snorted",
+        "lowered",
+        "withdrew"
+      ],
+      "description": "Razorback Boar snorts dust over the steps before charging whoever coughs first."
+    },
+    {
+      "card": "move",
+      "id": "bamboo-bell-spider-bamboo-bell-pull",
+      "name": "bamboo bell pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bamboo-bell-spider-opening-sign",
+          "looks_like": "a bronze seed shell caught in the web below its head",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "bamboo-bell-spider-strike-showing",
+          "looks_like": "bamboo-bell pull",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tuged",
+        "threw",
+        "pressed"
+      ],
+      "description": "Bamboo Bell Spider tugs a web strand until the hollow stems knock together and draws a fighter toward it."
+    },
+    {
+      "card": "move",
+      "id": "bamboo-bell-spider-rear-line-silk",
+      "name": "rear line silk",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 900,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bamboo-bell-spider-second-shift",
+          "looks_like": "the bamboo bell spider shifting toward thousand snake castle",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "tuged",
+        "withdrew"
+      ],
+      "description": "Bamboo Bell Spider throws a short silk line across the stair behind the front rank."
+    },
+    {
+      "card": "move",
+      "id": "red-stair-stoneguard-gate-block-feint",
+      "name": "gate block feint",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-stair-stoneguard-opening-sign",
+          "looks_like": "a clean diagonal seam across the left cheek block",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "red-stair-stoneguard-strike-showing",
+          "looks_like": "gate-block feint",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "shifted",
+        "pressed"
+      ],
+      "description": "Red Stair Stoneguard turns its square shoulder into the stair and feints with a hand-sized stone."
+    },
+    {
+      "card": "move",
+      "id": "red-stair-stoneguard-stair-gap-close",
+      "name": "stair gap close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-stair-stoneguard-second-shift",
+          "looks_like": "the red stair stoneguard shifting toward thousand snake castle",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shifted",
+        "turned",
+        "withdrew"
+      ],
+      "description": "Red Stair Stoneguard shifts one block foot to leave a gap, then closes it on the first pursuer."
+    },
+    {
+      "card": "move",
+      "id": "white-coil-general-hearth-door-thrust",
+      "name": "hearth door thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-general-hearth-door-thrust-first-sign",
+          "looks_like": "the crested head lowering beside the hearth",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "white-coil-general-hearth-door-thrust-tell-clear",
+          "looks_like": "hearth door thrust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The hearth door thrust begins as White Coil General sets its head against the nearest stone edge and drives forward within the cold forge, split rock door and bamboo shelf."
+    },
+    {
+      "card": "move",
+      "id": "white-coil-general-crest-side-turn",
+      "name": "crest side turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-general-crest-side-turn-first-sign",
+          "looks_like": "the head dragging across the cold forge, split rock door and bamboo shelf",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "white-coil-general-crest-side-turn-tell-clear",
+          "looks_like": "crest side turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the cold forge, split rock door and bamboo shelf, White Coil General uses the crest side turn and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "white-coil-general-forge-bar-brace",
+      "name": "forge bar brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-general-forge-bar-brace-first-sign",
+          "looks_like": "the head turning toward the far side of the cold forge, split rock door and bamboo shelf",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "white-coil-general-forge-bar-brace-tell-clear",
+          "looks_like": "forge bar brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The forge bar brace starts after White Coil General turns its head toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "white-coil-general-threshold-spear-sweep",
+      "name": "threshold spear sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-general-threshold-spear-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the head in the cold forge, split rock door and bamboo shelf",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "white-coil-general-threshold-spear-sweep-tell-clear",
+          "looks_like": "threshold spear sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the cold forge, split rock door and bamboo shelf when White Coil General strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "white-coil-general-false-crest-retreat",
+      "name": "false crest retreat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-coil-general-hearth-door-thrust-first-sign",
+          "looks_like": "the crested head lowering beside the hearth",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "white-coil-general-false-crest-retreat-tell-clear",
+          "looks_like": "false crest retreat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "white-coil-general-hearth-door-thrust",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false crest retreat begins on the same head line as the hearth door thrust. After the late cue, White Coil General drops its head low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-first-pillar-cut",
+      "name": "first pillar cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-first-pillar-cut-first-sign",
+          "looks_like": "the right arm drawing back beside the first pillar",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "kagachi-the-samurai-lord-first-pillar-cut-tell-clear",
+          "looks_like": "first pillar cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The first pillar cut begins as Kagachi The Samurai Lord sets its right arm against the nearest stone edge and drives forward within the polished hall, hanging banners and bare pillar line."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-banner-line-draw",
+      "name": "banner line draw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-banner-line-draw-first-sign",
+          "looks_like": "the right arm dragging across the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "kagachi-the-samurai-lord-banner-line-draw-tell-clear",
+          "looks_like": "banner line draw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the polished hall, hanging banners and bare pillar line, Kagachi The Samurai Lord uses the banner line draw and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-pillar-step-turn",
+      "name": "pillar step turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-pillar-step-turn-first-sign",
+          "looks_like": "the right arm turning toward the far side of the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "kagachi-the-samurai-lord-pillar-step-turn-tell-clear",
+          "looks_like": "pillar step turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The pillar step turn starts after Kagachi The Samurai Lord turns its right arm toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-center-line-thrust",
+      "name": "center line thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-center-line-thrust-first-sign",
+          "looks_like": "loose grit lifting beside the right arm in the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "kagachi-the-samurai-lord-center-line-thrust-tell-clear",
+          "looks_like": "center line thrust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the polished hall, hanging banners and bare pillar line when Kagachi The Samurai Lord strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-right-arm-sweep",
+      "name": "right arm sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-right-arm-sweep-first-sign",
+          "looks_like": "the right arm drawing back over the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "kagachi-the-samurai-lord-right-arm-sweep-tell-clear",
+          "looks_like": "right arm sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Kagachi The Samurai Lord begins the right arm sweep as it drops its right arm low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-hall-length-advance",
+      "name": "hall length advance",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 5,
+      "startup": 27,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 16,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-hall-length-advance-first-sign",
+          "looks_like": "the body shifting between the party and the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "kagachi-the-samurai-lord-hall-length-advance-tell-clear",
+          "looks_like": "hall length advance",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Kagachi The Samurai Lord uses the hall length advance to cover the route; it steps between the raid and the center of the room in the polished hall, hanging banners and bare pillar line."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-sheath-side-guard",
+      "name": "sheath side guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 5,
+      "startup": 21,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-sheath-side-guard-first-sign",
+          "looks_like": "the lower edge of the right arm moving across the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "kagachi-the-samurai-lord-sheath-side-guard-tell-clear",
+          "looks_like": "sheath side guard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Across the polished hall, hanging banners and bare pillar line, Kagachi The Samurai Lord sweeps low with its right arm across the available path; the attack reaches anyone beside it."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-false-right-hand-sheathe",
+      "name": "false right hand sheathe",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1550,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-pillar-step-turn-first-sign",
+          "looks_like": "the right arm turning toward the far side of the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "kagachi-the-samurai-lord-false-right-hand-sheathe-tell-clear",
+          "looks_like": "false right hand sheathe",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "kagachi-the-samurai-lord-pillar-step-turn",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false right hand sheathe begins on the same right arm line as the pillar step turn. After the late cue, Kagachi The Samurai Lord turns its right arm from the high side of the room and sends the strike along a new line."
+    },
+    {
+      "card": "move",
+      "id": "kagachi-the-samurai-lord-false-pillar-retreat",
+      "name": "false pillar retreat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kagachi-the-samurai-lord-center-line-thrust-first-sign",
+          "looks_like": "loose grit lifting beside the right arm in the polished hall, hanging banners and bare pillar line",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "kagachi-the-samurai-lord-false-pillar-retreat-tell-clear",
+          "looks_like": "false pillar retreat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "kagachi-the-samurai-lord-center-line-thrust",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false pillar retreat begins on the same right arm line as the center line thrust. After the late cue, Kagachi The Samurai Lord leaves its right arm still, then whips its weight from the other side."
+    },
+    {
+      "card": "weapon",
+      "id": "white-coil-guard-spear",
+      "name": "White Coil Guard Spear",
+      "type": "spear",
+      "floor": 10,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 260,
+      "durability": 352,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 22010,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "white-coil-general"
+        }
+      ],
+      "flavor": "A spear made from the head broken from White Coil General; its weight keeps a blow steady on the castle steps."
+    }
+  ]
+}
