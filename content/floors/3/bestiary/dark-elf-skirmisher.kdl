@@ -43,7 +43,7 @@ battle {
         cooldown 100
     }
 
-    equipment "dark-elf-skirmisher-knife" slot="main-hand" integrity=100 {
+    equipment "dark-elf-skirmisher-knife" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="knife" power=4 channel="slash" penetration=150 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-45
         grants "dark-elf-skirmisher-low-cut"

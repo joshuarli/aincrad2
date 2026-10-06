@@ -68,7 +68,7 @@ battle {
     }
 
     // Do not let it fold you in: once the root-cage closes, no one has ever cut their way out in time.
-    species "hollow-warden" body="plant" doctrine="mob" bulk=2200 tags="plant guardian" mirrors-monster="Hollow Warden" {
+    species "hollow-warden" body="plant" doctrine="bold" bulk=2200 tags="plant guardian" mirrors-monster="Hollow Warden" {
         attribute "might" 15
         attribute "agility" 6
         attribute "endurance" 15

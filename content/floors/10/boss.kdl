@@ -30,7 +30,7 @@ world {
 }
 
 battle {
-    equipment "kagachi-the-samurai-lord-weapon" slot="main-hand" integrity=100 {
+    equipment "kagachi-the-samurai-lord-weapon" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="katana" power=6 channel="slash" penetration=180 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-50
         grants "kagachi-draw-cut"

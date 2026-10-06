@@ -1187,6 +1187,20 @@ pub(crate) mod tests {
         })
     }
 
+    /// What the shipped tree holds when its first floor alone is built, compiled once. The
+    /// sample pack is written against that: it brings a second floor of its own, and the
+    /// second floor the shipped packs may be built from is not there for it to repeat.
+    fn first_floor() -> &'static Inventory {
+        static HAVE: std::sync::OnceLock<Inventory> = std::sync::OnceLock::new();
+        HAVE.get_or_init(|| {
+            let dir = crate::import::tests::tree("first-floor");
+            crate::import::tests::lists(&dir, "1");
+            let have = Inventory::of(&a2_cardinal::compile(&dir).unwrap(), &a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0);
+            let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+            have
+        })
+    }
+
     /// The sample pack, with each `(find, replace)` applied to the text of its parts first.
     fn sample(edits: &[(&str, &str)]) -> Vec<PackPart> {
         [include_str!("../../../tests/cards/sample/shared.json"), include_str!("../../../tests/cards/sample/floor-02.json")].iter().map(|text| {
@@ -1198,9 +1212,9 @@ pub(crate) mod tests {
 
     #[test]
     fn the_sample_pack_is_whole_and_repeats_nothing_that_exists() {
-        assert_eq!(check(&sample(&[]), inventory()), Vec::<String>::new());
+        assert_eq!(check(&sample(&[]), first_floor()), Vec::<String>::new());
         // It leans on what is already there: cues, a status, doctrines and a gauge it does not define.
-        let have = inventory();
+        let have = first_floor();
         for (kind, id) in [(Kind::Cue, "pawing-ground"), (Kind::Status, "staggered"), (Kind::Doctrine, "mob"), (Kind::Monster, "frenzy-boar"), (Kind::Zone, "town-of-beginnings"), (Kind::Weapon, "anneal-blade")] {
             assert!(have.has(kind, id), "{} {id} is in the inventory", kind.name());
         }
@@ -1234,7 +1248,7 @@ pub(crate) mod tests {
             ("\"card\": \"floor\", \"id\": \"floor-02\", \"floor\": 2", "\"card\": \"floor\", \"id\": \"floor-02\", \"floor\": 3", "is of floor 3 but written in floor-02"),
         ] {
             let pack = sample(&[(find, replace)]);
-            let problems = check(&pack, inventory());
+            let problems = check(&pack, first_floor());
             assert!(problems.iter().any(|problem| problem.contains(expected)), "wanted `{expected}` among {problems:#?}");
         }
     }

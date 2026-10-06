@@ -3006,7 +3006,7 @@
     "hollow-warden-root-drag"
    ],
    "behavior": {
-    "doctrine": "mob",
+    "doctrine": "bold",
     "boldness": 950,
     "retreat_below": 0,
     "focus": "nearest",

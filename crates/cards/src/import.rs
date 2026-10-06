@@ -572,10 +572,17 @@ pub(crate) mod tests {
         dir
     }
 
+    /// Makes a tree build the named floors and no others, whatever its manifest listed.
+    pub(crate) fn lists(dir: &Path, floors: &str) {
+        let manifest = std::fs::read_to_string(dir.join("pack.kdl")).unwrap();
+        assert_eq!(manifest.lines().filter(|line| says(line) == Some("floors")).count(), 1, "a manifest lists its floors on one line");
+        let rewritten: String = manifest.lines().map(|line| if says(line) == Some("floors") { format!("floors {floors}\n") } else { format!("{line}\n") }).collect();
+        std::fs::write(dir.join("pack.kdl"), rewritten).unwrap();
+    }
+
     /// Builds the named floors of a tree as all three packs and checks them against one another.
     pub(crate) fn builds(dir: &Path, floors: &str) {
-        let manifest = std::fs::read_to_string(dir.join("pack.kdl")).unwrap();
-        std::fs::write(dir.join("pack.kdl"), manifest.replace("floors 1\n", &format!("floors {floors}\n"))).unwrap();
+        lists(dir, floors);
         let world = a2_cardinal::compile(dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
         let battle = a2_cardinal::battle::compile_battle(dir).unwrap_or_else(|error| panic!("the battle pack compiles: {error:?}"));
         a2_cardinal::battle::text::compile_text(dir, &battle).unwrap_or_else(|error| panic!("the narration pack compiles: {error:?}"));
@@ -585,6 +592,9 @@ pub(crate) mod tests {
     #[test]
     fn a_checked_pack_becomes_source_that_compiles_as_all_three_packs() {
         let dir = tree("sample");
+        // The sample is a small pack that brings a second floor to a tree that builds its
+        // first alone, so that is what this copy builds, whatever the shipped tree does.
+        lists(&dir, "1");
         // What a life pack wrote is not an arsenal pack's to remove, and the world pack
         // would not build without it.
         let lives = ["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
@@ -700,7 +710,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn every_floor_in_the_tree_compiles_though_only_the_first_is_built() {
+    fn every_floor_in_the_tree_compiles_whichever_of_them_are_built() {
         let dir = tree("floors");
         let mut floors: Vec<u32> = std::fs::read_dir(dir.join("floors")).unwrap().filter_map(|entry| entry.unwrap().file_name().to_string_lossy().parse().ok()).collect();
         floors.sort();

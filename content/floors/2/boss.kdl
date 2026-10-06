@@ -189,7 +189,7 @@ battle {
         cooldown 100
     }
 
-    equipment "asterius-the-taurus-king-axe" slot="main-hand" integrity=100 {
+    equipment "asterius-the-taurus-king-axe" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="greataxe" power=6 channel="slash" penetration=350 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-50
         grants "asterius-the-taurus-king-axe-measure"

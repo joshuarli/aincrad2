@@ -263,41 +263,41 @@ world {
 
 battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draught"
 
-    equipment "karluin-pick" slot="main-hand" integrity=230 encumbrance=6 mirrors-item="Karluin Pick" {
+    equipment "karluin-pick" slot="main-hand" integrity=230 encumbrance=6 tags="able-to-parry" mirrors-item="Karluin Pick" {
         weapon family="war-pick" power=21 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
-    equipment "grave-mace" slot="main-hand" integrity=236 encumbrance=6 mirrors-item="Grave Mace" {
+    equipment "grave-mace" slot="main-hand" integrity=236 encumbrance=6 tags="able-to-parry" mirrors-item="Grave Mace" {
         weapon family="mace" power=21 channel="blunt" penetration=180 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "reaver-sabre" slot="main-hand" integrity=242 encumbrance=4 mirrors-item="Reaver Sabre" {
+    equipment "reaver-sabre" slot="main-hand" integrity=242 encumbrance=4 tags="able-to-parry" mirrors-item="Reaver Sabre" {
         weapon family="curved-sword" power=20 channel="slash" penetration=60 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "bronze-leaf-spear" slot="main-hand" integrity=248 encumbrance=5 mirrors-item="Bronze-Leaf Spear" {
+    equipment "bronze-leaf-spear" slot="main-hand" integrity=248 encumbrance=5 tags="able-to-parry" mirrors-item="Bronze-Leaf Spear" {
         weapon family="spear" power=21 channel="pierce" penetration=150 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "catacomb-greatsword" slot="main-hand" integrity=254 encumbrance=10 mirrors-item="Catacomb Greatsword" {
+    equipment "catacomb-greatsword" slot="main-hand" integrity=254 encumbrance=10 tags="able-to-parry" mirrors-item="Catacomb Greatsword" {
         weapon family="greatsword" power=25 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
-    equipment "ash-halberd" slot="main-hand" integrity=260 encumbrance=9 mirrors-item="Ash Halberd" {
+    equipment "ash-halberd" slot="main-hand" integrity=260 encumbrance=9 tags="able-to-parry" mirrors-item="Ash Halberd" {
         weapon family="halberd" power=24 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "ossuary-hammer" slot="main-hand" integrity=266 encumbrance=10 mirrors-item="Ossuary Hammer" {
+    equipment "ossuary-hammer" slot="main-hand" integrity=266 encumbrance=10 tags="able-to-parry" mirrors-item="Ossuary Hammer" {
         weapon family="hammer" power=23 channel="blunt" penetration=160 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "vacant-edge" slot="main-hand" integrity=272 encumbrance=10 mirrors-item="Vacant Edge" {
+    equipment "vacant-edge" slot="main-hand" integrity=272 encumbrance=10 tags="able-to-parry" mirrors-item="Vacant Edge" {
         weapon family="greatsword" power=27 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }

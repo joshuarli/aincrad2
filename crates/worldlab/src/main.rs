@@ -1116,8 +1116,10 @@ mod tests {
     #[test]
     fn a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded() {
         use a2_protocol::{Action,Turn};
-        let mut content=test_support::content().clone();content.population.count=6;
-        let rules=battle_rules();let boss=content.floors[0].boss.unwrap();
+        // A world of the first floor alone, so that the run ends when that floor falls.
+        let first=test_support::first_floor();
+        let mut content=first.content.clone();content.population.count=6;
+        let rules=&BattleRules {pack:Arc::new(first.battle.clone()),text:first.text.clone()};let boss=content.floors[0].boss.unwrap();
         // One seasoned fighter walks in on a lord with a sliver of strength left; some seed's fight is a win.
         let poised=|seed:u64|{
             let mut world=World::new(&content,&rules.pack,seed);
