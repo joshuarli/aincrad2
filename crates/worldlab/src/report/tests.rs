@@ -400,6 +400,29 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     assert!(!html.contains("<forged & blade>"));
 }
 #[test]
+fn weapon_and_armor_tooltips_show_their_combat_and_vendor_stats() {
+    let mut saved=fixture();
+    let weapon=saved.world.players[0].weapon.unwrap();
+    let weapon_kind=saved.world.items[weapon.index()].kind;
+    let weapon_def=&mut saved.content.items[weapon_kind.index()];
+    weapon_def.attack=42;weapon_def.per_plus=7;weapon_def.max_plus=9;weapon_def.durability=85;weapon_def.buy_price=120;weapon_def.sell_price=48;
+    saved.world.items[weapon.index()].plus=3;saved.world.items[weapon.index()].durability=17;
+    let armor_kind=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Armor).unwrap().id;
+    let armor=&mut saved.content.items[armor_kind.index()];
+    armor.defense=34;armor.durability=73;armor.buy_price=90;armor.sell_price=27;
+
+    let ctx=context(&saved);
+    ctx.mention(Ref::Gear(weapon));ctx.mention(Ref::Kind(armor_kind));
+    let library=ctx.library();
+    let weapon_tip=tip_of(&library,&Ref::Gear(weapon).key());
+    assert!(weapon_tip.contains("Durability 17 / 85")&&weapon_tip.contains("Attack 63"),"weapon preview gives its current attack and wear: {weapon_tip}");
+    assert!(weapon_tip.contains("+7 per upgrade")&&weapon_tip.contains("maximum +9"),"weapon preview gives its upgrade limits: {weapon_tip}");
+    assert!(weapon_tip.contains("Buy 120")&&weapon_tip.contains("sell 48 col"),"weapon preview gives vendor values: {weapon_tip}");
+    let armor_tip=tip_of(&library,&Ref::Kind(armor_kind).key());
+    assert!(armor_tip.contains("Durability 73")&&armor_tip.contains("Defense 34"),"armor preview gives durability and defense: {armor_tip}");
+    assert!(armor_tip.contains("Buy 90")&&armor_tip.contains("sell 27 col"),"armor preview gives vendor values: {armor_tip}");
+}
+#[test]
 fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
     let mut saved=fixture();
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index).unwrap();}

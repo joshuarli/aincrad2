@@ -417,10 +417,28 @@ impl<'a> Ctx<'a> {
         let col=self.mention(Word::Col);
         if item.buy_price>0 {facts=facts.add(self.mention_as(Word::Vendor,"Vendor"),format!("Buys at {} · sells at {} {col}",item.buy_price,item.sell_price));}
         let class=format!("{} {}",proper_name(rarity_name(item.rarity)),class_name(item.kind));
-        let tip=match instance {
-            Some(instance)=>format!("Durability {} / {}",saved.world.items[instance.index()].durability,item.durability),
-            None=>String::new(),
-        };
+        let mut preview=Vec::new();
+        if let Some(instance)=instance {
+            preview.push(format!("Durability {} / {}",saved.world.items[instance.index()].durability,item.durability));
+        } else if matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor) {
+            preview.push(format!("Durability {}",item.durability));
+        }
+        match item.kind {
+            a2_content::ItemKind::Weapon=>{
+                let plus=instance.map_or(0,|instance|saved.world.items[instance.index()].plus);
+                let durability=instance.map_or(item.durability,|instance|saved.world.items[instance.index()].durability);
+                let attack=u32::from(item.attack)+u32::from(item.per_plus)*u32::from(plus);
+                let attack=if durability==0 {attack/2}else{attack};
+                preview.push(format!("Attack {attack}"));
+                preview.push(format!("+{} per upgrade · maximum +{}",item.per_plus,item.max_plus));
+                if let Some(kind)=item.weapon_type {preview.push(format!("Type {}",saved.content.weapon_types[kind.index()].title));}
+            },
+            a2_content::ItemKind::Armor=>preview.push(format!("Defense {}",item.defense)),
+            a2_content::ItemKind::Consumable=>preview.push(format!("Restores {} HP",item.heal)),
+            _=>{},
+        }
+        if item.buy_price>0 {preview.push(format!("Buy {} · sell {} col",item.buy_price,item.sell_price));}
+        let tip=preview.join(" · ");
         Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body:facts.html("wide"),attrs:format!(" data-rarity=\"{}\"",rarity_name(item.rarity))}
     }
 }

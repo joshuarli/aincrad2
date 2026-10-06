@@ -465,6 +465,8 @@ the pointer leaves, counted down by a small ring in its upper-right corner, so t
 pointer can cross the gap to it. Terms inside a tooltip can be clicked. Tooltips
 work inside open sheets as in the story and are announced through
 `aria-describedby`; Escape closes a tooltip before a dialog.
+Weapon and armor tooltips include current durability, combat values, upgrade limits,
+weapon type where applicable, and vendor prices.
 Touch has no hover, so a tap goes straight to the sheet. Clicking opens the full
 sheet as a floating dialog. Dialogs stack: a link inside a sheet opens another on
 top, a step down and to the right, leaving the one beneath as it was. Escape, the
