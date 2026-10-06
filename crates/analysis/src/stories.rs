@@ -130,7 +130,7 @@ fn event_field_value(world: &World, content: &Content, program: &a2_story::Progr
         return event.commitment.map(|id| entity("commitment", id.0)).transpose();
     }
     if matches!(ty, a2_story::ValueType::Fact) {
-        let fact = event.reasons.iter().find_map(|reason| match &reason.reference { ReasonRef::Belief(fact) => Some(fact), _ => None });
+        let fact = subject_fact(event);
         return fact.map(|fact| fact_value(content, program, fact)).transpose().map(|fact| fact.map(Value::Fact));
     }
     let raw = if name == "hops" { propagation_for(world, event)?.map(|record| i32::from(record.hops)) }
@@ -150,9 +150,14 @@ fn event_field_value(world: &World, content: &Content, program: &a2_story::Progr
     Ok(Some(value))
 }
 
+/// Fact-learning and fact-sale writers append their subject after copied intention reasons.
+fn subject_fact(event: &a2_sim::state::ChronicleEvent) -> Option<&a2_protocol::FactRef> {
+    event.reasons.iter().rev().find_map(|reason| match &reason.reference { ReasonRef::Belief(fact) => Some(fact), _ => None })
+}
+
 fn propagation_for<'a>(world: &'a World, event: &a2_sim::state::ChronicleEvent) -> Result<Option<&'a a2_sim::state::PropagationRecord>, StoryBridgeError> {
     let learner = event.actors.first().copied();
-    let fact = event.reasons.iter().find_map(|reason| match &reason.reference { ReasonRef::Belief(fact) => Some(fact), _ => None });
+    let fact = subject_fact(event);
     let (Some(learner), Some(fact)) = (learner, fact) else { return Ok(None); };
     let record = world.propagation.iter().find(|record| record.time == event.time && record.learner == learner && record.key.kind.0 == fact.kind.0 && record.key.a == fact.a && record.key.b == fact.b);
     Ok(record)
@@ -355,6 +360,34 @@ mod tests {
         let matches = detect(&world, &content);
         let propagation = matches.iter().find(|detection| detection.pattern == "hidden-location-three-hops").unwrap();
         assert_eq!(propagation.evidence, vec![EventId(1)]);
+    }
+
+    #[test]
+    fn learned_fact_payload_ignores_inherited_belief_reasons() {
+        let (content, mut world) = fixture();
+        let location = content.locations.iter().find(|location| location.hidden).unwrap().id;
+        let other = content.locations.iter().find(|candidate| candidate.id != location).unwrap().id;
+        let kind = content.facts.iter().find(|kind| kind.name == "location-exists").unwrap().id;
+        let learned = FactKey { kind, a: u32::from(location.0), b: 0 };
+        let inherited = FactKey { kind, a: u32::from(other.0), b: 0 };
+        world.propagation.push(PropagationRecord {
+            time: SimTime(1), learner: PlayerId(0), key: learned, value: 1,
+            confidence: Permille::ONE, source: Source::Told(PlayerId(1)), hops: 3,
+        });
+        let mut event = event(&content, 0, "fact-learned", vec![PlayerId(0)], 1);
+        event.reasons.push(Reason { reference: ReasonRef::Belief(inherited.into()), weight: 500 });
+        event.reasons.push(Reason { reference: ReasonRef::Belief(learned.into()), weight: 1000 });
+        world.chronicle.push(event);
+
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let pack = a2_cardinal::story::compile(&root, &[], &content).unwrap();
+        let program = a2_story::Program::build(pack.definition).unwrap();
+        let typed = typed_events(&world, &content, &program).unwrap();
+        let a2_story::Value::Fact(fact) = &typed[0].fields["what"] else { panic!("fact-learned exposes its subject fact"); };
+        assert_eq!(fact.arguments, vec![a2_story::Atom::Entity(a2_story::EntityId {
+            domain: program.domain_id("location").unwrap(), id: u32::from(location.0),
+        })]);
+        assert_eq!(typed[0].fields["hops"], a2_story::Value::Number(3));
     }
 
     #[test]
