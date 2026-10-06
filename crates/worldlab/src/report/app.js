@@ -32,7 +32,7 @@ function buildModal(key) {
     dialog.setAttribute('aria-modal', 'true');
     dialog.tabIndex = -1;
     dialog.dataset.key = key;
-    for (const name of ['kind', 'size', 'rank', 'medal', 'rarity', 'result']) if (entry.dataset[name]) dialog.dataset[name] = entry.dataset[name];
+    for (const name of ['kind', 'size', 'rank', 'medal', 'rarity', 'result', 'standing']) if (entry.dataset[name]) dialog.dataset[name] = entry.dataset[name];
     const titleId = `modal-title-${++serial}`;
     dialog.setAttribute('aria-labelledby', titleId);
     dialog.innerHTML = `<header class="modal-head">
@@ -184,6 +184,7 @@ function openTip(target, pointer) {
     el.id = 'tip';
     el.setAttribute('role', 'tooltip');
     el.dataset.kind = entry.dataset.kind;
+    if (entry.dataset.standing) el.dataset.standing = entry.dataset.standing;
     // An entry with no tooltip text of its own (a term) says in the tooltip what its sheet opens
     // with, links and all.
     const first = entry.content.firstElementChild;

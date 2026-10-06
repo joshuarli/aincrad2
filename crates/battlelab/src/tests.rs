@@ -177,35 +177,130 @@ fn the_battle_sheet_has_one_article_tier_switches_and_strikes_that_expand_in_pla
     assert!(page.contains("--font-serif"), "the page embeds the shared stylesheet");
 }
 
-#[test]
-fn a_blows_outcome_continues_its_sentence_or_follows_it_and_the_damage_it_tells_is_what_reached_vitality() {
+/// The vitality each blow of a fight took from whoever it was at, as it landed: a blow that
+/// asked for more than its target had left took what was left.
+fn taken_by_blow(lab: &Lab, told: &crate::tell::Told) -> std::collections::BTreeMap<a2_battle::EventId, i32> {
     use a2_battle::EventKind;
+    let (source, log) = (told.source(lab), &told.outcome.log);
+    let vitality = lab.pack.core.vitality;
+    let mut left: std::collections::BTreeMap<a2_battle::ActorId, i32> = source.opening().state().actors.iter().map(|fighter| (fighter.id, fighter.gauges[vitality.index()].cur)).collect();
+    let mut taken = std::collections::BTreeMap::new();
+    for event in &log.events {
+        match event.kind {
+            EventKind::DamageApplied { target, vitality: asked, .. } => {
+                let remaining = left.entry(target).or_default();
+                let took = asked.clamp(0, *remaining);
+                *remaining -= took;
+                if let Some(blow) = event.cause.and_then(|cause| log.get(cause)).filter(|blow| matches!(blow.kind, EventKind::AttackResolved { target: struck, .. } if struck == target) && blow.tick == event.tick) { *taken.entry(blow.id).or_default() += took; }
+            }
+            EventKind::GaugeChanged { actor, gauge, to, .. } if gauge == vitality => { left.insert(actor, to); }
+            _ => {}
+        }
+    }
+    taken
+}
+
+#[test]
+fn a_blow_is_one_sentence_that_names_its_technique_and_tells_its_damage_how_it_came_out_and_what_it_left() {
+    use a2_battle::{Degree, EventKind};
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::pack::Standing;
     use a2_battle_text::reading::{Reading, Viewpoint};
+    use a2_battle_text::{Concept, Mention};
     let lab = lab();
-    let (mut clauses, mut states, mut tallies) = (0, 0, 0);
-    for name in ["party-3v3-wolves", "party-vs-kobolds", "duel-mirror", "boss-floor1"] {
+    let (mut figures, mut named, mut by_verb, mut graded, mut states, mut wounds) = (0, 0, 0, 0, 0, 0);
+    for name in ["party-3v3-wolves", "party-vs-kobolds", "duel-mirror", "boss-floor1", "boss-floor1-tail"] {
         for seed in 1..=4 {
             let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), seed, 0).unwrap();
-            let sheet = a2_battle_text::sheet::sheet(&Reading::new(told.source(&lab)), Viewpoint::Omniscient, &a2_battle_text::Plain);
+            let reading = Reading::new(told.source(&lab));
+            let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+            let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain);
             let label = format!("{name} seed {seed}");
-            // A clause is inside its sentence: before the full stop, after a for and before a damage.
-            for clause in sheet.split("<span class=\"outcome clause\" data-damage=\"").skip(1) {
-                let (damage, rest) = clause.split_once("\">").unwrap();
-                let closes = span_closes(rest);
-                let (said, after) = (plain_text(&rest[..closes]), &rest[closes + "</span>".len()..]);
-                assert!(said.starts_with(" for ") && said.contains(" damage") && after.starts_with('.') && damage.split('"').next().unwrap().parse::<i32>().unwrap() > 0, "{label}: `{said}` then `{after}`");
-                clauses += 1;
-                states += usize::from(said.contains(", leaving "));
+            // A step is its sentence: nothing is hung after it.
+            assert!(!sheet.contains("class=\"tag") && !sheet.contains("class=\"outcome"), "{label}: something trails a sentence");
+            for line in sheet.split("<span class=\"line\">").skip(1) {
+                let end = ["</span></summary>", "</span></div>"].iter().filter_map(|close| line.find(close)).min().unwrap();
+                assert!(plain_text(&line[..end]).ends_with(['.', '!', '?', '"']), "{label}: `{}` does not end as a sentence", plain_text(&line[..end]));
             }
-            tallies += sheet.matches("<span class=\"outcome\" data-damage=").count();
             // What the blow by blow tells never exceeds what the log recorded as taken from vitality.
             let told_damage: i32 = sheet.split("data-damage=\"").skip(1).map(|rest| rest.split('"').next().unwrap().parse::<i32>().unwrap()).sum();
             let recorded: i32 = told.outcome.log.events.iter().map(|event| match event.kind { EventKind::DamageApplied { vitality, .. } => vitality.max(0), _ => 0 }).sum();
             assert!(told_damage <= recorded, "{label}: told {told_damage} of {recorded}");
+            let taken = taken_by_blow(&lab, &told);
+            for event in &told.outcome.log.events {
+                let EventKind::AttackResolved { target, ability, degree, .. } = event.kind else { continue; };
+                let Some(&took) = taken.get(&event.id).filter(|took| **took > 0) else { continue; };
+                // Whatever a blow took is said by the one sentence that tells the blow, as a figure about whoever it struck.
+                let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && sentence.evidence.contains(&event.id) && sentence.spans.iter().any(|span| matches!(span.mention, Mention::Damage { .. }))).collect();
+                assert_eq!(telling.len(), 1, "{label}: blow #{} is told by {} sentences with a figure", event.id.0, telling.len());
+                let sentence = telling[0];
+                let spans = |wanted: &dyn Fn(Mention) -> bool| sentence.spans.iter().filter(|span| wanted(span.mention)).count();
+                assert!(spans(&|mention| matches!(mention, Mention::Damage { target: about, .. } if about == target)) >= 1, "{label}: `{}` has no figure for its target", sentence.text);
+                // One blow, one figure: a sentence that tells one blow says what that blow took.
+                let alone = sentence.evidence.iter().filter(|id| matches!(told.outcome.log.get(**id).map(|other| other.kind), Some(EventKind::AttackResolved { .. }))).count() == 1;
+                if alone { assert!(sentence.spans.iter().any(|span| span.mention == Mention::Damage { target, amount: took }), "{label}: `{}` does not say the {took} the blow took", sentence.text); }
+                figures += 1;
+                // A technique that stands above a basic blow is named, once; a basic blow is told by its verb.
+                let mentions = spans(&|mention| mention == Mention::Ability(ability));
+                if lab.text.standing(&lab.pack, ability) > Standing::Basic { assert_eq!(mentions, 1, "{label}: `{}` names its technique {mentions} times", sentence.text); named += 1; }
+                else if mentions == 1 { assert_eq!(sentence.verb.as_deref(), sentence.spans.iter().find(|span| span.mention == Mention::Ability(ability)).map(|span| &sentence.text[span.range.clone()]), "{label}: a basic blow's only word for its technique is its verb"); by_verb += 1; }
+                // How it came out is said in the same sentence when it was anything but a plain hit.
+                let grade = match degree { Degree::Graze => Some(Concept::Graze), Degree::Precise => Some(Concept::Precise), _ => None };
+                if let Some(grade) = grade { assert!(spans(&|mention| mention == Mention::Concept(grade)) >= 1, "{label}: `{}` does not say the blow was a {grade:?}", sentence.text); graded += 1; }
+                states += spans(&|mention| matches!(mention, Mention::Status(_)));
+                wounds += spans(&|mention| matches!(mention, Mention::Wound(_)));
+            }
         }
     }
-    assert!(clauses > 20 && tallies > 20, "blows are told in their sentence ({clauses}) and after it ({tallies})");
-    assert!(states > 0, "a status a blow left its target in is told in its sentence");
+    assert!(figures > 200 && named > 20 && by_verb > 50 && graded > 20, "blows are told with their figure ({figures}), by name ({named}) or by verb ({by_verb}), and by how they came out ({graded})");
+    assert!(states > 0 && wounds > 0, "a state ({states}) and a wound ({wounds}) a blow left its target with are told in its sentence");
+}
+
+#[test]
+fn a_technique_that_strikes_several_at_once_is_told_as_one_move_with_a_calculation_for_each_blow() {
+    use a2_battle::EventKind;
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::reading::{Reading, Viewpoint};
+    use a2_battle_text::Mention;
+    let lab = lab();
+    let (mut moves, mut missed) = (0, 0);
+    for seed in 1..=8 {
+        let told = crate::tell::Told::new(&lab, lab.scenario("boss-floor1-tail").unwrap(), seed, 0).unwrap();
+        let reading = Reading::new(told.source(&lab));
+        let log = &told.outcome.log;
+        let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+        let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain);
+        let taken = taken_by_blow(&lab, &told);
+        // The blows of each action, by the action that struck them.
+        let mut actions: std::collections::BTreeMap<a2_battle::EventId, Vec<&a2_battle::Event>> = std::collections::BTreeMap::new();
+        for event in &log.events {
+            if matches!(event.kind, EventKind::AttackResolved { .. }) && let Some(action) = event.cause.and_then(|cause| log.get(cause)).filter(|action| matches!(action.kind, EventKind::ActionResolved { .. })) { actions.entry(action.id).or_default().push(event); }
+        }
+        for blows in actions.values().filter(|blows| blows.len() > 1) {
+            let EventKind::AttackResolved { ability, .. } = blows[0].kind else { unreachable!() };
+            // One sentence tells the move, and no other sentence tells any blow of it for itself.
+            let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && sentence.evidence.first().is_some_and(|lead| blows.iter().any(|blow| blow.id == *lead))).collect();
+            assert_eq!(telling.len(), 1, "seed {seed}: a move of {} blows is told by {} sentences", blows.len(), telling.len());
+            let sentence = telling[0];
+            assert!(blows.iter().all(|blow| sentence.evidence.contains(&blow.id)), "seed {seed}: `{}` leaves out a blow of its move", sentence.text);
+            assert_eq!(sentence.spans.iter().filter(|span| span.mention == Mention::Ability(ability)).count(), 1, "seed {seed}: `{}` names its technique once", sentence.text);
+            for blow in blows.iter() {
+                let EventKind::AttackResolved { target, degree, .. } = blow.kind else { unreachable!() };
+                // Everyone it was at is in the sentence by name: struck, or let off.
+                assert!(sentence.spans.iter().any(|span| span.mention == Mention::Combatant(target)), "seed {seed}: `{}` does not say what became of one it was at", sentence.text);
+                let took = taken.get(&blow.id).copied().unwrap_or(0);
+                assert_eq!(sentence.spans.iter().any(|span| span.mention == Mention::Damage { target, amount: took }), took > 0, "seed {seed}: `{}` and the {took} it took from one it was at", sentence.text);
+                missed += u32::from(degree == a2_battle::Degree::Miss);
+            }
+            // The step opens onto one calculation for each blow.
+            let step = sheet.split("<details class=\"hit\"").find(|step| step.contains(&format!(" data-beat=\"{}\" data-blows=\"{}\"", sentence.beat, blows.len()))).unwrap_or_else(|| panic!("seed {seed}: no step of {} blows for `{}`", blows.len(), sentence.text));
+            let step = &step[..step.find("</details>").unwrap()];
+            assert_eq!(step.matches("<section class=\"blow\"").count(), blows.len(), "seed {seed}");
+            assert_eq!(step.matches("data-stage=\"margin\"").count(), blows.len(), "seed {seed}: each blow has its own margin");
+            moves += 1;
+        }
+    }
+    assert!(moves > 8 && missed > 0, "the lord's sweeps were told as moves ({moves}), and some of them missed someone ({missed})");
 }
 
 #[test]
@@ -536,7 +631,7 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
     let (knowing, unknowing) = (narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(0))), narrate(&reading, Tier::Full, Viewpoint::Participant(a2_battle::ActorId(1))));
     assert_eq!(knowing.sentences.len(), unknowing.sentences.len());
     for (told, untold) in knowing.sentences.iter().zip(&unknowing.sentences) {
-        assert_eq!((told.phrase, told.variant, told.beat), (untold.phrase, untold.variant, untold.beat), "knowledge changes names, never which sentence is said");
+        assert_eq!((told.phrase, told.variant, told.beat), (untold.phrase, untold.variant, untold.beat), "knowledge changes names, never which sentence is said: `{}` / `{}`", told.text, untold.text);
         if told.text == untold.text { continue; }
         // The only difference allowed is the technique's name, in a template that mentions the technique.
         let template = &lab.text.phrases[told.phrase as usize].texts[usize::from(told.variant)];
@@ -615,6 +710,7 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
         Mention::Status(_) => "status", Mention::Wound(_) => "wound", Mention::Part { .. } => "part", Mention::Ability(_) => "ability", Mention::Gauge(_) => "gauge",
         Mention::Stat(_) => "stat", Mention::Channel(_) => "channel", Mention::Family(_) => "family", Mention::Cue(_) => "cue", Mention::Attribute(_) => "attribute",
         Mention::Capacity(_) => "capacity", Mention::Stance(_) => "stance", Mention::Prosthetic(_) => "prosthetic", Mention::Fact(_) => "fact", Mention::Concept(_) => "concept",
+        Mention::Damage { .. } => "figure",
     };
     let mut in_prose = std::collections::BTreeSet::new();
     let mut in_calculation = std::collections::BTreeSet::new();
@@ -672,9 +768,8 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
         let wrapped = sheet(&reading, Viewpoint::Omniscient, &|_: Mention, label: &str| format!("\u{1}{}\u{2}", escape(label)));
         assert!(wrapped.contains('\u{1}'));
         assert_eq!(wrapped.replace(['\u{1}', '\u{2}'], ""), plain, "{name}");
-        // What the sheet adds to the blow by blow is what each blow did, as clauses and tallies. Without them every
-        // sentence is the narrator's, word for word.
-        let bare = without_outcomes(&plain);
+        // The sheet adds no word to the blow by blow: under its markup every sentence is the narrator's.
+        let bare = plain_text(&plain);
         for sentence in &narrate(&reading, Tier::Full, Viewpoint::Omniscient).sentences { assert!(bare.contains(&escape(&sentence.text)), "{name}: the sheet changed the sentence `{}`", sentence.text); }
         outcomes += plain.matches("data-damage=").count();
     }
@@ -683,33 +778,6 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
     // Between them these fights name every family of term the engine's own vocabulary has a word for.
     for wanted in ["entity", "part", "ability", "status"] { assert!(in_prose.contains(wanted), "no {wanted} is named in any telling: {in_prose:?}"); }
     for wanted in ["entity", "part", "ability", "status", "wound", "gauge", "stat", "channel", "attribute", "capacity", "concept"] { assert!(in_calculation.contains(wanted), "no {wanted} is named in any calculation: {in_calculation:?}"); }
-}
-
-/// A sheet with what each blow did taken out: the spans of damage and statuses, with the space a tally follows its sentence by.
-fn without_outcomes(sheet: &str) -> String {
-    let mut out = String::new();
-    let mut rest = sheet;
-    while let Some(start) = rest.find("<span class=\"outcome") {
-        out.push_str(rest[..start].strip_suffix(' ').unwrap_or(&rest[..start]));
-        let inside = start + rest[start..].find('>').expect("an outcome opens") + 1;
-        rest = &rest[inside + span_closes(&rest[inside..]) + "</span>".len()..];
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Where the span that `inside` is the content of closes, past any spans within it: an
-/// outcome wraps the figure it tells in a span of its own.
-fn span_closes(inside: &str) -> usize {
-    let (mut depth, mut at) = (0usize, 0usize);
-    loop {
-        let close = at + inside[at..].find("</span>").expect("a span closes");
-        match inside[at..close].find("<span") {
-            Some(open) => { depth += 1; at += open + "<span".len(); }
-            None if depth == 0 => return close,
-            None => { depth -= 1; at = close + "</span>".len(); }
-        }
-    }
 }
 
 /// Markup without its tags.

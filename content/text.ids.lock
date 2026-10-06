@@ -180,7 +180,10 @@ key "wrong-briefing-disaster" 76
 key "pattern-exploited" 77
 key "conditioned-counter" 78
 key "attack-resolved" 79
-key "exchange-run" 80
+key "sweep" 80
+key "sweep-struck" 81
+key "dealt" 82
+key "exchange-run" 83
 storylet "lord-called-his-guard" 0
 storylet "lord-tail-broken" 1
 storylet "lord-exposed" 2

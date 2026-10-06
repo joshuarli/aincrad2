@@ -168,10 +168,6 @@ impl Links for FightLinks<'_,'_> {
     fn link(&self,mention:Mention,label:&str)->String {
         match fights::entity(&self.ctx.saved.world,self.fight,mention) {Some(entity)=>self.ctx.mention_as(Ref::from(entity),label),None=>escape(label)}
     }
-    /// What a sentence tells of in other words is named beside it, by the rules' name for it.
-    fn aside(&self,mention:Mention)->String {
-        match fights::entity(&self.ctx.saved.world,self.fight,mention) {Some(entity)=>format!("<span class=\"tag about\">{}</span>",self.ctx.mention(Ref::from(entity))),None=>String::new()}
-    }
 }
 
 impl<'a> Ctx<'a> {

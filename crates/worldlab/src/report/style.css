@@ -414,6 +414,35 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="background-"], [data-term^="pattern-"], [data-term^="habit-"], [data-term^="scale-"] { --term: var(--k-lore); }
 /* The report's own words and the engine's notions keep the colour of the text around them. */
 [data-term^="rule-"], [data-term^="word-"] { color: inherit; }
+/* A technique says where it stands. A basic blow is a term like any other; a skill is set
+   in the technique colour at full strength; a signature blow is heavier and ruled solid;
+   an ultimate is a plate of its own, in small capitals behind a star. Weight, rule and
+   shape carry the ranks, so they hold in either theme and beside the red of a damage
+   figure, which is the only thing in a sentence that glows. The mark is on the mention
+   (a link, or a plain span where nothing opens); a sheet or tooltip carries the same
+   attribute for its title alone. */
+:is(a, span)[data-standing="skill"], :is(a, span)[data-standing="signature"], :is(a, span)[data-standing="ultimate"] { --term: var(--k-technique); color: var(--k-technique); }
+:is(a, span)[data-standing="skill"] { font-weight: 600; }
+:is(a, span)[data-standing="signature"] { font-weight: 700; text-decoration: underline solid; text-decoration-color: var(--k-technique); text-decoration-thickness: .12em; text-underline-offset: .22em; }
+:is(a, span)[data-standing="ultimate"] {
+    padding: .05em .45em;
+    border-radius: var(--radius-1);
+    background: color-mix(in srgb, var(--k-technique) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-technique) 70%, transparent);
+    font-weight: 800;
+    font-variant-caps: small-caps;
+    letter-spacing: .06em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+:is(a, span)[data-standing="ultimate"]::before { content: "✦"; margin-right: .3em; font-variant-caps: normal; }
+:is(a, span)[data-standing="ultimate"]:hover, :is(a, span)[data-standing="ultimate"]:focus-visible { background: color-mix(in srgb, var(--k-technique) 30%, transparent); }
+/* The same ranks on a technique's own sheet and tooltip: the title wears what its mentions wear. */
+:is(.modal, .tip)[data-standing="skill"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
+:is(.modal, .tip)[data-standing="signature"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); text-decoration: underline solid; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); font-variant-caps: small-caps; letter-spacing: .06em; }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title)::before { content: "✦"; margin-right: .3em; font-variant-caps: normal; }
+
 /* In a label the dotted rule is enough: the label keeps its own colour and weight. */
 :is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
 
@@ -689,12 +718,6 @@ main > section > p + p { margin-top: var(--space-4); }
 .dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-sans); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
 .hit[data-direction="dealt"] .dmg { --tone: var(--good); }
 .tag { margin-left: var(--space-2); padding: .05em .5em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font: 600 var(--text-xs) / 1.5 var(--font-sans); }
-/* What a sentence tells of in other words, named beside it: quieter than the outcome of the blow. */
-.tag.about { background: color-mix(in srgb, var(--text-muted) 10%, transparent); color: var(--text-muted); font-weight: 500; }
-.tag.about [data-term] { color: color-mix(in srgb, var(--term) 58%, var(--text)); }
-/* What a blow did, after the sentence that tells it, or carried on inside it. */
-.outcome { margin-left: var(--space-2); color: var(--text-muted); font: 500 var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
-.outcome.clause, .outcome.between { margin: 0; color: inherit; font: inherit; }
 .beat[data-kind="between"] .line { color: var(--text-muted); }
 .beat[data-kind="heal"] .dmg { --tone: var(--good); }
 .beat[data-kind="fall"] .line { color: var(--bad); font-weight: 600; }
@@ -703,6 +726,9 @@ main > section > p + p { margin-top: var(--space-4); }
 .calc .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .calc .surprise { margin-top: var(--space-2); color: var(--warn); }
 .calc li { margin-bottom: var(--space-2); }
+/* A move that struck several at once: one calculation for each blow, under whoever it was at. */
+.calc .blow + .blow { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
 
 /* Narrated battle sheet: a headline, tiers behind a switch, rounds of steps. */

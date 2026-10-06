@@ -49,6 +49,9 @@ pub enum Mention {
     Fact(FactKey),
     /// A notion of the rules themselves.
     Concept(Concept),
+    /// A figure: the vitality one blow took from one combatant. It names nothing a reader
+    /// could follow; whoever renders the text may set the figure off by how large it is.
+    Damage { target: ActorId, amount: i32 },
 }
 
 /// The engine's own notions, which no pack defines: text that uses one of its words (a
@@ -123,12 +126,6 @@ pub trait Links {
     /// The markup for `label`, the unescaped text of the mention as the narrator wrote it.
     /// The markup is spliced into the page as it is, so it must escape everything it holds.
     fn link(&self, mention: Mention, label: &str) -> String;
-
-    /// Markup to set beside a sentence for something the sentence is about and has no
-    /// word for: authored prose tells a poisoning without saying "poisoned". There is no
-    /// label because the telling gave none, so whoever renders it supplies the name.
-    /// Nothing by default: text alone shows only what it says.
-    fn aside(&self, _mention: Mention) -> String { String::new() }
 }
 
 /// Mentions rendered as the plain escaped text they stand for.

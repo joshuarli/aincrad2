@@ -21,7 +21,7 @@ use a2_battle::expr::{Op,Predicate,Quantity};
 use a2_battle::pack::{AbilityDef,Bias,Effect,EquipKind,GuardKind,Leave,ModKind,Modifier,MoveDir,Power,Stacking,StatSource,Tune,Tuned,Visibility,Who};
 use a2_battle::{AbilityId,BattlePack,BodyPlanId,DoctrineId,GaugeId,ItemRef,PartId,StatId,StatusId,TagId};
 use a2_battle_text::Concept;
-use a2_battle_text::pack::TermKind;
+use a2_battle_text::pack::{Standing,TermKind};
 use a2_content::runtime::{CurveName,Input,Predicate as Requirement,ScaleName,SkillName,TraitName};
 use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,StressCause,FIGHT_ATTRIBUTE_STEP};
 use a2_content::{ConsiderationArgument,ConsiderationDef,FearedDef,ItemKind,LocationKind,Purchase,TraitAbout,TraitDef,TraitFamily,LEVEL_COST};
@@ -245,7 +245,7 @@ impl<'a> Ctx<'a> {
         for (label,value) in &told.facts {facts=facts.add(label,self.prose(value));}
         let body=format!("<p class=\"lede\">{}</p>{}",self.prose(&told.summary),if told.facts.is_empty() {String::new()} else {facts.html("wide")});
         // A term's tooltip is its lede, which the page's script reads from the sheet.
-        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:String::new(),body,attrs:" data-size=\"narrow\"".into()}
+        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:String::new(),body,attrs:format!(" data-size=\"narrow\"{}",self.standing_attr(term))}
     }
 
     fn rule(&self,rule:Rule)->Prose {self.the(rule)}
@@ -576,7 +576,23 @@ impl<'a> Ctx<'a> {
                 let mut stopped:Vec<Prose>=Vec::new();
                 if def.interrupt.by_stagger {stopped.push(match pack.core.staggered {Some(status)=>Prose::new("being ").then(self.rule(Rule::Status(status))).say(" while it begins"),None=>Prose::new("a stagger while it begins")});}
                 if def.interrupt.by_damage {stopped.push(Prose::new("any damage while it begins"));}
-                Explained::new(if technique {"Technique"} else {"Action"},title,summary)
+                // Where it stands is what its mentions are marked by, said here with the reason.
+                let standing=saved.text.standing(pack,id);
+                let tagged=|tag:Option<a2_battle::TagId>|tag.is_some_and(|tag|def.tags.contains(&tag));
+                let ranks=saved.text.ranks;
+                let why=match standing {
+                    Standing::Ultimate=>"Ultimate: the one technique of its kind, marked as such.",
+                    Standing::Signature if tagged(ranks.heavy)=>"Signature: a heavy blow.",
+                    Standing::Signature if def.charges>0=>"Signature: it can be used only so many times in a fight.",
+                    Standing::Signature=>"Signature: it is paid for in momentum, which only fighting builds.",
+                    Standing::Skill if tagged(ranks.skill)=>"Skill: a named technique.",
+                    Standing::Skill if def.proficiency>0=>"Skill: it asks a proficiency.",
+                    Standing::Skill=>"Skill: it cannot be used again at once.",
+                    Standing::Basic=>"Basic: free to repeat, and told by its verb.",
+                };
+                let eyebrow=match (technique,standing) {(false,_)=>"Action",(true,Standing::Basic)=>"Technique",(true,Standing::Skill)=>"Skill technique",(true,Standing::Signature)=>"Signature technique",(true,Standing::Ultimate)=>"Ultimate technique"};
+                Explained::new(eyebrow,title,summary)
+                    .fact("Standing",Prose::new(why))
                     .fact("Told as",match named {Some(named) if named.known.is_some()=>Prose::new(format!("“{}” by those who do not know it by name",named.text)),Some(named)=>Prose::new(format!("“{}”",named.text)),None=>Prose::default()})
                     .fact("Reach",Prose::new(match def.reach {Some(reach)=>format!("{}, at {} target",count(reach,"band"),article(&spaced(def.target))),None=>format!("the weapon's, at {} target",article(&spaced(def.target)))}))
                     .fact("Needs",Prose::join(needs,"; ")).fact("Tells",tells)

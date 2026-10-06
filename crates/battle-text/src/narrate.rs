@@ -7,12 +7,12 @@
 use std::collections::BTreeMap;
 
 use a2_battle::ids::*;
-use a2_battle::pack::EquipKind;
+use a2_battle::pack::{EquipKind, GuardKind};
 use a2_battle::record::{Condition, Degree, EventKind};
 use a2_battle::setup::SideResult;
 
 use crate::dossier::Pronouns;
-use crate::mention::{self, Links, Marked, Mention, Span, marked};
+use crate::mention::{self, Concept, Links, Marked, Mention, Span, marked};
 use crate::naming::{self, plain};
 use crate::pack::*;
 use crate::reading::{Beat, Features, Reading, Viewpoint};
@@ -82,17 +82,113 @@ pub struct Narrator<'r, 'a> {
     seed: u64,
     recent: Vec<(u32, u16)>,
     recent_verbs: Vec<String>,
+    /// The clause wordings used last, so that a list of clauses does not say each the same way.
+    recent_clauses: Vec<(u32, u16)>,
     said: BTreeMap<String, u8>,
     /// The beat being worded and the choices made for it so far.
     beat: u32,
     counter: u32,
+    /// While a move that struck several at once is worded: what it did to each one it
+    /// reached, and who it did not reach.
+    reached: Option<Marked>,
+    missed: Option<Marked>,
+    /// The statuses the wording just rendered told by name, as what its blow left someone in.
+    stated: Vec<StatusId>,
+}
+
+/// One wording, filled.
+struct Rendered {
+    said: Marked,
+    /// The verb it used, when it had one.
+    verb: Option<String>,
+    /// The same words with each technique under the pack's own name for it: what the
+    /// sentence is counted as said by, so that a name learned halfway through a fight
+    /// cannot make the same sentence new again.
+    wording: String,
+}
+
+/// What a wording is filled for: the event its holes are read at, and what the phrase it
+/// belongs to already tells, so that nothing is told twice in one sentence.
+#[derive(Clone, Copy)]
+struct Frame {
+    lead: usize,
+    /// The phrase tells that the blow ended its target.
+    finishing: bool,
+    /// The phrase names the technique, so its verb is only a verb. Otherwise the verb is
+    /// the one word the sentence has for the technique, and mentions it.
+    names: bool,
+    /// The phrase says how the blow came out, or names the guard it met.
+    degree: bool,
+    guard: bool,
+}
+
+impl Frame {
+    fn of(template: &Template, lead: usize, finishing: bool) -> Frame {
+        let has = |hole: Hole| template.pieces.contains(&Piece::Hole(hole));
+        Frame { lead, finishing, names: has(Hole::Ability), degree: has(Hole::Degree), guard: has(Hole::Ward) }
+    }
+}
+
+/// What is told even when every wording for it has been used: nobody's wound, fall or flight goes unsaid.
+fn must(kind: &EventKind) -> bool {
+    matches!(kind, EventKind::WoundCreated { .. } | EventKind::PartSevered { .. } | EventKind::Died { .. } | EventKind::Downed { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. } | EventKind::BattleEnded { .. } | EventKind::Fled { .. } | EventKind::Surrendered { .. })
+}
+
+/// Several clauses as one: commas between them, or semicolons once any holds a comma of its own.
+fn join(mut parts: Vec<Marked>) -> Marked {
+    let heavy = parts.iter().any(|part| part.as_str().contains(','));
+    let Some(last) = parts.pop() else { return Marked::default(); };
+    if parts.is_empty() { return last; }
+    let mut said = Marked::default();
+    for (index, part) in parts.into_iter().enumerate() { if index > 0 { said.push(if heavy { "; " } else { ", " }); } said.push(part); }
+    marked!(said, if heavy { "; and " } else { " and " }, last)
+}
+
+/// Gives the words of a sentence that tell something without naming it to that thing:
+/// "reeled" is the word for being off balance in a sentence that says only that someone
+/// reeled. The words are what follows the name of whoever it is about, up to the next
+/// pause or name; or, where the sentence ends on the name, what leads up to it.
+fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
+    let Some(at) = spans.iter().position(|span| span.mention == Mention::Combatant(about)) else { return; };
+    let pause = |c: char| matches!(c, ',' | ';' | ':' | '.');
+    let trimmed = |from: usize, to: usize| { let words = &text[from..to]; let lead = words.len() - words.trim_start().len(); (from + lead, from + lead + words.trim().len()) };
+    let mut start = spans[at].range.end;
+    if text[start..].starts_with("'s") { start += 2; }
+    let limit = spans.get(at + 1).map_or(text.len(), |next| next.range.start);
+    let (from, to) = trimmed(start, start + text[start..limit].find(pause).unwrap_or(limit - start));
+    if from < to { spans.insert(at + 1, Span { range: from..to, mention }); return; }
+    let floor = if at == 0 { 0 } else { spans[at - 1].range.end };
+    let before = &text[floor..spans[at].range.start];
+    let (from, to) = trimmed(floor + before.rfind(pause).map_or(0, |pause| pause + 1), spans[at].range.start);
+    if from < to { spans.insert(at, Span { range: from..to, mention }); }
 }
 
 const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0 }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new() }
+    }
+
+    /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.
+    fn named_technique(&self, features: &Features) -> bool {
+        let source = self.reading.source;
+        features.ability.is_some_and(|ability| source.text.standing(source.pack, ability) > Standing::Basic)
+    }
+
+    /// Whether a wording says everything there is to say of the moment and nothing there
+    /// is not: a blow that took something says what it took, a technique with a name is
+    /// named, and a clause tells exactly what its sentence has left to tell.
+    fn fits(&self, key: &str, template: &Template, features: &Features, frame: Frame) -> bool {
+        let has = |hole: Hole| template.pieces.contains(&Piece::Hole(hole));
+        match key {
+            "attack-resolved" => has(Hole::Damage) != features.dealt.is_empty() && has(Hole::Ability) == self.named_technique(features),
+            "sweep-struck" => has(Hole::Damage) != features.dealt.is_empty(),
+            "sweep" => has(Hole::Reached) == self.reached.is_some() && has(Hole::Missed) == self.missed.is_some(),
+            "dealt" => has(Hole::Degree) == (!frame.degree && matches!(features.degree, Some(Degree::Graze | Degree::Precise))) && has(Hole::Ward) == (!frame.guard && features.guard.is_some() && features.held == Some(true)),
+            "left" => has(Hole::Wound) == features.wound.is_some() && has(Hole::States) != features.left.is_empty(),
+            _ => true,
+        }
     }
 
     fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String { naming::term(self.reading.source, kind, id, fallback) }
@@ -172,7 +268,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// Fills one hole, or says the moment has nothing for it. `finishing` says the phrase
     /// itself tells that the blow ended its target. A hole that names someone or something
     /// carries that as a mention; the grammar around the name (a possessive) stays outside it.
-    fn fill(&mut self, hole: Hole, features: &Features, lead: usize, finishing: bool, verb: &mut Option<String>) -> Option<Marked> {
+    fn fill(&mut self, hole: Hole, features: &Features, frame: Frame, verb: &mut Option<String>) -> Option<Marked> {
         let source = self.reading.source;
         Some(match hole {
             Hole::Person(role, form) => {
@@ -212,13 +308,24 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 if members.is_empty() { return None; }
                 self.list(&members)
             }
-            other => self.fill_words(other, features, lead, finishing, verb)?,
+            Hole::Damage => {
+                if features.dealt.is_empty() { return None; }
+                let dealt = self.clause("dealt", features, frame)?.0;
+                // What a blow left someone in hardly matters of someone it felled.
+                if features.finisher || (features.wound.is_none() && features.left.is_empty()) { return Some(dealt); }
+                let left = self.clause("left", features, frame)?.0;
+                self.stated = features.left.clone();
+                marked!(dealt, left)
+            }
+            Hole::Reached => self.reached.clone()?,
+            Hole::Missed => self.missed.clone()?,
+            other => self.fill_words(other, features, frame, verb)?,
         })
     }
 
     /// Fills a hole that names no one: a part, a technique, a number, a verb. A word for
     /// something the rules define (a part, a technique, a status, a wound) is a mention of it.
-    fn fill_words(&mut self, hole: Hole, features: &Features, lead: usize, finishing: bool, verb: &mut Option<String>) -> Option<Marked> {
+    fn fill_words(&mut self, hole: Hole, features: &Features, frame: Frame, verb: &mut Option<String>) -> Option<Marked> {
         let source = self.reading.source;
         let pack = source.pack;
         Some(match hole {
@@ -237,7 +344,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let name = &pack.abilities[ability.index()].name;
                 let name = match source.text.term(TermKind::Ability, ability.0) {
                     // The proper name of a technique belongs to those who know it.
-                    Some(term) => match (&term.known, source.knows(self.viewpoint, ability, lead)) { (Some(known), true) => known.clone(), _ => term.text.clone() },
+                    Some(term) => match (&term.known, source.knows(self.viewpoint, ability, frame.lead)) { (Some(known), true) => known.clone(), _ => term.text.clone() },
                     None => plain(name),
                 };
                 Marked::mention(&name, Mention::Ability(ability))
@@ -249,11 +356,38 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Fact => { let fact = features.fact?; Marked::mention(&self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name), Mention::Fact(fact)) }
             Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()).into(),
             Hole::Verb => {
-                let chosen = self.verb(features, finishing)?;
+                let chosen = self.verb(features, frame.finishing)?;
                 *verb = Some(chosen.clone());
-                chosen.into()
+                match features.ability { Some(ability) if !frame.names => Marked::mention(&chosen, Mention::Ability(ability)), _ => chosen.into() }
             }
-            Hole::Person(..) | Hole::Weapon | Hole::Item | Hole::Armor | Hole::Maker | Hole::Mender | Hole::Parties | Hole::Winners | Hole::Losers => unreachable!("holes that name someone are filled by `fill`"),
+            Hole::Amount => {
+                let amount: i32 = features.dealt.iter().map(|(_, amount)| amount).sum();
+                Marked::mention(&amount.to_string(), Mention::Damage { target: features.target?, amount })
+            }
+            Hole::Channel => {
+                if features.dealt.is_empty() { return None; }
+                let mut said = Marked::default();
+                for (index, (channel, _)) in features.dealt.iter().enumerate() {
+                    if index > 0 { said.push(" and "); }
+                    said.push(Marked::mention(&self.term(TermKind::Channel, u16::from(channel.0), &pack.channels[channel.index()].name), Mention::Channel(*channel)));
+                }
+                said
+            }
+            Hole::Degree => {
+                let degree = features.degree?;
+                let (word, concept) = match degree { Degree::Miss => ("miss", Concept::Miss), Degree::Graze => ("graze", Concept::Graze), Degree::Hit => ("hit", Concept::Hit), Degree::Precise => ("precise hit", Concept::Precise) };
+                Marked::concept(&self.term(TermKind::Degree, degree as u16, word), concept)
+            }
+            Hole::Ward => {
+                let kind = features.guard?;
+                let (word, concept) = match kind { GuardKind::Block => ("guard", Concept::Block), GuardKind::Parry => ("parry", Concept::Parry) };
+                Marked::concept(&self.term(TermKind::Guard, kind as u16, word), concept)
+            }
+            Hole::States => {
+                if features.left.is_empty() { return None; }
+                join(features.left.iter().map(|status| Marked::mention(&self.term(TermKind::Status, status.0, &pack.statuses[status.index()].name), Mention::Status(*status))).collect())
+            }
+            Hole::Person(..) | Hole::Weapon | Hole::Item | Hole::Armor | Hole::Maker | Hole::Mender | Hole::Parties | Hole::Winners | Hole::Losers | Hole::Damage | Hole::Reached | Hole::Missed => unreachable!("holes that name someone or are worded by a clause are filled by `fill`"),
         })
     }
 
@@ -286,21 +420,65 @@ impl<'r, 'a> Narrator<'r, 'a> {
         a2_base::rng::stream(self.seed, TEXT_STREAM, u64::from(self.beat), u64::from(self.counter)).range(0, count as u32) as usize
     }
 
-    fn render(&mut self, template: &Template, features: &Features, lead: usize, finishing: bool) -> Option<(Marked, Option<String>)> {
+    fn render(&mut self, template: &Template, features: &Features, frame: Frame) -> Option<Rendered> {
         let mut out = Marked::default();
+        let mut wording = String::new();
         let mut verb = None;
         let verbs_before = self.recent_verbs.len();
+        self.stated.clear();
         for piece in &template.pieces {
             match piece {
-                Piece::Text(text) => out.push(text.as_str()),
-                Piece::Hole(hole) => match self.fill(*hole, features, lead, finishing, &mut verb) {
-                    Some(filled) => out.push(filled),
+                Piece::Text(text) => { out.push(text.as_str()); wording.push_str(text); }
+                Piece::Hole(hole) => match self.fill(*hole, features, frame, &mut verb) {
+                    Some(filled) => {
+                        // What a technique is called depends on who is telling; which sentence it is does not.
+                        match (hole, features.ability) { (Hole::Ability, Some(ability)) => wording.push_str(&self.reading.source.pack.abilities[ability.index()].name), _ => wording.push_str(filled.as_str()) }
+                        out.push(filled);
+                    }
                     None => { self.recent_verbs.truncate(verbs_before); return None; }
                 },
             }
         }
-        // Capitalize the start of every sentence the template holds.
-        Some((out.capitalized(), verb))
+        Some(Rendered { said: out, verb, wording })
+    }
+
+    /// The wordings for `key` whose every condition holds of the moment, the most specific
+    /// first, each rank a pool of (phrase, variant) to rotate through.
+    fn pools(&self, key: KeyId, features: &Features, lead: usize) -> Vec<Vec<(u32, u16)>> {
+        let text = self.reading.source.text;
+        let mut matching: Vec<(usize, u32)> = text.phrases.iter().enumerate().filter(|(_, phrase)| phrase.key == key && phrase.when.iter().all(|cond| self.holds(cond, features, lead))).map(|(index, phrase)| (phrase.when.len(), index as u32)).collect();
+        matching.sort_by_key(|&(specificity, index)| (std::cmp::Reverse(specificity), index));
+        matching.chunk_by(|a, b| a.0 == b.0).map(|rank| rank.iter().flat_map(|&(_, phrase)| (0..text.phrases[phrase as usize].texts.len()).map(move |variant| (phrase, variant as u16))).collect()).collect()
+    }
+
+    /// Words part of a sentence: the most specific wording for `key` that fits, rotating
+    /// among equals. A clause is never a sentence, so it is neither capitalized nor counted
+    /// as said. Returns the words and the conditions the wording asked.
+    fn clause(&mut self, key: &str, features: &Features, frame: Frame) -> Option<(Marked, Vec<Cond>)> {
+        let text = self.reading.source.text;
+        let key_id = text.key(key)?;
+        for pool in self.pools(key_id, features, frame.lead) {
+            let pool: Vec<(u32, u16)> = pool.into_iter().filter(|&(phrase, variant)| self.fits(key, &text.phrases[phrase as usize].texts[usize::from(variant)], features, frame)).collect();
+            if pool.is_empty() { continue; }
+            let start = self.draw(pool.len());
+            // Two passes, as for a sentence: a wording not just used first.
+            for pass in 0..2 {
+                for step in 0..pool.len() {
+                    let chosen = pool[(start + step) % pool.len()];
+                    if (pass == 0) == self.recent_clauses.contains(&chosen) { continue; }
+                    let phrase = &text.phrases[chosen.0 as usize];
+                    let template = &phrase.texts[usize::from(chosen.1)];
+                    let has = |hole: Hole| template.pieces.contains(&Piece::Hole(hole));
+                    // What the clause says of the blow itself, the clauses inside it need not say again.
+                    let inner = Frame { finishing: phrase.when.contains(&Cond::Finisher(true)), degree: frame.degree || has(Hole::Degree), guard: frame.guard || has(Hole::Ward), ..frame };
+                    let Some(rendered) = self.render(template, features, inner) else { continue; };
+                    self.recent_clauses.push(chosen);
+                    if self.recent_clauses.len() > 6 { self.recent_clauses.remove(0); }
+                    return Some((rendered.said, phrase.when.clone()));
+                }
+            }
+        }
+        None
     }
 
     /// Chooses and renders a phrase for `key`. The most specific templates whose every
@@ -314,15 +492,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let Saying { beat, evidence, storylet, essential } = saying;
         let text = self.reading.source.text;
         let key_id = text.key(key)?;
-        let mut matching: Vec<(usize, u32)> = text.phrases.iter().enumerate().filter(|(_, phrase)| phrase.key == key_id && phrase.when.iter().all(|cond| self.holds(cond, features, lead))).map(|(index, phrase)| (phrase.when.len(), index as u32)).collect();
-        matching.sort_by_key(|&(specificity, index)| (std::cmp::Reverse(specificity), index));
-        let mut fallback: Option<(Sentence, Vec<Cond>)> = None;
-        let mut at = 0;
-        while at < matching.len() {
-            let specificity = matching[at].0;
-            let group: Vec<(u32, u16)> = matching[at..].iter().take_while(|(level, _)| *level == specificity).flat_map(|&(_, phrase)| (0..text.phrases[phrase as usize].texts.len()).map(move |variant| (phrase, variant as u16))).collect();
-            at += matching[at..].iter().take_while(|(level, _)| *level == specificity).count();
-            if group.is_empty() { continue; }
+        let mut fallback: Option<(Sentence, Vec<Cond>, Vec<StatusId>, String)> = None;
+        for group in self.pools(key_id, features, lead) {
             let start = self.draw(group.len());
             // Two passes: fresh templates first, then the recently used ones.
             for pass in 0..2 {
@@ -330,22 +501,28 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     let (phrase, variant) = group[(start + step) % group.len()];
                     if (pass == 0) == self.recent.contains(&(phrase, variant)) { continue; }
                     let template = &text.phrases[phrase as usize].texts[usize::from(variant)];
-                    let finishing = text.phrases[phrase as usize].when.contains(&Cond::Finisher(true));
-                    let Some((rendered, verb)) = self.render(template, features, lead, finishing) else { continue; };
-                    let (said, spans) = rendered.into_parts();
+                    let frame = Frame::of(template, lead, text.phrases[phrase as usize].when.contains(&Cond::Finisher(true)));
+                    if !self.fits(key, template, features, frame) { continue; }
+                    let Some(Rendered { said, verb, wording }) = self.render(template, features, frame) else { continue; };
+                    // Capitalize the start of every sentence the template holds.
+                    let (said, mut spans) = said.capitalized().into_parts();
+                    // A status told in other words is still told: the words that tell it are its mention.
+                    if key == "status-applied" && let (Some(status), Some(bearer)) = (features.status, features.actor) && !spans.iter().any(|span| span.mention == Mention::Status(status)) { tells(&said, &mut spans, bearer, Mention::Status(status)); }
                     let sentence = Sentence { text: said, spans, beat, evidence: evidence.clone(), phrase, variant, key: key_id, storylet, verb, cites: None };
                     let conds = text.phrases[phrase as usize].when.clone();
-                    if self.said.get(&sentence.text).copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds)); } continue; }
-                    return Some(self.accept(sentence, conds));
+                    if self.said.get(&wording).copied().unwrap_or(0) >= REPEAT_LIMIT { if fallback.is_none() { fallback = Some((sentence, conds, self.stated.clone(), wording)); } continue; }
+                    return Some(self.accept(sentence, conds, wording));
                 }
             }
         }
         // Every fresh wording is used up: what must be told is repeated, the rest goes unsaid.
-        fallback.filter(|_| essential).map(|(sentence, conds)| self.accept(sentence, conds))
+        let (sentence, conds, stated, wording) = fallback.filter(|_| essential)?;
+        self.stated = stated;
+        Some(self.accept(sentence, conds, wording))
     }
 
-    fn accept(&mut self, sentence: Sentence, conds: Vec<Cond>) -> (Sentence, Vec<Cond>) {
-        *self.said.entry(sentence.text.clone()).or_default() += 1;
+    fn accept(&mut self, sentence: Sentence, conds: Vec<Cond>, wording: String) -> (Sentence, Vec<Cond>) {
+        *self.said.entry(wording).or_default() += 1;
         self.recent.push((sentence.phrase, sentence.variant));
         if self.recent.len() > 6 { self.recent.remove(0); }
         (sentence, conds)
@@ -386,10 +563,19 @@ impl<'r, 'a> Narrator<'r, 'a> {
         // A beat named for a consequence is told about whoever that consequence befell.
         let mut features = if beat.lead == beat.root { beat.features.clone() } else { self.focus(beat, beat.lead) };
         if beat.key == "battle-ended" { features.ending = Some(self.ending()); }
-        let must = |kind: &EventKind| matches!(kind, EventKind::WoundCreated { .. } | EventKind::PartSevered { .. } | EventKind::Died { .. } | EventKind::Downed { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. } | EventKind::BattleEnded { .. } | EventKind::Fled { .. } | EventKind::Surrendered { .. });
-        let essential = beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| must(&event.kind));
+        // A blow that took something is always told: its damage belongs in a sentence, not between two.
+        let essential = !beat.features.dealt.is_empty() || beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| must(&event.kind));
         let Some((sentence, told)) = self.realize(beat.key, &features, beat.lead, Saying { beat: beat.id, evidence: beat.evidence.clone(), storylet: beat.storylet, essential }) else { return; };
         out.push(sentence);
+        let stated = std::mem::take(&mut self.stated);
+        self.followups(beat, &told, &stated, floor, out);
+    }
+
+    /// One sentence for each consequence of a blow or an action that the wording chosen for
+    /// it did not already tell. `stated` are the statuses that wording named as what the
+    /// blow left its target in.
+    fn followups(&mut self, beat: &Beat, told: &[Cond], stated: &[StatusId], floor: i32, out: &mut Vec<Sentence>) {
+        let source = self.reading.source;
         let told = |test: fn(&Cond) -> bool| told.iter().any(test);
         for &index in &beat.followups {
             let event = &source.log.events[index];
@@ -398,7 +584,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 EventKind::Died { .. } => told(|cond| matches!(cond, Cond::Killed(true))),
                 EventKind::Downed { .. } => told(|cond| matches!(cond, Cond::Finisher(true) | Cond::Killed(false))),
                 EventKind::ItemDropped { .. } => told(|cond| matches!(cond, Cond::Dropped(true))),
-                EventKind::StatusApplied { status, .. } => told(|cond| matches!(cond, Cond::Status(_))) && beat.features.status == Some(status),
+                EventKind::StatusApplied { actor, status, .. } => (told(|cond| matches!(cond, Cond::Status(_))) && beat.features.status == Some(status)) || (beat.features.target == Some(actor) && stated.contains(&status)),
                 // A part that came off has already been said to be past using.
                 EventKind::PartConditionChanged { .. } => told(|cond| matches!(cond, Cond::Condition(Condition::Crippled) | Cond::Severed(true))) || beat.features.severed,
                 _ => false,
@@ -410,6 +596,39 @@ impl<'r, 'a> Narrator<'r, 'a> {
             let features = self.focus(beat, index);
             if let Some((sentence, _)) = self.realize(event.kind.key(), &features, index, Saying { beat: beat.id, evidence: vec![event.id], storylet: None, essential: must(&event.kind) }) { out.push(sentence); }
         }
+    }
+
+    /// Tells a move that struck several times at once as the one move it was: the technique
+    /// named once, what it did to each one it reached, and who it did not reach. Then
+    /// whatever each of its blows caused that its wording did not tell.
+    fn sweep_sentences(&mut self, first: &Beat, floor: i32, out: &mut Vec<Sentence>) {
+        let reading = self.reading;
+        let blows: Vec<&Beat> = reading.sweep(first.id).collect();
+        (self.beat, self.counter) = (first.id, 0);
+        let landed = |blow: &Beat| blow.features.degree != Some(Degree::Miss);
+        let mut struck: Vec<Marked> = Vec::new();
+        let mut told: Vec<(Vec<Cond>, Vec<StatusId>)> = Vec::new();
+        for blow in &blows {
+            // The move's own sentence names the technique; what it did to each is said by plain verbs.
+            let frame = Frame { lead: blow.lead, finishing: false, names: true, degree: false, guard: false };
+            match if landed(blow) { self.clause("sweep-struck", &blow.features, frame) } else { None } {
+                Some((clause, conds)) => { struck.push(clause); told.push((conds, std::mem::take(&mut self.stated))); }
+                None => told.push((Vec::new(), Vec::new())),
+            }
+        }
+        let reached: Vec<ActorId> = blows.iter().filter(|blow| landed(blow)).filter_map(|blow| blow.features.target).collect();
+        let mut spared: Vec<ActorId> = Vec::new();
+        for target in blows.iter().filter(|blow| !landed(blow)).filter_map(|blow| blow.features.target) { if !reached.contains(&target) && !spared.contains(&target) { spared.push(target); } }
+        self.reached = (!struck.is_empty()).then(|| join(struck));
+        self.missed = (!spared.is_empty()).then(|| self.list(&spared));
+        let lead = &first.features;
+        let features = Features { actor: lead.actor, ability: lead.ability, weapon: lead.weapon, weapon_provenance: lead.weapon_provenance, family: lead.family, channel: lead.channel, count: blows.len() as u16, ..Features::default() };
+        let evidence: Vec<EventId> = blows.iter().flat_map(|blow| blow.evidence.iter().copied()).collect();
+        let sentence = self.realize("sweep", &features, first.lead, Saying { beat: first.id, evidence, storylet: None, essential: true });
+        (self.reached, self.missed) = (None, None);
+        let Some((sentence, _)) = sentence else { return; };
+        out.push(sentence);
+        for (blow, (conds, stated)) in blows.iter().zip(&told) { self.followups(blow, conds, stated, floor, out); }
     }
 
     fn ending(&self) -> Ending {
@@ -456,6 +675,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Tier::Full => {
                 let mut run: Vec<u32> = Vec::new();
                 for beat in reading.order.iter().map(|id| &reading.beats[*id as usize]) {
+                    // A move of several blows is told whole, where its first blow stands.
+                    if let Some(first) = beat.sweep {
+                        if first == beat.id { self.flush_run(&mut run, &mut sentences); self.sweep_sentences(beat, text.line_threshold, &mut sentences); }
+                        continue;
+                    }
                     if beat.significance >= text.line_threshold {
                         self.flush_run(&mut run, &mut sentences);
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
@@ -478,7 +702,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let mut optional: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold && !grave(beat) && Some(beat.id) != ending).collect();
                 optional.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
                 mandatory.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
-                let fresh = |narrator: &Self| Narrator { recent: Vec::new(), recent_verbs: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0, ..*narrator };
+                let fresh = |narrator: &Self| Narrator::new(narrator.reading, narrator.viewpoint);
                 let mut keep = optional.len();
                 let passed = |keep: usize| -> Vec<u32> { optional[keep..].iter().map(|beat| beat.id).collect() };
                 loop {
@@ -619,7 +843,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), said: self.said.clone(), beat: self.beat, counter: self.counter } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone() } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.
