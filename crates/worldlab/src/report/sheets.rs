@@ -151,10 +151,12 @@ pub(super) struct Ctx<'a> {
     shared:bool,
     /// Who did most at each kind of work, ranked the first time it is asked for.
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
+    /// What was made, sold, earned and spent, added up the first time it is asked for.
+    pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new()}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.

@@ -576,6 +576,38 @@ nobody worked in has no card, and a world in which nobody did anything has no
 board. The board's address is `#fields` (`#floor-1/fields` in an earlier tab)
 and the guide's chapter list links to it.
 
+### The economy at a glance
+
+Under the board, each tab has a small section of the world's economy as it
+stood at the tab's moment (`a2_analysis::economy`, `report/economy.rs`). It
+opens on one sentence: the col the world began with, what came in, what went
+out, and what the living hold. Then:
+
+- **Made, Caught, Eaten and drunk, Sold**: a thin bar for each sort with its
+  count at the tip. Made has a bar for every craft of the pack, so a craft
+  nobody practised shows as 0; the other three list only what happened. Fish
+  are counted by rarity from the waters' tallies; what was sold is the catch
+  sold to shops and, between people, the goods of kept sales by kind.
+- **Where the col went**: one bar divided into food and drink, beds at an inn,
+  rent, goods from shops and estate sales (the `buy` and `estate-bought`
+  events), and fees (everything else that left a purse for good: repairs,
+  tempering, stations, pastimes). The parts are named under it with their col
+  and share and add up to the world's `money_sinks`.
+- **Where the col came from**: loot and stock sold to shops (`sell` events),
+  the catch sold to shops, and the rest (fights, quests, chests and sales no
+  record tells apart), adding up to `money_sources`. No bar: three figures.
+- **Town prices for stock**: a row for each stock and a column for each town
+  with a market, each cell a line through the weekly prices
+  (`World::stock_prices_by_week`) ending on this week's figure. A row shares
+  one scale, so towns can be compared within a stock.
+
+It is plain HTML, CSS and inline SVG with no script: every figure is in the
+text, a divided bar's parts carry a `title`, and a price line an `aria-label`
+with every week's price. The bar colours are roles of the stylesheet
+(`--series-1` to `--series-5`), stepped separately for light and dark. A world
+in which nothing was made, sold, earned or spent has no section. Its address
+is `#economy` (`#floor-1/economy` in an earlier tab).
+
 ### Words before numbers
 
 A number is shown only where the reader could act on it: col, a count, a level, a
@@ -721,7 +753,8 @@ Presentation lives in `crates/worldlab/src/report/`: `style.css` (the design
 system: scales, light and dark color roles, components), `app.js` (the one small
 embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
-`codex.rs` and `fight.rs`. The page follows the reader's color scheme and reduced-motion
+`codex.rs`, `fight.rs`, `board.rs` (the best in each field), `work.rs` (the work
+and living blocks of a person's sheet) and `economy.rs`. The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.
 

@@ -767,6 +767,44 @@ main > section > p + p { margin-top: var(--space-4); }
 /* A place on a card is the field's own: the medal of the standings stays in the guide. */
 .field .ref[data-kind="player"]::before { content: ""; display: inline-block; width: .46em; height: .46em; margin-right: .32em; background: var(--dot); font: inherit; box-shadow: none; vertical-align: .08em; }
 
+/* ── The economy at a glance ─────────────────────────────────────────────── */
+/* The colours of a divided bar, in a fixed order: a part takes the next one and none is
+   reused. They are roles like the rest, with their own steps for a dark surface. */
+:root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-5: #e87ba4; }
+@media (prefers-color-scheme: dark) {
+    :root { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; }
+}
+[data-series="1"] { --series: var(--series-1); }
+[data-series="2"] { --series: var(--series-2); }
+[data-series="3"] { --series: var(--series-3); }
+[data-series="4"] { --series: var(--series-4); }
+[data-series="5"] { --series: var(--series-5); }
+.econ-grid { columns: 17rem 2; column-gap: var(--space-3); }
+.econ { margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); box-shadow: var(--shadow-1); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-sans); }
+.econ h3 { font: 600 var(--text-md) / 1.3 var(--font-sans); }
+.econ ul { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0; }
+/* A bar is thin, starts square on its baseline and ends rounded, with its count at the tip. */
+.bars li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-2); align-items: center; }
+.bar-label { color: var(--text-muted); font-size: var(--text-xs); }
+.bar-track { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.bar { flex: none; width: calc(var(--share) * .72%); height: 8px; border-radius: 0 4px 4px 0; background: var(--series-1); }
+.bar-value { font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+/* One bar divided as the whole was; the surface shows between its parts. */
+.stack { display: flex; gap: 2px; height: 12px; margin-top: var(--space-3); border-radius: 4px; overflow: hidden; }
+.stack span { flex: 0 0 0; min-width: 2px; background: var(--series); }
+.legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3rem; gap: var(--space-2); align-items: baseline; font-size: var(--text-xs); }
+.legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--series); }
+.legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend small { color: var(--text-muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.legend li > span:first-child { grid-column: 1 / 3; }
+.prices { width: 100%; margin-top: var(--space-3); border-collapse: collapse; font-size: var(--text-xs); }
+.prices th { font-weight: 500; color: var(--text-muted); text-align: left; }
+.prices thead th { padding-bottom: var(--space-1); font-weight: 600; }
+.prices td { padding: 2px 0; white-space: nowrap; }
+.spark { vertical-align: middle; margin-right: var(--space-1); overflow: visible; }
+.spark polyline { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark circle { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+
 /* ── Small screens ───────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
     body { font-size: 1.0625rem; }
