@@ -494,7 +494,7 @@ pub(crate) mod tests {
         // An import that would not build changes nothing: here one whose only file breaks the battle pack.
         let before = std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap();
         let broken = Imported { files: vec![Written { path: "arsenal/estoc.kdl".to_owned(), text: format!("{MARK}\n\nbattle {{\n    family \"estoc\" {{\n        ability \"no-such-technique\"\n    }}\n}}\n") }], notes: Vec::new() };
-        let error = apply(&dir, &broken, owns).err().expect("an import that does not build is refused").to_string();
+        let error = apply(&dir, &broken, owns).expect_err("an import that does not build is refused").to_string();
         assert!(error.contains("the tree is left as it was"), "{error}");
         assert_eq!(std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap(), before);
         assert!(dir.join("floors/2/world.kdl").exists());

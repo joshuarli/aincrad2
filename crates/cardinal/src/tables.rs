@@ -136,6 +136,12 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
         });
     }
     pack.retired.sort();
+    // The dishes the backgrounds name take their places first, in the order the
+    // backgrounds name them, so that nothing else that names a dish (a dish cooked as
+    // the food of home, a cast sheet) moves them, wherever in the tree it is written.
+    for source in nodes.iter().filter(|source|source.category()=="background") {
+        for dish in children(&source.node).iter().filter(|node|node.name()=="comfort-food") {comfort_food(source,dish,pack)?;}
+    }
     for source in nodes {
         let r=Reader{source,ids};let node=r.node();let name=||source.name().map(str::to_owned);
         match source.category() {
