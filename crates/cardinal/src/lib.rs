@@ -363,7 +363,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),43);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),43);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
@@ -683,7 +683,7 @@ mod tests {
     fn the_cast_compiles_as_written_and_is_refused_where_a_sheet_or_a_tie_does_not_hold() {
         use a2_base::Permille;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.cast.len(),pack.cast_present().count(),pack.population.cast_extended_from),(35,23,200));
+        assert_eq!((pack.cast.len(),pack.cast_present().count(),pack.population.cast_extended_from),(35,35,200));
         for (index,member) in pack.cast.iter().enumerate() {
             assert_eq!(member.id.index(),index);
             assert_eq!(a2_content::sheet::cost(&pack,&member.sheet),i32::from(member.sheet.budget),"{}",member.name);

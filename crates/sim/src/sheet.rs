@@ -246,7 +246,7 @@ mod tests {
         let more=content.traits.iter().find(|def|def.weight>0&&rich.level(def.id)==0&&may_take(&content,&rich,def)).unwrap();
         rich.hold(more.id,1);
         assert!(World::new_shared_given(content.clone(),battle.clone(),5,&[(PlayerId(2),rich)]).unwrap_err().contains("of a budget of 20"));
-        assert!(World::new_shared_given(content.clone(),battle.clone(),5,&[(PlayerId(100),dealt.clone())]).is_err(),"nobody is the hundred-and-first");
+        assert!(World::new_shared_given(content.clone(),battle.clone(),5,&[(PlayerId(u32::from(content.population.count)),dealt.clone())]).is_err(),"nobody is one past the last");
         assert!(World::new_shared_given(content,battle,5,&[(PlayerId(2),dealt.clone()),(PlayerId(2),dealt)]).is_err());
     }
 
@@ -419,7 +419,7 @@ mod tests {
         let mut without=content.clone();without.population.cast=false;
         let (world,plain)=(World::new(&content,&battle,3),World::new(&without,&battle,3));
         let cast:Vec<_>=content.cast_present().collect();
-        assert_eq!((cast.len(),content.cast.len()),(23,35),"the core and the friends tied to them, of everyone written");
+        assert_eq!((cast.len(),content.cast.len()),(35,35),"everyone written, in a world large enough for the extended cast");
         let place=|world:&World,name:&str|world.players.iter().find(|player|content.names[player.name.index()]==name).unwrap().id;
         for (member,player) in cast.iter().zip(&world.players) {
             assert_eq!((player.name,&player.sheet,&player.base_traits),(member.handle,&member.sheet,&player.traits));
@@ -438,10 +438,10 @@ mod tests {
         assert_eq!((kirito.traits[&boldness],kirito.sheet.budget,kirito.sheet.age),(Permille::new(900),40,14));
         assert_eq!(kirito.relations.iter().map(|tie|tie.to).collect::<Vec<_>>(),[place(&world,"Klein")]);
         assert_eq!(world.players[place(&world,"Klein").index()].relations.len(),6,"his five, and the one he met that afternoon");
-        // Asuna's one friend is in larger worlds only; what she begins with is hers alone,
-        // beside the meal everyone arrives having eaten.
+        // Asuna's one friend is among the extended cast, who are here in a world this large;
+        // what she begins with is hers alone, beside the meal everyone arrives having eaten.
         let asuna=place(&world,"Asuna");
-        assert!(world.players[asuna.index()].relations.is_empty());
+        assert_eq!(world.players[asuna.index()].relations.len(),1);
         for player in &world.players {assert_eq!(player.conditions.iter().map(|held|content.conditions[held.kind.index()].name.as_str()).collect::<Vec<_>>(),if player.id==asuna {vec!["broken-nerve","well-fed"]} else {vec!["well-fed"]});}
         // Everyone after them is who they would have been, in the groups of friends they would have had.
         for (now,then) in world.players.iter().zip(&plain.players).skip(cast.len()) {
