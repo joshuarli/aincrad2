@@ -343,6 +343,8 @@ fn compile(options:&RunOptions)->Result<Arc<Content>> {
         // Runtime floor state and the run-ending boss both derive from this list.
         content.floors.retain(|floor|floor.number<=highest_floor);
     }
+    // Run overrides change the floor index and boss ordering used by shared worlds.
+    content.resolve_runtime()?;
     Ok(Arc::new(content))
 }
 /// What fights are resolved under and told with.
@@ -896,6 +898,17 @@ mod test_support;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_floor_cap_rebuilds_runtime_references_before_worlds_share_the_pack() {
+        for players in [None,Some(1000)] {
+            let options=RunOptions {content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),floors:Some(1),players,..RunOptions::default()};
+            let content=compile(&options).unwrap();
+            let world=World::new_shared(Arc::clone(&content),Arc::clone(&battle_rules().pack),options.seed);
+            assert_eq!(world.floors.len(),1);
+            assert_eq!(world.players.len(),usize::from(players.unwrap_or(content.population.count)));
+        }
+    }
 
     /// The shipped battle rules and narration, compiled once for the tests that run real worlds.
     fn battle_rules()->&'static BattleRules {
