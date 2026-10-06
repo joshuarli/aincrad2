@@ -817,6 +817,57 @@ with every week's price. The bar colours are roles of the stylesheet
 in which nothing was made, sold, earned or spent has no section. Its address
 is `#economy` (`#floor-1/economy` in an earlier tab).
 
+### Time made visible
+
+Each tab's masthead ends on the run's timeline (`#timeline`, `#floor-1/timeline` in
+an earlier tab; `a2_analysis::timeline`, `report/timeline.rs`): rows of small
+inline drawings on one scale, from the first minute to the tab's moment, so a tab
+draws its own days and nothing later. The lanes:
+
+- **Floors**: a bar for each floor opened so far, from the day its way opened to
+  the day its boss fell (open-ended and dashed while it stands), labelled with
+  both days; a ring where someone first stood on it, a triangle for each field
+  boss fallen, and a dot at the fall that opens the kept fight that won it (the
+  boss's sheet where no fight of it was kept).
+- **Alive**: one line that steps down at each death, with the count at each end.
+- **Deaths**: one square a death, stacked by the day it fell on, each opening the
+  one who died.
+- **Raids**: a tick for every call, a ring for every muster, and a diamond each
+  time a company went through the door, which opens that fight. The lane is left
+  out of a history nobody called a raid in.
+- **Kept fights** and **Notable works**: a dot for every fight the world kept,
+  tinted by how it came out, and a diamond for each of the best three works of
+  each field so far; each opens its sheet.
+- **Day**: the axis, with the tab's last day always said.
+
+A faint dotted line runs down every lane at each floor's fall. A mark that stands
+for something with a sheet is a link like any mention (the page's tooltip names
+it, a click opens it, in the tab it is drawn in); a lane with nothing to open
+carries its figures as its title. Marking every kept fight makes every kept fight
+reachable, so a page holds a sheet for each.
+
+A person's sheet has the same for one life, above the life story: **Where** (a
+band for each half day, tinted by the kind of ground of the place most of it was
+spent in, each place's bands opening the place and saying how long was spent there
+over how many stays), **Level** and **Purse** (one stepped line each on its own
+scale, with where it began and stands), a thin bar for each state held (housed,
+wounded, infected, nerve broken, drunk) with its days, and **Story**: a row for
+each line of the life story in the story's order, a marker where it begins and a
+rule through the days it spans. A marker and its line carry the same number:
+pointing at either lights both, and a click on a row brings its line into view.
+A life that ended stops at a red tick and the axis runs on without it. Under the
+drawing the dead ends are said in figures: the longest unbroken stay in one place,
+a level not raised for a week or more, and the longest stretch of a week or more
+that no line of the story covers.
+
+Where someone was is read from the chronicle's arrivals. Level, purse and the
+states held are read from the **day marks** the simulation keeps (`Player.days`):
+one 8-byte mark the first time a person is asked what to do on a day, with their
+level, their purse and whether they had a home, a lasting wound, a wound gone bad
+or a broken nerve as the day began, and whether they were drunk at any hour of
+it. The ground colours are four steps of the colour of a place (`data-ground`):
+safe ground, field, labyrinth, and a boss's room in the colour of its boss.
+
 ### Words before numbers
 
 A number is shown only where the reader could act on it: col, a count, a level, a
@@ -877,6 +928,7 @@ scales' words), slotted skills each with its rank and word, the conditions carri
 how far each has hold, the three people known best with warmth, trust and respect
 toward each, injuries carried, the kinds of fact they hold beliefs in, who they
 are, a work block and a living block (below), the life
+lifeline (above) and the life
 story as a dated timeline, the things of note they made and carried (above), the equipment they have on (weapon, armor, a made part
 if worn; what else they own is not equipment) and their pack when not empty. Significant battle beats in a life story or chapter
 show a fight chip (kind and result).
@@ -967,7 +1019,7 @@ system: scales, light and dark color roles, components), `app.js` (the one small
 embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
 `codex.rs`, `fight.rs`, `board.rs` (the best in each field), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
-and living blocks of a person's sheet) and `economy.rs`. The page follows the reader's color scheme and reduced-motion
+and living blocks of a person's sheet), `economy.rs` and `timeline.rs` (the run's timeline and a life's). The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.
 

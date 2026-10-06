@@ -855,6 +855,69 @@ main > section > p + p { margin-top: var(--space-4); }
 .spark polyline { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .spark circle { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
 
+/* ── Time made visible ───────────────────────────────────────────────────── */
+/* A timeline is rows of small drawings on one scale of days: a name and a figure at
+   the left, the lane's plot beside it. The world's sits under the masthead and a
+   life's on its sheet; both are built from the same few marks. Ink is the text's own
+   and one accent; colour is kept for what a mark is (how a fight came out, a death,
+   the kind of ground). */
+.timeline { --tl-surface: var(--bg); display: grid; gap: var(--space-2); margin: var(--space-6) 0 0; scroll-margin-top: var(--space-6); }
+.timeline.life { --tl-surface: var(--surface); gap: var(--space-1); margin: var(--space-3) 0 0; }
+.tl-lane { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: var(--space-3); align-items: center; }
+.life .tl-lane { grid-template-columns: 7.25rem minmax(0, 1fr); gap: var(--space-2); }
+.tl-name { font: 600 var(--text-xs) / 1.3 var(--font-sans); color: var(--text); }
+.tl-name small { display: block; font: var(--text-xs) / 1.3 var(--font-sans); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-name small:empty { display: none; }
+.tl-held .tl-name { font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+.tl-held .tl-name small { display: inline; }
+.tl-held .tl-name small::before { content: " · "; }
+.tl-plot { display: block; width: 100%; height: auto; overflow: visible; }
+.tl-plot text { font: 500 10px / 1 var(--font-sans); fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+.tl-rule { fill: none; stroke: var(--line-strong); }
+.tl-guide { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 3; }
+.tl-floor { fill: color-mix(in srgb, var(--c-place) 32%, var(--tl-surface)); }
+.tl-floor[data-open] { fill: color-mix(in srgb, var(--c-place) 12%, var(--tl-surface)); stroke: color-mix(in srgb, var(--c-place) 55%, var(--tl-surface)); stroke-dasharray: 3 3; }
+.tl-reached { fill: var(--tl-surface); stroke: var(--c-place); stroke-width: 1.5; }
+.tl-boss { fill: var(--c-boss); stroke: var(--tl-surface); stroke-width: 1.5; }
+.tl-living, .tl-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tl-living { stroke: var(--accent); stroke-width: 2; }
+.tl-line { stroke: var(--text); stroke-width: 1.5; }
+.tl-death { fill: var(--bad); }
+.tl-call { fill: none; stroke: var(--text-muted); opacity: .55; }
+.tl-muster { fill: var(--tl-surface); stroke: var(--c-boss); stroke-width: 1.5; }
+.tl-fought, .tl-fight { fill: var(--result, var(--text-muted)); stroke: var(--tl-surface); stroke-width: 1.5; }
+.tl-work { fill: var(--k-lore); stroke: var(--tl-surface); stroke-width: 1.5; }
+.tl-spell { fill: none; stroke: var(--text-muted); stroke-width: 4; stroke-linecap: round; }
+.tl-died { fill: none; stroke: var(--bad); stroke-width: 2; }
+/* A mark that opens something answers the pointer a little beyond its own edge. */
+.tl-mark { cursor: pointer; }
+.tl-mark > * { pointer-events: all; }
+.tl-mark:hover > :not(.tl-band), .tl-mark:focus-visible > :not(.tl-band) { stroke: var(--text); }
+.tl-mark:focus-visible, .tl-told:focus-visible { outline: none; }
+/* Ground, from safe to deepest: the colour of a place stepped light to dark, and a boss's
+   room in the colour of its boss. A band, a place on a map and a strip of where people
+   were all read on these four steps. */
+[data-ground="haven"] { --ground: color-mix(in srgb, var(--c-place) 22%, var(--tl-surface, var(--surface))); }
+[data-ground="field"] { --ground: color-mix(in srgb, var(--c-place) 58%, var(--tl-surface, var(--surface))); }
+[data-ground="labyrinth"] { --ground: color-mix(in srgb, var(--c-place) 80%, var(--text)); }
+[data-ground="boss"] { --ground: var(--c-boss); }
+.tl-band { fill: none; stroke: var(--ground); stroke-width: 12; }
+.tl-mark:hover > .tl-band, .tl-mark:focus-visible > .tl-band { stroke-width: 14; }
+/* A story line's marker is the bullet its line wears in the list below; pointing at
+   either fills both. */
+.tl-told { cursor: pointer; }
+.tl-told circle { fill: var(--tl-surface); stroke: var(--accent); stroke-width: 2; }
+.tl-told path { fill: none; stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 2; stroke-linecap: round; }
+.tl-told .tl-row { stroke: transparent; stroke-width: 8; stroke-linecap: butt; pointer-events: stroke; }
+.tl-told[data-lit] .tl-row, .tl-told:hover .tl-row, .tl-told:focus-visible .tl-row { stroke: var(--sunken); }
+.tl-told[data-lit] circle, .tl-told:hover circle, .tl-told:focus-visible circle { fill: var(--accent); }
+.story li[data-lit]::before { background: var(--accent); }
+.story li[data-lit] > .day { text-decoration: underline; text-underline-offset: .2em; }
+.timeline .note { margin: var(--space-2) 0 0; }
+@media (max-width: 600px) {
+    .tl-lane, .life .tl-lane { grid-template-columns: 4.25rem minmax(0, 1fr); gap: var(--space-2); }
+}
+
 /* ── Small screens ───────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
     body { font-size: 1.0625rem; }
@@ -877,6 +940,7 @@ main > section > p + p { margin-top: var(--space-4); }
 @media print {
     :root { color-scheme: light; --bg: #fff; --text: #111; }
     #modals, #tips, .world-sidebar, .fights { display: none !important; }
+    .timeline { break-inside: avoid; }
     html[data-modal] { overflow: visible; }
     body { font-size: 11pt; }
     .ref, [data-term] { text-decoration: none; color: inherit; }

@@ -179,6 +179,14 @@ function openFromAddress() {
 
 document.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const marker = event.target.closest('.modal-body svg [data-told]');
+    if (marker) {
+        event.preventDefault();
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        marker.closest('.modal-body').querySelector(`li[data-told="${marker.dataset.told}"]`)?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        light(marker);
+        return;
+    }
     // A tab is a place in the page's history: Back returns to the one before.
     const tabLink = event.target.closest('.floor-tabs [data-floor]');
     if (tabLink) {
@@ -339,6 +347,19 @@ document.addEventListener('focusin', event => {
 });
 document.addEventListener('focusout', () => closeTip());
 document.addEventListener('scroll', () => closeTip(), { capture: true, passive: true });
+
+// A lifeline's marker and the line of the life story it stands for carry one number.
+// Pointing at either lights both, and a click on the marker brings its line into view.
+let lit = [];
+function light(told) {
+    for (const el of lit) delete el.dataset.lit;
+    lit = told ? Array.from(told.closest('.modal-body').querySelectorAll(`[data-told="${told.dataset.told}"]`)) : [];
+    for (const el of lit) el.dataset.lit = '';
+}
+document.addEventListener('pointerover', event => {
+    const told = event.target.closest?.('.modal-body [data-told]') ?? null;
+    if (told ? !lit.includes(told) : lit.length > 0) light(told);
+});
 
 // Highlight the chapter currently crossing the upper third of the viewport, among its own tab's chapters.
 const chapterLinks = Array.from(document.querySelectorAll('.chapter-nav a[data-chapter]'));

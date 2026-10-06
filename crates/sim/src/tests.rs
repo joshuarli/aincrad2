@@ -525,3 +525,25 @@ fn relationship_memory_uses_its_actual_event_minute_without_other_private_histor
     w.time=SimTime(453);let private=w.record(ChronicleName::Misinformed,vec![PlayerId(1),PlayerId(2)],LocationId(0),None,None,600);w.relation_effect(PlayerId(1),PlayerId(2),RelRuleName::MisinformedMe,private,None);
     let view=w.observe(PlayerId(0));let memory=&view.relationships[0].memories[0];assert_eq!(memory.event,witnessed);assert_eq!(memory.time,SimTime(431));assert!(view.relationships.iter().flat_map(|relation|&relation.memories).all(|memory|memory.event!=private));assert!(w.journal(PlayerId(0)).iter().all(|entry|entry.event!=private));assert_eq!(w.observe(PlayerId(1)).relationships[0].memories[0].time,SimTime(453));
 }
+#[test]
+fn a_person_leaves_one_mark_for_each_day_they_are_asked_what_to_do_on() {
+    use crate::state::DayMark;
+    let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);
+    for id in 0..2 {w.setup_external(PlayerId(id),u16::try_from(id).unwrap()).unwrap();}
+    while let Some(asked)=w.advance_until_external() {if w.time>=SimTime(4*1440) {break;}let _=w.submit_external(asked,wait(360));}
+    for player in &w.players {
+        assert!(player.days.len()>=4,"four days of being asked leave four marks");
+        let first=player.days[0];
+        assert_eq!((first.day,first.level,first.wallet,first.held),(0,1,c.population.wallet,0),"the first mark is how they arrived");
+        assert!(player.days.windows(2).all(|pair|pair[0].day<pair[1].day),"one mark a day at most");
+        assert_eq!(u32::from(player.days.last().unwrap().day),player.last_review_day,"the last mark is of the last day they were asked on");
+    }
+    // What a day held at some hour is added to that day's mark and to no other.
+    let today=u16::try_from(w.time.day()).unwrap();
+    w.players[0].days=vec![DayMark {day:today-1,level:1,held:0,wallet:0}];
+    w.mark_drunk(PlayerId(0));assert_eq!(w.players[0].days[0].held,0,"yesterday's mark is not today's");
+    w.players[0].days.push(DayMark {day:today,level:1,held:DayMark::HOUSED,wallet:0});
+    w.mark_drunk(PlayerId(0));assert_eq!(w.players[0].days[1].held,DayMark::HOUSED|DayMark::DRUNK);
+    assert!(w.players[0].days[1].holds(DayMark::DRUNK)&&!w.players[0].days[1].holds(DayMark::WOUNDED));
+    w.validate_invariants().unwrap();
+}

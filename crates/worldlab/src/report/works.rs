@@ -41,7 +41,11 @@ pub(super) fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::
 pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {let count=count.into();format!("{count} {}",if count==1 {one} else {many})}
 
 impl<'a> Ctx<'a> {
-    fn chronicled(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
+    pub(super) fn chronicled(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
+    /// The works a tab would list were its stretch the whole of this history, each with its minute.
+    pub(super) fn listed_works(&self)->Vec<(EventId,SimTime)> {
+        works::shown(&self.works.works,|_|true,PER_FIELD,PER_KIND).into_iter().map(|work|(work.event,self.chronicled(work.event).time)).collect()
+    }
     fn work(&self,id:EventId)->&Work {self.works.of(id).expect("a mentioned work is one of the history's")}
     /// The field a work's chip is tinted by.
     pub(super) fn work_field(&self,id:EventId)->&'static str {self.work(id).field.name()}

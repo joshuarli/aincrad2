@@ -14,6 +14,7 @@ mod sheets;
 mod livelihood;
 mod works;
 mod things;
+mod timeline;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
@@ -382,6 +383,8 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     let saved=ctx.saved;let content=&saved.content;
     let mut out=String::from("<nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>Chapters</h3><ul>");
+    let timeline=tab.anchor_of("timeline");
+    write!(out,"<li><a href=\"#{timeline}\" data-chapter=\"{timeline}\">The run in time</a></li>").expect("string write");
     out.push_str(&board::nav(ctx,tab));
     out.push_str(&economy::nav(ctx,tab));
     for (index,chapter) in chapters.iter().enumerate() {
@@ -445,7 +448,9 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
     for (label,value) in [("Outcome",escape(ending)),("Survivors",format!("{survivors} of {}",world.players.len()))] {
         write!(story,"<div class=\"vital\"><dt class=\"label\">{label}</dt><dd>{value}</dd></div>").expect("string write");
     }
-    story.push_str("</dl></header><main class=\"column\">");
+    story.push_str("</dl>");
+    story.push_str(&ctx.timeline_figure(&tab.anchor_of("timeline")));
+    story.push_str("</header><main class=\"column\">");
     story.push_str(&ctx.board(&board::anchor(tab)));
     story.push_str(&ctx.economy_section(&economy::anchor(tab)));
     for (index,chapter) in chapters.iter().enumerate() {

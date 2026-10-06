@@ -162,10 +162,12 @@ pub(super) struct Ctx<'a> {
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
     /// What was made, sold, earned and spent, added up the first time it is asked for.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
+    /// The run's days and where each life was spent, read the first time either is drawn.
+    pub(super) timeline:OnceCell<a2_analysis::timeline::WorldTimeline>,pub(super) stays:OnceCell<Vec<Vec<a2_analysis::timeline::Stay>>>,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new()}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -188,13 +190,18 @@ impl<'a> Ctx<'a> {
     pub(super) fn reading(&self,reading:scales::Reading<'_>,subject:&str)->String {
         self.link(Ref::Term(Term::Scale(reading.scale().def.id)),Some(&reading.short()),Some(&reading.explain(subject)))
     }
+    /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
+    pub(super) fn key(&self,target:Ref)->String {
+        let key=target.key();
+        let mut library=self.library.borrow_mut();
+        if library.known.insert(key.clone()) {library.queued.push_back(target);}
+        key
+    }
+    /// The kept fight a chronicle event belongs to, where the run kept one.
+    pub(super) fn fight_of(&self,event:EventId)->Option<Ref> {self.battles.fights(&[event]).into_iter().next().map(|index|self.battles.targets[index])}
     /// `note` is said under the entry's own words in this one mention's tooltip.
     fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {
-        let key=target.key();
-        {
-            let mut library=self.library.borrow_mut();
-            if library.known.insert(key.clone()) {library.queued.push_back(target);}
-        }
+        let key=self.key(target);
         let label=escape(&label.map_or_else(||self.label(target),str::to_owned));
         match target {
             // Where someone stands changes from one tab to the next. A mention in the page says it;
@@ -476,13 +483,15 @@ impl<'a> Ctx<'a> {
         let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Who they are</h3>{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"),who.html("wide"));
         body.push_str(&self.livelihood(id));
         let life=self.biographies.lines(id);
+        write!(body,"<h3>Lifeline</h3>{}",self.lifeline(id,life)).expect("string write");
         if !life.is_empty() {
             body.push_str("<h3>Life story</h3><ol class=\"story\">");
             let opening=self.biographies.opening(id);
             write!(body,"<li>{}</li>",self.told(&opening.text,&opening.mentions)).expect("string write");
-            for line in life {
+            // A line carries the number its marker on the lifeline carries, so each can point at the other.
+            for (index,line) in life.iter().enumerate() {
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
-                write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)).expect("string write");
+                write!(body,"<li data-told=\"{index}\"><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)).expect("string write");
             }
             body.push_str("</ol>");
         }

@@ -168,7 +168,7 @@ fn player_backing(player: &Player) -> u64 {
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
         visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
-        making, larder, home, leisure, apothecary, medicine: _,
+        making, larder, home, leisure, apothecary, medicine: _, days,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -184,6 +184,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(injuries) + build_backing(build)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
         + making.backing() + larder.backing() + home.backing() + leisure.backing() + apothecary.backing()
+        + vec_backing(days)
 }
 
 fn sheet_backing(sheet: &crate::sheet::Sheet) -> u64 {
@@ -1187,7 +1188,16 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3000,232,136,36,144,112,2,6,4,8,20),"a person is 3,000 B, 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3024,232,136,36,144,112,2,6,4,8,20),"a person is 3,024 B, 24 B of it the handle of their day marks and 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+    }
+
+    #[test]
+    fn a_person_keeps_eight_bytes_for_each_day_they_were_asked_what_to_do_on() {
+        use crate::state::DayMark;
+        let mut world=world();let before=state_allocation_bound(&world);
+        world.players[0].days.reserve_exact(365);
+        assert_eq!(size_of::<DayMark>(),8,"a day, a level, what was held and a purse");
+        assert_eq!(state_allocation_bound(&world)-before,365*8,"a year of days is 2,920 B a person");
     }
 
     #[test]

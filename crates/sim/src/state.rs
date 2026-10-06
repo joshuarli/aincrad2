@@ -63,6 +63,29 @@ pub const MAX_HABITS:usize=4;
 pub const MAX_STACK_KINDS:i64=48;
 /// The most beliefs anyone holds, whatever the pack's limit and the person's memory.
 pub const MAX_BELIEFS:i64=256;
+/// How a person stood the first time they were asked what to do on one of their days:
+/// the level they were, what was in their purse and what they were carrying through it.
+/// A day spent wholly inside one long activity leaves no mark.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct DayMark { pub day:u16, pub level:u8,
+    /// Which of the states below held: the first four as the day began, the last at any hour of it.
+    pub held:u8, pub wallet:u32 }
+impl DayMark {
+    /// A home of their own.
+    pub const HOUSED:u8=1;
+    /// A wound that takes setting or never mends.
+    pub const WOUNDED:u8=1<<1;
+    /// A wound gone bad.
+    pub const INFECTED:u8=1<<2;
+    /// A nerve broken and not yet mended.
+    pub const STRAINED:u8=1<<3;
+    /// Drunk at some hour of the day.
+    pub const DRUNK:u8=1<<4;
+    pub fn holds(&self,state:u8)->bool {self.held&state!=0}
+}
+/// How many day marks a life makes room for at a time: marks are kept for the whole run,
+/// and doubling would leave up to half of a long life's allocation empty.
+pub(crate) const DAY_MARK_STEP:usize=32;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Player {
     pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life,
@@ -88,6 +111,8 @@ pub struct Player {
     pub habits:Vec<HabitState>,
     pub sheet:crate::sheet::Sheet,
     pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub leisure:crate::life::Leisure, pub apothecary:crate::life::Apothecary, pub medicine:crate::life::Medicine,
+    /// One mark for each day they were asked what to do on, ascending by day.
+    pub days:Vec<DayMark>,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

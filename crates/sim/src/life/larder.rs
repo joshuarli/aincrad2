@@ -240,6 +240,7 @@ impl World {
                     let larder=&mut self.players[id.index()].larder;
                     larder.tally.drunk_days=larder.tally.drunk_days.saturating_add(1);
                     if !std::mem::replace(&mut larder.been_drunk,true) {self.record(ChronicleName::FirstDrunk,vec![id],location,None,None,0);}
+                    self.mark_drunk(id);
                 }
             } else if !already&&had>=fare.tipsy_at(measure) {self.apply_condition(id,fare.tipsy,1);}
         }

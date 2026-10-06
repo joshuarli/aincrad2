@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=29;
+pub const SAVE_FORMAT:u32=30;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -132,7 +132,7 @@ impl World {
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default()});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
             let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id); self.players[id.index()].weapon=Some(weapon);
@@ -353,7 +353,7 @@ impl World {
     }
     fn daily_review(&mut self,id:PlayerId) {
         let day=self.time.day();if self.players[id.index()].last_review_day==day{return;}
-        self.players[id.index()].last_review_day=day;self.review_wealth(id);self.apply_pending_drift(id);self.observe_facts(id);self.observe_own_skills(id);
+        self.players[id.index()].last_review_day=day;self.mark_day(id);self.review_wealth(id);self.apply_pending_drift(id);self.observe_facts(id);self.observe_own_skills(id);
         let p=&mut self.players[id.index()];p.wealth_history.rotate_left(1);p.wealth_history[6]=p.wallet;
         for belief in &mut p.beliefs {let decay=self.content.facts[belief.key.kind.index()].decay_per_day;belief.confidence=Permille::new(i32::from(belief.confidence.get())-i32::from(decay));}
         let pinned:std::collections::BTreeSet<_>=p.mind.intention.iter().flat_map(|i|&i.assumptions).map(|a|FactKey::from(&a.fact)).collect();
@@ -361,6 +361,24 @@ impl World {
         let loyalty=self.content.runtime.trait_kind(TraitName::Loyalty).and_then(|id|p.traits.get(&id)).copied().unwrap_or(Permille::ZERO);
         for relation in &mut p.relations {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
 
+    }
+    /// Leaves the mark of how someone stands as one of their days begins.
+    fn mark_day(&mut self,id:PlayerId) {
+        let player=&self.players[id.index()];
+        let mut held=0;
+        if player.home.dwelling.is_some() {held|=DayMark::HOUSED;}
+        if player.injuries.iter().any(|injury|injury.lasting(&self.battle)) {held|=DayMark::WOUNDED;}
+        if player.injuries.iter().any(|injury|injury.infected) {held|=DayMark::INFECTED;}
+        if self.withdrawn(player) {held|=DayMark::STRAINED;}
+        let mark=DayMark {day:u16::try_from(self.time.day()).expect("a run's days fit a day mark"),level:player.body.level,held,wallet:player.wallet};
+        let days=&mut self.players[id.index()].days;
+        if days.len()==days.capacity() {days.reserve_exact(DAY_MARK_STEP);}
+        days.push(mark);
+    }
+    /// Notes on today's mark that someone was drunk at some hour of the day.
+    pub(crate) fn mark_drunk(&mut self,id:PlayerId) {
+        let today=self.time.day();
+        if let Some(mark)=self.players[id.index()].days.last_mut()&&u32::from(mark.day)==today {mark.held|=DayMark::DRUNK;}
     }
     pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None,grade:0});self.players[player.index()].unique_items.push(id);id}
     pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
@@ -410,6 +428,7 @@ impl World {
             if i64::try_from(p.inventory.len()).expect("stacks fit")>MAX_STACK_KINDS||p.unique_items.len()>16||p.commitments.len()>8||p.inbox.len()>32||p.beliefs.len()>self.belief_limit(p.id)||p.relations.len()>usize::from(self.content.tuning.relationship_limit).min(64) {return Err("per-player state budget violated".into());}
             if p.inventory.iter().any(|(kind,quantity)|kind.index()>=self.content.items.len()||*quantity==0)||p.unique_items.windows(2).any(|ids|ids[0]>=ids[1]) {return Err("inventory invariant violated".into());}
             if p.visited.windows(2).any(|ids|ids[0]>=ids[1])||p.explored_locations.windows(2).any(|ids|ids[0]>=ids[1])||p.rewarded_discoveries.windows(2).any(|ids|ids[0]>=ids[1])||p.visited.iter().chain(&p.explored_locations).chain(&p.rewarded_discoveries).any(|id|id.index()>=self.locations.len()) {return Err("personal location history violated".into());}
+            if p.days.windows(2).any(|pair|pair[0].day>=pair[1].day)||p.days.last().is_some_and(|mark|u32::from(mark.day)>self.time.day()) {return Err("day marks out of order".into());}
             if p.beliefs.windows(2).any(|pair|pair[0].key>=pair[1].key)||p.beliefs.iter().any(|b|b.key.kind.index()>=self.content.facts.len()) {return Err("belief ordering violated".into());}
             if p.relations.windows(2).any(|pair|pair[0].to>=pair[1].to)||p.relations.iter().any(|r|r.to.index()>=self.players.len()||r.memories.len()>4)||p.relations.iter().filter(|r|r.friend).count()>32 {return Err("relationship budget or ordering violated".into());}
             if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>a2_content::registry::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}

@@ -1,0 +1,158 @@
+//! Time made visible: the world's timeline under the masthead and the lifeline on a sheet.
+use super::*;
+use a2_analysis::timeline::{self,RaidStep};
+use a2_sim::state::Life;
+
+/// The world's timeline in a story panel.
+fn figure(story:&str)->&str {story.split("<figure id=\"").nth(1).expect("a timeline under the masthead").split("</figure>").next().unwrap()}
+/// A lane of a timeline by its name: the figure under the name, and its drawing.
+fn lane<'a>(timeline:&'a str,name:&str)->Option<(&'a str,&'a str)> {
+    let rest=timeline.split(&format!("<span class=\"tl-name\">{name}<small>")).nth(1)?;
+    let (figure,rest)=rest.split_once("</small>").unwrap();
+    Some((figure,rest.split("</svg>").next().unwrap()))
+}
+/// The keys the marks of a drawing open.
+fn marked(drawing:&str)->Vec<&str> {
+    drawing.split("<a class=\"tl-mark\" href=\"#").skip(1).map(|rest|{
+        let key=rest.split('"').next().unwrap();
+        assert!(rest.starts_with(&format!("{key}\" data-ref=\"{key}\"")),"a mark's address is its entry's key");key
+    }).collect()
+}
+/// A person's lifeline on their sheet.
+fn lifeline(sheet:&str)->&str {sheet.split("<h3>Lifeline</h3><div class=\"timeline life\">").nth(1).expect("a sheet has a lifeline").split("<h3>").next().unwrap()}
+
+#[test]
+fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_worlds() {
+    let (saved,html)=climb();
+    let (guide,story)=tab_panels(html,"floor-2");
+    assert!(guide.contains("<li><a href=\"#timeline\" data-chapter=\"timeline\">The run in time</a></li>"));
+    assert!(story.split("<main").next().unwrap().contains("<figure id=\"timeline\" class=\"timeline\""),"the timeline is part of the masthead");
+    let drawn=figure(story);let world=&saved.world;
+    let told=timeline::world_timeline(world,&saved.content);
+    let alive=world.players.iter().filter(|player|player.is_alive()).count();
+    assert_eq!(lane(drawn,"Alive").unwrap().0,format!("{alive} of {}",world.players.len()));
+    let (count,deaths)=lane(drawn,"Deaths").unwrap();
+    assert_eq!((count.parse::<usize>().unwrap(),deaths.matches("class=\"tl-death\"").count()),(world.players.len()-alive,world.players.len()-alive),"one square for each of the dead");
+    let mut fallen:Vec<String>=told.deaths.iter().map(|death|Ref::Player(death.player).key()).collect();fallen.sort();
+    let mut squares:Vec<String>=marked(deaths).into_iter().map(str::to_owned).collect();squares.sort();
+    assert_eq!(squares,fallen,"each square opens the one who died");
+    let (kept,fights)=lane(drawn,"Kept fights").unwrap();
+    assert_eq!(kept,format!("{} of {}",world.fights.len(),grouped(u64::from(world.fight_count))));
+    assert_eq!(marked(fights),world.fights.iter().map(|fight|Ref::Fight(fight.id).key()).collect::<Vec<_>>(),"every kept fight is a mark, in the order they were fought");
+    // The floors: the first fell at the tab before this one's moment and the second stands open.
+    let floors=lane(drawn,"Floors").unwrap().1;
+    let fell=saved.floors[0].time.day();
+    assert!(floors.contains(&format!(">Floor 1 · opened day 0 · fell day {fell}</text>"))&&floors.contains(&format!(">Floor 2 · opened day {fell} · standing</text>")),"{floors}");
+    assert_eq!(floors.matches("class=\"tl-floor\"").count(),2,"a floor nobody has opened is not drawn");
+    assert_eq!(marked(floors),vec![Ref::Boss(BossId(0)).key()],"the fall opens the boss where no fight of it was kept");
+    assert!(drawn.contains(&format!("aria-label=\"Days 0 to {}\"",world.time.day())));
+    // Nobody called a raid in these days, so no lane says anything of one.
+    assert!(told.raids.is_empty()&&lane(drawn,"Raids").is_none());
+}
+
+#[test]
+fn a_raid_is_ticks_for_its_calls_a_ring_for_its_muster_and_a_mark_that_opens_the_fight() {
+    let mut saved=fixture();
+    for minute in [100,200,300] {event(&mut saved,"raid-announced",vec![PlayerId(0)],minute);}
+    event(&mut saved,"raid-formed",vec![PlayerId(0),PlayerId(1)],340);
+    let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1)],350);
+    let fight=boss_fight(&saved,vec![attempt]);saved.world.fights.push(fight);
+    let told=timeline::world_timeline(&saved.world,&saved.content);
+    assert_eq!(told.raids.iter().map(|mark|(mark.step,mark.company)).collect::<Vec<_>>(),vec![(RaidStep::Called,1),(RaidStep::Called,1),(RaidStep::Called,1),(RaidStep::Mustered,2),(RaidStep::Fought,2)]);
+    let html=render(&saved);
+    let (count,raids)=lane(figure(&html),"Raids").unwrap();
+    assert_eq!(count,"1 mustered · 1 fought");
+    assert!(html.contains("aria-label=\"3 called, 1 mustered, 1 fought\""));
+    assert_eq!(raids.split("class=\"tl-call\" d=\"").nth(1).unwrap().split('"').next().unwrap().matches('M').count(),3,"a tick for each call");
+    assert!(raids.contains("<title>Day 0 · a company of 2 mustered at "));
+    assert_eq!(marked(raids),vec![Ref::Fight(FightId(0)).key()],"going through the door opens the fight");
+    assert!(raids.contains("data-kind=\"battle\" data-result=\"defeated\"><path class=\"tl-fought\""));
+}
+
+#[test]
+fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_tab() {
+    let (saved,html)=climb();
+    let entries=templates(html);
+    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+        let (_,story)=tab_panels(html,tab);let drawn=figure(story);
+        let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
+        assert!(drawn.contains(&format!("aria-label=\"Days 0 to {}\"",world.time.day())),"{tab} runs to its own day");
+        let dead=world.players.iter().filter(|player|!player.is_alive()).count();
+        assert_eq!(drawn.matches("class=\"tl-death\"").count(),dead,"{tab} counts the dead of its moment");
+        assert_eq!(drawn.matches("class=\"tl-fight\"").count(),world.fights.len());
+        let mut keys=marked(drawn);
+        for player in &world.players {
+            let sheet=entry_in(html,tab,&Ref::Player(player.id).key());
+            let life=lifeline(sheet);
+            keys.extend(marked(life));
+            // The line of a life is its own days and no later ones: the level and purse it shows are that moment's.
+            let (first,last)=(player.days.first().unwrap(),player.days.last().unwrap());
+            assert_eq!(lane(life,"Level").unwrap().0,format!("{} → {}",first.level,last.level));
+            assert_eq!(lane(life,"Purse").unwrap().0,format!("{} col",grouped(u64::from(last.wallet))));
+            assert!(u32::from(last.day)<=world.time.day());
+            match player.life {
+                Life::Dead {at,..}=>assert!(life.contains(&format!("<title>Died day {}</title>",at.day()))),
+                Life::Alive=>assert!(!life.contains("class=\"tl-died\""),"{tab}: someone alive at this moment has no end drawn"),
+            }
+        }
+        assert!(keys.len()>world.players.len());
+        for key in keys {assert_eq!(serves(key),1,"{tab}: the mark for {key} opens one entry of this tab");}
+    }
+    // Someone who died between the two moments ends in the later tab only.
+    let later=saved.world.players.iter().find(|player|matches!(player.life,Life::Dead {at,..} if at>saved.floors[0].time)).expect("someone died after the first fall");
+    let key=Ref::Player(later.id).key();
+    assert!(!lifeline(entry_in(html,"floor-1",&key)).contains("tl-died")&&lifeline(entry_in(html,"floor-2",&key)).contains("tl-died"));
+    // A kept fight that reads the same at both moments is stored once and serves both tabs.
+    let shared=entries.iter().filter(|(key,tabs,_)|key.starts_with('e')&&tabs.is_none()).count();
+    assert!(shared>0,"fights kept before the first fall are shared");
+    for (index,(key,_,body)) in entries.iter().enumerate() {
+        assert!(entries[..index].iter().all(|(known,_,other)|known!=key||other!=body),"{key} is stored once where it reads the same");
+    }
+}
+
+#[test]
+fn a_lifeline_shows_where_a_life_was_spent_what_it_held_and_a_marker_for_each_line_of_its_story() {
+    let (saved,html)=climb();let world=&saved.world;
+    let stays=timeline::stays(world,&saved.content);
+    let mut held=0;
+    for player in &world.players {
+        let sheet=entry_in(html,"floor-2",&Ref::Player(player.id).key());
+        let life=lifeline(sheet);
+        // Where: every place stood in is counted, and each band opens its place.
+        let mut places:Vec<_>=stays[player.id.index()].iter().map(|stay|stay.place).collect();places.sort();places.dedup();
+        let (count,bands)=lane(life,"Where").unwrap();
+        assert_eq!(count,if places.len()==1 {"1 place".to_owned()} else {format!("{} places",places.len())});
+        let banded=marked(bands);
+        assert!(!banded.is_empty()&&banded.iter().all(|key|places.iter().any(|place|Ref::Location(*place).key()==*key)),"a band is of a place they stood in");
+        // What they held: a row for each state some day of theirs carries, saying how many days.
+        for (state,name) in [(a2_sim::state::DayMark::HOUSED,"Housed"),(a2_sim::state::DayMark::WOUNDED,"Wounded"),(a2_sim::state::DayMark::DRUNK,"Drunk")] {
+            let days:u32=timeline::spells(&player.days,state).iter().map(|(from,to)|to-from+1).sum();
+            assert_eq!(lane(life,name).map(|(figure,_)|figure.to_owned()),(days>0).then(||format!("{days} d")),"{name}");
+            held+=days;
+        }
+        // The story: a marker for each line, carrying the number its line carries.
+        let lines=sheet.matches("<li data-told=\"").count();
+        assert_eq!(life.matches("<a class=\"tl-told\"").count(),lines);
+        for index in 0..lines {assert!(life.contains(&format!("href=\"#told-{index}\" data-told=\"{index}\""))&&sheet.contains(&format!("<li data-told=\"{index}\"><span class=\"day\">")));}
+    }
+    assert!(held>0,"some of two hundred people took a home, a wound or a drink in eight days");
+    // The page's script lights a marker with its line and brings the line into view.
+    let script=include_str!("../app.js");
+    assert!(script.contains("event.target.closest('.modal-body svg [data-told]')")&&script.contains("scrollIntoView"));
+}
+
+#[test]
+fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
+    let mut saved=fixture();
+    saved.world.time=SimTime(40*1440);
+    let player=&mut saved.world.players[0];
+    player.body.level=3;
+    player.days=(0..=40).map(|day|a2_sim::state::DayMark {day,level:if day<5 {1} else {3},held:0,wallet:100+u32::from(day)}).collect();
+    let ctx=context(&saved);
+    let sheet=sheet(&ctx,Ref::Player(PlayerId(0)));
+    let life=lifeline(&sheet);
+    let town=escape(&proper_name(&saved.content.locations[saved.content.population.start.index()].name));
+    assert!(unlinked(life).contains(&format!("Longest in one place: 40 days in {town}, days 0–40. Level 3 since day 5: 35 days without another. Nothing is told of days 0–40: 40 days.")),"{}",unlinked(life));
+    assert_eq!(lane(life,"Level").unwrap().0,"1 → 3");
+    assert_eq!(lane(life,"Where").unwrap().0,"1 place");
+}

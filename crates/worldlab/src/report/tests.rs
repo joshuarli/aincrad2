@@ -10,6 +10,33 @@ mod board;
 mod economy;
 mod livelihood;
 mod things;
+mod timeline;
+
+/// A real run of the shipped world with two tabs, and its page: seed 1 through four days,
+/// where floor 1's boss is recorded as fallen to the strongest of the living (the world's
+/// own doing of it: the boss's state, the way up, the chronicle), then on through the
+/// eighth day with floor 2 open and unfinished. Nothing else of the run is touched.
+fn climb()->&'static (SavedRun,String) {
+    static CLIMB:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
+    CLIMB.get_or_init(||{
+        let content=crate::test_support::content();let (pack,text)=battle();
+        let mut world=World::new(content,pack,1);
+        world.run_until(SimTime(4*1440));
+        let boss=content.floors[0].boss.expect("the first floor has a boss");
+        let by=world.players.iter().filter(|player|player.is_alive()).max_by_key(|player|(player.body.level,std::cmp::Reverse(player.id))).unwrap().id;
+        world.bosses[boss.index()].fallen=Some((world.time,by));
+        world.floors[1].opened=Some(a2_sim::state::Opening {at:world.time,by:Some(by)});
+        let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
+        world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0)});
+        world.validate_invariants().unwrap();
+        let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
+        world.run_until(SimTime(8*1440));
+        let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        let saved=SavedRun {root:"unused".into(),meta,content:world.content.as_ref().clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![first]};
+        let html=render(&saved);
+        (saved,html)
+    })
+}
 
 /// The shipped battle rules and their narration, compiled once.
 fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
@@ -1271,7 +1298,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     for term in [Term::Background(background.id),Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
     // The life story opens on who they were, before its first day.
     let story=unlinked(sheet.split("<h3>Life story</h3>").nth(1).unwrap());
-    assert!(story.starts_with(&format!("<ol class=\"story\"><li>{outside}, {} and hardy, afraid of insects</li><li><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
+    assert!(story.starts_with(&format!("<ol class=\"story\"><li>{outside}, {} and hardy, afraid of insects</li><li data-told=\"0\"><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
     // Each entry says what its kind of trait is, in the pack's words and the stats' own.
     let row=|text:&str,label:&str|text.split(&format!("<dt>{label}</dt><dd>")).nth(1).map(|rest|rest.split("</dd>").next().unwrap().to_owned());
     let entry=|term:Term|{let key=key(term);(sheet_in(&library,&key).split("data-eyebrow=\"").nth(1).unwrap().split('"').next().unwrap().to_owned(),entry_text(&library,&key))};
