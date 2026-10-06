@@ -17,6 +17,16 @@ struct EpisodeBefore {id:PlayerId,event_start:usize,col:u32,xp:u32,level:u8,inve
 
 impl World {
     pub fn apply(&mut self,id:PlayerId,turn:Turn)->TurnReport {
+        // A finished run is immutable; rejected requests after its end are no part of it.
+        if self.ended.is_some() {return self.apply_turn(id,turn);}
+        let gate=crate::instrumentation::action_gate(self,id,&turn.action);
+        let report=self.apply_turn(id,turn);
+        let result=report.action_failure.as_ref().map_or(Ok(()),|failure|Err(crate::instrumentation::Reason::from(failure)));
+        self.tallies.note(crate::instrumentation::Stage::ResolverAction,None,result);
+        if let Some((stage,boss))=gate {self.tallies.note(stage,boss,result);}
+        report
+    }
+    fn apply_turn(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         if self.ended.is_some()||!self.players.get(id.index()).is_some_and(Player::is_alive){return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         // In the middle of a fight there is one thing to do: choose. Nothing else is done
         // while it waits, and the choice is checked against what was offered.
@@ -52,6 +62,14 @@ impl World {
         Ok(None)
     }
     fn apply_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
+        let gate=crate::instrumentation::act_gate(&act).map(|(stage,boss)|(stage,boss.filter(|boss|boss.index()<self.bosses.len())));
+        let result=self.resolve_act(id,act);
+        let outcome=result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from);
+        self.tallies.note(crate::instrumentation::Stage::ResolverAct,None,outcome);
+        if let Some((stage,boss))=gate&&stage!=crate::instrumentation::Stage::BossCalled {self.tallies.note(stage,boss,outcome);}
+        result
+    }
+    fn resolve_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
         let location=self.players[id.index()].body.location;
         let retired=match &act {Act::Buy {vendor,item,..}|Act::Sell {vendor,item,..}=>self.content.is_retired(*vendor)||self.content.is_retired(*item),Act::BuyStock {vendor,..}|Act::SellStock {vendor,..}=>self.content.is_retired(*vendor),Act::TakeQuest {quest}|Act::TurnIn {quest}=>self.content.is_retired(*quest),Act::Use {kind,..}=>self.content.is_retired(*kind),Act::SetSkillSlot {skill,..}=>self.content.is_retired(*skill),Act::NpcService {vendor,..}=>self.content.is_retired(*vendor),Act::AnnounceRaid {boss,at,..}=>self.content.is_retired(*boss)||self.content.is_retired(*at),Act::Tell {facts,..}=>facts.iter().any(|f|self.content.is_retired(f.fact.kind)),_=>false};if retired{return Err(Failure::TargetUnavailable);}
         match act.clone() {
@@ -80,9 +98,10 @@ impl World {
                     let instances:Vec<_>=self.players[id.index()].unique_items.iter().copied().filter(|item_id|self.items[item_id.index()].kind==item&&self.players[id.index()].weapon!=Some(*item_id)&&self.players[id.index()].armor!=Some(*item_id)).take(usize::from(qty)).collect();
                     if instances.len()!=usize::from(qty){return Err(Failure::MissingItems);}
                     piece=instances.first().copied();
-                    for instance in instances{self.transfer_item(instance,ItemOwner::Destroyed);}
+                    for instance in instances {if self.items[instance.index()].maker.is_some() {self.tallies.note(crate::instrumentation::Stage::MadeSold,None,Ok(()));}self.transfer_item(instance,ItemOwner::Destroyed);}
                 }else{self.consume(id,item,qty)?;}
                 self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);
+                self.tallies.note_amount(crate::instrumentation::Stage::ItemsSold,None,Ok(()),u64::from(qty));
                 self.note_earned(id,self.content.items[item.index()].kind,price);
                 self.record(ChronicleName::Sell,vec![id],location,piece,None,i32::try_from(price).expect("validated price fits"));
             }
@@ -100,7 +119,7 @@ impl World {
             Act::TurnIn {quest}=>{let q=self.content.quests.get(quest.index()).ok_or(Failure::TargetUnavailable)?.clone();if q.location!=location{return Err(Failure::NotAtLocation);}
         if !self.players[id.index()].quests.contains(&quest){return Err(Failure::InvalidParams);}
         if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}self.pay_need(id,q.needs,q.quantity)?;self.players[id.index()].quests.retain(|q|*q!=quest);self.players[id.index()].completed_quests.push(quest);self.players[id.index()].completed_quests.sort();let item=self.create_item(q.reward,id);self.record(ChronicleName::QuestCompleted,vec![id],location,Some(item),None,i32::from(quest.0));}
-            Act::Equip {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon=Some(item),ItemKind::Armor=>self.players[id.index()].armor=Some(item),_=>return Err(Failure::InvalidParams)}}
+            Act::Equip {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}let made=instance.maker.is_some();match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon=Some(item),ItemKind::Armor=>self.players[id.index()].armor=Some(item),_=>return Err(Failure::InvalidParams)}if made {self.tallies.note(crate::instrumentation::Stage::MadeEquipped,None,Ok(()));}}
             Act::Use {kind,grade,on}=>self.use_remedy(id,kind,grade,on)?,
             Act::Belt {places}=>self.hang_belt(id,&places)?,
             Act::Practise {open}=>self.keep_practice(id,open)?,
@@ -329,11 +348,13 @@ impl World {
         let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         match activity.action.clone(){
-            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));
+            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,Err(if self.players[member.index()].is_alive() {crate::instrumentation::Reason::Fled}else{crate::instrumentation::Reason::Dead}));}}for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));
                 // Driven back before they were out of a safe place: that is the whole of the outing.
                 if self.content.locations[location.index()].safe {for &member in &members {self.expedition_home(member);}}
                 return self.finish_episode(id,activity,minutes,wins,before);}}
-                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record(ChronicleName::TravelArrived,members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));self.arrive(&members,to);
+                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record(ChronicleName::TravelArrived,members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,if self.players[member.index()].is_alive() {Ok(())}else{Err(crate::instrumentation::Reason::Dead)});}}
+                if let Some(raid)=self.players[id.index()].raid&&self.raids[raid.index()].active&&self.content.bosses[self.raids[raid.index()].boss.index()].location==to {self.tallies.note(crate::instrumentation::Stage::BossRoom,Some(self.raids[raid.index()].boss),Ok(()));}
+                self.arrive(&members,to);
                 self.expedition_arrived(&members,to);
                 // Coming to a wild place one of them had never stood in is told as that.
                 if first_steps&&!self.content.locations[to.index()].safe {for outing in self.outings_of(&members) {self.expedition_first_steps(outing,arrived);}}
@@ -348,29 +369,30 @@ impl World {
                 // A place searched without being driven off gives up its traps and its hidden rooms to those with the eye for them.
                 if !encounter.retreated {self.search_dungeon(&members,location,activity.id);}
                 self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
-            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,SkillName::Smithing,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,crate::world::MENDED_BY_HAND);}},
-            Action::Treat {patient,care}=>{if let Err(failure)=self.complete_treat(id,patient,care){self.players[id.index()].failures.push(failure);}},
+            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.note_completion(&Err(Failure::MissingItems));self.players[id.index()].failures.push(Failure::MissingItems);}else{self.note_completion(&Ok(()));self.mend_item(item,Some(id));self.grow_skill(id,SkillName::Smithing,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,crate::world::MENDED_BY_HAND);}},
+            Action::Treat {patient,care}=>{let result=self.complete_treat(id,patient,care);self.tallies.note(crate::instrumentation::Stage::TreatmentCompleted,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
             Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id);},
             Action::RestToHeal {..}=>{
                 self.rest(&members,minutes);self.slept(&members,minutes);
                 for &member in &members {let eased=self.convalesce(member,minutes);self.record(ChronicleName::Convalesced,vec![member],location,None,None,i32::from(eased));}
             },
             Action::WriteGuide {facts}=>{
-                let result=self.complete_write_guide(id,&facts);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
+                let result=self.complete_write_guide(id,&facts);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
             },
             Action::CopyGuide {item}=>{
-                let result=self.complete_copy_guide(id,item);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
+                let result=self.complete_copy_guide(id,item);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
             },
             Action::HangOut {slot}=>self.gossip(location,slot),
             Action::FightBoss=>self.attempt_boss(id,activity.id),
             Action::Wait {..}=>{},
             Action::BattleMove {..}=>unreachable!("a move in a fight is never an episode"),
-            Action::Make {recipe,item,patient,commission}=>{if let Err(failure)=self.complete_make(id,recipe,item,patient,commission){self.players[id.index()].failures.push(failure);}},
-            Action::Fish {water,..}=>{if let Err(failure)=self.complete_fish(id,water,minutes){self.players[id.index()].failures.push(failure);}},
-            Action::Relax {pastime,..}=>{if let Err(failure)=self.complete_relax(id,pastime,minutes){self.players[id.index()].failures.push(failure);}},
+            Action::Make {recipe,item,patient,commission}=>{let result=self.complete_make(id,recipe,item,patient,commission);self.tallies.note(crate::instrumentation::Stage::MakingOutput,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
+            Action::Fish {water,..}=>{let result=self.complete_fish(id,water,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
+            Action::Relax {pastime,..}=>{let result=self.complete_relax(id,pastime,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
         }
         self.finish_episode(id,activity,minutes,wins,before);
     }
+    fn note_completion(&mut self,result:&Result<(),Failure>) {self.tallies.note(crate::instrumentation::Stage::ResolverCompletion,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));}
     fn complete_write_guide(&mut self,id:PlayerId,facts:&[FactRef])->Result<(),Failure> {
         if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}
         let selected:Result<Vec<_>,_>=facts.iter().map(|fact|self.knowledge_of(id,&FactKey::from(fact)).ok_or(Failure::InvalidParams)).collect();

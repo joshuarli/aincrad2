@@ -218,11 +218,19 @@ pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<Locatio
     *view.frontier.get_or_init(|| {
         let visited = |id| view.map.been(id);
         let explored = |id| view.me.explored_locations.contains(&id);
-        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss && knows_location(view, content, l.id))
-            .filter(|l| !l.safe || !visited(l.id))
-            .filter(|l| risk(view, content, l.id) <= 0)
-            .filter(|l| !(l.id == view.me.location && view.last_outcome.as_ref().is_some_and(|outcome| matches!(outcome.action, Action::Explore))))
-            .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (explored(l.id), distance, visited(l.id), zone_danger(view, content, l.id).is_some(), l.id)))
+        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss)
+            .filter_map(|l| {
+                use crate::instrumentation::{Stage,Reason as R};
+                let ascent=content.runtime.floor_of(l.id)>content.runtime.floor_of(view.me.location);
+                let denied=|reason|{if ascent {view.note(Stage::AscentCandidate,None,Err(reason));}None};
+                if !knows_location(view,content,l.id) {return denied(R::UnknownRoom);}
+                if l.safe&&visited(l.id) {return denied(R::NoNeed);}
+                if risk(view,content,l.id)>0 {return denied(R::Risk);}
+                if l.id==view.me.location&&view.last_outcome.as_ref().is_some_and(|outcome|matches!(outcome.action,Action::Explore)) {return denied(R::NoNeed);}
+                let Some((_,distance))=route(view,content,l.id) else {return denied(R::UnknownRoute);};
+                if ascent {view.note(Stage::AscentCandidate,None,Ok(()));}
+                Some((explored(l.id),distance,visited(l.id),zone_danger(view,content,l.id).is_some(),l.id))
+            })
             .min().map(|(_, _, _, _, id)| id)
     })
 }
@@ -468,35 +476,44 @@ pub(super) fn joinable_raid(view: &Deliberation, content: &Content) -> Option<(B
 // A known meeting is joinable through an available conversation channel and a
 // subjective route that reaches the appointment before its advertised start.
 pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss: BossId) -> Option<(PlayerId, LocationId)> {
-    if view.me.raid.is_some() || raid_attendance(view, boss).is_some() { return None; }
-    let organizer = belief(view, content, FactName::RaidOrganizer, u32::from(boss.0), 0)
-        .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
-    let to = PlayerId(u32::try_from(organizer.value).ok()?);
-    if to == view.me.id || !view.relationships.with(to).is_none_or(|edge| edge.trust >= 0)
-        || !view.here.players.iter().any(|player| player.player == to)
-            && !view.relationships.is_friend(to)
-        || known_dead(view, to)
-        || !can_propose(view, content, to, &Proposal::RaidSignup { boss }) { return None; }
-    let kind = fact_kind(content, FactName::RaidMeeting)?;
-    view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.a == u32::from(boss.0)
-        && belief.confidence.get() >= content.tuning.assumption_confidence)
+    use crate::instrumentation::{Stage,Reason as R};
+    let no=|reason|view.note(Stage::BossSignupCandidate,Some(boss),Err(reason));
+    if view.me.raid.is_some()||raid_attendance(view,boss).is_some() {return {no(R::AlreadyGrouped);None};}
+    let Some(organizer)=belief(view,content,FactName::RaidOrganizer,u32::from(boss.0),0).filter(|belief|belief.confidence.get()>=content.tuning.assumption_confidence) else {return {no(R::UnknownOrganizer);None};};
+    let Ok(raw)=u32::try_from(organizer.value) else {return {no(R::UnknownOrganizer);None};};let to=PlayerId(raw);
+    if to==view.me.id {return {no(R::Duplicate);None};}
+    if !view.relationships.with(to).is_none_or(|edge|edge.trust>=0) {return {no(R::Distrusted);None};}
+    if !view.here.players.iter().any(|player|player.player==to)&&!view.relationships.iter().any(|edge|edge.player==to&&edge.friend) {return {no(R::NotAtLocation);None};}
+    if known_dead(view,to) {return {no(R::Dead);None};}
+    if !can_propose(view,content,to,&Proposal::RaidSignup {boss}) {return {no(R::BusyPromise);None};}
+    let Some(kind)=fact_kind(content,FactName::RaidMeeting) else {return {no(R::UnknownMeeting);None};};
+    let found=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==u32::from(boss.0)&&belief.confidence.get()>=content.tuning.assumption_confidence)
         .filter_map(|belief| {
-            let start = u32::try_from(belief.value).ok()?;
-            let at = LocationId(u16::try_from(belief.fact.b).ok()?);
-            let (_, minutes) = route(view, content, at)?;
-            if now(view).0 >= start || minutes > start - now(view).0 { return None; }
-            Some((start, at))
-        }).min().map(|(_, at)| (to, at))
+            let Ok(start)=u32::try_from(belief.value) else {return {no(R::UnknownMeeting);None};};
+            let Ok(raw)=u16::try_from(belief.fact.b) else {return {no(R::UnknownMeeting);None};};let at=LocationId(raw);
+            let Some((_,minutes))=route(view,content,at) else {return {no(R::UnknownRoute);None};};
+            if now(view).0>=start||minutes>start-now(view).0 {return {no(R::Late);None};}
+            view.note(Stage::BossSignupCandidate,Some(boss),Ok(()));Some((start,at))
+        }).min().map(|(_,at)|(to,at));
+    found
 }
 
 // Organizers need their own complete boss route before recruiting for that trip.
 // Both planned and opportunistic announcements yield to a reachable trusted
 // meeting; an existing attendance obligation also prevents competing pledges.
 pub(crate) fn can_announce_raid(view: &Deliberation, content: &Content, boss: BossId) -> bool {
-    let room = content.bosses[boss.index()].location;
-    commitment_slots_used(view) < 8 && view.me.raid.is_none() && u16::from(view.me.level) >= content.bosses[boss.index()].raid_min_level
-        && !believes_fallen(view, content, boss) && knows_location(view, content, room) && route(view, content, room).is_some()
-        && raid_attendance(view, boss).is_none() && joinable_raid_meeting(view, content, boss).is_none()
+    use crate::instrumentation::{Reason as R,Stage};
+    let room=content.bosses[boss.index()].location;
+    let reason=if commitment_slots_used(view)>=8 {Some(R::BusyPromise)}
+        else if view.me.raid.is_some() {Some(R::AlreadyGrouped)}
+        else if u16::from(view.me.level)<content.bosses[boss.index()].raid_min_level {Some(R::UnderLevel)}
+        else if believes_fallen(view,content,boss) {Some(R::BossFallen)}
+        else if !knows_location(view,content,room) {Some(R::UnknownRoom)}
+        else if route(view,content,room).is_none() {Some(R::UnknownRoute)}
+        else if raid_attendance(view,boss).is_some() {Some(R::BusyPromise)}
+        else if joinable_raid_meeting(view,content,boss).is_some() {Some(R::Duplicate)}else{None};
+    view.binding_refusal.set(reason);
+    view.note(Stage::BossCallCandidate,Some(boss),reason.map_or(Ok(()),Err));reason.is_none()
 }
 
 pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Selector) -> Option<LocationId> {
@@ -507,7 +524,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::UnsearchedPlace => life::water::unsearched_place(view, content),
         Selector::CatchBuyerLocation => life::water::catch_buyer_location(view, content),
         Selector::KnownWeaponVendorLocation => weapon_supply(view, content).map(|(location, _, _)| location),
-        Selector::WorkStation => station_town(view, content, choose_recipe(view, content, false)?.station),
+        Selector::WorkStation => station_town(view, content, choose_recipe_in(view, content, false)?.station),
         Selector::CraftMaterialZone => craft_material_zone(view, content),
         Selector::CraftSupplyLocation => supply_run(view, content).map(|(location, _, _)| location),
         Selector::DearestStockTown => dearest_stock_town(view, content),

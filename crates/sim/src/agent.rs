@@ -34,7 +34,8 @@ pub use actions::{decide_view,decide_with_evidence_view};
 pub use life::Candidate;
 pub(crate) use routes::{willing_to_party_view,can_announce_raid,standing_boss};
 pub(crate) use scoring::input;
-pub(crate) use careers::review_in_view;
+pub(crate) use careers::{review_in_view,review_counted_in_view};
+pub(crate) use actions::decide_counted_view;
 pub(crate) use social::reply_reasons_view;
 #[cfg(test)] mod fixtures;
 
@@ -104,6 +105,9 @@ pub struct RetentionScore {
 /// part of any state, and it reads nothing an observation does not hold.
 pub(crate) struct Deliberation<'a, 'v> {
     observation: &'a AgentView<'v>,
+    diagnostics: Option<&'a crate::instrumentation::DecisionTallies>,
+    binding_refusal:std::cell::Cell<Option<crate::instrumentation::Reason>>,
+    diagnostic_boss:OnceCell<Option<BossId>>,
     content: &'a Content,
     routes: OnceCell<Vec<Option<(u32, LocationId)>>>,
     known: OnceCell<Vec<bool>>,
@@ -119,9 +123,19 @@ pub(crate) struct Deliberation<'a, 'v> {
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
-        Deliberation { observation, content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
+        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()] }
     }
+    pub(crate) fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
+    #[inline]
+    pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics {counts.note(stage,boss,result);}}
+    // Diagnostic attribution asks for the same subjective front for many candidates.
+    // The view and pack are borrowed for this call, so one answer remains valid.
+    fn diagnostic_boss(&self,content:&Content)->Option<BossId> {self.same_pack(content);*self.diagnostic_boss.get_or_init(||standing_boss(self,content).map(|boss|boss.id))}
+    fn binding_option<T>(&self,value:Option<T>,reason:crate::instrumentation::Reason)->Option<T> {if value.is_none()&&self.binding_refusal.get().is_none() {self.binding_refusal.set(Some(reason));}value}
+    fn binding_none<T>(&self,reason:crate::instrumentation::Reason)->Option<T> {self.binding_refusal.set(Some(reason));None}
+    #[inline]
+    pub(crate) fn gate(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,allowed:bool,reason:crate::instrumentation::Reason)->bool {self.note(stage,boss,if allowed {Ok(())} else {Err(reason)});allowed}
     /// Answers are kept for the pack the deliberation was opened with and no other.
     fn same_pack(&self, content: &Content) { assert!(std::ptr::eq(self.content, content), "a deliberation answers for one pack"); }
     fn shortest_routes(&self, content: &Content) -> &[Option<(u32, LocationId)>] { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
@@ -218,6 +232,37 @@ mod tests {
                 assert_eq!(belief(&view, &content, FactName::ZoneDanger, location, 0).map(|held| held.value), Some(i32::try_from(location + 2).unwrap()));
             }
             assert_eq!(belief(&view, &content, FactName::ZoneDanger, 3, 0), None);
+        }
+    }
+}
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+    use crate::instrumentation::{DecisionTallies,Tallies,Stage,Reason as Diagnostic};
+    #[test]
+    fn boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged() {
+        let mut content=fixtures::pack();
+        content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:8,raid_min_size:2});
+        for (level,known,way,reason) in [(3,true,true,Some(Diagnostic::UnderLevel)),(8,false,false,Some(Diagnostic::UnknownRoom)),(8,true,false,Some(Diagnostic::UnknownRoute)),(8,true,true,None)] {
+            let mut actor=fixtures::view();actor.me.level=level;if !way {actor.here.routes.clear();}if known {actor.map.places.push(LocationId(1));}
+            let seen=fixtures::subjective(&actor,&mut content);let mut local=DecisionTallies::default();let viewed=Deliberation::counted(&seen,&content,Some(&local));
+            assert_eq!(can_announce_raid(&viewed,&content,BossId(0)),reason.is_none());
+            let mut tallies=Tallies::new(1);tallies.merge(&mut local);let counted=tallies.boss(BossId(0),Stage::BossCallCandidate);
+            assert_eq!(counted.attempts,1);if let Some(reason)=reason {assert_eq!(counted.refused(reason),1);}else{assert_eq!(counted.passed,1);}
+            let local=DecisionTallies::default();assert_eq!(decide_counted_view(&seen,&content,&local).0,decide_view(&seen,&content));
+        }
+    }
+    #[test]
+    fn ascent_candidates_count_unknown_routes_and_risk_where_they_are_filtered() {
+        let mut content=fixtures::pack();
+        let floor=|number,locations|a2_content::FloorDef {number,locations,monsters:Vec::new(),boss:None,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+        content.floors=vec![floor(1,vec![LocationId(0)]),floor(2,vec![LocationId(1),LocationId(2)])];
+        for (known,way,danger,expected) in [(false,false,1,Some(Diagnostic::UnknownRoom)),(true,false,1,Some(Diagnostic::UnknownRoute)),(true,true,9,Some(Diagnostic::Risk)),(true,true,1,None)] {
+            let mut actor=fixtures::view();actor.beliefs=vec![fixtures::zone_belief(1,danger),fixtures::zone_belief(2,danger)];if known {actor.map.places.extend([LocationId(1),LocationId(2)]);}if !way {actor.here.routes.clear();}
+            let seen=fixtures::subjective(&actor,&mut content);let mut local=DecisionTallies::default();let destination=routes::frontier(&Deliberation::counted(&seen,&content,Some(&local)),&content);
+            let mut tallies=Tallies::new(0);tallies.merge(&mut local);let counted=tallies.count(Stage::AscentCandidate);assert_eq!(counted.attempts,2);
+            if let Some(reason)=expected {assert_eq!(counted.refused(reason),2);assert!(destination.is_none());}else{assert_eq!(counted.passed,2);assert_eq!(destination,Some(LocationId(1)));}
         }
     }
 }

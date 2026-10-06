@@ -628,6 +628,36 @@ several worlds may share a pack, but each world's bound charges the complete pac
 
 World-owned state is counted in the same bound but not per player:
 
+- **Gate tallies.** No per-player state. On the native 64-bit target, `Tallies` is
+  48 B inline, each authored boss adds a 24 B sparse-row handle, each allocated
+  global enum cell is 8 B, and each allocated boss `(stage, refusal, count)` slot
+  is 16 B. Exact resident bytes are
+  `48 + 8 × global_cell_capacity + 24 × boss_table_capacity + 16 × Σ boss_row_capacity`;
+  `Tallies::state_bytes` reports this and the allocation bound includes its backing.
+  Keys come only from fixed domain enums, so the maximum row count is bounded by
+  the pack's boss count and enum sizes, independently of run duration. Each native
+  review/decision borrows one reusable world-owned dense array of `u32` enum counts,
+  touched keys held inline with a spill vector, and sparse per-boss working counts.
+  Only touched cells are cleared after applying their counts. This working allocation
+  is skipped by serialization, and clones/restores start with empty working capacity;
+  no diagnostic data reaches a controller. `World::instrumentation_state_bytes`
+  adds the 16 B scratch handle and, once allocated, a 17,560 B collector plus
+  `2 × spill_key_capacity + 16 × working_boss_key_capacity` to the saved aggregate
+  bytes above on this target. The memory
+  bound includes these allocations. Snapshot serialization
+  uses compact integers for the fixed global cells and occupied boss rows. Weekly rows are owned
+  by the native run writer, not by `World`.
+  Each stage counts a specific predicate or candidate invocation once with one
+  immediate refusal or a pass. Recipe knowledge, output stock room, station
+  availability/price, treatment quality/price/availability, and offer prerequisites,
+  scoring/resources/cooldowns are separate denominators. Boss goals count adoptions;
+  calls count announcements; signups count requests; arrivals count attendance duties;
+  musters count processed calls; attempts and wins count resolved fights. The
+  formed-per-called rate divides formed raids by successful announcements, including
+  calls that expired or were withdrawn before muster. Qualification counts subjective
+  decision gates; the resolver does not enforce a minimum-level muster gate. An absent
+  caller can still have a successful muster through the normal successor rule.
+
 - **Kept fights.** At most `retained-fights` (64 shipped) records, each 288 B inline plus
   backing for the setup, choices, players, events and rewards. The battle log is produced
   by resolving the setup again; reward receipts preserve the XP, currency and loot
@@ -715,3 +745,14 @@ battle engine.
   stored, not serialized, and reads only what the observation holds. A helper that
   asks such a question takes the deliberation; a new one must be opened for any other
   observation, including a modified copy.
+
+Gate disposition counts do not add made-origin state. `making-collected` counts batch
+collection actions. `made-sold`, `made-equipped` and `made-transferred` count transactions
+of unique items bearing the existing maker metadata, including workmanship on an item;
+repeated transactions are counted again. `items-sold` counts item units sold to shops,
+`items-used` counts food, drink and remedies used, and `funnel.items.held_units` counts
+physical item units in all player and dwelling holdings and non-destroyed unique items,
+including dead players. Belt, lot and equipment references add no extra physical units.
+Bulk stocks and parts have different units and are outside these item totals. Fungible
+holdings erase origin, so these counts cannot be divided into an individual made output's
+completion probability or treated as exclusive sold/used/kept fates.

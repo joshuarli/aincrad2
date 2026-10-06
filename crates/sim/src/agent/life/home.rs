@@ -128,9 +128,11 @@ fn night_now(view:&AgentView<'_>,content:&Content)->Option<u8> {
 /// weeks of what it costs beyond the bunks. `than` is the home they have, which only
 /// something that suits them better, or as well and more comfortably, is worth
 /// leaving, and only with the pack's weeks of its rent in hand.
-fn door<'a>(view:&'a AgentView<'_>,content:&Content,spare:u32,than:Option<&HomeStatus>)->Option<&'a DwellingQuote> {
+fn door<'a>(view:&'a Deliberation,content:&Content,spare:u32,than:Option<&HomeStatus>)->Option<&'a DwellingQuote> {
     let quotes=&view.here.life.housing.dwellings;
-    if !quotes.iter().any(|quote|quote.open&&quote.due<=spare) {return None;}
+    if !quotes.iter().any(|quote|quote.open&&quote.due<=spare) {
+        for quote in quotes {view.note(crate::instrumentation::Stage::HousingCandidate,None,Err(if quote.open {crate::instrumentation::Reason::InsufficientCol}else{crate::instrumentation::Reason::NoVacancy}));}return None;
+    }
     let weeks=i64::from(content.household.reserve_weeks);
     let friends=friends(view);
     let purse=means(view,content);
@@ -141,13 +143,17 @@ fn door<'a>(view:&'a AgentView<'_>,content:&Content,spare:u32,than:Option<&HomeS
     };
     // Someone hard up takes a worse night for a cheaper week: it is better than the ground they are headed for.
     let cheaper=|quote:&DwellingQuote|purse.hard_up()&&i64::from(reckoned_weekly(view,content,quote,&friends))<bunks;
-    let within=|quote:&&DwellingQuote|quote.open&&than.is_none_or(|home|home.dwelling!=quote.dwelling)&&i64::from(spare)>=covered(quote)
-        &&(than.is_some()||cheaper(quote)||slept.is_none_or(|now|night_in(view,content,content.dwellings[quote.dwelling.index()].comfort)>=now));
-    if !quotes.iter().any(|quote|within(&quote)) {return None;}
+    let within=|quote:&&DwellingQuote|{
+        use crate::instrumentation::{Stage,Reason as R};
+        let reason=if !quote.open {Some(R::NoVacancy)}else if than.is_some_and(|home|home.dwelling==quote.dwelling) {Some(R::NoNeed)}
+            else if quote.due>spare {Some(R::InsufficientCol)}else if i64::from(spare)<covered(quote) {Some(R::Reserve)}
+            else if !(than.is_some()||cheaper(quote)||slept.is_none_or(|now|night_in(view,content,content.dwellings[quote.dwelling.index()].comfort)>=now)) {Some(R::WorseHome)}else{None};
+        view.note(Stage::HousingCandidate,None,reason.map_or(Ok(()),Err));reason.is_none()
+    };
     let held=than.map(|home|{let def=&content.dwellings[home.dwelling.index()];(suits(view,content,def,&home.housemates,&friends),home.comfort)});
     quotes.iter().filter(within).map(|quote|(quote,&content.dwellings[quote.dwelling.index()]))
         .map(|(quote,def)|(quote,suits(view,content,def,&quote.tenants,&friends),def.comfort))
-        .filter(|(_,suit,comfort)|held.is_none_or(|(now,had)|*suit>now||*suit==now&&*comfort>had))
+        .filter(|(_,suit,comfort)|view.gate(crate::instrumentation::Stage::HousingOffer,None,held.is_none_or(|(now,had)|*suit>now||*suit==now&&*comfort>had),crate::instrumentation::Reason::WorseHome))
         .min_by_key(|(quote,suit,_)|(std::cmp::Reverse(*suit),quote.weekly,quote.dwelling)).map(|(quote,..)|quote)
 }
 

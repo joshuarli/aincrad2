@@ -14,6 +14,37 @@ pub struct Metrics {
 pub fn measure(world: &World, content: &Content) -> Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
+    values.insert("funnel.boss_count".into(),i64::try_from(content.bosses.len()).expect("boss count fits metrics"));
+    for stage in a2_sim::instrumentation::Stage::ALL {
+        let counts=world.tallies.count(stage);
+        values.insert(format!("funnel.{}.attempts",stage.name()),i64::try_from(counts.attempts).expect("gate attempts fit metrics"));
+        values.insert(format!("funnel.{}.passed",stage.name()),i64::try_from(counts.passed).expect("gate passes fit metrics"));
+        if counts.attempts>0 {values.insert(format!("funnel.{}.rate_permille",stage.name()),mul_div(i64::try_from(counts.passed).expect("gate passes fit"),1000,i64::try_from(counts.attempts).expect("gate attempts fit")));}else{metrics.unavailable.push(format!("funnel.{}.rate_permille",stage.name()));}
+        for (reason,count) in counts.reasons {values.insert(format!("funnel.{}.refused.{}",stage.name(),reason.name()),i64::try_from(count).expect("gate refusals fit metrics"));}
+        for boss in &content.bosses {
+            let counts=world.tallies.boss(boss.id,stage);
+            if counts.attempts==0 {continue;}
+            let prefix=format!("funnel.boss{}.{}",boss.id.0,stage.name());
+            values.insert(format!("{prefix}.attempts"),i64::try_from(counts.attempts).expect("boss attempts fit metrics"));
+            values.insert(format!("{prefix}.passed"),i64::try_from(counts.passed).expect("boss passes fit metrics"));
+            values.insert(format!("{prefix}.rate_permille"),mul_div(i64::try_from(counts.passed).expect("boss passes fit"),1000,i64::try_from(counts.attempts).expect("boss attempts fit")));
+            for (reason,count) in counts.reasons {values.insert(format!("{prefix}.refused.{}",reason.name()),i64::try_from(count).expect("boss refusal count fits"));}
+        }
+    }
+    for boss in &content.bosses {
+        let called=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossCalled).passed;
+        let formed=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossMuster).passed;
+        if called>0 {values.insert(format!("funnel.boss{}.formed_per_called_permille",boss.id.0),mul_div(i64::try_from(formed).expect("formed raids fit"),1000,i64::try_from(called).expect("calls fit")));}else{metrics.unavailable.push(format!("funnel.boss{}.formed_per_called_permille",boss.id.0));}
+    }
+    let mut held_items=world.items.iter().filter(|item|item.owner!=a2_sim::ItemOwner::Destroyed).count() as u64;
+    for player in &world.players {held_items+=player.inventory.values().map(|quantity|u64::from(*quantity)).sum::<u64>()+player.larder.pantry.iter().map(|held|u64::from(held.qty)).sum::<u64>();}
+    for dwelling in &world.dwellings {
+        for good in dwelling.store.iter().map(|lot|&lot.good).chain(dwelling.sale.iter().map(|lot|&lot.good)) {
+            held_items+=match good {a2_protocol::Good::Items {qty,..}|a2_protocol::Good::Graded {qty,..}=>u64::from(*qty),_=>0};
+        }
+    }
+    values.insert("funnel.items.held_units".into(),i64::try_from(held_items).expect("held items fit metrics"));
+    values.insert("instrumentation.state_bytes".into(),i64::try_from(world.instrumentation_state_bytes()).expect("instrumentation bytes fit metrics"));
     values.insert("players".into(), world.players.len() as i64);
     values.insert("day".into(), i64::from(world.time.day()));
     values.insert("deaths".into(), world.players.iter().filter(|player| !player.is_alive()).count() as i64);

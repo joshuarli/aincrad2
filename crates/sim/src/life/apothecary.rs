@@ -249,6 +249,7 @@ impl World {
         if poultice&&!sets&&!draws {return Err(Failure::InvalidParams);}
         let cut=self.lots_cut(by,kind,grade,1);
         self.take_graded(by,kind,grade,1)?;
+        self.tallies.note(crate::instrumentation::Stage::ItemsUsed,None,Ok(()));
         self.note_lots_used(id,&cut);
         self.clear_belt(by);
         let care=if id==by {1000}else{1000+i64::from(self.aid_level(by))*i64::from(content.apothecary.aid_care)};
@@ -320,7 +321,10 @@ impl World {
             let grade=self.players[id.index()].apothecary.belt.iter().find(|place|place.0==kind).expect("what was used hung on the belt").1;
             let reached=self.belt_reach(&self.players[id.index()],kind,grade);
             let cut=self.lots_cut(id,kind,grade,spent);
+            let before=self.players[id.index()].larder.pantry.iter().filter(|held|held.kind==kind&&held.grade==grade).map(|held|u64::from(held.qty)).sum::<u64>();
             self.spend_use(id,kind,grade,spent).expect("what was used was held");
+            let after=self.players[id.index()].larder.pantry.iter().filter(|held|held.kind==kind&&held.grade==grade).map(|held|u64::from(held.qty)).sum::<u64>();
+            self.tallies.note_amount(crate::instrumentation::Stage::ItemsUsed,None,Ok(()),before.checked_sub(after).expect("using a remedy cannot add one"));
             self.note_lots_used(id,&cut);
             self.clear_belt(id);
             let Some(remedy)=content.remedy_kind(kind) else {continue;};

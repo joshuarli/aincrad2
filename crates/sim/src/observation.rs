@@ -147,6 +147,9 @@ impl World {
     pub(crate) fn offer_opportunities_view(&self,view:&crate::view::AgentView<'_>)->Vec<Opportunity> {
         crate::storylet::offers_view(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).collect()
     }
+    pub(crate) fn counted_offer_opportunities_view(&self,view:&crate::view::AgentView<'_>,diagnostics:&crate::instrumentation::DecisionTallies)->Vec<Opportunity> {
+        crate::storylet::offers_counted_view(view,&self.content,self.seed,diagnostics).into_iter().filter(|offer|{let available=self.offer_available(offer);diagnostics.note(crate::instrumentation::Stage::OfferCooldown,None,if available {Ok(())}else{Err(crate::instrumentation::Reason::Duplicate)});available}).collect()
+    }
     fn journal_reason(&self,reason:&Reason)->String {
         let description=match &reason.reference {
             ReasonRef::Consideration {name,..}=>name.clone(),

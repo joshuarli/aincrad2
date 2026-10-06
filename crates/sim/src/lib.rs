@@ -4,6 +4,7 @@ pub mod rng;
 pub mod state;
 pub mod memory;
 pub mod cognition_metrics;
+pub mod instrumentation;
 pub mod world;
 pub mod agent;
 pub mod view;

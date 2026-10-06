@@ -221,6 +221,7 @@ impl World {
     /// nobody dressed). Whatever infection there was went with it. Returns the loss as a
     /// chronicle value.
     fn lose_limb(&mut self,id:PlayerId,part:u8,quality:u8)->i32 {
+        self.tallies.note(crate::instrumentation::Stage::TreatmentLost,None,Err(crate::instrumentation::Reason::Late));
         self.end_infection(id,0);
         let mut gone=self.parts_below(part);gone.push(part);
         let worn:Vec<ItemId>=self.players[id.index()].injuries.iter().filter(|known|gone.contains(&known.part)).filter_map(|known|known.prosthetic).collect();
@@ -238,6 +239,7 @@ impl World {
     /// told, then the death, with whoever of their company is by them as its witnesses
     /// and heirs. The company they leave is put in order as an episode's end would.
     fn medical_death(&mut self,id:PlayerId,told:ChronicleName,cause:i32) {
+        self.tallies.note(crate::instrumentation::Stage::TreatmentLost,None,Err(crate::instrumentation::Reason::Late));
         let location=self.players[id.index()].body.location;
         let by:Vec<PlayerId>=self.group_members(id).into_iter().filter(|member|self.players[member.index()].body.location==location).collect();
         let heirs:Vec<PlayerId>=by.iter().copied().filter(|member|*member!=id).collect();

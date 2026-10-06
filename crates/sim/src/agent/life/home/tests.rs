@@ -381,3 +381,18 @@ fn a_weapon_kept_at_home_is_fetched_when_the_one_carried_is_gone() {
     heir.here.life.housing.dwellings[GARRET.index()].left=vec![Good::Item {item:ItemId(40)},Good::Stock {stock:a2_base::Stock::Metal,amount:3}];
     assert_eq!(acts(&heir,&content),[vec![Act::Take {goods:Bundle {goods:vec![Good::Item {item:ItemId(40)}]}}]]);
 }
+
+#[test]
+fn housing_diagnostics_count_the_actual_reserve_and_suitability_vetoes() {
+    use crate::instrumentation::{DecisionTallies,Tallies,Stage,Reason as R};
+    let mut content=content();
+    for (col,closed,reason) in [(0,false,Some(R::InsufficientCol)),(10_000,true,Some(R::NoVacancy)),(89,false,Some(R::Reserve)),(90,false,None)] {
+        let mut actor=townsperson(&content,col);if closed {for quote in &mut actor.here.life.housing.dwellings {quote.open=false;}}
+        let seen=subjective(&actor,&mut content);let mut local=DecisionTallies::default();let considered=Deliberation::counted(&seen,&content,Some(&local));
+        let selected=door(&considered,&content,col,None).map(|quote|quote.dwelling);
+        let mut tallies=Tallies::new(0);tallies.merge(&mut local);
+        assert_eq!(tallies.count(Stage::HousingCandidate).attempts,4);
+        if let Some(reason)=reason {assert_eq!(selected,None);assert!(tallies.count(Stage::HousingCandidate).refused(reason)>0);}
+        else {assert_eq!(selected,Some(DORMITORY));assert!(tallies.count(Stage::HousingOffer).passed>0);}
+    }
+}

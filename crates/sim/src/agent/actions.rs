@@ -64,7 +64,11 @@ pub(super) fn commission_work(view: &Deliberation, content: &Content, commitment
     let (recipe, item) = commitment.obligations.iter().filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .find_map(|obligation| if let ObligationDuty::Make { recipe, item } = obligation.duty { Some((recipe, item)) } else { None })?;
     let def = content.recipes.get(recipe.index())?;
-    if !can_follow(view, content, def) || item.is_some_and(|item| !view.me.inventory.iter().any(|entry| entry.item == Some(item))) || shortfall(view, content, def).total() > 0 { return None; }
+    use crate::instrumentation::{Stage,Reason as Diagnostic};
+    if !view.gate(Stage::MakingRecipe,None,can_follow(view,content,def),Diagnostic::UnknownRecipe) {return None;}
+    if item.is_some_and(|item|!view.me.inventory.iter().any(|entry|entry.item==Some(item))) {view.note(Stage::MakingMaterials,None,Err(Diagnostic::MissingItems));return None;}
+    let short=shortfall(view,content,def);
+    if !view.gate(Stage::MakingMaterials,None,short.total()==0,if short.fuel.iter().any(|amount|*amount>0) {Diagnostic::MissingFuel}else{Diagnostic::MissingKeys}) {return None;}
     if station_here(view, def.station).is_some() { return Some(Action::Make { recipe, item, patient: None, commission: Some(commitment.id) }); }
     let workshop = station_town(view, content, def.station)?;
     route(view, content, workshop).map(|(to, _)| Action::Travel { to })
@@ -78,7 +82,9 @@ pub(super) fn attend(view: &Deliberation, content: &Content, commitment: Commitm
     if !matches!(c.state, CommitmentState::Accepted | CommitmentState::Active) { return None; }
     if let Some(work) = commission_work(view, content, c) { return Some(work); }
     if let Some(location) = &c.location && *location != view.me.location {
-        return route(view, content, *location).map(|(to, _)| Action::Travel { to });
+        let way=route(view,content,*location);
+        view.note(crate::instrumentation::Stage::CommitmentAttendance,match c.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if way.is_some() {Ok(())}else{Err(crate::instrumentation::Reason::UnknownRoute)});
+        return way.map(|(to,_)|Action::Travel {to});
     }
     // Once attendance has started, another participant's arrival or the deadline
     // resolves it. Polling the already-passed start cannot hasten either event.
@@ -211,7 +217,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     // Nobody follows a leader through a door they are not up to; what the door asks is its own boss's ask.
     let asked = view.me.raid.as_ref().map(|raid| raid.boss).or_else(|| content.bosses.iter().find(|boss| boss.location == view.me.location && !content.is_retired(boss.id)).map(|boss| boss.id))
         .map_or(0, |boss| content.bosses[boss.index()].raid_min_level);
-    if matches!(action, Action::FightBoss) && u16::from(view.me.level) < asked { return true; }
+    if matches!(action,Action::FightBoss)&&u16::from(view.me.level)<asked {view.note(crate::instrumentation::Stage::BossQualification,view.me.raid.as_ref().map(|raid|raid.boss),Err(crate::instrumentation::Reason::UnderLevel));return true;}
     if let Some(planned) = next_action(view, content, &mut Vec::new()) {
         let compatible = match (&planned, action) {
             (Action::Travel { to: own }, Action::Travel { to: group }) => own == group,
@@ -624,15 +630,16 @@ pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) ->
         }).min_by_key(|(id, _)| *id).map(|(_, facts)| facts)
 }
 
-pub(super) fn raid_recruit(view: &AgentView<'_>, content: &Content, player: &PerceivedPlayer) -> bool {
-    player.player != view.me.id && player.raid.is_none()
-        && (u16::from(player.level) >= raid_level_asked(view, content)
-            || view.relationships.is_friend(player.player))
+pub(super) fn raid_recruit(view:&Deliberation,content:&Content,player:&PerceivedPlayer)->bool {
+    use crate::instrumentation::{Stage,Reason as R};
+    let refusal=if player.player==view.me.id {Some(R::NoNeed)}else if player.raid.is_some() {Some(R::AlreadyGrouped)}
+        else if u16::from(player.level)<raid_level_asked(view,content)&&!view.relationships.is_friend(player.player) {Some(R::UnderLevel)}else{None};
+    view.note(Stage::PartyCandidate,None,refusal.map_or(Ok(()),Err));refusal.is_none()
 }
 
 // An announced self-sign-up is a recruiting purpose even while another plan is
 // selected. Planned acts and replies retain their budget priority.
-pub(super) fn recruit_raid(view: &AgentView<'_>, content: &Content, acts: &mut Vec<Act>) {
+pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) {
     let Some(facts) = raid_recruitment_facts(view, content) else { return; };
     let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).collect();
     players.sort_by_key(|player| player.player);
@@ -655,7 +662,9 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
         if essential.len() == MAX_ACTS_PER_TURN { break; }
         if let MessageContent::Proposal(proposal) = &message.content {
             let group_invitation = matches!(proposal, Proposal::PartyInvite | Proposal::Meet { .. } | Proposal::Escort { .. });
-            let accept = proposal_score(view, content, message, proposal).accept && (!group_invitation || !joining && !at_work);
+            let scored=proposal_score(view,content,message,proposal).accept;
+            let accept=scored&&(!group_invitation||!joining&&!at_work);
+            view.note(crate::instrumentation::Stage::CommitmentCandidate,match proposal {Proposal::RaidSignup {boss}=>Some(*boss),_=>None},if accept {Ok(())}else{Err(if !scored {crate::instrumentation::Reason::Utility}else{crate::instrumentation::Reason::Busy})});
             if accept && group_invitation { joining = true; }
             if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
             essential.push(Act::Reply { message: message.id, accept });
@@ -738,6 +747,8 @@ pub fn decide_with_evidence_view(view: &AgentView<'_>, content: &Content) -> (Tu
     decide_internal(view, content, true)
 }
 
+pub(crate) fn decide_counted_view(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies)->(Turn,Vec<DecisionBeliefUse>) {decide_internal(&Deliberation::counted(view,content,Some(diagnostics)),content,true)}
+
 pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     let mut acts = Vec::new();
     let policy = policy(view, content);
@@ -791,6 +802,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     let in_hand: Vec<CommitmentId> = due.iter().filter(|(c, _)| commission_work(view, content, c).is_some()).map(|(c, _)| c.id).collect();
     due.sort_by_key(|(c, score)| (!in_hand.contains(&c.id), std::cmp::Reverse(score.keep), c.id));
     for (commitment, score) in due {
+        view.note(crate::instrumentation::Stage::CommitmentDue,match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if score.keep>=score.alternative||in_hand.contains(&commitment.id) {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
         if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
             if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
         } else if commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
@@ -815,11 +827,12 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         let storylet = &content.storylets[offer.storylet.index()];
         let (score, allowed) = utility(view, content, &storylet.considerations, i32::from(storylet.weight));
         (offer, score, allowed)
-    }).filter(|(_, score, allowed)| *allowed && *score >= i32::from(content.tuning.offer_threshold)).collect();
+    }).filter(|(offer,score,allowed)|view.gate(crate::instrumentation::Stage::OfferCandidate,match offer.act {Act::AnnounceRaid {boss,..}|Act::Propose {proposal:Proposal::RaidSignup {boss},..}=>Some(boss),_=>None},*allowed&&*score>=i32::from(content.tuning.offer_threshold),crate::instrumentation::Reason::Utility)).collect();
     offers.sort_by_key(|(offer, score, _)| (std::cmp::Reverse(*score), offer.storylet, offer.cast.iter().collect::<Vec<_>>()));
     for (offer, _, _) in offers {
         if matches!(offer.act, Act::Propose { to, proposal: Proposal::PartyInvite, .. } if !party_invite_available(view, to))
-            || !offer_respects_resources(view, content, &offer.act, &acts) { continue; }
+            || !offer_respects_resources(view, content, &offer.act, &acts) {view.note(crate::instrumentation::Stage::OfferResources,None,Err(crate::instrumentation::Reason::BusyPromise));continue;}
+        view.note(crate::instrumentation::Stage::OfferResources,None,Ok(()));
         let optional = acts.iter().filter(|act| matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. })).count();
         if optional == 2 { break; }
         acts.push(offer.act.clone());

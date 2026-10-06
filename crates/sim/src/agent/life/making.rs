@@ -26,7 +26,14 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if cooks && !view.me.larder.pantry.iter().any(|held| content.items[held.kind.index()].kind == ItemKind::Food) {
         let meal = content.recipes.iter()
             .filter(|recipe| Some(recipe.craft) == cooking && recipe.batch_days == 0 && matches!(content.output(recipe), Some(Output::Graded(kind)) if content.items[kind.index()].kind == ItemKind::Food))
-            .find(|recipe| can_follow(view, content, recipe) && station_here(view, recipe.station).is_some_and(|fee| fee <= view.me.col) && shortfall(view, content, recipe).total() == 0);
+            .find(|recipe| {
+                use crate::instrumentation::{Stage,Reason as R};
+                if !view.gate(Stage::MakingRecipe,None,can_follow(view,content,recipe),R::UnknownRecipe) {return false;}
+                let station=station_here(view,recipe.station);
+                let refusal=match station {None=>Some(R::StationUnavailable),Some(fee) if fee>view.me.col=>Some(R::InsufficientCol),Some(_)=>None};
+                view.note(Stage::MakingStationCandidate,None,refusal.map_or(Ok(()),Err));if refusal.is_some() {return false;}
+                let short=shortfall(view,content,recipe);view.gate(Stage::MakingMaterials,None,short.total()==0,if short.fuel.iter().any(|amount|*amount>0) {R::MissingFuel}else{R::MissingKeys})
+            });
         if let Some(recipe) = meal {
             offered.push(Candidate { score: i32::from(content.crafting.cook_urgency), acts: Vec::new(), action: Some(Action::Make { recipe: recipe.id, item: None, patient: None, commission: None }) });
         }

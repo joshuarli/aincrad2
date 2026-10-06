@@ -11,7 +11,7 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         Input::ArmorDefenseGain => armor_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
         Input::WeaponSupplyAvailable => if weapon_supply(view, content).is_some() { 1000 } else { 0 },
         Input::WeaponAttackGain => weapon_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
-        Input::CanMake => if choose_recipe(view, content, false).is_some_and(|recipe| station_town(view, content, recipe.station).is_some()) { 1000 } else { 0 },
+        Input::CanMake => if choose_recipe_in(view, content, false).is_some_and(|recipe| station_town(view, content, recipe.station).is_some()) { 1000 } else { 0 },
         Input::CraftMaterialNeeded => if craft_material_zone(view, content).is_some() { 1000 } else { 0 },
         Input::HasWares => if has_wares(view, content) { 1000 } else { 0 },
         Input::CraftSuppliesKnown => if supply_run(view, content).is_some() { 1000 } else { 0 },
@@ -89,7 +89,7 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
 
 pub(super) fn scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool, Vec<Reason>) {
     let mut terms = Vec::new();
-    let (total, allowed) = evaluate_scores(view, content, refs, base, |id, weight| {
+    let (total, allowed, _) = evaluate_scores(view, content, refs, base, |id, weight| {
         terms.push(Reason { reference: ReasonRef::Consideration { id, name: content.considerations[id.index()].name.clone() }, weight });
     });
     (total, allowed, terms)
@@ -98,22 +98,37 @@ pub(super) fn scores(view: &Deliberation, content: &Content, refs: &[WeightedCon
 // Utility comparisons do not retain explanations. Both paths share the exact
 // contribution and gate arithmetic so requesting a trace cannot change a choice.
 pub(super) fn utility(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool) {
-    evaluate_scores(view, content, refs, base, |_, _| {})
+    let (value,allowed,_)=evaluate_scores(view, content, refs, base, |_, _| {});(value,allowed)
 }
 
-fn evaluate_scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32, mut record: impl FnMut(ConsiderationId, i32)) -> (i32, bool) {
+pub(super) fn utility_gate(view:&Deliberation,content:&Content,refs:&[WeightedConsideration],base:i32)->(i32,bool,Option<crate::instrumentation::Reason>) {evaluate_scores(view,content,refs,base,|_,_|{})}
+
+fn evaluate_scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32, mut record: impl FnMut(ConsiderationId, i32)) -> (i32, bool, Option<crate::instrumentation::Reason>) {
     let mut total = base;
     let mut allowed = true;
+    let mut refusal=None;
     for reference in refs {
         let c = &content.considerations[reference.consideration.index()];
         let value = input(view, content, content.runtime.input(c.id), c.argument.as_ref());
         let shaped = content.curves[c.curve.index()].curve.eval(value);
         let contribution = i32::try_from(mul_div(i64::from(c.weight), i64::from(shaped), 1000)).expect("utility contribution fits");
+        if reference.gate&&shaped==0&&refusal.is_none() {
+            use crate::instrumentation::Reason as R;
+            refusal=Some(match content.runtime.input(c.id) {
+                Input::RaidLevelReady=>R::UnderLevel,
+                Input::BelievedTrainingDangerMinusRiskTolerance|Input::BelievedFrontierDangerMinusRiskTolerance|Input::BelievedZoneDangerMinusRiskTolerance=>R::Risk,
+                Input::KnowsLocation=>R::UnknownRoom,
+                Input::FormedRaidMember=>R::AlreadyGrouped,
+                Input::CanMake=>R::NoNeed,
+                Input::UpgradeMaterialDeficit=>R::MissingItems,
+                _=>R::Utility,
+            });
+        }
         allowed &= !reference.gate || shaped != 0;
         total = total.checked_add(contribution).expect("utility sum overflow");
         record(c.id, contribution);
     }
-    (total, allowed)
+    (total, allowed, refusal)
 }
 
 pub(super) fn top_reasons(mut terms: Vec<Reason>) -> Vec<Reason> {

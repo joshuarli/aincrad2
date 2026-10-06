@@ -115,6 +115,7 @@ impl World {
         // The fight is waiting on someone's choice: nothing has happened yet, and whoever
         // is trying this episode will throw the attempt away and ask.
         let Some(outcome)=engaged.outcome else {return;};
+        self.tallies.note(crate::instrumentation::Stage::BossAttempt,Some(boss.id),Ok(()));
         let party=engaged.party;
         let lord=&outcome.carryover[party.len()];
         let reached=self.phases_reached(boss.id,lord);
@@ -195,8 +196,10 @@ impl World {
             // Everyone who lived saw it fall, and the way it barred stands open before them.
             for &member in &living {self.learn_fallen(member,boss.id);}
             self.bosses[boss.id.index()].engaged_by=None;
+            self.tallies.note(crate::instrumentation::Stage::BossWin,Some(boss.id),Ok(()));
             fallen_to=Some(winner);
         } else {
+            self.tallies.note(crate::instrumentation::Stage::BossWin,Some(boss.id),Err(if living.is_empty() {crate::instrumentation::Reason::WipedOut}else{crate::instrumentation::Reason::Fled}));
             self.record(ChronicleName::BossRetreat,members.clone(),location,None,None,i32::from(boss.id.0));
             // The room is open again to whoever comes next, and the boss is as this fight
             // left it until it has had its time undisturbed: a later attempt starts that time over.

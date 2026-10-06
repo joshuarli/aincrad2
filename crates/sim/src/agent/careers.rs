@@ -212,17 +212,20 @@ pub fn review_with_transitions_view(view: &AgentView<'_>, content: &Content) -> 
 /// observation around another mind. That mind is put into `observation` for as long as
 /// the choosing takes and the one it came with is put back, so a review_view never copies what
 /// someone sees in order to think about it. `observation` is the same before and after.
-pub(crate) fn review_in_view(observation: &mut AgentView<'_>, content: &Content) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
+pub(crate) fn review_in_view(observation:&mut AgentView<'_>,content:&Content)->(MindStatus,ReviewCause,Vec<GoalTransition>) {review_counted_in_view(observation,content,None)}
+
+pub(crate) fn review_counted_in_view(observation: &mut AgentView<'_>, content: &Content,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
     crate::allocation::phase(crate::allocation::Phase::Review, || {
-    let (mind, mut cause, transitions, cleaning_up, at) = match reviewed_goals(&Deliberation::new(observation, content), content) {
+    let (mind, mut cause, transitions, cleaning_up, at) = match reviewed_goals(&Deliberation::counted(observation, content,diagnostics), content) {
         Goals::Reviewed { mind, cause, transitions, cleaning_up, at } => (mind, cause, transitions, cleaning_up, at),
         Goals::Settled(mind, cause, transitions) => return (mind, cause, transitions),
     };
     let held = std::mem::replace(&mut observation.mind, mind);
     // Method scoring cannot replace a protected intention or one still following a quest.
     let keep_intention = observation.mind.intention.as_ref().is_some_and(|intention| cleaning_up || at < intention.protected_until);
+    if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::MethodRetention,None,if keep_intention {Err(crate::instrumentation::Reason::Protected)}else{Ok(())});}
     let chosen = if keep_intention { None } else {
-        let reviewed = Deliberation::new(observation, content);
+        let reviewed = Deliberation::counted(observation, content,diagnostics);
         let minimum_utility = reviewed.mind.intention.as_ref()
             .map(|intention| intention.utility + i32::from(content.tuning.method_margin));
         best_method_candidate(&reviewed, content, minimum_utility).and_then(|(best, steps)| {
@@ -238,7 +241,7 @@ pub(crate) fn review_in_view(observation: &mut AgentView<'_>, content: &Content)
         observation.mind.intention = Some(intention);
     }
     if let Some(mut intention) = observation.mind.intention.take() {
-        let reviewed = Deliberation::new(observation, content);
+        let reviewed = Deliberation::counted(observation, content,diagnostics);
         materialize(&reviewed, content, &mut intention);
         if intention.started == at {
             let mut reasons:Vec<_> = intention.reasons.iter().cloned().collect();

@@ -206,27 +206,37 @@ fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
 /// first, as far as the turn has `room` for its acts and the `purse` has col for them;
 /// and with `timed`, the most pressing thing that takes time, whose action is returned.
 /// Between equals the one offered first comes first.
-fn choose(mut offered: Vec<Candidate>, room: usize, mut purse: u64, timed: bool, price: impl Fn(&Act) -> u64) -> (Vec<Act>, Option<Action>) {
-    offered.sort_by_key(|candidate| std::cmp::Reverse(candidate.score));
-    let (mut acts, mut action) = (Vec::new(), None);
-    for candidate in offered {
-        if candidate.action.is_some() && (!timed || action.is_some()) { continue; }
-        let asked: u64 = candidate.acts.iter().map(&price).sum();
-        if acts.len() + candidate.acts.len() > room || asked > purse { continue; }
-        purse -= asked;
-        acts.extend(candidate.acts);
-        action = action.or(candidate.action);
+#[cfg(test)]
+fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,None)}
+fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
+    use crate::instrumentation::Reason as R;
+    offered.sort_by_key(|(_,candidate)|std::cmp::Reverse(candidate.score));
+    let (mut acts,mut action)=(Vec::new(),None);
+    let note=|stage,result|if let Some(counts)=diagnostics {counts.note(stage,None,result);};
+    for (stage,candidate) in offered {
+        if candidate.action.is_some()&&(!timed||action.is_some()) {note(stage,Err(if !timed {R::Follower}else{R::Busy}));continue;}
+        let asked:u64=candidate.acts.iter().map(&price).sum();
+        if acts.len()+candidate.acts.len()>room {note(stage,Err(R::ActBudget));continue;}
+        if asked>purse {note(stage,Err(R::InsufficientCol));continue;}
+        note(stage,Ok(()));purse-=asked;acts.extend(candidate.acts);action=action.or(candidate.action);
     }
-    (acts, action)
+    (acts,action)
 }
 
 /// What daily life adds to a turn: what is done in passing, and with `timed` the one
 /// thing that takes the person's time, which is then what they do next. Each part is
 /// asked in a fixed order, which settles ties between them.
 pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>, timed: bool) -> Option<Action> {
-    let offered: Vec<Candidate> = making::candidates(view, content).into_iter().chain(larder::candidates(view, content)).chain(water::candidates(view, content)).chain(home::candidates(view, content)).chain(leisure::candidates(view, content)).chain(apothecary::candidates(view, content)).chain(medicine::candidates(view, content)).collect();
+    use crate::instrumentation::Stage;
+    let offered=making::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate))
+        .chain(larder::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(water::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(home::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))
+        .chain(leisure::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
+        .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum());
-    let (added, action) = choose(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act));
+    let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),view.diagnostics);
     acts.extend(added);
     action
 }

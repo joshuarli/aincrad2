@@ -67,7 +67,7 @@ fn choose_care(view:&Deliberation,content:&Content,hurt:Hurt,wanted:u8,kit:i32)-
     let own_ends=stage.is_none_or(|stage|rules.cures_at.get(stage).is_some_and(|needed|own>=*needed));
     let own_helps=hurt.bleeding||hurt.unset||hurt.open>0&&hurt.dressing<own||stage.is_some()&&own_ends;
     let left=if hurt.open>0 {hurt.dressing.max(own)} else {u8::MAX};
-    if own_helps&&own_ends&&left>=wanted {return Some(Care::Own);}
+    if own_helps&&own_ends&&left>=wanted {view.note(crate::instrumentation::Stage::TreatmentAvailable,None,Ok(()));return Some(Care::Own);}
     // A life is paid for out of everything; a better dressing only out of what is to spare.
     let grave=hurt.bleeding||stage.is_some();
     let purse=if grave {view.me.col} else {uncommitted_col(view)};
@@ -77,13 +77,15 @@ fn choose_care(view:&Deliberation,content:&Content,hurt:Hurt,wanted:u8,kit:i32)-
     for practice in &care.practices {
         let quality=believed_quality(view,content,practice.medic);
         let (fee,ends)=visit(content,&practice.quote,quality,hurt,false);
-        if (stage.is_none()||ends)&&(grave||better(quality)) {offers.push((fee,0,practice.medic.0,Care::Medic {medic:practice.medic}));}
+        if view.gate(crate::instrumentation::Stage::TreatmentQuality,None,(stage.is_none()||ends)&&(grave||better(quality)),crate::instrumentation::Reason::InsufficientQuality) {offers.push((fee,0,practice.medic.0,Care::Medic {medic:practice.medic}));}
     }
     if let Some(quote)=&care.healer {
         let (fee,_)=visit(content,quote,quote.quality,hurt,true);
-        if grave||better(quote.quality) {offers.push((fee,1,0,Care::Town));}
+        if view.gate(crate::instrumentation::Stage::TreatmentQuality,None,grave||better(quote.quality),crate::instrumentation::Reason::InsufficientQuality) {offers.push((fee,1,0,Care::Town));}
     }
-    offers.into_iter().filter(|(fee,..)|*fee<=purse).min_by_key(|(fee,order,medic,_)|(*fee,*order,*medic)).map(|(_,_,_,care)|care).or(own_helps.then_some(Care::Own))
+    let selected=offers.into_iter().filter(|(fee,..)|view.gate(crate::instrumentation::Stage::TreatmentCandidate,None,*fee<=purse,crate::instrumentation::Reason::InsufficientCol)).min_by_key(|(fee,order,medic,_)|(*fee,*order,*medic)).map(|(_,_,_,care)|care).or(own_helps.then_some(Care::Own));
+    view.note(crate::instrumentation::Stage::TreatmentAvailable,None,if selected.is_some() {Ok(())}else{Err(crate::instrumentation::Reason::NoCare)});
+    selected
 }
 /// The dressing a wound should have: as good as a town's healer would leave it for
 /// anything serious, and one short of that for a scratch.
@@ -106,8 +108,13 @@ fn kit_for_sale(view:&Deliberation,content:&Content,held:i32)->Option<(VendorId,
 /// Nothing is tried again that has just been refused.
 pub(in crate::agent) fn urgent(view:&Deliberation,content:&Content,acts:&mut Vec<Act>)->Option<Action> {
     let rules=&content.medicine;
-    if !rules.on()||!view.me.alive||group_follower(view)||!view.failures.is_empty() {return None;}
+    if !rules.on()||!view.me.alive {return None;}
     let me=own_hurt(view,content);
+    let needs=me.bleeding||me.open>0||me.unset||me.infection>0;
+    if needs {view.note(crate::instrumentation::Stage::TreatmentNeeded,None,Ok(()));}
+    if group_follower(view)||!view.failures.is_empty() {
+        if needs {view.note(crate::instrumentation::Stage::TreatmentAvailable,None,Err(if group_follower(view) {crate::instrumentation::Reason::Follower}else{crate::instrumentation::Reason::Busy}));}return None;
+    }
     let company=view.me.party.as_ref().filter(|party|!party.suspended&&party.leader==view.me.id).map(|party|party.members.as_slice()).unwrap_or(&[]);
     let with_me=||view.here.players.iter().filter(|other|company.contains(&other.player));
     let treat=|patient:PlayerId,care:Care|Some(Action::Treat {patient,care});
@@ -134,6 +141,7 @@ pub(in crate::agent) fn urgent(view:&Deliberation,content:&Content,acts:&mut Vec
         }
         let stage=usize::from(hurt.infection)-1;
         let own_ends=rules.cures_at.get(stage).is_some_and(|needed|own>=*needed);
+        if !own_ends {view.note(crate::instrumentation::Stage::TreatmentQuality,None,Err(crate::instrumentation::Reason::InsufficientQuality));}
         if let Some(care)=choose_care(view,content,hurt,0,kit).filter(|care|*care!=Care::Own||own_ends) {
             if care==Care::Own {buy(acts);}
             return treat(patient,care);
@@ -213,4 +221,23 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         if !acts.is_empty() {offered.push(Candidate {score:SELL_HERBS,acts,action:None});}
     }
     offered
+}
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+    use crate::instrumentation::{DecisionTallies,Tallies,Stage,Reason as R};
+    use crate::agent::fixtures::{pack,subjective,view};
+    #[test]
+    fn treatment_diagnostics_name_care_that_is_too_dear_and_choose_it_when_affordable() {
+        let mut content=pack();content.medicine.cures_at=vec![2,3,4];
+        let mut actor=view();actor.here.life.care.healer=Some(CareQuote {quality:5,visit:100,staunch:0,cures:vec![0,0,500]});
+        let sick=Hurt {infection:3,..Hurt::default()};
+        for (col,expected) in [(599,None),(600,Some(Care::Town))] {
+            actor.me.col=col;let seen=subjective(&actor,&mut content);let mut local=DecisionTallies::default();
+            let care=choose_care(&Deliberation::counted(&seen,&content,Some(&local)),&content,sick,0,0);assert_eq!(care,expected);
+            let mut tallies=Tallies::new(0);tallies.merge(&mut local);let counted=tallies.count(Stage::TreatmentCandidate);assert_eq!(counted.attempts,1);
+            if expected.is_none() {assert_eq!(counted.refused(R::InsufficientCol),1);assert_eq!(tallies.count(Stage::TreatmentAvailable).refused(R::NoCare),1);}else{assert!(counted.passed>0);}
+        }
+    }
 }

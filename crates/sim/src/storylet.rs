@@ -93,8 +93,8 @@ fn planned_group_work(view: &AgentView<'_>, content: &Content) -> bool {
     }))
 }
 
-fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: PlayerId, index: &CandidateIndex<'_, '_>) -> bool {
-    match name {
+fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: PlayerId, index: &CandidateIndex<'_, '_>,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> bool {
+    let allowed=match name {
         Predicate::SafeTown => content.locations[view.me.location.index()].safe,
         Predicate::NeedsMaterial => shortfall(view, content).is_some(),
         Predicate::NeedsUpgrade => next_upgrade(view, content).is_some(),
@@ -104,7 +104,7 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
         Predicate::KnowsValuableFact => view.knowledge(content).any(|belief| content.facts[belief.fact.kind.index()].price > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence),
         Predicate::KnowsBoss => known_boss(view, content).is_some(),
-        Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::new(view, content), content, boss))
+        Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::counted(view, content,diagnostics), content, boss))
             && occupation(view, content, view.me.id, CareerName::Frontliner),
         Predicate::Trustworthy => index.trust(subject).is_none_or(|trust| trust >= 0),
         Predicate::OccupationSmith => occupation(view, content, subject, CareerName::Smith),
@@ -121,7 +121,14 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
                 .is_some_and(|belief| belief.value > i32::from(view.me.level))
         }),
         unknown => panic!("unsupported offer predicate {}", unknown.name()),
+    };
+    if let Some(counts)=diagnostics {
+        use crate::instrumentation::{Stage,Reason as R};
+        let reason=match name {Predicate::KnowsBoss=>R::UnknownRoom,Predicate::SafeTown=>R::NotAllowedHere,Predicate::Trustworthy=>R::Distrusted,Predicate::HasMaterials|Predicate::NeedsMaterial=>R::MissingItems,_=>R::Utility};
+        counts.note(Stage::OfferPrerequisite,None,if allowed {Ok(())}else{Err(reason)});
+        if !allowed&&name==Predicate::KnowsBoss {counts.note(Stage::BossCallCandidate,crate::agent::standing_boss(view,content).map(|boss|boss.id),Err(R::UnknownRoom));}
     }
+    allowed
 }
 
 struct Candidate {
@@ -393,31 +400,33 @@ fn expand(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast:
 
 /// Cooldowns are filtered by the resolver after matching; history never supplies a predicate.
 pub(crate) fn offers_view(view: &AgentView<'_>, content: &Content, seed: u64) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true)
+    match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true,None)
 }
 
 /// Validation repeats only the claimed offer's matching against the current view.
 pub(crate) fn offers_for_storylet_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true)
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true,None)
 }
 
 // Validation keeps the same successful-cast budget as a complete expansion and
 // materializes only matching acts, returning the first available cast in ascending ID order.
 pub(crate) fn matching_offer_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId, act: &Act, available: impl Fn(&Opportunity) -> bool) -> Option<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), Some(act), &available).into_iter().next()
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), Some(act), &available,None).into_iter().next()
 }
 
-fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool) -> Vec<Opportunity> {
+pub(crate) fn offers_counted_view(view:&AgentView<'_>,content:&Content,seed:u64,diagnostics:&crate::instrumentation::DecisionTallies)->Vec<Opportunity> {match_storylets(view,content,seed,content.storylets.iter(),None,&|_|true,Some(diagnostics))}
+
+fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> Vec<Opportunity> {
     crate::allocation::phase(crate::allocation::Phase::Offers, || {
     let mut result = Vec::new();
     let mut selectors = BTreeMap::new();
     let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
-    let considered = crate::agent::Deliberation::new(view, content);
+    let considered = crate::agent::Deliberation::counted(view, content,diagnostics);
     for storylet in storylets.filter(|storylet| storylet.kind == StoryletKind::Offer && !content.is_retired(storylet.id)) {
         assert_eq!(storylet.anchor, "actor", "offer anchor must be the deciding actor");
         let runtime = content.runtime.storylet(storylet.id);
-        if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index)) { continue; }
+        if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index,diagnostics)) { continue; }
         let mut allowed = true;
         for term in &storylet.considerations {
             let consideration = &content.considerations[term.consideration.index()];
@@ -425,12 +434,15 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
             let value = content.curves[consideration.curve.index()].curve.eval(input);
             allowed &= !term.gate || value != 0;
         }
-        if !allowed { continue; }
+        if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::OfferConsideration,None,if allowed {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});}
+        if !allowed {continue;}
         let roles: Vec<Vec<&PlayerId>> = runtime.roles.iter().map(|role| {
             selectors.entry(role.selector).or_insert_with(|| index.candidates(role.selector, seed))
-                .iter().copied().filter(|player| role.requires.iter().all(|&name| predicate(view, content, name, **player, &index))).collect()
+                .iter().copied().filter(|player| role.requires.iter().all(|&name| predicate(view, content, name, **player, &index,diagnostics))).collect()
         }).collect();
-        if roles.iter().any(Vec::is_empty) { continue; }
+        let partners=roles.iter().all(|role|!role.is_empty());
+        if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::OfferPartners,None,if partners {Ok(())}else{Err(crate::instrumentation::Reason::TargetUnavailable)});}
+        if !partners {continue;}
         let description = runtime.template.map_or(storylet.present.as_str(), |index| content.templates[index].text.as_str());
         let mut expansion = OfferExpansion { matches: Vec::new(), count: 0, claimed, description, available };
         let facts = OfferFacts::for_storylet(view, content, storylet);

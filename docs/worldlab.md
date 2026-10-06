@@ -336,12 +336,30 @@ Keys in `metrics.csv` (`summary` prints them all):
 | Knowledge | `hidden_knowledge_ever_share.HiddenHollow.d<day>`; `propagation_hops_p50`; `misinformation_*`; `events.lie` |
 | Commitments | `commitments.<kind>.<state>`; `obligations.*`; `raid_attendance_rate_permille` |
 | Cognition | `voluntary_switches_per_player_day_milli`; `completed_intention_duration_*`; `career_aligned_waking_share_permille`; `method_5gram_diversity_permille` |
+| Evaluated gates | `funnel.<stage>.attempts`, `.passed`, `.rate_permille`, `.refused.<reason>`; per boss, `funnel.boss<ID>.<stage>.*`; `funnel.boss_count`; `instrumentation.state_bytes` |
 | Cost | `elapsed_micros`; `decisions_per_second`; `ns_per_decision`; `beliefs_p50/p99`; `edges_p50/p99`; `chronicle_bytes_per_player_day`; `snapshot_bytes`; `peak_allocation_bound_bytes` |
 | Memory of the living | `beliefs.living_p50`, `_p90`, `_p99` and `_max`: beliefs held by those alive at the end; `beliefs.at_limit_permille`: the share of them at their limit; `beliefs.kind.<kind>`: beliefs of a kind held among them all; `beliefs.kind_most.<kind>`: the most of a kind one of them holds, to set against its cap |
 | Narration | `narration.kept_fights`, `narration.summaries_citing` |
 
 A metric a run cannot measure (no clear, no raids) is listed under `unavailable`,
 not given a zero.
+
+`funnel.*` reads passive gate tallies rather than reconstructing refusals from
+the chronicle. Each invocation passes or records one immediate refusal;
+`attempts` is the number of evaluations, and `rate_permille` is the passed share
+of that same denominator. Repeated candidate queries can count the same person
+many times. These rates must not be read as the share of one stage's people who
+reached the next. A never-evaluated gate has no measurable rate. Boss rows are
+keyed by the boss's dense pack ID, keeping a field boss separate from the boss
+whose fall completes its floor. An ID means the boss in that run's pack;
+variants must preserve the boss mapping when these keys are paired.
+The gate and refusal names are the domain enums in
+`crates/sim/src/instrumentation.rs`. `funnel.boss_count` gives the number of valid
+dense boss IDs for typed readers of sparse count rows; an absent count row in
+this supported catalogue is zero, while a never-evaluated rate remains
+undefined. A batch without this instrumentation metadata does not establish
+zero counts. `instrumentation.state_bytes` counts the
+tally tables' owned state, shared by the run rather than kept per person.
 
 Combat calibration uses passive counters rather than reconstructing encounters
 from filtered chronicle events. `encounters.band.<difference>.group.<size>`

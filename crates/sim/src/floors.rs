@@ -150,6 +150,7 @@ pub(crate) mod tests {
         for _ in 0..3 {world.locations.push(LocationState {pool:0,replenished:SimTime::ZERO,discovered:true});}
         world.bosses[0].engaged_by=None;
         world.bosses.push(BossState {hp:world.bosses[0].hp,phase:0,engaged_by:None,attempts:0,fallen:None});
+        world.tallies=crate::instrumentation::Tallies::new(world.bosses.len());
         world.floors=World::first_floors(&world.content);
         world.links=crate::bridge::Links::new(&world.content,&world.battle);
         world

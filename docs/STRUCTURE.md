@@ -149,7 +149,7 @@ Current versions:
 | `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 32 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 33 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 8 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
@@ -223,3 +223,10 @@ tests + chronicle templates (AGENTS.md).
 
 **New crate.** Justify it against §3 "When to add a crate"; inherit workspace
 package/lints; add it to the layout blocks of `AGENTS.md` and this document.
+
+Snapshot 33 adds passive gate tallies to `World`. They are simulation-owned cumulative
+counts with enum keys and one sparse table per authored boss; they never enter the
+controller observation or decision protocol. Native diagnostics are transient values
+merged in decision order, and tracing never increments them. Active-run resolver
+failures cover native and external controllers; requests after the run ends leave
+its snapshot immutable.

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=32;
+pub const SAVE_FORMAT:u32=33;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -52,6 +52,8 @@ pub struct World {
     pub pending_battle:Option<PendingBattle>, pub battle_inputs:Vec<BattleInput>,
     pub decision_queue:Vec<PlayerId>, pub next_episode:u32,
     pub money_initial:u64, pub money_sources:u64, pub money_sinks:u64,
+    pub tallies:crate::instrumentation::Tallies,
+    #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
     pub combat_metrics:CombatMetrics,
     pub misinformation_metrics:MisinformationMetrics,
     /// What daily life keeps beyond its people: one entry for each water, chest and
@@ -82,6 +84,9 @@ pub(crate) fn room_for_one<T>(history:&mut Vec<T>) {if history.len()==history.ca
 /// doing: it is people waking each other without end. A structural bound, not a rule.
 const DECISIONS_A_MINUTE_EACH:usize=64;
 impl World {
+    /// Saved gate counts plus reusable native working allocation, including spare
+    /// capacity. Working counts are cleared before the allocation is returned here.
+    pub fn instrumentation_state_bytes(&self)->u64 {self.tallies.state_bytes()+u64::try_from(std::mem::size_of::<crate::instrumentation::DecisionScratch>()).expect("size fits")+self.decision_scratch.backing()}
     pub fn new(content:&Content,battle:&BattlePack,seed:u64)->Self {
         let mut content=content.clone();content.resolve_runtime().expect("content runtime references must resolve");
         Self::with_shared(Arc::new(content),Arc::new(battle.clone()),seed,&[])
@@ -110,7 +115,7 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),decision_scratch:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
@@ -263,15 +268,17 @@ impl World {
         for _ in 0..3 {
             // What a decision records from here on is its own doing: the review's changes, its acts and its episode.
             let recorded=u32::try_from(self.chronicle.len()).expect("chronicle fits");
+            let mut diagnostics=self.decision_scratch.take();
             let (turn,uses,trace)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let mut view=self.observe_view_minding(player,held);
             let old_career=view.mind.career;
             let old_intention=view.mind.intention.as_ref().map(|intention|(intention.method,intention.started));
-            let (mind,cause,goal_transitions)=crate::agent::review_in_view(&mut view,&self.content);
+            let (mind,cause,goal_transitions)=crate::agent::review_counted_in_view(&mut view,&self.content,Some(&diagnostics));
             let career_reasons=if old_career!=mind.career {mind.career.as_ref().map(|career|crate::agent::career_reasons_view(&view,&self.content,*career))}else{None};
             let transitions:Vec<_>=goal_transitions.into_iter().map(|transition|{
                 let (kind,goal)=match transition {crate::agent::GoalTransition::Adopted(goal)=>(ChronicleName::GoalAdopted,goal),crate::agent::GoalTransition::Achieved(goal)=>(ChronicleName::GoalAchieved,goal),crate::agent::GoalTransition::Abandoned(goal)=>(ChronicleName::GoalAbandoned,goal)};
+                if kind==ChronicleName::GoalAdopted&&self.content.runtime.goal_name(goal.kind)==Some(a2_content::runtime::GoalName::ClearBoss) {diagnostics.note(crate::instrumentation::Stage::BossDesired,crate::agent::standing_boss(&view,&self.content).map(|boss|boss.id),Ok(()));}
                 let reasons=crate::agent::goal_reasons_view(&view,&self.content,&goal);
                 (kind,goal.kind,reasons)
             }).collect();
@@ -288,12 +295,14 @@ impl World {
             if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|intention|(intention.method,intention.started)){self.record(ChronicleName::IntentionChange,vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|intention|i32::from(intention.method.0)));}
             std::mem::swap(&mut projection.mind,&mut self.players[player.index()].mind);
             let mut view=self.borrow_projection(player,projection);
-            let opportunities=self.offer_opportunities_view(&view);view.set_opportunities(opportunities);
+            let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
-            let (turn,uses)=crate::agent::decide_with_evidence_view(&view,&self.content);
+            let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
             self.players[player.index()].mind=view.into_projection().mind;
             (turn,uses,trace)
             });
+            self.tallies.merge(&mut diagnostics);
+            self.decision_scratch.put(diagnostics);
             // A traced decision keeps the beliefs it rested on as they were held, beside what was so in that minute.
             let beliefs:Vec<BeliefUsed>=if tracing {uses.iter().map(|used|{
                 let key=FactKey::from(&used.fact);
@@ -407,7 +416,9 @@ impl World {
         if let Some(mark)=self.players[id.index()].days.last_mut()&&u32::from(mark.day)==today {mark.held|=DayMark::DRUNK;}
     }
     pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None,grade:0});self.players[player.index()].unique_items.push(id);id}
-    pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
+    pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {
+        if self.items[item.index()].maker.is_some()&&matches!(owner,ItemOwner::Player(_))&&self.items[item.index()].owner!=owner {self.tallies.note(crate::instrumentation::Stage::MadeTransferred,None,Ok(()));}
+        if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
         if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,went);}
     pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.iter().cloned().collect()).unwrap_or_default();
@@ -417,6 +428,7 @@ impl World {
         if let Some(expedition)=expedition {self.expedition_event(expedition,name,id,value);}
         id}
     pub fn validate_invariants(&self)->Result<(),String> {
+        self.tallies.validate(self.content.bosses.len())?;
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
         let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;

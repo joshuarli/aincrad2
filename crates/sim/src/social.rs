@@ -360,20 +360,24 @@ impl World {
         let proposal_reasons=crate::agent::reply_reasons(&self.observe(player),&self.content,message);
         if matches!(c.proposal,Proposal::RaidSignup {..})&&c.phase==CPhase::Open {
             if self.time>=c.window.start {return Err(Failure::TargetUnavailable);}
+            if !accept {let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,Some(boss),Err(crate::instrumentation::Reason::Refused));}
             if accept {
                 if self.players[msg.from.index()].raid.is_some()||!self.players[msg.from.index()].is_alive(){return Err(Failure::TargetUnavailable);}
                 if c.obligations.iter().filter(|o|o.status==OStatus::Pending).count()>=48{return Err(Failure::PartyFull);}
                 self.validate_commitment_capacity(msg.from)?;self.compact_commitment_refs(msg.from);
+                let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,Some(boss),Ok(()));
                 self.commitments[c.id.index()].obligations.push(obligation(msg.from,Duty::BePresent));self.players[msg.from.index()].commitments.push(c.id);
             }
         } else {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
                 match c.proposal {Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
+                self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
                 self.commitments[c.id.index()].phase=CPhase::Open;
                 if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}
                 else {self.open_commitment(c.id);}
             } else {
+                self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Err(crate::instrumentation::Reason::Refused));
                 let commitment=&mut self.commitments[c.id.index()];commitment.phase=CPhase::Refused;for o in &mut commitment.obligations {o.status=OStatus::Void;}
                 let event=self.record(ChronicleName::CommitmentRefused,vec![player,c.created_by],self.players[player.index()].body.location,None,Some(c.id),0);
                 self.chronicle[event.index()].reasons=proposal_reasons.clone();
@@ -386,6 +390,10 @@ impl World {
     }
 
     pub(crate) fn announce_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
+        let result=self.call_raid(player,boss,at,window);
+        self.tallies.note(crate::instrumentation::Stage::BossCalled,(boss.index()<self.bosses.len()).then_some(boss),result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));result
+    }
+    fn call_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
         if boss.index()>=self.content.bosses.len()||at.index()>=self.content.locations.len()||window.start<=self.time||window.end<window.start||self.commitments.iter().any(|c|c.created_by==player&&c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {..})) {return Err(Failure::InvalidParams);}
         // No raid is called against what has fallen, and whoever tries is told so.
         if self.bosses[boss.index()].fallen.is_some() {self.learn_fallen(player,boss);return Err(Failure::BossFallen);}
@@ -420,6 +428,10 @@ impl World {
         assert!(status!=OStatus::Pending);
         let who=self.commitments[id.index()].obligations[index].who;
         self.commitments[id.index()].obligations[index].status=status.clone();
+        let boss=match self.commitments[id.index()].proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None};
+        use crate::instrumentation::{Stage,Reason as Diagnostic};
+        let outcome=match &status {OStatus::Met=>Ok(()),OStatus::Withdrawn=>Err(Diagnostic::Withdrawn),OStatus::Void=>Err(Diagnostic::Void),OStatus::Broken(BreakReason::InsufficientCol)=>Err(Diagnostic::InsufficientCol),OStatus::Broken(BreakReason::GoodsUnavailable)=>Err(Diagnostic::MissingItems),OStatus::Broken(_)=>Err(Diagnostic::Late),OStatus::Pending=>unreachable!()};
+        self.tallies.note(Stage::CommitmentOutcome,boss,outcome);
         let (name,rule)=match status {OStatus::Met=>(ChronicleName::CommitmentKept,Some(RelRuleName::CommitmentKept)),OStatus::Broken(_)=>(ChronicleName::CommitmentBroken,Some(RelRuleName::CommitmentBroken)),OStatus::Withdrawn=>(ChronicleName::CommitmentWithdrawn,Some(RelRuleName::WithdrewInAdvance)),OStatus::Void=>(ChronicleName::CommitmentVoid,None),OStatus::Pending=>unreachable!()};
         let mut others:Vec<PlayerId>=self.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.commitments[id.index()].created_by,self.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
         let mut actors=vec![who];actors.extend(others.iter().copied());
@@ -855,15 +867,23 @@ impl World {
     fn form_raid(&mut self,id:CommitmentId) {
         let c=self.commitments[id.index()].clone();let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};let at=c.location.expect("raid location");
         let mut present=Vec::new();
+        use crate::instrumentation::{Stage,Reason as Diagnostic};
+        self.tallies.note(Stage::BossCallerPresent,Some(boss),if self.players[c.created_by.index()].is_alive()&&self.players[c.created_by.index()].body.location==at {Ok(())}else{Err(Diagnostic::CallerAbsent)});
         for (i,o) in c.obligations.iter().enumerate() {
             if o.status!=OStatus::Pending {continue;}
             let player=&self.players[o.who.index()];
-            if !player.is_alive(){self.terminal_obligation(id,i,OStatus::Void);}
-            else if player.body.location!=at||player.activity.as_ref().is_some_and(|a|!matches!(a.action,Action::Wait {..}|Action::HangOut {..}))||player.raid.is_some(){self.terminal_obligation(id,i,OStatus::Broken(BreakReason::NoShow));}
+            let refusal=if !player.is_alive() {Some(Diagnostic::Dead)}else if player.body.location!=at {Some(if self.content.runtime.floor_of(player.body.location)!=self.content.runtime.floor_of(at) {Diagnostic::AnotherFloor}else{Diagnostic::Late})}
+                else if player.activity.as_ref().is_some_and(|a|!matches!(a.action,Action::Wait {..}|Action::HangOut {..})) {Some(Diagnostic::Busy)}else if player.raid.is_some() {Some(Diagnostic::AlreadyGrouped)}else{None};
+            self.tallies.note(Stage::BossArrival,Some(boss),refusal.map_or(Ok(()),Err));
+            if refusal==Some(Diagnostic::Dead) {self.terminal_obligation(id,i,OStatus::Void);}
+            else if refusal.is_some() {self.terminal_obligation(id,i,OStatus::Broken(BreakReason::NoShow));}
             else {present.push(o.who);self.terminal_obligation(id,i,OStatus::Met);}
         }
         present.sort();present.dedup();
-        if present.len()<usize::from(self.content.bosses[boss.index()].raid_min_size){return;}
+        if present.len()<usize::from(self.content.bosses[boss.index()].raid_min_size) {
+            self.tallies.note(Stage::BossMuster,Some(boss),Err(if c.obligations.len()<usize::from(self.content.bosses[boss.index()].raid_min_size) {Diagnostic::TooFewSigned}else{Diagnostic::TooFewPresent}));return;
+        }
+        self.tallies.note(Stage::BossMuster,Some(boss),Ok(()));
         let leader=if present.contains(&c.created_by){c.created_by}else{self.respected_leader(&present)};
         let raid_id=RaidId(u32::try_from(self.raids.len()).expect("raids fit"));
         let mut prepared=Vec::new();
@@ -1468,4 +1488,33 @@ mod tests {
         let start=w.time.plus_minutes(1);w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![fact.clone()]},want:Bundle {goods:vec![Good::Col {amount:20}]},at:LocationId(0),window:Window {start,end:start.plus_minutes(30)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let wallet=w.players[1].wallet;w.players[1].wallet=0;w.money_sinks+=u64::from(wallet);w.time=start;w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);w.players[1].wallet=wallet;w.money_sinks-=u64::from(wallet);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);
         w.time=SimTime(7*a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY);assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);exchange_at_next_minute(&mut w,Bundle {goods:vec![fact]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);
     }
+    #[test]
+    fn raid_diagnostics_distinguish_small_calls_absent_attendees_and_a_successful_successor() {
+        use crate::instrumentation::{Stage,Reason as R};
+        for case in 0..3 {
+            let mut w=fixture();w.queue.clear();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+            if case>0 {for who in [PlayerId(1),PlayerId(2)] {w.propose(who,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}}
+            if case==1 {w.players[1].body.location=LocationId(1);w.players[2].body.location=LocationId(1);}
+            if case==2 {w.players[0].body.location=LocationId(1);}
+            w.time=SimTime(100);w.open_commitment(CommitmentId(0));
+            let counts=w.tallies.boss(BossId(0),Stage::BossMuster);
+            assert_eq!(counts.attempts,1);
+            if case==0 {assert_eq!(counts.refused(R::TooFewSigned),1);}
+            else if case==1 {assert_eq!(counts.refused(R::TooFewPresent),1);assert_eq!(w.tallies.boss(BossId(0),Stage::BossArrival).refused(R::Late),2);}
+            else {assert_eq!(counts.passed,1);assert_ne!(w.raids[0].leader,PlayerId(0));assert_eq!(w.tallies.boss(BossId(0),Stage::BossCallerPresent).refused(R::CallerAbsent),1);}
+            w.open_commitment(CommitmentId(0));w.deadline(CommitmentId(0));assert_eq!(w.tallies.boss(BossId(0),Stage::BossMuster),counts);
+        }
+    }
+    #[test]
+    fn commitment_diagnostics_count_terminal_duties_once_when_a_meeting_is_kept_or_broken() {
+        use crate::instrumentation::{Stage,Reason as R};
+        for absent in [false,true] {
+            let mut w=fixture();w.queue.clear();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));
+            if absent {w.players[1].body.location=LocationId(1);}w.time=SimTime(100);w.deadline(CommitmentId(0));
+            let counts=w.tallies.count(Stage::CommitmentOutcome);
+            assert!(counts.passed>0);if absent {assert!(counts.refused(R::Late)>0);}else{assert!(counts.reasons.is_empty());}
+            w.deadline(CommitmentId(0));assert_eq!(w.tallies.count(Stage::CommitmentOutcome),counts);
+        }
+    }
+
 }

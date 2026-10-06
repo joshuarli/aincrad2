@@ -261,6 +261,7 @@ impl World {
         let balance=self.players[id.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
         for (grade,taken) in sold {let cut=self.lots_cut(id,item,grade,taken);self.take_graded(id,item,grade,taken).expect("what was counted is held");self.note_lots_sold(id,&cut);}
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);
+        self.tallies.note_amount(crate::instrumentation::Stage::ItemsSold,None,Ok(()),u64::from(qty));
         self.note_earned(id,self.content.items[item.index()].kind,price);
         if self.content.fish.iter().any(|fish|fish.item==item) {
             let angling=&mut self.players[id.index()].larder.angling;

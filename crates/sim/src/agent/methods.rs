@@ -53,13 +53,30 @@ fn spare_bulk(view: &AgentView<'_>, content: &Content) -> Option<(Good, u32)> {
 }
 
 pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatus, step: &StepDef, runtime: &RuntimeStep, depth: u8) -> Option<Vec<BoundStep>> {
-    let selector = runtime.selector;
-    match step.operator {
+    use crate::instrumentation::Reason as Diagnostic;
+    view.binding_refusal.set(None);
+    let selector=runtime.selector;
+    let absent=match step.operator {
+        StepOperator::Attend=>Diagnostic::NoPendingMeeting,
+        StepOperator::Subgoal(_)=>Diagnostic::NoEligibleMethod,
+        StepOperator::Verb(id)=>match content.runtime.verb_name(id) {
+            Some(VerbName::Travel)=>Diagnostic::NoEligibleDestination,
+            Some(VerbName::Make)=>Diagnostic::NoFeasibleRecipe,
+            Some(VerbName::Propose)=>Diagnostic::NoEligiblePartner,
+            Some(VerbName::NpcService|VerbName::Buy)=>Diagnostic::NoEligibleSupplier,
+            Some(VerbName::CopyGuide)=>Diagnostic::NoReadableBook,
+            Some(VerbName::WriteGuide|VerbName::Tell)=>Diagnostic::NoUsefulFact,
+            Some(VerbName::TakeQuest|VerbName::TurnIn)=>Diagnostic::NoEligibleQuest,
+            _=>Diagnostic::NoEligibleTarget,
+        },
+    };
+    let result=(||{match step.operator {
         StepOperator::Attend => {
             let c = view.commitments.iter().filter(|c| matches!(c.state, CommitmentState::Accepted | CommitmentState::Active))
                 .filter(|c| selector != Some(Selector::RaidMeeting) || matches!(c.proposal, Proposal::RaidSignup { .. })
                     && c.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.duty == ObligationDuty::Attend))
-                .min_by_key(|c| (c.window.as_ref().map(|w| w.start), c.id))?;
+                .min_by_key(|c| (c.window.as_ref().map(|w| w.start), c.id));
+            let c=view.binding_option(c,Diagnostic::NoPendingMeeting)?;
             Some(vec![BoundStep::Attend { commitment: c.id }])
         }
         StepOperator::Subgoal(id) => {
@@ -79,17 +96,17 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
         StepOperator::Verb(id) => {
             if content.is_retired(id) { return None; }
             let verb = &content.verbs[id.index()];
-            let location = || location_selector(view, content, selector.unwrap_or(Selector::BestHuntingZone));
-            let weapon = || view.me.weapon.as_ref().map(|w| w.item);
+            let location=||view.binding_option(location_selector(view,content,selector.unwrap_or(Selector::BestHuntingZone)),match selector {Some(Selector::BossRoom|Selector::OwnRaidBossRoom)=>Diagnostic::UnknownRoom,Some(Selector::WorkStation|Selector::TemperingStation)=>Diagnostic::StationUnavailable,_=>Diagnostic::NoNeed});
+            let weapon=||view.binding_option(view.me.weapon.as_ref().map(|w|w.item),Diagnostic::MissingItems);
             let minutes = verb.min_minutes.max(1);
             let bound = match content.runtime.verb_name(verb.id).expect("registered method verb") {
                 VerbName::Travel => {
                     let to = location()?;
-                    route(view, content, to)?;
+                    view.binding_option(route(view,content,to),if view.here.barred.iter().any(|barred|barred.to==to) {Diagnostic::RouteBarred}else{Diagnostic::UnknownRoute})?;
                     BoundStep::Action(Action::Travel { to })
                 },
                 VerbName::Hunt => {
-                    if content.locations[view.me.location.index()].safe { return None; }
+                    if content.locations[view.me.location.index()].safe {return view.binding_none(Diagnostic::NotAllowedHere);}
                     BoundStep::Action(Action::Hunt { hours: hunt_hours(view, content) })
                 },
                 VerbName::Fish => BoundStep::Action(life::water::fish_here(view, content, selector == Some(Selector::NamedFishWater))?),
@@ -104,32 +121,36 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                 },
                 VerbName::Make => match runtime.argument.unwrap_or(StepArgument::Practice) {
                     StepArgument::Temper => {
-                        let recipe = next_tempering(view, content)?;
-                        if !can_follow(view, content, recipe) || station_here(view, recipe.station).is_none() || shortfall(view, content, recipe).total() > 0 { return None; }
+                        let recipe=view.binding_option(next_tempering(view,content),Diagnostic::NoNeed)?;
+                        if !can_follow(view,content,recipe) {return view.binding_none(Diagnostic::UnknownRecipe);}
+                        if station_here(view,recipe.station).is_none() {return view.binding_none(Diagnostic::StationUnavailable);}
+                        let short=shortfall(view,content,recipe);
+                        if short.total()>0 {return view.binding_none(if short.fuel.iter().any(|amount|*amount>0) {Diagnostic::MissingFuel}else{Diagnostic::MissingKeys});}
                         BoundStep::Action(Action::Make { recipe: recipe.id, item: Some(weapon()?), patient: None, commission: None })
                     }
-                    StepArgument::Practice => BoundStep::Action(Action::Make { recipe: choose_recipe(view, content, true)?.id, item: None, patient: None, commission: None }),
+                    StepArgument::Practice => BoundStep::Action(Action::Make { recipe: choose_recipe_in(view, content, true)?.id, item: None, patient: None, commission: None }),
                     other => panic!("unregistered making purpose {other:?}"),
                 },
                 VerbName::Repair => BoundStep::Action(Action::Repair { item: weapon()? }),
                 VerbName::WriteGuide => {
-                    if !view.me.inventory.iter().any(|i| content.items[i.kind.index()].kind == ItemKind::Page) { return None; }
+                    if !view.me.inventory.iter().any(|i|content.items[i.kind.index()].kind==ItemKind::Page) {return view.binding_none(Diagnostic::MissingItems);}
                     let facts = guide_facts(view, content);
-                    if facts.is_empty() { return None; }
+                    if facts.is_empty() {return view.binding_none(Diagnostic::NoNeed);}
                     BoundStep::Action(Action::WriteGuide { facts })
                 }
                 VerbName::NpcService => {
-                    let vendor = view.here.vendors.iter().find(|vendor| content.vendors[vendor.vendor.index()].smith)?;
+                    let vendor = view.binding_option(view.here.vendors.iter().find(|vendor|content.vendors[vendor.vendor.index()].smith),Diagnostic::NoKnownSupplier)?;
                     let service = match runtime.argument.unwrap_or(StepArgument::Upgrade) {
                         StepArgument::Upgrade => {
                             // The shop's smith quotes only what it will do, and only to someone who has brought what the work asks.
                             let plus = u8::try_from(goal.target).ok()?;
                             let fee = vendor.services.iter().find_map(|quote| match quote { NpcServiceQuote::Upgrade { item, plus: quoted, fee, .. } if Some(*item) == weapon() && *quoted == plus => Some(*fee), _ => None })?;
-                            if uncommitted_col(view) < fee || shortfall(view, content, content.tempering(plus)?).total() > 0 { return None; }
+                            if uncommitted_col(view)<fee {return view.binding_none(Diagnostic::InsufficientCol);}
+                            if shortfall(view,content,content.tempering(plus)?).total()>0 {return view.binding_none(Diagnostic::MissingItems);}
                             NpcService::Upgrade { plus }
                         }
                         StepArgument::Repair => {
-                            if uncommitted_col(view) < u32::from(content.tuning.npc_repair_fee) { return None; }
+                            if uncommitted_col(view)<u32::from(content.tuning.npc_repair_fee) {return view.binding_none(Diagnostic::InsufficientCol);}
                             NpcService::Repair
                         }
                         other => panic!("unregistered service kind {other:?}"),
@@ -140,25 +161,25 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                 VerbName::FightBoss => BoundStep::Action(Action::FightBoss),
                 VerbName::Wait => BoundStep::Action(Action::Wait { minutes }),
                 VerbName::AnnounceRaid => {
-                    let boss = &content.bosses[raid_target(view, content)?.index()];
+                    let boss=&content.bosses[view.binding_option(raid_target(view,content),Diagnostic::UnknownRoom)?.index()];
                     if let Some(existing) = raid_attendance(view, boss.id) {
                         if existing.proposer != view.me.id || existing.recipient != view.me.id { return None; }
                         return Some(vec![BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at: *existing.location.as_ref()?, window: existing.window.clone()? })]);
                     }
                     if !can_announce_raid(view, content, boss.id) { return None; }
-                    let at = muster_town(view, content, boss.id)?;
+                    let at=view.binding_option(muster_town(view,content,boss.id),Diagnostic::UnknownRoute)?;
                     let start = now(view).plus_minutes(u32::from(content.tuning.raid_notice_minutes));
                     BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at, window: Window { start, end: start.plus_minutes(u32::from(content.tuning.max_episode_minutes)) } })
                 }
                 VerbName::Propose => {
                     let mut to = match selector.unwrap_or(Selector::FriendToAccompany) {
-                        Selector::BestKnownSmith => best_smith(view, content)?,
-                        Selector::BestKnownMaterialSeller => material_seller(view, content)?,
+                        Selector::BestKnownSmith => view.binding_option(best_smith(view,content),Diagnostic::NoKnownSupplier)?,
+                        Selector::BestKnownMaterialSeller => view.binding_option(material_seller(view,content),Diagnostic::NoEligibleSupplier)?,
                         Selector::CatchBuyer => life::water::catch_buyer(view, content)?,
                         // Whoever here has a use for something on the stall and has not just turned it down.
-                        Selector::WaresBuyer => view.here.players.iter().filter(|player| player.player != view.me.id)
-                            .filter(|player| offer_for(view, content, player).is_some_and(|(give, price)| can_propose(view, content, player.player, &Proposal::Exchange { give, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) })))
-                            .map(|player| player.player).min()?,
+                        Selector::WaresBuyer => view.binding_option(view.here.players.iter().filter(|player|player.player!=view.me.id)
+                            .filter(|player|offer_for(view,content,player).is_some_and(|(give,price)|can_propose(view,content,player.player,&Proposal::Exchange {give,want:Bundle {goods:vec![Good::Col {amount:price}]},at:view.me.location,window:window(view,content)})))
+                            .map(|player|player.player).min(),Diagnostic::NoBuyer)?,
                         Selector::UpgradedWeaponSeller => view.here.players.iter().filter(|player| player.player != view.me.id)
                             .filter(|player| player.weapon.as_ref().is_some_and(|weapon| i32::from(weapon.plus) >= goal.target && weapon.durability > 0 && takes_weapon(view, content, weapon.kind, weapon.plus, weapon.durability)))
                             .min_by_key(|player| (player.weapon.as_ref().expect("filtered weapon").plus, player.player))?.player,
@@ -198,7 +219,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             let kind = missing_upgrade_material(view, content)?;
                             let qty = u16::try_from(next_tempering(view, content).map_or(0, |recipe| kept_for(view, content, recipe, kind)).saturating_sub(carried(view, kind))).ok().filter(|qty| *qty > 0)?;
                             let payment = u32::from(content.items[kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material payment overflow");
-                            if payment > uncommitted_col(view) { return None; }
+                            if payment>uncommitted_col(view) {return view.binding_none(Diagnostic::InsufficientCol);}
                             Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: payment }] }, want: Bundle { goods: vec![good_for(content, kind, qty)] }, at: view.me.location, window: window(view, content) }
                         }
                         StepArgument::SellWares => {
@@ -236,7 +257,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             let (give, price) = if Some(goal.kind) == content.runtime.goal(GoalName::Discover) {
                                 let (to, fact) = information_supply(view, content)?;
                                 let price = u32::from(content.facts[fact.kind.index()].price);
-                                if price > uncommitted_col(view) { return None; }
+                                if price>uncommitted_col(view) {return view.binding_none(Diagnostic::InsufficientCol);}
                                 let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: price }] }, want: Bundle { goods: vec![Good::Fact { fact }] }, at: view.me.location, window: window(view, content) };
                                 if !can_propose(view, content, to, &proposal) { return None; }
                                 return Some(vec![BoundStep::Act(Act::Propose { to, proposal, via: None })]);
@@ -252,7 +273,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             Proposal::Exchange { give: Bundle { goods: vec![give] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) }
                         }
                         StepArgument::Commission => {
-                            if uncommitted_col(view) < u32::from(content.tuning.player_repair_fee) { return None; }
+                            if uncommitted_col(view)<u32::from(content.tuning.player_repair_fee) {return view.binding_none(Diagnostic::InsufficientCol);}
                             let recipe = content.tempering(u8::try_from(goal.target).ok()?)?;
                             Proposal::Commission { recipe: recipe.id, item: Some(weapon()?), materials: materials_for(view, content, recipe)?, payment: Bundle { goods: vec![Good::Col { amount: u32::from(content.tuning.player_repair_fee) }] }, at: location_selector(view, content, Selector::BestKnownSmithLocation)?, window: window(view, content) }
                         },
@@ -334,10 +355,14 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
             } else { bound };
             Some(vec![bound])
         }
-    }
+    }})();
+    if result.is_none()&&view.binding_refusal.get().is_none() {view.binding_refusal.set(Some(absent));}
+    view.note(crate::instrumentation::Stage::StepBinding,None,if result.is_some() {Ok(())}else{Err(view.binding_refusal.get().expect("an absent step has its local cause"))});
+    result
 }
 
 pub(super) fn bind_method(view: &Deliberation, content: &Content, goal: &GoalStatus, method: MethodId, depth: u8) -> Option<Vec<BoundStep>> {
+    view.binding_refusal.set(None);
     if content.is_retired(method) { return None; }
     let definition = &content.methods[method.index()];
     assert!(!definition.steps.is_empty() && definition.steps.len() <= MAX_INTENTION_STEPS, "method exceeds intention step budget");
@@ -345,13 +370,16 @@ pub(super) fn bind_method(view: &Deliberation, content: &Content, goal: &GoalSta
     // mutation or episode so later state-dependent work can bind after it succeeds.
     let mut executable = false;
     for (index, step) in definition.steps.iter().enumerate() {
-        let bound = bind_step(view, content, goal, step, content.runtime.step(method,index), depth)?;
+        let Some(bound)=bind_step(view, content, goal, step, content.runtime.step(method,index), depth) else {
+            view.note(crate::instrumentation::Stage::MethodBinding,None,Err(view.binding_refusal.get().unwrap_or(crate::instrumentation::Reason::NoEligibleMethod)));return None;
+        };
         if bound.iter().any(|step| !matches!(step, BoundStep::Action(Action::Travel { to }) if *to == view.me.location)) {
             executable = true;
             break;
         }
     }
-    if !executable { return None; }
+    if !executable {view.note(crate::instrumentation::Stage::MethodBinding,None,Err(crate::instrumentation::Reason::NoNeed));return None;}
+    view.note(crate::instrumentation::Stage::MethodBinding,None,Ok(()));
     Some(definition.steps.iter().enumerate().map(|(step, _)| BoundStep::Pending {
         method: (method),
         goal: goal.kind, target: goal.target,
@@ -436,7 +464,11 @@ fn utility_methods(view: &Deliberation, content: &Content) -> Vec<CandidateScore
         for &id in &content.goals[goal.kind.index()].methods {
             if content.is_retired(id) { continue; }
             let method = &content.methods[id.index()];
-            let (utility, allowed) = utility(view, content, &method.considerations, goal.priority);
+            let (utility, allowed, refusal) = utility_gate(view, content, &method.considerations, goal.priority);
+            view.note(crate::instrumentation::Stage::MethodScore,None,refusal.map_or(Ok(()),Err));
+            if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {
+                view.note(crate::instrumentation::Stage::BossQualification,view.diagnostic_boss(content),refusal.map_or(Ok(()),Err));
+            }
             candidates.push(CandidateScore { id: id.0, goal: Some(u8::try_from(slot).expect("bounded goals")), utility,
                 allowed, terms: Vec::new() });
         }
@@ -463,17 +495,27 @@ pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<C
 /// Select the first viable candidate in the same score order without binding candidates
 /// that cannot outrank it. The winning bound steps are reused by the new intention.
 pub(super) fn best_method_candidate(view: &Deliberation, content: &Content, minimum_utility: Option<i32>) -> Option<(CandidateScore, Vec<BoundStep>)> {
-    let mut candidates = utility_methods(view, content);
-    order_methods(&mut candidates);
-    for mut candidate in candidates {
-        if minimum_utility.is_some_and(|minimum| candidate.utility <= minimum) { break; }
-        if !candidate.allowed { continue; }
-        let goal = &view.mind.goals[usize::from(candidate.goal.expect("method candidate has a goal"))];
-        let method = &content.methods[usize::from(candidate.id)];
-        if let Some(steps) = bind_method(view, content, goal, method.id, 0) {
-            candidate.terms = scores(view, content, &method.considerations, goal.priority).2;
-            return Some((candidate, steps));
+    let mut candidates=utility_methods(view,content);order_methods(&mut candidates);
+    let rank=|candidate:&CandidateScore,result|{
+        let goal=&view.mind.goals[usize::from(candidate.goal.expect("method candidate has a goal"))];
+        let boss=if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {view.diagnostic_boss(content)}else{None};
+        view.note(crate::instrumentation::Stage::MethodRank,boss,result);
+    };
+    let mut candidates=candidates.into_iter();
+    while let Some(mut candidate)=candidates.next() {
+        if minimum_utility.is_some_and(|minimum|candidate.utility<=minimum) {
+            rank(&candidate,Err(crate::instrumentation::Reason::Utility));
+            break;
         }
+        if !candidate.allowed {rank(&candidate,Err(crate::instrumentation::Reason::Utility));continue;}
+        let goal=&view.mind.goals[usize::from(candidate.goal.expect("method candidate has a goal"))];
+        let method=&content.methods[usize::from(candidate.id)];
+        if let Some(steps)=bind_method(view,content,goal,method.id,0) {
+            rank(&candidate,Ok(()));
+            candidate.terms=scores(view,content,&method.considerations,goal.priority).2;
+            return Some((candidate,steps));
+        }
+        rank(&candidate,Err(view.binding_refusal.get().unwrap_or(crate::instrumentation::Reason::NoEligibleMethod)));
     }
     None
 }

@@ -191,6 +191,7 @@ impl World {
             }
             _=>return Err(Failure::InvalidParams),
         }
+        self.tallies.note(crate::instrumentation::Stage::ItemsUsed,None,Ok(()));
         self.note_lots_used(id,&had);
         Ok(())
     }

@@ -125,7 +125,13 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         // Whoever can make something for the shelf, stands where it is made and holds what it
         // asks makes what they have fewest of, up to what a stall keeps.
         let brew=content.recipes.iter().filter_map(|recipe|match recipe.makes {Made::Item(kind) if content.remedy(kind).is_some()=>Some((recipe,kind)),_=>None})
-            .filter(|(recipe,_)|can_follow(view,content,recipe)&&station_here(view,recipe.station).is_some_and(|fee|fee<=view.me.col)&&shortfall(view,content,recipe).total()==0)
+            .filter(|(recipe,_)|{
+                use crate::instrumentation::{Stage,Reason as R};
+                if !view.gate(Stage::MakingRecipe,None,can_follow(view,content,recipe),R::UnknownRecipe) {return false;}
+                let refusal=match station_here(view,recipe.station) {None=>Some(R::StationUnavailable),Some(fee) if fee>view.me.col=>Some(R::InsufficientCol),Some(_)=>None};
+                view.note(Stage::MakingStationCandidate,None,refusal.map_or(Ok(()),Err));if refusal.is_some() {return false;}
+                let short=shortfall(view,content,recipe);view.gate(Stage::MakingMaterials,None,short.total()==0,if short.fuel.iter().any(|amount|*amount>0) {R::MissingFuel}else{R::MissingKeys})
+            })
             .map(|(recipe,kind)|(view.me.larder.pantry.iter().filter(|held|held.kind==kind).map(|held|u32::from(held.qty)).sum::<u32>(),recipe.id))
             .filter(|(held,_)|*held<u32::from(rules.shelf_stock)).min();
         if let Some((_,recipe))=brew&&view.me.party.is_none()&&view.me.raid.is_none()&&view.me.pack.used<view.me.pack.places {
