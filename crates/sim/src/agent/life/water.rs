@@ -149,8 +149,10 @@ fn catch(view: &Deliberation, content: &Content) -> Vec<(a2_protocol::Graded, u3
     lots.sort_by_key(|(entry, worth)| (std::cmp::Reverse(*worth), entry.kind, entry.grade));
     lots
 }
-/// What the fish the person would offer a cook come to, in col at a vendor's prices.
+/// What the fish the person would carry to a cook now come to, in col at a vendor's
+/// prices: nothing while there is still a creel to fill at the water they are by.
 pub(in crate::agent) fn catch_for_buyer(view: &Deliberation, content: &Content) -> i64 {
+    if !creel_full(view, content) { return 0; }
     catch(view, content).iter().take(MAX_LOTS).map(|(_, worth)| i64::from(*worth)).sum()
 }
 /// The dearest of the catch for what an angler asks of a cook.
@@ -465,6 +467,11 @@ mod tests {
         assert_eq!(give.goods, [Good::Graded { kind: TROUT, grade: 3, qty: 2 }, Good::Graded { kind: MINNOW, grade: 2, qty: 5 }]);
         assert_eq!(want.goods, [Good::Col { amount: 74 }]);
         assert_eq!(asked(&seller, &content, catch_for_buyer), 62);
+        // By a water with fish in it and a creel half full, the catch is not yet for carrying to anyone.
+        let mut fishing = at_the_field(seller.clone());
+        assert_eq!(asked(&fishing, &content, catch_for_buyer), 0);
+        fishing.me.larder.pantry[0].qty = 12;
+        assert!(asked(&fishing, &content, catch_for_buyer) > 62);
         let value = |actor: &Observation, incoming| asked(actor, &content, |view, content| crate::agent::bundle_value_for(view, content, give, incoming));
         let mut cook = view();
         assert_eq!((value(&seller, false), value(&cook, true)), (62, 62));
