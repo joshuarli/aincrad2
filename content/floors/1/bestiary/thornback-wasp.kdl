@@ -112,7 +112,7 @@ text {
     term "status" "wasp-venom" "sick with venom"
 
     verbs "stinger" family="sting" {
-        tier 0 "grazed" "pricked" "brushed"
+        tier 0 "skimmed" "pricked" "brushed"
         tier 1 "stung" "jabbed" "pricked" "stabbed" "caught" "struck"
         tier 2 "drove its sting into" "stabbed deep into" "sank its sting into" "lanced"
         tier 3 "ran through" "impaled" "skewered"

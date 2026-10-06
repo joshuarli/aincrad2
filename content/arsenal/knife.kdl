@@ -4,6 +4,8 @@
 battle {
     cue "knife-reversed"
     cue "knife-low-line"
+    cue "knife-drawn-in"
+    cue "knife-whirl"
 
     family "knife" {
         ability "stab"
@@ -15,6 +17,7 @@ battle {
         ability "knife-slip"
         ability "knife-slip-stab"
         ability "knife-flick"
+        ability "eternal-cyclone"
     }
 
     ability "stab" tags="melee basic pointed" {
@@ -144,6 +147,31 @@ battle {
         proficiency 400
     }
 
+    // The knife's last word: inside the other's arms and turning, the blade going in wherever it
+    // passes. It asks for a breath of stillness at arm's length first, and whoever throws it
+    // comes out of the turn with their back half shown.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "eternal-cyclone" tags="melee skill pointed ultimate" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=38
+        cost stamina=22 momentum=12
+        selector "enemy" range="engaged"
+        effect "damage" scale=2800 accuracy=35 penetration=200 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="knife-reversed" specificity=1
+        telegraph at=12 cue="knife-drawn-in" specificity=2
+        telegraph at=16 cue="knife-whirl" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // A sidearm hangs at the belt until it is drawn.
     equipment "dagger" slot="belt" integrity=60 tags="sidearm" {
         weapon family="knife" power=8 channel="pierce" penetration=250 reach=0 hands=1 block=2
@@ -171,6 +199,9 @@ text {
     term "ability" "knife-under-the-ribs" "reversed-grip thrust" known="Under the Ribs"
     term "cue" "knife-reversed" "a knife turned point-down in the fist"
     term "cue" "knife-low-line" "the knife hand dropping below the ribs"
+    term "ability" "eternal-cyclone" "whirl of short cuts" known="Eternal Cyclone"
+    term "cue" "knife-drawn-in" "a knife drawn in against the chest"
+    term "cue" "knife-whirl" "a knife fighter beginning to spin"
 
     verbs "knife" family="knife" channel="pierce" {
         tier 0 "pricked" "nicked" "scratched"
@@ -178,5 +209,10 @@ text {
         tier 2 "stabbed deep into" "drove the knife into" "opened"
         tier 3 "buried the knife in" "ripped open"
         finisher "brought down" "finished"
+    }
+    verbs "eternal-cyclone" ability="eternal-cyclone" {
+        tier 1 "ripped into" "opened" "cut deep into"
+        tier 2 "ripped into" "opened" "cut deep into"
+        tier 3 "ripped open" "tore open" "laid open"
     }
 }

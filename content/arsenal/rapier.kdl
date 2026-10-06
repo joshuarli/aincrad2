@@ -8,6 +8,8 @@ battle {
     cue "piercing-rain-beat"
     cue "rapier-long-lunge"
     cue "last-measure-flash"
+    cue "rapier-run-up"
+    cue "flashing-point"
 
     // The quickest point weapon: high accuracy and low commitment, but poor against crowds and hard blocks.
     family "rapier" {
@@ -22,6 +24,7 @@ battle {
         ability "rapier-parade"
         ability "rapier-riposte"
         ability "rapier-disengage"
+        ability "flashing-penetrator"
     }
 
     // The plain rapier attack.
@@ -173,6 +176,31 @@ battle {
         proficiency 400
     }
 
+    // The rapier's last word: three steps of run-up and the whole body behind one point. The
+    // run-up is seen from the first step, and the thrust carries its user past the target and
+    // leaves them to turn around.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "flashing-penetrator" tags="melee skill pointed ultimate" {
+        intent "damage" "single"
+        phases startup=26 resolve=1 recovery=46
+        cost stamina=28 momentum=12
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=41 {
+            on-hit {
+                effect "drain" gauge="poise" amount=200
+            }
+        }
+        telegraph at=0 cue="rapier-long-lunge" specificity=1
+        telegraph at=18 cue="rapier-run-up" specificity=2
+        telegraph at=22 cue="flashing-point" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain rapier: numbers derived from the timing of its basic attack.
     equipment "rapier" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="rapier" power=12 channel="pierce" penetration=300 reach=0 hands=1 block=7
@@ -200,8 +228,11 @@ text {
     term "ability" "rapier-riposte" "riposte off the parade"
     term "ability" "rapier-stop-thrust" "stop-thrust"
     term "ability" "rapier-disengage" "disengage" known="Disengage"
+    term "ability" "flashing-penetrator" "charging thrust" known="Flashing Penetrator"
+    term "cue" "rapier-run-up" "a fencer falling back to take a run-up"
+    term "cue" "flashing-point" "a point trailing light at a dead run"
     verbs "rapier" family="rapier" {
-        tier 0 "pricked" "grazed"
+        tier 0 "pricked" "skimmed"
         tier 1 "pricked" "pierced" "pinked"
         tier 2 "pricked" "pierced" "pinked"
         tier 3 "ran through" "transfixed" "drove into"
@@ -236,5 +267,10 @@ text {
         tier 1 "ran through" "transfixed" "drove into"
         tier 2 "ran through" "transfixed" "drove into"
         tier 3 "ran through" "transfixed" "drove into"
+    }
+    verbs "flashing-penetrator" ability="flashing-penetrator" {
+        tier 1 "drove into" "ran into" "pierced deep into"
+        tier 2 "drove into" "ran into" "pierced deep into"
+        tier 3 "ran through" "transfixed" "drove through"
     }
 }

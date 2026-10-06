@@ -418,6 +418,18 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-result="defeated"] { --result: var(--bad); }
 [data-result="retreated"] { --result: var(--warn); }
 
+/* A work chip opens a notable work: a fight chip in another tint, for what was
+   caught, made, found or kept and not fought. */
+.chip.work { --c-battle: var(--k-lore); }
+.chip.work::before { border-radius: 2px; background: currentColor; }
+.modal[data-kind="work"] .modal-head { box-shadow: inset 0 -2px 0 var(--k-lore); }
+/* The page's list of them: a day, what the chronicle says, and the chip. */
+.works-note { color: var(--text-muted); font-size: var(--text-sm); }
+.worklist { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.worklist li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.worklist .day { font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+@media (max-width: 600px) { .worklist li { grid-template-columns: 1fr; } }
+
 /* ── Terms ───────────────────────────────────────────────────────────────── */
 /* A term of the game, wherever it is named: quieter than a link to a person or
    a place, with a dotted rule and a tint that says what family of term it is.
@@ -447,6 +459,35 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="background-"], [data-term^="pattern-"], [data-term^="habit-"], [data-term^="scale-"] { --term: var(--k-lore); }
 /* The report's own words and the engine's notions keep the colour of the text around them. */
 [data-term^="rule-"], [data-term^="word-"] { color: inherit; }
+/* A technique says where it stands. A basic blow is a term like any other; a skill is set
+   in the technique colour at full strength; a signature blow is heavier and ruled solid;
+   an ultimate is a plate of its own, in small capitals behind a star. Weight, rule and
+   shape carry the ranks, so they hold in either theme and beside the red of a damage
+   figure, which is the only thing in a sentence that glows. The mark is on the mention
+   (a link, or a plain span where nothing opens); a sheet or tooltip carries the same
+   attribute for its title alone. */
+:is(a, span)[data-standing="skill"], :is(a, span)[data-standing="signature"], :is(a, span)[data-standing="ultimate"] { --term: var(--k-technique); color: var(--k-technique); }
+:is(a, span)[data-standing="skill"] { font-weight: 600; }
+:is(a, span)[data-standing="signature"] { font-weight: 700; text-decoration: underline solid; text-decoration-color: var(--k-technique); text-decoration-thickness: .12em; text-underline-offset: .22em; }
+:is(a, span)[data-standing="ultimate"] {
+    padding: .05em .45em;
+    border-radius: var(--radius-1);
+    background: color-mix(in srgb, var(--k-technique) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-technique) 70%, transparent);
+    font-weight: 800;
+    font-variant-caps: small-caps;
+    letter-spacing: .06em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+:is(a, span)[data-standing="ultimate"]::before { content: "✦"; margin-right: .3em; font-variant-caps: normal; }
+:is(a, span)[data-standing="ultimate"]:hover, :is(a, span)[data-standing="ultimate"]:focus-visible { background: color-mix(in srgb, var(--k-technique) 30%, transparent); }
+/* The same ranks on a technique's own sheet and tooltip: the title wears what its mentions wear. */
+:is(.modal, .tip)[data-standing="skill"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
+:is(.modal, .tip)[data-standing="signature"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); text-decoration: underline solid; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); font-variant-caps: small-caps; letter-spacing: .06em; }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title)::before { content: "✦"; margin-right: .3em; font-variant-caps: normal; }
+
 /* In a label the dotted rule is enough: the label keeps its own colour and weight. */
 :is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
 
@@ -722,12 +763,6 @@ main > section > p + p { margin-top: var(--space-4); }
 .dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-sans); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
 .hit[data-direction="dealt"] .dmg { --tone: var(--good); }
 .tag { margin-left: var(--space-2); padding: .05em .5em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font: 600 var(--text-xs) / 1.5 var(--font-sans); }
-/* What a sentence tells of in other words, named beside it: quieter than the outcome of the blow. */
-.tag.about { background: color-mix(in srgb, var(--text-muted) 10%, transparent); color: var(--text-muted); font-weight: 500; }
-.tag.about [data-term] { color: color-mix(in srgb, var(--term) 58%, var(--text)); }
-/* What a blow did, after the sentence that tells it, or carried on inside it. */
-.outcome { margin-left: var(--space-2); color: var(--text-muted); font: 500 var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
-.outcome.clause, .outcome.between { margin: 0; color: inherit; font: inherit; }
 .beat[data-kind="between"] .line { color: var(--text-muted); }
 .beat[data-kind="heal"] .dmg { --tone: var(--good); }
 .beat[data-kind="fall"] .line { color: var(--bad); font-weight: 600; }
@@ -736,6 +771,9 @@ main > section > p + p { margin-top: var(--space-4); }
 .calc .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .calc .surprise { margin-top: var(--space-2); color: var(--warn); }
 .calc li { margin-bottom: var(--space-2); }
+/* A move that struck several at once: one calculation for each blow, under whoever it was at. */
+.calc .blow + .blow { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
 
 /* Narrated battle sheet: a headline, tiers behind a switch, rounds of steps. */
@@ -749,6 +787,61 @@ main > section > p + p { margin-top: var(--space-4); }
 .tiers button[aria-selected="true"] { background: var(--surface); color: var(--text); }
 .beat[data-kind="maim"] .line { color: var(--bad); }
 .beat[data-kind="frame"] .line { font-family: var(--font-serif); font-style: italic; }
+
+/* ── The best in each field ──────────────────────────────────────────────── */
+/* One card for each kind of work someone did: the few who did most of it, each with
+   the figures that earn the place. The cards run down two columns of the reading
+   column, each as tall as what it holds, so a field of one person takes one row. */
+.field-grid { columns: 17rem 2; column-gap: var(--space-3); }
+.field { margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); box-shadow: var(--shadow-1); break-inside: avoid; }
+.field h3 { font: 600 var(--text-md) / 1.3 var(--font-sans); }
+.field-by { margin-top: 2px; font: var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.field ol { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-3); padding: 0; }
+.field li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+.field-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.9 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+.field-person { min-width: 0; font: var(--text-sm) / 1.5 var(--font-sans); }
+.field-person small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.45 var(--font-sans); font-variant-numeric: tabular-nums; }
+.field-skill { font-size: var(--text-xs); }
+/* A place on a card is the field's own: the medal of the standings stays in the guide. */
+.field .ref[data-kind="player"]::before { content: ""; display: inline-block; width: .46em; height: .46em; margin-right: .32em; background: var(--dot); font: inherit; box-shadow: none; vertical-align: .08em; }
+
+/* ── The economy at a glance ─────────────────────────────────────────────── */
+/* The colours of a divided bar, in a fixed order: a part takes the next one and none is
+   reused. They are roles like the rest, with their own steps for a dark surface. */
+:root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-5: #e87ba4; }
+@media (prefers-color-scheme: dark) {
+    :root { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; }
+}
+[data-series="1"] { --series: var(--series-1); }
+[data-series="2"] { --series: var(--series-2); }
+[data-series="3"] { --series: var(--series-3); }
+[data-series="4"] { --series: var(--series-4); }
+[data-series="5"] { --series: var(--series-5); }
+.econ-grid { columns: 17rem 2; column-gap: var(--space-3); }
+.econ { margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); box-shadow: var(--shadow-1); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-sans); }
+.econ h3 { font: 600 var(--text-md) / 1.3 var(--font-sans); }
+.econ ul { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0; }
+/* A bar is thin, starts square on its baseline and ends rounded, with its count at the tip. */
+.bars li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-2); align-items: center; }
+.bar-label { color: var(--text-muted); font-size: var(--text-xs); }
+.bar-track { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.bar { flex: none; width: calc(var(--share) * .72%); height: 8px; border-radius: 0 4px 4px 0; background: var(--series-1); }
+.bar-value { font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+/* One bar divided as the whole was; the surface shows between its parts. */
+.stack { display: flex; gap: 2px; height: 12px; margin-top: var(--space-3); border-radius: 4px; overflow: hidden; }
+.stack span { flex: 0 0 0; min-width: 2px; background: var(--series); }
+.legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3rem; gap: var(--space-2); align-items: baseline; font-size: var(--text-xs); }
+.legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--series); }
+.legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend small { color: var(--text-muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.legend li > span:first-child { grid-column: 1 / 3; }
+.prices { width: 100%; margin-top: var(--space-3); border-collapse: collapse; font-size: var(--text-xs); }
+.prices th { font-weight: 500; color: var(--text-muted); text-align: left; }
+.prices thead th { padding-bottom: var(--space-1); font-weight: 600; }
+.prices td { padding: 2px 0; white-space: nowrap; }
+.spark { vertical-align: middle; margin-right: var(--space-1); overflow: visible; }
+.spark polyline { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark circle { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
 
 /* ── Small screens ───────────────────────────────────────────────────────── */
 @media (max-width: 600px) {

@@ -36,7 +36,7 @@ pub(crate) fn workshop(c:&mut Content,town:LocationId) {
     c.crafting=CraftingDef {grade_step:150,input_bonus:1,quality_per_grade:60,practice_gain:20,age_days:3,age_cap:4,work_out_margin:300,work_out_minutes:3000,take_apart_base:300,take_apart_floor:50,npc_tier:None,maker_discount:800,stock_pieces:3,collect_urgency:400,cook_urgency:300,
         stations:Station::ALL.iter().map(|&station|if station==Station::Campfire {StationRule {station,place:StationPlace::Wild,fee:None}}else{StationRule {station,place:StationPlace::Town,fee:Some(0)}}).collect()};
     c.towns.push(TownDef {location:town,tavern:String::new(),describe:String::new(),house_dish:ItemKindId(0),house_drink:ItemKindId(0),bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
-    for name in ["upgrade","npc-upgrade","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart"] {
+    for name in ["upgrade","npc-upgrade","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart","finest-yet"] {
         if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None});}
     }
 }
@@ -55,7 +55,7 @@ fn raid_boss_action_uses_authored_duration_within_the_global_episode_cap() {
             let mut c=fixture();c.tuning.max_episode_minutes=cap;
             c.locations[0].kind=LocationKind::Boss;c.locations[0].safe=false;
             c.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
-            c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1});
+            c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0});
             let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.players[0].controller=controller;
             w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
             for player in &mut w.players {player.raid=Some(RaidId(0));}
@@ -136,7 +136,7 @@ fn partial_party_raid_formation_preserves_nonattendees_episode_wakes() {
         let mut c=fixture();c.population.count=4;c.names.extend(["Three".into(),"Four".into()]);c.locations[0].tavern_sessions=vec![(1080,1140)];
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:0});
         c.rel_rules.push(RelRuleDef {id:RelRuleId(1),name:"commitment-kept".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
-        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1});
+        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0});
         let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.queue.clear();
         w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.join_party(PlayerId(0),PlayerId(2)).unwrap();w.queue.clear();
         for raw in 0..4 {w.setup_external(PlayerId(raw),u16::try_from(raw).unwrap()).unwrap();}
@@ -249,6 +249,15 @@ fn selling_unique_gear_selects_lowest_unequipped_item_and_keeps_equipment() {
     let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let first=w.create_item(ItemKindId(0),PlayerId(0));let second=w.create_item(ItemKindId(0),PlayerId(0));
     let equipped=w.players[0].weapon.unwrap();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::Sell {vendor:VendorId(0),item:ItemKindId(0),qty:1}],action:Action::Wait {minutes:10}});
     assert_eq!(result.act_failures,Vec::new());assert_eq!(w.items[first.index()].owner,crate::ItemOwner::Destroyed);assert_eq!(w.items[second.index()].owner,crate::ItemOwner::Player(PlayerId(0)));assert_eq!(w.players[0].weapon,Some(equipped));assert_eq!(w.players[0].wallet,325);w.validate_invariants().unwrap();
+    // The sale names the piece that went over the counter, and a purchase the piece that came back over it.
+    let told=|w:&World,name:&str|w.chronicle.iter().rev().find(|event|c.chronicle_kinds[event.kind.index()].name==name).map(|event|event.item);
+    assert_eq!(told(&w,"sell"),Some(Some(first)));
+    std::sync::Arc::make_mut(&mut w.content).vendors[0].stock.push(VendorStockDef {item:ItemKindId(0),price:100});
+    // Someone who is not in the middle of anything buys.
+    assert_eq!(w.apply(PlayerId(1),Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(0),qty:1},Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}],action:Action::Wait {minutes:10}}).act_failures,Vec::new());
+    let bought=w.items.last().unwrap().id;
+    let buys:Vec<_>=w.chronicle.iter().filter(|event|c.chronicle_kinds[event.kind.index()].name=="buy").map(|event|event.item).collect();
+    assert_eq!(buys,[Some(bought),None],"a draught is bought by the count and names nothing");
 }
 
 #[test]

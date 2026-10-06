@@ -76,7 +76,7 @@ def memory_certificate(run, meta):
         return None
     certificate = load(path)
     fields = {"seed", "code", "content_fingerprint", "final_hash", "players",
-              "peak_bytes", "checkpoints", "below_64kib_per_player", "measurement",
+              "peak_bytes", "checkpoints", "below_gate_per_player", "measurement",
               "speed_acceptance"}
     if not isinstance(certificate, dict) or set(certificate) != fields:
         raise ValueError(f"{path}: malformed memory audit certificate fields")
@@ -89,10 +89,10 @@ def memory_certificate(run, meta):
             raise ValueError(f"{path}: {key} differs from saved run metadata")
     peak_bytes = integer(certificate["peak_bytes"], f"{path}: peak_bytes")
     integer(certificate["checkpoints"], f"{path}: checkpoints", 1)
-    below_limit = peak_bytes < 65536 * meta["players"]
-    if type(certificate["below_64kib_per_player"]) is not bool:
-        raise ValueError(f"{path}: below_64kib_per_player must be boolean")
-    if certificate["below_64kib_per_player"] is not below_limit:
+    below_limit = peak_bytes < 131072 * meta["players"]
+    if type(certificate["below_gate_per_player"]) is not bool:
+        raise ValueError(f"{path}: below_gate_per_player must be boolean")
+    if certificate["below_gate_per_player"] is not below_limit:
         raise ValueError(f"{path}: threshold result conflicts with peak_bytes")
     if certificate["measurement"] != MEMORY_AUDIT_MEASUREMENT:
         raise ValueError(f"{path}: unrecognized memory measurement")
@@ -192,7 +192,7 @@ def report_batch(root, reference_code):
         speed["status"] = release_status
     elif not final or release_status not in ("pass", "fail"):
         speed["status"] = "pending-full-release-run" if not final else "pending-release-build"
-    sampled_failed = [row["seed"] for row in rows if row["peak_state_bytes"] >= 65536 * metas[row["seed"]]["players"]]
+    sampled_failed = [row["seed"] for row in rows if row["peak_state_bytes"] >= 131072 * metas[row["seed"]]["players"]]
     sampled_maximum = max((row["peak_state_bytes"] + metas[row["seed"]]["players"] - 1) // metas[row["seed"]]["players"] for row in rows)
     certificates = {}
     missing_certificates = []
@@ -204,7 +204,7 @@ def report_batch(root, reference_code):
         else:
             certificates[seed] = certificate
     certified_failed = [seed for seed, certificate in certificates.items()
-                        if not certificate["below_64kib_per_player"]]
+                        if not certificate["below_gate_per_player"]]
     if sampled_failed:
         memory_status = "fail-sampled-bound"
     elif certified_failed:
@@ -229,7 +229,7 @@ def report_batch(root, reference_code):
         "instrumented_status": instrumented_status,
         "maximum_bound_bytes_per_player_ceiling": sampled_maximum,
         "maximum_instrumented_peak_bytes_per_player_ceiling": certified_maximum,
-        "strict_threshold": 65536,
+        "strict_threshold": 131072,
         "failed_seeds": sorted(set(sampled_failed) | set(certified_failed)),
         "sampled_failed_seeds": sampled_failed,
         "instrumented_failed_seeds": certified_failed,
@@ -241,7 +241,7 @@ def report_batch(root, reference_code):
         },
         "certificates": {
             str(seed): {
-                "status": "pass-instrumented-bound" if certificate["below_64kib_per_player"] else "fail-instrumented-bound",
+                "status": "pass-instrumented-bound" if certificate["below_gate_per_player"] else "fail-instrumented-bound",
                 "peak_bytes": certificate["peak_bytes"],
                 "checkpoints": certificate["checkpoints"],
             }

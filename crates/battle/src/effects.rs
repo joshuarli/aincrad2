@@ -36,7 +36,8 @@ impl Battle<'_> {
                 let value = if *share { pm(self.st.actors[subject].gauges[gauge.index()].max, value) } else { value };
                 // Restoring vitality never raises the fallen: that takes stabilization.
                 if *gauge == pack.core.vitality && value > 0 && self.st.actors[subject].life != LifeState::Active { return; }
-                self.change_gauge(subject, *gauge, value, ctx.cause, true);
+                let gained = self.change_gauge(subject, *gauge, value, ctx.cause, true);
+                if *gauge == pack.core.vitality && gained > 0 { self.mended(ctx.actor, subject, gained); }
             }
             Effect::Treat { class, who } => {
                 let subject = pick(who);
@@ -177,6 +178,7 @@ impl Battle<'_> {
                 let (from, to) = (gauge.cur, (*vitality).clamp(1, gauge.max.max(1)));
                 gauge.cur = to;
                 let id = fighter.id;
+                self.mended(ctx.actor, target, to - from);
                 self.st.recount = true;
                 let event = self.emit(EventKind::GaugeChanged { actor: id, gauge: pack.core.vitality, from, to }, Some(ctx.cause));
                 for status in [pack.core.downed, pack.core.stabilized].into_iter().flatten() {

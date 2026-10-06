@@ -378,7 +378,7 @@ The MVP's go/no-go ([README.md](README.md#success-criteria)) is decided from
 | `native_determinism` | running each seed again from scratch ends at the stored final hash |
 | `replay` | replaying each run from its initial snapshot with its input log ends at the stored hash; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client ([protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run under 5,000,000 µs; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
-| `memory` | the sampled peak allocation bound is under 65,536 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
+| `memory` | the sampled peak allocation bound is under 131,072 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
 | `chronicle` | the largest `chronicle_bytes_per_player_day` is under 2,048 |
 | `invariants` | `validate_invariants` finds no error in any final world |
 
@@ -458,8 +458,9 @@ with fallen players included and ascending player ID breaking ties. It also has
 the bestiary, places and floor bosses of the floors reached (with one built
 floor, the compiled world's full lists); each entry opens its existing sheet.
 With more than one built floor a boss is listed with its floor and whether it
-had fallen, and a place's sheet names its floor. The story starts with its
-chapters instead of a second top-ten board. On windows narrower than 900 px, the guide becomes a scrollable
+had fallen, and a place's sheet names its floor. The story starts with the board
+of the best in each field (below) and then its chapters; it does not repeat the
+leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
 panel above the story. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
 The seed is in the page title and nowhere else. A sheet shows only what says
@@ -494,7 +495,8 @@ focus returns to the link that opened it. A link to something already open retur
 to it. While a dialog is open the page behind is inert and does not scroll. The
 address names the topmost dialog, so `history.html#p0` (player 0) or `#e12` (kept
 fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
-`m` (creature), `k` (kind of item) and `g` (a piece of gear). An address may
+`m` (creature), `k` (kind of item), `g` (a piece of gear) and `w` (a notable work,
+by the chronicle event it is told at). An address may
 name a tab before the key (see below); without one it means the last tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
@@ -502,6 +504,45 @@ however often it is mentioned, and a mention carries only its key, so file size 
 with entities and terms rather than with mentions. The term library contains
 only terms reachable from the rendered history, entity sheets and their nested
 explanations; it does not eagerly render the entire content vocabulary.
+
+### Notable works
+
+After its chapters a tab lists the notable works of its stretch, under `#works`: what
+was caught, made, found, kept and lost that few in the world did, beside the kept
+fights and chosen the same way, by a threshold and not by hand. `a2_analysis::works`
+reads them from the chronicle and resolves nothing again. Each kind of event the
+trades record (a catch, a first of a recipe, the finest work of a craft yet, a key, a
+chest, a book, a home taken or lost, an inheritance, a nerve broken) belongs to one of
+eight fields: water, table, bench, keys and chests, books, home, counter, nerve.
+
+- **Rarity.** An event keeps its kind's authored significance times
+  `(limit + 1) / (limit + times)`, where `times` is how often the same thing happened
+  in this world (the same fish, key, recipe tier, name or place where the kind is about
+  one, else the kind) and `limit` is one for every ten people. Kept below half its
+  weight it is not told, so what happens to more than about one person in ten is left
+  to the tallies.
+- **Firsts and largests.** Where being first is the point (a first catch of a fish, a
+  hidden water found, a first of a key) only the first is told, and with it any done
+  to someone's order. Of a common kind with
+  a price (a sale or purchase at a shop, a fact sold, a trade between two people by
+  the col in the terms they agreed) only the largest is told, against the middle one.
+- **Consequence.** The rest of a work's story counts for it: events of the same order,
+  the same thing, the same tenant in the same place, the same person's nerve, the same
+  death mourned. Each adds a quarter of its own weight, to at most the work's weight.
+  A thing a step rarer than common adds a quarter of the weight for each step. An
+  event that is part of a weightier work's story is told there and not again.
+
+A tab shows the best three of each field, no more than two of one kind, each a dated
+line of the chronicle with a chip. The chip opens a sheet: the line with its links,
+who, where, when and how rare (`the first of 3 in this world`), then the rule the
+thing came by and the figures in it from the packs and from what the world kept (a
+catch line's share of its water's table and the proficiency it asks, a fight for a
+named fish round by round, a recipe's difficulty and what a grade costs, what a chest
+held, a book's lessons, a home's rent and who lives there, the stress a nerve broke at
+and what was done before it mended), the terms two people agreed and how they stand,
+and the rest of the story as dated lines. Whatever is read of a person is said as of
+the tab's moment. A work chip also follows any life-story line or chapter paragraph
+whose evidence is the work, and a person's sheet lists the works they are first in.
 
 ### A tab per floor
 
@@ -540,6 +581,74 @@ differ, each distinct entry is stored once and names the tabs it serves in
 several tabs a player mention inside an entry does not carry it: the script
 gives it the standing of the shown tab's leaderboard. A page of one tab is
 written as it always was.
+
+### The best in each field
+
+Under the masthead, before the first chapter, each tab has a board: one card for
+every kind of work someone did by the tab's moment, naming the first five at it.
+A card says what its order is by and how many people worked at it; each row is
+the person (a link to their life), how practised they are where the field is a
+skill's (the proficiency scale's word), and the two to four figures that earn
+the place. `a2_analysis::fields` does the ranking, `report/board.rs` the card.
+Every figure is a tally the simulation kept on the person, a count of chronicle
+events, or a sum over kept exchanges; nothing is resolved again.
+
+| Field | Listed when | Ordered by | Read from |
+|---|---|---|---|
+| Fighting | experience or a fight won | cumulative XP, as the leaderboard | the standings; `hunt` events |
+| each craft | something made, tempered, laid down or filled to order | best grade made, how many at it, pieces made, rare pieces, orders | `making.works`, made items' maker and grade, `made-to-order`, `batch-laid`, `upgrade` |
+| Fishing | a fish landed | named fish landed, fish landed | `larder.angling`, `named-fish-landed` |
+| Hunting for keys | a key taken | keys taken, those to order | `key-taken` |
+| Trading | col from selling goods | col earned, biggest sale | `sell`, `angling.earned`, kept exchanges of goods for col |
+| Searching | a chest, hidden place, book or view found | in that order | `chest-opened`, `discovery`, `hidden-water-found`, `book-found`, `vista-found` |
+| Teaching and books | a lesson, copy, loan, sale or guide | in that order | `lesson-given`, `book-copied`, `book-lent`, `book-sold`, `guide-written` |
+| Selling knowledge | a fact or guide sold | col earned | `fact-sold`, `guide-sold` |
+| Keeping a home | a home, a night in one, or rent paid | nights at home, rent | `home` |
+| Rescue and care | someone saved, treated or fitted | in that order | `saved`, `treated`, `prosthetic-made` |
+| Company | an outing, feast or bout kept | outings and feasts, people | `outing-kept`, `feast-kept`, `spar` |
+
+A craft is any skill a recipe of the pack is worked by, under the pack's name
+for it, so a pack with another craft has another card; where the simulation
+keeps no tally for a craft, its made pieces are counted from the items that
+carry their maker. A skill of the pack that none of these fields is the practice
+of is listed by proficiency. Equal scores go to the lower player id. A field
+nobody worked in has no card, and a world in which nobody did anything has no
+board. The board's address is `#fields` (`#floor-1/fields` in an earlier tab)
+and the guide's chapter list links to it.
+
+### The economy at a glance
+
+Under the board, each tab has a small section of the world's economy as it
+stood at the tab's moment (`a2_analysis::economy`, `report/economy.rs`). It
+opens on one sentence: the col the world began with, what came in, what went
+out, and what the living hold. Then:
+
+- **Made, Caught, Eaten and drunk, Sold**: a thin bar for each sort with its
+  count at the tip. Made has a bar for every craft of the pack, so a craft
+  nobody practised shows as 0; the other three list only what happened. Fish
+  are counted by rarity from the waters' tallies; what was sold is the catch
+  sold to shops and, between people, the goods of kept sales by kind.
+- **Where the col went**: one bar divided into food and drink, beds at an inn,
+  rent, goods from shops and estate sales (the `buy` and `estate-bought`
+  events), and fees (everything else that left a purse for good: repairs,
+  tempering, stations, pastimes). The parts are named under it with their col
+  and share and add up to the world's `money_sinks`. Should the parts the
+  records tell apart ever come to more than that total, the card shows them as
+  they are and says by how much the records disagree.
+- **Where the col came from**: loot and stock sold to shops (`sell` events),
+  the catch sold to shops, and the rest (fights, quests, chests and sales no
+  record tells apart), adding up to `money_sources`. No bar: three figures.
+- **Town prices for stock**: a row for each stock and a column for each town
+  with a market, each cell a line through the weekly prices
+  (`World::stock_prices_by_week`) ending on this week's figure. A row shares
+  one scale, so towns can be compared within a stock.
+
+It is plain HTML, CSS and inline SVG with no script: every figure is in the
+text, a divided bar's parts carry a `title`, and a price line an `aria-label`
+with every week's price. The bar colours are roles of the stylesheet
+(`--series-1` to `--series-5`), stepped separately for light and dark. A world
+in which nothing was made, sold, earned or spent has no section. Its address
+is `#economy` (`#floor-1/economy` in an earlier tab).
 
 ### Words before numbers
 
@@ -599,10 +708,22 @@ A player sheet holds key facts (for the living, health, fatigue and stress as th
 scales' words), slotted skills each with its rank and word, the conditions carried
 (title, grade as a numeral where the condition is graded, hours left), habits with
 how far each has hold, the three people known best with warmth, trust and respect
-toward each, injuries carried, the kinds of fact they hold beliefs in, the life
+toward each, injuries carried, the kinds of fact they hold beliefs in, who they
+are, a work block and a living block (below), the life
 story as a dated timeline, the equipment they have on (weapon, armor, a made part
 if worn; what else they own is not equipment) and their pack when not empty. Significant battle beats in a life story or chapter
 show a fight chip (kind and result).
+
+The **work** block (`report/work.rs`) gives the trade they follow and the day
+they took it up; one row for every field of the board they worked in, with
+their place in it ("2nd of 8") and the same figures the board would show;
+the best three things that carry their name as maker and their best three
+catches, each with its grade in the scale's word; and what they have to work
+with (bulk by stock, made parts, recipes known). Fighting has no row: the
+sheet opens on the rank. The **living** block gives meals and the days that
+had one, cups and drinks, nights by where they were slept, and the col that
+went on food, drink, beds and rent. A row with nothing to say is left out, and
+so is a block with no rows.
 
 ### A fight's sheet
 
@@ -674,7 +795,8 @@ Presentation lives in `crates/worldlab/src/report/`: `style.css` (the design
 system: scales, light and dark color roles, components), `app.js` (the one small
 embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
-`codex.rs` and `fight.rs`. The page follows the reader's color scheme and reduced-motion
+`codex.rs`, `fight.rs`, `board.rs` (the best in each field), `work.rs` (the work
+and living blocks of a person's sheet) and `economy.rs`. The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.
 

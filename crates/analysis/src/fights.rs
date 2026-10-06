@@ -144,7 +144,8 @@ pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::Nar
 /// met are known by the fight; a carried piece by the world item the bridge keyed it
 /// with, else by the kind of item the equipment stands for. Whatever exists only in the
 /// battle rules (a creature's natural weapons, a status, a wound, a notion of the engine)
-/// is the rule it is. Only a combatant the fight does not hold refers to nothing.
+/// is the rule it is. Only a combatant the fight does not hold refers to nothing, and a
+/// figure, which is a number and not a thing.
 pub fn entity(world: &World, fight: &FightRecord, mention: Mention) -> Option<Entity> {
     let creature = |species: a2_battle::ids::SpeciesId| {
         if let Some(monster) = world.links.monsters.iter().position(|mirrored| *mirrored == Some(species)) {
@@ -182,6 +183,8 @@ pub fn entity(world: &World, fight: &FightRecord, mention: Mention) -> Option<En
         Mention::Prosthetic(id) => Entity::Rule(Rule::Prosthetic(id)),
         Mention::Fact(key) => Entity::Rule(Rule::Fact(key)),
         Mention::Concept(concept) => Entity::Rule(Rule::Concept(concept)),
+        // A figure is only a number: there is nothing behind it to open.
+        Mention::Damage { .. } => return None,
     })
 }
 

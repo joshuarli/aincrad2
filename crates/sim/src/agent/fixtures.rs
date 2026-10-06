@@ -162,7 +162,7 @@ pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     let mut content = pack();
     content.tuning.raid_min_level = 8;
     content.goals[0].complete = "ongoing".into();
-    content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+    content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
     for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
         content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
     }

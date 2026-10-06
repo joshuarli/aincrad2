@@ -6,9 +6,13 @@ use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
+mod board;
 mod codex;
+mod economy;
 mod fight;
 mod sheets;
+mod livelihood;
+mod works;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
@@ -159,7 +163,9 @@ impl Tab {
     fn moment(&self)->Moment {match (self.last,self.floor) {(false,Some(floor))=>Moment::FloorFell(floor),_=>Moment::End}}
     /// The page address of a chapter of this tab. The last tab's names stand bare; an
     /// earlier tab's are under the tab's own.
-    fn anchor(&self,chapter:usize)->String {if self.last {format!("chapter-{chapter}")} else {format!("{}/chapter-{chapter}",self.key)}}
+    fn anchor(&self,chapter:usize)->String {self.anchor_of(&format!("chapter-{chapter}"))}
+    /// The page address of a named part of this tab, on the same terms.
+    fn anchor_of(&self,part:&str)->String {if self.last {part.to_owned()} else {format!("{}/{part}",self.key)}}
 }
 
 /// The run's packs with another moment's world: the run as it stood then.
@@ -375,10 +381,13 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     let saved=ctx.saved;let content=&saved.content;
     let mut out=String::from("<nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>Chapters</h3><ul>");
+    out.push_str(&board::nav(ctx,tab));
+    out.push_str(&economy::nav(ctx,tab));
     for (index,chapter) in chapters.iter().enumerate() {
         let anchor=tab.anchor(index);
         write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",escape(chapter.title)).expect("string write");
     }
+    if works::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("works");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",works::TITLE).expect("string write");}
     out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
     write!(out,"{}</span></summary><ol class=\"sidebar-players\">",saved.world.players.len()).expect("string write");
     for id in &ctx.standings.order {
@@ -435,14 +444,17 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
         write!(story,"<div class=\"vital\"><dt class=\"label\">{label}</dt><dd>{value}</dd></div>").expect("string write");
     }
     story.push_str("</dl></header><main class=\"column\">");
+    story.push_str(&ctx.board(&board::anchor(tab)));
+    story.push_str(&ctx.economy_section(&economy::anchor(tab)));
     for (index,chapter) in chapters.iter().enumerate() {
         write!(story,"<section id=\"{}\"><p class=\"label\">Chapter {}</p><h2>{}</h2>",tab.anchor(index),index+1,escape(chapter.title)).expect("string write");
         let mut shown=BTreeSet::new();
         for paragraph in &chapter.paragraphs {
-            write!(story,"<p>{}{}</p>",rich(&ctx,&paragraph.text),ctx.fights(&paragraph.evidence,&mut shown)).expect("string write");
+            write!(story,"<p>{}{}{}</p>",rich(&ctx,&paragraph.text),ctx.fights(&paragraph.evidence,&mut shown),ctx.work_chips(&paragraph.evidence)).expect("string write");
         }
         story.push_str("</section>");
     }
+    story.push_str(&works::section(&ctx,|time|tab.tells(time),&tab.anchor_of("works")));
     story.push_str("</main>");
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries()}
 }
