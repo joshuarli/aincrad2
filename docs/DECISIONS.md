@@ -963,9 +963,13 @@ nothing to do in them.
 ([ENRICHMENT.md](ENRICHMENT.md) §4.5): remedies that differ in kind and not in size
 (a quick and a slow draught, a bandage, an antidote, a tonic, a nerve draught; a
 salve, a poultice and a sleeping draught outside a fight) and field tools (a smoke
-pot, a net, a fire flask, a venom phial), all made by recipe and graded, carried on
-a belt of a few places that each person chooses how to fill. It is built after the
-parallel milestones, on `make`, the fight bridge and the fighting styles.
+pot, a net, a fire flask, a venom phial), all made by recipe and graded. Nobody
+carries everything they own: a person has a pack of a few places for all that is not
+worn, bulk included, keeps the rest in a home's store, and packs for a trip by how
+dangerous they believe the place is, how long they will be out and who goes with
+them; the belt is the part of the pack that can be reached in a fight. It is built
+after the parallel milestones, on `make`, homes, the fight bridge and the fighting
+styles.
 
 **Why.** One draught drunk below a threshold is not a decision, and a stronger one
 is the same non-decision with a bigger number. The fight rules already had six
@@ -975,6 +979,9 @@ poison and spent wind to treat.
 **Cost.** One more milestone and its balance: every fighting style needs rules for
 what it carries, and the first floor's fights are recalibrated with those things in
 hand. The reflex "drink below a share of health" becomes one rule among several.
+The limits on what a person holds (today a count of kinds and of unique things)
+become one limit that binds, so hunting trips get shorter and someone without a
+home loses what they cannot carry.
 
 **Revisit when.** One belt is carried by most of the living, or a remedy is never
 used in a ten-seed batch.

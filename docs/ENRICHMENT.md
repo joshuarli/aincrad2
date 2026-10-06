@@ -532,11 +532,25 @@ strong or how long; the best ask for one of the floor's keys, so a Queen's Sting
 a use beyond a war pick. The system vendor keeps selling the plain quick draught as
 the price ceiling.
 
-**The belt.** What can be reached in a fight is small: a few places on a belt, more
-with a pack. What a person carries there is a choice they make before they leave
-town, by temperament, by what they expect to meet and by what they can afford, and
-a fighting style says when each thing is used. Two people of one level and one
-weapon who packed differently are in different fights.
+**The pack and the belt.** Nobody carries everything they own. A person has a
+**pack** of a few places, more for the strong-backed and for whoever bought a better
+pack from a tailor, and it holds whatever is not worn: spare gear, remedies and
+tools, food, a rod, books, and every unit of hide and iron taken on the way. What
+does not fit stays behind, and the only place to leave it is a home's store (§6.3):
+a bunk keeps nothing, which is one more reason to want a door that locks. Out in the
+fields a full pack is the end of the trip, and what will not fit is left where it
+fell.
+
+So before leaving town a person **packs for where they are going**: by how
+dangerous they believe the place to be against what they are, how long they mean
+to be out, whether they go alone, and what they hope to bring back. A walk to the
+West Field is a draught and an empty pack. The labyrinth is bandages, an antidote
+if the stories about the place say so, food for two days, and little room left for
+loot. A belief about a place that is wrong packs the wrong things.
+
+Within the pack, the **belt** is the few things that can be reached in a fight, and a
+fighting style says when each is used. Two people of one level and one weapon who
+packed differently are in different fights.
 
 It earns its place by the plan's own rule: it gives Mixing a product line fighters
 need, gives foraged herbs and three of the floor's keys a market, and makes bleeding
@@ -1242,7 +1256,7 @@ leisure, which needs every place the others built.
 | **E6** | **The cup** | stimulants, drink, tipsy to hungover, loose tongues and rash promises, habits and dependence, Mixing, batches, draughts | between 3 and 12 in a hundred become dependent and someone in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 5 of 10 worlds; half the draughts drunk were made by a player |
 | **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10 |
 | **E8** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, weather, the calendar, outings and sparring, lifestyle traits, the longing axis if taken | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies; the front is no slower than before the campaign |
-| **EA** | **The apothecary** | remedies that differ in kind (quick and slow draughts, bandage, antidote, tonic, nerve draught) and field tools (smoke pot, net, fire flask, venom phial) as made things, each a world item with its counterpart in a fight; salve, poultice and sleeping draught as conditions; their recipes, grades and the keys the best ask for; the belt and what a person chooses to carry; when each fighting style uses each thing; draught-sickness. Built after E3 to E8, on `make`, the fight bridge and the styles | at least six kinds are used in fights in most worlds and the plain quick draught is under half of all uses; a bandage or an antidote is used on what it treats in most worlds; most of what is used was made by a person; four different belts are each carried by a tenth of the living; deaths per world do not rise |
+| **EA** | **The apothecary** | remedies that differ in kind (quick and slow draughts, bandage, antidote, tonic, nerve draught) and field tools (smoke pot, net, fire flask, venom phial) as made things, each a world item with its counterpart in a fight; salve, poultice and sleeping draught as conditions; their recipes, grades and the keys the best ask for; the pack (one limit on everything carried and not worn, bulk included; the rest kept in a home's store) and the belt within it; packing for a trip by the believed danger of the place, its length and company; when each fighting style uses each thing; draught-sickness. Built after E3 to E8, on `make`, homes, the fight bridge and the styles | at least six kinds are used in fights in most worlds and the plain quick draught is under half of all uses; a bandage or an antidote is used on what it treats in most worlds; most of what is used was made by a person; four different belts are each carried by a tenth of the living; people carry more remedies to a place they believe more dangerous, and a trip ends on a full pack in most worlds; people with a home keep more than their pack holds and people without one sell or leave what they cannot carry; deaths per world do not rise |
 | **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept, the book nobody would sell, the empty chest, the room that fell vacant); epithets; codex entries; card kinds and the second pack prompt; the economy pass; docs | the hundred-biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
 
 What can go wrong, and what watches for it:
