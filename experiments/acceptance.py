@@ -149,8 +149,10 @@ def report_batch(root, reference):
             raise ValueError(f"{root}: seed {seed} clear follows recorded end")
         has_clear_metric = "clear_day" in values
         has_cleared_end_reason = FLOOR_CLEARED_END_REASON.fullmatch(meta["end_reason"]) is not None
-        if has_clear_metric != has_cleared_end_reason:
-            raise ValueError(f"{root}: seed {seed} clear_day metric conflicts with saved end reason")
+        # `clear_day` is the first built floor's fall. A world of several floors goes on past it,
+        # so only a run that ended on a clear must have one.
+        if has_cleared_end_reason and not has_clear_metric:
+            raise ValueError(f"{root}: seed {seed} ended on a clear with no clear_day metric")
         if "invariant_error" not in row or (row["invariant_error"] is not None and not isinstance(row["invariant_error"], str)):
             raise ValueError(f"{root}: seed {seed} missing invariant result")
         names(row.get("patterns"), f"{root}: seed {seed} malformed emergence evidence")
