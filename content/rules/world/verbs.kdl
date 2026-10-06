@@ -55,17 +55,6 @@ verb "hang-out" {
     chronicle "conversation" "fact-learned" "misinformed"
 }
 
-verb "upgrade" {
-    kind "action"
-    resolver "upgrade"
-    describe "Risk steel and col at the hammer using Smithing and materials."
-    min-minutes 60
-    max-minutes 60
-    fatigue-per-hour 0
-    learns 
-    chronicle "upgrade" "commitment-kept"
-}
-
 verb "repair" {
     kind "action"
     resolver "repair"
@@ -319,17 +308,6 @@ verb "rest-to-heal" {
     chronicle "convalesced"
 }
 
-verb "craft-prosthetic" {
-    kind "action"
-    resolver "craft-prosthetic"
-    describe "Make and fit a part for someone beside you who has lost one, using your Smithing skill. They pay unless it is your own."
-    min-minutes 120
-    max-minutes 120
-    fatigue-per-hour 0
-    learns 
-    chronicle "prosthetic-made"
-}
-
 // It takes no time of its own (the fight's time is the episode's), so it is authored as
 // instant; in a turn it stands where the action stands, because a turn has exactly one.
 verb "battle-move" {
@@ -347,12 +325,12 @@ verb "battle-move" {
 verb "make" {
     kind "action"
     resolver "make"
-    describe "Make what a recipe you know makes, at a station for its craft."
+    describe "Make what a recipe makes, at a station for its craft: a thing, parts, a meal, a batch, one more plus on a weapon, a limb for someone who has lost one. Taking a made thing apart to learn it is the same work."
     min-minutes 1
-    max-minutes 600
+    max-minutes 2880
     fatigue-per-hour 0
-    learns 
-    chronicle 
+    learns
+    chronicle "upgrade" "prosthetic-made" "recipe-first" "made-rare" "masterwork" "made-to-order" "batch-laid" "recipe-worked-out" "taken-apart" "commitment-kept"
 }
 
 verb "fish" {
@@ -461,6 +439,6 @@ verb "collect" {
     min-minutes 0
     max-minutes 0
     fatigue-per-hour 0
-    learns 
-    chronicle 
+    learns
+    chronicle "batch-opened"
 }

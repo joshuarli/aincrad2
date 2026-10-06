@@ -78,6 +78,28 @@ pub(super) fn pack() -> Content {
     content
 }
 
+/// Gives the pack a recipe that tempers a weapon to `plus` from `hide` of the hide stock,
+/// and what making needs to be possible at all: item 0 feeds hide one for one, smithing is
+/// the craft, and place 0 is a town with a forge anyone may use for nothing.
+pub(super) fn tempering(content: &mut Content, plus: u8, hide: u16) {
+    content.crafting.grade_step = 150;
+    content.crafting.stations = vec![StationRule { station: Station::Forge, place: StationPlace::Town, fee: Some(0) }];
+    if content.materials.is_empty() { content.materials.push(MaterialDef { item: ItemKindId(0), stock: Stock::Hide, worth: 1 }); }
+    if content.towns.is_empty() { content.towns.push(TownDef { location: LocationId(0), tavern: String::new(), describe: String::new(), house_dish: ItemKindId(0), house_drink: ItemKindId(0), bathhouse_fee: None, brewhouse: false, kitchen_fee: 0, market_day: None, grocer_lacks: Vec::new() }); }
+    recipe(content, Made::Tempering { plus, success: Permille::ONE }, hide);
+}
+
+/// Adds a smith's recipe of an hour at the forge that asks for `hide` of the hide stock, and says which it is.
+pub(super) fn recipe(content: &mut Content, makes: Made, hide: u16) -> RecipeId {
+    let id = RecipeId(u16::try_from(content.recipes.len()).unwrap());
+    content.recipes.push(RecipeDef { id, name: format!("recipe-{}", id.0), craft: SkillId(1), station: Station::Forge, tier: ItemRarity::Common, makes, quantity: 1, difficulty: 0, minutes: 60,
+        fuel: if hide == 0 { Vec::new() } else { vec![(Stock::Hide, hide)] }, parts: Vec::new(), keys: Vec::new(), ingredients: Vec::new(), servings: None, batch_days: 0, ages: false, needs_cask: false });
+    id
+}
+
+/// A forge the person may use where they stand, for nothing.
+pub(super) fn forge() -> StationQuote { StationQuote { station: Station::Forge, fee: 0, shift: 0 } }
+
 pub(super) fn view() -> Observation {
     let location = LocationId(0);
     Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
@@ -85,7 +107,7 @@ pub(super) fn view() -> Observation {
             skills: vec![SkillStatus { slot: 0, skill: SkillId(0), proficiency: Permille::new(800) }], inventory: vec![], party: None,
             policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open, fights: FightMode::Habit } },
         mind: MindStatus { traits: vec![TraitStatus { kind: TraitId(0), value: Permille::new(600) }, TraitStatus { kind: TraitId(1), value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: [].into(), intention: None },
-        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], life: LocalLife { weather: a2_base::Weather::Clear } },
+        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], life: LocalLife { weather: a2_base::Weather::Clear, stations: Vec::new() } },
         last_outcome: None, beliefs: vec![zone_belief(1, 4), zone_belief(2, 8)], relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None }
 }
 
@@ -133,7 +155,7 @@ pub(super) fn infirmary() -> Content {
 }
 
 pub(super) fn hurt(part: u8, wound: Option<&str>, needs_treatment: bool, treated: bool) -> InjuryStatus {
-    InjuryStatus { part, part_name: "left-arm".into(), wound: wound.map(str::to_owned), severity: if wound.is_some() { 2 } else { 3 }, permanent: wound.is_none(), needs_treatment, treated, prosthetic: None, mends: wound.map(|_| SimTime(9000)) }
+    InjuryStatus { part, part_name: "left-arm".into(), wound: wound.map(str::to_owned), severity: if wound.is_some() { 2 } else { 3 }, permanent: wound.is_none(), needs_treatment, treated, prosthetic: None, limb: None, mends: wound.map(|_| SimTime(9000)) }
 }
 
 pub(super) fn raid_planning_fixture() -> (Content, Observation) {

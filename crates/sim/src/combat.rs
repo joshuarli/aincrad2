@@ -428,9 +428,12 @@ pub(crate) mod tests {
         content.skills.push(SkillDef {id:SMITHING,name:"smithing".into()});
         content.items[COAT.index()].durability=140;
         for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});}
-        for (name,min,max) in [("treat",45,45),("rest-to-heal",240,360),("craft-prosthetic",120,120),("rest",60,360),("repair",20,20)] {content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:name.into(),kind:VerbKind::Action,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
+        for (name,min,max) in [("treat",45,45),("rest-to-heal",240,360),("rest",60,360),("repair",20,20)] {content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:name.into(),kind:VerbKind::Action,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
         for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
         for name in ["treated-me","made-my-limb"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});}
+        // Each made part has its recipe, in the order the parts were named, and the town has a forge for it.
+        crate::tests::workshop(&mut content,TOWN);
+        for name in ["Iron Hand","Braced Arm","Peg Leg"] {let made=content.items.iter().find(|item|item.name==name).unwrap().id;crate::tests::recipe(&mut content,SMITHING,a2_content::Station::Forge,a2_content::Made::Item(made));}
         content.tuning=TuningDef {prosthetic_fee:200,repair_minutes:20,smithing_skill_gain:20,max_episode_minutes:360,rest_fatigue_per_hour:150,rest_full_hp_minutes:360,inn_stay_minutes:720,..content.tuning};
         let mut world=world_of(&content);
         for player in &mut world.players {player.body.location=TOWN;}
@@ -605,10 +608,14 @@ pub(crate) mod tests {
         let grip=world.battle.core.grip.unwrap();
         let closes=|world:&World|{let setup=world.encounter_setup(&[patient],BOAR,1,EpisodeId(0),0);a2_battle::Battle::new(&world.battle,&setup,a2_battle::Recorder::Off).state().actors[0].capacities[grip.index()]};
         let bare=closes(&world);
-        // Only a smith can, only for a part that is gone, and only with the patient there.
-        assert_eq!(world.apply(patient,a2_protocol::Turn {acts:vec![],action:Action::CraftProsthetic {patient,part:hand.part}}).action_failure,Some(Failure::MissingSkill));
-        assert_eq!(world.apply(smith,a2_protocol::Turn {acts:vec![],action:Action::CraftProsthetic {patient,part:0}}).action_failure,Some(Failure::InvalidParams));
-        act(&mut world,smith,Action::CraftProsthetic {patient,part:hand.part});
+        let limb=|recipe:u16|Action::Make {recipe:RecipeId(recipe),item:None,patient:Some(patient),commission:None};
+        // Only a smith can, only the part that fits what is gone, and only at a forge.
+        assert_eq!(world.apply(patient,a2_protocol::Turn {acts:vec![],action:limb(0)}).action_failure,Some(Failure::MissingSkill));
+        assert_eq!(world.apply(smith,a2_protocol::Turn {acts:vec![],action:limb(2)}).action_failure,Some(Failure::InvalidParams),"a leg is not made for a hand");
+        std::sync::Arc::make_mut(&mut world.content).towns.clear();
+        assert_eq!(world.apply(smith,a2_protocol::Turn {acts:vec![],action:limb(0)}).action_failure,Some(Failure::NotAllowedHere));
+        crate::tests::workshop(std::sync::Arc::make_mut(&mut world.content),TOWN);
+        act(&mut world,smith,limb(0));
         let item=world.players[1].injuries[0].prosthetic.expect("fitted");
         let made=&world.items[item.index()];
         assert_eq!((world.content.items[made.kind.index()].name.as_str(),made.maker,made.owner.clone()),("Iron Hand",Some(smith),ItemOwner::Player(patient)));
@@ -616,7 +623,7 @@ pub(crate) mod tests {
         let event=events(&world,"prosthetic-made")[0];assert_eq!((event.actors.clone(),event.item,event.value),(vec![smith,patient],Some(item),i32::from(hand.part)));
         assert!(world.players[1].relations.iter().any(|edge|edge.to==smith&&edge.respect.get()>0));
         assert!(world.observe(smith).here.players[0].missing_parts.is_empty()&&world.observe(patient).me.injuries[0].prosthetic==Some(item));
-        assert_eq!(world.apply(smith,a2_protocol::Turn {acts:vec![],action:Action::CraftProsthetic {patient,part:hand.part}}).action_failure,Some(Failure::InvalidParams),"one hand per wrist");
+        assert_eq!(world.apply(smith,a2_protocol::Turn {acts:vec![],action:limb(0)}).action_failure,Some(Failure::InvalidParams),"one hand per wrist");
         let fitted=closes(&world);
         assert!(bare<fitted,"it closes on a hilt again: {bare} < {fitted}");
         world.validate_invariants().unwrap();

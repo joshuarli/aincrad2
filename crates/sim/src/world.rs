@@ -41,6 +41,8 @@ pub struct World {
     /// What daily life keeps beyond its people: one entry for each water, chest and
     /// dwelling of the pack, whatever stands until it is ready, and today's weather.
     pub waters:Vec<crate::life::WaterState>, pub chests:Vec<crate::life::ChestState>, pub batches:Vec<crate::life::Batch>, pub dwellings:Vec<crate::life::DwellingState>, pub weather:a2_base::Weather,
+    /// The recipes something has been made by, ascending.
+    pub first_made:Vec<RecipeId>,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
     #[serde(skip,default="empty_content")] pub content:Arc<Content>,
@@ -77,7 +79,7 @@ impl World {
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
-            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
+            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),first_made:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         world

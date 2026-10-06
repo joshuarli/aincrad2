@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "kebab-case")]
 pub enum Condition {
     BossDefeated,
+    CraftUnslotted,
     FatigueHigh,
     FriendUnavailable,
     KnowledgeSalesAtLeast,
@@ -23,7 +24,6 @@ pub enum Condition {
     ProficiencyAtLeast,
     QuestItemsOwned,
     RaidLevelReady,
-    SmithingUnslotted,
     SourceExhausted,
     UpgradeMaterialsOwned,
     WalletAtLeast,
@@ -33,6 +33,7 @@ pub enum Condition {
 impl Condition {
     pub const ALL: &'static [Self] = &[
         Self::BossDefeated,
+        Self::CraftUnslotted,
         Self::FatigueHigh,
         Self::FriendUnavailable,
         Self::KnowledgeSalesAtLeast,
@@ -48,7 +49,6 @@ impl Condition {
         Self::ProficiencyAtLeast,
         Self::QuestItemsOwned,
         Self::RaidLevelReady,
-        Self::SmithingUnslotted,
         Self::SourceExhausted,
         Self::UpgradeMaterialsOwned,
         Self::WalletAtLeast,
@@ -56,6 +56,7 @@ impl Condition {
     ];
     pub const NAMES: &'static [&'static str] = &[
         "boss-defeated",
+        "craft-unslotted",
         "fatigue-high",
         "friend-unavailable",
         "knowledge-sales-at-least",
@@ -71,7 +72,6 @@ impl Condition {
         "proficiency-at-least",
         "quest-items-owned",
         "raid-level-ready",
-        "smithing-unslotted",
         "source-exhausted",
         "upgrade-materials-owned",
         "wallet-at-least",
@@ -95,7 +95,7 @@ impl Condition {
             Self::ProficiencyAtLeast => "proficiency-at-least",
             Self::QuestItemsOwned => "quest-items-owned",
             Self::RaidLevelReady => "raid-level-ready",
-            Self::SmithingUnslotted => "smithing-unslotted",
+            Self::CraftUnslotted => "craft-unslotted",
             Self::SourceExhausted => "source-exhausted",
             Self::UpgradeMaterialsOwned => "upgrade-materials-owned",
             Self::WalletAtLeast => "wallet-at-least",
@@ -120,7 +120,7 @@ impl Condition {
             "proficiency-at-least" => Some(Self::ProficiencyAtLeast),
             "quest-items-owned" => Some(Self::QuestItemsOwned),
             "raid-level-ready" => Some(Self::RaidLevelReady),
-            "smithing-unslotted" => Some(Self::SmithingUnslotted),
+            "craft-unslotted" => Some(Self::CraftUnslotted),
             "source-exhausted" => Some(Self::SourceExhausted),
             "upgrade-materials-owned" => Some(Self::UpgradeMaterialsOwned),
             "wallet-at-least" => Some(Self::WalletAtLeast),

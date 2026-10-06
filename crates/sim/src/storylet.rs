@@ -42,22 +42,19 @@ fn known_boss(view: &AgentView<'_>, content: &Content) -> Option<BossId> {
         .is_some_and(|belief| belief.value != 0)).map(|boss| boss.id)
 }
 
-fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2_content::UpgradeDef> {
-    let weapon = view.me.weapon.as_ref()?;
-    if u16::from(weapon.plus) >= content.items[weapon.kind.index()].max_plus { return None; }
-    content.upgrades.iter().find(|upgrade| upgrade.plus == u16::from(weapon.plus) + 1)
-}
+fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2_content::RecipeDef> { crate::agent::craft::next_tempering(view, content) }
 
 fn held(view: &AgentView<'_>, kind: ItemKindId) -> u16 {
     view.me.inventory.iter().filter(|entry| entry.kind == kind && entry.item.is_none())
         .map(|entry| entry.qty).sum()
 }
 
+/// The carried thing the person is short of for tempering their weapon once more, and how many.
 fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16)> {
-    next_upgrade(view, content)?.needs.iter().find_map(|&(kind, quantity)| {
-        let missing = quantity.saturating_sub(held(view, kind));
-        (missing > 0).then_some((kind, missing))
-    })
+    let recipe = next_upgrade(view, content)?;
+    let kind = crate::agent::craft::missing_material(view, content, recipe)?;
+    let missing = crate::agent::craft::kept_for_tempering(view, content, recipe, kind).saturating_sub(u32::from(held(view, kind)));
+    u16::try_from(missing).ok().filter(|missing| *missing > 0).map(|missing| (kind, missing))
 }
 
 fn valuable_facts(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
@@ -321,12 +318,11 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         }
         OfferKind::Commission => {
             let upgrade = next_upgrade(view, content)?;
-            if upgrade.needs.iter().any(|&(kind, qty)| held(view, kind) < qty) { return None; }
-            let materials = Bundle { goods: upgrade.needs.iter().map(|&(kind, qty)| Good::Items { kind, qty }).collect() };
-            let base: u32 = upgrade.needs.iter().map(|&(kind, qty)| u32::from(content.items[kind.index()].sell_price) * u32::from(qty)).sum();
+            let materials = crate::agent::craft::materials_for(view, content, upgrade)?;
+            let base = u32::try_from(crate::agent::craft::recipe_cost(content, upgrade)).expect("a recipe's cost fits");
             let amount = price(base, storylet.price_multiplier);
             if amount > view.me.col { return None; }
-            Proposal::Commission { item: view.me.weapon.as_ref()?.item, plus: u8::try_from(upgrade.plus).expect("weapon plus fits"),
+            Proposal::Commission { recipe: upgrade.id, item: Some(view.me.weapon.as_ref()?.item),
                 materials, payment: Bundle { goods: vec![Good::Col { amount }] }, at: view.me.location, window }
         }
         OfferKind::RaidSignup => Proposal::RaidSignup { boss: known_boss(view, content)? },
@@ -480,7 +476,7 @@ mod tests {
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
-                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear } },
+                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, stations: Vec::new() } },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };

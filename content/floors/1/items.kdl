@@ -366,48 +366,6 @@ world {
         sell-price 0
     }
 
-    upgrade 1 {
-        needs "Boar Hide" 4
-        base-success 900
-    }
-
-    upgrade 2 {
-        needs "Wolf Fang" 4
-        base-success 800
-    }
-
-    upgrade 3 {
-        needs "Wolf Fang" 3
-        needs "Hollow Amber" 1
-        base-success 650
-    }
-
-    upgrade 4 {
-        needs "Hollow Amber" 2
-        needs "Kobold Iron" 2
-        base-success 500
-    }
-
-    upgrade 5 {
-        needs "Kobold Iron" 3
-        base-success 380
-    }
-
-    upgrade 6 {
-        needs "Kobold Iron" 4
-        base-success 280
-    }
-
-    upgrade 7 {
-        needs "Kobold Iron" 5
-        base-success 200
-    }
-
-    upgrade 8 {
-        needs "Kobold Iron" 6
-        base-success 140
-    }
-
     // Made parts: what a smith makes for someone who has lost a hand, an arm or a leg.
     // Nobody sells them; each is made for the one who will wear it.
     item "Iron Hand" {

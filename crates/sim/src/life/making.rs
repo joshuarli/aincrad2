@@ -12,10 +12,10 @@ use crate::World;
 /// Bulk holdings by stock and made parts by part, each indexed as its list is, and the
 /// recipes known, ascending.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId> }
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub works:crate::life::crafting::Works }
 impl Making {
     pub(crate) fn backing(&self)->u64 {
-        let Making {stocks:_,parts:_,recipes}=self;
+        let Making {stocks:_,parts:_,recipes,works:_}=self;
         crate::memory::vec_backing(recipes)
     }
 }
@@ -63,7 +63,7 @@ impl World {
         match known.binary_search(&recipe) {Ok(_)=>false,Err(at)=>{known.insert(at,recipe);true}}
     }
     pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
-        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone()}
+        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player)}
     }
     pub(crate) fn day_making(&mut self) {}
     pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}
@@ -80,9 +80,9 @@ impl World {
         Ok(())
     }
     /// Checks that `id` can begin making now and says how many minutes it takes.
-    pub(crate) fn start_make(&self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<u32,Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn complete_make(&mut self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn collect(&mut self,_id:PlayerId,_batch:u32)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
+    pub(crate) fn start_make(&self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<u32,Failure> {self.begin_make(id,recipe,item,patient,commission)}
+    pub(crate) fn complete_make(&mut self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<(),Failure> {self.finish_make(id,recipe,item,patient,commission)}
+    pub(crate) fn collect(&mut self,id:PlayerId,batch:u32)->Result<(),Failure> {self.open_batch(id,batch)}
     pub(crate) fn propose_lesson(&mut self,_from:PlayerId,_to:PlayerId,_recipe:RecipeId,_fee:u32,_at:LocationId,_window:&Window)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
 }
 

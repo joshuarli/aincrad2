@@ -76,18 +76,14 @@ pub(super) fn quest_ready(view: &AgentView<'_>, quest: &QuestStatus) -> bool {
 }
 
 // After handover, custody and supplied materials enable an independent work trip.
-// The agreed meeting remains the place for returning the completed weapon.
+// The agreed meeting remains the place for handing over what was worked.
 pub(super) fn commission_work(view: &Deliberation, content: &Content, commitment: &CommitmentStatus) -> Option<Action> {
-    let obligation = commitment.obligations.iter().find(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending && matches!(obligation.duty, ObligationDuty::Upgrade { .. }))?;
-    let ObligationDuty::Upgrade { item, plus } = obligation.duty else { unreachable!("filtered upgrade duty"); };
-    let smithing = skill_id(content, SkillName::Smithing)?;
-    if !view.me.skills.iter().any(|skill| skill.skill == smithing)
-        || !view.me.inventory.iter().any(|entry| entry.item == Some(item) && entry.plus.checked_add(1) == Some(plus))
-        || !content.upgrades.iter().find(|recipe| recipe.plus == u16::from(plus)).is_some_and(|recipe| recipe.needs.iter().all(|(kind, quantity)| {
-            view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(*quantity)
-        })) { return None; }
-    if content.locations[view.me.location.index()].safe { return Some(Action::Upgrade { item, plus, commission: Some(commitment.id) }); }
-    let workshop = safe_town(view, content, false)?;
+    let (recipe, item) = commitment.obligations.iter().filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
+        .find_map(|obligation| if let ObligationDuty::Make { recipe, item } = obligation.duty { Some((recipe, item)) } else { None })?;
+    let def = content.recipes.get(recipe.index())?;
+    if !can_follow(view, content, def) || item.is_some_and(|item| !view.me.inventory.iter().any(|entry| entry.item == Some(item))) || shortfall(view, content, def).total() > 0 { return None; }
+    if station_here(view, def.station).is_some() { return Some(Action::Make { recipe, item, patient: None, commission: Some(commitment.id) }); }
+    let workshop = station_town(view, content, def.station)?;
     route(view, content, workshop).map(|(to, _)| Action::Travel { to })
 }
 
@@ -154,12 +150,10 @@ pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Ac
         // A choice in a fight takes no time of its own: the fight's time is the episode's.
         Action::BattleMove { .. } => 0,
         Action::Treat { .. } => verb_minutes(content, VerbName::Treat),
-        Action::CraftProsthetic { .. } => verb_minutes(content, VerbName::CraftProsthetic),
         Action::Explore => u32::from(content.tuning.explore_minutes),
         Action::HangOut { slot } => content.locations[view.me.location.index()].tavern_sessions.get(usize::from(*slot))
             .map_or(0, |(_, end)| u32::from(*end).saturating_sub(view.time.minute_of_day)),
         Action::Wait { minutes } => u32::from(*minutes),
-        Action::Upgrade { .. } => u32::from(content.tuning.upgrade_minutes),
         Action::Repair { .. } => u32::from(content.tuning.repair_minutes),
         Action::WriteGuide { .. } => u32::from(content.tuning.write_guide_minutes),
         Action::CopyGuide { .. } => u32::from(content.tuning.copy_guide_minutes),
@@ -352,13 +346,14 @@ pub(super) fn tend_body(view: &AgentView<'_>, content: &Content) -> Option<Actio
     if content.runtime.verb(VerbName::Treat).is_some() && view.me.injuries.iter().any(|injury| injury.needs_treatment && !injury.treated && !injury.permanent) {
         return Some(Action::Treat { patient: view.me.id });
     }
-    let smith = skill_id(content, SkillName::Smithing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill));
-    if !smith || !content.runtime.verb(VerbName::CraftProsthetic).is_some() { return None; }
-    if let Some(lost) = view.me.injuries.iter().find(|injury| injury.wound.is_none() && injury.prosthetic.is_none()) {
-        return Some(Action::CraftProsthetic { patient: view.me.id, part: lost.part });
+    // A limb is made by whoever may follow the recipe for it, holds what it asks and stands at a station for it.
+    let limb = |kind: ItemKindId| content.recipes.iter().find(|recipe| recipe.makes == a2_content::Made::Item(kind) && can_follow(view, content, recipe)
+        && station_here(view, recipe.station).is_some() && shortfall(view, content, recipe).total() == 0).map(|recipe| recipe.id);
+    if let Some(recipe) = view.me.injuries.iter().filter_map(|injury| injury.limb).find_map(limb) {
+        return Some(Action::Make { recipe, item: None, patient: Some(view.me.id), commission: None });
     }
-    view.here.players.iter().filter_map(|other| other.missing_parts.first().map(|part| (other.player, *part))).min()
-        .map(|(patient, part)| Action::CraftProsthetic { patient, part })
+    view.here.players.iter().filter_map(|other| other.missing_parts.iter().find_map(|kind| limb(*kind)).map(|recipe| (other.player, recipe))).min()
+        .map(|(patient, recipe)| Action::Make { recipe, item: None, patient: Some(patient), commission: None })
 }
 
 /// Maintenance borrows an episode without changing the intention that needs the equipment.
@@ -418,20 +413,20 @@ pub(super) fn routine_purchase_available(view: &AgentView<'_>, act: &Act, planne
     required + spent <= u64::from(uncommitted_col(view))
 }
 
+/// How many of a carried kind are spoken for: by the person's own next tempering, or by
+/// what they have promised to hand over and the keys work they have taken on names.
 pub(super) fn reserved_material(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> u32 {
-    let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-    let upgrade = content.upgrades.iter().find(|recipe| recipe.plus == plus)
-        .and_then(|recipe| recipe.needs.iter().find(|(needed, _)| *needed == kind)).map_or(0, |(_, quantity)| u32::from(*quantity));
+    // A maker keeps what their craft is made from.
+    if craft_keeps(view, content, kind) { return u32::MAX; }
+    let upgrade = next_tempering(view, content).map_or(0, |recipe| kept_for_tempering(view, content, recipe, kind));
     let pledged = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods: bundle } = &obligation.duty { Some(bundle) } else { None })
         .flat_map(|bundle| &bundle.goods).filter_map(|good| if let Good::Items { kind: promised, qty } = good { (*promised == kind).then_some(u32::from(*qty)) } else { None }).sum::<u32>();
     let work = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
-        .filter_map(|obligation| if let ObligationDuty::Upgrade { plus, .. } = obligation.duty {
-            content.upgrades.iter().find(|recipe| recipe.plus == u16::from(plus))
-                .and_then(|recipe| recipe.needs.iter().find(|(needed, _)| *needed == kind)).map(|(_, quantity)| u32::from(*quantity))
-        } else { None }).sum::<u32>();
+        .filter_map(|obligation| if let ObligationDuty::Make { recipe, .. } = obligation.duty { content.recipes.get(recipe.index()) } else { None })
+        .map(|recipe| recipe.keys.iter().filter(|(needed, _)| *needed == kind).map(|(_, quantity)| u32::from(*quantity)).sum::<u32>()).sum::<u32>();
     upgrade.max(pledged + work)
 }
 
@@ -491,8 +486,8 @@ pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, o
     }
     // A commission pledges its unique weapon even though the material/payment
     // bundles omit that implicit handover collateral.
-    if let Act::Propose { proposal: Proposal::Commission { item, .. }, .. } = offer
-        && planned.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Commission { item: pledged, .. }, .. } if pledged == item)
+    if let Act::Propose { proposal: Proposal::Commission { item: Some(item), .. }, .. } = offer
+        && planned.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Commission { item: Some(pledged), .. }, .. } if pledged == item)
             || outgoing_goods(act).iter().any(|good| matches!(good, Good::Item { item: pledged } if pledged == item))) { return false; }
     for good in outgoing_goods(offer) {
         match good {
@@ -507,7 +502,7 @@ pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, o
                 if view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
                     .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
                     .any(|obligation| matches!(&obligation.duty, ObligationDuty::Give { goods: bundle } if bundle.goods.iter().any(|good| matches!(good, Good::Item { item: promised } if promised == item)))) { return false; }
-                if planned.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Commission { item: promised, .. }, .. } if promised == item)
+                if planned.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::Commission { item: Some(promised), .. }, .. } if promised == item)
                     || outgoing_goods(act).iter().any(|good| matches!(good, Good::Item { item: promised } if promised == item))) { return false; }
             }
             Good::Col { amount } => {
@@ -529,7 +524,7 @@ pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, o
 pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     if view.me.weapon.is_some() || view.me.inventory.iter().any(|entry| entry.item.is_some() && entry.durability > 0 && content.items[entry.kind.index()].kind == ItemKind::Weapon) { return None; }
     if let Some(commission) = view.commitments.iter().find(|commitment| {
-        let Proposal::Commission { item, .. } = commitment.proposal else { return false; };
+        let Proposal::Commission { item: Some(item), .. } = commitment.proposal else { return false; };
         commitment.proposer == view.me.id && matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active)
             && commitment.obligations.iter().any(|obligation| obligation.player != view.me.id && obligation.state == ObligationState::Pending
                 && matches!(obligation.duty, ObligationDuty::Return { item: returning } if returning == item))
@@ -796,7 +791,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt};
+    use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt,tempering,forge,recipe};
     use a2_base::fixed::Curve;
     use a2_content::*;
 
@@ -848,20 +843,33 @@ mod tests {
     }
 
     #[test]
-    fn a_smith_fits_a_part_for_themself_first_and_then_for_whoever_in_front_of_them_lacks_one() {
-        let content = infirmary();
+    fn a_smith_makes_a_limb_for_themself_first_and_then_for_whoever_in_front_of_them_lacks_one() {
+        let mut content = infirmary();
+        tempering(&mut content, 1, 0);
+        for (id, name) in ["hand", "leg"].into_iter().enumerate() {
+            let kind = ItemKindId(u16::try_from(id).unwrap());
+            content.items.push(ItemKindDef { id: kind, name: name.into(), kind: ItemKind::Prosthetic, rarity: a2_content::ItemRarity::Uncommon, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+            recipe(&mut content, a2_content::Made::Item(kind), 0);
+        }
+        let (hand, leg) = (RecipeId(1), RecipeId(2));
+        let limb = |recipe, patient| Action::Make { recipe, item: None, patient: Some(patient), commission: None };
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
-        let other = |id: u32, missing: Vec<u8>| PerceivedPlayer { player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing };
-        actor.here.players = vec![other(4, vec![5]), other(2, vec![7, 8]), other(3, vec![])];
-        assert_eq!(decide(&actor, &content).action, Action::CraftProsthetic { patient: PlayerId(2), part: 7 }, "the lowest id among those missing something, and their first missing part");
-        actor.me.injuries = vec![hurt(6, None, false, false)];
-        assert_eq!(decide(&actor, &content).action, Action::CraftProsthetic { patient: actor.me.id, part: 6 });
-        // A part already worn is not made twice, and nobody without the trade makes one.
+        actor.here.life.stations = vec![forge()];
+        let other = |id: u32, missing: &[u16]| PerceivedPlayer { player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
+        actor.here.players = vec![other(4, &[0]), other(2, &[1, 0]), other(3, &[])];
+        assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)), "the lowest id among those missing something, and the first part they miss");
+        actor.me.injuries = vec![InjuryStatus { limb: Some(ItemKindId(0)), ..hurt(6, None, false, false) }];
+        assert_eq!(decide(&actor, &content).action, limb(hand, actor.me.id));
+        // A part already worn is not made twice; nobody makes one away from a forge, or without the trade.
         actor.me.injuries[0].prosthetic = Some(ItemId(9));
-        assert_eq!(decide(&actor, &content).action, Action::CraftProsthetic { patient: PlayerId(2), part: 7 });
+        actor.me.injuries[0].limb = None;
+        assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)));
+        actor.here.life.stations.clear();
+        assert!(!matches!(decide(&actor, &content).action, Action::Make { .. }));
+        actor.here.life.stations = vec![forge()];
         actor.me.skills.clear();
-        assert!(!matches!(decide(&actor, &content).action, Action::CraftProsthetic { .. }));
+        assert!(!matches!(decide(&actor, &content).action, Action::Make { .. }));
     }
 
     #[test]
@@ -885,7 +893,7 @@ mod tests {
         let mut content = infirmary();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 10, per_plus: 0, max_plus: 0, durability: 80, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
         let mut actor = view();
-        actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0 });
+        actor.me.armor = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0, grade: 0 });
         let mut acts = Vec::new();
         assert_eq!(maintain_weapon(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &mut acts), None, "no smith here and no skill: it waits");
         assert!(acts.is_empty());
@@ -901,7 +909,7 @@ mod tests {
         for id in 0..2 {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("material-{id}"), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         }
-        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 1)], base_success: Permille::ONE });
+        tempering(&mut content, 1, 1);
         content.facts.push(FactKindDef { id: FactKindId(3), name: "zone-material".into(), args: vec![], value: FactType::Yield, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 40, price: 0, lie_allowed: true, truth: None, track: false });
         content.goals[0].name = "upgrade-weapon".into();
         content.goals[0].complete = "ongoing".into();
@@ -937,7 +945,7 @@ mod tests {
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
         assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 1, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 1, plus: 0, durability: 0, grade: 0 });
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
         assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
     }
@@ -1157,11 +1165,11 @@ mod tests {
     fn poor_recovery_sells_only_enough_surplus_to_pay_the_observed_inn_quote() {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
-        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
+        tempering(&mut content, 1, 2);
         let mut actor = view();
         actor.me.col = 0;
         actor.me.fatigue = 1000;
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
         actor.here.inn = Some(InnQuote { fee: 10, minutes: 360 });
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 5 }], services: vec![] });
         let turn = decide(&actor, &content);
@@ -1196,7 +1204,7 @@ mod tests {
         for (id, kind) in [(0, ItemKind::Material), (1, ItemKind::Consumable)] {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 50, sell_price: 25, weapon_type: None });
         }
-        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
+        tempering(&mut content, 1, 4);
         content.goals[0].complete = "ongoing".into();
         content.verbs[1].name = "sell".into();
         content.verbs[1].resolver = "sell".into();
@@ -1204,7 +1212,7 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         let mut actor = view();
-        for (id, quantity) in [(0, 4), (1, 1)] { actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(id), qty: quantity, plus: 0, durability: 0 }); }
+        for (id, quantity) in [(0, 4), (1, 1)] { actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(id), qty: quantity, plus: 0, durability: 0, grade: 0 }); }
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: actor.me.inventory[1].kind, buy_price: 50, sell_price: 25 }], buyback: actor.me.inventory.iter().map(|entry| BuybackQuote { kind: entry.kind, unit_price: 25 }).collect(), services: vec![] });
         actor.mind = review(&actor, &content);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Sell { .. } | Act::Buy { .. })));
@@ -1224,14 +1232,14 @@ mod tests {
     fn a_vendor_sale_can_fund_income_without_selling_reserved_upgrade_materials() {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
-        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
+        tempering(&mut content, 1, 2);
         content.goals[0].complete = "wallet-at-least".into();
         content.verbs[1].name = "sell".into();
         content.verbs[1].resolver = "sell".into();
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         let mut actor = view();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 5 }], services: vec![] });
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 2 }));
@@ -1291,7 +1299,7 @@ mod tests {
         assert_eq!(recovery.action, Action::Rest { hours: 6 });
         assert!(!recovery.acts.iter().any(|act| matches!(act, Act::Buy { .. })));
         actor.me.fatigue = 0;
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 0, grade: 0 });
         actor.me.col = 0;
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
@@ -1313,9 +1321,9 @@ mod tests {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("blade-{id}"), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack, defense: 0, per_plus, max_plus: 8, durability: 120, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
         }
         let mut actor = view();
-        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 100 });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 100, grade: 0 });
         for item in [4, 3] {
-            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(1), qty: 1, plus: 0, durability: 120 });
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(1), qty: 1, plus: 0, durability: 120, grade: 0 });
         }
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
         actor.me.weapon.as_mut().unwrap().plus = 4;
@@ -1338,8 +1346,8 @@ mod tests {
         }
         let mut actor = view();
         actor.me.sheet.traits.push(SheetTrait { kind: aptitude, level: 1 });
-        let held = |plus| Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus, durability: 100 });
-        let owned = |item, kind, plus| InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(kind), qty: 1, plus, durability: 100 };
+        let held = |plus| Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus, durability: 100, grade: 0 });
+        let owned = |item, kind, plus| InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(kind), qty: 1, plus, durability: 100, grade: 0 };
         let equips = |actor: &Observation| decide(actor, &content).acts.into_iter().find(|act| matches!(act, Act::Equip { .. }));
         // A plus on another type is not worth the change; a plus on their own is taken at once.
         actor.me.weapon = held(0);
@@ -1376,9 +1384,9 @@ mod tests {
         }
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
-        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0 });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0, grade: 0 });
         for (item, kind, plus) in [(5, 1, 1), (4, 2, 0), (3, 2, 0)] {
-            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(kind), qty: 1, plus, durability: 0 });
+            actor.me.inventory.push(InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(kind), qty: 1, plus, durability: 0, grade: 0 });
         }
         let turn = decide(&actor, &content);
         assert!(turn.acts.contains(&Act::Equip { item: ItemId(3) }));
@@ -1397,7 +1405,7 @@ mod tests {
         let purchase = decide(&actor, &content);
         assert!(purchase.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
         assert!(matches!(purchase.action, Action::Wait { .. }));
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 100 });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 100, grade: 0 });
         actor.me.col = 0;
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
     }
@@ -1471,7 +1479,7 @@ mod tests {
         actor.me.col = 0;
         actor.mind = review(&actor, &content);
         let smith = PlayerId(1);
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: (actor.me.id), recipient: smith, proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: (actor.me.id), recipient: smith, proposal: Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(0)), materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(0) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
         assert!(matches!(decide(&actor, &content).action, Action::Wait { minutes: 360 }));
         actor.me.location = LocationId(1);

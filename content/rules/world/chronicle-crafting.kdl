@@ -1,0 +1,45 @@
+pack "world"
+
+// What making leaves in the chronicle: firsts, rare work, masterworks, orders filled,
+// what was laid down and opened, and recipes come by the hard way. An ordinary piece
+// of work is counted in its maker's tally and told nowhere.
+
+chronicle "recipe-first" {
+    significance 500
+    template "{p0} made {recipe} at {loc}: the first of it anyone in this world had made."
+}
+
+chronicle "made-rare" {
+    significance 700
+    template "{p0} made {item} at {loc}, the kind of thing no shop sells."
+}
+
+chronicle "masterwork" {
+    significance 900
+    template "{p0} finished a masterwork at {loc}: {item}."
+}
+
+chronicle "made-to-order" {
+    significance 300
+    template "{p0} made {recipe} to {p1}'s order at {loc}."
+}
+
+chronicle "batch-laid" {
+    significance 100
+    template "{p0} laid down a batch of {recipe} at {loc}."
+}
+
+chronicle "batch-opened" {
+    significance 200
+    template "{p0} opened a batch at {loc} and found it {fare-grade}."
+}
+
+chronicle "recipe-worked-out" {
+    significance 600
+    template "{p0} worked out how {recipe} is made, at {loc}, with nobody to teach it."
+}
+
+chronicle "taken-apart" {
+    significance 300
+    template "{p0} took {item} apart at {loc} to learn how it was made."
+}

@@ -9,6 +9,11 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
     match name {
         Input::ArmorUpgradeAvailable => if armor_supply(view, content).is_some() { 1000 } else { 0 },
         Input::ArmorDefenseGain => armor_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
+        Input::WeaponSupplyAvailable => if weapon_supply(view, content).is_some() { 1000 } else { 0 },
+        Input::WeaponAttackGain => weapon_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
+        Input::CanMake => if choose_recipe(view, content, false).is_some_and(|recipe| station_town(view, content, recipe.station).is_some()) { 1000 } else { 0 },
+        Input::CraftMaterialNeeded => if wanted_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_some()) { 1000 } else { 0 },
+        Input::HasWares => if wares(view, content).next().is_some() { 1000 } else { 0 },
         Input::Trait => {
             let Some(ConsiderationArgument::Trait(id)) = argument else { panic!("trait input requires a trait argument"); };
             view.mind.traits.iter().find(|t| t.kind == *id).map_or(0, |t| i32::from(t.value.get()))
@@ -25,10 +30,7 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         Input::FormedRaidMember => if view.me.raid.is_some() { 1000 } else { 0 },
         Input::UpgradeMaterialDeficit => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),
         Input::UpgradeMaterialSourceUnavailable => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
-        Input::WeaponUpgradePossible => {
-            let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-            if content.upgrades.iter().any(|recipe| recipe.plus == plus) { 1000 } else { 0 }
-        }
+        Input::WeaponUpgradePossible => if next_tempering(view, content).is_some() { 1000 } else { 0 },
         Input::Level => i32::from(view.me.level),
         Input::HpFraction => ratio(view.me.hp, view.me.hp_max),
         Input::Fatigue => i32::from(view.me.fatigue),

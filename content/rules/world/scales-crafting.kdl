@@ -1,0 +1,25 @@
+pack "world"
+
+// The words for a grade: how good one made thing is among others of its kind.
+
+scale "gear-grade" {
+    quantity "grade of gear"
+    describe "How good one made piece is among others of its kind. A plain piece is what a shop sells; a masterwork is the work of one or two hands in a world."
+    below "ungraded"
+    rung 1 "crude" rank="1"
+    rung 2 "plain" rank="2"
+    rung 3 "fine" rank="3"
+    rung 4 "superior" rank="4"
+    rung 5 "masterwork" rank="5"
+}
+
+scale "fare-grade" {
+    quantity "grade of food and drink"
+    describe "How good one dish or drink is among others of its kind, by what went into it and whose hands made it."
+    below "ungraded"
+    rung 1 "poor" rank="1"
+    rung 2 "plain" rank="2"
+    rung 3 "good" rank="3"
+    rung 4 "excellent" rank="4"
+    rung 5 "superb" rank="5"
+}

@@ -1,7 +1,7 @@
 //! Subjective information available to a player at a decision point.
 
 use a2_base::ids::*;
-use a2_base::{Condition, FixedVec, Permille, SimTime, Weather};
+use a2_base::{Condition, FixedVec, Permille, SimTime, Station, Weather};
 use serde::{Deserialize, Serialize};
 
 use crate::turn::{Act, Action, FactRef, Failure, Policy, Proposal, Window};
@@ -21,6 +21,8 @@ contract! {
         pub kind: ItemKindId,
         pub plus: u8,
         pub durability: u16,
+        /// How good this one is, 1..=5; 0 for a thing that was not made.
+        pub grade: u8,
     }
 
     /// Something a fight left on the body. `wound` is absent for a part that is gone.
@@ -37,6 +39,8 @@ contract! {
         pub treated: bool,
         /// The made part worn in place of one that is gone.
         pub prosthetic: Option<ItemId>,
+        /// The kind of made part that could be worn where this one is gone.
+        pub limb: Option<ItemKindId>,
         pub mends: Option<SimTime>,
     }
 
@@ -46,6 +50,8 @@ contract! {
         pub qty: u16,
         pub plus: u8,
         pub durability: u16,
+        /// How good this one is, 1..=5; 0 for a stack and for a thing that was not made.
+        pub grade: u8,
     }
 
     pub struct SkillStatus { pub slot: u8, pub skill: SkillId, pub proficiency: Permille }
@@ -53,7 +59,17 @@ contract! {
     /// What the person has to make things with: bulk by stock and made parts by part, each
     /// in the order of its list, and the recipes they know, ascending.
     #[derive(Default)]
-    pub struct MakingStatus { pub stocks: [u16; 5], pub parts: [u8; 5], pub recipes: Vec<RecipeId> }
+    pub struct MakingStatus { pub stocks: [u16; 5], pub parts: [u8; 5], pub recipes: Vec<RecipeId>,
+        /// What the person has standing somewhere until it is ready.
+        pub batches: Vec<BatchStatus> }
+
+    /// Something of the person's that stands until `ready`. `batch` is what `collect`
+    /// names it by; `grade` is what it would be taken at now.
+    pub struct BatchStatus { pub batch: u32, pub recipe: RecipeId, pub at: LocationId, pub grade: u8, pub ready: SimTime }
+
+    /// A station the person may work at where they are: what an hour at it costs them
+    /// and how it shifts the grade of what is made there.
+    pub struct StationQuote { pub station: Station, pub fee: u32, pub shift: i8 }
 
     /// Made or caught things of one kind and one grade (1..=5).
     pub struct Graded { pub kind: ItemKindId, pub grade: u8, pub qty: u16 }
@@ -70,7 +86,7 @@ contract! {
     pub struct LeisureStatus {}
 
     /// What daily life finds at a place.
-    pub struct LocalLife { pub weather: Weather }
+    pub struct LocalLife { pub weather: Weather, pub stations: Vec<StationQuote> }
 
     /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
     pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }
@@ -272,8 +288,8 @@ contract! {
         pub player: PlayerId,
         pub level: u8,
         pub weapon: Option<EquipmentStatus>,
-        /// Parts plainly gone with nothing worn in their place, as `craft-prosthetic` names them.
-        pub missing_parts: Vec<u8>,
+        /// The kinds of made part that would stand in for what is plainly gone with nothing worn in its place.
+        pub missing_parts: Vec<ItemKindId>,
         pub party: Option<PartyId>,
         pub raid: Option<RaidId>,
     }
@@ -292,7 +308,8 @@ contract! {
     #[serde(rename_all = "kebab-case")]
     pub enum NpcServiceQuote {
         Repair { item: ItemId, fee: u32 },
-        Upgrade { item: ItemId, plus: u8, fee: u32, needs: Vec<ItemRequirement>, success: Permille },
+        /// Tempering by the recipe named, which says what it asks for.
+        Upgrade { item: ItemId, plus: u8, fee: u32, recipe: RecipeId, success: Permille },
     }
 
     pub struct VendorStatus {
@@ -349,7 +366,10 @@ contract! {
     pub enum ObligationDuty {
         Attend,
         Give { goods: crate::Bundle },
-        Upgrade { item: ItemId, plus: u8 },
+        /// Make what the recipe makes, on `item` where it works on one.
+        Make { recipe: RecipeId, item: Option<ItemId> },
+        /// Hand over what was made to order, once it is made.
+        Deliver,
         Return { item: ItemId },
         Escort { to: LocationId },
         RaidSignup,
@@ -542,7 +562,7 @@ mod reference_tests {
         let json = serde_json::json!({"id":7,"suspended":false,"leader":1,"members":[1,2],"next_action":null});
         assert_eq!(serde_json::to_value(&party).unwrap(), json);
         assert_eq!(serde_json::from_value::<PartyStatus>(json).unwrap(), party);
-        let equipment = EquipmentStatus { item: ItemId(9), kind: ItemKindId(3), plus: 0, durability: 40 };
+        let equipment = EquipmentStatus { item: ItemId(9), kind: ItemKindId(3), plus: 0, durability: 40, grade: 0 };
         assert_eq!(serde_json::to_value(&equipment).unwrap(), serde_json::json!({"item":9,"kind":3,"plus":0,"durability":40}));
         let memory = ReasonRef::Memory { about: PlayerId(2), slot: 1 };
         assert_eq!(serde_json::to_value(&memory).unwrap(), serde_json::json!({"memory":{"about":2,"slot":1}}));

@@ -9,6 +9,7 @@ use crate::state::{calendar_week, Player};
 use crate::World;
 
 pub mod making;
+pub mod crafting;
 pub mod larder;
 pub mod home;
 pub mod leisure;
@@ -50,9 +51,10 @@ impl World {
     /// Whether today is the first day of a calendar week.
     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
     /// What daily life shows of a place to someone standing in it.
-    pub(crate) fn observe_life_here(&self,_player:&Player)->LocalLife {LocalLife {weather:self.weather}}
+    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,stations:self.observe_stations(player)}}
     pub(crate) fn validate_life(&self)->Result<(),String> {
         self.validate_making()?;
+        self.validate_crafting()?;
         self.validate_larder()?;
         self.validate_home()?;
         self.validate_leisure()
@@ -111,7 +113,7 @@ mod tests {
         world.queue.clear();
         let window=Window {start:SimTime(world.time.0+60),end:SimTime(world.time.0+120)};
         let nothing=||Bundle {goods:Vec::new()};
-        for action in [Action::Make {recipe:RecipeId(0),item:None,commission:None},Action::Fish {water:WaterId(0),hours:2},Action::Relax {pastime:PastimeId(0),hours:1}] {
+        for action in [Action::Make {recipe:RecipeId(0),item:None,patient:None,commission:None},Action::Fish {water:WaterId(0),hours:2},Action::Relax {pastime:PastimeId(0),hours:1}] {
             let report=world.apply(me,Turn {acts:Vec::new(),action:action.clone()});
             assert_eq!(report.action_failure,Some(Failure::NotAllowedHere),"{action:?}");
             assert!(world.players[me.index()].activity.is_none());

@@ -20,7 +20,6 @@ tuning {
     rest-full-hp-minutes 360
     inn-stay-minutes 720
     explore-minutes 120
-    upgrade-minutes 60
     repair-minutes 20
     write-guide-minutes 60
     copy-guide-minutes 30

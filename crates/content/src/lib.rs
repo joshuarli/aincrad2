@@ -4,13 +4,14 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 14;
+pub const PACK_FORMAT: u32 = 15;
 
 #[macro_use]
 pub mod stats;
 mod definitions;
 pub use definitions::*;
 pub mod registry;
+pub mod making;
 pub mod runtime;
 pub mod sheet;
 
@@ -42,7 +43,6 @@ pub struct Content {
     pub patterns: Vec<PatternDef>,
     pub bosses: Vec<BossDef>,
     pub items: Vec<ItemKindDef>,
-    pub upgrades: Vec<UpgradeDef>,
     pub vendors: Vec<VendorDef>,
     pub quests: Vec<QuestDef>,
     pub skills: Vec<SkillDef>,
@@ -89,6 +89,7 @@ pub struct Content {
     pub feast_days: Vec<FeastDayDef>,
     pub errands: Vec<ErrandDef>,
     pub pastimes: Vec<PastimeDef>,
+    pub crafting: CraftingDef,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -139,7 +140,6 @@ impl Content {
             patterns: Vec::new(),
             bosses: Vec::new(),
             items: Vec::new(),
-            upgrades: Vec::new(),
             vendors: Vec::new(),
             quests: Vec::new(),
             skills: Vec::new(),
@@ -183,6 +183,7 @@ impl Content {
             feast_days: Vec::new(),
             errands: Vec::new(),
             pastimes: Vec::new(),
+            crafting: CraftingDef::default(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

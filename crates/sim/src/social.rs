@@ -4,7 +4,7 @@ use a2_content::runtime::*;
 use std::collections::{BTreeMap, BTreeSet};
 use a2_base::fixed::{mul_div, Permille, Signed};
 use a2_base::ids::*;
-use a2_content::FactType;
+use a2_content::{FactType, ItemKind};
 use a2_content::stats::Stat;
 use a2_protocol::{Action, Bundle, Failure, Good, Proposal, ShareMode, Window};
 use crate::rng::{stream, RngTag};
@@ -245,14 +245,28 @@ impl World {
                 if !self.bundle_fits(to,give,Some(want))||!self.bundle_fits(player,want,Some(give)){return Err(Failure::InvalidParams);}
                 (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(give.clone())),obligation(to,Duty::Give(want.clone()))])
             },
-            Proposal::Commission {item,plus,materials,payment,at,window}=> {
-                let weapon=self.items.get(item.index()).ok_or(Failure::MissingItems)?;
-                if weapon.owner!=ItemOwner::Player(player)||u16::from(*plus)>self.content.items[weapon.kind.index()].max_plus||*plus!=weapon.plus+1 {return Err(Failure::InvalidParams);}
-                if materials.goods.iter().chain(&payment.goods).any(|g|matches!(g,Good::Item {item:id} if id==item)) {return Err(Failure::InvalidParams);}
-                let mut collateral=materials.clone();collateral.goods.extend(payment.goods.clone());collateral.goods.push(Good::Item {item:*item});self.validate_bundle(player,&collateral)?;
-                let mut handover=materials.clone();handover.goods.push(Good::Item {item:*item});
+            Proposal::Commission {recipe,item,materials,payment,at,window}=> {
+                let def=self.content.recipes.get(recipe.index()).ok_or(Failure::InvalidParams)?;
+                let output=self.content.output(def).ok_or(Failure::InvalidParams)?;
+                let mut collateral=materials.clone();collateral.goods.extend(payment.goods.clone());
+                let mut handover=materials.clone();
+                let delivery=match (output,item) {
+                    // A piece of the customer's goes to be worked on and comes back.
+                    (a2_content::making::Output::Tempering {plus},Some(item))=>{
+                        let weapon=self.items.get(item.index()).ok_or(Failure::MissingItems)?;
+                        if weapon.owner!=ItemOwner::Player(player)||u16::from(plus)>self.content.max_plus(weapon.kind,weapon.grade)||u16::from(plus)!=u16::from(weapon.plus)+1 {return Err(Failure::InvalidParams);}
+                        if materials.goods.iter().chain(&payment.goods).any(|g|matches!(g,Good::Item {item:id} if id==item)) {return Err(Failure::InvalidParams);}
+                        collateral.goods.push(Good::Item {item:*item});handover.goods.push(Good::Item {item:*item});
+                        Duty::ReturnItem(*item)
+                    }
+                    // Anything else is made new and handed over. A limb is made for whoever is to wear it and what stands for days is its maker's, so neither is ordered.
+                    (a2_content::making::Output::Tempering {..},None)|(_,Some(_))=>return Err(Failure::InvalidParams),
+                    (a2_content::making::Output::Unique(kind),None) if self.content.items[kind.index()].kind==ItemKind::Prosthetic=>return Err(Failure::InvalidParams),
+                    (_,None)=>{if def.batch_days>0 {return Err(Failure::InvalidParams);}Duty::Deliver}
+                };
+                self.validate_bundle(player,&collateral)?;
                 if !self.bundle_fits(to,&handover,None){return Err(Failure::InvalidParams);}
-                (window.clone(),Some(*at),vec![obligation(player,Duty::Give(handover)),obligation(to,Duty::Upgrade {item:*item,plus:*plus}),obligation(to,Duty::ReturnItem(*item)),obligation(player,Duty::Give(payment.clone()))])
+                (window.clone(),Some(*at),vec![obligation(player,Duty::Give(handover)),obligation(to,Duty::Make {recipe:*recipe,item:*item}),obligation(to,delivery),obligation(player,Duty::Give(payment.clone()))])
             },
             Proposal::Pay {amount,at,window}=> {if *amount>i32::MAX as u32{return Err(Failure::InvalidParams);} (window.clone(),Some(*at),vec![obligation(player,Duty::Pay(*amount))])},
             Proposal::Meet {at,window}=> (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent)]),
@@ -421,13 +435,18 @@ impl World {
                 let event=self.record(ChronicleName::FairTrade,vec![c.created_by,c.recipient],self.players[c.created_by.index()].body.location,None,Some(id),0);
                 self.relation_effect(c.created_by,c.recipient,RelRuleName::FairTrade,event,Some(id));self.relation_effect(c.recipient,c.created_by,RelRuleName::FairTrade,event,Some(id));
             },
-            Proposal::Commission {item,..}=> {
+            Proposal::Commission {..}=> {
                 if c.obligations[0].status==OStatus::Pending {
                     let Duty::Give(bundle)=&c.obligations[0].duty else {unreachable!()};
                     if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle);self.terminal_obligation(id,0,OStatus::Met);}
                 }
-                if self.commitments[id.index()].obligations[1].status==OStatus::Met&&self.commitments[id.index()].obligations[2].status==OStatus::Pending&&self.items[item.index()].owner==ItemOwner::Player(c.recipient) {
-                    self.transfer_item(*item,ItemOwner::Player(c.created_by));self.terminal_obligation(id,2,OStatus::Met);
+                if self.commitments[id.index()].obligations[1].status==OStatus::Met&&self.commitments[id.index()].obligations[2].status==OStatus::Pending {
+                    // The piece that was worked on goes back, or what was made to order is handed over.
+                    match self.commitments[id.index()].obligations[2].duty.clone() {
+                        Duty::ReturnItem(item) if self.items[item.index()].owner==ItemOwner::Player(c.recipient)&&self.players[c.created_by.index()].unique_items.len()<16=>{self.transfer_item(item,ItemOwner::Player(c.created_by));self.terminal_obligation(id,2,OStatus::Met);}
+                        Duty::Give(bundle) if self.validate_bundle(c.recipient,&bundle).is_ok()&&self.bundle_fits(c.created_by,&bundle,None)=>{self.move_bundle(c.recipient,c.created_by,&bundle);self.terminal_obligation(id,2,OStatus::Met);}
+                        _=>{}
+                    }
                 }
                 if self.commitments[id.index()].obligations[2].status==OStatus::Met&&self.commitments[id.index()].obligations[3].status==OStatus::Pending {
                     let Duty::Give(bundle)=&c.obligations[3].duty else {unreachable!()};
@@ -490,14 +509,18 @@ impl World {
     fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
         let p=&self.players[player.index()];
         let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();
+        let (mut stocks,mut parts,mut graded)=([0u32;5],[0u32;5],BTreeMap::<(ItemKindId,u8),u32>::new());
         for good in &bundle.goods {match good {
             Good::Col {amount}=>{if *amount>i32::MAX as u32{return Err(Failure::InvalidParams);}col=col.checked_add(u64::from(*amount)).ok_or(Failure::InvalidParams)?;},
             Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
             Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
             Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||!p.beliefs.iter().any(|b|b.key==key){return Err(Failure::InvalidParams);}},
-            // Nothing moves these between people yet, so a bundle that holds one is refused here, before anything is promised.
-            Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>return Err(Failure::NotAllowedHere),
+            Good::Stock {stock,amount}=>{if *amount==0{return Err(Failure::InvalidParams);}stocks[stock.index()]+=u32::from(*amount);},
+            Good::Parts {part,qty}=>{if *qty==0{return Err(Failure::InvalidParams);}parts[part.index()]+=u32::from(*qty);},
+            Good::Graded {kind,grade,qty}=>{if *qty==0||!(1..=5).contains(grade)||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*graded.entry((*kind,*grade)).or_default()+=u32::from(*qty);},
         }}
+        if a2_base::Stock::ALL.iter().any(|stock|stocks[stock.index()]>self.stock_on_hand(player,*stock))||a2_base::Part::ALL.iter().any(|part|parts[part.index()]>u32::from(p.making.parts[part.index()])) {return Err(Failure::MissingItems);}
+        if graded.iter().any(|(&(kind,grade),&qty)|qty>p.larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|u32::from(held.qty))) {return Err(Failure::MissingItems);}
         if col>i32::MAX as u64{return Err(Failure::InvalidParams);}
         if col>u64::from(p.wallet){return Err(Failure::InsufficientCol);}
         for (kind,qty) in stacks {if qty>u32::from(p.inventory.get(&kind).copied().unwrap_or(0)){return Err(Failure::MissingItems);}}
@@ -506,7 +529,14 @@ impl World {
 
     fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
         let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;
-        for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{},Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>return false}}}}
+        let (mut stocks,mut parts)=(p.making.stocks.map(i64::from),p.making.parts.map(i64::from));
+        let mut pantry:BTreeMap<(ItemKindId,u8),i64>=p.larder.pantry.iter().map(|held|((held.kind,held.grade),i64::from(held.qty))).collect();
+        for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{},
+            // What is given out of a stock may be rendered from what is carried, so only what comes in is held to the holding's bound.
+            Good::Stock {stock,amount}=>if sign>0 {stocks[stock.index()]+=i64::from(*amount);},
+            Good::Parts {part,qty}=>parts[part.index()]+=sign*i64::from(*qty),
+            Good::Graded {kind,grade,qty}=>*pantry.entry((*kind,*grade)).or_default()+=sign*i64::from(*qty)}}}}
+        if stocks.iter().any(|held|*held>i64::from(u16::MAX))||parts.iter().any(|held|!(0..=i64::from(u8::MAX)).contains(held))||pantry.values().any(|held|!(0..=i64::from(u16::MAX)).contains(held))||pantry.values().filter(|held|**held>0).count()>crate::life::MAX_PANTRY {return false;}
         (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=crate::conditions::stack_kinds(&self.content,p)
     }
 
@@ -516,7 +546,10 @@ impl World {
     }
 
     fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle) {
-        for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated")}}
+        for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},
+            Good::Stock {stock,amount}=>self.draw_stock(from,*stock,*amount).expect("validated stock"),
+            Good::Parts {part,qty}=>self.take_parts(from,*part,*qty).expect("validated parts"),
+            Good::Graded {kind,grade,qty}=>self.take_graded(from,*kind,*grade,*qty).expect("validated pantry")}}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[from.index()].inventory.retain(|_,qty|*qty>0);
     }
@@ -527,7 +560,9 @@ impl World {
             Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
             Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
             Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=facts.iter().find(|b|b.key==key).expect("validated belief").clone();self.tell_fact(from,to,belief);},
-            Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated"),
+            Good::Stock {stock,amount}=>self.add_stock(to,*stock,*amount).expect("the holding was checked to fit"),
+            Good::Parts {part,qty}=>self.add_parts(to,*part,*qty).expect("the holding was checked to fit"),
+            Good::Graded {kind,grade,qty}=>self.add_graded(to,*kind,*grade,*qty).expect("the pantry was checked to fit"),
         }}
     }
 
@@ -967,7 +1002,8 @@ mod tests {
     #[test]
     fn commission_hands_over_custody_without_doing_work_then_returns_and_pays() {
         let mut w=fixture();let item=w.players[0].weapon.unwrap();w.players[0].inventory.insert(ItemKindId(1),2);
-        let proposal=Proposal::Commission {item,plus:1,materials:Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:2}]},payment:Bundle {goods:vec![Good::Col {amount:50}]},at:LocationId(0),window:window()};
+        let temper=crate::tests::recipe(std::sync::Arc::make_mut(&mut w.content),SkillId(0),Station::Forge,Made::Tempering {plus:1,success:Permille::ONE});
+        let proposal=Proposal::Commission {recipe:temper,item:Some(item),materials:Bundle {goods:vec![Good::Items {kind:ItemKindId(1),qty:2}]},payment:Bundle {goods:vec![Good::Col {amount:50}]},at:LocationId(0),window:window()};
         w.propose(PlayerId(0),PlayerId(1),proposal,None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(10);w.settle_commitments(PlayerId(0));
         assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(1)));assert_eq!(w.items[item.index()].plus,0);assert_eq!(w.commitments[0].obligations[1].status,OStatus::Pending);assert_eq!(w.players[0].wallet,300);
         w.terminal_obligation(CommitmentId(0),1,OStatus::Met);w.settle_commitments(PlayerId(1));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));assert_eq!(w.players[0].wallet,250);assert_eq!(w.players[1].wallet,350);assert_eq!(w.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
@@ -1096,7 +1132,7 @@ mod tests {
     }
     #[test]
     fn undelivered_commission_does_not_blame_smith_for_work_they_could_not_do() {
-        let mut w=fixture();let item=w.players[0].weapon.unwrap();w.propose(PlayerId(0),PlayerId(1),Proposal::Commission {item,plus:1,materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:LocationId(1),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(100);w.deadline(CommitmentId(0));assert!(matches!(w.commitments[0].obligations[0].status,OStatus::Broken(_)));assert!(w.commitments[0].obligations[1..].iter().all(|o|o.status==OStatus::Void));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));
+        let mut w=fixture();let item=w.players[0].weapon.unwrap();let temper=crate::tests::recipe(std::sync::Arc::make_mut(&mut w.content),SkillId(0),Station::Forge,Made::Tempering {plus:1,success:Permille::ONE});w.propose(PlayerId(0),PlayerId(1),Proposal::Commission {recipe:temper,item:Some(item),materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:LocationId(1),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(100);w.deadline(CommitmentId(0));assert!(matches!(w.commitments[0].obligations[0].status,OStatus::Broken(_)));assert!(w.commitments[0].obligations[1..].iter().all(|o|o.status==OStatus::Void));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));
     }
     #[test]
     fn exchanges_conserve_money_and_finish_exactly_once_across_amounts() {

@@ -1,0 +1,50 @@
+pack "world"
+
+// How a maker of any craft spends a day: at a station with something to make, out
+// after what the next piece needs, or at the tavern with what is already made.
+
+method "practise-at-station" {
+    for "practice-craft"
+    min-minutes 60
+    consider "can-make" gate=#true
+    step "travel" selector="work-station"
+    step "make" argument="practice"
+}
+
+method "gather-for-craft" {
+    for "practice-craft"
+    min-minutes 60
+    consider "craft-material-needed" gate=#true
+    consider "risk-fits"
+    step "travel" selector="craft-material-zone"
+    step "hunt"
+}
+
+method "sell-wares" {
+    for "earn-col"
+    min-minutes 60
+    consider "has-wares" gate=#true
+    consider "greedy"
+    step "travel" selector="tavern"
+    step "propose" selector="wares-buyer" argument="sell-wares"
+    step "attend"
+}
+
+// A better weapon of one's own kind, where a shop is known to sell one that can be paid for.
+method "buy-weapon-for-training" {
+    for "level-up"
+    min-minutes 60
+    consider "weapon-available" gate=#true
+    consider "weapon-benefit"
+    step "travel" selector="known-weapon-vendor-location"
+    step "buy" argument="weapon"
+}
+
+method "buy-weapon-for-boss" {
+    for "clear-boss"
+    min-minutes 60
+    consider "weapon-available" gate=#true
+    consider "weapon-benefit"
+    step "travel" selector="known-weapon-vendor-location"
+    step "buy" argument="weapon"
+}

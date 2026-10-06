@@ -26,6 +26,10 @@ listed!(
     /// What one craft makes for another to build on.
     Part { Haft => "haft", Grip => "grip", Fittings => "fittings", Cask => "cask", Pot => "pot" }
 );
+listed!(
+    /// Where a recipe is worked.
+    Station { Forge => "forge", Bench => "bench", Loom => "loom", CuringRack => "curing-rack", Kitchen => "kitchen", Campfire => "campfire", Still => "still", Cellar => "cellar" }
+);
 listed!(Weather { Clear => "clear", Overcast => "overcast", Rain => "rain", Fog => "fog", Snow => "snow", Wind => "wind", Heat => "heat" });
 
 #[cfg(test)]

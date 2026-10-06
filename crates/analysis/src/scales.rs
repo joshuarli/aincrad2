@@ -43,7 +43,7 @@ pub fn scale(content: &Content, name: ScaleName) -> Scale<'_> {
     let id = content.runtime.scale(name).unwrap_or_else(|| panic!("the pack defines no {} scale", name.name()));
     let measure = match name {
         ScaleName::BeliefAge => Measure::Days,
-        ScaleName::Stress | ScaleName::ArmorProtection => Measure::Plain,
+        ScaleName::Stress | ScaleName::ArmorProtection | ScaleName::GearGrade | ScaleName::FareGrade => Measure::Plain,
         // A temperament is read on how far it stands from the middle of its axis.
         ScaleName::TemperamentLevel => Measure::Of(500),
         ScaleName::BeliefConfidence | ScaleName::Fatigue | ScaleName::Habit | ScaleName::HealthBetweenFights | ScaleName::HomeComfort
