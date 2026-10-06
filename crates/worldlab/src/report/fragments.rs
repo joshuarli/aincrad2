@@ -1,0 +1,262 @@
+use std::collections::{BTreeMap, HashMap};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::ops::Range;
+
+const BANK_START: &str = "<template id=\"report-fragments\">";
+const BANK_END: &str = "</template>";
+const FRAGMENT_START: &str = "<template>";
+const FRAGMENT_END: &str = "</template>";
+
+struct Group {
+    first: Range<usize>,
+    repeats: Vec<Range<usize>>,
+}
+
+struct Candidate {
+    markup: Range<usize>,
+    occurrences: Vec<Range<usize>>,
+}
+
+/// Replaces repeated, identical HTML elements with comment references to inert templates.
+/// The browser expands them before the report reads or displays any of its content.
+pub(super) fn compact(html: &str) -> String {
+    let mut groups: HashMap<(u64, usize), Group> = HashMap::new();
+    let mut collisions: HashMap<(u64, usize), Vec<Group>> = HashMap::new();
+    collect_elements(html, |range| {
+        let key = fingerprint(&html[range.clone()]);
+        if let Some(group) = groups.get_mut(&key) {
+            if html[group.first.clone()] == html[range.clone()] {
+                group.repeats.push(range);
+                return;
+            }
+            let bucket = collisions.entry(key).or_default();
+            if let Some(group) = bucket.iter_mut().find(|group| html[group.first.clone()] == html[range.clone()]) {
+                group.repeats.push(range);
+            } else {
+                bucket.push(Group { first: range, repeats: Vec::new() });
+            }
+        } else {
+            groups.insert(key, Group { first: range, repeats: Vec::new() });
+        }
+    });
+
+    let mut candidates = Vec::new();
+    for group in groups.into_values().chain(collisions.into_values().flatten()) {
+        if !group.repeats.is_empty() {
+            let mut occurrences = Vec::with_capacity(group.repeats.len() + 1);
+            occurrences.push(group.first.clone());
+            occurrences.extend(group.repeats);
+            candidates.push(Candidate { markup: group.first, occurrences });
+        }
+    }
+    candidates.sort_by(|left, right| {
+        let left_len = left.markup.end - left.markup.start;
+        let right_len = right.markup.end - right.markup.start;
+        right_len.cmp(&left_len).then_with(|| html[left.markup.clone()].cmp(&html[right.markup.clone()]))
+    });
+
+    let mut occupied = BTreeMap::new();
+    let mut selected: Vec<(Range<usize>, usize)> = Vec::new();
+    let mut fragments = Vec::new();
+    for candidate in candidates {
+        let mut free: Vec<_> = candidate.occurrences.into_iter()
+            .filter(|range| interval_is_free(&occupied, range))
+            .collect();
+        free.sort_by_key(|range| range.start);
+        if free.len() < 2 { continue; }
+        let id = fragments.len();
+        let marker_len = marker(id).len();
+        let markup_len = candidate.markup.end - candidate.markup.start;
+        let savings = (free.len() - 1) * markup_len;
+        let bank_cost = if fragments.is_empty() { BANK_START.len() + BANK_END.len() } else { 0 };
+        let cost = free.len() * marker_len + FRAGMENT_START.len() + FRAGMENT_END.len() + bank_cost;
+        if savings <= cost { continue; }
+
+        fragments.push(html[candidate.markup].to_owned());
+        for range in free {
+            occupied.insert(range.start, range.end);
+            selected.push((range, id));
+        }
+    }
+
+    if selected.is_empty() { return html.to_owned(); }
+    selected.sort_by_key(|(range, _)| range.start);
+    let markers_size: usize = selected.iter().map(|(_, id)| marker(*id).len()).sum();
+    let removed_size: usize = selected.iter().map(|(range, _)| range.end - range.start).sum();
+    let bank_size = BANK_START.len() + BANK_END.len()
+        + fragments.iter().map(|fragment| FRAGMENT_START.len() + fragment.len() + FRAGMENT_END.len()).sum::<usize>();
+    let mut compacted = String::with_capacity(html.len() - removed_size + markers_size + bank_size);
+    let mut cursor = 0;
+    for (range, id) in selected {
+        compacted.push_str(&html[cursor..range.start]);
+        compacted.push_str(&marker(id));
+        cursor = range.end;
+    }
+    compacted.push_str(&html[cursor..]);
+    let bank = fragment_bank(&fragments);
+    if let Some(at) = compacted.rfind("</body>") {
+        compacted.insert_str(at, &bank);
+    } else {
+        compacted.push_str(&bank);
+    }
+    compacted
+}
+
+fn marker(id: usize) -> String { format!("<!--f{id}-->") }
+
+fn fragment_bank(fragments: &[String]) -> String {
+    let mut bank = String::with_capacity(BANK_START.len() + BANK_END.len()
+        + fragments.iter().map(|fragment| FRAGMENT_START.len() + fragment.len() + FRAGMENT_END.len()).sum::<usize>());
+    bank.push_str(BANK_START);
+    for fragment in fragments {
+        bank.push_str(FRAGMENT_START);
+        bank.push_str(fragment);
+        bank.push_str(FRAGMENT_END);
+    }
+    bank.push_str(BANK_END);
+    bank
+}
+
+fn fingerprint(markup: &str) -> (u64, usize) {
+    let mut hasher = DefaultHasher::new();
+    markup.hash(&mut hasher);
+    (hasher.finish(), markup.len())
+}
+
+fn interval_is_free(occupied: &BTreeMap<usize, usize>, range: &Range<usize>) -> bool {
+    if occupied.range(..=range.start).next_back().is_some_and(|(_, end)| *end > range.start) { return false; }
+    !occupied.range(range.start..).next().is_some_and(|(start, _)| *start < range.end)
+}
+
+fn collect_elements(html: &str, mut visit: impl FnMut(Range<usize>)) {
+    let bytes = html.as_bytes();
+    let mut stack: Vec<(&str, usize)> = Vec::new();
+    let mut cursor = 0;
+    while let Some(relative) = html[cursor..].find('<') {
+        let start = cursor + relative;
+        if bytes.get(start..start + 4) == Some(b"<!--") {
+            cursor = html[start + 4..].find("-->").map_or(html.len(), |end| start + 4 + end + 3);
+            continue;
+        }
+        let Some(end) = tag_end(bytes, start + 1) else { break; };
+        let mut name_start = start + 1;
+        let closing = bytes.get(name_start) == Some(&b'/');
+        if closing { name_start += 1; }
+        while bytes.get(name_start).is_some_and(u8::is_ascii_whitespace) { name_start += 1; }
+        if !bytes.get(name_start).is_some_and(u8::is_ascii_alphabetic) {
+            cursor = end + 1;
+            continue;
+        }
+        let mut name_end = name_start + 1;
+        while bytes.get(name_end).is_some_and(|byte| byte.is_ascii_alphanumeric() || *byte == b'-' || *byte == b':') { name_end += 1; }
+        let name = &html[name_start..name_end];
+        if closing {
+            if let Some(index) = stack.iter().rposition(|(open, _)| *open == name) {
+                let (_, element_start) = stack[index];
+                stack.truncate(index);
+                if !matches!(name, "html" | "head" | "body" | "script" | "style" | "title" | "textarea") {
+                    visit(element_start..end + 1);
+                }
+            }
+            cursor = end + 1;
+        } else if is_void(name) || bytes[start + 1..end].iter().rfind(|byte| !byte.is_ascii_whitespace()).is_some_and(|byte| *byte == b'/') {
+            cursor = end + 1;
+        } else {
+            stack.push((name, start));
+            cursor = end + 1;
+            if matches!(name, "script" | "style" | "title" | "textarea") {
+                let close = format!("</{name}");
+                cursor = html[cursor..].find(&close).map_or(html.len(), |relative| cursor + relative);
+            }
+        }
+    }
+}
+
+fn tag_end(bytes: &[u8], mut cursor: usize) -> Option<usize> {
+    let mut quote = None;
+    while let Some(&byte) = bytes.get(cursor) {
+        match (quote, byte) {
+            (Some(delimiter), byte) if delimiter == byte => quote = None,
+            (None, b'\'' | b'"') => quote = Some(byte),
+            (None, b'>') => return Some(cursor),
+            _ => {}
+        }
+        cursor += 1;
+    }
+    None
+}
+
+fn is_void(name: &str) -> bool {
+    matches!(name, "area" | "base" | "br" | "col" | "embed" | "hr" | "img" | "input" | "link" | "meta" | "param" | "source" | "track" | "wbr")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeated_subtrees_compact_and_expand_without_changing_the_source_bytes() {
+        let source = "<!doctype html><html><body><section><p class=\"x\">same &amp; exact passage repeated three times so the fragment pays for its template bank</p><p class=\"x\">same &amp; exact passage repeated three times so the fragment pays for its template bank</p><p class=\"x\">same &amp; exact passage repeated three times so the fragment pays for its template bank</p></section><script>const x = '<div>not markup</div>';</script></body></html>";
+        let compacted = compact(source);
+        assert!(compacted.len() < source.len());
+        assert_eq!(expand_for_test(&compacted), source);
+    }
+
+    fn expand_for_test(html: &str) -> String { super::expand_for_test(html) }
+}
+
+#[cfg(test)]
+pub(super) fn expand_for_test(html: &str) -> String {
+    let bank_at = html.find(BANK_START).expect("fragment bank starts");
+    let content_start = bank_at + BANK_START.len();
+    let bank_end = matching_bank_end(html, content_start);
+    let mut fragments = Vec::new();
+    let mut cursor = content_start;
+    while cursor < bank_end {
+        let start = html[cursor..bank_end].find(FRAGMENT_START).map(|relative| cursor + relative)
+            .expect("fragment definition starts");
+        let body_start = start + FRAGMENT_START.len();
+        let end = html[body_start..bank_end].find(FRAGMENT_END).map(|relative| body_start + relative)
+            .expect("fragment definition ends");
+        fragments.push(&html[body_start..end]);
+        cursor = end + FRAGMENT_END.len();
+    }
+
+    let mut output = String::with_capacity(html.len());
+    let mut cursor = 0;
+    while cursor < bank_at {
+        let Some(relative) = html[cursor..bank_at].find("<!--f") else { break; };
+        let start = cursor + relative;
+        let id_start = start + 5;
+        let marker_end = id_start + html[id_start..bank_at].find("-->").expect("marker ends");
+        let id: usize = html[id_start..marker_end].parse().expect("marker id is numeric");
+        output.push_str(&html[cursor..start]);
+        output.push_str(fragments[id]);
+        cursor = marker_end + 3;
+    }
+    output.push_str(&html[cursor..bank_at]);
+    output.push_str(&html[bank_end + BANK_END.len()..]);
+    output
+}
+
+#[cfg(test)]
+fn matching_bank_end(html: &str, mut cursor: usize) -> usize {
+    let mut depth = 1;
+    while cursor < html.len() {
+        let open = html[cursor..].find("<template").map(|relative| cursor + relative);
+        let close = html[cursor..].find(FRAGMENT_END).map(|relative| cursor + relative);
+        match (open, close) {
+            (Some(open), Some(close)) if open < close => {
+                depth += 1;
+                cursor = open + FRAGMENT_START.len();
+            }
+            (_, Some(close)) => {
+                depth -= 1;
+                if depth == 0 { return close; }
+                cursor = close + FRAGMENT_END.len();
+            }
+            _ => panic!("fragment bank is closed"),
+        }
+    }
+    panic!("fragment bank is closed")
+}

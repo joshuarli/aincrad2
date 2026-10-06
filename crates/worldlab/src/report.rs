@@ -500,16 +500,15 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
 }
 
 /// The page: one guide and one reading column, each holding a panel for every tab, then
-/// the library every tab's mentions open into. Only the last tab's panels show until the
-/// script switches; without the script every tab's are shown one after another.
+/// the library every tab's mentions open into. The script expands shared fragments before
+/// the reader can open a tab or an entry.
 fn document(saved:&SavedRun,pages:&[Page])->String {
     // The seed is the one fact about the run's making a reader may want, and it rides in the title.
     let mut out=format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>A world history · seed {}</title><style>",saved.meta.seed);
     out.push_str(STYLE);
     out.push_str("</style>");
-    if pages.len()>1 {out.push_str("<noscript><style>.floor-panel[hidden] { display: contents; }</style></noscript>");}
     // The guide and story share one inert root so a dialog makes both unreachable.
-    out.push_str("</head><body><div id=\"page\"><aside class=\"world-sidebar\"><header class=\"sidebar-head\"><p class=\"label\">World guide</p><h2>Everything in this history</h2></header><nav class=\"floor-tabs\" aria-label=\"Floors\">");
+    out.push_str("</head><body><noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript><div id=\"page\"><aside class=\"world-sidebar\"><header class=\"sidebar-head\"><p class=\"label\">World guide</p><h2>Everything in this history</h2></header><nav class=\"floor-tabs\" aria-label=\"Floors\">");
     for page in pages {
         write!(out,"<a href=\"#{}\" data-floor=\"{}\"{}><span>{}</span><small>{}</small></a>",page.key,page.key,if page.last {" aria-current=\"true\""} else {""},escape(&page.label.0),escape(&page.label.1)).expect("string write");
     }
@@ -523,7 +522,8 @@ fn document(saved:&SavedRun,pages:&[Page])->String {
     // focused, in `tips`. Both are filled by the script from the library that follows.
     out.push_str("<div id=\"modals\"></div><div id=\"tips\"></div>");
     out.push_str(&library(pages));
-    out.push_str("<script type=\"module\">");out.push_str(APP);out.push_str("</script></body></html>");out
+    out.push_str("<script type=\"module\">");out.push_str(DEFERRED_REF);out.push_str(APP);out.push_str("</script></body></html>");
+    fragments::compact(&out)
 }
 
 /// Every tab's entries as inert templates. A key whose entry is the same in every tab is
@@ -545,7 +545,9 @@ fn library(pages:&[Page])->String {
     out
 }
 const STYLE:&str=include_str!("report/style.css");
+const DEFERRED_REF:&str=include_str!("report/deferred-ref.js");
 const APP:&str=include_str!("report/app.js");
+mod fragments;
 
 
 #[cfg(test)]

@@ -21,6 +21,22 @@ use crate::narrate::{Narration, Sentence, Tier, narrate};
 use crate::pack::TermKind;
 use crate::reading::{Reading, Source, Viewpoint};
 
+/// Links that can be represented by a key until a reader opens a calculation.
+pub trait DeferredLinks: Links {
+    fn deferred_reference(&self, mention: Mention) -> Option<String>;
+}
+
+struct Deferred<'a>(&'a dyn DeferredLinks);
+
+impl Links for Deferred<'_> {
+    fn link(&self, mention: Mention, label: &str) -> String {
+        match self.0.deferred_reference(mention) {
+            Some(key) => format!("<m data-deferred-ref=\"{}\">{}</m>", escape(&key), escape(label)),
+            None => self.0.link(mention, label),
+        }
+    }
+}
+
 pub fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -219,7 +235,7 @@ mod damage_tier_tests {
 /// has a calculation behind it. A sentence that tells several blows, whether one move
 /// reaching several targets or a series of attacks, opens each calculation under whoever
 /// that blow targeted.
-fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, links: &dyn Links) -> String {
+fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, links: &dyn Links, calc_links: &dyn Links) -> String {
     let source = reading.source;
     let tick = reading.beats[sentence.beat as usize].span.0;
     let spacing = tick_spacing_attribute(tick_gap);
@@ -239,8 +255,8 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
     } else { Vec::new() };
     let calculation: String = match &blows[..] {
         [] => return format!("<li{spacing}><div class=\"beat\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\">{line}</div></li>", sentence.beat),
-        [(_, lines)] => calc(lines, source, accounts, links),
-        several => several.iter().map(|(target, lines)| format!("<section class=\"blow\" data-target=\"{}\"><h5>{}</h5>{}</section>", target.0, name_of(source, *target, links), calc(lines, source, accounts, links))).collect(),
+        [(_, lines)] => calc(lines, source, accounts, calc_links),
+        several => several.iter().map(|(target, lines)| format!("<section class=\"blow\" data-target=\"{}\"><h5>{}</h5>{}</section>", target.0, name_of(source, *target, calc_links), calc(lines, source, accounts, calc_links))).collect(),
     };
     format!("<li{spacing}><details class=\"hit\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\" data-blows=\"{}\"><summary>{line}</summary><div class=\"calc\">{calculation}</div></details></li>", sentence.beat, blows.len())
 }
@@ -254,6 +270,17 @@ fn tick_spacing_attribute(ticks: u32) -> String {
 /// The fragment: a non-repeating headline, selectable summary and full tiers, and one
 /// continuous timeline whose strikes open onto their calculation.
 pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> String {
+    render_sheet(reading, viewpoint, links, links)
+}
+
+/// The same fight sheet, leaving world references in expandable calculations keyed until
+/// their hit opens. The page's reader replaces those markers with the ordinary links.
+pub fn sheet_deferred(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn DeferredLinks) -> String {
+    let deferred = Deferred(links);
+    render_sheet(reading, viewpoint, links, &deferred)
+}
+
+fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links) -> String {
     let headline = narrate(reading, Tier::Headline, viewpoint);
     let summary = narrate(reading, Tier::Summary, viewpoint);
     let full = narrate(reading, Tier::Full, viewpoint);
@@ -276,7 +303,7 @@ pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> 
         let tick = span.0;
         let tick_gap = last_tick.map_or(0, |last| tick.saturating_sub(last));
         last_tick = Some(last_tick.map_or(span.1, |last| last.max(span.1)));
-        out.push_str(&step(reading, sentence, &accounts, tick_gap, links));
+        out.push_str(&step(reading, sentence, &accounts, tick_gap, links, calc_links));
         for unsaid in &accounts.between[index] {
             let tick_gap = last_tick.map_or(0, |last| unsaid.first_tick.saturating_sub(last));
             out.push_str(&between_blows(reading.source, unsaid, tick_gap, links));

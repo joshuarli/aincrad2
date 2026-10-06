@@ -41,7 +41,7 @@
     --duration-1: 120ms;
     --duration-2: 260ms;
 
-    --column: 42rem;
+    --column: 72rem;
     --sidebar-width: 18rem;
     --modal-width: 38rem;
     --modal-narrow: 27rem;
@@ -188,7 +188,7 @@ h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-1); }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
-.column { width: min(var(--column), 100% - 2 * var(--space-5)); margin-inline: auto; }
+.column { width: min(var(--column), 100% - 2 * var(--space-4)); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .label {
     font: 600 var(--text-xs) / 1.2 var(--font-sans);

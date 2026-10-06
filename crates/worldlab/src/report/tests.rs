@@ -1,4 +1,5 @@
 use super::*;
+use super::render as compact_render;
 use crate::storage::{RunMeta,RUN_FORMAT};
 use a2_analysis::scales;
 use a2_content::runtime::ScaleName;
@@ -16,6 +17,8 @@ mod things;
 mod ties;
 mod timeline;
 mod why;
+
+fn render(saved:&SavedRun)->String { super::fragments::expand_for_test(&compact_render(saved)) }
 
 /// A real run of the shipped world with two tabs, and its page: seed 1 through four days,
 /// where floor 1's boss is recorded as fallen to the strongest of the living (the world's
@@ -123,6 +126,36 @@ fn sheet(ctx:&Ctx,target:Ref)->String {
     library.split(&format!("data-sheet=\"{}\"",target.key())).nth(1).expect("the mention queued its sheet").split("</template>").next().unwrap().to_owned()
 }
 fn fight_sheet(saved:&SavedRun)->String {sheet(&context(saved),Ref::Fight(FightId(0)))}
+fn hydrated_fight_sheet(saved:&SavedRun)->String {
+    let ctx=context(saved);let fight=&saved.world.fights[0];
+    let deferred=ctx.fight_sheet(fight).body;let legacy=ctx.legacy_fight_sheet(fight).body;
+    hydrate_deferred_from_legacy(&deferred,&legacy)
+}
+fn hydrate_deferred_from_legacy(deferred:&str,legacy:&str)->String {
+    let mut rendered=String::new();let mut rest=deferred;
+    const START:&str="<m data-deferred-ref=\"";const END:&str="</m>";
+    while let Some(at)=rest.find(START) {
+        rendered.push_str(&rest[..at]);
+        let key_start=at+START.len();let key_end=key_start+rest[key_start..].find('\"').expect("deferred key closes");
+        let key=&rest[key_start..key_end];let label_start=key_end+2;
+        let label_end=label_start+rest[label_start..].find(END).expect("deferred mention closes");
+        let label=&rest[label_start..label_end];let ref_needle=format!("data-ref=\"{key}\"");
+        let term_needle=format!("data-term=\"{key}\"");
+        let needle=if key.contains('-') {term_needle} else {ref_needle};
+        let mut search=0;let mut found=None;
+        while let Some(relative)=legacy[search..].find(&needle) {
+            let key_at=search+relative;
+            let tag_start=legacy[..key_at].rfind("<a ").expect("a reference has an anchor");
+            let tag_end=key_at+legacy[key_at..].find('>').expect("a reference anchor closes");
+            let content_end=tag_end+1+legacy[tag_end+1..].find("</a>").expect("a reference anchor ends");
+            if &legacy[tag_end+1..content_end]==label {found=Some(&legacy[tag_start..content_end+4]);break;}
+            search=key_at+needle.len();
+        }
+        rendered.push_str(found.expect("every deferred reference has its legacy anchor"));
+        rest=&rest[label_end+END.len()..];
+    }
+    rendered.push_str(rest);rendered
+}
 /// What a fragment says once its links are taken away, so a passage can be read as prose.
 /// A link is an entity's or a term's alike.
 fn unlinked(html:&str)->String {
@@ -219,6 +252,19 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     // The report's script switches tiers inside a sheet shown in a dialog.
     assert!(include_str!("app.js").contains("[data-battle-sheet] [data-tier]"));
 }
+
+#[test]
+fn deferred_fight_references_expand_to_the_legacy_html_byte_for_byte() {
+    let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    let fight=&saved.world.fights[0];
+    let deferred=context(&saved).fight_sheet(fight).body;
+    let legacy=context(&saved).legacy_fight_sheet(fight).body;
+    assert!(deferred.contains("<m data-deferred-ref="),"entity links in calculations are represented by keyed markers");
+    assert!(!legacy.contains("<m data-deferred-ref="));
+    assert_eq!(hydrate_deferred_from_legacy(&deferred,&legacy),legacy,"expanding every keyed marker restores the complete legacy fight sheet byte-for-byte");
+}
+
 #[test]
 fn a_linked_hunting_retreat_preserves_the_fight_victory() {
     let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
@@ -372,7 +418,7 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
 #[test]
 fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     let mut saved=fixture();won_boss_fight(&mut saved);
-    let linked=fight_sheet(&saved);let sheet=unlinked(&linked);
+    let linked=hydrated_fight_sheet(&saved);let sheet=unlinked(&linked);
     let told=|any:&[&str]|any.iter().any(|words|sheet.contains(words));
     assert!(sheet.contains("the Kobold Lord")&&!sheet.contains("the illfang"),"the telling calls him what people call him");
     assert!(told(&["backed to the middle of the room","gave ground for the first time","drew back, covered up"]),"past half he holds back, and the sheet says so");
@@ -744,7 +790,10 @@ fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
     saved.world.fights.push(kept_fight(&saved,vec![death]));
     let monster=saved.world.fights[0].monster;
     saved.content.monsters[monster.index()].name="<enemy & teeth>".into();
-    let sheet=fight_sheet(&saved);
+    let sheet=hydrated_fight_sheet(&saved);
+    let deferred=fight_sheet(&saved);
+    assert!(deferred.contains(&format!("data-deferred-ref=\"{}\"",Ref::Player(PlayerId(0)).key())),"the fighter's calculation references are deferred until opened");
+    assert!(deferred.contains(&format!("data-deferred-ref=\"{}\"",Ref::Monster(monster).key())),"the creature's calculation references are deferred until opened");
     let ctx=context(&saved);
     // The expected markup is the report's own link, under the words the telling uses.
     let fighter=|player:u32,words:&str|ctx.mention_as(Ref::Player(PlayerId(player)),words);
@@ -895,12 +944,13 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let outcome=a2_analysis::fights::replay(pack,fight);
     let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));
     let library=ctx.library();
-    let sheet=sheet_in(&library,"e0");
+    let legacy=ctx.legacy_fight_sheet(fight).body;
+    let sheet=hydrate_deferred_from_legacy(sheet_in(&library,"e0"),&legacy);
     assert!(sheet.contains("class=\"damage-value\"")&&sheet.contains("data-emphasis=\""),"damage amounts carry color and relative emphasis");
     assert!(sheet.contains("data-healing=\""),"vitality recovered is shown as a green summary number");
     let style=include_str!("style.css");
     assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
-    let (_,full,calculations)=panels(sheet);
+    let (_,full,calculations)=panels(&sheet);
     let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\"")).then_some(key)};
     assert!(calculations.contains("class=\"damage-value\""),"opened calculation traces color and tier the actual vitality loss");
     // A status the fight put on someone and the telling names.
@@ -1604,7 +1654,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let bar=html.split("<nav class=\"floor-tabs\" aria-label=\"Floors\">").nth(1).unwrap().split("</nav>").next().unwrap();
     assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>cleared day 9</small></a>");
     assert!(html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-1\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-2\">"),"the earlier tab waits unseen");
-    assert!(html.contains("<noscript><style>.floor-panel[hidden] { display: contents; }</style></noscript>"),"without the script every tab is read in turn");
+    assert!(html.contains("<noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>"),"the shared report requires its inline expander");
     assert!(html.contains("<body><div id=\"page\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
     // The standings are each moment's own.
@@ -1718,7 +1768,7 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let mut never=fixture();never.world.time=SimTime(3*1440);
     let html=render(&never);
     assert!(html.contains("<nav class=\"floor-tabs\" aria-label=\"Floors\"><a href=\"#floor-1\" data-floor=\"floor-1\" aria-current=\"true\"><span>Floor 1</span><small>unfinished · day 3</small></a></nav>"));
-    assert!(!html.contains(" hidden>")&&!html.contains("<noscript>")&&!html.contains("data-floors="),"one tab hides nothing and shares nothing");
+    assert!(!html.contains(" hidden>")&&html.contains("<noscript>")&&!html.contains("data-floors="),"one tab hides nothing and the report still expands its shared content");
     assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."));
     // A run that ended at its floor's fall has the one tab too, of that floor completed.
     let (mut ended,first,_)=two_floors();ended.world=first.world.clone();ended.floors=vec![first];
