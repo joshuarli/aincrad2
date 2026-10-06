@@ -1232,3 +1232,22 @@ patterns in their own facet preserves the independent authoring loop.
 **Cost.** Schema edits change the world content fingerprint and invalidate saved
 runs against the old event contract. The world pack format and snapshot format
 change with the schema and chronicle payload slots.
+
+### D70 — A storylet's words and its proof are authored with it
+
+**Decision.** An observe storylet carries the line it puts in a life (`told`), the line
+it puts in the world's history (`history`), whether a full-length batch must show it
+(`required`), and a `fixture`: a hand-written chronicle with the events it must match
+at and, for each near miss, the clause that must stop it. The story compiler runs every
+fixture and refuses a tree storylet without one. No Rust names a storylet.
+
+**Why.** Recognition moved to content, but its words, its weight in the acceptance
+gate and its tests had stayed in Rust, keyed by storylet name, so adding a pattern
+still meant editing the biography, the report, the batch evaluator and a test. Three
+of those had already drifted from the pack.
+
+**Cost.** A storylet's prose is plain text with tokens, not the richer templates the
+biography uses elsewhere: several matches of one storylet in one life are separate
+lines, with no counted form. `World.stories` is removed; the `storylet-offer` event is
+the record of who used which offer.
+

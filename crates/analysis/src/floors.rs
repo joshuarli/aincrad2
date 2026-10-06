@@ -48,7 +48,7 @@ mod tests {
         let mut content=Content::empty("two floors");
         let floor=|number,place,boss|FloorDef {number,locations:vec![LocationId(place)],monsters:Vec::new(),boss:Some(BossId(boss)),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
         content.floors=vec![floor(1,0,0),floor(2,1,2)];
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"boss-cleared".into(),significance:0,template:String::new(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"boss-cleared".into(),significance:0,template:String::new(),magnitude_curve:None,schema:crate::test_run::shipped_schema("boss-cleared")});
         content
     }
     fn cleared(id:u32,time:u32,boss:i32)->ChronicleEvent {

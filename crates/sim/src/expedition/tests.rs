@@ -18,7 +18,7 @@ pub(crate) fn outing_content(count:u16)->Content {
     content.locations.push(LocationDef {id:TOWN,name:"town".into(),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
     content.edges.push(EdgeDef {id:EdgeId(0),from:TOWN,to:FIELD,minutes:20,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Always});
     content.population.start=TOWN;
-    for name in ["travel","travel-arrived","party-hunt","near-death","party-left"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});}
+    for name in ["travel","travel-arrived","party-hunt","near-death","party-left"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
     content.tuning.max_episode_minutes=360;
     content.expeditions=ExpeditionRules {kept:8,told:4,log_entries:64,weigh:ExpeditionWeights {death:40,raid:100,boss:50,fight:8,find:10,trap:4,chance:3,chest:2,depth:5}};
     content
@@ -87,7 +87,7 @@ fn a_kept_fight_and_every_event_of_an_outing_name_it_and_a_wipe_out_keeps_its_lo
     let mut world=world_of(&outing_content(1));
     act(&mut world,P,Action::Travel {to:FIELD});
     // Three sentinels kill a novice: a fight worth keeping, on an outing nobody comes back from.
-    let fought=world.combat(&[P],FIELD,SENTINEL,3,EpisodeId(50),0);
+    let fought=world.combat(&[P],FIELD,SENTINEL,3,EpisodeId(50),0,None);
     assert!(!fought.won&&!world.players[0].is_alive());
     let (fight,expedition)=(&world.fights[0],&world.expeditions[0]);
     assert_eq!((fight.expedition,world.expedition_of_fight(fight.id).map(|found|found.id)),(Some(expedition.id),Some(expedition.id)));
@@ -137,7 +137,7 @@ fn a_group_is_one_expedition_until_the_last_of_them_is_home_or_dead() {
 fn an_outing_that_weighs_nothing_is_only_counted_and_the_rest_are_kept_and_told_by_weight() {
     let mut content=outing_content(1);content.expeditions.kept=3;content.expeditions.told=2;
     let mut world=world_of(&content);world.queue.clear();
-    let mut outing=|world:&mut World,finds:u8| {
+    let outing=|world:&mut World,finds:u8| {
         world.begin_expedition(P,&[P],TOWN);
         world.expeditions.last_mut().unwrap().tally.finds=finds;
         world.time=SimTime(world.time.0+10);world.expedition_home(P);
@@ -171,13 +171,13 @@ fn a_fight_run_from_is_a_flight_until_a_later_one_is_won() {
     act(&mut world,P,Action::Travel {to:FIELD});
     // Hurt enough coming in that a pair of boars is reason to leave at once, and with no draught to change that.
     world.players[0].body.hp=70;world.players[0].policy.retreat_below=a2_base::Permille::new(300);world.players[0].inventory.clear();
-    let fled=(0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[P],FIELD,BOAR,2,EpisodeId(episode),0);(fought.broke_off&&trial.players[0].is_alive()).then_some(trial)}).expect("some seeded fight is run from");
+    let fled=(0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[P],FIELD,BOAR,2,EpisodeId(episode),0,None);(fought.broke_off&&trial.players[0].is_alive()).then_some(trial)}).expect("some seeded fight is run from");
     assert_eq!((fled.expeditions[0].ending,fled.expeditions[0].tally.fled+fled.expeditions[0].tally.stalled),(Ending::Fled,1));
     let mut home=fled.clone();act(&mut home,P,Action::Travel {to:TOWN});
     assert_eq!((home.outings.endings,home.expeditions.len()),([0,0,1,0,0],0),"driven off, and nothing else to tell of it");
     // A later fight won puts the flight behind them.
     let mut on=fled.clone();veteran(&mut on,P);on.players[0].policy.retreat_below=a2_base::Permille::new(100);
-    assert!(on.combat(&[P],FIELD,BOAR,1,EpisodeId(900),0).won);
+    assert!(on.combat(&[P],FIELD,BOAR,1,EpisodeId(900),0,None).won);
     assert_eq!(on.expeditions[0].ending,Ending::Home);
 }
 

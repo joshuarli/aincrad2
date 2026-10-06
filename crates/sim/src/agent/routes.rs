@@ -560,7 +560,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,decide_with_evidence,trace,travel_minutes,subjective,pack,view,zone_belief,route_asked_alone,raid_planning_fixture};
+    use crate::agent::fixtures::{runtime_step,review,decide,decide_with_evidence,trace,travel_minutes,subjective,pack,view,zone_belief,route_asked_alone,raid_planning_fixture};
     use a2_content::*;
 
     #[test]

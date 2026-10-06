@@ -1,7 +1,7 @@
 //! A read-only world history with inspectable entities and no external assets.
 use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
-use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},history,stories::{self,Detection}};
+use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},history,stories::{Recognised,Teller},told::{Entity,Told}};
 use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
@@ -122,17 +122,32 @@ fn kind<'a>(saved:&'a SavedRun,event:&ChronicleEvent)->&'a str {&saved.content.c
 fn events<'a>(saved:&'a SavedRun,name:&str)->Vec<&'a ChronicleEvent> {
     saved.world.chronicle.iter().filter(|event|kind(saved,event)==name).collect()
 }
-fn representative<'a>(detections:&'a [Detection],pattern:&str,scores:&[i64])->Option<&'a Detection> {
-    detections.iter().filter(|d|d.pattern==pattern&&!d.evidence.is_empty()).min_by_key(|d| {
-        let score=d.evidence.iter().take(8).map(|id|scores[id.index()]).sum::<i64>();
-        (std::cmp::Reverse(score),d.evidence.last().copied(),d.actors.clone())
-    })
+/// Told words as a chapter writes them: what they name as the tokens `rich` makes links of.
+fn tokens(told:&Told)->String {
+    let mut text=String::new();let mut at=0;
+    for mention in &told.mentions {
+        text.push_str(&told.text[at..mention.range.start]);at=mention.range.end;
+        let label=&told.text[mention.range.clone()];
+        text.push_str(&match mention.entity {Entity::Player(id)=>ptok(id),Entity::Location(id)=>ltok(id),Entity::Boss(id)=>btok(id),Entity::Career(id)=>ctok(id,label),_=>label.to_owned()});
+    }
+    text.push_str(&told.text[at..]);text
 }
-// A rotating memory slot is useful for inspection but cannot anchor a historical
-// causal claim. These arcs require the later event to retain an explicit link.
-fn explicit_link(saved:&SavedRun,detection:&Detection)->bool {
-    let Some(last)=detection.evidence.last().and_then(|id|saved.world.chronicle.get(id.index())) else{return false;};
-    detection.evidence.iter().filter(|id|**id!=last.id).any(|id|last.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(cause) if cause==*id)))
+/// What the story pack's storylets say in one chapter of a tab. Each line is said of the
+/// one match of its storylet that rests on the most significant events, among those some
+/// of whose evidence happened in the stretch the tab tells. Says how many lines it added.
+fn recognised(tab:&Tab,scores:&[i64],chapter:a2_story::Chapter,into:&mut Chapter)->usize {
+    let saved=&tab.saved;let teller=Teller {program:&saved.story_program,world:&saved.world,content:&saved.content};
+    let weight=|matched:&a2_story::StoryMatch|matched.evidence.iter().take(8).map(|id|scores[id.index()]).sum::<i64>();
+    let mut added=0;
+    for pattern in 0..saved.story.definition.patterns.len() {
+        let pattern=u16::try_from(pattern).expect("a story pack's storylets fit their index");
+        let Some(matched)=saved.recognised.matches.iter().filter(|matched|matched.pattern==pattern&&!matched.repeat&&matched.evidence.iter().any(|id|tab.tells(saved.world.chronicle[id.index()].time)))
+            .min_by_key(|matched|(std::cmp::Reverse(weight(matched)),matched.completed,matched.cast.clone())) else{continue;};
+        for line in saved.story_program.history(pattern).iter().filter(|line|line.chapter==chapter) {
+            into.add(tokens(&teller.say(matched,&line.pieces,&[])),matched.evidence.iter().take(8).copied());added+=1;
+        }
+    }
+    added
 }
 
 /// How a tab's floor stood at the tab's moment.
@@ -178,9 +193,10 @@ impl Tab {
 
 /// The run's packs with another moment's world: the run as it stood then.
 fn standing(saved:&SavedRun,world:&World)->SavedRun {
-    let event_ids:BTreeSet<_>=world.chronicle.iter().map(|event|event.id).collect();
-    let story_matches=saved.story_matches.iter().filter(|matched|event_ids.contains(&matched.completed)).cloned().collect();
-    SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),story:saved.story.clone(),story_program:saved.story_program.clone(),story_matches,world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
+    // A match rests only on events up to the one that completed it, so the matches of an earlier moment are those completed by then.
+    let matches=saved.recognised.matches.iter().filter(|matched|matched.completed.index()<world.chronicle.len()).cloned().collect();
+    let recognised=Recognised::from_matches(&saved.story_program,world,&saved.content,matches);
+    SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),story:saved.story.clone(),story_program:saved.story_program.clone(),recognised,world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
 }
 
 /// The tabs of a run, in order: one for each floor completed, then the floor the run was
@@ -206,8 +222,8 @@ fn tabs(saved:&SavedRun)->Vec<Tab> {
 }
 
 /// The life stories of one moment of a run, as its page tells them.
-fn biographies(saved:&SavedRun,scores:&[i64],detections:&[Detection])->BiographyIndex {
-    BiographyIndex::with_fights(&saved.world,&saved.content,scores,detections,&a2_analysis::fights::promoted(&saved.world,&saved.content,&saved.text))
+fn biographies(saved:&SavedRun,scores:&[i64])->BiographyIndex {
+    BiographyIndex::with(&saved.world,&saved.content,scores,&saved.recognised.lines,&a2_analysis::fights::promoted(&saved.world,&saved.content,&saved.text))
 }
 
 /// The events a page of this run opens a why on: in every tab, the event behind each line
@@ -217,8 +233,8 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
     let mut events=BTreeSet::new();
     for tab in tabs(saved) {
         let (world,content)=(&tab.saved.world,&tab.saved.content);
-        let scores=history::significance_scores(world,content);let detections=stories::detect(world,content);
-        let told=biographies(&tab.saved,&scores,&detections);
+        let scores=history::significance_scores(world,content);
+        let told=biographies(&tab.saved,&scores);
         let none=a2_analysis::why::Decisions::new(world.players.len(),&[]);
         let notable=a2_analysis::works::notable(world,content);
         events.extend(a2_analysis::works::shown(&notable,|work|tab.tells(world.chronicle[work.event.index()].time),works::PER_FIELD,works::PER_KIND).into_iter().map(|work|work.event).filter(|event|why::explains(&world.chronicle[event.index()])));
@@ -234,19 +250,17 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
 pub fn render(saved:&SavedRun)->String {
     let tabs=tabs(saved);
     let pages:Vec<Page>=tabs.iter().map(|tab|{
-        let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);let detections=stories::detections(&tab.saved.story_program,&tab.saved.world,&tab.saved.content).expect("saved story pack accepts its chronicle");
-        let (chapters,ending)=chapters(tab,&scores,&detections);
-        page(tab,tabs.len()>1,&chapters,ending,&scores,&detections)
+        let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);
+        let (chapters,ending)=chapters(tab,&scores);
+        page(tab,tabs.len()>1,&chapters,ending,&scores)
     }).collect();
     document(saved,&pages)
 }
 
 /// The chapters of one tab and how its floor ended. Standing facts (who lives, who holds
 /// what) are the tab's moment's; what happened is what happened in the stretch it tells.
-fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'static str) {
+fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     let saved=&tab.saved;let world=&saved.world;let content=&saved.content;
-    // A pattern is this tab's to tell when some of what shows it happened in its stretch.
-    let detections:Vec<Detection>=detections.iter().filter(|detection|tab.since.is_none()||detection.evidence.iter().any(|id|world.chronicle.get(id.index()).is_some_and(|event|tab.tells(event.time)))).cloned().collect();
     let deaths=tab.events("death");
     let floor=tab.definition();
     // With one floor "the floor" says which; with more, each is named by its number.
@@ -288,36 +302,21 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
     chapters.push(beginnings);
 
     let mut society=Chapter::new("Company on the road");
-    if let Some(group)=representative(&detections,"recurring-party",scores) {
-        let first=&world.chronicle[group.evidence[0].index()];let last=&world.chronicle[group.evidence.last().expect("evidence exists").index()];
-        society.add(format!("A recurring hunting group brought together {}. They shared {} joint hunts, beginning on day {} and continuing through day {}.",names(saved,&group.actors),if group.evidence.len()==5 {"five".into()}else{group.evidence.len().to_string()},first.time.day(),last.time.day()),group.evidence.iter().take(8).copied());
-    }else {
+    if recognised(tab,scores,a2_story::Chapter::Company,&mut society)==0 {
         let formed=tab.events("party-formed");
-        if let Some(first)=formed.first() {society.add(format!("There were {} recorded {party} formations. One early meeting joined {} on day {}. Forming a party and sustaining it are different achievements: in this run, the recorded hunts do not establish a returning three-person core with five shared hunts.",formed.len(),names(saved,&first.actors),first.time.day(),party=wtok(Word::Party,"party")),[first.id]);}
-    }
-    if let Some(group)=representative(&detections,"recurring-party",scores) {
-        let outcomes=group.actors.iter().map(|id| {
-            let p=&world.players[id.index()];
-            match p.life {a2_sim::state::Life::Alive=>format!("{} was alive at {} {} in {}",names(saved,&[*id]),wtok(Word::Level,"level"),p.body.level,ltok(p.body.location)),a2_sim::state::Life::Dead{at,..}=>format!("{} had died on day {}",names(saved,&[*id]),at.day())}
-        }).collect::<Vec<_>>().join("; ");
-        society.add(match fell {None=>format!("By the ending, {outcomes}."),Some(number)=>format!("When floor {number} fell, {outcomes}.")},group.actors.iter().filter_map(|id|match world.players[id.index()].life {a2_sim::state::Life::Dead{event,..}=>Some(event),_=>None}));
+        if let Some(first)=formed.first() {society.add(format!("There were {} recorded {party} formations. One early meeting joined {} on day {}. Forming a party and sustaining it are different achievements: in this stretch, no group is recorded returning to the hunt together often enough to be told as one.",formed.len(),names(saved,&first.actors),first.time.day(),party=wtok(Word::Party,"party")),[first.id]);}
     }
     if !society.paragraphs.is_empty(){chapters.push(society);}
 
     let mut work=Chapter::new("Work that passed between people");
     let commissions:Vec<_>=world.commitments.iter().filter(|c|tab.tells(c.created)&&matches!(c.proposal,a2_protocol::Proposal::Commission{..})).collect();
     let kept=commissions.iter().filter(|c|c.phase==a2_sim::state::CPhase::Closed&&c.obligations.iter().all(|o|o.status==a2_sim::state::OStatus::Met)).count();
-    let upgrades:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&matches!(kind(saved,e),"upgrade"|"upgrade-success")&&e.value>0&&e.actors.len()>=2&&e.actors[0]!=e.actors[1]).collect();
+    let upgrades:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&kind(saved,e)=="upgrade"&&e.value>0&&e.actors.len()>=2&&e.actors[0]!=e.actors[1]).collect();
     if !commissions.is_empty(){work.add(format!("Players proposed {} {commissions} for equipment work; {} were completed through the return and payment. An {upgrade} could fail even when the promised work was done. There were {} recorded successful upgrades for another player.",commissions.len(),kept,upgrades.len(),commissions=wtok(Word::Commission,"commissions"),upgrade=wtok(Word::Upgrade,"upgrade")),upgrades.iter().take(3).map(|e|e.id));}
-    if let Some(smith)=representative(&detections,"specialist-smith",scores) {
-        work.add(format!("{} stood out as a specialist smith, successfully upgrading equipment for {} different customers. The selected jobs run from day {} to day {}, across separate exchanges.",names(saved,&smith.actors),smith.evidence.iter().filter_map(|id|world.chronicle[id.index()].actors.get(1)).collect::<BTreeSet<_>>().len(),world.chronicle[smith.evidence[0].index()].time.day(),world.chronicle[smith.evidence.last().expect("evidence exists").index()].time.day()),smith.evidence.iter().take(8).copied());
-    }else if let Some(upgrade)=upgrades.iter().max_by_key(|e|(scores[e.id.index()],std::cmp::Reverse(e.id))) {
-        work.add(format!("One completed piece of work joined {}: on day {}, {} successfully brought the customer's weapon to +{}.",names(saved,&upgrade.actors[..2]),upgrade.time.day(),names(saved,&upgrade.actors[..1]),upgrade.value),[upgrade.id]);
-    }
-    if let Some(broker)=representative(&detections,"information-broker",scores) {
-        let customers:BTreeSet<_>=broker.evidence.iter().filter_map(|id|world.chronicle[id.index()].actors.get(1)).collect();
-        work.add(format!("Information also became something people paid one another to obtain. {} sold facts or guides to {} different customers.",names(saved,&broker.actors),customers.len()),broker.evidence.iter().take(8).copied());
-    }else {
+    if recognised(tab,scores,a2_story::Chapter::Work,&mut work)==0 {
+        if let Some(upgrade)=upgrades.iter().max_by_key(|e|(scores[e.id.index()],std::cmp::Reverse(e.id))) {
+            work.add(format!("One completed piece of work joined {}: on day {}, {} successfully brought the customer's weapon to +{}.",names(saved,&upgrade.actors[..2]),upgrade.time.day(),names(saved,&upgrade.actors[..1]),upgrade.value),[upgrade.id]);
+        }
         let sales:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&matches!(kind(saved,e),"fact-sold"|"guide-sold")).collect();
         let customers:BTreeSet<_>=sales.iter().filter_map(|e|e.actors.get(1)).collect();
         if let Some(first)=sales.first(){work.add(format!("The recorded information sales reached {} different buyers. One exchange involved {} on day {}.",customers.len(),names(saved,&first.actors),first.time.day()),[first.id]);}
@@ -335,17 +334,7 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
     if !work.paragraphs.is_empty(){chapters.push(work);}
 
     let mut consequences=Chapter::new("What carried into the next decision");
-    for pattern in ["broken-commitment-refusal","death-caused-career-change"] {
-        let eligible:Vec<_>=detections.iter().filter(|d|explicit_link(saved,d)).cloned().collect();
-        let Some(d)=representative(&eligible,pattern,scores) else{continue;};
-        let first=&world.chronicle[d.evidence[0].index()];let last=&world.chronicle[d.evidence.last().expect("evidence exists").index()];
-        if pattern=="broken-commitment-refusal" {
-            consequences.add(format!("On day {}, {} refused a proposal from {}. The later refusal explicitly points to an earlier broken promise on day {} between the same two players.",last.time.day(),names(saved,&last.actors[..1]),names(saved,&last.actors[1..2]),first.time.day()),d.evidence.iter().copied());
-        }else {
-            let career=usize::try_from(last.value).ok().and_then(|id|content.careers.get(id)).map(|c|readable(&c.name)).unwrap_or_else(||"a different role".into());
-            consequences.add(format!("Another explicit connection runs from the death of {} on day {} to {} choosing the {} career on day {}. The later choice cites that death.",names(saved,&first.actors),first.time.day(),names(saved,&last.actors),career,last.time.day()),d.evidence.iter().copied());
-        }
-    }
+    recognised(tab,scores,a2_story::Chapter::Consequences,&mut consequences);
     if consequences.paragraphs.is_empty()&&let Some(last)=deaths.last() {
         consequences.add(match tab.since {
             None=>format!("By day {}, the chronicle had recorded {} deaths. Its last recorded loss was {} in {}.",last.time.day(),deaths.len(),names(saved,&last.actors),ltok(last.location)),
@@ -362,9 +351,7 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
     if let Some(discovery)=discoveries.first() {
         frontier.add(format!("On day {}, {} discovered {}. {} new place{} {} discovered during {}.",discovery.time.day(),names(saved,&discovery.actors),ltok(discovery.location),discoveries.len(),if discoveries.len()==1 {""}else{"s"},if discoveries.len()==1 {"was"}else{"were"},if tab.since.is_some() {"this stretch"} else {"the run"}),[discovery.id]);
     }
-    if let Some(d)=representative(&detections,"hidden-location-three-hops",scores) {
-        frontier.add(format!("Knowledge of a hidden location reached {} after at least three recorded handoffs. This is the point where one discovery becomes a longer social trail: the receiver need not have accompanied the original explorer.",names(saved,&d.actors)),d.evidence.iter().copied());
-    }
+    recognised(tab,scores,a2_story::Chapter::Reach,&mut frontier);
     // The deep places are this floor's own: its labyrinth and its boss room.
     let deep:Vec<_>=content.locations.iter().filter(|place|floor.is_none_or(|floor|floor.locations.contains(&place.id))&&matches!(place.kind,a2_content::LocationKind::Labyrinth|a2_content::LocationKind::Boss)).collect();
     if let Some(place)=deep.iter().filter(|place|world.players.iter().any(|p|p.map.been(place.id))).max_by_key(|place|(place.level_max,std::cmp::Reverse(place.id))) {
@@ -464,11 +451,11 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
 struct Page {key:String,label:(String,String),last:bool,guide:String,story:String,entries:BTreeMap<String,Template>}
 
 /// `shared` says the page has other tabs.
-fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detections:&[Detection])->Page {
+fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64])->Page {
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores,detections))
+    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores))
         .standing(tab.moment(),tab.floor,shared);
     let guide=guide(&ctx,tab,chapters);
     let survivors=world.players.iter().filter(|player|player.is_alive()).count();
@@ -507,9 +494,9 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
 
 /// A one-tab page of the run as it ended, telling the chapters given.
 #[cfg(test)]
-fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections:&[Detection])->String {
+fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
-    document(saved,&[page(&tab,false,chapters,ending,scores,detections)])
+    document(saved,&[page(&tab,false,chapters,ending,scores)])
 }
 
 /// The page: one guide and one reading column, each holding a panel for every tab, then

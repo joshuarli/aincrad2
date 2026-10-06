@@ -314,7 +314,7 @@ mod tests {
             let mut world=world_of(&content);world.queue.clear();
             world.players[0].sheet.traits=held.into_iter().collect();
             world.players[0].body.level=6;world.players[0].body.hp_max=600;world.players[0].body.hp=600;
-            assert!(world.combat(&[P],LocationId(0),MonsterId(0),1,EpisodeId(0),0).won);
+            assert!(world.combat(&[P],LocationId(0),MonsterId(0),1,EpisodeId(0),0,None).won);
             world.players[0].build.proficiency.iter().find(|(known,_)|known.index()==family).map_or(0,|(_,value)|*value)
         };
         let plain=learned(None);
@@ -380,7 +380,7 @@ mod tests {
             world.propose(P,PlayerId(1),Proposal::Meet {at:LocationId(0),window:a2_protocol::Window {start:SimTime(30),end:SimTime(90)}},None).unwrap();
             let view=world.observe(PlayerId(1));
             let score=crate::agent::trace(&view,&world.content).proposals[0].clone();
-            (view.inbox[0].appeal,score.utility,score.terms.clone(),crate::agent::reply_reasons(&view,&world.content,view.inbox[0].id))
+            (view.inbox[0].appeal,score.utility,score.terms.clone(),crate::agent::reply_evidence(&view,&world.content,view.inbox[0].id).0)
         };
         let (plain,persuasive)=(asked(None),asked(Some((silver,3))));
         assert_eq!((plain.0,persuasive.0),(0,3));

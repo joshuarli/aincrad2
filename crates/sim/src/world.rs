@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=34;
+pub const SAVE_FORMAT:u32=35;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -56,7 +56,7 @@ pub struct World {
     pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
     /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
     /// ever began, which of the ended keep their logs (ascending), and every ended one counted.
-    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
+    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:Vec<PropagationRecord>,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     /// The fight the pending decision is about, when it is a choice inside one, and the
@@ -120,7 +120,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),decision_events:Vec::new(),goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),stories:Vec::new(),
+            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),decision_events:Vec::new(),goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
@@ -506,7 +506,7 @@ impl World {
         let mut reasons=Vec::new();let mut direct_causes=causes;
         for reason in terms {
             if matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)) {if definition.schema.caused {direct_causes.push(reason);}}
-            else if !matches!(reason.reference,ReasonRef::Belief(_)|ReasonRef::Trait(_)) {reasons.push(reason);}
+            else {reasons.push(reason);}
         }
         reasons.extend(direct_causes.into_iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))));
         if let Some(actor)=decision_actor && let Some(event)=self.decision_events.get(actor.index()).copied().flatten() {
@@ -525,7 +525,7 @@ impl World {
         for role in &schema.roles {
             if role.name==name {
                 let actor=match role.value_type {
-                    a2_content::ChronicleValueType::Id(ref domain) if domain=="person"=>actors.get(offset).copied(),
+                    a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person)=>actors.get(offset).copied(),
                     a2_content::ChronicleValueType::Group {..}=>requested.filter(|actor|actors[offset..].contains(actor)),
                     _=>panic!("chronicle schema has an invalid decided-by role `{name}`"),
                 };
@@ -534,7 +534,7 @@ impl World {
                 return Some(actor);
             }
             match role.value_type {
-                a2_content::ChronicleValueType::Id(ref domain) if domain=="person"=>{
+                a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person)=>{
                     if offset<actors.len(){offset+=1;}else{assert!(role.optional,"chronicle is missing required actor `{}`",role.name);}
                 },
                 a2_content::ChronicleValueType::Group {..}=>offset=actors.len(),
@@ -546,9 +546,9 @@ impl World {
     fn validate_record_schema(&self,kind:ChronicleKindId,actors:&[PlayerId],item:Option<ItemId>,commitment:Option<CommitmentId>,fact:Option<FactKey>,value:i32,second:Option<i32>,reasons:&[Reason]) {
         let definition=&self.content.chronicle_kinds[kind.index()];
         let schema=&definition.schema;
-        let group=schema.roles.iter().find_map(|role|match role.value_type {a2_content::ChronicleValueType::Group {max,..}=>Some((role.optional,max)),_=>None});
-        let singles=schema.roles.iter().filter(|role|matches!(role.value_type,a2_content::ChronicleValueType::Id(ref domain) if domain=="person")).count();
-        let required_singles=schema.roles.iter().filter(|role|!role.optional&&matches!(role.value_type,a2_content::ChronicleValueType::Id(ref domain) if domain=="person")).count();
+        let group=schema.roles.iter().find_map(|role|match role.value_type {a2_content::ChronicleValueType::Group {max}=>Some((role.optional,max)),_=>None});
+        let singles=schema.roles.iter().filter(|role|matches!(role.value_type,a2_content::ChronicleValueType::Id(_))).count();
+        let required_singles=schema.roles.iter().filter(|role|!role.optional&&matches!(role.value_type,a2_content::ChronicleValueType::Id(_))).count();
         let max_actors=singles+usize::from(group.map_or(0,|(_,max)|max));
         let min_actors=required_singles;
         assert!((min_actors..=max_actors).contains(&actors.len()),"chronicle `{}` has {} actors; its schema allows {min_actors}..={max_actors}",definition.name,actors.len());
@@ -577,10 +577,14 @@ impl World {
         assert!(second.is_none()||has_second,"chronicle `{}` has an undeclared second number",definition.name);
         for field in &schema.fields {
             let raw=match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(value),a2_content::ChronicleFieldSlot::Second=>second,_=>None};
-            let (Some(raw),a2_content::ChronicleValueType::Id(domain))=(raw,&field.value_type) else {continue;};
+            let (Some(raw),a2_content::ChronicleValueType::Id(domain))=(raw,field.value_type) else {continue;};
             let id=u32::try_from(raw).expect("typed chronicle ids are nonnegative");
-            let len=match domain.as_str() {"location"=>self.content.locations.len(),"person"=>self.players.len(),"item"=>self.items.len(),"item-kind"=>self.content.items.len(),"commitment"=>self.commitments.len(),"fact"=>self.content.facts.len(),"monster"=>self.content.monsters.len(),"boss"=>self.content.bosses.len(),"combatant"=>self.content.monsters.len().checked_add(self.content.bosses.len()).expect("combatant count fits usize"),"death-cause"=>self.content.monsters.len().checked_add(self.content.bosses.len()).and_then(|count|count.checked_add(4)).expect("death cause count fits usize"),"career"=>self.content.careers.len(),"goal"=>self.content.goals.len(),"condition"=>self.content.conditions.len(),"pastime"=>self.content.pastimes.len(),"trait"=>self.content.traits.len(),"role"=>self.content.rel_rules.len(),"quest"=>self.content.quests.len(),"skill"=>self.content.skills.len(),"water"=>self.content.waters.len(),"chest"=>self.content.chests.len(),"dwelling"=>self.content.dwellings.len(),"trap"=>self.content.traps.len(),"hidden-room"=>self.content.hidden_rooms.len(),"pattern"=>self.content.patterns.len(),"method"=>self.content.methods.len(),"recipe"=>self.content.recipes.len(),"habit"=>self.content.habits.len(),"feast"=>self.content.feast_days.len(),"expedition"=>usize::try_from(self.expedition_count).expect("expedition count fits usize"),"storylet"=>self.content.storylets.len(),_=>panic!("chronicle `{}` uses unsupported id type `{domain}`",definition.name)};
-            assert!(usize::try_from(id).expect("chronicle ids fit usize")<len,"chronicle `{}` field `{}` names an unknown {domain} id {id}",definition.name,field.name);
+            let len=self.content.domain_len(domain).unwrap_or_else(||match domain {
+                a2_content::ChronicleDomain::Person=>self.players.len(),a2_content::ChronicleDomain::Item=>self.items.len(),a2_content::ChronicleDomain::Commitment=>self.commitments.len(),
+                a2_content::ChronicleDomain::Expedition=>usize::try_from(self.expedition_count).expect("expedition count fits usize"),
+                _=>unreachable!("every other domain is the pack's"),
+            });
+            assert!(usize::try_from(id).expect("chronicle ids fit usize")<len,"chronicle `{}` field `{}` names an unknown {} id {id}",definition.name,field.name,domain.name());
         }
         let causal=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))).collect::<Vec<_>>();
         assert!(schema.caused||causal.is_empty(),"chronicle `{}` records causes without declaring `caused`",definition.name);
@@ -601,7 +605,6 @@ impl World {
             let schema=&self.content.chronicle_kinds[event.kind.index()].schema;
             let mut causes=0usize;
             for reason in &event.reasons {match &reason.reference {
-                ReasonRef::Belief(_)|ReasonRef::Trait(_)=>return Err("chronicle carries a belief or trait reason".into()),
                 ReasonRef::Event(prior)=>{
                     causes+=1;
                     if !schema.caused||prior.index()>=index||!self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id)) {return Err("chronicle event cause is not a permitted earlier event".into());}

@@ -1,0 +1,180 @@
+pack "story"
+
+// Shapes of everyday life, each written after it was seen in a finished world. Shapes
+// that were looked for and not found there are listed in docs/STORY.md with what the
+// chronicle would have to record for them.
+
+// Agreed to something drunk, and did it.
+storylet "the-drunk-promise-kept" {
+    kind "observe"
+    stage "agreed" {
+        kind "drunk-promise"
+        bind "promiser" "p"
+        bind "recipient" "q"
+        bind "promise" "c"
+    }
+    stage "kept" {
+        kind "commitment-kept"
+        bind "keeper" "p"
+        bind "promise" "c"
+    }
+    cast "p" "q"
+    weight 700
+    told "p" "Made {q} a promise while drunk, and kept it."
+}
+
+fixture "the-drunk-promise-kept" {
+    event "toast" kind="drunk-promise" day=1 { promiser 1; recipient 2; promise 0 }
+    event "came" kind="commitment-kept" day=2 { keeper 1; beneficiaries 2; promise 0 }
+    event "theirs" kind="commitment-kept" day=2 minute=5 { keeper 2; beneficiaries 1; promise 0 }
+    event "sober" kind="commitment-kept" day=3 { keeper 1; beneficiaries 3; promise 1 }
+    expect "came" 1 2
+    miss "theirs" at="agreed"
+    miss "sober" at="agreed"
+}
+
+// Came to depend on something within a month of mourning someone.
+storylet "took-to-drink-in-grief" {
+    kind "observe"
+    stage "loss" {
+        kind "grief"
+        bind "mourner" "p"
+        bind "deceased" "v"
+    }
+    stage "habit" {
+        kind "became-dependent"
+        bind "user" "p"
+        bind "habit" "h"
+        within "loss" days=30
+    }
+    cast "p" "v"
+    weight 800
+    cooldown-minutes 1440
+    told "p" "Came to depend on {h} in the weeks after {v} died."
+}
+
+fixture "took-to-drink-in-grief" {
+    event "mourned" kind="grief" day=1 { mourner 1; deceased 9; stress 200 }
+    event "long-ago" kind="grief" day=1 minute=5 { mourner 2; deceased 9; stress 200 }
+    event "leaned" kind="became-dependent" day=12 { user 1; habit 0 }
+    event "much-later" kind="became-dependent" day=60 { user 2; habit 0 }
+    event "no-loss" kind="became-dependent" day=61 { user 3; habit 0 }
+    expect "leaned" 1 9
+    miss "much-later" at="loss"
+    miss "no-loss" at="loss"
+}
+
+// Mourned three different people.
+storylet "thrice-bereaved" {
+    kind "observe"
+    stage "loss" {
+        kind "grief"
+        bind "mourner" "p"
+        bind "deceased" "v"
+    }
+    per "p"
+    distinct "v"
+    at-least 3
+    cast "p"
+    weight 800
+    told "p" "Mourned three people they had been close to, the last of them on day {last-day}."
+}
+
+fixture "thrice-bereaved" {
+    event "first" kind="grief" day=1 { mourner 1; deceased 7; stress 100 }
+    event "second" kind="grief" day=5 { mourner 1; deceased 8; stress 100 }
+    event "third" kind="grief" day=9 { mourner 1; deceased 9; stress 100 }
+    event "other" kind="grief" day=9 minute=1 { mourner 2; deceased 9; stress 100 }
+    expect "third" 1
+    miss "second" at="tally"
+    miss "other" at="tally"
+}
+
+// Reached a chest someone else had already opened.
+storylet "found-a-chest-empty" {
+    kind "observe"
+    stage "opened" {
+        kind "chest-opened"
+        bind "opener" "o"
+        bind "chest" "c"
+    }
+    stage "empty" {
+        kind "chest-empty"
+        bind "finder" "b"
+        bind "chest" "c"
+    }
+    cast "b" "o"
+    weight 600
+    told "b" "Reached a chest to find {o} had been there first."
+}
+
+fixture "found-a-chest-empty" {
+    event "opened" kind="chest-opened" day=1 { opener 1; chest 0 }
+    event "late" kind="chest-empty" day=4 { finder 2; chest 0 }
+    event "elsewhere" kind="chest-empty" day=5 { finder 2; chest 1 }
+    expect "late" 2 1
+    miss "elsewhere" at="opened"
+}
+
+// Eight different people brought their wounds to one healer's practice.
+storylet "the-healer-everyone-went-to" {
+    kind "observe"
+    stage "visit" {
+        kind "patient-seen"
+        bind "healer" "h"
+        bind "patient" "p"
+        where "ne(p, h)"
+    }
+    per "h"
+    distinct "p"
+    at-least 8
+    cast "h"
+    weight 800
+    told "h" "Kept a practice that eight different people brought their wounds to."
+    history "work" "By day {last-day}, eight different people had brought their wounds to {h}'s practice."
+}
+
+fixture "the-healer-everyone-went-to" {
+    event "p1" kind="patient-seen" day=1 { healer 1; patient 11; fee 5 }
+    event "p2" kind="patient-seen" day=2 { healer 1; patient 12; fee 5 }
+    event "p3" kind="patient-seen" day=3 { healer 1; patient 13; fee 5 }
+    event "p4" kind="patient-seen" day=4 { healer 1; patient 14; fee 5 }
+    event "p5" kind="patient-seen" day=5 { healer 1; patient 15; fee 5 }
+    event "p6" kind="patient-seen" day=6 { healer 1; patient 16; fee 5 }
+    event "back" kind="patient-seen" day=7 { healer 1; patient 16; fee 5 }
+    event "p7" kind="patient-seen" day=8 { healer 1; patient 17; fee 5 }
+    event "p8" kind="patient-seen" day=9 { healer 1; patient 18; fee 5 }
+    expect "p8" 1
+    miss "back" at="tally"
+    miss "p7" at="tally"
+}
+
+// A home stood empty after its holder died, and someone took it within two weeks.
+storylet "the-room-that-fell-vacant" {
+    kind "observe"
+    stage "vacant" {
+        kind "estate-sale" "home-inherited"
+        bind "deceased" "v"
+        bind "dwelling" "r"
+    }
+    stage "taken" {
+        kind "home-taken"
+        bind "tenant" "w"
+        bind "dwelling" "r"
+        within "vacant" days=14
+    }
+    cast "w" "v"
+    weight 700
+    told "w" "Took {r}, which {v} had held until they died."
+}
+
+fixture "the-room-that-fell-vacant" {
+    event "cleared" kind="estate-sale" day=1 { deceased 1; dwelling 0 }
+    event "sold" kind="estate-sale" day=1 minute=5 { deceased 3; dwelling 1 }
+    event "moved-in" kind="home-taken" day=6 { tenant 2; dwelling 0 }
+    event "long-empty" kind="home-taken" day=40 { tenant 4; dwelling 1 }
+    event "fresh" kind="home-taken" day=41 { tenant 5; dwelling 2 }
+    expect "moved-in" 2 1
+    miss "long-empty" at="vacant"
+    miss "fresh" at="vacant"
+}

@@ -50,7 +50,7 @@ pub fn fates(world:&World,content:&Content)->Vec<Fate> {
         let own_death=match player.life {Life::Dead {event,..}=>Some(event),Life::Alive=>None};
         // What someone did is an event that names them first. The earliest on a tie.
         let known_for=world.chronicle.iter().filter(|event|event.actors.first()==Some(&player.id)&&Some(event.id)!=own_death).max_by_key(|event|(worth(event),std::cmp::Reverse(event.id)))
-            .map(|event|format!("d{} {}",event.time.day(),history::sentence(world,content,event,&event.reasons)));
+            .map(|event|format!("d{} {}",event.time.day(),history::sentence(world,event,&event.reasons)));
         Fate {handle:content.names[member.handle.index()].clone(),died,level:player.body.level,career:player.mind.career.map(|career|content.careers[career.index()].name.clone()),weapon,closest,known_for}
     }).collect()
 }

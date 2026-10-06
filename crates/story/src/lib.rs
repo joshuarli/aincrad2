@@ -5,17 +5,26 @@
 //! returns derived matches that can be discarded and rebuilt.
 
 mod build;
-mod explain;
 mod expr;
 mod model;
 mod recognize;
+#[cfg(test)]
+mod tests;
 
-pub use build::{BuildError, Program, RecognitionEventError};
-pub use explain::{Explanation, WhyNot};
+pub use build::{HistoryLine, Program, ToldLine};
 pub use model::*;
-pub use recognize::{RecognitionError, recognise};
+pub use recognize::{WhyNot, recognise};
 
-pub const STORY_FORMAT: u32 = 2;
+/// Why a program was refused, or a chronicle was not one it can read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StoryError(pub String);
+
+impl core::fmt::Display for StoryError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { f.write_str(&self.0) }
+}
+impl std::error::Error for StoryError {}
+
+pub const STORY_FORMAT: u32 = 3;
 const STORY_MAGIC: [u8; 4] = *b"A2ST";
 
 impl StoryPack {
@@ -39,6 +48,10 @@ impl StoryPack {
         let definition = postcard::from_bytes(&bytes[40..]).map_err(|_| StoryLoadError::Decode)?;
         Ok(Self { world_fingerprint, definition })
     }
+
+    /// The pack's program, checked and planned. A pack that was compiled builds; one read
+    /// from disk may have been written by anything.
+    pub fn program(&self) -> Result<Program, StoryError> { Program::build(self.definition.clone()) }
 
     pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
 

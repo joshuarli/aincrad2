@@ -180,7 +180,7 @@ mod tests {
         content.facts[0].truth=Some("route".into());content.facts[1].truth=Some("location-exists".into());
         content.memory_kinds=vec![MemoryKindDef {id:MemoryKindId(0),name:"misinformed-me".into()}];
         content.rel_rules.push(RelRuleDef {id:RelRuleId(1),name:"misinformed-me".into(),trust:-160,affinity:0,respect:0,familiarity:10,memory:true});
-        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"fact-learned".into(),significance:1,template:"fact-learned".into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"fact-learned".into(),significance:1,template:crate::tests::shipped_template("fact-learned"),magnitude_curve:None,schema:crate::tests::shipped_schema("fact-learned")});
         content.tuning.belief_limit=32;content.tuning.assumption_confidence=500;content.tuning.hop_decay=1000;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.queue.clear();world.decision_queue.clear();

@@ -56,7 +56,11 @@ of them in the same change and say which.
   removed authored content definitions.
 - Every new verb ships with: content definition, resolver, resolver unit tests,
   chronicle template(s).
-- Every new chronicle kind ships with a text template and a significance weight.
+- Every new chronicle kind ships with a text template, a significance weight and a
+  schema: its roles and typed fields, which its template names and `World::record` checks.
+- Every new story pattern (`content/rules/story/`) ships with a `fixture` that expects a
+  match and names what a near miss lacked; the story pack does not compile without one.
+  Its words are its own `told` and `history` lines, so adding one touches no Rust.
 - New per-agent state needs a size note in `docs/architecture.md`
   (memory budget table).
 - Prefer data in content over constants in code. A tuning number in Rust is a

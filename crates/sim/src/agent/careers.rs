@@ -474,7 +474,10 @@ mod tests {
         let reasons=career_reasons_for_change_view(&prior_view,&content,CareerId(1),&prior,shock);
         assert!(reasons.iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))));
         let mut already_eligible=prior.clone();already_eligible.candidate_career=Some(CareerId(1));already_eligible.candidate_reviews=content.tuning.career_reviews.saturating_sub(1);
-        assert!(!career_reasons_for_change_view(&prior_view,&content,CareerId(1),&already_eligible,shock).iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))));
+        assert!(career_reasons_for_change_view(&prior_view,&content,CareerId(1),&already_eligible,shock).iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))),"enough reviews do not clear the full margin, so the shock still decided it");
+        // A switch that clears the full margin after enough reviews happens with or without the shock, and does not cite it.
+        let mut marginless=content.clone();marginless.tuning.career_margin=0;
+        assert!(!career_reasons_for_change_view(&prior_view,&marginless,CareerId(1),&already_eligible,shock).iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))));
         actor.time.day += 2;
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::DaysSinceWitnessedDeath, None), 2);
         actor.mind.last_review_day = Some(2);

@@ -8,7 +8,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 8;
+pub const RUN_FORMAT: u32 = 9;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -58,7 +58,8 @@ pub struct SavedRun {
     pub text: a2_battle_text::NarrationPack,
     pub story: a2_story::StoryPack,
     pub story_program: a2_story::Program,
-    pub story_matches: Vec<a2_story::StoryMatch>,
+    /// What the story program recognised in the run, as its story log holds it.
+    pub recognised: a2_analysis::stories::Recognised,
     pub world: World,
     pub inputs: Vec<Input>,
     /// One for each floor `meta` lists, in the same order.
@@ -163,7 +164,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let story = a2_story::StoryPack::from_bytes(&fs::read(root.join("story.pack"))?)
         .map_err(|error| error.to_string())?;
     story.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
-    let story_program = a2_story::Program::build(story.definition.clone()).map_err(|error| error.to_string())?;
+    let story_program = story.program().map_err(|error| error.to_string())?;
     let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
         .map_err(|error| error.to_string())?;
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
@@ -181,15 +182,13 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let floors = load_floors(root, &meta, &content, &battle, &world)?;
     let story_matches: Vec<a2_story::StoryMatch> = read_binary(&root.join("story-log.bin"))?;
     for matched in &story_matches {
-        let pattern = story.definition.patterns.get(usize::from(matched.pattern)).ok_or_else(|| "story log names a pattern outside its saved story pack".to_owned())?;
-        if pattern.name != matched.name { return Err("story log pattern name does not match its saved story pack".into()); }
-        if !world.chronicle.iter().any(|event| event.id == matched.completed)
-            || matched.evidence.iter().any(|id| !world.chronicle.iter().any(|event| event.id == *id)) {
-            return Err("story log references an event outside its saved chronicle".into());
-        }
+        if usize::from(matched.pattern) >= story.definition.patterns.len() || matched.values.len() != story_program.variables(matched.pattern).len() { return Err("story log names a pattern outside its saved story pack".into()); }
+        // An event's id is its place in the chronicle, which the restored world has checked.
+        if matched.evidence.iter().chain([&matched.completed]).any(|id| id.index() >= world.chronicle.len()) { return Err("story log references an event outside its saved chronicle".into()); }
     }
+    let recognised = a2_analysis::stories::Recognised::from_matches(&story_program, &world, &content, story_matches);
     let decisions = crate::decisions::read(root)?;
-    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, story, story_program, story_matches, world, inputs, floors, decisions })
+    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, story, story_program, recognised, world, inputs, floors, decisions })
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this
@@ -318,13 +317,15 @@ mod snapshot_tests {
         let content = Content::empty("storage test");
         let mut world = World::new(&content,&a2_battle::BattlePack::default(),19);
         let text = a2_battle_text::NarrationPack { battle: world.battle_fp, ..Default::default() };
-        create(&root, &content, &world.battle, &text, &world).unwrap();
+        let story = a2_story::StoryPack { world_fingerprint: content.fingerprint(), definition: a2_story::ProgramDef::default() };
+        create(&root, &content, &world.battle, &text, &story, &world).unwrap();
         world.run_until(SimTime(1440));
         let meta = RunMeta { format: RUN_FORMAT, seed: 19,
             content_fingerprint: a2_sim::world::hex(&content.fingerprint()), battle_fingerprint: a2_sim::world::hex(&world.battle_fp),
             code: code_identity().unwrap(), players: 0, day_cap: 1,
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),
             elapsed_micros: 0, floors: Vec::new() };
+        write_binary(&root.join("story-log.bin"), &Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root, &meta, &world, &[]).unwrap();
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());

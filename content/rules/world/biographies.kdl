@@ -122,14 +122,6 @@ template "biography-cause-own-broken-promise" {
 template "biography-cause-other-close-call" {
     text "{other} nearly dying in {location}"
 }
-template "biography-refusal" {
-    text "Refused {other}'s proposal, citing an earlier broken promise."
-    many "Refused {count} proposals from people who had broken a promise before: {other}."
-}
-template "biography-rejected" {
-    text "Had a proposal refused by {other}, who cited an earlier broken promise."
-    many "Had {count} proposals refused by people who remembered a broken promise: {other}."
-}
 template "biography-boss-clear" {
     text "Helped defeat the floor boss."
 }
@@ -172,18 +164,6 @@ template "biography-discovery" {
 template "biography-inheritance" {
     text "Recovered {other}'s belongings after their death."
     many "Recovered the belongings of {other} after their deaths."
-}
-template "biography-specialist-smith" {
-    text "Built a smithing practice serving several other players."
-}
-template "biography-information-broker" {
-    text "Built a trade in knowledge, selling information to several other players."
-}
-template "biography-recurring-party" {
-    text "Kept returning to the hunt with {companions}."
-}
-template "biography-hidden-knowledge" {
-    text "Learned of a hidden place through a chain of other players' knowledge."
 }
 template "biography-ending-clear" {
     text "Survived until the floor was cleared."

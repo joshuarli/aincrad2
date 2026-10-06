@@ -1,57 +1,83 @@
 # Story: recognising what happened
 
-Status: **handoff checkpoint; schema and cause groundwork is implemented, but S0's
-acceptance gates, S2's parity/removal gates, and S3 remain unfinished.**
+Status: **S0 and S2 are built and their code gates pass; S3 has its first six
+storylets. What is left is measurement and authoring, listed under "Open" below.**
 
-## Handoff — 2026-10-06
+## Where this stands
 
-The worktree contains a substantial STORY implementation checkpoint. Cardinal now
-requires authored schemas for world chronicle kinds, rejects malformed or missing
-schema declarations, and builds the current world pack. `World::record` validates
-event roles, payload slots, and earlier-only cause references. The chronicle has
-typed fact and second-number slots; death causes and combatants use typed domains.
-Per-agent decision and goal-adoption event references support explicit action causes,
-and `worldlab why`, biographies, and the story adapter use the shared cause walker.
-Twelve chronicle declarations with no production writers and the unregistered
-`proposal-refused` name have been removed. `SAVE_FORMAT` is 34.
+**Built.**
 
-The authored recognizer, six patterns, Cardinal story compiler, and Worldlab story
-log remain in place. The legacy Rust detectors still serve compatibility callers,
-including analysis metrics, reports, and `BiographyIndex::new`. Enrichment and
-frontier patterns, parity fixtures, and the saved-run acceptance gates are still
-outstanding. The legacy corpus notes in §6.5 and some historical statements below
-have not been fully reconciled with the new schemas; use the source and the checklist
-here as the handoff state.
+- Every chronicle kind has an authored schema and `World::record` checks each event
+  against it. A ten-seed batch of full-length worlds ran with no event refused and no
+  invariant error. The typed domains are one enum, `a2_content::ChronicleDomain`,
+  shared by the schema compiler, the recorder, the template reader and the story pack.
+- One reading of a chronicle template, `World::event_words`, serves the journal, the
+  history and the report. A test tells every event of a real run through it and
+  through every person's journal.
+- One cause relation, `a2_analysis::history::Causes`, serves `why`, biographies and
+  recognition. It is indexed once for a chronicle.
+- `a2-story` is the recogniser. Names are resolved when a program is built; a filter is
+  decided at the stage where everything it reads is bound; only the lookups a plan
+  uses are indexed. Recognising a hundred-day world of two hundred people takes about
+  0.2 s, against 15 to 30 s to simulate it.
+- The story pack carries a storylet's words and weight. `told` gives the line a match
+  puts in the life of a cast member, `history` the line it puts in a chapter of the
+  world's history, and `required` says a full-length batch must show it. Nothing in
+  `a2-analysis` or `worldlab` names a storylet.
+- A storylet enters the pack with a `fixture` (§8): a chronicle written by hand, the
+  events it must match at, and for each near miss the clause that must stop it. The
+  story compiler runs every fixture, so a pack with a failing one does not build, and a
+  storylet of the tree without one is refused.
+- Gone from Rust: the six detectors, `observe`, the observe-predicate registry and its
+  seven `Predicate` variants, `StoryletKind` and `anchor`, `World.stories` and the
+  simulation's `StoryMatch`, the biography's own test for a refusal over a broken
+  promise, the report's per-pattern paragraphs, and the emergence constants.
+- `worldlab stories <RUN> --story <DIR> [--overlay <FILE>]` reads a finished run again
+  with another story pack, which is the authoring loop of §8.
 
-Verified for this checkpoint: `cargo check -p a2-sim -p a2-analysis -p a2-cardinal`,
-`cargo run -q -p a2-cardinal -- build content -o /tmp/aincrad-story-handoff.pack`,
-and `git diff --check` passed. Cardinal reports the existing floor-level warnings.
-No unit suite, determinism run, ten-seed batch, or `make ci` was run for this
-checkpoint, so writer behavior and the milestone metrics remain unverified.
+**Measured** on ten full-length worlds of 200 people (seeds 1 to 10, ending on days 97
+to 129), matches that are not repeats:
 
-Next steps, in order:
+| Storylet | Per world |
+|---|---|
+| `recurring-party` | 9 to 43, in all ten |
+| `information-broker` | 2 to 11, in all ten |
+| `specialist-smith` | 0 to 2, in nine |
+| `death-caused-career-change` | 0 or 1, in one |
+| `hidden-location-three-hops` | none |
+| `broken-commitment-refusal` | 152 to 272, in all ten |
 
-1. Reconcile §6.5 with the current content, then audit production writers against
-   each schema and fill remaining semantic cause gaps. In particular, check
-   `fact-learned` source attribution, group decision actors, death/near-death and
-   fight follow-up causes, and career-switch cause eligibility.
-2. Run a small world batch and focused existing checks to catch schema assertions;
-   update any fixtures that still expect beliefs or traits inside chronicle reasons.
-   Then evaluate the S0 ten-seed behavior, shared-cause, and chronicle-size gates.
-3. Add saved-run parity and near-miss fixtures for the six existing patterns, migrate
-   every remaining legacy-detector caller, and delete the Rust detectors and observe
-   registry when their callers use the story program.
-4. Author the enrichment eight and their epithets, then the frontier eight, each
-   with a fixture and the corpus match-rate review. Finish with `make ci` and update
-   the milestone statuses below from measured results.
+**Open.**
 
-The checkpoint is not complete until those gates pass. The campaign follows
-[ENRICHMENT.md](ENRICHMENT.md) and the first milestone of [FRONTIER.md](FRONTIER.md) (three
-longer floors), and precedes the rest of that plan ([DECISIONS.md](DECISIONS.md) D65). It gives
-every chronicle kind a schema (who did what to whom, in named roles and typed fields),
-audits what the chronicle records as the cause of each event, and replaces the Rust
-functions that recognise story shapes with patterns written in content. This
-prototype was started ahead of its campaign slot.
+1. **`broken-commitment-refusal` is still common.** In seed 2 it touches 112 of 200
+   lives, well past the quarter of lives S3 allows. The pattern is §5.2 as written and
+   a refusal cites a break only where the memory decided the answer, so this is a
+   finding about how often one side breaks a promise (539 breaks in the first thirty
+   days of seed 1), not about the pattern. It needs a look at the simulation, not a
+   tighter clause.
+2. **The behaviour gate of S0 was not run.** There is no batch from before the schema
+   work to compare with, because the checkpoint this started from could not run a
+   world. Compare against a batch of the last commit before it if the gate matters.
+3. **Enrichment's corpus is partly authored.** Six storylets were written after their
+   shapes were seen in seed 2 (`rules/story/enrichment.kdl`), and each was checked in
+   that one world only; S3's three-worlds-in-ten floor is unmeasured. Tried and not
+   found there, so not added: the empty chest sold (no `chest-unopened` fact was sold),
+   the feast before the raid, befriending a rescuer, turning away a deserter, and a
+   teacher of three. Eviction followed by being taken in matched in over half of all
+   lives and was dropped. Not writable until the chronicle records more: the cook
+   everyone waits for (`fine-meal` has no cook), the angler's secret (a catch does not
+   say its water), the book nobody would sell (a refusal does not say what was asked
+   for), drowning grief as nights of drinking (no event for a night out), and every
+   epithet (no tracked fact about a person).
+4. **The biography keeps three readings of cause in Rust**: a career or trait turn and
+   what it followed, and a death or close call after acting on something untrue. They
+   are the next to become storylets.
+5. **Roles by name in the readers.** `a2-analysis` and `worldlab` still index
+   `event.actors` in about 130 places. The frontier's eight storylets wait on the kinds
+   that campaign builds.
+
+The sections below are the design. Where a status column or a "remains" note in them
+disagrees with this section, this section is current.
 
 > **Scope change.** Observe storylets become authored patterns over typed events.
 > When built, that supersedes the observe half of [STORYLETS.md](STORYLETS.md) (the
@@ -325,9 +351,7 @@ stage events in order, or a tally's as above).
   long before. Repeats are kept and marked. Counts, gates and tools read every
   match; a reader telling a story reads those that are not repeats. This is the one
   concession to pacing, and it deletes nothing.
-- **No randomness.** The typed recognizer draws none. The legacy
-  `analysis::stories::observe` wrapper still cuts a cast above four to one member
-  drawn from an RNG stream.
+- **No randomness.** Recognition draws none.
 
 ## 5. The notation
 
@@ -431,7 +455,7 @@ storylet "broken-commitment-refusal" {
     }
     cast "a" "b"
     weight 800
-    present "broken-commitment-refusal"
+    told "a" "Refused {b}'s proposal, citing an earlier broken promise."
 }
 ```
 
@@ -449,7 +473,9 @@ turned b away, citing that break, for the first time since it.
 | `per`, `distinct`, `at-least`, `span-days` | the tally (§4.4) |
 | `cast "<var>"…` | the match's cast, in presentation order (`{p0}`, `{p1}`…); several `cast` lines add up. `as="person"` on a line with one variable says what an `arg` variable is. Under a tally the cast is drawn from the key |
 | `weight`, `cooldown-minutes` | the salience weight and repeat window |
-| `present` | a realization key carried by the match; prose templates are not compiled by this prototype |
+| `told "<var>"… "<line>"` | the line a match puts in the life of whoever holds one of the named cast variables. Tokens: `{var}` for any variable the match holds, `{others}` for the rest of the cast's people (such a line is told once of each person, of everyone they shared the storylet with), `{first-day}`, `{last-day}`, and `{stage.day}` for a staged match |
+| `history "<chapter>" "<line>"` | the line it puts in a chapter of the world's history: `company`, `work`, `consequences` or `reach`. Said of the storylet's match that rests on the most significant events |
+| `required` | a full-length batch must show the storylet in fourteen worlds of twenty |
 
 `anchor` and `require` are gone from observe storylets: the trigger is the last
 stage and there is no detector to name.
@@ -500,7 +526,6 @@ storylet "specialist-smith" {
     at-least 5
     cast "s"
     weight 800
-    present "specialist-smith"
 }
 
 storylet "information-broker" {
@@ -516,7 +541,6 @@ storylet "information-broker" {
     at-least 5
     cast "s"
     weight 800
-    present "information-broker"
 }
 
 storylet "recurring-party" {
@@ -526,7 +550,6 @@ storylet "recurring-party" {
     at-least 5
     cast "x" "y" "z"
     weight 800
-    present "recurring-party"
 }
 
 storylet "death-caused-career-change" {
@@ -536,7 +559,6 @@ storylet "death-caused-career-change" {
     cast "p"
     weight 800
     cooldown-minutes 1440
-    present "death-caused-career-change"
 }
 
 storylet "hidden-location-three-hops" {
@@ -552,7 +574,6 @@ storylet "hidden-location-three-hops" {
     cast "p"
     weight 800
     cooldown-minutes 1440
-    present "hidden-location-three-hops"
 }
 ```
 
@@ -1183,6 +1204,24 @@ matched and ask `why-not` about what should have; only then decide whether the
 simulation lacks a cause. A pattern enters the pack with a fixture: a few typed
 events that match and a few that nearly do.
 
+A fixture is written beside its storylet:
+
+```kdl
+fixture "found-a-chest-empty" {
+    event "opened" kind="chest-opened" day=1 { opener 1; chest 0 }
+    event "late" kind="chest-empty" day=4 { finder 2; chest 0 }
+    event "elsewhere" kind="chest-empty" day=5 { finder 2; chest 1 }
+    expect "late" 2 1
+    miss "elsewhere" at="opened"
+}
+```
+
+Events are in chronicle order. A field is an id by number or, for what the pack names,
+by name; a group is its members; a fact is its kind and then its arguments; `because`
+lists direct causes. `expect` names an event the storylet completes at and may give
+the cast; any match elsewhere fails the fixture. `miss` names the clause `why-not` must
+report for an event that nearly matches.
+
 A story overlay starts with `pack "story"`. World compilation ignores it, so trying
 a pattern over saved runs leaves the simulation content fingerprint unchanged.
 
@@ -1190,15 +1229,15 @@ a pattern over saved runs leaves the simulation content fingerprint unchanged.
 
 | Where | Target change | Current status |
 |---|---|
-| World pack | a chronicle kind gains roles, fields and where its causes come from (S0). Observe storylets leave it (S2). `PACK_FORMAT` bumps twice | Current world declarations have strict authored schemas; Cardinal builds the pack and `World::record` checks role counts, payload slots, and earlier-only causes. `PACK_FORMAT` is 32. The production writer and semantic cause gates remain |
-| Story pack | new (S2): the authored program (`ProgramDef`) behind a magic, a format and the fingerprint of the world pack it was compiled against. An observe storylet gains stages, a tally and a cast and loses `anchor` and `require`. Changing a pattern changes no world fingerprint | Implemented and saved with each run. Story-only overlays are skipped by world compilation and must start with `pack "story"`. `RUN_FORMAT` is 8. The six patterns are authored; legacy detector code and observe registry remain |
-| World state | `ChronicleEvent` gains a fact slot and a second number; a person keeps the id of their current decision's event and each goal the id of its adoption (S0). `World.stories` and `StoryMatch` leave `a2-sim` (S2). `SAVE_FORMAT` bumps twice | Fact and second-number slots and decision/goal event references are present; `SAVE_FORMAT` is 34. Offer `World.stories` and the legacy observation type remain in `a2-sim` |
+| World pack | a chronicle kind gains roles, fields and where its causes come from (S0). Observe storylets leave it (S2). `PACK_FORMAT` bumps twice | Built. `PACK_FORMAT` is 33; schemas use `a2_content::ChronicleDomain` |
+| Story pack | new (S2): the authored program (`ProgramDef`) behind a magic, a format and the fingerprint of the world pack it was compiled against. An observe storylet gains stages, a tally and a cast and loses `anchor` and `require`. Changing a pattern changes no world fingerprint | Built. `STORY_FORMAT` is 3 and `RUN_FORMAT` is 9. A storylet also carries `told`, `history` and `required`, and has no `present` |
+| World state | `ChronicleEvent` gains a fact slot and a second number; a person keeps the id of their current decision's event and each goal the id of its adoption (S0). `World.stories` and `StoryMatch` leave `a2-sim` (S2). `SAVE_FORMAT` bumps twice | Built. `SAVE_FORMAT` is 35; `World.stories` and the simulation's `StoryMatch` are gone |
 | Protocol | none in v1. A journal entry already carries text, participants and reasons; a client that wants roles gets them when the browser game is planned | Unchanged |
-| Registry | `OBSERVE_PREDICATES` and the seven observe variants of `Predicate` are deleted (S2). View predicates and selectors are untouched | Legacy registry remains |
+| Registry | `OBSERVE_PREDICATES` and the seven observe variants of `Predicate` are deleted (S2). View predicates and selectors are untouched | Built: deleted, with `StoryletKind` and `anchor` |
 | Crates | new `a2-story` (`a2-base` only). `a2-cardinal` depends on it for the program, `a2-analysis` and `a2-worldlab` for the runtime. `a2-content` and `a2-sim` do not | Implemented. `a2-sim` has no `a2-story` dependency |
 | Run directory | the story pack is saved beside the others; `story-log.bin` holds the new matches; `observations.json` is written from them | Implemented and fingerprint checked on load |
-| Commands | `a2-cardinal story-explain`; `worldlab stories <RUN> why-not`; `worldlab stories` prints matches | Implemented |
-| Evaluation | `low-risk-town-stayers` is computed as a metric and gates as before; `broken-commitment-refusal` moves from the required emergence checks to the diagnostic ones; the checks count matches | The town-stayer population statistic is a separate metric and required batch check. Only recurring-party remains a required pattern; broken-commitment-refusal is diagnostic |
+| Commands | `a2-cardinal story-explain`; `worldlab stories <RUN> why-not`; `worldlab stories` prints matches | Built, with `worldlab stories <RUN> --story <DIR> [--overlay <FILE>]` |
+| Evaluation | `low-risk-town-stayers` is computed as a metric and gates as before; `broken-commitment-refusal` moves from the required emergence checks to the diagnostic ones; the checks count matches | Built. Required storylets are those the story pack marks `required`; `experiments/acceptance.py` reads them from the batch's evaluation |
 | Docs | STORYLETS §§2, 3, 4, 7, 8; content-cardinal §§4, 6, 9; worldlab §§1, 3, 8; architecture (the event, the budget table, the story log); STRUCTURE (crate list and graph); AGENTS (layout, the convention for a new chronicle kind); DECISIONS | STORY, ROADMAP, STRUCTURE, architecture, worldlab, STORYLETS and AGENTS have been updated for the prototype and its current limits |
 
 Invariants that do not move: integers only; ordered iteration; no clock; decisions

@@ -399,7 +399,7 @@ pub(crate) mod fixture {
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         for name in ["fine-meal","taste-of-home","first-drunk","secret-slipped","drunk-promise","became-dependent","got-out"] {
             let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
-            content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into(),schema:a2_content::ChronicleSchemaDef::legacy()});
+            content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name)});
         }
         Table {fed,peckish,hungry,poisoned,fish_savour,grain_savour,alert,jittery,withdrawal,tipsy,drunk,hungover,craving,homesick,alcohol,caffeine,bread,chowder,feast,coffee,ale,cider,beer,loin,cress,tavern}
     }
@@ -455,7 +455,7 @@ mod table_tests {
         content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Tavern regular".into()],..TraitDef::axis(regular,"tavern-regular")});
         content.pastimes.push(PastimeDef {id:PastimeId(0),name:"evening-drinking".into(),title:"An evening's drinking".into(),describe:String::new(),needs:Some(PastimeNeed::Tavern),fee:24,eases_per_hour:12,leaves:None,company:Company::Together,liked_by:Vec::new(),also_gives:Some(PastimeGift::Habit(table.alcohol))});
         content.lifestyles.push(LifestyleDef {earns:regular,source:LifestyleSource::Pastime(PastimeId(0)),unit:LifestyleUnit::Days,first:2,each:2,fades:false,lost_by:None});
-        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:"{actors}".into(),schema:a2_content::ChronicleSchemaDef::legacy()});
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lifestyle-earned"),schema:crate::tests::shipped_schema("lifestyle-earned")});
         let mut world=blank(&content);
         world.players[0].sheet.age=30;
         world.add_graded(P,table.ale,2,3).unwrap();world.add_graded(P,table.coffee,2,1).unwrap();

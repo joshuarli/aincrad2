@@ -65,7 +65,7 @@ impl<'a> Ctx<'a> {
         }
         // Why someone did it is the decision trace's to say; a work is told without it.
         let template=a2_analysis::history::without_reasons(&content.chronicle_kinds[event.kind.index()].template);
-        let plain=||escape(&a2_analysis::history::sentence(&saved.world,content,event,&[]));
+        let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
         let (mut out,mut rest)=(String::new(),template.as_str());
         while let Some(open)=rest.find('{') {
             out.push_str(&escape(&rest[..open]));
@@ -75,25 +75,53 @@ impl<'a> Ctx<'a> {
         }
         out.push_str(&escape(rest));out
     }
+    /// One token of a chronicle template, as markup. This follows the world's own reading
+    /// of a template (`World::event_words`) token for token, naming what it can link.
     fn token(&self,event:&ChronicleEvent,token:&str)->Option<String> {
-        let content=&self.saved.content;
-        let actor=|index:usize|event.actors.get(index).map_or_else(||"system".to_owned(),|id|self.mention(Ref::Player(*id)));
+        use a2_content::{ChronicleDomain,ChronicleFieldSlot,ChronicleValueType};
+        let (saved,content)=(self.saved,&self.saved.content);
+        let schema=&content.chronicle_kinds[event.kind.index()].schema;
+        let person=|id:&PlayerId|self.mention(Ref::Player(*id));
+        // Single roles come first and fill one actor slot each; a group is every slot from its own on.
+        if let Some(at)=schema.roles.iter().position(|role|role.name==token) {
+            return Some(match schema.roles[at].value_type {
+                ChronicleValueType::Group {..}=>{
+                    let names:Vec<String>=event.actors.get(at..).unwrap_or_default().iter().map(person).collect();
+                    match names.as_slice() {[]=>"nobody".to_owned(),[only]=>only.clone(),[first,last]=>format!("{first} and {last}"),many=>format!("{}, and {}",many[..many.len()-1].join(", "),many[many.len()-1])}
+                }
+                _=>event.actors.get(at).map_or_else(||"nobody".to_owned(),person),
+            });
+        }
+        let held=|item:a2_base::ids::ItemId|self.mention_as(Ref::Gear(item),&content.items[saved.world.items[item.index()].kind.index()].name);
+        let typed=|value_type:ChronicleValueType,raw:i32|match value_type {
+            ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
+            ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
+            ChronicleValueType::Id(domain)=>escape(&saved.world.domain_words(domain,raw).unwrap_or_else(||raw.to_string())),
+            _=>raw.to_string(),
+        };
+        let field=schema.fields.iter().find(|field|field.name==token);
+        // A kind's own words are words for its first number; every other field is said as what it names.
+        if let Some(field)=field.filter(|field|field.slot!=ChronicleFieldSlot::Value) {
+            return Some(match field.slot {
+                ChronicleFieldSlot::Item|ChronicleFieldSlot::ItemKind=>event.item.map_or_else(||"nothing".to_owned(),held),
+                ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|format!("commitment {}",id.0)),
+                ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|escape(&saved.world.fact_words(fact))),
+                _=>event.second.map_or_else(||"nothing".to_owned(),|raw|typed(field.value_type,raw)),
+            });
+        }
         let named=usize::try_from(event.value).ok();
         let kind=|at:usize|content.items.get(at).map(|item|self.mention_as(Ref::Kind(item.id),&item.name));
         Some(match token {
-            "actor"|"p0"=>actor(0),"other"|"p1"=>actor(1),"p2"=>actor(2),
-            "loc"|"location"=>self.mention(Ref::Location(event.location)),
+            "loc"=>self.mention(Ref::Location(event.location)),
             "fish"|"thing"=>kind(named?)?,
-            "held"|"item"=>{let item=event.item?;self.mention_as(Ref::Gear(item),&content.items[self.saved.world.items[item.index()].kind.index()].name)},
+            "held"|"item"=>held(event.item?),
             "made"=>match (event.item,self.things.lot_of(event.id)) {
-                (Some(item),_)=>self.mention_as(Ref::Gear(item),&content.items[self.saved.world.items[item.index()].kind.index()].name),
-                (None,Some(lot))=>{let made=&self.saved.world.lots[lot.index()];format!("{} of {}",made.count,self.mention_as(Ref::Lot(lot),&content.items[made.kind.index()].name))},
+                (Some(item),_)=>held(item),
+                (None,Some(lot))=>{let made=&saved.world.lots[lot.index()];format!("{} of {}",made.count,self.mention_as(Ref::Lot(lot),&content.items[made.kind.index()].name))},
                 (None,None)=>escape(&content.made_name(content.recipes.get(a2_sim::life::lots::made_of_value(event.value).0.index())?)),
             },
             "lot"=>{let (lot,qty)=a2_sim::life::lots::lot_of_value(event.value);format!("{qty} of {}",self.mention(Ref::Lot(lot)))},
             "trait"=>{let held=content.traits.get(named?)?;self.mention_as(Term::Trait(held.id),&held.title)},
-            "water"=>escape(&content.waters.get(named?)?.name),
-            "dwelling"=>escape(&content.dwellings.get(named?)?.name),
             "trap"=>{let trap=content.traps.get(named?)?;self.mention_as(Term::Trap(trap.kind),&a2_analysis::expeditions::trap_words(content,event.value))},
             "room"=>escape(&a2_analysis::expeditions::room_words(content,event.value)),
             "chest"=>escape(&a2_sim::life::making::chest_words(content,content.chests.get(named?)?.id)),
@@ -102,9 +130,9 @@ impl<'a> Ctx<'a> {
             "feast"=>escape(&content.feast_days.get(named?)?.title),
             "gear-grade"=>escape(content.grade_word(ScaleName::GearGrade,event.value)),
             "fare-grade"=>escape(content.grade_word(ScaleName::FareGrade,event.value)),
-            "value"=>event.value.to_string(),
             "reasons"=>String::new(),
-            _=>return None,
+            "value"=>event.value.to_string(),
+            _=>typed(field?.value_type,event.value),
         })
     }
 
@@ -183,7 +211,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn work_sheet(&self,id:EventId)->Entry {
         let saved=self.saved;let work=self.work(id).clone();let event=self.chronicled(id);
         let title=self.work_label(id);let rarity=self.rarity(&work);
-        let told=a2_analysis::history::sentence(&saved.world,&saved.content,event,&[]).replace(" ()","");
+        let told=a2_analysis::history::sentence(&saved.world,event,&[]).replace(" ()","");
         let mut facts=Facts::default();
         if !event.actors.is_empty() {facts=facts.add("Who",event.actors.iter().map(|actor|self.mention(Ref::Player(*actor))).collect::<Vec<_>>().join(" · "));}
         facts=facts.add("Where",self.mention(Ref::Location(event.location))).add("When",day_and_hour(event.time)).add("How rare",capital(&rarity));

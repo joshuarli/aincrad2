@@ -17,3 +17,11 @@ pub(crate) fn twelve_days()->&'static (Content,World) {
         (content,world)
     })
 }
+
+/// The schema the shipped pack authors for a chronicle kind, so a hand-built fixture
+/// records and reads its events under the same contract a real run does.
+pub(crate) fn shipped_schema(name:&str)->a2_content::ChronicleSchemaDef {
+    static PACK:OnceLock<Content>=OnceLock::new();
+    let pack=PACK.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap());
+    pack.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap_or_else(||panic!("the shipped pack declares no chronicle kind `{name}`")).schema.clone()
+}

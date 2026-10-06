@@ -144,7 +144,7 @@ mod tests {
         content.locations.push(LocationDef {id:labyrinth,name:"warrens".into(),kind:LocationKind::Labyrinth,..content.locations[0].clone()});
         let afraid=ConditionId(u16::try_from(content.conditions.len()).unwrap());
         content.conditions.push(ConditionDef {id:afraid,name:"afraid".into(),title:"Afraid".into(),slot:None,describe:String::new(),lasts_minutes:60,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:ChronicleName::OvercomeByFear.name().into(),significance:1,template:"{p0} lost to fear".into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:ChronicleName::OvercomeByFear.name().into(),significance:1,template:crate::tests::shipped_template(ChronicleName::OvercomeByFear.name()),magnitude_curve:None,schema:crate::tests::shipped_schema(ChronicleName::OvercomeByFear.name())});
         content.fighting=FightingDef {afraid:Some(afraid),feared_danger_per_level:1};
         let style=|name:&str,fights_as:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:fights_as.into(),needs,carries:Vec::new()};
         content.styles=vec![
@@ -255,7 +255,7 @@ mod tests {
         world.players[0].sheet.hold(named.insects,2);
         world.players[0].policy.retreat_below=Permille::new(990);
         world.players[0].proficiency.insert(SkillId(0),Permille::new(100));
-        let fought=world.combat(&[P],FIELD,WASP,3,EpisodeId(0),0);
+        let fought=world.combat(&[P],FIELD,WASP,3,EpisodeId(0),0,None);
         assert!(!fought.won);
         let told:Vec<_>=world.chronicle.iter().map(|event|(world.content.runtime.chronicle_name(event.kind),event.value)).collect();
         let fear=(Some(ChronicleName::OvercomeByFear),i32::from(named.insects.0));
@@ -272,7 +272,7 @@ mod tests {
         let mut world=world_of(&content);world.queue.clear();
         world.players[0].sheet.hold(named.dark,1);
         world.players[0].body.level=9;world.players[0].body.hp_max=900;world.players[0].body.hp=900;
-        assert!(world.combat(&[P],named.labyrinth,BOAR,1,EpisodeId(0),0).won);
+        assert!(world.combat(&[P],named.labyrinth,BOAR,1,EpisodeId(0),0,None).won);
         assert!(!world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::OvercomeByFear)));
         assert_eq!((world.combat_metrics.afraid.entered,world.combat_metrics.afraid.wins,world.combat_metrics.afraid.deaths),(1,1,0));
         let restored=World::restore(&content,battle_pack(),&world.snapshot()).unwrap();

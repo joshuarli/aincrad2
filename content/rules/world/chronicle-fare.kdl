@@ -29,7 +29,7 @@ chronicle "secret-slipped" {
     template "{speaker}, drunk at a table in {loc}, said in front of {listeners} what they had meant to keep."
     actor "speaker"
     actors "listeners" max=4
-    value "secret-kind" type="fact-kind"
+    value "secret-kind" type="fact"
 }
 
 chronicle "drunk-promise" {

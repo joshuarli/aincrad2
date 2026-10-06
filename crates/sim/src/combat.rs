@@ -480,7 +480,7 @@ pub(crate) mod tests {
     #[test]
     fn a_journal_says_a_lasting_injury_in_words() {
         let mut content=fixture_content(1);
-        content.chronicle_kinds.iter_mut().find(|kind|kind.name=="lasting-injury").unwrap().template="{p0} came away from {loc} with {injury}.".into();
+        content.chronicle_kinds.iter_mut().find(|kind|kind.name=="lasting-injury").unwrap().template="{injured} came away from {loc} with {injury}.".into();
         let mut world=world_of(&content);world.queue.clear();
         // The first wound in the first part of a person, and then that part gone.
         for value in [1<<8,0] {world.record(ChronicleName::LastingInjury,vec![PlayerId(0)],LocationId(0),None,None,value);}
@@ -517,7 +517,7 @@ pub(crate) mod tests {
         content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});}
+        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
         for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
         content
     }
@@ -534,7 +534,7 @@ pub(crate) mod tests {
         content.items[COAT.index()].durability=140;
         for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});}
         for (name,min,max) in [("treat",45,45),("rest-to-heal",240,360),("rest",60,360),("repair",20,20)] {content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:name.into(),kind:VerbKind::Action,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
-        for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None,schema:a2_content::ChronicleSchemaDef::legacy()});}
+        for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
         for name in ["treated-me","made-my-limb"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});}
         // Each made part has its recipe, in the order the parts were named, and the town has a forge for it.
         crate::tests::workshop(&mut content,TOWN);
@@ -805,13 +805,13 @@ pub(crate) mod tests {
     /// The first episode, from 0, in which the same encounter ends the way `wanted` asks.
     /// Each episode draws its own fight, so this is a seeded search and always finds the same one.
     fn episode_where(world:&World,members:&[PlayerId],monster:MonsterId,count:u16,wanted:impl Fn(&World,&Fought)->bool)->(World,EpisodeId) {
-        (0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(members,LocationId(0),monster,count,EpisodeId(episode),0);wanted(&trial,&fought).then_some((trial,EpisodeId(episode)))}).expect("some seeded encounter ends as asked")
+        (0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(members,LocationId(0),monster,count,EpisodeId(episode),0,None);wanted(&trial,&fought).then_some((trial,EpisodeId(episode)))}).expect("some seeded encounter ends as asked")
     }
 
     #[test]
     fn a_routine_win_is_fought_and_counted_but_not_kept() {
         let mut world=fixture(1);veteran(&mut world,PlayerId(0));
-        assert!(world.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(0),0).won);
+        assert!(world.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(0),0,None).won);
         assert!(world.fights.is_empty());assert_eq!(world.fight_count,1);
         world.validate_invariants().unwrap();
     }
@@ -819,7 +819,7 @@ pub(crate) mod tests {
     #[test]
     fn a_fatal_fight_is_kept_with_its_death_receipt_and_resolves_again_to_the_same_end() {
         let mut world=fixture(1);world.players[0].body.hp=10;
-        let fought=world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0);
+        let fought=world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None);
         assert!(!fought.won&&!fought.broke_off);
         let fight=&world.fights[0];
         assert_eq!((fight.id,fight.result,fight.monster,fight.count),(FightId(0),FightResult::Defeated,SENTINEL,3));
@@ -838,7 +838,7 @@ pub(crate) mod tests {
     fn a_raid_fight_is_kept_and_what_it_cost_in_vitality_is_what_it_cost_in_hit_points() {
         let mut world=boss_fixture();
         let members=[PlayerId(0),PlayerId(1)];let before:Vec<u32>=world.players.iter().map(|player|player.body.hp).collect();
-        assert!(world.combat(&members,LocationId(0),BOAR,2,EpisodeId(0),0).won);
+        assert!(world.combat(&members,LocationId(0),BOAR,2,EpisodeId(0),0,None).won);
         let fight=&world.fights[0];assert_eq!(fight.raid,Some(RaidId(0)));assert_eq!(fight.result,FightResult::Won);
         let outcome=a2_battle::resolve(&world.battle,&fight.setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Off);
         for (slot,player) in world.players.iter().enumerate() {
@@ -935,9 +935,9 @@ pub(crate) mod tests {
     fn kept_fights_survive_restore_and_repeat_exactly() {
         let mut world=fixture(1);world.content_fp=world.content.fingerprint();world.players[0].body.hp=10;
         let before=world.snapshot();let content=world.content.clone();
-        world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0);
+        world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None);
         let restored=World::restore(&content,battle_pack(),&world.snapshot()).unwrap();assert_eq!(restored.fights,world.fights);assert_eq!(restored.hash(),world.hash());
-        let mut repeated=World::restore(&content,battle_pack(),&before).unwrap();repeated.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0);
+        let mut repeated=World::restore(&content,battle_pack(),&before).unwrap();repeated.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None);
         assert_eq!(repeated.hash(),world.hash());
         let mut unlinked=world.clone();unlinked.fights[0].events.push(EventId(u32::MAX));
         assert!(World::restore(&content,battle_pack(),&unlinked.snapshot()).unwrap_err().contains("fight"));
@@ -949,7 +949,7 @@ pub(crate) mod tests {
     #[test]
     fn only_the_most_significant_fights_are_kept_once_the_bound_is_reached() {
         let mut world=fixture(1);let limit=usize::from(world.bridge().retained_fights);
-        let record=|id:u32,significance:u32|{let mut trial=fixture(1);trial.players[0].body.hp=10;trial.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0);let mut fight=trial.fights.remove(0);fight.id=FightId(id);fight.significance=significance;fight.events.clear();fight};
+        let record=|id:u32,significance:u32|{let mut trial=fixture(1);trial.players[0].body.hp=10;trial.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None);let mut fight=trial.fights.remove(0);fight.id=FightId(id);fight.significance=significance;fight.events.clear();fight};
         for id in 0..u32::try_from(limit).unwrap() {world.retain_fight(record(id,10+id%2));}
         world.retain_fight(record(1000,0));assert_eq!(world.fights.len(),limit,"a fight of no weight is never kept");
         world.retain_fight(record(1001,50));
@@ -993,7 +993,7 @@ pub(crate) mod tests {
     #[test]
     fn every_kill_is_counted_on_the_weapon_that_made_it() {
         let mut world=fixture(1);veteran(&mut world,PlayerId(0));
-        assert!(world.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(0),0).won);
+        assert!(world.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(0),0,None).won);
         assert_eq!(world.items[0].kills,2);
         assert!(world.items[0].durability<100,"a blade that struck is a blade that wore");
     }
@@ -1006,7 +1006,7 @@ pub(crate) mod tests {
         let entered=setup.combatants[0].equipment[0];
         let left=outcome.carryover[0].integrity.iter().find(|(slot,_)|*slot==entered.slot).unwrap().1;
         let whole=world.battle.equipment[entered.equipment.index()].integrity;
-        world.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(0),0);
+        world.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(0),0,None);
         let expected=a2_base::fixed::ceil_div(i64::from(entered.integrity-left)*100*i64::from(world.bridge().wear),i64::from(whole)*1000);
         assert_eq!(i64::from(100-world.items[0].durability),expected);
     }
@@ -1014,7 +1014,7 @@ pub(crate) mod tests {
     #[test]
     fn carrying_a_weak_member_cannot_create_xp() {
         let mut world=fixture(2);veteran(&mut world,PlayerId(0));
-        assert!(world.combat(&[PlayerId(0),PlayerId(1)],LocationId(0),BOAR,1,EpisodeId(0),0).won);
+        assert!(world.combat(&[PlayerId(0),PlayerId(1)],LocationId(0),BOAR,1,EpisodeId(0),0,None).won);
         assert_eq!(world.players[0].body.xp,0);
         assert_eq!(world.players[1].body.xp,0);
         assert_eq!(world.players[1].proficiency[&SkillId(0)],Permille::ZERO);
@@ -1038,7 +1038,7 @@ pub(crate) mod tests {
         // The fight stops at each of the first player's decisions and is resolved again with one more choice.
         let mut asked=0;
         let fought=loop {
-            let fought=world.combat(&members,LocationId(0),BOAR,2,EpisodeId(0),0);
+            let fought=world.combat(&members,LocationId(0),BOAR,2,EpisodeId(0),0,None);
             let Some(waiting)=world.pending_battle().cloned() else {break fought;};
             assert_eq!((waiting.player,waiting.actor,waiting.party.clone()),(PlayerId(0),0,members.to_vec()));
             assert!(world.fights.is_empty()&&world.chronicle.is_empty(),"a fight that is waiting has not happened yet");
@@ -1162,7 +1162,7 @@ pub(crate) mod tests {
         // Two encounters both members come through: a level-one pair against a lone boar usually does.
         let mut episode=0;
         for _ in 0..2 {
-            let (next,found)=(episode..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&members,LocationId(0),BOAR,1,EpisodeId(episode),0);(fought.won&&trial.players.iter().all(|player|player.is_alive())&&events(&trial,"flight").is_empty()).then_some((trial,episode))}).expect("a pair beats a boar");
+            let (next,found)=(episode..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&members,LocationId(0),BOAR,1,EpisodeId(episode),0,None);(fought.won&&trial.players.iter().all(|player|player.is_alive())&&events(&trial,"flight").is_empty()).then_some((trial,episode))}).expect("a pair beats a boar");
             world=next;episode=found+1;
         }
         assert_eq!(world.players[0].body.xp,300);assert_eq!(world.players[1].body.xp,300);
@@ -1237,7 +1237,7 @@ pub(crate) mod tests {
     #[test]
     fn combat_metrics_count_deaths_and_wins_by_the_level_each_fighter_started_at() {
         let mut dead=fixture(1);dead.players[0].body.hp=10;
-        assert!(!dead.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0).won);
+        assert!(!dead.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None).won);
         assert_eq!(dead.combat_metrics.bands[&(-9,1)],EncounterCounts {attempts:1,deaths:1});
         assert!(dead.combat_metrics.wins_by_level.is_empty());
         let mut leveling=fixture(1);leveling.players[0].body.xp=950;
@@ -1276,7 +1276,7 @@ pub(crate) mod tests {
         let cause=world.record_with_slots(ChronicleName::WrongBeliefUse,vec![PlayerId(0)],LocationId(0),None,None,Some(FactKey {kind:FactKindId(0),a:0,b:0}),1,Some(0));
         let attribution=&mut world.players[0].activity.as_mut().unwrap().attribution;
         attribution.known=true;attribution.wrong_belief_causes=vec![cause];
-        assert!(!world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0).won);
+        assert!(!world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None).won);
         assert!(world.players[0].activity.is_none());
         assert_eq!(world.misinformation_metrics,MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0});
         let harm=events(&world,"misinformation-harm")[0];
@@ -1285,7 +1285,7 @@ pub(crate) mod tests {
         let Life::Dead {event,..}=world.players[0].life else {panic!("the fight must be lethal");};
         assert!(harm.id<event);
         let death=&world.chronicle[event.index()];
-        assert!(death.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Belief(ref fact) if fact.kind==FactKindId(0))),"the zone's danger is among the reasons on the receipt");
+        assert!(death.fact.is_some_and(|fact|fact.kind==FactKindId(0)),"the zone's danger is on the receipt");
     }
 
     #[test]
@@ -1324,7 +1324,7 @@ pub(crate) mod tests {
         assert!(hurt.state().actors[0].capacities.iter().zip(&whole.state().actors[0].capacities).any(|(hurt,whole)|hurt<whole),"what was lost shows in what the body can do");
         // The old wound is the same wound afterwards, not a new one.
         let before=world.players[0].injuries.iter().filter(|carried|carried.permanent).count();
-        let (after,_)=(900..1300).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(episode),0);(fought.won&&trial.players[0].injuries.len()==world.players[0].injuries.len()).then_some((trial,episode))}).expect("a clean win over a boar");
+        let (after,_)=(900..1300).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,1,EpisodeId(episode),0,None);(fought.won&&trial.players[0].injuries.len()==world.players[0].injuries.len()).then_some((trial,episode))}).expect("a clean win over a boar");
         assert_eq!(after.players[0].injuries.iter().filter(|carried|carried.permanent).count(),before);
     }
 
@@ -1363,7 +1363,7 @@ pub(crate) mod tests {
         assert_eq!(told(&mut world,1),Provenance::Briefed);assert_eq!(told(&mut world,3),Provenance::Rumor);
         // Watching it again makes the fighter surer, never less sure.
         world.players[0].beliefs.iter_mut().find(|belief|belief.key.kind==kind).unwrap().source=Source::Observed;
-        let (again,_)=(500..900).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(episode),0);fought.won.then_some((trial,episode))}).expect("a second fight won in some seeded encounter");
+        let (again,_)=(500..900).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[PlayerId(0)],LocationId(0),BOAR,2,EpisodeId(episode),0,None);fought.won.then_some((trial,episode))}).expect("a second fight won in some seeded encounter");
         let held:Vec<_>=again.players[0].beliefs.iter().filter(|held|held.key.kind==kind).collect();
         assert_eq!(held.len(),1,"still one thing known about the kind");
         assert!(held[0].confidence>=belief.confidence&&(held[0].confidence>belief.confidence||belief.confidence==Permille::ONE),"surer, or already as sure as can be");

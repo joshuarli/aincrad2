@@ -177,8 +177,7 @@ fn run(cmd: Cmd) -> Result<()> {
         Cmd::StoryExplain { dir, storylet, overlay } => {
             let world = a2_cardinal::compile_with_overlays(&dir, &overlay)?;
             let pack = a2_cardinal::story::compile(&dir, &overlay, &world)?;
-            let program = a2_story::Program::build(pack.definition)?;
-            println!("{}", program.explain(&storylet)?);
+            println!("{}", pack.program()?.explain(&storylet)?);
             Ok(())
         }
     }

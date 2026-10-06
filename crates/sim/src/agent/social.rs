@@ -515,7 +515,7 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
-        content.storylets.push(StoryletDef { id: StoryletId(0), name: "offer-surplus".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::SellMaterials), window_minutes: 360, quantity: 5, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "offer-surplus".into() });
+        content.storylets.push(StoryletDef { id: StoryletId(0), name: "offer-surplus".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::SellMaterials), window_minutes: 360, quantity: 5, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "offer-surplus".into() });
         let mut actor = view();
         actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 5, plus: 0, durability: 0, grade: 0 });
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 4 }], services: vec![] });
@@ -1067,7 +1067,7 @@ mod tests {
         content.tuning.raid_notice_minutes = 360;
         actor.beliefs.retain(|belief| belief.fact.kind.0 < 3);
         actor.here.players.clear();
-        content.storylets.push(StoryletDef { id: StoryletId(0), name: "announce-meeting".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::AnnounceRaid), window_minutes: 60, quantity: 0, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "announce-meeting".into() });
+        content.storylets.push(StoryletDef { id: StoryletId(0), name: "announce-meeting".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::AnnounceRaid), window_minutes: 60, quantity: 0, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "announce-meeting".into() });
         let offer = Act::AnnounceRaid { boss: BossId(0), at: actor.me.location, window: Window { start: now(&subjective(&actor,&mut content)).plus_minutes(720), end: now(&subjective(&actor,&mut content)).plus_minutes(780) } };
         actor.opportunities.push(Opportunity { storylet: StoryletId(0), description: "announce meeting".into(), cast: vec![], act: offer.clone() });
         actor.mind = review(&actor, &content);

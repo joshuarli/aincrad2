@@ -4,7 +4,7 @@ use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
 use a2_base::SimTime;
-use a2_content::{Content, ItemKind, OfferKind, StoryletDef, StoryletKind};
+use a2_content::{Content, ItemKind, OfferKind, StoryletDef};
 use a2_content::runtime::{CareerName, FactName, Predicate, Selector, TraitName};
 use a2_protocol::*;
 use std::collections::BTreeMap;
@@ -120,7 +120,6 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
             fact(view, content, FactName::ZoneDanger, u32::from(destination.0), 0)
                 .is_some_and(|belief| belief.value > i32::from(view.me.level))
         }),
-        unknown => panic!("unsupported offer predicate {}", unknown.name()),
     }
 }
 
@@ -414,8 +413,7 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
     let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
     let considered = crate::agent::Deliberation::new(view, content);
-    for storylet in storylets.filter(|storylet| storylet.kind == StoryletKind::Offer && !content.is_retired(storylet.id)) {
-        assert_eq!(storylet.anchor, "actor", "offer anchor must be the deciding actor");
+    for storylet in storylets.filter(|storylet| !content.is_retired(storylet.id)) {
         let runtime = content.runtime.storylet(storylet.id);
         if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index)) { continue; }
         let mut allowed = true;
@@ -487,7 +485,7 @@ mod tests {
         content.tuning.gossip_facts = 3;
         content.facts.push(FactKindDef { id: FactKindId(0), name: "location-exists".into(), args: vec![FactType::Location], value: FactType::Bool,
             secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 100, cap: 256, price: 40, lie_allowed: false, truth: None, track: true });
-        content.storylets.push(StoryletDef { id: StoryletId(0), name: "news".into(), kind: StoryletKind::Offer, anchor: "actor".into(),
+        content.storylets.push(StoryletDef { id: StoryletId(0), name: "news".into(),
             roles: vec![StoryletRoleDef { name: "listener".into(), selector: "nearby-player".into(), requires: vec![] }],
             requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::ShareFacts), window_minutes: 60,
             quantity: 0, price_multiplier: 1000, base_price: 0, weight: 1, cooldown_minutes: 60, present: "news".into() });
@@ -516,7 +514,7 @@ mod tests {
             let borrowed = world.observe_view_minding(player.id, player.mind.clone());
             let expected = super::offers(&owned, &world.content, world.seed);
             assert_eq!(offers_view(&borrowed, &world.content, world.seed), expected, "player {}", player.id.0);
-            for storylet in content.storylets.iter().filter(|storylet| storylet.kind == StoryletKind::Offer) {
+            for storylet in &content.storylets {
                 let expected: Vec<_> = expected.iter().filter(|offer| offer.storylet == storylet.id).cloned().collect();
                 assert_eq!(offers_for_storylet_view(&borrowed, &world.content, world.seed, storylet.id), expected);
             }

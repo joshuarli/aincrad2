@@ -131,10 +131,7 @@ fn quest_fact(reader:&Reader<'_>,nodes:&[SourceNode],node:&Node)->Result<QuestFa
 fn chronicle_value_type(source:&SourceNode,name:&str)->Result<ChronicleValueType> {
     Ok(match name {
         "number"=>ChronicleValueType::Number,
-        "fact"=>ChronicleValueType::Fact,
-        "fact-kind"=>ChronicleValueType::Id("fact".into()),
-        "location"|"person"|"item"|"item-kind"|"commitment"|"monster"|"boss"|"combatant"|"death-cause"|"career"|"goal"|"condition"|"pastime"|"trait"|"role"|"quest"|"skill"|"water"|"chest"|"dwelling"|"trap"|"hidden-room"|"pattern"|"method"|"recipe"|"habit"|"feast"|"expedition"|"storylet"=>ChronicleValueType::Id(name.to_owned()),
-        other=>return Err(source.error(format!("unknown chronicle value type `{other}`"))),
+        other=>ChronicleValueType::Id(ChronicleDomain::parse(other).ok_or_else(||source.error(format!("unknown chronicle value type `{other}`")))?),
     })
 }
 
@@ -151,18 +148,18 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
         };
         match child.name() {
             "significance"|"template"|"magnitude-curve"=>continue,
-            "actor"=>roles.push(ChronicleRoleDef {name:name.ok_or_else(||source.error("actor requires a role name"))?,value_type:ChronicleValueType::Id("person".into()),optional}),
+            "actor"=>roles.push(ChronicleRoleDef {name:name.ok_or_else(||source.error("actor requires a role name"))?,value_type:ChronicleValueType::Id(ChronicleDomain::Person),optional}),
             "actors"=>{
                 let role=name.ok_or_else(||source.error("actors requires a role name"))?;
                 let max=child.prop("max").and_then(|value|value.as_integer()).and_then(|value|u8::try_from(value).ok()).filter(|value|(1..=64).contains(value)).ok_or_else(||source.error("actors requires max=N within 1..=64"))?;
-                roles.push(ChronicleRoleDef {name:role,value_type:ChronicleValueType::Group {domain:"person".into(),max},optional});
+                roles.push(ChronicleRoleDef {name:role,value_type:ChronicleValueType::Group {max},optional});
             }
         "item"=>{
             let name=name.ok_or_else(||source.error("item requires a field name"))?;
-                fields.push(ChronicleFieldDef {name:name.clone(),value_type:ChronicleValueType::Id("item".into()),optional,slot:ChronicleFieldSlot::Item});
-                fields.push(ChronicleFieldDef {name:format!("{name}-kind"),value_type:ChronicleValueType::Id("item-kind".into()),optional,slot:ChronicleFieldSlot::ItemKind});
+                fields.push(ChronicleFieldDef {name:name.clone(),value_type:ChronicleValueType::Id(ChronicleDomain::Item),optional,slot:ChronicleFieldSlot::Item});
+                fields.push(ChronicleFieldDef {name:format!("{name}-kind"),value_type:ChronicleValueType::Id(ChronicleDomain::ItemKind),optional,slot:ChronicleFieldSlot::ItemKind});
             }
-            "commitment"=>fields.push(ChronicleFieldDef {name:name.ok_or_else(||source.error("commitment requires a field name"))?,value_type:ChronicleValueType::Id("commitment".into()),optional,slot:ChronicleFieldSlot::Commitment}),
+            "commitment"=>fields.push(ChronicleFieldDef {name:name.ok_or_else(||source.error("commitment requires a field name"))?,value_type:ChronicleValueType::Id(ChronicleDomain::Commitment),optional,slot:ChronicleFieldSlot::Commitment}),
             "fact"=>fields.push(ChronicleFieldDef {name:name.ok_or_else(||source.error("fact requires a field name"))?,value_type:ChronicleValueType::Fact,optional,slot:ChronicleFieldSlot::Fact}),
             "value"|"second"=>{
                 let name=name.ok_or_else(||source.error(format!("{} requires a field name",child.name())))?;
@@ -195,7 +192,7 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
     if fields.iter().filter(|field|matches!(field.name.as_str(),"value"|"second")).count()>2 {return Err(source.error("a chronicle kind has at most two numeric fields"));}
     if let Some(decided_by)=&decided_by {
         let role=roles.iter().find(|role|role.name==*decided_by).ok_or_else(||source.error("decided-by names an unknown actor role"))?;
-        let person_role=match &role.value_type {ChronicleValueType::Id(domain)|ChronicleValueType::Group {domain,..}=>domain=="person",_=>false};
+        let person_role=matches!(role.value_type,ChronicleValueType::Id(ChronicleDomain::Person)|ChronicleValueType::Group {..});
         if role.optional||!person_role {return Err(source.error("decided-by names a required person role or person group"));}
         if !caused {return Err(source.error("decided-by requires the chronicle to declare caused"));}
     }
@@ -358,10 +355,11 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?}),
             "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?,many:text(node,"many")}),
             "storylet"=>{
-                let kind=match r.s("kind")?.as_str(){"offer"=>StoryletKind::Offer,"observe"=>StoryletKind::Observe,_=>return Err(source.error("storylet kind must be offer or observe"))};
+                // What is recognised in the chronicle is authored in the story pack; the world pack holds only what a person may offer.
+                if r.s("kind")?!="offer" {return Err(source.error("a world storylet is an offer; observe patterns belong to the story pack"));}
                 let mut roles=Vec::new();for role in children(node).iter().filter(|node|node.name()=="role") {let selector=registry(&r,"selector",property_string(&r,role,"from")?.to_owned(),&mut pack.registry_refs.selectors)?;let requires=children(role).iter().filter(|node|node.name()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;roles.push(StoryletRoleDef{name:string(role,0).ok_or_else(||source.error("role requires name"))?.to_owned(),selector,requires});}
                 let requires=children(node).iter().filter(|node|node.name()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;
-                pack.storylets.push(StoryletDef{id:StoryletId(r.own()?),name:name()?,kind,anchor:r.s("anchor")?,roles,requires,considerations:r.considers()?,verb:text(node,"verb").map(|name|r.id("verb",&name).map(VerbId)).transpose()?,offer:text(node,"offer").map(|value|match value.as_str(){"invite-party"=>Ok(OfferKind::InviteParty),"share-facts"=>Ok(OfferKind::ShareFacts),"sell-fact"=>Ok(OfferKind::SellFact),"sell-materials"=>Ok(OfferKind::SellMaterials),"ask-materials"=>Ok(OfferKind::AskMaterials),"meet"=>Ok(OfferKind::Meet),"ask-escort"=>Ok(OfferKind::AskEscort),"commission"=>Ok(OfferKind::Commission),"raid-signup"=>Ok(OfferKind::RaidSignup),"friend"=>Ok(OfferKind::Friend),"announce-raid"=>Ok(OfferKind::AnnounceRaid),_=>Err(source.error("unknown offer kind"))}).transpose()?,window_minutes:r.opt_n("window-minutes")?,quantity:r.opt_n("quantity")?,price_multiplier:r.opt_n("price-multiplier")?,base_price:r.opt_n("base-price")?,weight:r.n("weight")?,cooldown_minutes:r.n("cooldown-minutes")?,present:r.s("present")?});
+                pack.storylets.push(StoryletDef{id:StoryletId(r.own()?),name:name()?,roles,requires,considerations:r.considers()?,verb:text(node,"verb").map(|name|r.id("verb",&name).map(VerbId)).transpose()?,offer:text(node,"offer").map(|value|match value.as_str(){"invite-party"=>Ok(OfferKind::InviteParty),"share-facts"=>Ok(OfferKind::ShareFacts),"sell-fact"=>Ok(OfferKind::SellFact),"sell-materials"=>Ok(OfferKind::SellMaterials),"ask-materials"=>Ok(OfferKind::AskMaterials),"meet"=>Ok(OfferKind::Meet),"ask-escort"=>Ok(OfferKind::AskEscort),"commission"=>Ok(OfferKind::Commission),"raid-signup"=>Ok(OfferKind::RaidSignup),"friend"=>Ok(OfferKind::Friend),"announce-raid"=>Ok(OfferKind::AnnounceRaid),_=>Err(source.error("unknown offer kind"))}).transpose()?,window_minutes:r.opt_n("window-minutes")?,quantity:r.opt_n("quantity")?,price_multiplier:r.opt_n("price-multiplier")?,base_price:r.opt_n("base-price")?,weight:r.n("weight")?,cooldown_minutes:r.n("cooldown-minutes")?,present:r.s("present")?});
             }
             "condition"=>{
                 let slot=text(node,"slot").map(|name|ConditionSlot::parse(&name).ok_or_else(||source.error(format!("unknown condition slot {name}")))).transpose()?;
@@ -714,15 +712,9 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     for storylet in pack.storylets.iter().filter(|def|!pack.is_retired(def.id)) {
         if storylet.roles.len()>3{return Err(fail("storylet casts are bounded to four roles including their anchor"));}
         if !pack.templates.iter().any(|template|template.name==storylet.present){return Err(fail("storylet presentation template is missing"));}
-        match storylet.kind {
-            StoryletKind::Offer=>{
-                if storylet.anchor!="actor" || storylet.offer.is_none() || storylet.verb.is_none(){return Err(fail("offer storylets require the actor anchor and an offer verb"));}
-                if storylet.requires.iter().chain(storylet.roles.iter().flat_map(|role|role.requires.iter())).any(|predicate|!content_registry::view_predicate(predicate)){return Err(fail("offer storylet uses a truth or history predicate"));}
-                if storylet.roles.iter().any(|role|!content_registry::view_selector(&role.selector)){return Err(fail("offer role is not reachable through the actor's indexed view"));}
-            }
-            StoryletKind::Observe=>{if storylet.offer.is_some() || storylet.verb.is_some(){return Err(fail("observe storylets must only record a match"));}
-        if !pack.chronicle_kinds.iter().any(|kind|kind.name==storylet.anchor){return Err(fail("observe storylet anchor must be a chronicle kind"));}}
-        }
+        if storylet.offer.is_none() || storylet.verb.is_none(){return Err(fail("offer storylets require an offer and its verb"));}
+        if storylet.requires.iter().chain(storylet.roles.iter().flat_map(|role|role.requires.iter())).any(|predicate|!content_registry::view_predicate(predicate)){return Err(fail("offer storylet uses a predicate that does not read the actor's view"));}
+        if storylet.roles.iter().any(|role|!content_registry::view_selector(&role.selector)){return Err(fail("offer role is not reachable through the actor's indexed view"));}
     }
     Ok(())
 }
@@ -755,7 +747,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","rung"],
-        "template"=>&["text","many"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
+        "template"=>&["text","many"],"storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
     let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor"];

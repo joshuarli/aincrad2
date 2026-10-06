@@ -125,7 +125,10 @@ impl World {
             let number=u16::try_from(phase+1).expect("phase fits");
             let preparation=prepared.iter().find(|(known,_,_)|*known==number);
             if preparation.map(|(_,pattern,_)|*pattern)!=Some(i32::from(authored.pattern.0)) {
-                self.record_with_evidence(ChronicleName::BossSurprise,members.clone(),location,None,None,i32::from(number),vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],None);
+                // The plan that was wrong, and how sure of it they were: nothing where the pack has no such fact, and no confidence where nobody had a plan.
+                let plan=fact.map(|kind|FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)});
+                let confidence=plan.map(|_|preparation.map_or(0,|(_,_,confidence)|i32::from(confidence.get())));
+                self.record_with_slots_and_evidence(ChronicleName::BossSurprise,members.clone(),location,None,None,plan,i32::from(number),confidence,Some(Vec::new()),vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],None);
             }
             if let Some(kind)=fact {
                 for member in self.living_members(&members) {
@@ -334,7 +337,7 @@ pub(crate) mod tests {
         let after=attempt_where(&stale,|world|living(world)>0);
         let surprises=events(&after,"boss-surprise");
         assert_eq!(surprises[0].value,1,"the first phase was not what the plan said");
-        assert!(surprises[0].reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Belief(ref fact) if fact.b==1)&&reason.weight==1000));
+        assert!(surprises[0].fact.is_some_and(|plan|plan.b==1)&&surprises[0].second==Some(1000),"the plan that was wrong is on the event, with how sure of it they were");
         assert!(surprises.iter().all(|event|event.value!=2),"the phase the plan had right surprised nobody");
         let survivor=after.players.iter().find(|player|player.is_alive()).unwrap();
         let first=survivor.beliefs.iter().find(|belief|belief.key.b==1).unwrap();
@@ -488,7 +491,7 @@ pub(crate) mod tests {
         assert_eq!(stale.misinformation_metrics,MisinformationMetrics {injured_episodes:hurt,attributed_harms:hurt,unknown_episodes:0});
         let uses=events(&stale,"wrong-belief-use");
         assert!(uses.iter().all(|event|event.actors==vec![PlayerId(0)]),"the plan was the leader's");
-        assert!(uses[0].reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Belief(ref fact) if fact.kind==FactKindId(0)&&fact.b==1)));
+        assert!(uses[0].fact.is_some_and(|fact|fact.kind==FactKindId(0)&&fact.b==1));
         for harm in events(&stale,"misinformation-harm") {assert!(harm.reasons.iter().any(|reason|uses.iter().any(|event|reason.reference==ReasonRef::Event(event.id))));}
         // A plan wrong about a phase the fight never got to misled nobody.
         let mut later=chamber(1);raid(&mut later,&[(1,0),(2,1),(3,3)]);attribution_episode(&mut later);

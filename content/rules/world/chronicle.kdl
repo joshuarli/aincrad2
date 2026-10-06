@@ -433,6 +433,9 @@ chronicle "boss-surprise" {
     template "The boss bared a new blade before {raiders}' raid at {loc}: {reasons}."
     actors "raiders" max=48
     value "phase" type="number"
+    // What the raid had planned for this phase, and how sure of it they were.
+    fact "plan" optional=#true
+    second "confidence" type="number" optional=#true
     caused
 }
 
@@ -456,7 +459,7 @@ chronicle "travel-arrived" {
 chronicle "party-hunt" {
     significance 300
     template "{members} hunted shoulder-to-shoulder with the party at {loc}."
-    actors "members" max=48
+    actors "members" max=6
     value "wins" type="number"
     decided-by "members"
     caused

@@ -223,8 +223,7 @@ pub(crate) enum Combatant { Monster(MonsterId), Boss(BossId) }
 /// The cause stored on a death receipt, including the four noncombat ways a person can die.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
 pub(crate) enum DeathCause { Combatant(Combatant), Trap, Bleeding, Infection, #[allow(dead_code)] Unknown }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct StoryMatch { pub storylet:StoryletId, pub time:SimTime, pub actors:Vec<PlayerId>, pub event:EventId }
+
 
 /// A belief a traced decision rested on, as it was held when the decision was made:
 /// what was believed, what was then so where the pack can say, and how it had come to

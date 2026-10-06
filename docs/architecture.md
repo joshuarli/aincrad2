@@ -192,7 +192,6 @@ pub struct World {
     pub goal_events: Vec<[Option<(GoalKindId, EventId)>; 3]>, // each active goal's adoption event
     pub fights: Vec<FightRecord>,       // encounters worth keeping, ascending by id
     pub propagation: Vec<PropagationRecord>, // who learned which fact from whom (never readable by agents)
-    pub stories: Vec<StoryMatch>,       // one entry per offer storylet used; observe matches are computed by analysis and never stored here
     pub storylet_cooldowns: BTreeMap<(StoryletId, [u32; 4]), SimTime>, // keyed by exact cast (unused roles = u32::MAX)
     pub input_log: Vec<InputRecord>,    // every external turn submitted
     pub pending: Option<PendingDecision>,

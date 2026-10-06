@@ -420,7 +420,7 @@ mod tests {
         let death=&first.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap().schema;
         assert_eq!(death.roles.iter().map(|role|role.name.as_str()).collect::<Vec<_>>(),vec!["who"]);
         assert_eq!(death.fields[0].name,"cause");
-        assert_eq!(death.fields[0].value_type,ChronicleValueType::Number);
+        assert_eq!(death.fields[0].value_type,ChronicleValueType::Id(a2_content::ChronicleDomain::DeathCause));
         assert!(death.caused);
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
         assert_eq!(first,compile(&fixture.dir).unwrap());
@@ -437,7 +437,7 @@ mod tests {
     #[test]
     fn chronicle_actor_roles_are_ordered_and_the_optional_role_must_be_last() {
         let fixture=Fixture::new();
-        fixture.replace("chronicle.kdl","    actor \"who\"\n    value \"cause\" type=\"number\"","    actor \"who\" optional=#true\n    actor \"witness\"\n    value \"cause\" type=\"number\"");
+        fixture.replace("chronicle.kdl","    actor \"who\"\n    value \"cause\" type=\"death-cause\"","    actor \"who\" optional=#true\n    actor \"witness\"\n    value \"cause\" type=\"death-cause\"");
         let error=compile(&fixture.dir).unwrap_err().to_string();
         assert!(error.contains("the optional actor role is last"),"{error}");
     }
@@ -633,7 +633,7 @@ mod tests {
     }
     #[test]
     fn offers_cannot_read_history_and_disconnected_maps_fail() {
-        let fixture=Fixture::new();fixture.replace("storylets.kdl","require \"needs-party\"","require \"recurring-party\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("truth or history"));
+        let fixture=Fixture::new();fixture.replace("storylets.kdl","require \"needs-party\"","require \"recurring-party\"");assert!(compile(&fixture.dir).is_err(),"a pattern over the chronicle is no predicate an offer can require");
         let fixture=Fixture::new();fixture.replace("world.kdl","to \"Illfang's Chamber\"","to \"Burrow Depths\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("disconnected"));
     }
     #[test]

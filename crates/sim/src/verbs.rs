@@ -176,9 +176,8 @@ impl World {
             let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
             self.storylet_cooldowns.insert((id,cast),SimTime(self.time.0.checked_add(u32::from(cooldown)).expect("time fits")));
             let actors:Vec<_>=offer.cast.to_vec();let actor=actors[0];
-            let event=self.record(ChronicleName::StoryletOffer,actors.clone(),self.players[actor.index()].body.location,None,None,i32::from(id.0));
-            crate::world::room_for_one(&mut self.stories);
-            self.stories.push(StoryMatch {storylet:id,time:self.time,actors,event});
+            // The chronicle is the record of who used which offer; nothing else keeps one.
+            self.record(ChronicleName::StoryletOffer,actors,self.players[actor.index()].body.location,None,None,i32::from(id.0));
         }
     }
     pub(crate) fn consume(&mut self,id:PlayerId,kind:ItemKindId,qty:u16)->Result<(),Failure>{let p=&mut self.players[id.index()];let count=p.inventory.get_mut(&kind).ok_or(Failure::MissingItems)?;if *count<qty{return Err(Failure::MissingItems);}*count-=qty;if *count==0 {

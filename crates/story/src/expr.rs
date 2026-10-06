@@ -1,122 +1,75 @@
-use std::collections::{BTreeMap, BTreeSet};
-use crate::model::Value;
+//! Filter expressions in function-call form: `ge(plus, 1)`, `and(ne(b, s), hidden(what-first))`.
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Expr {
+pub(crate) enum Source {
     Integer(i32),
     Name(String),
-    Call { name: String, args: Vec<Expr> },
+    Call { name: String, args: Vec<Source> },
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum ExprError { Unexpected(char), Expected(&'static str), Trailing, Integer }
+pub(crate) const COMPARISONS: &[&str] = &["eq", "ne", "lt", "le", "ge", "gt"];
 
-pub(crate) fn parse(source: &str) -> Result<Expr, ExprError> {
+pub(crate) fn parse(source: &str) -> Result<Source, String> {
     let mut parser = Parser { source, at: 0 };
     let expression = parser.expression()?;
     parser.space();
-    if parser.at != source.len() { return Err(ExprError::Trailing); }
+    if parser.at != source.len() { return Err(format!("unexpected `{}`", &source[parser.at..])); }
     Ok(expression)
-}
-
-impl Expr {
-    pub fn names(&self, out: &mut BTreeSet<String>) {
-        match self {
-            Self::Integer(_) => {}
-            Self::Name(name) => { out.insert(name.clone()); }
-            Self::Call { args, .. } => for arg in args { arg.names(out); },
-        }
-    }
 }
 
 struct Parser<'a> { source: &'a str, at: usize }
 
 impl Parser<'_> {
-    fn space(&mut self) { while self.source.as_bytes().get(self.at).is_some_and(u8::is_ascii_whitespace) { self.at += 1; } }
+    fn peek(&self) -> Option<char> { self.source[self.at..].chars().next() }
+    fn space(&mut self) { while self.peek().is_some_and(|c| c.is_ascii_whitespace()) { self.at += 1; } }
 
-    fn expression(&mut self) -> Result<Expr, ExprError> {
+    fn expression(&mut self) -> Result<Source, String> {
         self.space();
-        if self.at >= self.source.len() { return Err(ExprError::Expected("value")); }
         let start = self.at;
         if self.peek().is_some_and(|c| c.is_ascii_digit() || c == '-') {
-            if self.peek() == Some('-') { self.at += 1; if !self.peek().is_some_and(|c| c.is_ascii_digit()) { return Err(ExprError::Unexpected('-')); } }
+            self.at += 1;
             while self.peek().is_some_and(|c| c.is_ascii_digit()) { self.at += 1; }
-            return self.source[start..self.at].parse().map(Expr::Integer).map_err(|_| ExprError::Integer);
+            return self.source[start..self.at].parse().map(Source::Integer).map_err(|_| format!("`{}` is not an integer", &self.source[start..self.at]));
         }
         while self.peek().is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | ':' | '.')) { self.at += 1; }
-        if start == self.at { return Err(ExprError::Unexpected(self.peek().unwrap())); }
+        if start == self.at { return Err(self.peek().map_or_else(|| "expected a value".to_owned(), |c| format!("unexpected `{c}`"))); }
         let name = self.source[start..self.at].to_owned();
         self.space();
-        if self.peek() != Some('(') { return Ok(Expr::Name(name)); }
+        if self.peek() != Some('(') { return Ok(Source::Name(name)); }
         self.at += 1;
         let mut args = Vec::new();
         loop {
-            self.space();
-            if self.peek() == Some(')') { self.at += 1; break; }
             args.push(self.expression()?);
             self.space();
             match self.peek() {
                 Some(',') => self.at += 1,
                 Some(')') => { self.at += 1; break; }
-                Some(c) => return Err(ExprError::Unexpected(c)),
-                None => return Err(ExprError::Expected(")")),
+                _ => return Err("expected `,` or `)`".into()),
             }
         }
-        let arity = match name.as_str() {
-            "eq" | "ne" | "lt" | "le" | "ge" | "gt" => 2,
-            "and" | "or" => return if args.len() >= 2 { Ok(Expr::Call { name, args }) } else { Err(ExprError::Expected("two or more arguments")) },
-            "not" => 1,
-            _ => 1,
+        let arity_fits = match name.as_str() {
+            "and" | "or" => args.len() >= 2,
+            name if COMPARISONS.contains(&name) => args.len() == 2,
+            // `not`, and every content table.
+            _ => args.len() == 1,
         };
-        if args.len() != arity { return Err(ExprError::Expected("the right number of arguments")); }
-        Ok(Expr::Call { name, args })
-    }
-
-    fn peek(&self) -> Option<char> { self.source[self.at..].chars().next() }
-}
-
-pub(crate) fn evaluate(
-    expression: &Expr,
-    bindings: &BTreeMap<String, Value>,
-    current: &crate::model::Event,
-    named_events: &BTreeMap<String, crate::model::Event>,
-    constants: &BTreeMap<String, Value>,
-    tables: &BTreeMap<String, Vec<Value>>,
-) -> Result<Value, String> {
-    match expression {
-        Expr::Integer(value) => Ok(Value::Number(*value)),
-        Expr::Name(name) => {
-            if let Some(value) = constants.get(name) { return Ok(value.clone()); }
-            if let Some((stage, field)) = name.split_once('.') {
-                let event = named_events.get(stage).ok_or_else(|| format!("stage `{stage}` is not bound"))?;
-                return event.value(field).ok_or_else(|| format!("stage `{stage}` has no field `{field}`"));
-            }
-            current.value(name).or_else(|| bindings.get(name).cloned()).ok_or_else(|| format!("`{name}` is not bound and is not a field of this event"))
-        }
-        Expr::Call { name, args } if matches!(name.as_str(), "eq" | "ne" | "lt" | "le" | "ge" | "gt" | "and" | "or" | "not") => {
-            let values = args.iter().map(|arg| evaluate(arg, bindings, current, named_events, constants, tables)).collect::<Result<Vec<_>, _>>()?;
-            match name.as_str() {
-                "eq" => Ok(Value::Bool(values[0] == values[1])),
-                "ne" => Ok(Value::Bool(values[0] != values[1])),
-                "lt" | "le" | "ge" | "gt" => {
-                    let (Value::Number(left), Value::Number(right)) = (&values[0], &values[1]) else { return Err(format!("`{name}` orders numbers only")); };
-                    Ok(Value::Bool(match name.as_str() { "lt" => left < right, "le" => left <= right, "ge" => left >= right, _ => left > right }))
-                }
-                "and" => Ok(Value::Bool(values.iter().all(is_true))),
-                "or" => Ok(Value::Bool(values.iter().any(is_true))),
-                "not" => Ok(Value::Bool(!is_true(&values[0]))),
-                _ => unreachable!(),
-            }
-        }
-        Expr::Call { name, args } => {
-            let value = evaluate(&args[0], bindings, current, named_events, constants, tables)?;
-            let table = tables.get(name).ok_or_else(|| format!("unknown content table `{name}`"))?;
-            Ok(Value::Bool(table.contains(&value)))
-        }
+        if !arity_fits { return Err(format!("`{name}` has the wrong number of arguments")); }
+        Ok(Source::Call { name, args })
     }
 }
 
-fn is_true(value: &Value) -> bool { matches!(value, Value::Bool(true)) }
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-/// Parses content ids in `domain:name` form into the same value used by event fields.
-pub(crate) fn constant_key(domain: &str, name: &str) -> String { format!("{domain}:{name}") }
+    #[test]
+    fn calls_nest_and_malformed_sources_are_refused() {
+        let name = |text: &str| Source::Name(text.into());
+        assert_eq!(parse("and(ne(b, s), hidden(what-first))").unwrap(), Source::Call { name: "and".into(), args: vec![
+            Source::Call { name: "ne".into(), args: vec![name("b"), name("s")] },
+            Source::Call { name: "hidden".into(), args: vec![name("what-first")] },
+        ] });
+        assert_eq!(parse("ge(plus, -3)").unwrap(), Source::Call { name: "ge".into(), args: vec![name("plus"), Source::Integer(-3)] });
+        for bad in ["", "eq(a)", "eq(a, b", "eq(a, b) c", "and(a)", "hidden(a, b)", "-"] { assert!(parse(bad).is_err(), "{bad}"); }
+    }
+}

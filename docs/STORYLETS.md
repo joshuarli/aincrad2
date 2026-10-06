@@ -18,12 +18,10 @@ to emergent history without rewriting it. Code: `crates/sim/src/storylet.rs` (of
 Battle narration is a separate engine with the same three kinds and guardrails
 ([BATTLE.md §5](BATTLE.md#5-narration-battle-storylets)).
 
-> **Prototype status.** [STORY.md](STORY.md) specifies observe storylets as authored
-> patterns over typed chronicle events. The prototype now compiles six patterns and
-> saves their matches in run directories. This document still describes legacy
-> detector APIs and their behavior; those APIs and the observe registry remain until
-> S2 passes its gates. Matches carry the observer's `present` key, but the story pack
-> does not yet compile prose templates. Offer storylets, §5 and §6 are unchanged.
+> **Observe storylets have moved.** They are patterns in the story pack, with their
+> words and fixtures, as [STORY.md](STORY.md) specifies. What this document says of
+> detectors, anchors, `OBSERVE_PREDICATES` and observe `present` keys describes what was
+> replaced. A world storylet is an offer: it has `kind "offer"` and no `anchor`.
 
 ## 1. Where they sit
 

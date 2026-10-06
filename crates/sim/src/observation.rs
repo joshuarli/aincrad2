@@ -116,24 +116,89 @@ impl World {
     }
     /// Whether a person has any notion of a way between two places: it is on their map, or they believe in one.
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {if self.edge_between(from,to).is_some_and(|edge|self.players[player.index()].map.has_way(edge.id)){return true;}let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}
+    /// The words for one id of a domain: the pack's for what it defines, and the run's for
+    /// its own people and things.
+    pub fn domain_words(&self,domain:a2_content::ChronicleDomain,raw:i32)->Option<String> {
+        use a2_content::ChronicleDomain;
+        let index=usize::try_from(raw).ok()?;
+        match domain {
+            ChronicleDomain::Person=>self.players.get(index).map(|player|self.player_name(player.id).to_owned()),
+            ChronicleDomain::Item=>Some(self.content.items[self.items.get(index)?.kind.index()].name.clone()),
+            ChronicleDomain::Expedition=>Some(format!("expedition {raw}")),
+            ChronicleDomain::Commitment=>Some(format!("commitment {raw}")),
+            _=>self.content.domain_word(domain,index),
+        }
+    }
+    /// A fact by its kind and what its arguments name.
+    pub fn fact_words(&self,fact:FactKey)->String {
+        let definition=&self.content.facts[fact.kind.index()];
+        let words:Vec<String>=definition.args.iter().zip([fact.a,fact.b]).map(|(kind,raw)|match kind.domain() {
+            Some(domain)=>i32::try_from(raw).ok().and_then(|id|self.domain_words(domain,id)).unwrap_or_else(||raw.to_string()),
+            None if *kind==a2_content::FactType::Bool=>if raw==0 {"false".into()} else {"true".into()},
+            None=>raw.to_string(),
+        }).collect();
+        if words.is_empty(){definition.name.clone()}else{format!("{}({})",definition.name,words.join(", "))}
+    }
+    /// An event told in its kind's words, short of its reasons: the place, the words only
+    /// some kinds of event have, each role by the names of who filled it, and each typed
+    /// field by what it names. `{reasons}` is left for whoever tells it, since not everyone
+    /// may know them. This is the one reading of a chronicle template; a journal and a
+    /// history both say an event through it.
+    pub fn event_words(&self,event:&ChronicleEvent)->String {
+        let kind=&self.content.chronicle_kinds[event.kind.index()];let content=&self.content;
+        let mut text=kind.template.replace("{loc}",&content.locations[event.location.index()].name);
+        let mut actors=event.actors.iter().map(|&id|self.player_name(id));
+        for role in &kind.schema.roles {
+            let said=match role.value_type {
+                a2_content::ChronicleValueType::Group {..}=>{
+                    let names:Vec<&str>=actors.by_ref().collect();
+                    match names.as_slice() {[]=>"nobody".to_owned(),[only]=>(*only).to_owned(),[first,last]=>format!("{first} and {last}"),many=>format!("{}, and {}",many[..many.len()-1].join(", "),many[many.len()-1])}
+                }
+                // An optional role nobody filled is the world's own doing.
+                _=>actors.next().unwrap_or("nobody").to_owned(),
+            };
+            text=text.replace(&format!("{{{}}}",role.name),&said);
+        }
+        // A kind's own words are words for its first number, so they are read before that field
+        // is said as what it plainly names, and after every other field is.
+        let fields=|text:&mut String,first:bool|for field in kind.schema.fields.iter().filter(|field|first==(field.slot==a2_content::ChronicleFieldSlot::Value)) {
+            let typed=|raw:i32|match field.value_type {
+                a2_content::ChronicleValueType::Id(domain)=>self.domain_words(domain,raw).unwrap_or_else(||panic!("chronicle `{}` field `{}` names an unknown {} id {raw}",kind.name,field.name,domain.name())),
+                _=>raw.to_string(),
+            };
+            let said=match field.slot {
+                a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind=>event.item.map(|item|content.items[self.items[item.index()].kind.index()].name.clone()),
+                a2_content::ChronicleFieldSlot::Commitment=>event.commitment.map(|id|format!("commitment {}",id.0)),
+                a2_content::ChronicleFieldSlot::Fact=>event.fact.map(|fact|self.fact_words(fact)),
+                a2_content::ChronicleFieldSlot::Value=>Some(typed(event.value)),
+                a2_content::ChronicleFieldSlot::Second=>event.second.map(typed),
+            };
+            // A template may only name an optional field in words that read without it.
+            *text=text.replace(&format!("{{{}}}",field.name),&said.unwrap_or_else(||"nothing".to_owned()));
+        };
+        fields(&mut text,false);
+        if text.contains("{injury}") {text=text.replace("{injury}",&crate::bridge::injury_words(&self.battle,event.value));}
+        let named=|value:i32|usize::try_from(value).expect("a chronicle id is nonnegative");
+        if text.contains("{fish}") {text=text.replace("{fish}",&content.items[named(event.value)].name);}
+        if text.contains("{trap}") {text=text.replace("{trap}",&content.traps.get(named(event.value)).and_then(|trap|content.trap_kind(trap.kind)).map_or_else(||"trap".to_owned(),|kind|kind.title.to_lowercase()));}
+        if text.contains("{room}") {text=text.replace("{room}",&content.hidden_rooms[named(event.value)].name.replace('-'," "));}
+        if text.contains("{recipe}") {text=text.replace("{recipe}",&content.recipe_word(event.value));}
+        for (token,scale) in [("{gear-grade}",a2_content::runtime::ScaleName::GearGrade),("{fare-grade}",a2_content::runtime::ScaleName::FareGrade)] {if text.contains(token) {text=text.replace(token,content.grade_word(scale,event.value));}}
+        crate::life::leisure_words(content,&mut text,event.value);
+        crate::life::lots::lot_words(self,event,&mut text);
+        text=self.making_words(event,text);
+        fields(&mut text,true);
+        text=text.replace("{value}",&event.value.to_string());
+        if let Some(id)=event.item{text=text.replace("{item}",&content.items[self.items[id.index()].kind.index()].name);}
+        text
+    }
     pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {
         self.chronicle.iter().filter(|event|event.actors.contains(&player)&&!self.truth_diagnostic(event.kind)).map(|event|{
             let kind=&self.content.chronicle_kinds[event.kind.index()];
-            let names:Vec<_>=event.actors.iter().map(|&id|self.player_name(id).to_owned()).collect();
-            let location=&self.content.locations[event.location.index()].name;
+            // A person's reasons are their own: only whoever an event is first of reads them.
             let reasons=if event.actors.first()==Some(&player){event.reasons.clone()}else{Vec::new()};
-            let mut text=kind.template.replace("{actors}",&names.join(", ")).replace("{player}",&names.join(", ")).replace("{location}",location).replace("{loc}",location).replace("{value}",&event.value.to_string());
-            for (index,name) in names.iter().enumerate(){text=text.replace(&format!("{{p{index}}}"),name);}
-            if let Some(id)=event.item{text=text.replace("{item}",&self.content.items[self.items[id.index()].kind.index()].name);}
-            text=text.replace("{reasons}",&reasons.iter().map(|reason|self.journal_reason(reason)).collect::<Vec<_>>().join(", "));
-            if matches!(kind.name.as_str(),"goal-adopted"|"goal-abandoned"|"goal-achieved") {let goal=usize::try_from(event.value).ok().and_then(|id|self.content.goals.get(id)).expect("goal chronicle requires a valid goal ID");text=text.replace("{goal}",&goal.name);}
-            if text.contains("{injury}") {text=text.replace("{injury}",&crate::bridge::injury_words(&self.battle,event.value));}
-            text=self.making_words(event,text);
-            if text.contains("{dwelling}") {text=text.replace("{dwelling}",&self.content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name);}
-            if text.contains("{recipe}") {text=text.replace("{recipe}",&self.content.recipe_word(event.value));}
-            for (token,scale) in [("{gear-grade}",a2_content::runtime::ScaleName::GearGrade),("{fare-grade}",a2_content::runtime::ScaleName::FareGrade)] {if text.contains(token) {text=text.replace(token,self.content.grade_word(scale,event.value));}}
-            crate::life::leisure_words(&self.content,&mut text,event.value);
-            assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}",kind.name);
+            let text=self.event_words(event).replace("{reasons}",&reasons.iter().map(|reason|self.journal_reason(reason)).collect::<Vec<_>>().join(", "));
+            assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}: {text}",kind.name);
             JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}
         }).collect()
     }

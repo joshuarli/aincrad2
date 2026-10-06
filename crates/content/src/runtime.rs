@@ -1,7 +1,7 @@
 //! Pack-local runtime references, resolved and checked before execution.
 use a2_base::ids::*;
 pub use a2_base::Condition;
-use crate::{ChronicleFieldSlot, ChronicleValueType, Content};
+use crate::{ChronicleDomain, ChronicleFieldSlot, ChronicleValueType, Content};
 
 macro_rules! names {
     ($kind:ident { $($variant:ident => $name:literal),* $(,)? }) => {
@@ -18,6 +18,9 @@ macro_rules! names {
         }
     };
 }
+
+/// How a death not owed to a fight is said, in the order a death's cause counts them after every combatant.
+pub const DEATHS_OUTSIDE_A_FIGHT: [&str; 4] = ["a trap", "bleeding out", "an infection", "an unknown cause"];
 
 names!(CommitmentName { RaidSignUp => "raid-sign-up" });
 
@@ -638,15 +641,10 @@ names!(Resolver {
 
 names!(Predicate {
     Bold => "bold",
-    BrokenCommitmentRefusal => "broken-commitment-refusal",
     CanRecruitRaid => "can-recruit-raid",
-    DeathCausedCareerChange => "death-caused-career-change",
     HasMaterials => "has-materials",
-    HiddenLocationThreeHops => "hidden-location-three-hops",
-    InformationBroker => "information-broker",
     KnowsBoss => "knows-boss",
     KnowsValuableFact => "knows-valuable-fact",
-    LowRiskTownStayers => "low-risk-town-stayers",
     Loyal => "loyal",
     NeedsEscort => "needs-escort",
     NeedsMaterial => "needs-material",
@@ -655,9 +653,7 @@ names!(Predicate {
     OccupationBroker => "occupation-broker",
     OccupationFrontliner => "occupation-frontliner",
     OccupationSmith => "occupation-smith",
-    RecurringParty => "recurring-party",
     SafeTown => "safe-town",
-    SpecialistSmith => "specialist-smith",
     Trustworthy => "trustworthy",
 });
 
@@ -673,7 +669,7 @@ pub struct RuntimeStep { pub selector: Option<Selector>, pub argument: Option<St
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct RuntimeRole { pub selector: Selector, pub requires: Vec<Predicate> }
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct RuntimeStorylet { pub anchor: Option<ChronicleKindId>, pub requires: Vec<Predicate>, pub roles: Vec<RuntimeRole>, pub template: Option<usize> }
+pub struct RuntimeStorylet { pub requires: Vec<Predicate>, pub roles: Vec<RuntimeRole>, pub template: Option<usize> }
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct RuntimeRefs {
     fact_ids: [Option<FactKindId>; FactName::ALL.len()],
@@ -873,7 +869,6 @@ impl Content {
         for storylet in &self.storylets {
             let predicates = |names: &[String]| names.iter().map(|name| Predicate::parse(name).ok_or_else(|| format!("unavailable predicate function {name}"))).collect::<Result<Vec<_>, _>>();
             runtime.storylets.push(RuntimeStorylet {
-                anchor: self.chronicle_kinds.iter().find(|kind|kind.name==storylet.anchor).map(|kind|kind.id),
                 requires: predicates(&storylet.requires)?,
                 roles: storylet.roles.iter().map(|role| Ok(RuntimeRole { selector: function!(Selector, &role.selector), requires: predicates(&role.requires)? })).collect::<Result<_, String>>()?,
                 template: self.templates.iter().position(|template| template.name == storylet.present),
@@ -882,16 +877,55 @@ impl Content {
         Ok(runtime)
     }
 
+    /// How many ids of a domain the pack defines. Nothing for what a run mints as it
+    /// goes: its people, its items, its promises and its outings.
+    pub fn domain_len(&self, domain: ChronicleDomain) -> Option<usize> {
+        Some(match domain {
+            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition => return None,
+            ChronicleDomain::Location => self.locations.len(), ChronicleDomain::ItemKind => self.items.len(), ChronicleDomain::Fact => self.facts.len(),
+            ChronicleDomain::Monster => self.monsters.len(), ChronicleDomain::Boss => self.bosses.len(),
+            // One fight target, bosses after monsters; a death's cause adds the four ways to die outside a fight.
+            ChronicleDomain::Combatant => self.monsters.len() + self.bosses.len(), ChronicleDomain::DeathCause => self.monsters.len() + self.bosses.len() + DEATHS_OUTSIDE_A_FIGHT.len(),
+            ChronicleDomain::Career => self.careers.len(), ChronicleDomain::Goal => self.goals.len(), ChronicleDomain::Condition => self.conditions.len(),
+            ChronicleDomain::Pastime => self.pastimes.len(), ChronicleDomain::Trait => self.traits.len(), ChronicleDomain::Role => self.rel_rules.len(),
+            // Errands are taken and turned in as quests are, under the ids that follow the quests'.
+            ChronicleDomain::Quest => self.quests.len() + self.errands.len(), ChronicleDomain::Skill => self.skills.len(), ChronicleDomain::Water => self.waters.len(),
+            ChronicleDomain::Chest => self.chests.len(), ChronicleDomain::Dwelling => self.dwellings.len(), ChronicleDomain::Trap => self.traps.len(),
+            ChronicleDomain::HiddenRoom => self.hidden_rooms.len(), ChronicleDomain::Pattern => self.patterns.len(), ChronicleDomain::Method => self.methods.len(),
+            ChronicleDomain::Recipe => self.recipes.len(), ChronicleDomain::Habit => self.habits.len(), ChronicleDomain::Feast => self.feast_days.len(),
+            ChronicleDomain::Storylet => self.storylets.len(),
+        })
+    }
+
+    /// The pack's word for one id of a domain it defines.
+    pub fn domain_word(&self, domain: ChronicleDomain, index: usize) -> Option<String> {
+        if index >= self.domain_len(domain)? { return None; }
+        let combatant = |index: usize| self.monsters.get(index).map_or_else(|| self.bosses[index - self.monsters.len()].name.clone(), |monster| monster.name.clone());
+        Some(match domain {
+            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition => return None,
+            ChronicleDomain::Location => self.locations[index].name.clone(), ChronicleDomain::ItemKind => self.items[index].name.clone(), ChronicleDomain::Fact => self.facts[index].name.clone(),
+            ChronicleDomain::Monster => self.monsters[index].name.clone(), ChronicleDomain::Boss => self.bosses[index].name.clone(),
+            ChronicleDomain::Combatant => combatant(index),
+            ChronicleDomain::DeathCause => index.checked_sub(self.monsters.len() + self.bosses.len()).map_or_else(|| combatant(index), |outside| DEATHS_OUTSIDE_A_FIGHT[outside].to_owned()),
+            ChronicleDomain::Career => self.careers[index].name.clone(), ChronicleDomain::Goal => self.goals[index].name.clone(), ChronicleDomain::Condition => self.conditions[index].title.clone(),
+            ChronicleDomain::Pastime => self.pastimes[index].name.clone(), ChronicleDomain::Trait => self.traits[index].title.clone(), ChronicleDomain::Role => self.rel_rules[index].name.clone(),
+            ChronicleDomain::Quest => self.quests.get(index).map_or_else(|| self.errands[index - self.quests.len()].title.clone(), |quest| quest.name.clone()),
+            ChronicleDomain::Skill => self.skills[index].name.clone(), ChronicleDomain::Water => self.waters[index].name.clone(), ChronicleDomain::Chest => self.chests[index].name.clone(),
+            ChronicleDomain::Dwelling => self.dwellings[index].name.clone(), ChronicleDomain::Trap => self.traps[index].name.clone(), ChronicleDomain::HiddenRoom => self.hidden_rooms[index].name.clone(),
+            ChronicleDomain::Pattern => self.patterns[index].name.clone(), ChronicleDomain::Method => self.methods[index].name.clone(), ChronicleDomain::Recipe => self.recipes[index].name.clone(),
+            ChronicleDomain::Habit => self.habits[index].title.clone(), ChronicleDomain::Feast => self.feast_days[index].title.clone(), ChronicleDomain::Storylet => self.storylets[index].name.clone(),
+        })
+    }
+
     fn validate_chronicle_schemas(&self) -> Result<(),String> {
-        const ID_DOMAINS:&[&str]=&["location","person","item","item-kind","commitment","fact","monster","boss","combatant","death-cause","career","goal","condition","pastime","trait","role","quest","skill","water","chest","dwelling","trap","hidden-room","pattern","method","recipe","habit","feast","expedition","storylet"];
         for kind in &self.chronicle_kinds {
             let schema=&kind.schema;
             let mut names=std::collections::BTreeSet::new();
             for (index,role) in schema.roles.iter().enumerate() {
                 if role.name.is_empty()||!names.insert(role.name.as_str()) {return Err(format!("chronicle `{}` has a duplicate or empty role",kind.name));}
                 match &role.value_type {
-                    ChronicleValueType::Id(domain) if domain=="person"=>{},
-                    ChronicleValueType::Group {domain,max} if domain=="person"&&(1..=64).contains(max)=>{},
+                    ChronicleValueType::Id(ChronicleDomain::Person)=>{},
+                    ChronicleValueType::Group {max} if (1..=64).contains(max)=>{},
                     _=>return Err(format!("chronicle `{}` has a role that is not a person or bounded person group",kind.name)),
                 }
                 if role.optional&&index+1!=schema.roles.len() {return Err(format!("chronicle `{}` has an optional role before its final role",kind.name));}
@@ -904,13 +938,12 @@ impl Content {
             for field in &schema.fields {
                 if field.name.is_empty()||matches!(field.name.as_str(),"event"|"time"|"place")||!names.insert(field.name.as_str()) {return Err(format!("chronicle `{}` has a duplicate, empty or reserved field",kind.name));}
                 if !slots.insert(field.slot) {return Err(format!("chronicle `{}` declares slot {:?} more than once",kind.name,field.slot));}
-                let valid_domain=|domain:&str|ID_DOMAINS.contains(&domain);
                 let valid=match field.slot {
-                    ChronicleFieldSlot::Item=>matches!(&field.value_type,ChronicleValueType::Id(domain) if domain=="item"),
-                    ChronicleFieldSlot::ItemKind=>matches!(&field.value_type,ChronicleValueType::Id(domain) if domain=="item-kind"),
-                    ChronicleFieldSlot::Commitment=>matches!(&field.value_type,ChronicleValueType::Id(domain) if domain=="commitment"),
+                    ChronicleFieldSlot::Item=>field.value_type==ChronicleValueType::Id(ChronicleDomain::Item),
+                    ChronicleFieldSlot::ItemKind=>field.value_type==ChronicleValueType::Id(ChronicleDomain::ItemKind),
+                    ChronicleFieldSlot::Commitment=>field.value_type==ChronicleValueType::Id(ChronicleDomain::Commitment),
                     ChronicleFieldSlot::Fact=>matches!(field.value_type,ChronicleValueType::Fact),
-                    ChronicleFieldSlot::Value|ChronicleFieldSlot::Second=>match &field.value_type {ChronicleValueType::Number=>true,ChronicleValueType::Id(domain)=>valid_domain(domain),_=>false},
+                    ChronicleFieldSlot::Value|ChronicleFieldSlot::Second=>matches!(field.value_type,ChronicleValueType::Number|ChronicleValueType::Id(_)),
                 };
                 if !valid {return Err(format!("chronicle `{}` field `{}` has a type that does not fit {:?}",kind.name,field.name,field.slot));}
                 if matches!(field.slot,ChronicleFieldSlot::Fact) {facts+=1;}
@@ -918,7 +951,7 @@ impl Content {
             if facts>1 {return Err(format!("chronicle `{}` declares more than one fact slot",kind.name));}
             if let Some(decided_by)=&schema.decided_by {
                 let role=schema.roles.iter().find(|role|role.name==*decided_by);
-                let person_role=role.is_some_and(|role|match &role.value_type {ChronicleValueType::Id(domain)|ChronicleValueType::Group {domain,..}=>domain=="person",_=>false});
+                let person_role=role.is_some_and(|role|matches!(role.value_type,ChronicleValueType::Id(ChronicleDomain::Person)|ChronicleValueType::Group {..}));
                 if !schema.caused||!person_role||role.is_some_and(|role|role.optional) {
                     return Err(format!("chronicle `{}` has an invalid decided-by role",kind.name));
                 }
