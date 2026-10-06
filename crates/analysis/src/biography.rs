@@ -213,7 +213,10 @@ impl Context<'_> {
         if events.is_empty(){return Vec::new();}
         let mut candidates=Vec::new();
         for (event,score) in events {
-            if let Some((line,emphasis,theme))=self.turn(event,player) {candidates.push(Candidate {line,emphasis,theme,score:*score,mandatory:self.kind(event)=="death"&&event.actors.first()==Some(&player)});}
+            // A death is always told, and so is each floor's fall for whoever was in the room:
+            // two floors' falls read alike and are still two days of a life.
+            let mandatory=self.kind(event)=="death"&&event.actors.first()==Some(&player)||self.clears.iter().any(|clear|clear.event==event.id);
+            if let Some((line,emphasis,theme))=self.turn(event,player) {candidates.push(Candidate {line,emphasis,theme,score:*score,mandatory});}
         }
         let mut recognized=BTreeMap::<&str,&Detection>::new();
         for detection in detections.iter().filter(|detection|detection.actors.contains(&player)&&!detection.evidence.is_empty()) {
@@ -235,11 +238,15 @@ impl Context<'_> {
             candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
         }
         // Each floor that fell while this person lived, without them in the room, is a day they
-        // lived to see. Whoever was in the room has the clear itself as a line.
+        // lived to see. Whoever was in the room has the clear itself as a line. A fall that
+        // ended the run rests on the run's ending, which is what was survived to; a fall the
+        // run went on past rests on the clear.
+        let ending=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended");
         for clear in &self.clears {
             let Some(cleared)=self.by_id.get(&clear.event).copied() else{continue;};
             if !self.alive_at(player,cleared)||cleared.actors.contains(&player){continue;}
-            candidates.push(Candidate {line:BiographyLine::new(clear.time,clear.time,self.template("biography-ending-clear",&[("{floor}",clear.floor.to_string().into())]),vec![clear.event]),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
+            let evidence=ending.filter(|ended|ended.time==clear.time).map_or(clear.event,|ended|ended.id);
+            candidates.push(Candidate {line:BiographyLine::new(clear.time,clear.time,self.template("biography-ending-clear",&[("{floor}",clear.floor.to_string().into())]),vec![evidence]),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
         }
         candidates.sort_by_key(|candidate|(std::cmp::Reverse(candidate.mandatory),std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
         let mut selected=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();

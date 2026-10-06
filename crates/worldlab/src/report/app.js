@@ -1,18 +1,49 @@
 // Reading interface for the world history. The page works as plain text
 // without this script; it adds the explanations: a tooltip on whatever is
-// hovered or focused, and sheets that open as stacked dialogs. Nothing here
-// fetches or computes history, and nothing here knows one kind of entry from
-// another: every mention names a key, and the library holds one entry per key,
+// hovered or focused, sheets that open as stacked dialogs, and the tabs that
+// show the history as it stood when each floor fell. Nothing here fetches or
+// computes history, and nothing here knows one kind of entry from another:
+// every mention names a key, and each tab's library holds one entry per key,
 // whether it is a player, a fight or the meaning of a word.
-const library = new Map(
-    Array.from(document.querySelectorAll('template[data-sheet]'), template => [template.dataset.sheet, template]),
-);
 const page = document.getElementById('page');
+const tabLinks = Array.from(document.querySelectorAll('.floor-tabs [data-floor]'));
+const tabs = tabLinks.map(link => link.dataset.floor);
+// The last tab stands at the end of the run. It is the one shown first, and
+// the one a bare name in the address means.
+const lastTab = tabs.at(-1);
+// An entry that reads the same in several tabs is stored once: a template
+// serves every tab unless it names the ones it serves.
+const libraries = new Map(tabs.map(tab => [tab, new Map()]));
+for (const template of document.querySelectorAll('template[data-sheet]')) {
+    for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);
+}
+// Where each player stands in a tab, read from that tab's own leaderboard.
+// A mention inside an entry does not say it, because the entry may serve
+// tabs in which the player stands differently.
+const standings = new Map(tabs.map(tab => [tab, new Map(
+    Array.from(document.querySelectorAll(`[data-floor-panel="${CSS.escape(tab)}"] .leaderboard-row [data-ref]`), link => [link.dataset.ref, link.dataset]),
+)]));
+let currentTab = lastTab;
+let library = libraries.get(currentTab);
 const modals = document.getElementById('modals');
 const tips = document.getElementById('tips');
 
 const MENTION = '[data-ref], [data-term]';
 const keyOf = mention => mention.dataset.ref ?? mention.dataset.term;
+// What the address says to show `name` (an entry or a chapter) in `tab`. The
+// last tab's names stand bare; an earlier tab's are under the tab's own.
+const addressOf = (tab, name) => (tab === lastTab ? name : name ? `${tab}/${name}` : tab);
+
+// Gives the mentions under `root` what only their tab knows: an address that
+// opens the entry in this tab, and for a player where they stand in it.
+function dress(root, tab) {
+    for (const mention of root.querySelectorAll(MENTION)) {
+        const key = keyOf(mention);
+        mention.setAttribute('href', `#${addressOf(tab, key)}`);
+        const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
+        if (standing) for (const name of ['tier', 'rank', 'medal']) if (standing[name]) mention.dataset[name] = standing[name];
+    }
+}
 const closeIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>';
 
 // Open dialogs, bottom first. Only the topmost can be reached: everything under
@@ -42,6 +73,7 @@ function buildModal(key) {
     dialog.querySelector('.label').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
+    dress(dialog, currentTab);
     if (dialog.dataset.medal) {
         const disc = document.createElement('span');
         disc.className = 'medal-disc';
@@ -53,10 +85,26 @@ function buildModal(key) {
     return layer;
 }
 
-// The address names the topmost dialog, so a copied link opens the same sheet.
+// Set while the page is being made to match an address, which must not be rewritten meanwhile.
+let following = false;
+
+// The address names the tab and the topmost dialog, so a copied link opens the same sheet in the same tab.
 function syncAddress() {
-    const top = stack.at(-1);
-    history.replaceState(null, '', top ? `#${top.key}` : location.pathname + location.search);
+    if (following) return;
+    const address = addressOf(currentTab, stack.at(-1)?.key ?? '');
+    history.replaceState(null, '', address ? `#${address}` : location.pathname + location.search);
+}
+
+// Shows one tab's panels and hides every other's. Dialogs belong to the tab
+// they were opened in, so the caller closes them first.
+function showTab(tab) {
+    currentTab = tab;
+    library = libraries.get(tab);
+    for (const panel of document.querySelectorAll('[data-floor-panel]')) panel.hidden = panel.dataset.floorPanel !== tab;
+    for (const link of tabLinks) {
+        if (link.dataset.floor === tab) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+    }
 }
 
 function focusTop() {
@@ -108,13 +156,41 @@ function closeTop() {
     syncAddress();
 }
 
+// Makes the page match its address: `floor-2` is a tab, `floor-2/p3` an entry
+// or a chapter in it, and a bare `p3` the same in the last tab. Back and
+// Forward arrive here, and so does a link opened from elsewhere.
 function openFromAddress() {
-    const key = decodeURIComponent(location.hash.slice(1));
-    if (key && stack.at(-1)?.key !== key) openModal(key, null);
+    const name = decodeURIComponent(location.hash.slice(1));
+    const slash = name.indexOf('/');
+    const head = slash < 0 ? name : name.slice(0, slash);
+    const tab = libraries.has(head) ? head : lastTab;
+    const rest = libraries.has(head) ? (slash < 0 ? '' : name.slice(slash + 1)) : name;
+    following = true;
+    if (tab !== currentTab) {
+        while (stack.length > 0) closeTop();
+        showTab(tab);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (rest && stack.at(-1)?.key !== rest && !openModal(rest, null)) {
+        document.getElementById(addressOf(tab, rest))?.scrollIntoView();
+    }
+    following = false;
 }
 
 document.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // A tab is a place in the page's history: Back returns to the one before.
+    const tabLink = event.target.closest('.floor-tabs [data-floor]');
+    if (tabLink) {
+        event.preventDefault();
+        const tab = tabLink.dataset.floor;
+        if (tab === currentTab) return;
+        showTab(tab);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        const address = addressOf(tab, '');
+        history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
+        return;
+    }
     const mention = event.target.closest(MENTION);
     if (mention) {
         if (openModal(keyOf(mention), mention)) event.preventDefault();
@@ -212,7 +288,10 @@ function openTip(target, pointer) {
     const first = entry.content.firstElementChild;
     const lede = first?.classList.contains('lede') ? first : null;
     const text = tipLine('tip-text', entry.dataset.tip);
-    if (lede && !entry.dataset.tip) text.replaceChildren(...Array.from(lede.childNodes, node => node.cloneNode(true)));
+    if (lede && !entry.dataset.tip) {
+        text.replaceChildren(...Array.from(lede.childNodes, node => node.cloneNode(true)));
+        dress(text, currentTab);
+    }
     el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
     // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
     if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
@@ -279,18 +358,22 @@ document.addEventListener('focusin', event => {
 document.addEventListener('focusout', () => closeTip());
 document.addEventListener('scroll', () => closeTip(), { capture: true, passive: true });
 
-// Highlight the chapter currently crossing the upper third of the viewport.
-const chapterLinks = new Map(
-    Array.from(document.querySelectorAll('.chapter-nav a[data-chapter]'), link => [link.dataset.chapter, link]),
-);
+// Highlight the chapter currently crossing the upper third of the viewport, among its own tab's chapters.
+const chapterLinks = Array.from(document.querySelectorAll('.chapter-nav a[data-chapter]'));
+const chaptersOf = nav => chapterLinks.filter(link => link.closest('.chapter-nav') === nav);
+const sections = new Map(chapterLinks.map(link => [document.getElementById(link.dataset.chapter), chaptersOf(link.closest('.chapter-nav'))]));
 const spy = new IntersectionObserver(entries => {
     for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        for (const [id, link] of chapterLinks) link.setAttribute('aria-current', String(id === entry.target.id));
+        for (const link of sections.get(entry.target)) link.setAttribute('aria-current', String(link.dataset.chapter === entry.target.id));
     }
 }, { rootMargin: '-25% 0px -65% 0px' });
-for (const id of chapterLinks.keys()) spy.observe(document.getElementById(id));
-chapterLinks.values().next().value?.setAttribute('aria-current', 'true');
+for (const section of sections.keys()) spy.observe(section);
+for (const nav of document.querySelectorAll('.chapter-nav')) chaptersOf(nav)[0]?.setAttribute('aria-current', 'true');
 
-// An address that names an entry opens it: a link to a fight or a life can be shared.
+// Every mention in the page opens its entry in the tab it stands in.
+for (const tab of tabs) for (const panel of document.querySelectorAll(`[data-floor-panel="${CSS.escape(tab)}"]`)) dress(panel, tab);
+
+// An address that names a tab shows it, and one that names an entry opens it:
+// a link to a fight or a life as it stood when a floor fell can be shared.
 openFromAddress();
