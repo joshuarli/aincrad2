@@ -918,8 +918,9 @@ Below the summary: who went in, each with the strength they entered at as a word
 of the health scale and any status they entered in because of a condition
 ("enters hungry from Hungry"); expanding one gives the shares of strength below
 which they drink and leave, the draughts brought and old wounds. Then comes the
-fight as the battle narrator tells it from the record resolved again: a headline, a summary, and one continuous blow-by-blow,
-switched in place. Steps sit farther apart as their tick gap grows, at four pixels
+fight as the battle narrator tells it from the record resolved again: a headline unless
+its sentence is already in the summary or full narration. Blow by blow is shown first;
+the summary can be switched in. Steps sit farther apart as their tick gap grows, at four pixels
 per tick up to a 32-pixel cap; steps from the same tick stay together. A faint rail
 follows each step through the telling. A blow that wounded opens onto its own calculation (margin,
 guard, armor, wound) taken from the engine's trace, never recomputed. The blow by

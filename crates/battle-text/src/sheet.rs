@@ -37,11 +37,11 @@ fn calc(lines: &[Line], source: Source<'_>, accounts: &Accounts, links: &dyn Lin
     let mut out = String::from("<ol>");
     for line in lines.iter().filter(|line| line.stage != "event") {
         let label = explain::stage_concept(line.stage).map_or_else(|| escape(line.stage), |concept| word(links, concept, line.stage));
-        write!(out, "<li data-event=\"{}\"><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.event.0, line.stage, calc_line(line, source, accounts, links)).expect("string write");
+        write!(out, "<li><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.stage, calc_line(line, source, accounts, links)).expect("string write");
     }
     out.push_str("</ol><ul class=\"caused\">");
     for line in lines.iter().filter(|line| line.stage == "event") {
-        write!(out, "<li data-event=\"{}\">{}</li>", line.event.0, calc_line(line, source, accounts, links)).expect("string write");
+        write!(out, "<li>{}</li>", calc_line(line, source, accounts, links)).expect("string write");
     }
     out.push_str("</ul>");
     out
@@ -251,8 +251,8 @@ fn tick_spacing_attribute(ticks: u32) -> String {
     if pixels == 0 { String::new() } else { format!(" style=\"--tick-space: {pixels}px\"") }
 }
 
-/// The fragment: a headline, the three tiers behind a switch, and one continuous timeline
-/// whose strikes open onto their calculation.
+/// The fragment: a non-repeating headline, selectable summary and full tiers, and one
+/// continuous timeline whose strikes open onto their calculation.
 pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> String {
     let headline = narrate(reading, Tier::Headline, viewpoint);
     let summary = narrate(reading, Tier::Summary, viewpoint);
@@ -260,10 +260,15 @@ pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> 
     let accounts = accounts(reading, &full);
     let quoted = Figures { links, amounts: &accounts.damage_values, counted: false };
     let mut out = String::from("<article class=\"battle-sheet\" data-battle-sheet>");
-    write!(out, "<h3 class=\"headline\" data-tier-text=\"headline\">{}</h3>", headline.html(&quoted)).expect("string write");
-    out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"true\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"false\">Blow by blow</button></div>");
-    write!(out, "<section class=\"tier\" data-tier-panel=\"summary\"><p>{}</p></section>", summary.html(&quoted)).expect("string write");
-    out.push_str("<section class=\"tier\" data-tier-panel=\"full\" hidden>");
+    let headline_repeats = headline.sentences.iter().any(|headline| {
+        summary.sentences.iter().chain(full.sentences.iter()).any(|sentence| sentence.text == headline.text)
+    });
+    if !headline_repeats {
+        write!(out, "<h3 class=\"headline\" data-tier-text=\"headline\">{}</h3>", headline.html(&quoted)).expect("string write");
+    }
+    out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"false\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"true\">Blow by blow</button></div>");
+    write!(out, "<section class=\"tier\" data-tier-panel=\"summary\" hidden><p>{}</p></section>", summary.html(&quoted)).expect("string write");
+    out.push_str("<section class=\"tier\" data-tier-panel=\"full\">");
     out.push_str("<ol class=\"steps\">");
     let mut last_tick: Option<u32> = None;
     for (index, sentence) in full.sentences.iter().enumerate() {
