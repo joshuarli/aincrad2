@@ -32,7 +32,7 @@ pub use routes::travel_minutes_view;
 pub use careers::{career_reasons_view,goal_reasons_view,trace_view,review_view,review_with_cause_view,review_with_transitions_view};
 pub use actions::{decide_view,decide_with_evidence_view};
 pub use life::Candidate;
-pub(crate) use routes::{willing_to_party_view,can_announce_raid};
+pub(crate) use routes::{willing_to_party_view,can_announce_raid,standing_boss};
 pub(crate) use scoring::input;
 pub(crate) use careers::review_in_view;
 pub(crate) use social::reply_reasons_view;

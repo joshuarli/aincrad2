@@ -13,12 +13,12 @@ pub(crate) fn fixture()->Content {
     c.tuning.rest_full_hp_minutes=360;c.tuning.rest_fatigue_per_hour=150;
     c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.confidence_tell=600;
     c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;
-    c.tuning.raid_min_size=2;c.tuning.trait_drift_limit=200;
+    c.tuning.trait_drift_limit=200;
     c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
     c.population.weapon=ItemKindId(0);
     c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];c.give_blank_background();
     c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];
-    c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0}];
+    c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always}];
     c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25, weapon_type: None},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12, weapon_type: None}];
     c.curves.push(CurveDef {id:CurveId(0),name:"proposal-commercial-by-greed".into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});c.curves.push(CurveDef {id:CurveId(1),name:"proposal-exchange-surplus".into(),curve:a2_base::Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
     for (name,points) in [("gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),("gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
@@ -55,7 +55,7 @@ fn raid_boss_action_uses_authored_duration_within_the_global_episode_cap() {
             let mut c=fixture();c.tuning.max_episode_minutes=cap;
             c.locations[0].kind=LocationKind::Boss;c.locations[0].safe=false;
             c.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
-            c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0});
+            c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
             let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.players[0].controller=controller;
             w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
             for player in &mut w.players {player.raid=Some(RaidId(0));}
@@ -136,7 +136,7 @@ fn partial_party_raid_formation_preserves_nonattendees_episode_wakes() {
         let mut c=fixture();c.population.count=4;c.names.extend(["Three".into(),"Four".into()]);c.locations[0].tavern_sessions=vec![(1080,1140)];
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:0});
         c.rel_rules.push(RelRuleDef {id:RelRuleId(1),name:"commitment-kept".into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});
-        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0});
+        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.queue.clear();
         w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.join_party(PlayerId(0),PlayerId(2)).unwrap();w.queue.clear();
         for raw in 0..4 {w.setup_external(PlayerId(raw),u16::try_from(raw).unwrap()).unwrap();}
@@ -346,7 +346,7 @@ fn terminal_world_rejects_turns_without_mutation_or_new_offers() {
 
 #[test]
 fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
-    let mut c=fixture();c.tuning.discovery_xp=10;c.tuning.explore_minutes=60;let mut hidden=c.locations[1].clone();hidden.id=LocationId(2);hidden.name="Hidden place".into();hidden.hidden=true;c.locations.push(hidden);c.edges.push(EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:20,hidden:true,encounter_rate:0});
+    let mut c=fixture();c.tuning.discovery_xp=10;c.tuning.explore_minutes=60;let mut hidden=c.locations[1].clone();hidden.id=LocationId(2);hidden.name="Hidden place".into();hidden.hidden=true;c.locations.push(hidden);c.edges.push(EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:20,hidden:true,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(80);w.complete_episode(PlayerId(0));
     assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).me.visited_locations.clone(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.clone(),vec![LocationId(1)]);
 }

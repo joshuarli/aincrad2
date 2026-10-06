@@ -21,6 +21,8 @@ world {
         recommended-power 9600
         xp 2000
         col 38400
+        raid-min-level 46
+        raid-min-size 3
         phase 1 below-hp=1000 pattern="Opening Measure (Kagachi The Samurai Lord)" hp=8467
         phase 2 below-hp=600 pattern="Broken Rhythm (Kagachi The Samurai Lord)" hp=6350
         phase 3 below-hp=300 pattern="Last Gate (Kagachi The Samurai Lord)" hp=6350

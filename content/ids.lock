@@ -600,6 +600,7 @@ chronicle "convalesced" 132
 chronicle "prosthetic-made" 133
 chronicle "prosthetic-lost" 134
 chronicle "loot-claim" 135
+chronicle "floor-reached" 136
 condition "well-fed" 6
 condition "peckish" 7
 condition "hungry" 8
@@ -739,8 +740,9 @@ fact "player-occupation" 20
 fact "player-skill" 21
 fact "reputation" 22
 fact "monster-technique" 23
+fact "boss-fallen" 24
 condition "afraid" 35
-chronicle "overcome-by-fear" 136
+chronicle "overcome-by-fear" 137
 item "Plank Bed" 187
 recipe "make-plank-bed" 108
 item "Box Bed" 188
@@ -803,7 +805,7 @@ rel-rule "housemates" 0
 rel-rule "housemate-noise" 1
 rel-rule "housemate-clutter" 2
 rel-rule "housemate-drink" 3
-fact "vista" 24
+fact "vista" 25
 rel-rule "outing" 4
 memory "outing" 0
 rel-rule "spar" 5
@@ -814,17 +816,17 @@ curve "longing-for-outside" 0
 curve "at-home-here" 1
 consideration "longs-for-outside" 79
 consideration "at-home-here" 80
-chronicle "nerve-broken" 137
-chronicle "nerve-mended" 138
-chronicle "lifestyle-earned" 139
-chronicle "lifestyle-lost" 140
-chronicle "outing-kept" 141
-chronicle "outing-broken" 142
-chronicle "spar" 143
-chronicle "feast-kept" 144
-chronicle "feast-alone" 145
-chronicle "grief" 146
-chronicle "vista-found" 147
+chronicle "nerve-broken" 138
+chronicle "nerve-mended" 139
+chronicle "lifestyle-earned" 140
+chronicle "lifestyle-lost" 141
+chronicle "outing-kept" 142
+chronicle "outing-broken" 143
+chronicle "spar" 144
+chronicle "feast-kept" 145
+chronicle "feast-alone" 146
+chronicle "grief" 147
+chronicle "vista-found" 148
 scale "temperament-level" 0
 item "Hoops and Hinges" 209
 item "Straight Seams" 210

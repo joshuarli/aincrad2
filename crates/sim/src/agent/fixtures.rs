@@ -107,7 +107,7 @@ pub(super) fn view() -> Observation {
             skills: vec![SkillStatus { slot: 0, skill: SkillId(0), proficiency: Permille::new(800) }], inventory: vec![], party: None,
             policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk } },
         mind: MindStatus { traits: vec![TraitStatus { kind: TraitId(0), value: Permille::new(600) }, TraitStatus { kind: TraitId(1), value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: [].into(), intention: None },
-        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
+        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], barred: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
         last_outcome: None, beliefs: vec![zone_belief(1, 4), zone_belief(2, 8)], relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None }
 }
 
@@ -160,9 +160,8 @@ pub(super) fn hurt(part: u8, wound: Option<&str>, needs_treatment: bool, treated
 
 pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     let mut content = pack();
-    content.tuning.raid_min_level = 8;
     content.goals[0].complete = "ongoing".into();
-    content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+    content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
     for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
         content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
     }

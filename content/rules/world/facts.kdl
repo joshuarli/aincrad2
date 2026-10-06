@@ -242,3 +242,19 @@ fact "monster-technique" {
     lie-allowed #false
     track #false
 }
+
+// The news of a clear. Only a fall is ever held: nobody carries a belief that a boss still
+// stands. Whoever sees a way it barred standing open, or stands in its empty room, knows.
+fact "boss-fallen" {
+    args "boss"
+    value "bool"
+    truth "boss-fallen"
+    secrecy 0
+    news 1000
+    floor 100
+    cap 16
+    decay-per-day 0
+    price 0
+    lie-allowed #false
+    track #true
+}

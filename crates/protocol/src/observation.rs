@@ -382,6 +382,10 @@ contract! {
 
     pub struct RouteStatus { pub to: LocationId, pub minutes: u16 }
 
+    /// A way out of here that can be seen and cannot be walked yet: where it leads and,
+    /// where a boss bars it, which. A gate that has not opened names no boss.
+    pub struct BarredRoute { pub to: LocationId, pub by: Option<BossId> }
+
     pub struct VendorStock {
         pub kind: ItemKindId,
         pub buy_price: u32,
@@ -425,6 +429,8 @@ contract! {
         pub quest_givers: Vec<QuestStatus>,
         pub landmarks: Vec<String>,
         pub routes: Vec<RouteStatus>,
+        /// Never among `routes`: a barred way is not a way yet.
+        pub barred: Vec<BarredRoute>,
         pub life: LocalLife,
     }
 
@@ -520,6 +526,7 @@ contract! {
         pub reasons: Vec<Reason>,
     }
 
+    /// `FloorCleared` is the fall of the highest floor's boss; a lower floor's clear ends nothing.
     #[serde(rename_all = "kebab-case")]
     pub enum RunEnd { FloorCleared, AllDead, Stalled }
 

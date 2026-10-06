@@ -64,7 +64,7 @@ pub(crate) fn goal_completed(view: &Deliberation, content: &Content, goal: &Goal
         Condition::ProficiencyAtLeast => view.me.skills.iter().filter(|s| Some(s.skill) == practised_skill(view, content)).any(|s| i32::from(s.proficiency.get()) >= goal.target),
         Condition::LocationKnown => goal.target >= 0 && u16::try_from(goal.target).ok().is_some_and(|id| zone_danger(view, content, LocationId(id)).is_some()),
         Condition::KnownLocationsAtLeast => known_locations(view, content) >= goal.target,
-        Condition::BossDefeated => view.last_outcome.as_ref().is_some_and(|o| o.events.iter().any(|e| e == "boss-clear")),
+        Condition::BossDefeated => content.runtime.chronicle(ChronicleName::BossCleared).is_some_and(|cleared| view.last_outcome.as_ref().is_some_and(|outcome| outcome.events.iter().any(|event| *event == content.chronicle_kinds[cleared.index()].name))),
         Condition::Ongoing => false,
         unknown => panic!("unregistered goal condition {unknown:?}"),
     }
@@ -124,7 +124,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         Condition::NothingSellable => !view.beliefs.iter().any(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence)
             && !view.me.inventory.iter().any(|i| i.qty > 0 && content.items[i.kind.index()].kind == ItemKind::Guide),
         Condition::NoSafeHuntingZone => hunting_zone(view, content, true).is_none(),
-        Condition::RaidLevelReady => u16::from(view.me.level) >= content.tuning.raid_min_level,
+        Condition::RaidLevelReady => u16::from(view.me.level) >= raid_level_asked(view, content),
         Condition::UpgradeMaterialsOwned => upgrade_deficit(view, content) == 0,
         Condition::QuestItemsOwned => view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)),
         Condition::SourceExhausted => view.last_outcome.as_ref().is_some_and(|outcome| matches!(outcome.action, Action::Hunt { .. })

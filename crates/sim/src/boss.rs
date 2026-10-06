@@ -104,6 +104,7 @@ impl World {
     pub(crate) fn attempt_boss(&mut self,id:PlayerId,episode:EpisodeId) {
         let location=self.players[id.index()].body.location;
         let boss=self.content.bosses.iter().filter(|boss|!self.content.is_retired(boss.id)).find(|boss|boss.location==location).expect("boss validated").clone();
+        assert!(self.bosses[boss.id.index()].fallen.is_none(),"a fallen boss is not fought again");
         let members=self.living_members(&self.group_members(id));
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=self.boss_preparation(boss.id,&members);
@@ -148,6 +149,7 @@ impl World {
             self.guard_keys(&living,location,boss.sentinel,&outcome.carryover[party.len()+1..],episode);
         }
         let cleared=!lord.alive&&!living.is_empty();
+        let mut fallen_to=None;
         if cleared {
             // The prize goes to whoever struck the blow that ended it, or failing that to whoever did the most.
             let standing=|actor:ActorId|party.get(usize::from(actor.0)).copied().filter(|id|living.contains(id));
@@ -176,7 +178,8 @@ impl World {
             let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
             let clear=self.record(ChronicleName::BossCleared,members.clone(),location,None,None,i32::from(boss.id.0));
             for &member in &living {
-                self.apply_drift(member,DriftName::ClearParticipation);self.apply_pending_drift(member);
+                // Bringing down what stood in a way is a fight won; only a floor's own boss is a clear.
+                if !boss.field {self.apply_drift(member,DriftName::ClearParticipation);self.apply_pending_drift(member);}
                 for &other in &living {if other!=member {self.relation_effect(member,other,RelRuleName::BossClear,clear,None);}}
                 if member!=winner {
                     self.relation_effect(member,winner,RelRuleName::LastAttackEnvy,last,None);
@@ -185,9 +188,13 @@ impl World {
                     if let Some(relation)=self.players[member.index()].relations.iter_mut().find(|relation|relation.to==winner) {relation.affinity=a2_base::Signed::new(i32::from(relation.affinity.get())-i32::try_from(envy).expect("envy fits"));}
                 }
             }
-            let absent:Vec<_>=self.players.iter().filter(|player|player.is_alive()&&!members.contains(&player.id)&&player.mind.goals.iter().any(|goal|self.content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss))).map(|player|player.id).collect();
+            // A clear is missed by whoever wanted one and was fit for this one; nobody misses the fall of a boss they were not yet up to.
+            let absent:Vec<_>=self.players.iter().filter(|player|!boss.field&&player.is_alive()&&!members.contains(&player.id)&&u16::from(player.body.level)>=boss.raid_min_level&&player.mind.goals.iter().any(|goal|self.content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss))).map(|player|player.id).collect();
             for member in absent {self.record(ChronicleName::ClearMissed,vec![member],self.players[member.index()].body.location,None,None,i32::from(boss.id.0));}
+            // Everyone who lived saw it fall, and the way it barred stands open before them.
+            for &member in &living {self.learn_fallen(member,boss.id);}
             self.bosses[boss.id.index()].engaged_by=None;
+            fallen_to=Some(winner);
         } else {
             self.record(ChronicleName::BossRetreat,members.clone(),location,None,None,i32::from(boss.id.0));
             // The room is open again to whoever comes next, and the boss is as this fight
@@ -201,7 +208,7 @@ impl World {
         let recorded:Vec<EventId>=self.chronicle.iter().rev().take_while(|event|event.id>=attempt).filter(|event|event.location==location&&event.actors.iter().any(|actor|party.contains(actor))).map(|event|event.id).collect();
         if let Some(kept)=self.fights.iter_mut().find(|kept|kept.id==fight) {kept.events.extend(recorded);kept.events.sort();kept.events.dedup();}
         if let Some(raid)=raid {self.dissolve_raid(raid);}
-        if cleared {self.finish(EndReason::FloorCleared {boss:boss.id});}
+        if let Some(winner)=fallen_to {self.boss_fell(boss.id,winner);for &member in &living {self.observe_facts(member);}}
     }
 }
 
@@ -225,11 +232,11 @@ pub(crate) mod tests {
         content.facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});
         content.patterns=["Axe and Buckler","Sentinels","Nodachi","Talwar"].iter().enumerate().map(|(id,name)|PatternDef {id:PatternId(u16::try_from(id).unwrap()),name:(*name).into()}).collect();
         content.items.push(ItemKindDef {id:ItemKindId(4),name:"Lord's Tail Spine".into(),kind:ItemKind::Material,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:400, weapon_type: None});
-        content.bosses.push(BossDef {id:LORD,name:"Illfang the Kobold Lord".into(),location:LocationId(0),phases:[(1000,0,1500),(500,1,750),(250,2,250)].iter().map(|&(below,pattern,hp)|BossPhaseDef {below_hp:Permille::new(below),pattern:PatternId(pattern),hp}).collect(),sentinel:MonsterId(1),reward:COAT,recommended_power:1200,xp:600,col:700});
+        content.bosses.push(BossDef {id:LORD,name:"Illfang the Kobold Lord".into(),location:LocationId(0),phases:[(1000,0,1500),(500,1,750),(250,2,250)].iter().map(|&(below,pattern,hp)|BossPhaseDef {below_hp:Permille::new(below),pattern:PatternId(pattern),hp}).collect(),sentinel:MonsterId(1),reward:COAT,recommended_power:1200,xp:600,col:700,field:false,raid_min_level:0,raid_min_size:0});
         // The lord is worth less than a level here, so that nobody grows in the telling of something else.
         content.tuning.fled_xp_share=500;
         let mut world=world_of(&content);
-        world.bosses[0]=BossState {hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1};
+        world.bosses[0]=BossState {hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None};
         for id in 0..count {
             let id=PlayerId(u32::from(id));let blade=world.create_item(BLADE,id);
             let player=&mut world.players[id.index()];

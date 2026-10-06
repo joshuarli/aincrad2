@@ -50,7 +50,11 @@ definition!(#[derive(Default)] TuningDef {
     career_margin: u16, method_margin: u16,
     trait_drift_limit: u16, confidence_tell: u16, belief_limit: u16, relationship_limit: u16,
     gossip_facts: u16, default_retreat_below: u16, default_potion_below: u16,
-    raid_min_level: u16, raid_min_size: u16,
+    // A run ends as stalled when the first floor has stood uncleared this many days, or a
+    // later one this many since the way up to it opened. Zero never ends a run.
+    stall_days_first: u16, stall_days: u16,
+    // How long the gate between two floors' towns takes to step through. Zero is a pack without gates.
+    gate_minutes: u16,
     career_reviews:u8, assumption_confidence:u16, emergency_hp:u16, emergency_fatigue:u16,
     offer_threshold:u16, proposal_threshold:u16, obligation_base:u16, obligation_loyalty_weight:u16,
     obligation_relationship_weight:u16, offer_trait_threshold:u16, raid_grace_minutes:u16, raid_notice_minutes:u16, hop_decay:u16, relationship_familiarity_decay:u16, relationship_trust_decay:u16, relationship_affinity_decay:u16, last_attack_envy_divisor:u16,
@@ -91,7 +95,14 @@ definition!(LocationDef { id:LocationId, name:String, kind:LocationKind, safe:bo
     level_min:u16, level_max:u16, hidden:bool, difficulty:u16, inn_price:u16,
     encounter_table:Option<EncounterTableId>, encounters_per_hour:u16, spawn_pool:u16, respawn_per_hour:u16,
     tavern_sessions:Vec<(u16,u16)>, monument:bool });
-definition!(EdgeDef { id:EdgeId, from:LocationId, to:LocationId, minutes:u16, hidden:bool, encounter_rate:u16 });
+/// When a route can first be walked: from the start, once a boss has fallen, or once
+/// anyone has stood on a floor. The last is a gate between towns: it opens for everyone
+/// when the floor it leads up to is first reached.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Opens { #[default] Always, Fallen(BossId), Reached(u8) }
+definition!(
+    /// `difficulty` is how hard a hidden route is to find, against the finder's Searching.
+    EdgeDef { id:EdgeId, from:LocationId, to:LocationId, minutes:u16, hidden:bool, encounter_rate:u16, difficulty:u16, opens:Opens });
 definition!(DropDef { item:ItemKindId, chance:Permille, quantity:u16 });
 definition!(MonsterDef { id:MonsterId, name:String, level:u16, col_min:u16, col_max:u16, drops:Vec<DropDef> });
 definition!(EncounterGroupDef { monster:MonsterId, count:u16, weight:u16 });
@@ -100,8 +111,10 @@ definition!(PatternDef { id:PatternId, name:String });
 definition!(BossPhaseDef { below_hp:Permille, pattern:PatternId, hp:u32 });
 definition!(
     /// `xp` is the experience its fall is worth to each who saw the fight through, and
-    /// `col` what it leaves, shared among them.
-    BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32, xp:u32, col:u32 });
+    /// `col` what it leaves, shared among them. A `field` boss stands in the way to
+    /// somewhere and its fall completes no floor. `raid_min_level` and `raid_min_size`
+    /// are what it asks of a raid: the least level worth bringing and the fewest who go in.
+    BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32, xp:u32, col:u32, field:bool, raid_min_level:u16, raid_min_size:u16 });
 definition!(
     /// One built floor and what was written under it, each list in source order. What is
     /// written outside every floor (a rule, a weapon type, a person) is in no floor's lists.

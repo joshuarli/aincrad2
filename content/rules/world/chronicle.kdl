@@ -418,3 +418,8 @@ chronicle "loot-claim" {
     significance 400
     template "{p0} did most of the killing at {loc}, and watched what fell go to {p1}."
 }
+
+chronicle "floor-reached" {
+    significance 900
+    template "{p0} was the first to stand on floor {value}, at {loc}, and the gate there opened for everyone."
+}

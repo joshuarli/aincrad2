@@ -21,6 +21,8 @@ world {
         recommended-power 3040
         xp 2000
         col 12160
+        raid-min-level 17
+        raid-min-size 3
         phase 1 below-hp=1000 pattern="Opening Measure (Nerius The Evil Treant)" hp=3456
         phase 2 below-hp=600 pattern="Broken Rhythm (Nerius The Evil Treant)" hp=2592
         phase 3 below-hp=300 pattern="Last Gate (Nerius The Evil Treant)" hp=2592

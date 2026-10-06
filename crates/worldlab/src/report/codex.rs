@@ -975,7 +975,10 @@ impl<'a> Ctx<'a> {
             Word::LeaveBelow=>Prose::new(format!("The share of full strength below which this fighter means to break off: {} of their own retreat policy, and sooner once stress has shaken them.",percent(i64::from(bridge.map_or(1000,|bridge|bridge.flee_share))))),
             Word::OldWounds=>Prose::new(format!("Injuries carried in from earlier fights. A person keeps a record of at most {}.",bridge.map_or(0,|bridge|bridge.injury_limit))),
             Word::Commission=>Prose::new("An agreement between two players for work on a piece of equipment: the customer hands over the piece and materials, the smith attempts the upgrade, returns it and is paid."),
-            Word::FloorBoss=>Prose::new(format!("The enemy whose defeat clears the floor and ends the run. Players at level {} or above gather a raid of at least {} to try it.",tuning.raid_min_level,tuning.raid_min_size)),
+            Word::FloorBoss=>{
+                let asks=saved.content.floors.iter().filter_map(|floor|floor.boss).map(|boss|&saved.content.bosses[boss.index()]).map(|boss|format!("{} asks level {} and a raid of at least {}",boss.name,boss.raid_min_level,boss.raid_min_size)).collect::<Vec<_>>().join("; ");
+                Prose::new(format!("The enemy whose defeat clears its floor and opens the way up; the fall of the highest floor's ends the run. {asks}."))
+            },
             Word::Party=>Prose::new("Players who travel and fight together and share what a fight earns."),
             Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle=>unreachable!("a family of trait is told as a rule, with rows of its own"),
         }

@@ -13,6 +13,7 @@ pub mod economy;
 pub mod fields;
 pub mod fights;
 pub mod floors;
+pub mod climb;
 pub mod told;
 pub mod scales;
 pub mod character;

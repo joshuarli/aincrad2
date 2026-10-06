@@ -1,5 +1,5 @@
 use super::*;
-use a2_content::{ItemKind, LocationKind, VerbKind};
+use a2_content::{ItemKind, LocationKind, Opens, VerbKind};
 use a2_content::registry as content_registry;
 use a2_content::stats::{ConditionSlot, ModifierDef, ModifierKind, Stat};
 
@@ -168,7 +168,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
         match source.category() {
             "tuning"=>{
                 macro_rules! tune {($($field:ident),* $(,)?)=>{$(pack.tuning.$field=r.n(stringify!($field).replace('_',"-").as_str())?;)*};}
-                tune!(hp_base,hp_per_level,xp_per_level,discovery_xp,fled_xp_share,hunt_fatigue,explore_fatigue,travel_fatigue,fatigue_penalty_at,rest_fatigue_per_hour,rest_full_hp_minutes,explore_minutes,repair_minutes,write_guide_minutes,copy_guide_minutes,max_episode_minutes,npc_success_multiplier,npc_upgrade_fee,npc_repair_fee,prosthetic_fee,player_repair_fee,combat_skill_gain,searching_skill_gain,smithing_skill_gain,boss_reset_minutes,career_margin,method_margin,trait_drift_limit,confidence_tell,belief_limit,relationship_limit,gossip_facts,default_retreat_below,default_potion_below,raid_min_level,raid_min_size,career_reviews,assumption_confidence,emergency_hp,emergency_fatigue,offer_threshold,proposal_threshold,obligation_base,obligation_loyalty_weight,obligation_relationship_weight,offer_trait_threshold,raid_grace_minutes,raid_notice_minutes,hop_decay,relationship_familiarity_decay,relationship_trust_decay,relationship_affinity_decay,last_attack_envy_divisor,significance_rarity_bonus,significance_participant_weight,significance_reversal_bonus,narrow_survival_hp_threshold,wealth_loss_threshold,trait_drift_significance,knowledge_sales_week_target,player_upgrade_success_base,player_upgrade_skill_divisor,smithing_success_gain_multiplier,conflicting_evidence_divisor,misinformation_trust_divisor,encounter_group_danger_after,encounter_group_danger_cap,belief_capacity_step,haggle_step,persuasion_weight,weapon_type_margin);
+                tune!(hp_base,hp_per_level,xp_per_level,discovery_xp,fled_xp_share,hunt_fatigue,explore_fatigue,travel_fatigue,fatigue_penalty_at,rest_fatigue_per_hour,rest_full_hp_minutes,explore_minutes,repair_minutes,write_guide_minutes,copy_guide_minutes,max_episode_minutes,npc_success_multiplier,npc_upgrade_fee,npc_repair_fee,prosthetic_fee,player_repair_fee,combat_skill_gain,searching_skill_gain,smithing_skill_gain,boss_reset_minutes,career_margin,method_margin,trait_drift_limit,confidence_tell,belief_limit,relationship_limit,gossip_facts,default_retreat_below,default_potion_below,stall_days_first,stall_days,gate_minutes,career_reviews,assumption_confidence,emergency_hp,emergency_fatigue,offer_threshold,proposal_threshold,obligation_base,obligation_loyalty_weight,obligation_relationship_weight,offer_trait_threshold,raid_grace_minutes,raid_notice_minutes,hop_decay,relationship_familiarity_decay,relationship_trust_decay,relationship_affinity_decay,last_attack_envy_divisor,significance_rarity_bonus,significance_participant_weight,significance_reversal_bonus,narrow_survival_hp_threshold,wealth_loss_threshold,trait_drift_significance,knowledge_sales_week_target,player_upgrade_success_base,player_upgrade_skill_divisor,smithing_success_gain_multiplier,conflicting_evidence_divisor,misinformation_trust_divisor,encounter_group_danger_after,encounter_group_danger_cap,belief_capacity_step,haggle_step,persuasion_weight,weapon_type_margin);
                 for child in children(node) {match child.name(){"xp-danger"=>pack.tuning.xp_danger.push((positional(&r,child,0)?,positional(&r,child,1)?)),"party-xp"=>pack.tuning.party_xp=child.entries().iter().map(|entry|u16::try_from(entry.value().as_integer().ok_or_else(||source.error("party-xp requires integers"))?).map_err(|_|source.error("party-xp outside range"))).collect::<Result<_>>()?,_=>{}}}
             }
             "population"=>{
@@ -201,7 +201,11 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 let sessions=children(node).iter().filter(|node|node.name()=="tavern-session").map(|node|Ok((positional(&r,node,0)?,positional(&r,node,1)?))).collect::<Result<_>>()?;
                 pack.locations.push(LocationDef{id:LocationId(r.own()?),name:name()?,kind,safe:r.b("safe")?,level_min:r.opt_n("level-min")?,level_max:r.opt_n("level-max")?,hidden:r.b("hidden")?,difficulty:r.opt_n("difficulty")?,inn_price:r.opt_n("inn-price")?,encounter_table:table,encounters_per_hour:r.opt_n("encounters-per-hour")?,spawn_pool:r.opt_n("spawn-pool")?,respawn_per_hour:r.opt_n("respawn-per-hour")?,tavern_sessions:sessions,monument:r.b("monument")?});
             }
-            "edge"=>pack.edges.push(EdgeDef{id:EdgeId(r.own()?),from:LocationId(r.reference("from","location")?),to:LocationId(r.reference("to","location")?),minutes:r.n("minutes")?,hidden:r.b("hidden")?,encounter_rate:r.n("encounter-rate")?}),
+            "edge"=>{
+                // A way is open from the start unless it names the boss that bars it.
+                let opens=match text(node,"barred-by") {None=>Opens::Always,Some(boss)=>Opens::Fallen(BossId(r.id("boss",&boss)?))};
+                pack.edges.push(EdgeDef{id:EdgeId(r.own()?),from:LocationId(r.reference("from","location")?),to:LocationId(r.reference("to","location")?),minutes:r.n("minutes")?,hidden:r.b("hidden")?,encounter_rate:r.n("encounter-rate")?,difficulty:r.opt_n("difficulty")?,opens});
+            }
             "monster"=>{
                 let drops=children(node).iter().filter(|node|node.name()=="drop").map(|node|{let chance:u16=property(&r,node,"chance")?;if chance>1000{return Err(source.error("drop chance outside 0..1000"));}Ok(DropDef{item:ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("drop needs item"))?)?),chance:Permille::new(i32::from(chance)),quantity:property(&r,node,"quantity")?})}).collect::<Result<_>>()?;
                 pack.monsters.push(MonsterDef{id:MonsterId(r.own()?),name:name()?,level:r.n("level")?,col_min:r.n("col-min")?,col_max:r.n("col-max")?,drops});
@@ -210,7 +214,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "pattern"=>pack.patterns.push(PatternDef{id:PatternId(r.own()?),name:name()?}),
             "boss"=>{
                 let phases=children(node).iter().filter(|node|node.name()=="phase").map(|node|{let below:u16=property(&r,node,"below-hp")?;if below>1000{return Err(source.error("phase threshold outside range"));}Ok(BossPhaseDef{below_hp:Permille::new(i32::from(below)),pattern:PatternId(r.id("pattern",property_string(&r,node,"pattern")?)?),hp:property(&r,node,"hp")?})}).collect::<Result<_>>()?;
-                pack.bosses.push(BossDef{id:BossId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),phases,sentinel:MonsterId(r.reference("sentinel","monster")?),reward:ItemKindId(r.reference("reward","item")?),recommended_power:r.n("recommended-power")?,xp:r.n("xp")?,col:r.n("col")?});
+                pack.bosses.push(BossDef{id:BossId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),phases,sentinel:MonsterId(r.reference("sentinel","monster")?),reward:ItemKindId(r.reference("reward","item")?),recommended_power:r.n("recommended-power")?,xp:r.n("xp")?,col:r.n("col")?,field:r.b("field")?,raid_min_level:r.n("raid-min-level")?,raid_min_size:r.n("raid-min-size")?});
             }
             "item"=>{
                 let kind=ItemKind::parse(&r.s("kind")?).ok_or_else(||source.error("unknown item kind"))?;
@@ -506,10 +510,23 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     }
     if tuning.party_xp.len()!=6 || tuning.xp_danger.len()!=7 || tuning.xp_danger.windows(2).any(|w|w[0].0>=w[1].0) {return Err(fail("invalid progression table"));}
     let start=pack.population.start.index();if start>=pack.locations.len() || !pack.locations[start].safe {return Err(fail("start must be a safe location"));}
-    let mut reachable=BTreeSet::from([pack.population.start]);loop {let previous=reachable.len();for edge in pack.edges.iter().filter(|def|!pack.is_retired(def.id)) {if edge.minutes==0{return Err(fail("edge duration must be positive"));}
+    // A way that opens during a run is walked only once it has. A boss whose room can be
+    // reached can fall and a floor that can be stood on can be reached, so every place
+    // has to be reachable in some order of those.
+    let floor_of=|location:LocationId|pack.floors.iter().find(|floor|floor.locations.contains(&location)).map(|floor|floor.number);
+    for edge in pack.edges.iter().filter(|def|!pack.is_retired(def.id)) {
+        if let Opens::Reached(floor)=edge.opens && (!pack.floors.iter().any(|built|built.number==floor)||!pack.locations[edge.from.index()].safe||!pack.locations[edge.to.index()].safe) {return Err(fail("a gate joins two safe places and opens with a built floor"));}
+    }
+    if pack.edges.iter().any(|edge|!pack.is_retired(edge.id)&&edge.minutes==0) {return Err(fail("edge duration must be positive"));}
+    // Everywhere that can be come to in some order of falls and arrivals, never passing through `without`.
+    let reach=|without:Option<LocationId>|{let mut reachable=BTreeSet::from([pack.population.start]);loop {let previous=reachable.len();for edge in pack.edges.iter().filter(|def|!pack.is_retired(def.id)) {
+        if Some(edge.from)==without||Some(edge.to)==without {continue;}
+        let open=match edge.opens {Opens::Always=>true,Opens::Fallen(boss)=>reachable.contains(&pack.bosses[boss.index()].location),Opens::Reached(floor)=>reachable.iter().any(|location|floor_of(*location)==Some(floor))};
+        if !open {continue;}
         if reachable.contains(&edge.from){reachable.insert(edge.to);}
         if reachable.contains(&edge.to){reachable.insert(edge.from);}}
-        if previous==reachable.len(){break;}}
+        if previous==reachable.len(){break reachable;}}};
+    let reachable=reach(None);
     if reachable.len()!=pack.locations.iter().filter(|def|!pack.is_retired(def.id)).count() {return Err(fail("location graph is disconnected from the start"));}
     for location in pack.locations.iter().filter(|def|!pack.is_retired(def.id)) {
         if location.level_min>location.level_max{return Err(fail("invalid location level band"));}
@@ -526,14 +543,13 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         }
         for (start,end) in &location.tavern_sessions {if start>=end || *end>1440{return Err(fail("invalid tavern session"));}}
     }
+    for boss in pack.bosses.iter().filter(|def|!pack.is_retired(def.id)) {if boss.raid_min_size==0||boss.raid_min_level==0 {return Err(fail("a boss asks at least one person of at least the first level"));}}
     // Removing the preceding tier must disconnect every deeper labyrinth tier.
     let labyrinth:Vec<_>=pack.locations.iter().filter(|location|location.kind==LocationKind::Labyrinth && !pack.is_retired(location.id)).collect();
     for pair in labyrinth.windows(2) {
-        let blocked=pair[0].id;let target=pair[1].id;let mut visited=BTreeSet::from([pack.population.start]);loop {let previous=visited.len();for edge in pack.edges.iter().filter(|def|!pack.is_retired(def.id)) {if edge.from==blocked || edge.to==blocked {continue;}
-        if visited.contains(&edge.from){visited.insert(edge.to);}
-        if visited.contains(&edge.to){visited.insert(edge.from);}}
-        if visited.len()==previous {break;}}
-        if visited.contains(&target) {return Err(fail("labyrinth tiers must be reachable only through their preceding tier"));}
+        // Each floor's labyrinth is its own climb.
+        if floor_of(pair[0].id)!=floor_of(pair[1].id) {continue;}
+        if reach(Some(pair[0].id)).contains(&pair[1].id) {return Err(fail("labyrinth tiers must be reachable only through their preceding tier"));}
     }
     for table in pack.encounter_tables.iter().filter(|def|!pack.is_retired(def.id)) {if table.groups.is_empty() || table.groups.iter().any(|group|group.weight==0 || group.count==0 || group.count>4){return Err(fail("encounter groups require positive weights and 1..4 monsters"));}}
     for item in pack.items.iter().filter(|def|!pack.is_retired(def.id)) {match item.kind {
@@ -605,17 +621,17 @@ fn validate_fields(source:&SourceNode)->Result<()> {
     // These were held to their shapes when they were read.
     if life::owns(source.category()) || fighting::owns(source.category()) || source.category()=="fare" {return Ok(());}
     let allowed:&[&str]=match source.category() {
-        "tuning"=>&["hp-base","hp-per-level","xp-per-level","discovery-xp","fled-xp-share","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","explore-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","raid-min-level","raid-min-size","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin"],
+        "tuning"=>&["hp-base","hp-per-level","xp-per-level","discovery-xp","fled-xp-share","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","explore-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","stall-days-first","stall-days","gate-minutes","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin"],
         "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","kit","combat-skill","friend-count","friend-min","friend-max","trait","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],
         "location"=>&["kind","safe","level-min","level-max","hidden","difficulty","inn-price","encounter-table","encounters-per-hour","spawn-pool","respawn-per-hour","tavern-session","monument"],
-        "edge"=>&["from","to","minutes","hidden","encounter-rate"],
+        "edge"=>&["from","to","minutes","hidden","encounter-rate","difficulty","barred-by"],
         "monster"=>&["level","col-min","col-max","drop"],
         "encounter-table"=>&["group"],"pattern"|"skill"|"memory"|"name"=>&[],
         "trait"=>&["family","title","describe","low","levels","weight","modifier","opposite","about-weapon","about-skill","node","feared","fears-creature","fears-place","earned-by"],
         "weapon-type"=>&["title"],
         "background"=>&["title","ages","cost","grant","comfort-food","first-line"],
         "cast"=>&["handle","real-name","tier","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
-        "boss"=>&["location","sentinel","reward","recommended-power","xp","col","phase"],
+        "boss"=>&["location","sentinel","reward","recommended-power","xp","col","phase","field","raid-min-level","raid-min-size"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type"],
         "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],
         "quest"=>&["location","needs","quantity","reward","teach"],

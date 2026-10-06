@@ -144,7 +144,16 @@ pub struct Message { pub id:MessageId, pub from:PlayerId, pub to:PlayerId, pub c
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct LocationState { pub pool:u16, pub replenished:SimTime, pub discovered:bool }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct BossState { pub hp:u32, pub phase:u16, pub engaged_by:Option<PlayerId>, pub attempts:u32 }
+pub struct BossState { pub hp:u32, pub phase:u16, pub engaged_by:Option<PlayerId>, pub attempts:u32,
+    /// When it fell and by whose blow. A fallen boss stays fallen: it is not fought again and never recovers.
+    pub fallen:Option<(SimTime,PlayerId)> }
+/// When something first happened, and who did it; nobody, for what was so from the start.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Opening { pub at:SimTime, pub by:Option<PlayerId> }
+/// A built floor as the run has it: when the way up to it opened, and when someone first
+/// stood on it. The floor people start on is open and reached from the first minute.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct FloorState { pub opened:Option<Opening>, pub reached:Option<Opening> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum EventKind { Wake {player:PlayerId,generation:u32}, CommitmentWindowOpen {id:CommitmentId}, CommitmentDeadline {id:CommitmentId}, TavernSession {location:LocationId,slot:u8}, BossReset {boss:BossId}, DayStart,
     /// A condition taken on to last until `until` has run its time.
