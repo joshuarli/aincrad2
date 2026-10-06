@@ -669,7 +669,7 @@ fn compare(a:&Path,b:&Path)->Result<()> {
     }Ok(())
 }
 /// What became of each authored person in every world of a batch, then one line for each
-/// across them, then whoever met the same fate in more than seven worlds in ten.
+/// across them.
 fn cast(root:&Path)->Result<()> {
     let seeds:Vec<u64>=read_rows(root)?.into_iter().map(|row|row.seed).collect();
     let worlds:Vec<Result<Vec<a2_analysis::cast::Fate>>>=a2_base::native_parallel::map(&seeds,|seed|{
@@ -685,7 +685,7 @@ fn cast(root:&Path)->Result<()> {
     // The most common of `values` with how many times each, most common first and then by name.
     let tally=|values:Vec<String>|{let mut counts:BTreeMap<String,usize>=BTreeMap::new();for value in values {*counts.entry(value).or_default()+=1;}let mut ranked:Vec<_>=counts.into_iter().collect();ranked.sort_by_key(|(value,count)|(std::cmp::Reverse(*count),value.clone()));ranked};
     let listed=|ranked:&[(String,usize)]|ranked.iter().map(|(value,count)|format!("{value} {count}")).collect::<Vec<_>>().join(", ");
-    let (mut summary,mut same)=(Vec::new(),Vec::new());
+    let mut summary=Vec::new();
     for handle in &handles {
         let lives:Vec<(u64,&a2_analysis::cast::Fate)>=seeds.iter().zip(&worlds).filter_map(|(seed,fates)|fates.iter().find(|fate|fate.handle==*handle).map(|fate|(*seed,fate))).collect();
         println!("{handle}");
@@ -698,14 +698,9 @@ fn cast(root:&Path)->Result<()> {
         let mut levels:Vec<i64>=lives.iter().map(|(_,fate)|i64::from(fate.level)).collect();levels.sort_unstable();
         summary.push(format!("{handle} | alive {}/{} | level {}..{}, median {} | {} | {} | closest to {}",lives.iter().filter(|(_,fate)|fate.died.is_none()).count(),lives.len(),levels[0],levels[levels.len()-1],statistics::median(&levels).expect("someone in a world has a level"),
             listed(&tally(lives.iter().map(|(_,fate)|or_none(fate.career.as_deref())).collect())),listed(&outcomes.iter().filter(|(outcome,_)|outcome!="alive").cloned().collect::<Vec<_>>()),listed(&tally(lives.iter().filter_map(|(_,fate)|fate.closest.as_ref().map(|(name,_)|name.clone())).collect()).into_iter().take(3).collect::<Vec<_>>())));
-        // The same fate is alive, or dead of the same thing.
-        if let Some((outcome,count))=outcomes.first() && count*10>lives.len()*7 {same.push(format!("{handle}: {outcome} in {count} of {}",lives.len()));}
     }
     println!("\nAcross {} worlds: who | alive | level | career | deaths | closest to",seeds.len());
     for line in summary {println!("{line}");}
-    println!("\nThe same fate in more than seven worlds in ten:");
-    if same.is_empty() {println!("nobody");}
-    for line in same {println!("{line}");}
     Ok(())
 }
 fn bootstrap(differences:&[i64],key:u64)->(i64,i64) {

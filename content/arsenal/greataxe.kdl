@@ -19,16 +19,22 @@ battle {
         ability "broad-reap"
         ability "grave-arc"
         ability "red-wedge"
+        ability "greataxe-back-swing"
+        ability "greataxe-haft-catch"
+        ability "greataxe-haft-shove"
+        ability "greataxe-false-hew"
     }
 
     // The plain two-handed axe attack.
     ability "greataxe-hew" tags="melee basic edged" {
         intent "damage" "single"
-        phases startup=15 resolve=2 recovery=25
+        phases startup=15 resolve=2 recovery=24
         cost stamina=9
         overdraw
         selector "enemy"
         effect "damage" scale=1150 accuracy=-6
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=8 cue="cut-committed" specificity=2
     }
 
     // A measured two-handed axe attack placed on a chosen body part.
@@ -53,15 +59,16 @@ battle {
     // Timber Fall is a practised two-handed axe technique whose commitment becomes clear only late in the wind-up.
     ability "timber-fall" tags="melee skill edged" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=32
+        phases startup=18 resolve=2 recovery=34
         cost stamina=17
         selector "enemy"
-        effect "damage" scale=1800 accuracy=-5 {
+        effect "damage" scale=1650 accuracy=-5 {
             on-hit {
                 effect "apply-status" "staggered" ticks=15
             }
         }
         telegraph at=0 cue="greataxe-high-set" specificity=1
+        telegraph at=7 cue="cut-committed" specificity=2
         telegraph at=15 cue="timber-fall-line" specificity=3
         interrupt by="stagger"
         proficiency 280
@@ -71,7 +78,7 @@ battle {
     // Broad Reap is a practised two-handed axe technique whose commitment becomes clear only late in the wind-up.
     ability "broad-reap" tags="melee skill edged area" {
         intent "damage" "area"
-        phases startup=20 resolve=3 recovery=34
+        phases startup=18 resolve=3 recovery=34
         cost stamina=18
         selector "enemy" shape="row(front)"
         effect "damage" scale=1450 accuracy=-6 {
@@ -80,6 +87,7 @@ battle {
             }
         }
         telegraph at=0 cue="greataxe-high-set" specificity=1
+        telegraph at=7 cue="cut-committed" specificity=2
         telegraph at=15 cue="broad-reap-level" specificity=3
         interrupt by="stagger"
         proficiency 460
@@ -121,9 +129,61 @@ battle {
         proficiency 880
     }
 
+    // The head brought back through a gap on its way to the shoulder: slow for a return, and it lands like an axe.
+    ability "greataxe-back-swing" tags="melee counter riposte edged" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=13
+        cost stamina=8
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=850
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The haft held wide in both hands to catch a blow on the wood.
+    ability "greataxe-haft-catch" tags="defensive parry" {
+        intent "defense"
+        phases startup=2 active=6 recovery=5
+        cost stamina=5
+        effect "apply-status" "binding" ticks=6 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The haft driven forward out of the catch: it moves people more than it hurts them.
+    ability "greataxe-haft-shove" tags="melee counter edged" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=5
+        effect "damage" scale=550 {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        reaction on="parried" delay=2
+    }
+
+    // The axe set high as if to fall, and not let go. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "greataxe-false-hew" tags="melee feint edged" {
+        intent "damage" "control" "single"
+        phases startup=4 resolve=1 recovery=14
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=550 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="greataxe-high-set" specificity=1
+        interrupt by="stagger"
+        proficiency 500
+    }
+
     // The plain two-handed axe: numbers derived from the timing of its basic attack.
-    equipment "greataxe" slot="main-hand" integrity=140 encumbrance=15 {
-        weapon family="greataxe" power=16 channel="slash" penetration=0 reach=1 hands=2 block=5
+    equipment "greataxe" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
+        weapon family="greataxe" power=18 channel="slash" penetration=0 reach=1 hands=2 block=5
     }
 }
 
@@ -144,6 +204,10 @@ text {
     term "cue" "grave-arc-lift" "the hips sinking before the upward drive"
     term "cue" "greataxe-deep-wind" "the axe drawn far behind the back"
     term "cue" "red-wedge-step" "both feet setting square for the descent"
+    term "ability" "greataxe-haft-catch" "haft catch"
+    term "ability" "greataxe-haft-shove" "shove of the haft"
+    term "ability" "greataxe-back-swing" "back swing"
+    term "ability" "greataxe-false-hew" "false hew" known="False Hew"
     verbs "greataxe" family="greataxe" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "hewed" "chopped" "cleaved"

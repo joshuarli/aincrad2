@@ -85,6 +85,18 @@ phrase "status-applied" when="status=parrying" {
     text "{actor} angled the blade to turn what was coming."
     text "{actor} waited on the blow with the blade ready."
 }
+phrase "status-applied" when="status=binding" {
+    text "{actor} set the haft across what was coming."
+    text "{actor} waited on the blow with both hands wide on the wood."
+}
+phrase "status-applied" when="status=beating" {
+    text "{actor} cocked the weapon's head to knock the blow aside."
+    text "{actor} waited on the blow, meaning to beat it off its line."
+}
+phrase "status-applied" when="status=slipping" {
+    text "{actor} turned the knife to guide the blow past."
+    text "{actor} waited on the blow, light on {actor.their} feet."
+}
 phrase "status-applied" when="status=stabilized" {
     text "{actor} was breathing easier, though still down."
 }

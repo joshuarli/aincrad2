@@ -10,6 +10,10 @@ battle {
         ability "aimed-thrust"
         ability "parting-thrust"
         ability "linear"
+        ability "spear-quick-thrust"
+        ability "spear-set"
+        ability "spear-counter-thrust"
+        ability "spear-false-thrust"
     }
 
     ability "thrust" tags="melee basic pointed" {
@@ -47,17 +51,65 @@ battle {
     // A spear skill: one straight line, very fast, very committed.
     ability "linear" tags="melee skill pointed" {
         intent "damage" "single"
-        phases startup=7 resolve=1 recovery=24
+        phases startup=7 resolve=1 recovery=25
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=1400 penetration=150
+        effect "damage" scale=1350 penetration=150
         telegraph at=0 cue="point-drawn-back" specificity=1
         telegraph at=4 cue="linear-flash" specificity=3
         interrupt by="stagger"
         proficiency 300
     }
 
-    equipment "spear" slot="main-hand" integrity=90 encumbrance=10 {
+    // A thrust from the front hand alone, into a gap.
+    ability "spear-quick-thrust" tags="melee counter riposte pointed" {
+        intent "damage" "single"
+        phases startup=2 resolve=1 recovery=13
+        cost stamina=6
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=950 penetration=100
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The spear set: both hands on the shaft and the blow taken along its length, a long moment for little.
+    ability "spear-set" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=9 recovery=5
+        cost stamina=4
+        effect "apply-status" "binding" ticks=9 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // From the set the point is already on line.
+    ability "spear-counter-thrust" tags="melee counter pointed" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=4
+        effect "damage" scale=1050
+        reaction on="parried" delay=3
+    }
+
+    // The point drawn back as for the straight line and shown somewhere else. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "spear-false-thrust" tags="melee feint pointed" {
+        intent "damage" "control" "single"
+        phases startup=10 resolve=1 recovery=13
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=450 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="point-drawn-back" specificity=1
+        interrupt by="stagger"
+        proficiency 450
+    }
+
+    equipment "spear" slot="main-hand" integrity=90 encumbrance=10 tags="able-to-parry" {
         weapon family="spear" power=15 channel="pierce" penetration=400 reach=1 hands=2 block=5
     }
 }
@@ -67,6 +119,10 @@ text {
     term "ability" "thrust" "thrust"
     term "ability" "aimed-thrust" "measured thrust"
     term "ability" "parting-thrust" "parting thrust"
+    term "ability" "spear-set" "set of the spear"
+    term "ability" "spear-counter-thrust" "counter-thrust"
+    term "ability" "spear-quick-thrust" "quick thrust"
+    term "ability" "spear-false-thrust" "false thrust" known="False Thrust"
 
     verbs "point" family="spear" channel="pierce" {
         tier 0 "pricked" "grazed" "scratched"

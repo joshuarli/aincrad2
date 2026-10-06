@@ -19,16 +19,22 @@ battle {
         ability "crows-beak"
         ability "gate-break"
         ability "banner-fall"
+        ability "halberd-butt-jab"
+        ability "halberd-haft-set"
+        ability "halberd-hook-pull"
+        ability "halberd-false-chop"
     }
 
     // The plain halberd attack.
     ability "halberd-cut" tags="melee basic edged" {
         intent "damage" "single"
-        phases startup=12 resolve=2 recovery=21
+        phases startup=12 resolve=2 recovery=23
         cost stamina=7
         overdraw
         selector "enemy"
         effect "damage" scale=1050 accuracy=-2
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=8 cue="cut-committed" specificity=2
     }
 
     // A measured halberd attack placed on a chosen body part.
@@ -56,12 +62,13 @@ battle {
         phases startup=16 resolve=3 recovery=27
         cost stamina=15
         selector "enemy"
-        effect "damage" scale=1500 accuracy=-2 {
+        effect "damage" scale=1350 accuracy=-2 {
             on-hit {
                 effect "apply-status" "off-balance" ticks=31
             }
         }
         telegraph at=0 cue="halberd-middle-guard" specificity=1
+        telegraph at=7 cue="cut-committed" specificity=2
         telegraph at=11 cue="long-reap-edge" specificity=3
         interrupt by="stagger"
         proficiency 280
@@ -80,6 +87,7 @@ battle {
             }
         }
         telegraph at=0 cue="halberd-middle-guard" specificity=1
+        telegraph at=7 cue="thrust-committed" specificity=2
         telegraph at=11 cue="crows-beak-point" specificity=3
         interrupt by="stagger"
         proficiency 450
@@ -121,9 +129,61 @@ battle {
         proficiency 870
     }
 
+    // The butt spike into a gap the head is too far away to reach.
+    ability "halberd-butt-jab" tags="melee counter riposte edged" {
+        intent "damage" "single"
+        phases startup=4 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=550 channel="blunt"
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The long haft set across a blow: there at once and not for long, since the head is already pulling it back round.
+    ability "halberd-haft-set" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=5 recovery=4
+        cost stamina=5
+        effect "apply-status" "binding" ticks=5 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The hook behind the blade takes a leg or a shoulder as the haft comes back.
+    ability "halberd-hook-pull" tags="melee counter edged" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=5
+        effect "damage" scale=750 {
+            on-hit {
+                effect "drain" gauge="poise" amount=90
+            }
+        }
+        reaction on="parried" delay=6
+    }
+
+    // A chop shown from the middle guard and pulled. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "halberd-false-chop" tags="melee feint edged" {
+        intent "damage" "control" "single"
+        phases startup=5 resolve=1 recovery=9
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=450 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="halberd-middle-guard" specificity=1
+        interrupt by="stagger"
+        proficiency 500
+    }
+
     // The plain halberd: numbers derived from the timing of its basic attack.
-    equipment "halberd" slot="main-hand" integrity=140 encumbrance=15 {
-        weapon family="halberd" power=15 channel="slash" penetration=0 reach=1 hands=2 block=5
+    equipment "halberd" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
+        weapon family="halberd" power=20 channel="slash" penetration=0 reach=1 hands=2 block=5
     }
 }
 
@@ -144,6 +204,10 @@ text {
     term "cue" "gate-break-butt" "the butt cap lining with the target"
     term "cue" "halberd-high-banner" "the long shaft raised upright like a banner"
     term "cue" "banner-fall-tilt" "the weapon tilting forward from above"
+    term "ability" "halberd-haft-set" "set of the haft"
+    term "ability" "halberd-hook-pull" "pull of the hook"
+    term "ability" "halberd-butt-jab" "butt jab"
+    term "ability" "halberd-false-chop" "false chop" known="False Chop"
     verbs "halberd" family="halberd" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "hewed" "cut" "swept"

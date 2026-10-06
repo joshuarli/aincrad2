@@ -19,7 +19,7 @@ cue "phial-uncorked"
 cue "hand-to-belt"
 
 // Holding a guard: blows that land while it is up are soaked by whatever is in hand.
-ability "guard" tags="defensive" {
+ability "guard" tags="defensive guard" {
     intent "defense"
     phases startup=2 active=12 recovery=2
     cost stamina=3
@@ -28,7 +28,7 @@ ability "guard" tags="defensive" {
 }
 
 // A short window of avoidance that has to be timed, then a moment off balance.
-ability "dodge" tags="defensive" {
+ability "dodge" tags="defensive dodge" {
     intent "defense"
     phases startup=1 active=6 recovery=3
     cost stamina=8

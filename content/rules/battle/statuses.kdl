@@ -76,6 +76,24 @@ status "parrying" tags="stance" {
     defend "parry" bonus=20 stamina=1000
 }
 
+// A long haft in two hands meets a blow anywhere along its length: surer than a blade
+// and easier on the arms, which share the work.
+status "binding" tags="stance" {
+    defend "parry" bonus=25 stamina=800
+}
+
+// A heavy head knocks a blow off its line by main force: it turns less, and the arm
+// that swings the weight pays more for it.
+status "beating" tags="stance" {
+    defend "parry" bonus=10 stamina=1150
+}
+
+// A short blade stops nothing and guides a blow past: nearly free, and no answer to a
+// blow placed with care.
+status "slipping" tags="stance" {
+    defend "parry" bonus=5 stamina=600
+}
+
 // Down, but no longer slipping away.
 status "stabilized" tags="stabilized"
 

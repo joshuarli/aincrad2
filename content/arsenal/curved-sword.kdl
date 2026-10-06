@@ -19,16 +19,22 @@ battle {
         ability "wheel-cut"
         ability "hooking-moon"
         ability "falling-reed"
+        ability "curved-sword-back-edge"
+        ability "curved-sword-slide"
+        ability "curved-sword-draw-answer"
+        ability "curved-sword-false-arc"
     }
 
     // The plain curved sword attack.
     ability "curved-sword-cut" tags="melee basic edged" {
         intent "damage" "single"
-        phases startup=9 resolve=2 recovery=16
+        phases startup=9 resolve=2 recovery=17
         cost stamina=6
         overdraw
         selector "enemy"
         effect "damage" scale=1000 accuracy=3
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=5 cue="cut-committed" specificity=2
     }
 
     // A measured curved sword attack placed on a chosen body part.
@@ -56,12 +62,13 @@ battle {
         phases startup=13 resolve=2 recovery=23
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=1450 accuracy=7 {
+        effect "damage" scale=1550 accuracy=7 {
             on-hit {
                 effect "drain" gauge="poise" amount=80
             }
         }
         telegraph at=0 cue="curved-sword-low-draw" specificity=1
+        telegraph at=6 cue="cut-committed" specificity=2
         telegraph at=8 cue="crescent-draw-rise" specificity=3
         interrupt by="stagger"
         proficiency 240
@@ -80,6 +87,7 @@ battle {
             }
         }
         telegraph at=0 cue="curved-sword-low-draw" specificity=1
+        telegraph at=6 cue="cut-committed" specificity=2
         telegraph at=8 cue="wheel-cut-turn" specificity=3
         interrupt by="stagger"
         proficiency 420
@@ -120,9 +128,61 @@ battle {
         proficiency 830
     }
 
+    // The back edge flicked into a gap: quicker than a straight blade's return, and no deeper.
+    ability "curved-sword-back-edge" tags="melee counter riposte edged" {
+        intent "damage" "single"
+        phases startup=4 resolve=1 recovery=11
+        cost stamina=5
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=700
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The curve takes a blow and lets it run off the edge: it can be held ready a long moment, and costs none when it is done.
+    ability "curved-sword-slide" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=9 recovery=2
+        cost stamina=4
+        effect "apply-status" "parrying" ticks=9 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // Out of the slide the edge is already drawn across whatever is nearest: a light cut that keeps bleeding.
+    ability "curved-sword-draw-answer" tags="melee counter edged" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=4
+        effect "damage" scale=400 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        reaction on="parried" delay=2
+    }
+
+    // The start of a draw cut that turns over into a short one. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "curved-sword-false-arc" tags="melee feint edged" {
+        intent "damage" "control" "single"
+        phases startup=8 resolve=1 recovery=7
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=600 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="curved-sword-low-draw" specificity=1
+        interrupt by="stagger"
+        proficiency 450
+    }
+
     // The plain curved sword: numbers derived from the timing of its basic attack.
-    equipment "curved-sword" slot="main-hand" integrity=120 encumbrance=5 {
-        weapon family="curved-sword" power=13 channel="slash" penetration=0 reach=0 hands=1 block=7
+    equipment "curved-sword" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
+        weapon family="curved-sword" power=12 channel="slash" penetration=0 reach=0 hands=1 block=7
     }
 }
 
@@ -143,6 +203,10 @@ text {
     term "cue" "hooking-moon-return" "the wrist folding for the returning edge"
     term "cue" "curved-sword-high-draw" "the blade lifted behind one shoulder"
     term "cue" "falling-reed-drop" "the point dipping before the diagonal fall"
+    term "ability" "curved-sword-slide" "sliding parry"
+    term "ability" "curved-sword-draw-answer" "drawn answering cut"
+    term "ability" "curved-sword-back-edge" "back-edge return"
+    term "ability" "curved-sword-false-arc" "false arc" known="False Arc"
     verbs "curved-sword" family="curved-sword" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "sliced" "cut" "slashed"

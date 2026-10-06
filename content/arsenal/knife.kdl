@@ -2,14 +2,24 @@
 // kind, and the words for it.
 
 battle {
+    cue "knife-reversed"
+    cue "knife-low-line"
+
     family "knife" {
         ability "stab"
+        ability "knife-placed-stab"
+        ability "knife-parting-cut"
+        ability "knife-under-the-ribs"
         ability "hamstring"
+        ability "knife-quick-stab"
+        ability "knife-slip"
+        ability "knife-slip-stab"
+        ability "knife-flick"
     }
 
     ability "stab" tags="melee basic pointed" {
         intent "damage" "single"
-        phases startup=6 resolve=1 recovery=11
+        phases startup=6 resolve=1 recovery=16
         cost stamina=4
         overdraw
         selector "enemy" range="engaged"
@@ -19,7 +29,48 @@ battle {
             }
         }
         telegraph at=0 cue="point-leveled" specificity=1
+        telegraph at=2 cue="thrust-committed" specificity=2
         interrupt by="stagger"
+    }
+
+    // A stab put where it is meant to go: the knife is quick enough that measuring costs little.
+    ability "knife-placed-stab" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=12
+        cost stamina=5 focus=15
+        selector "enemy" range="engaged"
+        effect "damage" scale=900 accuracy=6
+        telegraph at=0 cue="measuring-stance" specificity=1
+        telegraph at=5 cue="thrust-committed" specificity=2
+        interrupt by="stagger"
+        aimable
+    }
+
+    // What a knife does to a back turned within arm's length.
+    ability "knife-parting-cut" tags="melee counter pointed" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=2
+        effect "damage" scale=800
+        reaction on="leaves-reach" delay=4
+    }
+
+    // A knife skill: the grip reversed and the whole arm behind one deep thrust. It is the
+    // one thing a knife does that has to be seen coming.
+    ability "knife-under-the-ribs" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=21
+        cost stamina=12
+        selector "enemy" range="engaged"
+        effect "damage" scale=1550 penetration=200 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="knife-reversed" specificity=1
+        telegraph at=6 cue="knife-low-line" specificity=3
+        interrupt by="stagger"
+        proficiency 300
     }
 
     // A low cut at the leg: little harm, and a slower opponent for a while.
@@ -37,8 +88,95 @@ battle {
         interrupt by="stagger"
     }
 
+    // The stab into a gap, there almost as it is thought of. The hand is a while coming back.
+    ability "knife-quick-stab" tags="melee counter riposte pointed" {
+        intent "damage" "single"
+        phases startup=2 resolve=1 recovery=13
+        cost stamina=4
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=900 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A knife stops nothing. It guides a blow past for almost no effort, and a blow placed with care is not guided.
+    ability "knife-slip" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=6 recovery=3
+        cost stamina=3
+        effect "apply-status" "slipping" ticks=6 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // Inside the blow that went past, where a knife does its work.
+    ability "knife-slip-stab" tags="melee counter pointed" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=3
+        effect "damage" scale=1200 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        reaction on="parried" delay=3
+    }
+
+    // The point flicked at the eyes and put in low. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "knife-flick" tags="melee feint pointed" {
+        intent "damage" "control" "single"
+        phases startup=6 resolve=1 recovery=9
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=650 accuracy=35
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="point-leveled" specificity=1
+        interrupt by="stagger"
+        proficiency 400
+    }
+
     // A sidearm hangs at the belt until it is drawn.
     equipment "dagger" slot="belt" integrity=60 tags="sidearm" {
         weapon family="knife" power=8 channel="pierce" penetration=250 reach=0 hands=1 block=2
+    }
+
+    // The knife carried as the weapon and not as the spare: a longer, heavier blade than
+    // the belt dagger, quicker than anything else in the hand and nearly useless to block with.
+    equipment "knife" slot="main-hand" integrity=80 encumbrance=0 tags="able-to-parry" {
+        weapon family="knife" power=10 channel="pierce" penetration=250 reach=0 hands=1 block=2
+    }
+}
+
+text {
+    term "family" "knife" "knife"
+    term "equipment" "knife" "fighting knife"
+    term "equipment" "dagger" "dagger"
+    term "ability" "stab" "stab"
+    term "ability" "knife-placed-stab" "measured stab"
+    term "ability" "knife-parting-cut" "parting cut"
+    term "ability" "hamstring" "low cut at the leg"
+    term "ability" "knife-slip" "slip"
+    term "ability" "knife-slip-stab" "stab inside the blow"
+    term "ability" "knife-quick-stab" "quick stab"
+    term "ability" "knife-flick" "flick of the point" known="Flick"
+    term "ability" "knife-under-the-ribs" "reversed-grip thrust" known="Under the Ribs"
+    term "cue" "knife-reversed" "a knife turned point-down in the fist"
+    term "cue" "knife-low-line" "the knife hand dropping below the ribs"
+
+    verbs "knife" family="knife" channel="pierce" {
+        tier 0 "pricked" "nicked" "scratched"
+        tier 1 "stabbed" "jabbed" "stuck" "cut" "caught"
+        tier 2 "stabbed deep into" "drove the knife into" "opened"
+        tier 3 "buried the knife in" "ripped open"
+        finisher "brought down" "finished"
     }
 }

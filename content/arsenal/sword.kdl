@@ -55,7 +55,7 @@ battle {
     }
 
     // A short cut into the gap an opponent leaves: weaker, but it arrives before they have recovered.
-    ability "riposte" tags="melee counter edged" {
+    ability "riposte" tags="melee counter riposte edged" {
         intent "damage" "single"
         phases startup=5 resolve=1 recovery=14
         cost stamina=6
@@ -81,7 +81,7 @@ battle {
     }
 
     // A timed deflection: it either turns the blow entirely or does nothing.
-    ability "parry" tags="defensive" {
+    ability "parry" tags="defensive parry" {
         intent "defense"
         phases startup=1 active=6 recovery=6
         cost stamina=4
@@ -134,7 +134,7 @@ battle {
     }
 
     // Closes one band and cuts on arrival.
-    ability "sonic-leap" tags="melee skill edged movement" {
+    ability "sonic-leap" tags="melee skill edged movement charge" {
         intent "damage" "mobility" "single"
         phases startup=12 resolve=2 recovery=24
         cost stamina=16
@@ -167,7 +167,7 @@ battle {
         proficiency 500
     }
 
-    equipment "longsword" slot="main-hand" integrity=120 encumbrance=0 {
+    equipment "longsword" slot="main-hand" integrity=120 encumbrance=0 tags="able-to-parry" {
         weapon family="sword" power=14 channel="slash" penetration=0 reach=0 hands=1 block=8
     }
 }

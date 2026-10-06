@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 7;
+pub const BATTLE_PACK_FORMAT: u32 = 8;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -944,12 +944,53 @@ pub struct SpeciesDef {
     pub loadout: Vec<EquipmentId>,
 }
 
+/// Something a person has made their own beyond what their weapon teaches everyone. A
+/// node is held at a level from 1 to `levels`; what it gives applies only while its
+/// holder has a weapon of `requires_family` in hand, when it names one.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct SpecNodeDef {
     pub name: String,
+    /// Techniques the holder gains. Under `requires_family` they are used through the
+    /// carried weapon of that family, and someone carrying none does not gain them.
     pub abilities: Vec<AbilityId>,
+    /// Stat modifiers. One marked `per_stack` counts once per level held.
     pub modifiers: Vec<Modifier>,
+    /// Changes to the holder's own use of techniques carrying a tag.
+    pub tunes: Vec<Tune>,
     pub requires_family: Option<FamilyId>,
+    /// The highest level the node can be held at; at least 1.
+    pub levels: u8,
+}
+
+/// What of a technique a node changes for its holder.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum Tuned {
+    /// Added to the accuracy of a blow struck with the technique.
+    Accuracy,
+    /// Added to the share of power a blow struck with the technique delivers, permille.
+    Power,
+    /// Added to the guard score while the technique is held.
+    Guard,
+    /// Added to evasion while the technique is held.
+    Evasion,
+    /// Added to what a guard held with the technique costs its holder in stamina and
+    /// poise per point stopped, permille of the authored price.
+    Toll,
+    /// Added to the technique's startup, permille of the authored ticks.
+    Startup,
+}
+
+/// One change a node makes to its holder's use of the techniques carrying `tag`. A
+/// technique nobody holds under that tag leaves the node doing nothing.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Tune {
+    pub tag: TagId,
+    /// What must hold of the holder at the moment of use for the change to apply.
+    pub when: Predicate,
+    pub what: Tuned,
+    pub amount: i32,
+    /// Counts once per level held, not once.
+    pub per_level: bool,
 }
 
 /// An environment state a zone can carry (wet, oil, burning, smoke).

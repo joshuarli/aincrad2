@@ -17,7 +17,7 @@ macro_rules! inline_only {
 }
 inline_only!(u8, u16, u32, i8, i16, i32, bool, [u8; 32], crate::ids::AbilityId, crate::ids::StatusId, crate::ids::TagId, crate::ids::GaugeId, crate::ids::StatId, crate::ids::ChannelId,
     crate::ids::CapacityId, crate::ids::EquipSlot, crate::ids::EquipmentId, crate::ids::AttributeId, crate::ids::SpecNodeId,
-    crate::ids::FamilyId, crate::ids::ItemRef, crate::setup::Equipped, crate::setup::Injury, crate::setup::KnowledgeFact, crate::setup::Order,
+    crate::ids::FamilyId, crate::ids::ItemRef, crate::setup::HeldNode, crate::setup::Equipped, crate::setup::Injury, crate::setup::KnowledgeFact, crate::setup::Order,
     Modifier, GaugeThreshold, Telegraph, StatTerm, IntentKind, Bias, TriggerKind);
 
 impl Heap for String { fn heap(&self) -> u64 { self.capacity() as u64 } }
@@ -75,7 +75,8 @@ owns!(FactDef { name });
 owns!(DoctrineDef { name, rules, utility });
 owns!(Rule { when, target });
 owns!(SpeciesDef { name, attributes, gauges, equipment, abilities, tags, sources, mirrors, loadout });
-owns!(SpecNodeDef { name, abilities, modifiers });
+owns!(SpecNodeDef { name, abilities, modifiers, tunes });
+owns!(Tune { when });
 owns!(ZoneTagDef { name });
 owns!(EnvReactionDef { effects });
 owns!(BridgeDef { attributes });

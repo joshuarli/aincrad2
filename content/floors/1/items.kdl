@@ -442,98 +442,98 @@ world {
 
 battle {
     // What the people of the first floor carry.
-    equipment "practice-blade" slot="main-hand" integrity=100 mirrors-item="Recruit's Practice Blade" {
+    equipment "practice-blade" slot="main-hand" integrity=100 tags="able-to-parry" mirrors-item="Recruit's Practice Blade" {
         weapon family="sword" power=11 channel="slash" hands=1 block=6
     }
 
-    equipment "anneal-blade" slot="main-hand" integrity=120 mirrors-item="Anneal Blade" {
+    equipment "anneal-blade" slot="main-hand" integrity=120 tags="able-to-parry" mirrors-item="Anneal Blade" {
         weapon family="sword" power=16 channel="slash" hands=1 block=8
     }
 
-    equipment "tolbana-iron-sword" slot="main-hand" integrity=120 mirrors-item="Tolbana Iron Sword" {
+    equipment "tolbana-iron-sword" slot="main-hand" integrity=120 tags="able-to-parry" mirrors-item="Tolbana Iron Sword" {
         weapon family="sword" power=15 channel="slash" hands=1 block=8
     }
 
     // Each stands to the plain weapon of its type as the practice blade and the iron sword
     // stand to the longsword: eleven and fifteen fourteenths of its power, and for the
     // practice piece three quarters of its block and five sixths of its integrity.
-    equipment "practice-sabre" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Sabre" {
+    equipment "practice-sabre" slot="main-hand" integrity=100 encumbrance=5 tags="able-to-parry" mirrors-item="Recruit's Practice Sabre" {
         weapon family="curved-sword" power=10 channel="slash" hands=1 block=5
     }
 
-    equipment "tolbana-iron-sabre" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Sabre" {
+    equipment "tolbana-iron-sabre" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" mirrors-item="Tolbana Iron Sabre" {
         weapon family="curved-sword" power=14 channel="slash" hands=1 block=7
     }
 
-    equipment "practice-rapier" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Rapier" {
+    equipment "practice-rapier" slot="main-hand" integrity=100 encumbrance=5 tags="able-to-parry" mirrors-item="Recruit's Practice Rapier" {
         weapon family="rapier" power=9 channel="pierce" penetration=300 hands=1 block=5
     }
 
-    equipment "tolbana-iron-rapier" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Rapier" {
+    equipment "tolbana-iron-rapier" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" mirrors-item="Tolbana Iron Rapier" {
         weapon family="rapier" power=13 channel="pierce" penetration=300 hands=1 block=7
     }
 
-    equipment "practice-spear" slot="main-hand" integrity=75 encumbrance=10 mirrors-item="Recruit's Practice Spear" {
+    equipment "practice-spear" slot="main-hand" integrity=75 encumbrance=10 tags="able-to-parry" mirrors-item="Recruit's Practice Spear" {
         weapon family="spear" power=12 channel="pierce" penetration=400 reach=1 hands=2 block=4
     }
 
-    equipment "tolbana-iron-spear" slot="main-hand" integrity=90 encumbrance=10 mirrors-item="Tolbana Iron Spear" {
+    equipment "tolbana-iron-spear" slot="main-hand" integrity=90 encumbrance=10 tags="able-to-parry" mirrors-item="Tolbana Iron Spear" {
         weapon family="spear" power=16 channel="pierce" penetration=400 reach=1 hands=2 block=5
     }
 
-    equipment "practice-mace" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Mace" {
+    equipment "practice-mace" slot="main-hand" integrity=100 encumbrance=5 tags="able-to-parry" mirrors-item="Recruit's Practice Mace" {
         weapon family="mace" power=11 channel="blunt" penetration=100 hands=1 block=3
     }
 
-    equipment "tolbana-iron-mace" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Mace" {
+    equipment "tolbana-iron-mace" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" mirrors-item="Tolbana Iron Mace" {
         weapon family="mace" power=15 channel="blunt" penetration=100 hands=1 block=4
     }
 
-    equipment "practice-knife" slot="main-hand" integrity=50 mirrors-item="Recruit's Practice Knife" {
+    equipment "practice-knife" slot="main-hand" integrity=50 tags="able-to-parry" mirrors-item="Recruit's Practice Knife" {
         weapon family="knife" power=6 channel="pierce" penetration=250 hands=1 block=2
     }
 
-    equipment "tolbana-iron-knife" slot="main-hand" integrity=60 mirrors-item="Tolbana Iron Knife" {
+    equipment "tolbana-iron-knife" slot="main-hand" integrity=60 tags="able-to-parry" mirrors-item="Tolbana Iron Knife" {
         weapon family="knife" power=9 channel="pierce" penetration=250 hands=1 block=2
     }
 
-    equipment "practice-hatchet" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Hatchet" {
+    equipment "practice-hatchet" slot="main-hand" integrity=100 encumbrance=5 tags="able-to-parry" mirrors-item="Recruit's Practice Hatchet" {
         weapon family="hand-axe" power=11 channel="slash" hands=1 block=3
     }
 
-    equipment "tolbana-iron-hatchet" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Hatchet" {
+    equipment "tolbana-iron-hatchet" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" mirrors-item="Tolbana Iron Hatchet" {
         weapon family="hand-axe" power=15 channel="slash" hands=1 block=4
     }
 
-    equipment "practice-greatsword" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Greatsword" {
+    equipment "practice-greatsword" slot="main-hand" integrity=117 encumbrance=15 tags="able-to-parry" mirrors-item="Recruit's Practice Greatsword" {
         weapon family="greatsword" power=13 channel="slash" reach=1 hands=2 block=4
     }
 
-    equipment "tolbana-iron-greatsword" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Iron Greatsword" {
+    equipment "tolbana-iron-greatsword" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" mirrors-item="Tolbana Iron Greatsword" {
         weapon family="greatsword" power=17 channel="slash" reach=1 hands=2 block=5
     }
 
-    equipment "practice-greataxe" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Greataxe" {
+    equipment "practice-greataxe" slot="main-hand" integrity=117 encumbrance=15 tags="able-to-parry" mirrors-item="Recruit's Practice Greataxe" {
         weapon family="greataxe" power=13 channel="slash" reach=1 hands=2 block=4
     }
 
-    equipment "tolbana-iron-greataxe" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Iron Greataxe" {
+    equipment "tolbana-iron-greataxe" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" mirrors-item="Tolbana Iron Greataxe" {
         weapon family="greataxe" power=17 channel="slash" reach=1 hands=2 block=5
     }
 
-    equipment "practice-staff" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Staff" {
+    equipment "practice-staff" slot="main-hand" integrity=117 encumbrance=15 tags="able-to-parry" mirrors-item="Recruit's Practice Staff" {
         weapon family="staff" power=11 channel="blunt" penetration=100 reach=1 hands=2 block=4
     }
 
-    equipment "tolbana-ironshod-staff" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Ironshod Staff" {
+    equipment "tolbana-ironshod-staff" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" mirrors-item="Tolbana Ironshod Staff" {
         weapon family="staff" power=15 channel="blunt" penetration=100 reach=1 hands=2 block=5
     }
 
-    equipment "practice-halberd" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Halberd" {
+    equipment "practice-halberd" slot="main-hand" integrity=117 encumbrance=15 tags="able-to-parry" mirrors-item="Recruit's Practice Halberd" {
         weapon family="halberd" power=12 channel="slash" reach=1 hands=2 block=4
     }
 
-    equipment "tolbana-iron-halberd" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Iron Halberd" {
+    equipment "tolbana-iron-halberd" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" mirrors-item="Tolbana Iron Halberd" {
         weapon family="halberd" power=16 channel="slash" reach=1 hands=2 block=5
     }
 

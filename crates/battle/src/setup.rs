@@ -105,9 +105,17 @@ pub struct CombatantSetup {
     pub potion_below: i32,
 }
 
+/// A spec node a combatant holds and how far they have taken it: 1 up to the node's
+/// authored `levels`. A combatant holds a node at most once.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct HeldNode {
+    pub node: SpecNodeId,
+    pub level: u8,
+}
+
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Build {
-    pub nodes: Vec<SpecNodeId>,
+    pub nodes: Vec<HeldNode>,
     pub abilities: Vec<AbilityId>,
     /// Proficiency per weapon family, permille.
     pub proficiency: Vec<(FamilyId, i32)>,

@@ -521,9 +521,14 @@ per-family proficiencies. Principles:
   life-simulation decision driven by career and traits, which is what gives each
   player a distinct fighting identity.
 
-As built, the engine and the compiler support spec nodes and the dominance lint, and a
-person in the world is their weapon-family proficiencies. No content defines a spec node
-or hands one out yet.
+As built, a held spec node has a level from 1 to the node's `levels`; it grants abilities
+(through the carried weapon of the `family` it asks for, when it asks), stat modifiers
+(one marked `per-stack` counts once a level) and `tune` lines, which change the holder's
+own use of the techniques carrying a tag: `accuracy`, `power`, `startup` of a blow,
+`guard`, `evasion` and `toll` (the price of a held guard) while a defense is held, under
+an optional `when`, once or `per-level`. The shipped nodes are the eight knacks
+(`content/rules/battle/knacks.kdl`), all tunes. A person in the world is still their
+weapon-family proficiencies: the world hands no node out yet.
 
 ## 5. Narration: battle storylets
 
@@ -840,7 +845,8 @@ no machine-readable `intent`; telegraphs no observer can respond to (a specifici
 rules cannot read, a cue no earlier than the blow's resolution); abilities whose cost no
 holder can ever afford, and damage that leaves no room before overflow; statuses nothing
 applies or that can never be removed, and control statuses without an immunity window;
-spec nodes that grant no ability or are dominated on every axis by another; natural
+spec nodes that neither grant an ability nor tune a technique, that tune a tag no
+technique carries, or that are dominated on every axis by another; natural
 weapons no part of the body can carry; a doctrine rule that aims a technique tag when an
 unaimable technique carrying it is held ahead of an aimable one (the rule would never
 choose the one it was written for: kobolds with mauls never used their slow swing for
@@ -1213,7 +1219,9 @@ re-approval).
   composed sentence that counts the blows there is no room to tell one by one (§5.5).
 
 Not a suite: `battlelab tournament` fights every weapon and every doctrine against every
-other and exits nonzero while anything wins 70% or more against 80% of the field
+other, and the styles against each other with each weapon, and exits nonzero while
+anything wins 70% or more against 80% of the field or a style cannot be fought with a
+weapon people are handed
 (`make battle-dashboard` writes the tables as a page). It is run as a matter of course
 and its present result is in [STATUS.md](battle/STATUS.md).
 

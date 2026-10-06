@@ -9,6 +9,10 @@ battle {
         ability "aimed-smash"
         ability "parting-blow"
         ability "concussive-blow"
+        ability "hammer-butt-jab"
+        ability "hammer-haft-beat"
+        ability "hammer-return-smash"
+        ability "hammer-false-heft"
     }
 
     ability "smash" tags="melee basic blunt" {
@@ -46,7 +50,7 @@ battle {
     // A hammer skill: the blow that rings a skull.
     ability "concussive-blow" tags="melee skill blunt" {
         intent "damage" "control" "single"
-        phases startup=16 resolve=3 recovery=26
+        phases startup=16 resolve=3 recovery=24
         cost stamina=16
         selector "enemy"
         effect "damage" scale=1200 {
@@ -55,12 +59,64 @@ battle {
             }
         }
         telegraph at=0 cue="hammer-hefted" specificity=1
-        telegraph at=9 cue="smash-committed" specificity=2
+        telegraph at=7 cue="smash-committed" specificity=2
         interrupt by="stagger"
         proficiency 350
     }
 
-    equipment "warhammer" slot="main-hand" integrity=140 encumbrance=20 {
+    // The butt of the haft into a gap, since the head will not get there in time.
+    ability "hammer-butt-jab" tags="melee counter riposte blunt" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=15
+        cost stamina=8
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=650
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The haft thrown across a blow: the weight that makes the hammer makes this late and dear.
+    ability "hammer-haft-beat" tags="defensive parry" {
+        intent "defense"
+        phases startup=2 active=5 recovery=8
+        cost stamina=6
+        effect "apply-status" "beating" ticks=5 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // What the head can do from where the beat left it: not a full swing.
+    ability "hammer-return-smash" tags="melee counter blunt" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=6
+        effect "damage" scale=800 {
+            on-hit {
+                effect "drain" gauge="poise" amount=60
+            }
+        }
+        reaction on="parried" delay=6
+    }
+
+    // The hammer hefted and not swung. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "hammer-false-heft" tags="melee feint blunt" {
+        intent "damage" "control" "single"
+        phases startup=9 resolve=1 recovery=8
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=400 accuracy=25
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="hammer-hefted" specificity=1
+        interrupt by="stagger"
+        proficiency 500
+    }
+
+    equipment "warhammer" slot="main-hand" integrity=140 encumbrance=20 tags="able-to-parry" {
         weapon family="hammer" power=18 channel="blunt" penetration=100 reach=0 hands=1 block=4
     }
 }
@@ -71,6 +127,10 @@ text {
     term "ability" "aimed-smash" "measured swing"
     term "ability" "parting-blow" "parting blow"
     term "cue" "hammer-hefted" "a hefted hammer"
+    term "ability" "hammer-haft-beat" "haft beat"
+    term "ability" "hammer-return-smash" "return smash"
+    term "ability" "hammer-butt-jab" "butt jab"
+    term "ability" "hammer-false-heft" "false heft" known="False Swing"
 
     verbs "weight" family="hammer" channel="blunt" {
         tier 0 "clipped" "glanced off" "brushed"

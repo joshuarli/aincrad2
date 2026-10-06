@@ -11,7 +11,7 @@ use crate::ids::*;
 use crate::pack::{BattlePack, LoadError, frame, unframe};
 use crate::setup::*;
 
-pub const SCENARIO_FORMAT: u32 = 2;
+pub const SCENARIO_FORMAT: u32 = 3;
 pub const SCENARIO_MAGIC: [u8; 4] = *b"A2BS";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

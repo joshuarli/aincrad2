@@ -19,6 +19,10 @@ battle {
         ability "raven-pick"
         ability "plate-cracker"
         ability "quarry-stroke"
+        ability "war-pick-back-spike"
+        ability "war-pick-beak-catch"
+        ability "war-pick-beak-rip"
+        ability "war-pick-false-cock"
     }
 
     // The plain war pick attack.
@@ -29,6 +33,8 @@ battle {
         overdraw
         selector "enemy"
         effect "damage" scale=1000 accuracy=-2
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=6 cue="thrust-committed" specificity=2
     }
 
     // A measured war pick attack placed on a chosen body part.
@@ -53,15 +59,16 @@ battle {
     // Nail Driver is a practised war pick technique whose commitment becomes clear only late in the wind-up.
     ability "nail-driver" tags="melee skill pointed" {
         intent "damage" "single"
-        phases startup=14 resolve=1 recovery=25
+        phases startup=14 resolve=1 recovery=27
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=1500 accuracy=3 {
+        effect "damage" scale=1450 accuracy=3 {
             on-hit {
                 effect "apply-status" "armor-cracked" ticks=36
             }
         }
         telegraph at=0 cue="war-pick-tight-cock" specificity=1
+        telegraph at=6 cue="thrust-committed" specificity=2
         telegraph at=9 cue="nail-driver-line" specificity=3
         interrupt by="stagger"
         proficiency 260
@@ -80,6 +87,7 @@ battle {
             }
         }
         telegraph at=0 cue="war-pick-tight-cock" specificity=1
+        telegraph at=6 cue="thrust-committed" specificity=2
         telegraph at=9 cue="raven-pick-hook" specificity=3
         interrupt by="stagger"
         proficiency 440
@@ -121,8 +129,56 @@ battle {
         proficiency 860
     }
 
+    // The spike on the back of the head, driven into a gap.
+    ability "war-pick-back-spike" tags="melee counter riposte pointed" {
+        intent "damage" "single"
+        phases startup=3 resolve=1 recovery=15
+        cost stamina=6
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=800 penetration=100
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The beak catches the blow and wrenches it off line.
+    ability "war-pick-beak-catch" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=6 recovery=2
+        cost stamina=4
+        effect "apply-status" "beating" ticks=6 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The beak torn back out of the catch and into whoever was behind the blow.
+    ability "war-pick-beak-rip" tags="melee counter pointed" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=4
+        effect "damage" scale=600
+        reaction on="parried" delay=3
+    }
+
+    // The pick cocked tight and loosed short. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "war-pick-false-cock" tags="melee feint pointed" {
+        intent "damage" "control" "single"
+        phases startup=6 resolve=1 recovery=7
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=600 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="war-pick-tight-cock" specificity=1
+        interrupt by="stagger"
+        proficiency 450
+    }
+
     // The plain war pick: numbers derived from the timing of its basic attack.
-    equipment "war-pick" slot="main-hand" integrity=120 encumbrance=5 {
+    equipment "war-pick" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="war-pick" power=14 channel="pierce" penetration=300 reach=0 hands=1 block=7
     }
 }
@@ -144,6 +200,10 @@ text {
     term "cue" "plate-cracker-turn" "the hammer face turning forward after the point feint"
     term "cue" "war-pick-high-cock" "the pick rising behind the head"
     term "cue" "quarry-stroke-drop" "the shoulders folding into the point"
+    term "ability" "war-pick-beak-catch" "beak catch"
+    term "ability" "war-pick-beak-rip" "ripping return"
+    term "ability" "war-pick-back-spike" "back-spike return"
+    term "ability" "war-pick-false-cock" "false cock" known="False Cock"
     verbs "war-pick" family="war-pick" {
         tier 0 "pricked" "grazed"
         tier 1 "punctured" "spiked" "picked"

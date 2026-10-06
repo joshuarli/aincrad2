@@ -1,0 +1,47 @@
+pack "battle"
+
+// Knacks: a feel for one technique that some people have, held at a level from one to
+// five. A knack changes the numbers of the techniques carrying its tag, in the hands of
+// whoever holds it, by so much a level. It teaches nothing new: with a weapon whose
+// family has no technique under the tag, it does nothing at all.
+
+// The return blow into a gap lands harder and truer.
+spec "knack-riposte" levels=5 {
+    tune "riposte" power=50 accuracy=2 per-level=#true
+}
+
+// A turned blow costs less breath, and a blow placed with care is still turned.
+spec "knack-parry" levels=5 {
+    tune "parry" toll=-10 guard=1 per-level=#true
+}
+
+// The false start finds its mark more often and stings more when it does.
+spec "knack-feint" levels=5 {
+    tune "feint" power=150 accuracy=5 per-level=#true
+}
+
+// The blow that closes the distance arrives sooner and with more behind it.
+spec "knack-charge" levels=5 {
+    tune "charge" power=120 accuracy=4 startup=-60 per-level=#true
+}
+
+// A measured blow loses less for being placed.
+spec "knack-aimed-blow" levels=5 {
+    tune "aimed" power=40 accuracy=3 per-level=#true
+}
+
+// A held guard stops more of a blow and costs less breath and footing to hold.
+spec "knack-guard" levels=5 {
+    tune "guard" guard=20 toll=-100 per-level=#true
+}
+
+// A slipped blow is slipped by more.
+spec "knack-dodge" levels=5 {
+    tune "dodge" evasion=1 per-level=#true
+}
+
+// Whatever is struck in the first moments of a fight lands harder and truer: the first
+// blow is theirs. After those moments the knack is spent.
+spec "knack-first-strike" levels=5 {
+    tune "melee" power=80 accuracy=5 when="cmp(ticks-since(battle-start), le, const(30))" per-level=#true
+}

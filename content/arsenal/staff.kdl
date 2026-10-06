@@ -19,6 +19,10 @@ battle {
         ability "ash-sweep"
         ability "vaulting-blow"
         ability "rooted-thrust"
+        ability "staff-butt-strike"
+        ability "staff-bind"
+        ability "staff-bind-strike"
+        ability "staff-end-switch"
     }
 
     // The plain staff attack.
@@ -29,6 +33,8 @@ battle {
         overdraw
         selector "enemy"
         effect "damage" scale=900 accuracy=4
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=5 cue="smash-committed" specificity=2
     }
 
     // A measured staff attack placed on a chosen body part.
@@ -53,10 +59,10 @@ battle {
     // Long Guard is a practised staff technique whose commitment becomes clear only late in the wind-up.
     ability "long-guard" tags="melee skill blunt" {
         intent "damage" "single"
-        phases startup=12 resolve=3 recovery=21
+        phases startup=12 resolve=3 recovery=24
         cost stamina=12
         selector "enemy"
-        effect "damage" scale=1300 accuracy=5 {
+        effect "damage" scale=1200 accuracy=5 {
             on-hit {
                 effect "apply-status" "braced" ticks=70
             }
@@ -121,9 +127,61 @@ battle {
         proficiency 820
     }
 
+    // The near end, already in a gap before the far end has finished.
+    ability "staff-butt-strike" tags="melee counter riposte blunt" {
+        intent "damage" "single"
+        phases startup=5 resolve=1 recovery=10
+        cost stamina=5
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=750
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A bind: the staff meets a blow anywhere along its length and holds it there. Nothing turns a blow for less, and nothing for longer.
+    ability "staff-bind" tags="defensive parry" {
+        intent "defense"
+        phases startup=2 active=9 recovery=3
+        cost stamina=3
+        effect "apply-status" "binding" ticks=9 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The far end comes round out of the bind.
+    ability "staff-bind-strike" tags="melee counter blunt" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=3
+        effect "damage" scale=1000 {
+            on-hit {
+                effect "drain" gauge="poise" amount=70
+            }
+        }
+        reaction on="parried" delay=6
+    }
+
+    // One end shown and the other sent. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "staff-end-switch" tags="melee feint blunt" {
+        intent "damage" "control" "single"
+        phases startup=4 resolve=1 recovery=12
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=400 accuracy=35
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="staff-level-set" specificity=1
+        interrupt by="stagger"
+        proficiency 400
+    }
+
     // The plain staff: numbers derived from the timing of its basic attack.
-    equipment "staff" slot="main-hand" integrity=140 encumbrance=15 {
-        weapon family="staff" power=14 channel="blunt" penetration=100 reach=1 hands=2 block=5
+    equipment "staff" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
+        weapon family="staff" power=18 channel="blunt" penetration=100 reach=1 hands=2 block=5
     }
 }
 
@@ -144,6 +202,10 @@ text {
     term "cue" "vaulting-blow-lift" "both feet lightening as the shaft bends"
     term "cue" "staff-rear-chamber" "the rear end tucked under one arm"
     term "cue" "rooted-thrust-drive" "the back foot stamping as both hands extend"
+    term "ability" "staff-bind" "bind"
+    term "ability" "staff-bind-strike" "strike out of the bind"
+    term "ability" "staff-butt-strike" "butt strike"
+    term "ability" "staff-end-switch" "switch of ends" known="End Switch"
     verbs "staff" family="staff" {
         tier 0 "clipped" "glanced off"
         tier 1 "rapped" "struck" "smacked"

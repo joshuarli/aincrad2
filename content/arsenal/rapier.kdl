@@ -19,16 +19,22 @@ battle {
         ability "glass-step"
         ability "piercing-rain"
         ability "last-measure"
+        ability "rapier-stop-thrust"
+        ability "rapier-parade"
+        ability "rapier-riposte"
+        ability "rapier-disengage"
     }
 
     // The plain rapier attack.
     ability "rapier-thrust" tags="melee basic pointed" {
         intent "damage" "single"
-        phases startup=7 resolve=1 recovery=12
+        phases startup=7 resolve=1 recovery=16
         cost stamina=5
         overdraw
         selector "enemy"
         effect "damage" scale=950 accuracy=8
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=3 cue="thrust-committed" specificity=2
     }
 
     // A measured rapier attack placed on a chosen body part.
@@ -53,7 +59,7 @@ battle {
     // Needle Line is a practised rapier technique whose commitment becomes clear only late in the wind-up.
     ability "needle-line" tags="melee skill pointed" {
         intent "damage" "single"
-        phases startup=11 resolve=1 recovery=21
+        phases startup=11 resolve=1 recovery=26
         cost stamina=12
         selector "enemy"
         effect "damage" scale=1450 accuracy=12 {
@@ -120,8 +126,56 @@ battle {
         proficiency 820
     }
 
+    // A stop-thrust: the point put into an opening while it is still opening.
+    ability "rapier-stop-thrust" tags="melee counter riposte pointed" {
+        intent "damage" "single"
+        phases startup=2 resolve=1 recovery=9
+        cost stamina=5
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=950 accuracy=5
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A parade: the forte takes the blow a long moment and for little effort, which is what the weapon is for.
+    ability "rapier-parade" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=7 recovery=2
+        cost stamina=3
+        effect "apply-status" "parrying" ticks=7 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The thrust that belongs to the parade, down the line the blow has just left.
+    ability "rapier-riposte" tags="melee counter pointed" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=3
+        effect "damage" scale=850
+        reaction on="parried" delay=4
+    }
+
+    // The point shown on one line and brought round the guard to another. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "rapier-disengage" tags="melee feint pointed" {
+        intent "damage" "control" "single"
+        phases startup=8 resolve=1 recovery=9
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=500 accuracy=35
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="rapier-narrow-guard" specificity=1
+        interrupt by="stagger"
+        proficiency 400
+    }
+
     // The plain rapier: numbers derived from the timing of its basic attack.
-    equipment "rapier" slot="main-hand" integrity=120 encumbrance=5 {
+    equipment "rapier" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="rapier" power=12 channel="pierce" penetration=300 reach=0 hands=1 block=7
     }
 }
@@ -143,6 +197,10 @@ text {
     term "cue" "piercing-rain-beat" "three quick points of light"
     term "cue" "rapier-long-lunge" "the rear heel lifting for a long drive"
     term "cue" "last-measure-flash" "the whole blade shining from guard to tip"
+    term "ability" "rapier-parade" "parade"
+    term "ability" "rapier-riposte" "riposte off the parade"
+    term "ability" "rapier-stop-thrust" "stop-thrust"
+    term "ability" "rapier-disengage" "disengage" known="Disengage"
     verbs "rapier" family="rapier" {
         tier 0 "pricked" "grazed"
         tier 1 "pricked" "pierced" "pinked"

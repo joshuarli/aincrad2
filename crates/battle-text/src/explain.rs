@@ -5,7 +5,7 @@
 //! a status, a part, a gauge, the word for how a blow came out.
 
 use a2_battle::ids::*;
-use a2_battle::pack::GuardKind;
+use a2_battle::pack::{GuardKind, Tuned};
 use a2_battle::record::{Condition, Degree, Detail, Event, EventKind, StatPart};
 
 use crate::mention::{self, Concept, Links, Marked, Mention, Span, marked};
@@ -134,6 +134,7 @@ fn stat_parts(source: Source<'_>, owner: ActorId, parts: &[StatPart]) -> Marked 
             StatPart::Status(status, value) => marked!(Marked::mention(&pack.statuses[status.index()].name, Mention::Status(status)), format!(" {value:+}")),
             StatPart::Equipment(worn, value) => marked!(equipment(source, worn, &[owner]), format!(" {value:+}")),
             StatPart::Stance(stance, value) => marked!(Marked::mention(&pack.stances[stance.index()].name, Mention::Stance(stance)), format!(" {value:+}")),
+            StatPart::Node(node, value) => format!("{} {value:+}", pack.spec_nodes[node.index()].name).into(),
             StatPart::Wound(value) => format!("wounds {value:+}").into(),
             StatPart::Stages(stages, step) => marked!(format!("{stages:+} "), Marked::concept("stages", Concept::Stage), format!(" of {step}‰")),
             StatPart::Clamp(value) => format!("clamped to {value}").into(),
@@ -178,6 +179,9 @@ fn detail(source: Source<'_>, event: &Event, detail: &Detail) -> (&'static str, 
         }
         Detail::Capacity { capacity, from, to } => ("capacity", marked!(Marked::mention(&pack.capacities[capacity.index()], Mention::Capacity(*capacity)), format!(" {from} → {to}"))),
         Detail::Timing { base, rate, debt, ticks } => ("timing", marked!(format!("{base} "), Marked::concept("ticks", Concept::Tick), if *debt > 0 { marked!(format!(" + {debt} of "), gauge_word("stamina", pack.core.stamina), " debt") } else { Marked::default() }, " at ", stat_word("rate", Some(pack.core.rate)), format!(" {rate}‰ → {ticks}"))),
+        Detail::Tuned { actor, node, what, amount } => ("node", marked!(name(source, *actor), format!("'s {}: {} {amount:+}", pack.spec_nodes[node.index()].name, match what {
+            Tuned::Accuracy => "accuracy", Tuned::Power => "share of power, ‰", Tuned::Guard => "guard", Tuned::Evasion => "evasion", Tuned::Toll => "price of the guard, ‰", Tuned::Startup => "startup, ‰",
+        }))),
         Detail::Choice { rule, score, candidates } => ("choice", format!("{}{candidates} candidates", rule.map_or_else(|| format!("utility {score}; "), |rule| format!("rule {rule}; "))).into()),
     }
 }

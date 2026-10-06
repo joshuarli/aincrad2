@@ -25,7 +25,7 @@ pub struct Fate {
     pub known_for:Option<String>,
 }
 impl Fate {
-    /// What two worlds must share for someone to have had the same fate in both.
+    /// How it ended for them: alive, or what they died to.
     pub fn outcome(&self)->String {self.died.as_ref().map_or_else(||"alive".to_owned(),|(_,cause)|format!("died to {cause}"))}
 }
 

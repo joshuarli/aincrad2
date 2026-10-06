@@ -580,8 +580,8 @@ names and the registry names used. A table's index is its ID.
   rejected before decoding and the pack must be rebuilt from KDL.
 - The battle pack (`A2BP`, `BATTLE_PACK_FORMAT`), the narration pack (`A2BN`,
   `NARRATION_FORMAT`) and the scenario pack (`SCENARIO_FORMAT`) are framed the same
-  way. The current values are `PACK_FORMAT` 11, `BATTLE_PACK_FORMAT` 7,
-  `NARRATION_FORMAT` 6 and `SCENARIO_FORMAT` 2; [STRUCTURE.md](../STRUCTURE.md#4-the-contracts)
+  way. The current values are `PACK_FORMAT` 11, `BATTLE_PACK_FORMAT` 8,
+  `NARRATION_FORMAT` 6 and `SCENARIO_FORMAT` 3; [STRUCTURE.md](../STRUCTURE.md#4-the-contracts)
   owns the table of formats and versions.
 - Native tools compile in-process from KDL, or load a compiled pack file.
 - The fingerprint is recorded in every run's `meta.json` and checked on load. Old

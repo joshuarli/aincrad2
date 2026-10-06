@@ -139,7 +139,19 @@ impl<'p> Battle<'p> {
         }
         for &ability in &species.abilities { grant(ability, None, None); }
         for &ability in &setup.build.abilities { grant(ability, None, None); }
-        for node in &setup.build.nodes { for &ability in &pack.spec_nodes[node.index()].abilities { grant(ability, None, None); } }
+        for (index, held) in setup.build.nodes.iter().enumerate() {
+            let node = &pack.spec_nodes[held.node.index()];
+            assert!((1..=node.levels.max(1)).contains(&held.level), "spec node `{}` is held at level {}, outside 1..={}", node.name, held.level, node.levels.max(1));
+            assert!(!setup.build.nodes[..index].iter().any(|earlier| earlier.node == held.node), "spec node `{}` is held twice", node.name);
+            // A node that asks for a weapon family teaches techniques of that weapon: they are
+            // used through the carried piece of the family, and without one there is nothing
+            // to use them with.
+            let via = match node.requires_family {
+                None => None,
+                Some(family) => match gear.iter().position(|piece| matches!(&pack.equipment[piece.def.index()].kind, EquipKind::Weapon(weapon) if weapon.family == family)) { Some(piece) => Some(piece as u8), None => continue },
+            };
+            for &ability in &node.abilities { grant(ability, via, None); }
+        }
         for &(item, _) in &setup.consumables { grant(pack.items[item.index()].ability, None, Some(item)); }
         grant(pack.core.wait, None, None);
         if let Some(flee) = pack.core.flee { grant(flee, None, None); }
@@ -448,8 +460,10 @@ impl<'p> Battle<'p> {
         for &(gauge, _) in &def.costs { self.gauge_thresholds(actor, gauge, event); }
         if self.st.actors[actor].mods_dirty { self.refresh(actor); }
         let rate = self.rate(actor);
-        let startup = scaled(def.startup, rate);
-        if self.tracing() { self.detail(event, Detail::Timing { base: def.startup, rate: rate as i32, debt: 0, ticks: startup }); }
+        let base = self.tuned_ticks(actor, intent.ability, Tuned::Startup, def.startup);
+        let startup = scaled(base, rate);
+        self.note_tuned(actor, Some(intent.ability), Tuned::Startup, event);
+        if self.tracing() { self.detail(event, Detail::Timing { base, rate: rate as i32, debt: 0, ticks: startup }); }
         let generation = self.st.actors[actor].clocks[usize::from(clock)].generation;
         let state = &mut self.st.actors[actor].clocks[usize::from(clock)];
         state.phase = Phase::Startup;
