@@ -26,10 +26,13 @@ fn fixture()->SavedRun {
     FIXTURE.get_or_init(make_fixture).clone()
 }
 fn make_fixture()->SavedRun {
-    let mut content=crate::test_support::content().clone();
+    // A world of the first floor alone: its one floor is the whole of its history, and a
+    // test that wants a floor above it writes one of its own.
+    let first=crate::test_support::first_floor();
+    let mut content=first.content.clone();
     // Six anonymous people: the fixture's fights and sheets are told of whoever the seed deals.
     content.population.count=6;content.population.cast=false;
-    let (pack,text)=battle();
+    let (pack,text)=(&first.battle,&first.text);
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
     SavedRun {root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]}

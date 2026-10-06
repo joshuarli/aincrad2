@@ -962,21 +962,32 @@ mod tests {
     const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    xp 2000\n    col 4000\n    raid-min-level 13\n    raid-min-size 3\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
 
     #[test]
-    fn the_shipped_pack_knows_what_its_one_floor_holds() {
+    fn the_shipped_pack_knows_what_each_of_its_floors_holds() {
         let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let pack=compile(&root).unwrap();
-        let [floor]=pack.floors.as_slice() else {panic!("the shipped tree builds one floor, not {}",pack.floors.len())};
-        assert_eq!(floor.number,1);
-        assert_eq!(floor.locations,pack.locations.iter().map(|location|location.id).collect::<Vec<_>>(),"its twelve places, in source order");
-        assert_eq!(floor.locations.len(),12);
-        assert_eq!(floor.monsters,pack.monsters.iter().map(|monster|monster.id).collect::<Vec<_>>(),"every creature is written in the floor's bestiary");
-        assert_eq!(floor.boss.map(|boss|pack.bosses[boss.index()].name.as_str()),Some("Illfang the Kobold Lord"));
-        assert_eq!(floor.vendors,pack.vendors.iter().map(|vendor|vendor.id).collect::<Vec<_>>());
-        assert_eq!(floor.quests,pack.quests.iter().map(|quest|quest.id).collect::<Vec<_>>());
-        // What is written under a floor is that floor's, in source order: every weapon and coat
-        // the shipped world has. What every floor shares (the larder, furnishings, books) is no floor's.
-        assert!(floor.items.windows(2).all(|pair|pair[0]<pair[1])&&floor.items.len()<pack.items.len());
-        assert!(pack.items.iter().filter(|item|matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor)).all(|item|floor.items.contains(&item.id)));
+        assert!(pack.floors.windows(2).all(|pair|pair[0].number<pair[1].number),"one row for each built floor, the lowest first");
+        let first=&pack.floors[0];
+        assert_eq!(first.number,1);
+        assert_eq!(first.locations,pack.locations[..12].iter().map(|location|location.id).collect::<Vec<_>>(),"its twelve places, in source order");
+        assert_eq!(first.boss.map(|boss|pack.bosses[boss.index()].name.as_str()),Some("Illfang the Kobold Lord"));
+        // Every place, creature, shop and errand is written under a floor, so the rows one
+        // after another are the pack's own tables in source order.
+        assert_eq!(pack.floors.iter().flat_map(|floor|floor.locations.iter().copied()).collect::<Vec<_>>(),pack.locations.iter().map(|location|location.id).collect::<Vec<_>>(),"every place is some floor's");
+        assert_eq!(pack.floors.iter().flat_map(|floor|floor.monsters.iter().copied()).collect::<Vec<_>>(),pack.monsters.iter().map(|monster|monster.id).collect::<Vec<_>>(),"every creature is written in a floor's bestiary");
+        assert_eq!(pack.floors.iter().flat_map(|floor|floor.vendors.iter().copied()).collect::<Vec<_>>(),pack.vendors.iter().map(|vendor|vendor.id).collect::<Vec<_>>());
+        assert_eq!(pack.floors.iter().flat_map(|floor|floor.quests.iter().copied()).collect::<Vec<_>>(),pack.quests.iter().map(|quest|quest.id).collect::<Vec<_>>());
+        for floor in &pack.floors {
+            // One boss's fall completes a floor: it stands on that floor and is no field boss.
+            let boss=&pack.bosses[floor.boss.unwrap_or_else(||panic!("floor {} has a boss",floor.number)).index()];
+            assert!(!boss.field&&floor.locations.contains(&boss.location),"{} is the boss of floor {}",boss.name,floor.number);
+            // What is written under a floor is that floor's, in source order. What every floor
+            // shares (the larder, furnishings, books) is no floor's.
+            assert!(floor.items.windows(2).all(|pair|pair[0]<pair[1])&&floor.items.len()<pack.items.len());
+        }
+        // Every weapon and coat the shipped world has is one floor's.
+        for item in pack.items.iter().filter(|item|matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor)) {
+            assert_eq!(pack.floors.iter().filter(|floor|floor.items.contains(&item.id)).count(),1,"{} is one floor's",item.name);
+        }
         assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().floors,pack.floors,"the table is part of the pack");
     }
 

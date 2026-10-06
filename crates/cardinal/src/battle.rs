@@ -1273,12 +1273,22 @@ mod tests {
         assert_eq!(scenarios.battle, layered.fingerprint());
     }
 
-    /// A floor that is built is one somebody has finished: no two of its monsters are the
-    /// same body fighting the same way with different numbers, and no two pieces of armor a
-    /// person can own cover the same places at the same depth.
+    /// A floor that is built is one somebody has finished: no two monsters of the built
+    /// floors are the same body fighting the same way with different numbers, and no two
+    /// pieces of armor a person can own on the first floor cover the same places at the
+    /// same depth.
+    ///
+    /// Armor is asked this of the first floor alone, whose pieces are written by hand. A
+    /// floor that comes from cards has a shop's cap and a made cap of the same leather
+    /// because it was asked for both, and a card says where a piece lies only by its slot
+    /// and its class: two such pieces are a lesser and a better one, which is what they are
+    /// meant to be.
     #[test]
-    fn no_two_monsters_and_no_two_armors_of_a_built_floor_are_one_thing_twice() {
+    fn no_two_monsters_of_the_built_floors_and_no_two_armors_of_the_first_are_one_thing_twice() {
         let (pack, _) = compile_battle_unlocked(&root().join("content")).unwrap();
+        let world = crate::compile(&root().join("content")).unwrap();
+        let first = world.floors.iter().find(|floor| floor.number == 1).expect("the first floor is built");
+        let of_first: Vec<&str> = first.items.iter().map(|item| world.items[item.index()].name.as_str()).collect();
         let mut monsters = BTreeMap::new();
         for species in &pack.species {
             let Some(world) = &species.mirrors else { continue };
@@ -1286,17 +1296,18 @@ mod tests {
                 panic!("{world} and {other} share a body plan and a doctrine: give one of them its own");
             }
         }
-        assert!(monsters.len() >= 12, "the first floor's monsters are all here: {}", monsters.len());
+        assert_eq!(monsters.len(), world.monsters.len(), "every monster of the built floors is here");
         let mut armors = BTreeMap::new();
         for equipment in &pack.equipment {
             let (Some(world), EquipKind::Armor(armor)) = (&equipment.mirrors, &equipment.kind) else { continue };
+            if !of_first.contains(&world.as_str()) { continue; }
             let mut covered: Vec<TagId> = armor.covers.iter().map(|(tag, _)| *tag).collect();
             covered.sort();
             if let Some(other) = armors.insert((armor.layer, covered), world.clone()) {
                 panic!("{world} and {other} cover the same places at the same depth: they differ only in numbers");
             }
         }
-        assert!(armors.len() >= 3, "the first floor's armor is all here: {}", armors.len());
+        assert_eq!(armors.len(), first.items.iter().filter(|item| world.items[item.index()].kind == a2_content::ItemKind::Armor).count(), "the first floor's armor is all here");
     }
 
     #[test]
