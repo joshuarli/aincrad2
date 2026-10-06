@@ -112,9 +112,14 @@ pub(crate) fn freshness(rules:&LeisureDef,recent:impl Iterator<Item=(PastimeId,u
     let repeats=recent.filter(|(had,day)|*had==pastime&&today.saturating_sub(*day)<u32::from(rules.fresh_days)).count();
     (1000-i64::from(rules.stale_per_repeat)*i64::try_from(repeats).expect("few pastimes are remembered")).max(i64::from(rules.stale_floor))
 }
+/// What a pastime is to one person at one place on one day: how much they enjoy it and
+/// how fresh it is to them, permille of the ordinary; whether someone warm is at it too;
+/// how comfortable the place is; and whether a feast day adds to it.
+pub(crate) struct Occasion {pub enjoys:i64,pub fresh:i64,pub company:bool,pub comfort:u8,pub feast:bool}
 /// What `minutes` of a pastime eases, in thousandths of a point of stress, so that someone
 /// comparing two pastimes sees differences a whole point would hide.
-pub(crate) fn eases(rules:&LeisureDef,pastime:&PastimeDef,minutes:u32,enjoys:i64,fresh:i64,company:bool,comfort:u8,feast:bool)->i64 {
+pub(crate) fn eases(rules:&LeisureDef,pastime:&PastimeDef,minutes:u32,occasion:&Occasion)->i64 {
+    let Occasion {enjoys,fresh,company,comfort,feast}=*occasion;
     let mut worth=i64::from(pastime.eases_per_hour)*i64::from(minutes)*1000;
     for share in [enjoys,fresh,1000+if company {i64::from(rules.company_bonus)} else {0},1000+i64::from(comfort)*i64::from(rules.comfort_step),1000+if feast {i64::from(rules.feast_bonus)} else {0}] {worth=mul_div(worth,share,1000);}
     mul_div(worth,1,60)
@@ -432,7 +437,7 @@ impl World {
         let (rules,today,taste)=(&content.leisure,self.time.day(),content.taste(pastime.id));
         let fresh=freshness(rules,self.players[id.index()].leisure.recent.iter().map(|had|(had.pastime,had.day)),pastime.id,today);
         let feast=taste.is_some_and(|taste|taste.feast)&&content.feast_on(today).is_some();
-        let eased=mul_div(eases(rules,pastime,minutes,self.enjoys(id,pastime),fresh,with.is_some(),comfort,feast),1,1000);
+        let eased=mul_div(eases(rules,pastime,minutes,&Occasion {enjoys:self.enjoys(id,pastime),fresh,company:with.is_some(),comfort,feast}),1,1000);
         let here=self.players[id.index()].body.location;
         let player=&mut self.players[id.index()];
         player.stress=u16::try_from((i64::from(player.stress)-eased).max(0)).expect("stress fits");

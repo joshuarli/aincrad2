@@ -213,7 +213,7 @@ impl Context<'_> {
         let personal=primary==player;
         let second=event.actors.get(1).copied();
         // Of two who did a thing together, the other one.
-        let other=||if personal {second} else {Some(primary).filter(|_|second==Some(player))};
+        let other=||if personal {second} else {(second==Some(player)).then_some(primary)};
         let named=|table:Option<&str>|->Option<Told> {Some(table?.to_lowercase().into())};
         let at=usize::try_from(event.value).ok();
         let pastime=||named(at.and_then(|at|self.content.pastimes.get(at)).map(|def|def.title.as_str()));
@@ -391,6 +391,40 @@ mod tests {
         assert_eq!(index(&world,&content).opening(PlayerId(0)).text,who);
         world.players[0].sheet.traits=vec![(insects.id,1)];
         assert_eq!(index(&world,&content).opening(PlayerId(0)).text,format!("{who}, {}",insects.levels[0].to_lowercase()));
+    }
+
+    #[test]
+    fn nerve_ways_of_life_and_company_are_turns_of_a_life_for_whoever_they_happened_to() {
+        use a2_sim::life::Earning;
+        let (content,mut world)=fixture();
+        let id=|table:&str,name:&str|->i32 {match table {
+            "trait"=>i32::from(content.traits.iter().find(|def|def.name==name).unwrap().id.0),
+            "pastime"=>i32::from(content.pastimes.iter().find(|def|def.name==name).unwrap().id.0),
+            _=>unreachable!(),
+        }};
+        world.chronicle=vec![recorded(&content,0,1440,"nerve-broken",&[0],100),recorded(&content,1,2*1440,"grief",&[1,3],30),recorded(&content,2,3*1440,"lifestyle-earned",&[0],id("trait","bath-regular")),
+            recorded(&content,3,4*1440,"outing-kept",&[0,1],id("pastime","bath")),recorded(&content,4,5*1440,"outing-broken",&[2,1],id("pastime","meal-out")),recorded(&content,5,6*1440,"nerve-mended",&[0],40),
+            recorded(&content,6,7*1440,"spar",&[2,0],1),recorded(&content,7,8*1440,"vista-found",&[2],0)];
+        world.time=SimTime(9*1440);
+        let evidence=|lives:&BiographyIndex,player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.evidence.clone()).collect::<Vec<_>>();
+        let lives=index(&world,&content);
+        // Two turns of a kind at most: the break and the mending, the way of life, and time with two people.
+        assert_eq!(evidence(&lives,0),[vec![EventId(0)],vec![EventId(2)],vec![EventId(3)],vec![EventId(5)],vec![EventId(6)]]);
+        assert_eq!(evidence(&lives,1),[vec![EventId(1)],vec![EventId(3)],vec![EventId(4)]],"mourning, an outing, and being left waiting");
+        assert_eq!(evidence(&lives,2),[vec![EventId(4)],vec![EventId(6)],vec![EventId(7)]]);
+        assert!(evidence(&lives,3).is_empty(),"being mourned is no turn of the life that ended");
+        let told=|player:u32,event:u32|lives.lines(PlayerId(player)).iter().find(|line|line.evidence==[EventId(event)]).unwrap();
+        assert!(told(0,2).mentions.iter().any(|mention|mention.entity==Entity::Trait(TraitId(u16::try_from(id("trait","bath-regular")).unwrap()))),"a way of life is named so a page can link it");
+        assert_ne!(told(1,4).text,told(2,4).text,"whoever waited and whoever did not come are told differently");
+        // A pastime gone back to is told of the day it was last had, and rests on no event.
+        let rule=u8::try_from(content.lifestyles.iter().position(|rule|rule.earns.0==u16::try_from(id("trait","angler")).unwrap()).unwrap()).unwrap();
+        world.players[3].leisure.earning=vec![Earning {rule,days:content.leisure.returns_days,count:1,last_day:6}];
+        world.chronicle.push(recorded(&content,8,8*1440,"near-death",&[3],10));
+        let lives=index(&world,&content);
+        let fishing=lives.lines(PlayerId(3)).iter().find(|line|line.evidence.is_empty()).expect("the pastime someone went back to");
+        assert_eq!((fishing.from.day(),fishing.from),(6,fishing.to));
+        world.players[3].leisure.earning[0].days-=1;
+        assert!(index(&world,&content).lines(PlayerId(3)).iter().all(|line|!line.evidence.is_empty()),"twice is not going back to it");
     }
 
     #[test]

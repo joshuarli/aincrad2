@@ -98,3 +98,63 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::Fixture;
+
+    #[test]
+    fn the_shipped_tree_says_how_leisure_runs_what_each_pastime_is_and_how_each_way_of_life_is_earned() {
+        let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
+        let named=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap_or_else(||panic!("trait {name}")).id;
+        let pastime=|name:&str|pack.pastimes.iter().find(|def|def.name==name).unwrap_or_else(||panic!("pastime {name}")).id;
+        let rules=&pack.leisure;
+        assert_eq!((rules.strain_of(StressCause::SawDeath),rules.strain_of(StressCause::Fear),rules.strain.len()),(25,5,StressCause::ALL.len()),"every cause is weighed");
+        assert_eq!(rules.grief.as_ref().map(|grief|(pack.conditions[grief.condition.index()].name.as_str(),grief.from,grief.days,grief.warmest)),Some(("grieving",300,3,45)));
+        assert_eq!([&rules.good_spirits,&rules.worn_down,&rules.broken].map(|state|state.as_ref().map(|state|(pack.conditions[state.condition.index()].name.as_str(),state.at,state.days))),
+            [Some(("in-good-spirits",20,0)),Some(("worn-down",80,0)),Some(("broken-nerve",100,3))]);
+        assert_eq!((rules.daylight,rules.session_hours,rules.returns_days),((360,1080),2,3));
+        // Every pastime has its taste and its regular; the four ways of life nobody chooses are read from what happened.
+        assert_eq!((pack.pastime_tastes.len(),pack.lifestyles.len()),(pack.pastimes.len(),pack.pastimes.len()+4));
+        assert!(pack.pastime_tastes.windows(2).all(|pair|pair[0].pastime<pair[1].pastime)&&pack.lifestyles.windows(2).all(|pair|pair[0].earns<pair[1].earns));
+        let bath=pack.taste(pastime("bath")).unwrap();
+        assert_eq!(bath.temperament,[(named("boldness"),false,60),(named("longing"),true,30)]);
+        let nap=pack.taste(pastime("nap-in-grass")).unwrap();
+        assert_eq!((&nap.wants[..],nap.outdoors,nap.rests,nap.feast,nap.min_age),(&[PastimeWant::Field,PastimeWant::Daylight][..],true,true,false,0));
+        assert_eq!(pack.taste(pastime("evening-drinking")).unwrap().min_age,20);
+        let rule=|name:&str|pack.lifestyles.iter().find(|rule|rule.earns==named(name)).unwrap();
+        assert_eq!(*rule("reader"),LifestyleDef {earns:named("reader"),source:LifestyleSource::Pastime(pastime("reading")),unit:LifestyleUnit::Hours,first:20,each:40,fades:true,lost_by:None});
+        let chronicle=|name:&str|pack.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
+        assert_eq!(*rule("oathkeeper"),LifestyleDef {earns:named("oathkeeper"),source:LifestyleSource::Event(chronicle("commitment-kept")),unit:LifestyleUnit::Times,first:20,each:20,fades:false,lost_by:Some(chronicle("commitment-broken"))});
+        assert!(pack.lifestyles.iter().all(|rule|pack.traits[rule.earns.index()].family==TraitFamily::Lifestyle));
+        assert!(pack.traits.iter().filter(|def|def.family==TraitFamily::Lifestyle).all(|def|pack.lifestyles.iter().any(|rule|rule.earns==def.id)),"no way of life is beyond earning");
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+    }
+
+    #[test]
+    fn the_tables_of_leisure_are_refused_for_each_rule_they_break() {
+        for (file,from,to,message) in [
+            ("leisure.kdl","leisure \"rules\" {","leisure \"more-rules\" {","a pack has one set of leisure rules"),
+            ("leisure.kdl","strain \"alone\" 6","strain \"debt\" 6","strain debt is weighed twice"),
+            ("leisure.kdl","strain \"alone\" 6","strain \"boredom\" 6","boredom"),
+            ("leisure.kdl","freshness per-repeat=150 days=3 floor=400","freshness per-repeat=150 days=3 floor=1400","a freshness floor is 0..1000"),
+            ("leisure.kdl","hours=2 daily-minutes","hours=7 daily-minutes","a session is six hours at most"),
+            ("pastime-tastes.kdl","liked-by-temperament \"boldness\" end=\"low\" amount=60","liked-by-temperament \"hardy\" end=\"low\" amount=60","hardy is not a temperament axis"),
+            ("pastime-tastes.kdl","liked-by-temperament \"boldness\" end=\"low\" amount=60","liked-by-temperament \"boldness\" end=\"middle\" amount=60","a low end and a high end, not middle"),
+            ("pastime-tastes.kdl","wants \"daylight\"","wants \"moonlight\"","moonlight"),
+            ("ways-of-life.kdl","lifestyle \"reader\" {","lifestyle \"hardy\" {","hardy is not a lifestyle trait"),
+            ("ways-of-life.kdl","    pastime \"reading\"\n","    pastime \"reading\"\n    event \"death\"\n","earned at one thing"),
+            ("ways-of-life.kdl","    event \"near-death\"\n    counts \"times\"","    event \"near-death\"\n    counts \"hours\"","counted in times"),
+            ("ways-of-life.kdl","    first 13\n","    first 0\n","first and each are at least 1"),
+        ] {
+            let fixture=Fixture::new();
+            let path=fixture.dir.join("rules/world").join(file);
+            let text=std::fs::read_to_string(&path).unwrap();
+            assert!(text.contains(from),"{file} holds {from}");
+            std::fs::write(&path,text.replace(from,to)).unwrap();
+            let error=crate::compile(&fixture.dir).expect_err(message).to_string();
+            assert!(error.contains(&format!("{file}:"))&&error.contains(message),"{message}: {error}");
+        }
+    }
+}

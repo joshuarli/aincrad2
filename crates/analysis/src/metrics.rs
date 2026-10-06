@@ -313,6 +313,33 @@ mod tests {
     }
 
     #[test]
+    fn leisure_is_measured_by_who_returns_to_a_pastime_and_what_it_did_for_them() {
+        use a2_sim::life::Earning;
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=5;
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);world.queue.clear();
+        let rule=|name:&str|u8::try_from(content.lifestyles.iter().position(|rule|content.traits[rule.earns.index()].name==name).unwrap()).unwrap();
+        let had=|name:&str,days:u8|Earning {rule:rule(name),days,count:u16::from(days),last_day:0};
+        let returns=content.leisure.returns_days;
+        // Two go back to the bath, one of them to the tavern more; one fishes; one has only tried things; one is dead.
+        let mut routines=vec![vec![had("bath-regular",returns)],vec![had("bath-regular",returns),had("tavern-regular",returns+1)],vec![had("angler",returns+2)],vec![had("bath-regular",returns-1),had("dice-regular",1)],vec![had("angler",returns)]];
+        for (player,earning) in world.players.iter_mut().zip(&mut routines) {earning.sort_by_key(|entry|entry.rule);player.leisure.earning=earning.clone();player.leisure.days=10;}
+        for (at,shaken) in [1,0,2,5,0].into_iter().enumerate() {world.players[at].leisure.shaken_days=shaken;}
+        world.players[4].life=a2_sim::state::Life::Dead {at:world.time,event:a2_base::ids::EventId(0)};world.players[4].body.hp=0;
+        let scarred=content.traits.iter().find(|def|def.name=="scarred").unwrap().id;
+        world.players[3].leisure.lifestyle=vec![(scarred,1)];
+        let values=measure(&world,&content).values;
+        let read=|name:&str|values.get(name).copied();
+        assert_eq!([read("leisure.returning"),read("leisure.returning_share_permille"),read("leisure.distinct_routines"),read("leisure.top_favourite_share_permille")],[Some(3),Some(750),Some(3),Some(333)]);
+        assert_eq!([read("leisure.favourite.bath"),read("leisure.favourite.evening-drinking"),read("leisure.favourite.fishing"),read("leisure.returned_to.bath"),read("leisure.favourite.dice")],[Some(1),Some(1),Some(1),Some(2),Some(0)]);
+        // The dead count toward how days were begun: 3 shaken days of 40 for those who went back to something, 5 of 10 for the one who did not.
+        assert_eq!([read("leisure.shaken_days_share_permille.with_pastime"),read("leisure.shaken_days_share_permille.without_pastime")],[Some(75),Some(500)]);
+        assert_eq!([read("leisure.lifestyle.scarred"),read("leisure.lifestyle.angler"),read("leisure.lifestyle_holders_share_permille")],[Some(1),Some(0),Some(250)]);
+        let bare=Content::empty("no leisure");
+        assert!(measure(&World::new(&bare,&a2_battle::BattlePack::default(),0),&bare).values.keys().all(|name|!name.starts_with("leisure.")),"a pack with no pastimes measures none of it");
+    }
+
+    #[test]
     fn actual_encounter_attempts_include_a_dead_member_in_the_initial_group() {
         let world=encounter_world(2,true);assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());
         let measured=measure(&world,&world.content);

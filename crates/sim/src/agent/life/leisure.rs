@@ -7,11 +7,11 @@ use a2_base::time::MINUTES_PER_HOUR;
 use a2_base::Weather;
 use a2_content::runtime::FactName;
 use a2_content::{Content, PastimeDef, PastimeNeed};
-use a2_protocol::{Act, Action, CommitmentState, Proposal, Window};
+use a2_protocol::{Act, Action, BoundStep, CommitmentState, Proposal, Window};
 use super::Candidate;
 use crate::agent::social::can_propose;
-use crate::agent::{belief, now, risk, route, safe_town, Deliberation};
-use crate::life::leisure::{eases, enjoyment, freshness, shared};
+use crate::agent::{belief, now, quest_ready, risk, route, safe_town, tavern_attendance, Deliberation};
+use crate::life::leisure::{eases, enjoyment, freshness, shared, Occasion};
 
 /// What `minutes` of a pastime are worth to the person deciding, in thousandths of a point
 /// of stress: what it would ease, more or less by whether today's weather suits it.
@@ -23,7 +23,7 @@ fn worth(view: &Deliberation, content: &Content, pastime: &PastimeDef, comfort: 
     let fresh = freshness(rules, view.me.leisure.recent.iter().map(|had| (had.pastime, had.day)), pastime.id, view.time.day);
     let taste = content.taste(pastime.id);
     let feast = view.here.life.leisure.feast.is_some() && taste.is_some_and(|taste| taste.feast);
-    let eased = eases(rules, pastime, minutes, enjoys, fresh, company, comfort, feast);
+    let eased = eases(rules, pastime, minutes, &Occasion { enjoys, fresh, company, comfort, feast });
     // Rain sends people indoors: what is had under the sky is worth less to choose, and what is had under a roof more.
     let weather = if view.here.life.weather != Weather::Rain { 1000 } else if taste.is_some_and(|taste| taste.outdoors) { 1000 - i64::from(rules.rain_indoors) } else { 1000 + i64::from(rules.rain_indoors) };
     a2_base::fixed::mul_div(eased, weather.max(0), 1000)
@@ -60,6 +60,27 @@ fn way_to_a_view(view: &Deliberation, content: &Content, minutes: u32, value: i6
         .min().map(|(_, _, to)| to)
 }
 
+/// Whether what the person means to do leaves them the next `minutes` free: they mean to
+/// do nothing, or their plan waits on an answer, or on a meeting they are already at the
+/// place of that does not begin before then. Nobody is free while the tavern's talk is
+/// on or about to be, which is where someone with nothing to do goes.
+fn free_for(view: &Deliberation, content: &Content, minutes: u32) -> bool {
+    match tavern_attendance(view, content) {
+        None => {},
+        Some((_, Action::Wait { minutes: until })) if u32::from(until) >= minutes => {},
+        Some(_) => return false,
+    }
+    let Some(intention) = &view.mind.intention else { return true; };
+    match intention.steps.get(usize::from(intention.step)) {
+        Some(BoundStep::Pending { .. }) => true,
+        Some(BoundStep::Attend { commitment }) => view.commitments.iter().find(|plan| plan.id == *commitment).is_some_and(|plan| {
+            matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active) && plan.location.is_none_or(|at| at == view.me.location)
+                && plan.window.as_ref().is_some_and(|window| now(view).plus_minutes(minutes) <= window.start)
+        }),
+        _ => false,
+    }
+}
+
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
     let rules = &content.leisure;
     if content.pastimes.is_empty() || rules.session_hours == 0 { return Vec::new(); }
@@ -85,18 +106,28 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     }
     // A plan made with someone and taken up is kept before anything else is begun here; attending sees to it.
     if view.commitments.iter().any(|plan| matches!(plan.proposal, Proposal::Outing { .. } | Proposal::Spar { .. }) && matches!(plan.state, CommitmentState::Accepted | CommitmentState::Active)) { return Vec::new(); }
+    // The day's work is done when it is evening, or when the plan has nothing for them to do for a while.
+    let step = view.mind.intention.as_ref().and_then(|intention| intention.steps.get(usize::from(intention.step)));
+    // Something the plan would do this instant is done first, and so is an errand that only
+    // wants handing in; a pastime can wait a moment for either.
+    if matches!(step, Some(BoundStep::Act(_))) || view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, quest)) { return Vec::new(); }
+    // Time at the tavern's talk is spoken for: a plan that has come to it is not broken off for a pastime.
+    if stress < view.me.stress_shaken && matches!(step, Some(BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. })) { return Vec::new(); }
+    let free = free_for(view, content, session);
     let evening = view.time.minute_of_day >= u32::from(rules.evening_from);
-    if stress < rules.relax_from && !evening { return Vec::new(); }
+    if stress < rules.relax_from && !evening && !free { return Vec::new(); }
     // A day holds only so much leisure, unless nerve is shaken.
     if stress < view.me.stress_shaken && leisure.minutes_today >= rules.daily_minutes { return Vec::new(); }
-    let score = urge + if evening { i32::from(rules.evening_urge) } else { 0 };
-    // Weighed against what else they meant to do.
-    if view.mind.intention.as_ref().is_some_and(|intention| intention.utility > score) { return Vec::new(); }
+    let score = urge + if evening || free { i32::from(rules.evening_urge) } else { 0 };
+    // Weighed against what else they meant to do, unless that is only to wait.
+    if !free && view.mind.intention.as_ref().is_some_and(|intention| intention.utility > score) { return Vec::new(); }
     let found = best(view, content, session);
-    if let Some(to) = way_to_a_view(view, content, session, found.map_or(0, |(_, value)| value)) { return only(score, Some(Action::Travel { to })); }
+    // Someone whose plan waits on a meeting stays where it is to be.
+    let stays = free && view.mind.intention.is_some();
+    if !stays && let Some(to) = way_to_a_view(view, content, session, found.map_or(0, |(_, value)| value)) { return only(score, Some(Action::Travel { to })); }
     let Some((pastime, value)) = found else {
         // Nothing to be had here: from a level of stress a person walks to a town for it.
-        if stress < rules.travel_from || safe { return Vec::new(); }
+        if stress < rules.travel_from || safe || stays { return Vec::new(); }
         return safe_town(view, content, false).and_then(|town| route(view, content, town)).map_or(Vec::new(), |(to, _)| only(score, Some(Action::Travel { to })));
     };
     // Someone warm who is here is asked along, once a day: to a bout when nothing weighs on
@@ -154,9 +185,11 @@ mod tests {
         content
     }
     fn offer(pastime: PastimeId, fee: u32, comfort: u8) -> PastimeOffer { PastimeOffer { pastime, fee, comfort } }
-    /// Someone in town at ten in the morning of day 1 with a bath and a tavern to hand.
+    /// Someone in town at ten in the morning of day 1 with a bath and a tavern to hand, and
+    /// something they mean to do that matters little.
     fn person(stress: u16) -> Observation {
         let mut actor = view();
+        busy(&mut actor, 0);
         actor.time = Clock { day: 1, minute_of_day: 600 };
         actor.me.stress = stress;
         actor.me.stress_shaken = 60;
@@ -190,6 +223,56 @@ mod tests {
         assert_eq!(offered(&planning), [], "what they meant to do matters more");
         busy(&mut planning, 1000);
         assert_eq!(offered(&planning), only(1000, relax(BATH)));
+    }
+
+    #[test]
+    fn time_a_plan_only_waits_is_free_for_leisure_and_time_at_the_taverns_talk_is_not() {
+        let window = |start: u32| Window { start: SimTime(start), end: SimTime(start + 600) };
+        let meeting = |start: u32, at: LocationId| CommitmentStatus { id: CommitmentId(4), proposer: FRIEND, recipient: PlayerId(0), proposal: Proposal::Meet { at, window: window(start) }, state: CommitmentState::Accepted, obligations: Vec::new(), offered_items: Vec::new(), window: Some(window(start)), location: Some(at) };
+        // Ten in the morning of day 1 is minute 960 of the world.
+        let mut waiting = person(0);
+        busy(&mut waiting, 9000);
+        assert_eq!(offered(&waiting), [], "someone at work is at work");
+        waiting.mind.intention.as_mut().unwrap().steps = [BoundStep::Attend { commitment: CommitmentId(4) }].into();
+        waiting.commitments = vec![meeting(1080, TOWN)];
+        assert_eq!(offered(&waiting), only(600, relax(BATH)), "two hours before a meeting here are free");
+        waiting.commitments = vec![meeting(1079, TOWN)];
+        assert_eq!(offered(&waiting), [], "less than a session is not");
+        waiting.commitments = vec![meeting(1080, FIELD)];
+        assert_eq!(offered(&waiting), [], "nor is time owed to getting there");
+        waiting.mind.intention.as_mut().unwrap().steps = [BoundStep::Pending { method: MethodId(0), step: 0, goal: GoalKindId(0), target: 0 }].into();
+        assert_eq!(offered(&waiting), only(600, relax(BATH)), "a plan that waits on an answer leaves its time free");
+        let mut idle = person(0);
+        idle.mind.intention = None;
+        assert_eq!(offered(&idle), only(600, relax(BATH)), "and so does meaning to do nothing");
+        // The tavern's talk is on from noon: someone with nothing to do goes to that.
+        let at_the_tavern = |actor: &Observation, sessions: Vec<(u16, u16)>| {
+            let mut content = content();
+            content.locations[0].tavern_sessions = sessions;
+            content.verbs.push(a2_content::VerbDef { id: VerbId(2), name: "hang-out".into(), kind: a2_content::VerbKind::Action, resolver: "hang-out".into(), describe: "Talk".into(), min_minutes: 30, max_minutes: 120, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+            candidates(&Deliberation::new(&subjective(actor, &mut content), &content), &content)
+        };
+        assert_eq!(at_the_tavern(&waiting, vec![(720, 780)]), only(600, relax(BATH)), "two hours before it fills are free");
+        assert_eq!(at_the_tavern(&waiting, vec![(660, 780)]), [], "an hour before it is not");
+        waiting.time.minute_of_day = 700;
+        assert_eq!(at_the_tavern(&waiting, vec![(660, 780)]), [], "nor while it is on");
+        let mut acting = person(90);
+        acting.mind.intention.as_mut().unwrap().steps = [BoundStep::Act(Act::LeaveParty), BoundStep::Action(Action::Explore)].into();
+        assert_eq!(offered(&acting), [], "what the plan would do this instant is done before any pastime");
+        acting.mind.intention.as_mut().unwrap().step = 1;
+        assert_eq!(offered(&acting), only(1800, relax(BATH)));
+        // An errand with everything it asks for in hand is handed in first.
+        let mut errand = person(90);
+        errand.me.quests = vec![QuestStatus { quest: QuestId(0), description: String::new(), location: TOWN, needs: ItemRequirement { kind: ItemKindId(0), qty: 1 }, reward: ItemKindId(1), accepted: true, completed: false }];
+        assert_eq!(offered(&errand), only(1800, relax(BATH)), "one still short of what it asks is no reason to wait");
+        errand.me.inventory = vec![InventoryEntry { item: None, kind: ItemKindId(0), qty: 1, plus: 0, durability: 0 }];
+        assert_eq!(offered(&errand), []);
+        let mut talking = person(50);
+        busy(&mut talking, 100);
+        talking.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::HangOut { slot: 0 })].into();
+        assert_eq!(offered(&talking), [], "a plan that has come to the tavern is not broken off for a pastime");
+        talking.me.stress = 60;
+        assert_eq!(offered(&talking), only(1200, relax(BATH)), "unless nerve is shaken");
     }
 
     #[test]
