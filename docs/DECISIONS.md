@@ -1151,3 +1151,29 @@ judge the wrong thing.
 
 **Revisit when.** Three floors of two hundred people take longer to run than a batch
 can afford; [FRONTIER.md](FRONTIER.md) §14 has 300 as the frontier's own figure.
+
+### D67 — What a person has walked is a map; what they know of people is on the relationship
+
+**Decision.** Beliefs are kept for what can be wrong and matters when it is: a boss's
+patterns, a hidden place, how dangerous a zone is, where a key falls, what a creature
+does, where a trap is, what someone is said to be like. Three things stop being
+beliefs:
+
+- **Geography a person has walked** is their map: the places they have been and the
+  routes they have taken, kept for good and never crowded out. A place or a route
+  they have only been told of is still a belief, and becomes map when they walk it.
+- **What a person knows of someone they know** (where they were last seen and when,
+  whether they are alive, what they do) is kept on the relationship, bounded by how
+  many people a person can know.
+- **Prices** are remembered for what a person trades or wants. The rest is read off
+  the board by whoever stands at the shop.
+
+**Why.** Measured at the end of a world of two hundred, a person held about 140
+beliefs: 28% where another player was last seen, 18% reputations, 17% shop prices,
+12% whether someone was alive, 5% occupations, and 3% routes. In one world of three a
+raid leader's route to the boss room was crowded out by such bookkeeping and the run
+stalled to its day cap. The limit was raised from 128 to 256 to hold until this is
+built.
+
+**Revisit when.** A story that depended on someone not knowing where a friend was, or
+on a forgotten road, is wanted back.
