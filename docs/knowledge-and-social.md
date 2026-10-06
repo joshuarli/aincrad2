@@ -143,10 +143,11 @@ Forgetting) when the current intention's assumptions name it or its first argume
 friend; pinning is computed, not stored.
 
 Stored sorted by `key`; capped at `belief-limit` (**160 per player**) with the per-kind `cap` from
-content (the table above). The limit and the caps are set from measurement: in three
-worlds of two hundred on three floors, at day 60, a living person held 66 to 70 beliefs at
-the median, 121 to 135 at the ninetieth percentile, about 160 at the ninety-ninth, and
-one or two in a hundred were at the limit. `worldlab batch` reports these
+content (the table above). The limit and the caps are set from measurement: in nine
+worlds of two hundred on three floors, at day 60, a living person held 62 to 71 beliefs at
+the median and 118 to 133 at the ninetieth percentile, and about one in a hundred was at
+the limit (none in three of the worlds, three in a hundred in the fullest). `worldlab
+batch` reports these
 (`beliefs.living_p50`, `_p90`, `_p99`, `beliefs.at_limit_permille`, and the count and the
 most held of each kind).
 
