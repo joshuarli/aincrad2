@@ -1284,6 +1284,35 @@ About 2,700 cards in twenty-three parts. The parts of a stage are imported with
 the stage (§13): the shared ones and floors 1 to 3 in F0, the rest when their floors
 are.
 
+**Floors 1 to 3 are asked for by a shorter request.** The table above was too much
+to answer in one piece and stays the request for the later stages. Since it was
+written, a third pack has brought the life of floors 2 and 3 in the kinds that
+exist, and floor 1's shelf is being built by hand. What F0 still lacks is asked for
+by [content/FLOORS-1-3-PROMPT.md](content/FLOORS-1-3-PROMPT.md): 238 cards in eight
+parts, answered as one JSON document. It asks for the creatures and bosses of floors
+2 and 3 rewritten under their ids, with two new creatures for each labyrinth; a field
+boss for each of the three floors, with its trophy; the labyrinths as eight, six and
+six levels; the wild zones of floors 2 and 3 re-peopled, with the ground of each; the
+plain weapons and armor their shops lack; four remedies and two field tools a floor
+in place of the two that do nothing; and twelve more dwellings a floor (40, 42 and
+42 beds) for a world of two hundred.
+
+Five of its kinds need a checker and an importer before they can land: `level`,
+`zone-ground`, `creature-kinds`, `remedy` and `field-tool`. `creature-kinds` is new
+to both requests: a `monster` card has no place to say what kind of thing a creature
+is, and a fear needs it. The rest (`monster`, `boss`, `move`, `zone`, `weapon`,
+`armor`, `dwelling`) are read today, with two things in the way: the arsenal check
+refuses a card under an id that exists and its importer writes only whole floors, so
+the rewrites are checked against the tree without those floors' own files; and the
+life check counts a whole floor's cards, so a part of dwellings alone fails its
+counts.
+
+Left out of it, with the milestone that asks: techniques by rank, skills, build
+nodes and manuals (F2); rooms, elites and kits, traps, chests on the new levels, the
+two quest graphs and their camps (F3); a lease fit to be a hall (F4); markets (F7);
+floors 4 to 6 (F5) and 7 to 10 (F8). No milestone asks yet for likings, the traits
+and cast the second pack left out, or remedies that ask for a key.
+
 New card kinds: `remedy`, `field-tool`, `pack`, `skill`, `node`, `liking`, `manual`,
 `zone-ground`, `level`, `encounter`, `trap`, `kit`, `market`, `quest-step`, `camp`.
 Six of pack 02's kinds change shape: a `material` says who leaves it and who sells
