@@ -7,6 +7,7 @@ use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
 mod board;
+mod whimsy;
 mod panels;
 mod person;
 mod codex;

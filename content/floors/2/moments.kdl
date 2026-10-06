@@ -1,0 +1,389 @@
+pack "world"
+
+moment "The herd is a cloud" {
+    title "The herd is a cloud"
+    describe "From the rise, the white backs of grazing beasts make a cloud on the earth. One dark calf is its moving shadow."
+    location "South Pasture"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 12
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Herd silhouette sketch"
+}
+
+item "Herd silhouette sketch" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Warm redstone" {
+    title "Warm redstone"
+    describe "The red wall keeps the day's warmth after the wind turns cold. A palm laid against it comes away unhurried."
+    location "Redstone Gully"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 15 18
+    days 0 65535
+    notice 350
+    weather "clear"
+    temperament "curiosity" at=350
+}
+
+moment "The wind picks a note" {
+    title "The wind picks a note"
+    describe "A hole in the shelf whistles whenever the wind turns north. The rock owns exactly one note and uses it carefully."
+    location "Windcut Shelf"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 17
+    days 0 65535
+    notice 350
+    keepsake "Whistling stone"
+}
+
+item "Whistling stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Bread passed over a gate" {
+    title "Bread passed over a gate"
+    describe "A loaf is handed over a closed garden gate, wrapped in a clean cloth. The receiver breaks it before thanking the giver."
+    location "Taran"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 11
+    days 0 65535
+    notice 450
+}
+
+moment "Blue dust on the boots" {
+    title "Blue dust on the boots"
+    describe "A thin seam of lapis crosses the path. Every boot that passes takes a little blue away."
+    location "North Table"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 16
+    days 7 65535
+    notice 350
+    weather "clear"
+    keepsake "Lapis pebble"
+}
+
+item "Lapis pebble" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The quiet after the gust" {
+    title "The quiet after the gust"
+    describe "After a long gust the grass falls still all at once. The pause has the size and shape of the entire hillside."
+    location "Windcut Shelf"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 14 65535
+    notice 350
+}
+
+moment "A roof made of aprons" {
+    title "A roof made of aprons"
+    describe "Market sellers stretch spare aprons between their stalls. A red one sags into a little roof over the shortest customer."
+    location "Urbus"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 16
+    days 7 65535
+    notice 450
+    weather "rain"
+}
+
+moment "The long shadow calf" {
+    title "The long shadow calf"
+    describe "A calf appears to chase its own enormous afternoon shadow. It wins each time a cloud passes."
+    location "South Pasture"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 19
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A nest in a broken horn" {
+    title "A nest in a broken horn"
+    describe "A broken horn at the path's edge holds grass, feathers and three pale eggs. Something frightening has become a shelter."
+    location "Bullbous Den"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 28 65535
+    notice 350
+    weather "clear"
+    keepsake "Empty horn sketch"
+}
+
+item "Empty horn sketch" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Rain finds the channels" {
+    title "Rain finds the channels"
+    describe "Every groove in the red wall carries its own tiny river. They meet below the feet without a sound."
+    location "Redstone Gully"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 35 65535
+    notice 450
+    weather "rain"
+    temperament "curiosity" at=350
+    keepsake "Redstone water-smoothed chip"
+}
+
+item "Redstone water-smoothed chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The pasture gate sings" {
+    title "The pasture gate sings"
+    describe "A gate hinge squeaks in two pitches. Somebody has tied a ribbon to it, as though thanking it for the tune."
+    location "South Pasture"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 18
+    days 42 65535
+    notice 350
+}
+
+moment "A blue window left open" {
+    title "A blue window left open"
+    describe "One high blue window catches the sunset and throws it into a dark lane. The lane seems lit by water."
+    location "Urbus"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 22
+    days 49 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Chamomile around the hoofprint" {
+    title "Chamomile around the hoofprint"
+    describe "Small chamomile flowers crowd the rim of an old hoofprint. The dent has become a garden with a curved wall."
+    location "South Pasture"
+    occasion "forage"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Chamomile head"
+}
+
+item "Chamomile head" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The silver seed flight" {
+    title "The silver seed flight"
+    describe "A dry seed head opens in the fingers. Its silver parachutes leave one by one on a wind too slight to feel."
+    location "Windcut Shelf"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 17
+    days 14 65535
+    notice 350
+}
+
+moment "A beetle in a stone bowl" {
+    title "A beetle in a stone bowl"
+    describe "A polished beetle circles a rain-filled hollow, refusing the obvious way out. A grass stem finally persuades it."
+    location "Redstone Gully"
+    occasion "forage"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 21 65535
+    notice 350
+    weather "rain"
+    temperament "curiosity" at=350
+    keepsake "Beetle-wing sketch"
+}
+
+item "Beetle-wing sketch" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The fennel tastes of summer" {
+    title "The fennel tastes of summer"
+    describe "A fennel stalk tastes of a season the tower does not name. For a moment the air seems warmer than it is."
+    location "North Table"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 17
+    days 56 65535
+    notice 450
+    weather "clear"
+    keepsake "Fennel umbels"
+}
+
+item "Fennel umbels" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A ring without a fish" {
+    title "A ring without a fish"
+    describe "The tarn's surface rings around a falling drop, then another. Waiting becomes a matter of watching circles finish."
+    location "South Pasture"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 11
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Red clouds in the spring" {
+    title "Red clouds in the spring"
+    describe "The spring holds the evening's red clouds beneath a blue cliff. A lowered line seems to enter another sky."
+    location "Redstone Gully"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 16 20
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The basin's little echo" {
+    title "The basin's little echo"
+    describe "A dropped pebble makes a note in the stone basin. A companion tries another, and the water becomes an instrument."
+    location "Bullbous Den"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 17
+    days 35 65535
+    notice 450
+}
+
+moment "The shadow herd crosses" {
+    title "The shadow herd crosses"
+    describe "The herd moves below the rise as one long band of shadow. Watching it makes the day's separate troubles feel smaller."
+    location "South Pasture"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 15 19
+    days 0 65535
+    notice 350
+    weather "clear"
+    keepsake "Pasture panorama"
+}
+
+item "Pasture panorama" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The shelf opens a horizon" {
+    title "The shelf opens a horizon"
+    describe "A clear hour opens the view beyond the shelf. The far ledges have colours that no nearby stone possesses."
+    location "Windcut Shelf"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 17
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Grass bends to the unseen" {
+    title "Grass bends to the unseen"
+    describe "The beasts are hidden by fog but the grass moves in their wake. It is possible to watch a herd nobody can see."
+    location "South Pasture"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 19
+    days 42 65535
+    notice 450
+    weather "fog"
+}
+
+moment "The innkeeper's last orange" {
+    title "The innkeeper's last orange"
+    describe "The innkeeper peels a single orange and passes the segments around. The room smells richer than anything on the menu."
+    location "Taran"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 23
+    days 14 65535
+    notice 350
+    keepsake "Orange-scented paper"
+}
+
+item "Orange-scented paper" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "An unfinished lullaby" {
+    song #true
+    title "An unfinished lullaby"
+    describe "A traveller stops halfway through a lullaby, unable to remember the rest. Nobody asks them to start another song."
+    location "Urbus"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 23
+    days 63 65535
+    notice 350
+}

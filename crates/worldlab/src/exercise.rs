@@ -126,8 +126,8 @@ mod tests {
         let budget=Budget {name:"time".into(),reference:5,target:10,stop:15};
         assert_eq!(budget_status(10,&budget),"within budget");assert_eq!(budget_status(11,&budget),"OVER BUDGET");assert_eq!(budget_status(15,&budget),"OVER BUDGET");assert_eq!(budget_status(16,&budget),"STOP");
     }
-    #[test] fn authored_profile_and_empty_counter_table_load() {
-        let profile=profile().unwrap();assert_eq!((profile.day_cap,profile.floors,experiment_seeds(&profile.seeds).unwrap()),(180,3,vec![1,2,42]));assert!(counters(&profile.counters).unwrap().is_empty());
+    #[test] fn authored_profile_and_counter_table_load() {
+        let profile=profile().unwrap();assert_eq!((profile.day_cap,profile.floors,experiment_seeds(&profile.seeds).unwrap()),(180,3,vec![1,2,42]));let rows=counters(&profile.counters).unwrap();assert!(rows.iter().any(|row|row.name=="renown.deed_holders"&&row.gate));assert!(rows.iter().any(|row|row.name=="whimsy.wanderers_moments_per_week_permille"&&!row.gate));
         let mut options=RunOptions {profile:Some("exercise".into()),..Default::default()};apply_profile(&mut options,false).unwrap();assert_eq!((options.day_cap,options.floors),(180,Some(3)));assert_eq!(options.overlay,[Path::new(PROFILE_PATH).parent().unwrap().join("exercise.kdl")]);
     }
     #[test] fn malformed_counter_configuration_fails_loudly() {

@@ -104,7 +104,7 @@ fn stat_key(stat:Stat)->String {
         Stat::XpGain=>"xp-gain".into(),Stat::ProficiencyGain(skill)=>format!("proficiency-gain-{}",skill.0),Stat::FamilyGain(kind)=>format!("family-gain-{}",kind.0),
         Stat::Carry=>"carry".into(),Stat::BeliefCapacity=>"belief-capacity".into(),Stat::Haggle=>"haggle".into(),
         Stat::Reach(skill)=>format!("reach-{}",skill.0),Stat::Yield(skill)=>format!("yield-{}",skill.0),
-        Stat::Enjoys(pastime)=>format!("enjoys-{}",pastime.0),Stat::EnjoysFood(group)=>format!("enjoys-food-{}",group.name()),Stat::AlcoholTolerance=>"alcohol-tolerance".into(),
+        Stat::Enjoys(pastime)=>format!("enjoys-{}",pastime.0),Stat::EnjoysFood(group)=>format!("enjoys-food-{}",group.name()),Stat::AlcoholTolerance=>"alcohol-tolerance".into(),Stat::Notice=>"notice".into(),
     }
 }
 
@@ -1068,7 +1068,7 @@ impl<'a> Ctx<'a> {
             Stat::Carry=>"carrying".into(),Stat::BeliefCapacity=>"belief capacity".into(),Stat::Haggle=>"haggling".into(),
             Stat::Reach(id)=>format!("reach of {}",skill(id)),Stat::Yield(id)=>format!("yield of {}",skill(id)),
             Stat::Enjoys(id)=>format!("enjoyment of {}",content.pastimes[id.index()].title.to_lowercase()),Stat::EnjoysFood(group)=>format!("enjoyment of {}",readable(group.name())),
-            Stat::AlcoholTolerance=>"alcohol tolerance".into(),
+            Stat::AlcoholTolerance=>"alcohol tolerance".into(),Stat::Notice=>"notice".into(),
         }
     }
     /// What one of a person's stats is, and every rule that reads it, each named and
@@ -1121,6 +1121,7 @@ impl<'a> Ctx<'a> {
             Stat::Enjoys(id)=>(format!("How much more {} eases a person.",content.pastimes[id.index()].title.to_lowercase()),Vec::new()),
             Stat::EnjoysFood(group)=>(format!("How much more a dish of {} pleases a person.",readable(group.name())),Vec::new()),
             Stat::AlcoholTolerance=>("How much drink it takes for a person to be drunk.".into(),Vec::new()),
+            Stat::Notice=>("Attention paid to quiet discoveries.".into(),vec!["An unhurried episode can reveal a moment when notice reaches its authored threshold.".into()]),
         };
         let mut readers:Vec<Prose>=readers.into_iter().map(Prose::new).collect();
         // The attribute a fight stat moves is a term of the fight rules, and is linked as one.
@@ -1489,7 +1490,7 @@ fn stat_words(stat:Stat)->(&'static str,&'static str,&'static str) {
         Stat::XpGain=>("gains experience","faster","slower"),Stat::ProficiencyGain(_)|Stat::FamilyGain(_)=>("learns","faster","slower"),
         Stat::Carry=>("carries","more","less"),Stat::BeliefCapacity=>("remembers","more","less"),Stat::Haggle=>("bargains","better","worse"),
         Stat::Reach(_)=>("searches","better","worse"),Stat::Yield(_)=>("finds","more","less"),
-        Stat::Enjoys(_)=>("enjoys a pastime","more","less"),Stat::EnjoysFood(_)=>("enjoys a kind of food","more","less"),Stat::AlcoholTolerance=>("holds drink","better","worse"),
+        Stat::Enjoys(_)=>("enjoys a pastime","more","less"),Stat::EnjoysFood(_)=>("enjoys a kind of food","more","less"),Stat::AlcoholTolerance=>("holds drink","better","worse"),Stat::Notice=>("notices quiet things","more","less"),
     }
 }
 fn stress_cause_name(cause:StressCause)->&'static str {

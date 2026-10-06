@@ -59,10 +59,11 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
-        waters, chests, batches, dwellings, weather: _, first_made, lots, traps, rooms,
+        moments, waters, chests, batches, dwellings, weather: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
         + table(registries, |board| vec_backing(&board.names))
+        + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
         + table(players, player_backing)
         + table(items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))
         + table(parties, |party| {
@@ -174,7 +175,7 @@ fn player_backing(player: &Player) -> u64 {
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
-        making, larder, home, apothecary, medicine: _, days,
+        whimsy, making, larder, home, apothecary, medicine: _, days,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -190,6 +191,7 @@ fn player_backing(player: &Player) -> u64 {
         + cognition_backing(cognition)
         + vec_backing(injuries) + build_backing(build)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
+        + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
         + making.backing() + larder.backing() + home.backing() + leisure.backing() + apothecary.backing()
         + vec_backing(days)
 }
@@ -282,6 +284,8 @@ fn action_backing(action: &Action) -> u64 {
 
 fn act_backing(act: &Act) -> u64 {
     match act {
+        Act::NameMoment {name,..}=>string_backing(name),
+        Act::GiveKeepsake {..}=>0,
         Act::Tell {facts,..} => vec_backing(facts),
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
@@ -333,7 +337,7 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
-        leisure, pastime_tastes, lifestyles, floors,
+        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors,
     } = content;
     vec_backing(retired)
         + table(remedies, |remedy| string_backing(&remedy.describe))
@@ -410,6 +414,7 @@ fn content_backing(content: &Content) -> u64 {
         + household_def_backing(household)
         + leisure_def_backing(leisure)
         + table(pastime_tastes, |taste| vec_backing(&taste.temperament) + vec_backing(&taste.wants))
+        + table(moments,|row|string_backing(&row.name)+string_backing(&row.title)+string_backing(&row.describe)) + vec_backing(ways_of_life)
         + vec_backing(lifestyles)
         + table(templates, template_def_backing)
         + table(names, string_backing)
@@ -1218,7 +1223,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3248,232,136,36,144,112,2,6,4,8,20),"a person is 3,248 B, including 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3304,232,136,36,144,112,2,6,4,8,20),"a person is 3,304 B, including 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
     }
 
     #[test]

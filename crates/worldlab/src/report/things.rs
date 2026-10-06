@@ -144,7 +144,12 @@ impl<'a> Ctx<'a> {
                     None=>format!("{} was given it{at} for an errand run.",self.who(*by)),
                 },
                 Came::Chest {by,chest}=>format!("{} found it in {}{at}.",self.who(*by),escape(&a2_sim::life::making::chest_words(content,*chest))),
-                Came::Found {by}=>format!("{} came on it{at}.",self.who(*by)),
+                Came::Found {by}=>{
+                    if let Some(event)=step.event.map(|id|&world.chronicle[id.index()]).filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentFound)) {
+                        let moment=&content.moments[usize::try_from(event.value).expect("moment id is nonnegative")];
+                        format!("{} kept it from {}{at}. {}",self.who(*by),escape(&moment.title),escape(&moment.describe))
+                    }else {format!("{} came on it{at}.",self.who(*by))}
+                },
                 Came::Written {by}=>format!("{} wrote it{at}.",self.who(*by)),
                 Came::Unknown {by:Some(by)}=>format!("{} came by it; how was not kept.",self.who(*by)),
                 Came::Unknown {by:None}=>"Nothing was kept of how it came into the world.".to_owned(),

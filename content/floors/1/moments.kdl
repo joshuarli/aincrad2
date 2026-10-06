@@ -1,0 +1,389 @@
+pack "world"
+
+moment "Rain gentians" {
+    title "Rain gentians"
+    describe "Blue bells hang below the grass heads. Every drop trembles there long after the path has dried."
+    location "West Field"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 17
+    days 0 65535
+    notice 450
+    weather "rain"
+    keepsake "Pressed gentian"
+}
+
+item "Pressed gentian" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The second sunrise" {
+    title "The second sunrise"
+    describe "Sunlight reaches the underside of the castle above and comes back honey-coloured. For a minute the eastern stones have two dawns."
+    location "East Hills"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 0 65535
+    notice 350
+    weather "clear"
+    temperament "curiosity" at=350
+}
+
+moment "A leaf keeping time" {
+    title "A leaf keeping time"
+    describe "A caught beech leaf taps the same branch in the breeze. The rhythm is slow enough to breathe to."
+    location "Horunka Forest"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+    keepsake "Beech leaf"
+}
+
+item "Beech leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A borrowed umbrella" {
+    title "A borrowed umbrella"
+    describe "Two neighbours tilt their awnings across the lane until the cloth touches. Strangers pass beneath and smile at one another."
+    location "Horunka"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 19
+    days 0 65535
+    notice 450
+    weather "rain"
+}
+
+moment "Swallows under the arch" {
+    title "Swallows under the arch"
+    describe "Swallows cut through the ruined arch without once touching stone. The empty masonry suddenly seems to have a purpose."
+    location "Tolbana"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 11
+    days 0 65535
+    notice 350
+    weather "clear"
+    keepsake "Archway sketch"
+}
+
+item "Archway sketch" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The baker whistles back" {
+    title "The baker whistles back"
+    describe "A child whistles three uncertain notes outside the ovens. From inside, a baker answers with the missing fourth."
+    location "Town of Beginnings"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 0 65535
+    notice 350
+}
+
+moment "Moss on the old stair" {
+    title "Moss on the old stair"
+    describe "Moss has softened a stair nobody uses. Sitting there, it is possible to hear water before knowing where it runs."
+    location "Hidden Hollow"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 16
+    days 14 65535
+    notice 450
+    weather "fog"
+    keepsake "Moss-green stone"
+}
+
+item "Moss-green stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Wind in the wheat" {
+    title "Wind in the wheat"
+    describe "A pale line travels across the wheat and reaches the boots. It goes on without asking anybody to follow."
+    location "West Field"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 18
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The crooked scarecrow" {
+    title "The crooked scarecrow"
+    describe "A scarecrow wears a cooking pot and a scarf knitted far too long. The birds have chosen its shoulders for a meeting place."
+    location "West Field"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 21 65535
+    notice 350
+}
+
+moment "Fox tracks beside the road" {
+    title "Fox tracks beside the road"
+    describe "Little tracks run beside the human ones, turn twice, and vanish at a hollow trunk. Something has walked the whole road unseen."
+    location "Horunka Forest"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 12
+    days 28 65535
+    notice 450
+    weather "rain"
+    temperament "curiosity" at=350
+    keepsake "Track rubbing"
+}
+
+item "Track rubbing" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The lantern repairer" {
+    title "The lantern repairer"
+    describe "A lantern repairer tests a blue pane among the amber lights. People pause to stand in that one square of unusual evening."
+    location "Tolbana"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 35 65535
+    notice 350
+}
+
+moment "A cloud below the feet" {
+    title "A cloud below the feet"
+    describe "A gap in the mist shows a cloud moving below the floor rim. Distance, for once, is something the eye cannot finish."
+    location "East Hills"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 42 65535
+    notice 350
+    weather "fog"
+}
+
+moment "A thyme-scented sleeve" {
+    title "A thyme-scented sleeve"
+    describe "A brush against wild thyme leaves the sleeve fragrant. The scent follows even when the hands are empty."
+    location "West Field"
+    occasion "forage"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 17
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Wild thyme sprig"
+}
+
+item "Wild thyme sprig" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The snail nursery" {
+    title "The snail nursery"
+    describe "Under a fallen leaf lie translucent shells no bigger than grains of rice. A whole quiet generation has begun there."
+    location "Horunka Forest"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 18
+    days 7 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Sorrel in the cracked wall" {
+    title "Sorrel in the cracked wall"
+    describe "A bright sorrel leaf grows from a crack too narrow for a finger. Its sourness makes an involuntary smile."
+    location "East Hills"
+    occasion "forage"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 14 65535
+    notice 350
+    temperament "curiosity" at=350
+    keepsake "Sorrel leaf"
+}
+
+item "Sorrel leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The returning violets" {
+    title "The returning violets"
+    describe "Violets have opened where there were only last year's stalks. The small clearing has remembered its own colour."
+    location "Hidden Hollow"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 49 65535
+    notice 450
+    weather "clear"
+    keepsake "Pressed violet"
+}
+
+item "Pressed violet" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A kingfisher waits" {
+    title "A kingfisher waits"
+    describe "A kingfisher and an angler watch the same patch of water. Neither is in a hurry to be the first to move."
+    location "West Field"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 11
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Stars in the millrace" {
+    title "Stars in the millrace"
+    describe "Below the turning wheel a strip of still water keeps the stars. The reflections survive every passing ripple."
+    location "Tolbana"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The pond answers laughter" {
+    title "The pond answers laughter"
+    describe "A laugh from the bank sends a line of frogs into the water. Their little splashes answer one another across the pond."
+    location "Horunka"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 14 19
+    days 21 65535
+    notice 450
+}
+
+moment "The beacon swallowed" {
+    title "The beacon swallowed"
+    describe "The beacon stone disappears a pace at a time into white air. What cannot be seen still feels solid beneath the hand."
+    location "East Hills"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 18
+    days 0 65535
+    notice 350
+    weather "fog"
+    keepsake "Beacon charcoal rubbing"
+}
+
+item "Beacon charcoal rubbing" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Copper at the rim" {
+    title "Copper at the rim"
+    describe "The floor rim shines like a newly struck coin at dusk. The light stays a little after the rest of the field goes grey."
+    location "West Field"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A distant bell arrives" {
+    title "A distant bell arrives"
+    describe "The mist brings a bell from a village that cannot be placed. Each note arrives with enough silence around it."
+    location "East Hills"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 16
+    days 56 65535
+    notice 450
+    weather "fog"
+}
+
+moment "The table with mismatched cups" {
+    title "The table with mismatched cups"
+    describe "Someone sets out six cups, each a different colour. Nobody at the table chooses the one they expected to like."
+    location "Horunka"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 23
+    days 0 65535
+    notice 350
+}
+
+moment "A song everyone almost knows" {
+    song #true
+    title "A song everyone almost knows"
+    describe "The room agrees on a chorus and disagrees on every verse. By the third round the wrong words have become the right ones."
+    location "Tolbana"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 23
+    days 28 65535
+    notice 350
+    keepsake "Song on a scrap"
+}
+
+item "Song on a scrap" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

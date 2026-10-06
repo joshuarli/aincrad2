@@ -20,13 +20,13 @@ spelled!(
     /// What an item is. A key, an ingredient, a food, a drink, a tool, a book and a
     /// furnishing each have a table of their own, keyed by the item, that says the rest.
     ItemKind { Material => "material", Weapon => "weapon", Armor => "armor", Consumable => "consumable", Page => "page", Guide => "guide", Prosthetic => "prosthetic",
-        Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing" }
+        Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing", Keepsake => "keepsake" }
 );
 spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon", Rare => "rare", Epic => "epic", Legendary => "legendary" });
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room, Deed }
+pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room, Deed, Moment }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMaterials, Meet, AskEscort, Commission, RaidSignup, Friend, AnnounceRaid }
 
@@ -235,7 +235,7 @@ definition!(CommitmentKindDef { name:String, grace_minutes:u16 });
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum ChronicleDomain {
     Location, Person, Item, ItemKind, Commitment, Fact, Monster, Boss, Combatant, DeathCause, Career, Goal, Condition, Pastime, Trait,
-    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet, Deed, Fortune,
+    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet, Deed, Fortune, Moment,
 }
 impl ChronicleDomain {
     pub const ALL: &'static [(Self, &'static str)] = &[
@@ -243,7 +243,7 @@ impl ChronicleDomain {
         (Self::Monster, "monster"), (Self::Boss, "boss"), (Self::Combatant, "combatant"), (Self::DeathCause, "death-cause"), (Self::Career, "career"), (Self::Goal, "goal"),
         (Self::Condition, "condition"), (Self::Pastime, "pastime"), (Self::Trait, "trait"), (Self::Role, "role"), (Self::Quest, "quest"), (Self::Skill, "skill"), (Self::Water, "water"),
         (Self::Chest, "chest"), (Self::Dwelling, "dwelling"), (Self::Trap, "trap"), (Self::HiddenRoom, "hidden-room"), (Self::Pattern, "pattern"), (Self::Method, "method"),
-        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"), (Self::Deed,"deed"), (Self::Fortune,"fortune"),
+        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"), (Self::Deed,"deed"), (Self::Fortune,"fortune"), (Self::Moment, "moment"),
     ];
     pub fn name(self) -> &'static str { Self::ALL[self as usize].1 }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().find(|(_, known)| *known == name).map(|(domain, _)| *domain) }
@@ -255,7 +255,7 @@ impl FactType {
             Self::Deed=>ChronicleDomain::Deed, Self::Location => ChronicleDomain::Location, Self::Item => ChronicleDomain::ItemKind, Self::Boss => ChronicleDomain::Boss, Self::Player => ChronicleDomain::Person,
             Self::Skill => ChronicleDomain::Skill, Self::Quest => ChronicleDomain::Quest, Self::Pattern => ChronicleDomain::Pattern, Self::Monster => ChronicleDomain::Monster,
             Self::Water => ChronicleDomain::Water, Self::Chest => ChronicleDomain::Chest, Self::Dwelling => ChronicleDomain::Dwelling, Self::Trap => ChronicleDomain::Trap,
-            Self::Room => ChronicleDomain::HiddenRoom, Self::Occupation => ChronicleDomain::Career,
+            Self::Moment => ChronicleDomain::Moment, Self::Room => ChronicleDomain::HiddenRoom, Self::Occupation => ChronicleDomain::Career,
             Self::Phase | Self::Aspect | Self::Bool | Self::Minutes | Self::Level | Self::Yield | Self::Col | Self::Time | Self::Opinion | Self::Power | Self::Proficiency | Self::Stock => return None,
         })
     }

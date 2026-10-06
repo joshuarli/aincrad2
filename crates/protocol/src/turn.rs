@@ -2,7 +2,7 @@
 
 use a2_base::ids::{
     BossId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
-    RecipeId, SkillId, StoryletId, VendorId, WaterId,
+    MomentId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
 use a2_base::{Lodging, Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
@@ -66,6 +66,10 @@ contract! {
     /// stop the acts after it.
     #[serde(rename_all = "kebab-case")]
     pub enum Act {
+        /// Name a discovery you were the first person in this world to see.
+        NameMoment { moment: MomentId, name: String },
+        /// Give a keepsake to someone standing beside you.
+        GiveKeepsake { item: ItemId, to: PlayerId },
         Buy { vendor: VendorId, item: ItemKindId, qty: u16 },
         Sell { vendor: VendorId, item: ItemKindId, qty: u16 },
         TakeQuest { quest: QuestId },
@@ -434,4 +438,13 @@ mod tests {
         let parsed: Turn = serde_json::from_str(doc).unwrap();
         assert_eq!(parsed, expected);
     }
+    #[test]
+    fn moments_and_keepsake_acts_use_the_shared_typed_wire_contract() {
+        let turn=Turn {acts:vec![Act::NameMoment {moment:MomentId(8),name:"A quiet corner".into()},Act::GiveKeepsake {item:ItemId(17),to:PlayerId(2)}],action:Action::Wait {minutes:1}};
+        let json=serde_json::to_value(&turn).unwrap();
+        assert_eq!(json["acts"][0],serde_json::json!({"name-moment":{"moment":8,"name":"A quiet corner"}}));
+        assert_eq!(json["acts"][1],serde_json::json!({"give-keepsake":{"item":17,"to":2}}));
+        assert_eq!(serde_json::from_value::<Turn>(json).unwrap(),turn);
+    }
+
 }

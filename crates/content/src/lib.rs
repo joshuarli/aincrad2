@@ -17,6 +17,8 @@ mod medicine;
 pub use medicine::{CarePlace, DressingDef, FoulDef, MedicineDef, QUALITIES};
 mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
+mod whimsy;
+pub use whimsy::*;
 mod chance;
 pub use chance::{ChanceRuleDef, DrawKind, GoodDraw};
 mod dungeon;
@@ -83,6 +85,9 @@ pub struct Content {
     pub fortunes: Vec<FortuneDef>,
     pub renown: RenownDef,
     pub storylets: Vec<StoryletDef>,
+    pub moments: Vec<MomentDef>,
+    pub ways_of_life: Vec<WayDef>,
+    pub whimsy: WhimsyDef,
     pub conditions: Vec<ConditionDef>,
     pub habits: Vec<HabitDef>,
     pub scales: Vec<ScaleDef>,
@@ -265,6 +270,7 @@ impl Content {
             materials_rules: MaterialsDef::default(),
             household: HouseholdDef::default(),
             crafting: CraftingDef::default(),
+            moments: Vec::new(), ways_of_life: Vec::new(), whimsy: WhimsyDef::default(),
             leisure: LeisureDef::default(),
             pastime_tastes: Vec::new(),
             lifestyles: Vec::new(),

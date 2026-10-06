@@ -680,6 +680,14 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     // not yet see: the maker looks again at once instead of going on with something
     // that may outlast the order.
     else if taking_work { action = Action::Wait { minutes: 1 }; }
+    if essential.len()<MAX_ACTS_PER_TURN&&let Some(moment)=view.me.whimsy.moments.iter().find(|moment|moment.can_name) {
+        essential.push(Act::NameMoment {moment:moment.moment,name:format!("{}'s {}",view.me.name,moment.title).chars().take(64).collect::<String>().trim_end().to_owned()});
+    }
+    if essential.len()<MAX_ACTS_PER_TURN&&let Some(keepsake)=view.me.whimsy.keepsakes.iter().find(|keepsake|!keepsake.given&&view.me.whimsy.keepsakes.iter().filter(|held|held.moment!=keepsake.moment).count()>0) {
+        if let Some(friend)=view.relationships.iter().find(|tie|tie.friend&&view.here.players.iter().any(|seen|seen.player==tie.player)) {
+            essential.push(Act::GiveKeepsake {item:keepsake.item,to:friend.player});
+        }
+    }
     Turn { acts: essential, action }
 }
 

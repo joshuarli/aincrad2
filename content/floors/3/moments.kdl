@@ -1,0 +1,392 @@
+pack "world"
+
+moment "Light under the roots" {
+    title "Light under the roots"
+    describe "Morning light enters a gap beneath the roots and comes out green. For a few steps the road has the colour of a leaf."
+    location "Rootway"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 15
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Green-light sketch"
+}
+
+item "Green-light sketch" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The forest exhales" {
+    title "The forest exhales"
+    describe "Mist draws away from the trunks in long slow ribbons. The forest seems to breathe out before the walkers do."
+    location "South Mistwood"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 12
+    days 0 65535
+    notice 350
+    weather "fog"
+    temperament "curiosity" at=350
+}
+
+moment "A bridge of joined fingers" {
+    title "A bridge of joined fingers"
+    describe "Two children hook their hands together above a puddle and invite a little boat through. The boat has an audience larger than its river."
+    location "Dessel"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 0 65535
+    notice 350
+}
+
+moment "The old tree's new branch" {
+    title "The old tree's new branch"
+    describe "A fresh branch on a hollow tree carries leaves brighter than every other crown. An old thing has found one more way to begin."
+    location "Moonroot Grove"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 7 65535
+    notice 450
+    weather "clear"
+    keepsake "Moonroot leaf"
+}
+
+item "Moonroot leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Water beads on a web" {
+    title "Water beads on a web"
+    describe "A web hangs with so many beads of water that the spider is invisible. Only the missing bead at the centre gives it away."
+    location "Spider Glade"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 13
+    days 0 65535
+    notice 350
+    weather "rain"
+    keepsake "Web bead sketch"
+}
+
+item "Web bead sketch" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A bench built around a root" {
+    title "A bench built around a root"
+    describe "The carpenter has left room for a living root through the bench. Sitting there means sharing a seat with the forest."
+    location "Zumfut"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 19
+    days 14 65535
+    notice 350
+}
+
+moment "The foxgloves lean together" {
+    title "The foxgloves lean together"
+    describe "Foxgloves bow toward one another across the track. Their bells shelter droplets that the rain can no longer reach."
+    location "Elf Frontier"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 17
+    days 14 65535
+    notice 450
+    weather "rain"
+    keepsake "Pressed foxglove"
+}
+
+item "Pressed foxglove" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The amber ant road" {
+    title "The amber ant road"
+    describe "Ants travel a bright seam in the bark in both directions. A fallen seed is carried home by an argument of six legs."
+    location "Rootway"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A hat on a fence post" {
+    title "A hat on a fence post"
+    describe "A lost hat has been placed on a fence post at exactly head height. Every passer-by greets it before noticing."
+    location "Dessel"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 18
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The fern uncurls" {
+    title "The fern uncurls"
+    describe "A fern's newest frond is still rolled as tightly as a letter. Beside it, yesterday's has opened far enough to read."
+    location "South Mistwood"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 15
+    days 35 65535
+    notice 450
+    weather "rain"
+    temperament "curiosity" at=350
+    keepsake "Fern rubbing"
+}
+
+item "Fern rubbing" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The last drip lasts" {
+    title "The last drip lasts"
+    describe "Rain has stopped, but a hollow root delivers one drop each long minute. Staying for the next is suddenly enough."
+    location "Moonroot Grove"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 12 18
+    days 42 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Moths at the green door" {
+    title "Moths at the green door"
+    describe "White moths gather around a painted green door instead of the lamp. Someone opens it very carefully from within."
+    location "Zumfut"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 19 23
+    days 49 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Wood sorrel's folded hands" {
+    title "Wood sorrel's folded hands"
+    describe "At evening the sorrel leaves fold inward. The little plants seem to have put their work away for the night."
+    location "South Mistwood"
+    occasion "forage"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 22
+    days 0 65535
+    notice 450
+    keepsake "Wood sorrel leaf"
+}
+
+item "Wood sorrel leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A mushroom makes a roof" {
+    title "A mushroom makes a roof"
+    describe "A red mushroom shelters a row of tiny flies from the rain. Each hangs upside down like a sleeper in a loft."
+    location "Rootway"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 7 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The berry left for a bird" {
+    title "The berry left for a bird"
+    describe "A single ripe berry remains beyond easy reach. A robin lands, takes it, and looks almost apologetic."
+    location "Elf Frontier"
+    occasion "forage"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 21 65535
+    notice 350
+    weather "clear"
+    temperament "curiosity" at=350
+    keepsake "Berry-stained leaf"
+}
+
+item "Berry-stained leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Silver on the underside" {
+    title "Silver on the underside"
+    describe "A fallen leaf is dull above and silver below. Turning it over seems to change the weather in the hand."
+    location "Moonroot Grove"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 17
+    days 56 65535
+    notice 450
+    weather "fog"
+    keepsake "Silver-backed leaf"
+}
+
+item "Silver-backed leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The branch chooses the current" {
+    title "The branch chooses the current"
+    describe "A bare branch caught in the reach moves with the current and returns. Its small yielding never becomes surrender."
+    location "South Mistwood"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 15
+    days 0 65535
+    notice 350
+}
+
+moment "A trout between roots" {
+    title "A trout between roots"
+    describe "A trout holds still between two submerged roots. The sunlight lays its scales across the water as though the fish were above it."
+    location "Dessel"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 12
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The black pool gives a moon" {
+    title "The black pool gives a moon"
+    describe "A moon appears in the dark pool before it rises above the trees. Everyone on the bank points downward first."
+    location "Moonroot Grove"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 20 23
+    days 35 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Pale trunks without ends" {
+    title "Pale trunks without ends"
+    describe "The pale trunks rise out of fog and vanish into it again. Their unseen crowns make the clearing feel like a hall."
+    location "South Mistwood"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 18
+    days 0 65535
+    notice 350
+    weather "fog"
+    keepsake "Pale trunk charcoal"
+}
+
+item "Pale trunk charcoal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Rain beyond the frontier" {
+    title "Rain beyond the frontier"
+    describe "Rain falls beyond a narrow clear gap in the trees. From this dry place its countless strikes make one soft sound."
+    location "Elf Frontier"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 18
+    days 7 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The clearing holds a birdcall" {
+    title "The clearing holds a birdcall"
+    describe "One bird calls from somewhere above the fog. The empty clearing gives the note back softer than it arrived."
+    location "South Mistwood"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 10
+    days 49 65535
+    notice 450
+    weather "fog"
+}
+
+moment "A fiddle mended with thread" {
+    song #true
+    title "A fiddle mended with thread"
+    describe "The fiddler's bow is tied with blue thread near the grip. Each tune sounds as though it is held together by the listeners too."
+    location "Dessel"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 23
+    days 14 65535
+    notice 350
+    keepsake "Blue bow thread"
+}
+
+item "Blue bow thread" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A story told to the fire" {
+    title "A story told to the fire"
+    describe "A traveller tells the hearth where they would be if they could leave. Other people turn their cups quietly in their hands."
+    location "Zumfut"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 23
+    days 63 65535
+    notice 350
+    weather "rain"
+}

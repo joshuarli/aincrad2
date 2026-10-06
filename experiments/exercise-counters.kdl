@@ -12,3 +12,13 @@ seen "renown.karma_max"
 seen "renown.kindest_mean_lean"
 seen "renown.cruellest_mean_lean"
 seen "renown.posted_boards"
+// Quiet discoveries are counted from completed episodes and recorded tellings.
+counter "whimsy.moments_found" rare=#false
+counter "whimsy.inspired_wonder" rare=#false
+counter "whimsy.inspired_stillness" rare=#false
+counter "whimsy.inspired_delight" rare=#false
+counter "whimsy.moment_place_told" rare=#false
+counter "whimsy.keepsakes_given" rare=#false
+counter "whimsy.ways_earned" rare=#false
+seen "whimsy.wanderers_moments_per_week_permille"
+seen "whimsy.stayers_moments_per_week_permille"

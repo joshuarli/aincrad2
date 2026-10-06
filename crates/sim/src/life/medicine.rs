@@ -565,7 +565,7 @@ impl World {
                         // As good as the eye that picked it: plain from anyone, better with practice.
                         let grade=u8::try_from((i64::from(a2_content::making::PLAIN)+mul_div(reach,1,step*2)-i64::from(rng.range(self,DrawKind::ForageGrade,member,0,2))).clamp(1,5)).expect("a grade fits");
                         match self.gain_graded(member,kind,grade,1, Some(crate::ledger::Source::Found)) {
-                            Ok(())=>{found+=1;let tally=&mut self.players[member.index()].medicine.tally;tally.foraged=tally.foraged.saturating_add(1);}
+                            Ok(())=>{self.note_first(member,a2_model::whimsy::First::Plant(kind));found+=1;let tally=&mut self.players[member.index()].medicine.tally;tally.foraged=tally.foraged.saturating_add(1);}
                             Err(_)=>{self.ledger.item_source(kind,crate::ledger::Source::Found,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);self.left_behind(member,location,kind);break;}
                         }
                     }

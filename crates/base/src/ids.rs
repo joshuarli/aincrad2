@@ -59,6 +59,7 @@ define_id!(TavernId(u16));
 define_id!(RelRuleId(u16));
 define_id!(DriftRuleId(u16));
 define_id!(StoryletId(u16));
+define_id!(MomentId(u16));
 define_id!(ConditionId(u16));
 define_id!(HabitId(u16));
 define_id!(ScaleId(u16));

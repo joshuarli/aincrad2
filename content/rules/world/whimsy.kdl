@@ -1,0 +1,195 @@
+pack "world"
+
+whimsy "rules" {
+    notice 500
+    chance 160
+    echo-chance 25
+    cooldown-minutes 1440
+    first-grade 4
+    echo-grade 1
+    keepsake-comfort 2
+}
+
+chance-draw "moment" {
+    lean 15
+    stream "moment"
+    good "success"
+}
+
+condition "inspired-wonder" {
+    title "Inspired by wonder"
+    slot "mood"
+    describe "Something unexpected has made learning feel like discovery again."
+    lasts-minutes 1440
+    graded #true
+    modifier stat="xp-gain" kind="scale" amount=30 per-level=#true
+    modifier stat="proficiency-gain:searching" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:combat" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:smithing" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:tailoring" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:carpentry" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:cooking" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:mixing" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:fishing" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:first-aid" kind="scale" amount=35 per-level=#true
+    modifier stat="proficiency-gain:foraging" kind="scale" amount=35 per-level=#true
+}
+condition "inspired-stillness" {
+    title "Inspired by stillness"
+    slot "mood"
+    describe "A little quiet has stayed with the person, easing the day and deepening rest."
+    lasts-minutes 1440
+    graded #true
+    modifier stat="stress-fade" kind="scale" amount=50 per-level=#true
+    modifier stat="rest-rate" kind="scale" amount=35 per-level=#true
+}
+condition "inspired-delight" {
+    title "Inspired by delight"
+    slot "mood"
+    describe "Ordinary company feels warmer and the right words come more readily."
+    lasts-minutes 1440
+    graded #true
+    modifier stat="warmth-gain" kind="scale" amount=40 per-level=#true
+    modifier stat="persuasion" kind="flat" amount=1 per-level=#true
+}
+
+fact "moment-place" {
+    args "moment"
+    value "location"
+    truth "moment-place"
+    secrecy 100
+    news 800
+    decay-per-day 0
+    price 12
+    lie-allowed #true
+    track #true
+    floor 0
+    cap 72
+}
+
+verb "name-moment" {
+    kind "act"
+    resolver "name-moment"
+    describe "Name a moment you found before anyone else, once."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "moment-named"
+}
+verb "give-keepsake" {
+    kind "act"
+    resolver "give-keepsake"
+    describe "Give a keepsake and its story to someone beside you."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns "moment-place"
+    chronicle "keepsake-given"
+}
+
+chronicle "moment-found" {
+    significance 420
+    template "{finder} stopped in {loc} and discovered {moment}."
+    actor "finder"
+    value "moment" type="moment"
+    item "keepsake" optional=#true
+    caused
+    karma "finder" 5
+}
+chronicle "moment-echo" {
+    significance 60
+    template "{finder} found a faint echo of {moment} in {loc}."
+    actor "finder"
+    value "moment" type="moment"
+    caused
+}
+chronicle "moment-shared" {
+    significance 450
+    template "{finder} and {companion} shared {moment} in {loc}."
+    actor "finder"
+    actor "companion"
+    value "moment" type="moment"
+    caused
+    karma "finder" 5
+    karma "companion" 5
+}
+chronicle "moment-named" {
+    significance 400
+    template "{finder} gave a personal name to {moment}, the discovery they found first."
+    actor "finder"
+    value "moment" type="moment"
+    caused
+}
+chronicle "keepsake-given" {
+    significance 450
+    template "{giver} gave {keepsake} to {recipient}, carrying the story of {moment}."
+    actor "giver"
+    actor "recipient"
+    item "keepsake"
+    value "moment" type="moment"
+    caused
+}
+chronicle "way-earned" {
+    significance 420
+    template "A widening journal made {who} {way}, at level {level}."
+    actor "who"
+    value "way" type="trait"
+    second "level" type="number"
+    caused
+}
+chronicle "way-lost" {
+    significance 250
+    template "Without new discoveries, {who}'s {way} faded to level {level}."
+    actor "who"
+    value "way" type="trait"
+    second "level" type="number"
+    caused
+}
+
+rel-rule "moment-shared" {
+    trust 5
+    affinity 35
+    respect 5
+    familiarity 25
+    memory #true
+}
+memory "moment-shared" {}
+rel-rule "keepsake-given" {
+    trust 8
+    affinity 45
+    respect 5
+    familiarity 15
+    memory #true
+}
+memory "keepsake-given" {}
+
+
+template "biography-moment-found" {
+    text "Stopped in {location} and found {moment}. {wonder}"
+    many "Found {moment} in {location}. {wonder}"
+}
+template "biography-moment-shared" {
+    text "Shared {moment} with {other} in {location}."
+    many "Shared {moment} with {other} in {location}."
+}
+template "biography-moment-named" {
+    text "Found {moment} before anyone else and named it {name}."
+    many "Found {moment} before anyone else and named it {name}."
+}
+template "biography-keepsake-given" {
+    text "Gave {thing} to {other}, with the story of {moment}."
+    many "Gave {thing} to {other}, with the story of {moment}."
+}
+template "biography-keepsake-received" {
+    text "Received {thing} from {other}, with the story of {moment}."
+    many "Received {thing} from {other}, with the story of {moment}."
+}
+template "biography-way-earned" {
+    text "A broadening journal made them {way}, at level {level}."
+    many "A broadening journal made them {way}, at level {level}."
+}
+template "biography-way-lost" {
+    text "Their {way} way of life faded to level {level} without new experience."
+    many "Their {way} way of life faded to level {level} without new experience."
+}

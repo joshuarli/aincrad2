@@ -181,6 +181,7 @@ impl World {
         let lucky=i64::from(rng.roll(self,DrawKind::FishGrade,id,Permille::new(i32::from(rules.grade_luck))));
         let earned=(1+mul_div(proficiency-i64::from(line.min_proficiency),1,i64::from(rules.grade_step))+i64::from(shift)).clamp(1,4);
         let grade=u8::try_from(earned+lucky).expect("a grade fits");
+        self.note_first(id,a2_model::whimsy::First::Fish(line.fish));
         // A fish there is no room for goes back, and the water keeps it.
         let kept=self.add_graded(id,line.fish,grade,1, Some(crate::ledger::Source::Found)).is_ok();if !kept {self.ledger.item_source(line.fish,crate::ledger::Source::Found,1);self.ledger.item_loss(line.fish,crate::ledger::Loss::Discarded,1);}
         if kept {

@@ -263,6 +263,7 @@ contract! {
         pub heir: Option<PlayerId>,
         pub leisure: LeisureStatus,
         pub medicine: MedicineStatus,
+        pub whimsy: WhimsyStatus,
     }
 
     pub struct TraitStatus { pub kind: TraitId, pub value: Permille }
@@ -580,6 +581,16 @@ contract! {
         pub learned: Vec<BeliefStatus>,
         pub events: Vec<String>,
     }
+
+    #[serde(rename_all = "kebab-case")]
+    pub enum JournalSubject {
+        Moment(a2_base::ids::MomentId), Dish(ItemKindId), Fish(ItemKindId), Plant(ItemKindId), Place(LocationId), Song(a2_base::ids::MomentId), Keepsake(a2_base::ids::MomentId),
+    }
+    pub struct FirstStatus { pub subject: JournalSubject, pub day: u32, pub title: String }
+    pub struct KnownMoment { pub moment: a2_base::ids::MomentId, pub title: String, pub describe: String, pub first_finder: Option<PlayerId>, pub name: Option<String>, pub can_name: bool }
+    pub struct KeepsakeStatus { pub item: ItemId, pub moment: a2_base::ids::MomentId, pub title: String, pub given: bool }
+    #[derive(Default)]
+    pub struct WhimsyStatus { pub journal: Vec<FirstStatus>, pub ways: Vec<SheetTrait>, pub moments: Vec<KnownMoment>, pub keepsakes: Vec<KeepsakeStatus> }
 
     pub struct JournalEntry {
         pub event: EventId,

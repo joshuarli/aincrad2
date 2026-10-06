@@ -288,6 +288,22 @@ impl Context<'_> {
         let kind=self.kind(event);let primary=event.actors.first().copied()?;
         let personal=primary==player;
         match kind {
+            "moment-found"|"moment-shared"|"moment-named"|"keepsake-given"=>{
+                let moment=self.content.moments.get(usize::try_from(event.value).ok()?)?;
+                let mut values=vec![("{moment}",moment.title.clone().into()),("{wonder}",moment.describe.clone().into())];
+                let template=match kind {
+                    "moment-found" if personal=>"biography-moment-found",
+                    "moment-shared" if event.actors.contains(&player)=>{let other=event.actors.iter().copied().find(|&id|id!=player)?;values.push(("{other}",self.player(other)));"biography-moment-shared"},
+                    "moment-named" if personal=>{values.push(("{name}",self.world.moments[moment.id.index()].name.clone()?.into()));"biography-moment-named"},
+                    "keepsake-given" if event.actors.contains(&player)=>{let other=event.actors.iter().copied().find(|&id|id!=player)?;values.push(("{other}",self.player(other)));values.push(("{thing}",self.named_kind(event)));if personal {"biography-keepsake-given"}else{"biography-keepsake-received"}},
+                    _=>return None,
+                };
+                Some((self.point(event,template,&values),Emphasis::Recognition,if kind=="keepsake-given"||kind=="moment-shared" {Theme::Company}else{Theme::Discovery}))
+            },
+            "way-earned"|"way-lost" if personal=>{
+                let held=self.content.traits.get(usize::try_from(event.value).ok()?)?;
+                Some((self.point(event,if kind=="way-earned" {"biography-way-earned"}else{"biography-way-lost"},&[("{way}",Told::naming(&held.title.to_lowercase(),Entity::Trait(held.id))),("{level}",event.second?.to_string().into())]),Emphasis::Recognition,Theme::Living))
+            },
             "death"|"near-death" if personal=>{
                 let causes=self.causes(event);let harm=causes.iter().rev().find(|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
                 // A death no fight ended is told as what it was.

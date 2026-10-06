@@ -75,6 +75,8 @@ impl World {
         let location=self.players[id.index()].body.location;
         let retired=match &act {Act::Buy {vendor,item,..}|Act::Sell {vendor,item,..}=>self.content.is_retired(*vendor)||self.content.is_retired(*item),Act::BuyStock {vendor,..}|Act::SellStock {vendor,..}=>self.content.is_retired(*vendor),Act::TakeQuest {quest}|Act::TurnIn {quest}=>self.content.is_retired(*quest),Act::Use {kind,..}=>self.content.is_retired(*kind),Act::SetSkillSlot {skill,..}=>self.content.is_retired(*skill),Act::NpcService {vendor,..}=>self.content.is_retired(*vendor),Act::AnnounceRaid {boss,at,..}=>self.content.is_retired(*boss)||self.content.is_retired(*at),Act::Tell {facts,..}=>facts.iter().any(|f|self.content.is_retired(f.fact.kind)),_=>false};if retired{return Err(Failure::TargetUnavailable);}
         match act.clone() {
+            Act::NameMoment {moment,name}=>self.name_moment(id,moment,&name)?,
+            Act::GiveKeepsake {item,to}=>self.give_keepsake(id,item,to)?,
             Act::Buy {vendor,item,qty} if self.content.material(item).is_some()=>self.buy_bulk(id,vendor,item,qty)?,
             Act::Buy {vendor,item,qty}=>{if let Some(bought)=self.buy_fare(id,vendor,item,qty) {return bought;}
             if let Some(bought)=self.buy_estate(id,vendor,item,qty){return bought;}
@@ -181,6 +183,7 @@ impl World {
             FactType::Room=>index.is_some_and(|i|i<self.content.hidden_rooms.len()),
             FactType::Deed=>index.is_some_and(|i|i<self.content.deeds.len()),
             FactType::Dwelling=>index.is_some_and(|i|i<self.content.dwellings.len()),
+            FactType::Moment=>index.is_some_and(|i|i<self.content.moments.len()),
             FactType::Player=>index.is_some_and(|i|i<self.players.len()),
             FactType::Skill=>index.is_some_and(|i|i<self.content.skills.len()),
             FactType::Quest=>index.is_some_and(|i|i<self.content.quests.len()),
@@ -392,6 +395,7 @@ impl World {
             Action::Fish {water,..}=>{let result=self.complete_fish(id,water,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
             Action::Relax {pastime,..}=>{let result=self.complete_relax(id,pastime,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
         }
+        self.complete_whimsy(&members,&activity.action,activity.id);
         self.finish_episode(id,activity,minutes,wins,before);
     }
     fn note_completion(&mut self,result:&Result<(),Failure>) {self.tallies.note(crate::instrumentation::Stage::ResolverCompletion,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));}

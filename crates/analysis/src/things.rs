@@ -298,6 +298,7 @@ impl Things {
             let found = match content.runtime.chronicle_name(other.kind) {
                 Some(N::LootAfterDeath) => other.actors.get(1).map(|dead| How::FromTheDead { dead: *dead }),
                 Some(N::EstateBought) => other.actors.get(1).map(|of| How::Estate { of: *of, col: u32::try_from(other.value).unwrap_or(0) }),
+                Some(N::KeepsakeGiven) => Some(How::Given),
                 Some(N::BookLent) => Some(How::Lent),
                 Some(N::BookReturned) => Some(How::Returned),
                 Some(N::BookSold | N::GuideSold) => Some(How::Sold { col: u32::try_from(other.value).unwrap_or(0) }),
@@ -366,6 +367,7 @@ impl Things {
         if let Some(bought) = at_first(N::Buy).next() && let Some(by) = bought.actors.first() {
             return found(Came::Bought { by: *by, col: u32::try_from(bought.value).unwrap_or(0) }, Some(bought), at_first(N::BookBought).map(|event| event.id).collect());
         }
+        if let Some(came_on)=at_first(N::MomentFound).next()&&let Some(by)=came_on.actors.first() {return found(Came::Found {by:*by},Some(came_on),Vec::new());}
         if let Some(came_on) = at_first(N::BookFound).next() && let Some(by) = came_on.actors.first() { return found(Came::Found { by: *by }, Some(came_on), Vec::new()); }
         match first {
             Some(of) if piece.created.0 == 0 => found(Came::Kit { of }, None, Vec::new()),

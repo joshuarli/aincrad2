@@ -17,6 +17,7 @@ mod things;
 mod ties;
 mod timeline;
 mod why;
+mod whimsy;
 
 fn render(saved:&SavedRun)->String { super::fragments::expand_for_test(&compact_render(saved)) }
 
@@ -1024,7 +1025,7 @@ fn person_stats(content:&a2_content::Content)->Vec<a2_content::stats::Stat> {
     for stat in &stats {
         match stat {
             Stat::FatigueRate|Stat::RestRate|Stat::MendingRate|Stat::HpRecovery|Stat::StressGain|Stat::StressGainFrom(_)|Stat::StressFade|Stat::ShakenAt|Stat::LeisureNeed|Stat::WarmthGain|Stat::Persuasion|Stat::ComfortNeed
-            |Stat::Speed(_)|Stat::HabitGain(_)|Stat::Fight(_)|Stat::XpGain|Stat::ProficiencyGain(_)|Stat::FamilyGain(_)|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle|Stat::Reach(_)|Stat::Yield(_)|Stat::Enjoys(_)|Stat::EnjoysFood(_)|Stat::AlcoholTolerance=>{},
+            |Stat::Speed(_)|Stat::HabitGain(_)|Stat::Fight(_)|Stat::XpGain|Stat::ProficiencyGain(_)|Stat::FamilyGain(_)|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle|Stat::Reach(_)|Stat::Yield(_)|Stat::Enjoys(_)|Stat::EnjoysFood(_)|Stat::AlcoholTolerance|Stat::Notice=>{},
         }
     }
     stats

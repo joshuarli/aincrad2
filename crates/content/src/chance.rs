@@ -43,7 +43,8 @@ spelled!(
         Stranger => "stranger",
         Meeting => "meeting",
         Gossip => "gossip",
-        Fortune => "fortune", FortuneKind => "fortune-kind", FortuneChoice => "fortune-choice"
+        Fortune => "fortune", FortuneKind => "fortune-kind", FortuneChoice => "fortune-choice",
+        Moment => "moment"
     }
 );
 spelled!(

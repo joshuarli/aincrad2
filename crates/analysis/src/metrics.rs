@@ -47,6 +47,33 @@ pub fn low_risk_town_stayers(world:&World,content:&Content)->Vec<PlayerId> {
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
+    for (key,name) in [("moments_found","moment-found"),("moment_echoes","moment-echo"),("moments_shared","moment-shared"),("names_given","moment-named"),("keepsakes_given","keepsake-given"),("ways_earned","way-earned")] {
+        values.insert(format!("whimsy.{key}"),i64::try_from(world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count()).expect("event count fits"));
+    }
+    for flavour in a2_content::Inspiration::ALL {
+        let count=world.chronicle.iter().filter(|event|matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"moment-found"|"moment-echo")&&content.moments[usize::try_from(event.value).expect("moment id is nonnegative")].flavour==*flavour).count();
+        values.insert(format!("whimsy.inspired_{}",flavour.name()),i64::try_from(count).expect("inspirations fit"));
+    }
+    let told=content.runtime.fact(a2_content::runtime::FactName::MomentPlace).map_or(0,|kind|world.propagation.iter().filter(|record|record.key.kind==kind&&matches!(record.source,a2_sim::Source::Told(_))).count());
+    values.insert("whimsy.moment_place_told".into(),i64::try_from(told).expect("tellings fit"));
+    let mut travel=vec![0u32;world.players.len()];let mut moments=vec![0u32;world.players.len()];
+    for event in &world.chronicle {
+        match content.chronicle_kinds[event.kind.index()].name.as_str() {
+            "travel-arrived"=>for actor in &event.actors {travel[actor.index()]+=1;},
+            "moment-found"|"moment-echo"=>if let Some(actor)=event.actors.first() {moments[actor.index()]+=1;},
+            _=>{},
+        }
+    }
+    let tenth=usize::try_from(a2_base::fixed::ceil_div(i64::try_from(world.players.len()).expect("population fits"),10)).expect("tenth fits");
+    for (name,wandering) in [("wanderers",true),("stayers",false)] {
+        let mut people:Vec<_>=world.players.iter().map(|player|player.id).collect();
+        people.sort_by_key(|id|(if wandering {u32::MAX-travel[id.index()]}else{travel[id.index()]},*id));
+        let found:i64=people.iter().take(tenth).map(|id|i64::from(moments[id.index()])).sum();
+        let lived:i64=people.iter().take(tenth).map(|id|i64::from(match world.players[id.index()].life {a2_sim::Life::Alive=>world.time.0,a2_sim::Life::Dead {at,..}=>at.0})).sum();
+        let key=format!("whimsy.{name}_moments_per_week_permille");
+        if lived>0 {values.insert(key,mul_div(found*1000,7*i64::from(a2_base::time::MINUTES_PER_DAY),lived));}else{metrics.unavailable.push(key);}
+    }
+    values.insert("whimsy.journal_firsts".into(),i64::try_from(world.players.iter().map(|player|player.whimsy.journal.len()).sum::<usize>()).expect("firsts fit"));
     values.insert("funnel.schema_version".into(),i64::from(a2_sim::instrumentation::SCHEMA_VERSION));
     values.insert("funnel.boss_count".into(),i64::try_from(content.bosses.len()).expect("boss count fits metrics"));
     for stage in a2_sim::instrumentation::Stage::ALL {

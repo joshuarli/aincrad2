@@ -107,6 +107,7 @@ impl Reader<'_> {
             FactType::Quest=>named(index.and_then(|index|content.quests.get(index)).map(|quest|&quest.name)),
             FactType::Monster=>named(index.and_then(|index|content.monsters.get(index)).map(|monster|&monster.name)),
             FactType::Water=>named(index.and_then(|index|content.waters.get(index)).map(|water|&water.name)),
+            FactType::Moment=>named(index.and_then(|index|content.moments.get(index)).map(|moment|&moment.title)),
             FactType::Dwelling=>named(index.and_then(|index|content.dwellings.get(index)).map(|dwelling|&dwelling.name)),
             FactType::Pattern=>named(index.and_then(|index|content.patterns.get(index)).map(|pattern|&pattern.name)),
             FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
@@ -165,6 +166,11 @@ impl Reader<'_> {
                 format!("{}{} ({})",def.title,if def.graded {format!(" {}",scales::numeral(held.grade))} else {String::new()},scales::time_left(held.until.0.saturating_sub(self.now().0)))
             })));
             lines.extend(me.conditions.iter().map(|held|{let def=&content.conditions[held.kind.index()];format!("  {}: {}",def.title,def.describe)}));
+        }
+        if !me.whimsy.journal.is_empty() {
+            lines.push(format!("Journal: {} different firsts · {}",me.whimsy.journal.len(),each(&me.whimsy.ways,|way|format!("{} level {}",content.traits[way.kind.index()].title,way.level))));
+            lines.extend(me.whimsy.moments.iter().map(|moment|format!("  Moment {}: {}. {}{}",moment.moment.0,moment.name.as_deref().unwrap_or(&moment.title),moment.describe,if moment.can_name {" (you found it first and may name it)"}else{""})));
+            lines.extend(me.whimsy.keepsakes.iter().map(|held|format!("  Keepsake item {}: {} (moment {})",held.item.0,held.title,held.moment.0)));
         }
         if !me.habits.is_empty() {lines.push(format!("Habits: {}",each(&me.habits,|known|format!("{} {}",content.habits[known.kind.index()].title,self.read(ScaleName::Habit,i32::from(known.level))))));}
         if !me.skills.is_empty() {lines.push(format!("Skills: {}",each(&me.skills,|held|format!("slot {} {} {}",held.slot,content.skills[held.skill.index()].name,self.read(ScaleName::SkillProficiency,i32::from(held.proficiency.get()))))));}

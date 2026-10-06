@@ -14,6 +14,7 @@ pub mod larder;
 pub mod water;
 pub mod home;
 pub mod leisure;
+pub mod whimsy;
 pub mod apothecary;
 pub mod lots;
 pub use apothecary::{Apothecary, Shelf};
@@ -36,6 +37,7 @@ impl World {
         self.day_home();
         self.day_leisure();
         self.day_medicine();
+        self.day_whimsy();
     }
     /// What daily life gives a person as they enter the world, once everyone is in it.
     pub(crate) fn life_spawn(&mut self,player:PlayerId) {
@@ -72,6 +74,7 @@ impl World {
         self.validate_apothecary()?;
         self.validate_lots()?;
         self.validate_medicine()?;
+        self.validate_whimsy()?;
         self.validate_leisure()
     }
 }

@@ -24,7 +24,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::{declarations,export_facet,ways,Declared,numeric_declarations,NumericDeclared,NumericField,NumericSlot};
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","deed","fortune-kind"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","deed","fortune-kind","moment"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }

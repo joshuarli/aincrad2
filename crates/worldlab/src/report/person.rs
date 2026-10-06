@@ -10,6 +10,7 @@ mod expeditions;
 mod equipment;
 mod belt;
 mod pack;
+mod whimsy;
 
 struct Section {
     title:&'static str,
@@ -24,6 +25,7 @@ const SECTIONS:&[Section]=&[
     Section {title:"People who mattered",render:|ctx,id,_|ctx.ties_of(id)},
     Section {title:"What they knew",render:|ctx,id,_|ctx.knowledge_of(id)},
     Section {title:"Lifeline",render:|ctx,id,title|ctx.person_lifeline(id,title)},
+    Section {title:"Journal of firsts",render:|ctx,id,title|ctx.person_whimsy(id,title)},
     Section {title:"Life story",render:|ctx,id,title|ctx.person_story(id,title)},
     Section {title:"Notable works",render:|ctx,id,title|ctx.person_works(id,title)},
     Section {title:"Expeditions",render:|ctx,id,title|ctx.person_expeditions(id,title)},

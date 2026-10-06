@@ -37,6 +37,7 @@ names!(FactName {
     KeySource => "key-source",
     LocationExists => "location-exists",
     MarketPrice => "market-price",
+    MomentPlace => "moment-place",
     MonsterTechnique => "monster-technique",
     PlayerSkill => "player-skill",
     QuestAvailable => "quest-available",
@@ -57,6 +58,13 @@ names!(FactName {
 });
 
 names!(ChronicleName {
+    MomentFound => "moment-found",
+    MomentEcho => "moment-echo",
+    MomentShared => "moment-shared",
+    MomentNamed => "moment-named",
+    KeepsakeGiven => "keepsake-given",
+    WayEarned => "way-earned",
+    WayLost => "way-lost",
     FloorReached => "floor-reached",
     ExpeditionEnded => "expedition-ended",
     TrapSpotted => "trap-spotted",
@@ -302,6 +310,8 @@ names!(DriftName {
 });
 
 names!(RelRuleName {
+    MomentShared => "moment-shared",
+    KeepsakeGiven => "keepsake-given",
     Abandoned => "abandoned",
     BossClear => "boss-clear",
     CommitmentBroken => "commitment-broken",
@@ -404,12 +414,14 @@ names!(VerbName {
     Fish => "fish",
     Forage => "forage",
     Furnish => "furnish",
+    GiveKeepsake => "give-keepsake",
     HangOut => "hang-out",
     Hunt => "hunt",
     LeaveParty => "leave-party",
     Make => "make",
     MoveOut => "move-out",
     NameHeir => "name-heir",
+    NameMoment => "name-moment",
     NpcService => "npc-service",
     Practise => "practise",
     Propose => "propose",
@@ -581,6 +593,7 @@ names!(Truth {
     KeySource => "key-source",
     LocationExists => "location-exists",
     MarketPrice => "market-price",
+    MomentPlace => "moment-place",
     MonsterTechnique => "monster-technique",
     PlayerSkill => "player-skill",
     QuestAvailable => "quest-available",
@@ -610,12 +623,14 @@ names!(Resolver {
     Fish => "fish",
     Forage => "forage",
     Furnish => "furnish",
+    GiveKeepsake => "give-keepsake",
     HangOut => "hang-out",
     Hunt => "hunt",
     LeaveParty => "leave-party",
     Make => "make",
     MoveOut => "move-out",
     NameHeir => "name-heir",
+    NameMoment => "name-moment",
     NpcService => "npc-service",
     Practise => "practise",
     Propose => "propose",
@@ -801,6 +816,7 @@ impl Content {
 
     pub fn resolved_runtime(&self) -> Result<RuntimeRefs, String> {
         self.validate_chronicle_schemas()?;
+        for (index,moment) in self.moments.iter().enumerate() {if moment.id.index()!=index {return Err(format!("moment id is not its table index: {}",moment.name));}}
         let mut runtime = RuntimeRefs::default();
         macro_rules! resolve {
             ($field:ident, $kind:ident, $ids:ident $(, $names:ident)?) => {{
@@ -890,7 +906,7 @@ impl Content {
             ChronicleDomain::Monster => self.monsters.len(), ChronicleDomain::Boss => self.bosses.len(),
             // One fight target, bosses after monsters; a death's cause adds the four ways to die outside a fight.
             ChronicleDomain::Combatant => self.monsters.len() + self.bosses.len(), ChronicleDomain::DeathCause => self.monsters.len() + self.bosses.len() + DEATHS_OUTSIDE_A_FIGHT.len(),
-            ChronicleDomain::Career => self.careers.len(), ChronicleDomain::Goal => self.goals.len(), ChronicleDomain::Condition => self.conditions.len(),
+            ChronicleDomain::Moment => self.moments.len(), ChronicleDomain::Career => self.careers.len(), ChronicleDomain::Goal => self.goals.len(), ChronicleDomain::Condition => self.conditions.len(),
             ChronicleDomain::Pastime => self.pastimes.len(), ChronicleDomain::Trait => self.traits.len(), ChronicleDomain::Role => self.rel_rules.len(),
             // Errands are taken and turned in as quests are, under the ids that follow the quests'.
             ChronicleDomain::Quest => self.quests.len() + self.errands.len(), ChronicleDomain::Skill => self.skills.len(), ChronicleDomain::Water => self.waters.len(),
@@ -911,7 +927,7 @@ impl Content {
             ChronicleDomain::Monster => self.monsters[index].name.clone(), ChronicleDomain::Boss => self.bosses[index].name.clone(),
             ChronicleDomain::Combatant => combatant(index),
             ChronicleDomain::DeathCause => index.checked_sub(self.monsters.len() + self.bosses.len()).map_or_else(|| combatant(index), |outside| DEATHS_OUTSIDE_A_FIGHT[outside].to_owned()),
-            ChronicleDomain::Career => self.careers[index].name.clone(), ChronicleDomain::Goal => self.goals[index].name.clone(), ChronicleDomain::Condition => self.conditions[index].title.clone(),
+            ChronicleDomain::Moment => format!("{}: {}",self.moments[index].title,self.moments[index].describe), ChronicleDomain::Career => self.careers[index].name.clone(), ChronicleDomain::Goal => self.goals[index].name.clone(), ChronicleDomain::Condition => self.conditions[index].title.clone(),
             ChronicleDomain::Pastime => self.pastimes[index].name.clone(), ChronicleDomain::Trait => self.traits[index].title.clone(), ChronicleDomain::Role => self.rel_rules[index].name.clone(),
             ChronicleDomain::Quest => self.quests.get(index).map_or_else(|| self.errands[index - self.quests.len()].title.clone(), |quest| quest.name.clone()),
             ChronicleDomain::Skill => self.skills[index].name.clone(), ChronicleDomain::Water => self.waters[index].name.clone(), ChronicleDomain::Chest => self.chests[index].name.clone(),
@@ -966,6 +982,10 @@ impl Content {
 
     /// Compiled playable packs must supply the names implemented by the runtime.
     pub fn validate_runtime(&self) -> Result<(), String> {
+        if !self.moments.is_empty() {
+            for name in [ChronicleName::MomentFound,ChronicleName::MomentEcho,ChronicleName::MomentShared,ChronicleName::MomentNamed,ChronicleName::KeepsakeGiven,ChronicleName::WayEarned,ChronicleName::WayLost] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
+            if self.runtime.fact(FactName::MomentPlace).is_none()||!self.chance_rules.iter().any(|row|row.kind==crate::DrawKind::Moment) {return Err("moments need a place fact and a moment chance rule".into());}
+        }
         if self.runtime.commitment(CommitmentName::RaidSignUp).is_none() { return Err("missing runtime commitment raid-sign-up".into()); }
         for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidOrganizer, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
         for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::HuntEpisode, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart, ChronicleName::FinestYet,

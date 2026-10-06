@@ -1,0 +1,102 @@
+pack "world"
+
+trait "cultured" {
+    family "lifestyle"
+    title "Cultured"
+    describe "A broad life makes new lessons easier and company less brittle."
+    weight 0
+    levels "Cultured" "Practised Cultured" "Seasoned Cultured" "Devoted Cultured" "Accomplished Cultured"
+    earned-by "6 different journal firsts earn a first level; each 4 more another. New experience sustains it; three weeks without it lose a level."
+    modifier stat="xp-gain" kind="scale" amount=15 per-level=#true
+    modifier stat="warmth-gain" kind="scale" amount=20 per-level=#true
+    modifier stat="shaken-at" kind="flat" amount=1 per-level=#true
+}
+
+way-of-life "cultured" {
+    trait "cultured"
+    first 6
+    step 4
+    fade-days 21
+}
+
+trait "naturalist" {
+    family "lifestyle"
+    title "Naturalist"
+    describe "Knows more plants and fish, reads signs in the country, and notices quiet things."
+    weight 0
+    levels "Naturalist" "Practised Naturalist" "Seasoned Naturalist" "Devoted Naturalist" "Accomplished Naturalist"
+    earned-by "3 different journal firsts earn a first level; each 3 more another. New experience sustains it; three weeks without it lose a level."
+    modifier stat="notice" kind="flat" amount=35 per-level=#true
+    modifier stat="yield:foraging" kind="scale" amount=25 per-level=#true
+    modifier stat="reach:searching" kind="scale" amount=15 per-level=#true
+    modifier stat="perception" kind="flat" amount=1 per-level=#true
+}
+
+way-of-life "naturalist" {
+    trait "naturalist"
+    first 3
+    step 3
+    fade-days 21
+}
+
+trait "gourmand" {
+    family "lifestyle"
+    title "Gourmand"
+    describe "Has tasted enough different dishes to take a little more from a good meal."
+    weight 0
+    levels "Gourmand" "Practised Gourmand" "Seasoned Gourmand" "Devoted Gourmand" "Accomplished Gourmand"
+    earned-by "3 different journal firsts earn a first level; each 3 more another. New experience sustains it; three weeks without it lose a level."
+    modifier stat="enjoys:fish" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:red-meat" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:sweet" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:fowl" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:greens" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:mushroom" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:grain" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:dairy" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:fruit" kind="scale" amount=30 per-level=#true
+    modifier stat="enjoys:spice" kind="scale" amount=30 per-level=#true
+}
+
+way-of-life "gourmand" {
+    trait "gourmand"
+    first 3
+    step 3
+    fade-days 21
+}
+
+trait "rambler" {
+    family "lifestyle"
+    title "Rambler"
+    describe "Has stood in new places and remembers why a road can be worth taking."
+    weight 0
+    levels "Rambler" "Practised Rambler" "Seasoned Rambler" "Devoted Rambler" "Accomplished Rambler"
+    earned-by "4 different journal firsts earn a first level; each 4 more another. New experience sustains it; three weeks without it lose a level."
+    modifier stat="notice" kind="flat" amount=25 per-level=#true
+    modifier stat="fatigue-rate" kind="scale" amount=-10 per-level=#true
+}
+
+way-of-life "rambler" {
+    trait "rambler"
+    first 4
+    step 4
+    fade-days 21
+}
+
+trait "collector" {
+    family "lifestyle"
+    title "Collector"
+    describe "Small things have become a collection of days worth keeping."
+    weight 0
+    levels "Collector" "Practised Collector" "Seasoned Collector" "Devoted Collector" "Accomplished Collector"
+    earned-by "3 different journal firsts earn a first level; each 3 more another. New experience sustains it; three weeks without it lose a level."
+    modifier stat="stress-fade" kind="scale" amount=15 per-level=#true
+    modifier stat="belief-capacity" kind="flat" amount=1 per-level=#true
+}
+
+way-of-life "collector" {
+    trait "collector"
+    first 3
+    step 3
+    fade-days 21
+}

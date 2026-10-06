@@ -103,6 +103,7 @@ pub struct Player {
     pub map:crate::map::Map,
     pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
     pub episode_damage:u32, pub episode_remedies:u16,
+    pub whimsy:a2_model::whimsy::Whimsy,
     pub fighting:FightingCarry, pub nerve:crate::life::leisure::Nerve,
     pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
     pub cognition:crate::cognition_metrics::CognitionMetrics,

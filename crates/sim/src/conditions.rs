@@ -13,7 +13,7 @@ use crate::state::*;
 pub(crate) use a2_model::reckon::{stat_of};
 
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
-    stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+    stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
 }
 /// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
 fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {

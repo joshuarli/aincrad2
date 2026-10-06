@@ -140,6 +140,7 @@ impl World {
         let truth=self.content.runtime.truth(key.kind)?;
         match truth {
             // Every kind of monster has a way of fighting that can be learned: there is something to know.
+            Truth::MomentPlace=>self.content.moments.get(key.a as usize).map(|row|i32::from(row.location.0)),
             Truth::MonsterTechnique=>Some(1),
             Truth::ZoneVenom=>self.venom_truth(key.a),
             Truth::LocationExists=>self.content.locations.get(usize::try_from(key.a).ok()?).map(|_|1),
@@ -988,7 +989,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Trap=>value<(content.traps.len() as u32),FactType::Room=>value<(content.hidden_rooms.len() as u32),FactType::Deed=>value<(content.deeds.len() as u32),FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Trap=>value<(content.traps.len() as u32),FactType::Moment=>value<(content.moments.len() as u32),FactType::Room=>value<(content.hidden_rooms.len() as u32),FactType::Deed=>value<(content.deeds.len() as u32),FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
 }
 
 #[cfg(test)]

@@ -47,6 +47,8 @@ pub enum Stat {
     Enjoys(PastimeId), EnjoysFood(FoodGroup),
     /// How much drink it takes to be drunk.
     AlcoholTolerance,
+    /// Attention paid to quiet discoveries, on a permille scale.
+    Notice,
 }
 
 /// Why an authored stat spelling names nothing. Each carries the offending name.
@@ -92,6 +94,7 @@ impl Stat {
             "warmth-gain" => Stat::WarmthGain, "persuasion" => Stat::Persuasion, "comfort-need" => Stat::ComfortNeed,
             "xp-gain" => Stat::XpGain, "carry" => Stat::Carry, "belief-capacity" => Stat::BeliefCapacity, "haggle" => Stat::Haggle,
             "alcohol-tolerance" => Stat::AlcoholTolerance,
+            "notice" => Stat::Notice,
             other => Stat::Fight(FightAttribute::parse(other).ok_or_else(|| StatError::Stat(spelling.to_owned()))?),
         })
     }

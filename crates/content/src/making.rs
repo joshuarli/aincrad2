@@ -45,7 +45,7 @@ impl Content {
             Made::Item(kind) => match self.items[kind.index()].kind {
                 ItemKind::Weapon | ItemKind::Armor | ItemKind::Tool | ItemKind::Furnishing | ItemKind::Prosthetic => Output::Unique(kind),
                 ItemKind::Food | ItemKind::Drink | ItemKind::Ingredient | ItemKind::Consumable => Output::Graded(kind),
-                ItemKind::Material | ItemKind::Key | ItemKind::Page | ItemKind::Guide | ItemKind::Book => return None,
+                ItemKind::Keepsake | ItemKind::Material | ItemKind::Key | ItemKind::Page | ItemKind::Guide | ItemKind::Book => return None,
             },
         })
     }

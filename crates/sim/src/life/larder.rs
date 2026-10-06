@@ -160,6 +160,7 @@ impl World {
                 let dish=content.dishes.iter().find(|dish|dish.item==kind).ok_or(Failure::InvalidParams)?;
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
                 self.eat_dish(id,fare,dish,item.rarity,grade);
+                self.note_first(id,a2_model::whimsy::First::Dish(kind));
             }
             ItemKind::Ingredient=>{
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;

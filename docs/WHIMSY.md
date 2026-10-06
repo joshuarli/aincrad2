@@ -1,6 +1,6 @@
 # Whimsy: a world that is delightful to live in
 
-Status: **plan, nothing built.** Campaign W of [CAMPAIGNS.md](CAMPAIGNS.md), built
+Status: **W0 implemented; W1–W3 planned.** Campaign W of [CAMPAIGNS.md](CAMPAIGNS.md), built
 beside Tempo, Nerve, Renown and Guilds on three floors and judged by that document's
 gates. The simulation has fights worth reading and an economy
 that runs. It has little that is simply lovely. This plan adds the small good things of a
@@ -48,8 +48,8 @@ it is.
 
 ## 2. The journal, and becoming cultured
 
-Each person keeps a **journal** of firsts: moments seen, dishes tasted, fish landed,
-plants known, views sat at, songs heard. It is a set of bits, and it is the measure of a
+Each person keeps a **journal** of firsts (a sorted typed set, with the day of each first): moments seen, dishes tasted, fish landed,
+plants known, views sat at, songs heard. It retains each first once, and it is the measure of a
 life's breadth.
 
 Ways of life grow from it, each with levels and small standing gifts, each fading if the
@@ -151,3 +151,72 @@ most of it, a walk has become the chore decision 2 warns of).
 The words all of this needs (moments, keepsakes, the named larder, creatures' tastes, the
 ways of life, the phases and tells of a dish and a fish, the lines that tell it) are asked
 for in one request: [content/WHIMSY-PROMPT.md](content/WHIMSY-PROMPT.md).
+
+
+## W0 implementation
+
+The three built floors each have 24 original moments in their `moments.kdl` files.
+Discovery runs only when travel, foraging, fishing, a vista visit or an evening
+finishes. Authored place, occasion, weather, hours (including overnight ranges),
+run days, notice and optional temperament determine eligibility. A daily cooldown
+bounds discoveries; unseen eligible moments precede echoes, with ascending ID ties.
+No observation, journal, biography or history rendering draws chance or changes state.
+
+The first three flavours are Wonder (XP and skill learning), Stillness (rest and
+stress fade) and Delight (warmth and persuasion). They share the mood slot; a first
+is grade four and an echo grade one. Resolve, Appetite and Craft belong beside the
+later fight and work couplings. Firsts leave at most one authored keepsake, as pack
+space permits. The unique item keeps its finder and exact observed place lore through
+stowing, inheritance and gifts; native gift choices use only owned item history and
+visible friends. Repeated gifts of the same moment do not warm a recipient again.
+The first finder may name a moment once with the shared `name-moment` act; native
+controllers submit that same act. Names are bounded to 64 characters.
+
+`moment-place` is an ordinary tracked, priced, fallible belief. Existing telling,
+gossip, guides and knowledge exchanges carry it; hearing where something is never
+puts that moment in the hearer's personal journal. Giving uses `give-keepsake`,
+shares the item's lore and records both parties. A real shared episode can reveal a
+moment to its company and records their warmed relationship in both lives.
+
+The journal records unique moments, tasted dishes, landed fish, gathered plants,
+visited places, heard authored songs and kept keepsakes. Cultured needs six firsts
+across at least three categories; Naturalist three plants or fish; Gourmand three
+dishes; Rambler four places or moments; Collector three keepsake origins. Further
+unique firsts raise levels to five; 21 days without a relevant new first fade one
+level. Standing modifiers are authored on their lifestyle traits and native and
+external subjective views reckon the same stats. The history has a public first-finder
+board, a personal journal section, biography lines, and the keepsake's own origin
+and transfers.
+
+Counters are `whimsy.moments_found`, `whimsy.inspired_wonder`,
+`whimsy.inspired_stillness`, `whimsy.inspired_delight`,
+`whimsy.moment_place_told`, `whimsy.keepsakes_given` and `whimsy.ways_earned`;
+echoes, sharing, names and journal breadth are measured too. Moment rates per week
+are reported for the tenth with most and least completed travel, with ascending ID
+ties and each person's actual lived minutes as the denominator. Focused tests cover
+the shipped 72, causal completion, eligibility/cooldown, weak echoes, replacement,
+subjective stats, naming, provenance, sharing, breadth/fading and snapshot validity.
+The campaign exercise and performance gates were explicitly relaxed for wave-one
+implementation; no three-seed 180-day calibration claim is made here.
+
+Provider integration is precise: `find_moment` distinguishes `MomentFound` from
+`MomentEcho`; their chronicle value is a typed moment, and stress relief goes in a
+new numeric second field recording the actual amount eased. First discovery adds
+karma; `MomentShared` adds it to both actors, and the favourable `DrawKind::Moment`
+chance goes through the existing person chance gateway. `day_whimsy` is the daily
+site for Stillness and keepsake relief. `keepsake_comfort(player)` returns authored
+comfort once if a keepsake is carried or on a shelf in that person's home; copies
+do not stack. Stress and karma providers are being integrated with their campaign
+lanes; this lane introduces neither a second stress ledger nor a second karma rule.
+
+The public contract adds `MomentId`, typed journal subjects, `WhimsyStatus`,
+`NameMoment` and `GiveKeepsake`; world facts and chronicles gain the moment domain.
+Pack format 36, protocol 21 and save format 38 reject old layouts.
+
+Integration assigns the appended Moment RNG stream tag 26 after Fortune (25), and
+the moment chance row has an authored 15-permille karma lean within the common
+50-permille ceiling. Existing RNG stream discriminants 1–24 are unchanged.
+
+Renown coupling is active: a first moment raises its finder's private karma by five,
+and an actual shared episode raises both actors by five, through authored chronicle
+consequences. Echoes carry no first-discovery judgment.
