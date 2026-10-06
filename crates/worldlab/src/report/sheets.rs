@@ -154,10 +154,14 @@ pub(super) struct Ctx<'a> {
     pub(super) reached:Option<u8>,
     /// Whether the page holds other tabs, whose entries this history's are stored with.
     shared:bool,
+    /// Who did most at each kind of work, ranked the first time it is asked for.
+    pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
+    /// What was made, sold, earned and spent, added up the first time it is asked for.
+    pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -439,6 +443,7 @@ impl<'a> Ctx<'a> {
         }
         let life_line=self.life_line(player);
         let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Who they are</h3>{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"),who.html("wide"));
+        body.push_str(&self.livelihood(id));
         let life=self.biographies.lines(id);
         if !life.is_empty() {
             body.push_str("<h3>Life story</h3><ol class=\"story\">");
