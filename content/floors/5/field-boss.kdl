@@ -16,8 +16,8 @@ world {
         sentinel "Ash Scorpion"
         reward "Centurion Crest Hammer"
         recommended-power 4320
-        xp 2000
-        col 17280
+        xp 3000
+        col 25920
         raid-min-level 23
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Ossuary March" hp=2376

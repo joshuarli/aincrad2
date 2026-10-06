@@ -179,11 +179,11 @@ stat "guard" {
 
 // Permille of a weapon's power the wielder delivers.
 stat "power" {
-    base 700
-    add attribute="might" permille=30000
-    add attribute="experience" permille=150000
-    clamp 300 4000
-    stage step=150 cap=4
+    base 1050
+    add attribute="might" permille=45000
+    add attribute="experience" permille=225000
+    clamp 450 6000
+    stage step=225 cap=4
 }
 
 stat "perception" {
@@ -243,7 +243,7 @@ channel "slash" ablation=200 transfer=100 poise=500 sever-at=1000 shock=400
 channel "pierce" ablation=100 transfer=0 poise=300 sever-at=1500 shock=300
 
 // Blunt force wrecks armor, bruises through it and takes footing; it ruins rather than severs.
-channel "blunt" ablation=600 transfer=500 poise=1200 sever-at=1800 shock=600
+channel "blunt" ablation=600 transfer=500 poise=1200 sever-at=2700 shock=600
 
 // Fire ignores most of what armor is for, hurts out of proportion, and takes nothing off.
 channel "fire" ablation=100 transfer=700 poise=100 sever-at=4000 shock=900 elemental=#true

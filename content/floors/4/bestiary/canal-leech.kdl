@@ -4,9 +4,9 @@
 world {
     monster "Canal Leech" {
         level 20
-        col-min 237
-        col-max 408
-        drop "Marsh Oil" chance=260 quantity=1
+        col-min 1185
+        col-max 2040
+        drop "Marsh Oil" chance=260 quantity=5
     }
 }
 
@@ -44,14 +44,14 @@ battle {
     }
 
     equipment "canal-leech-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "canal-leech-ring-mouth-latch"
         grants "canal-leech-water-tail-lash"
     }
 
     equipment "canal-leech-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="tail" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

@@ -4,9 +4,9 @@
 world {
     monster "Ash-Wing Wyvern" {
         level 41
-        col-min 2193
-        col-max 2443
-        drop "Ash-Wing Talon" chance=260 quantity=1
+        col-min 10965
+        col-max 12215
+        drop "Ash-Wing Talon" chance=260 quantity=5
     }
 }
 
@@ -45,14 +45,14 @@ battle {
     }
 
     equipment "ash-wing-wyvern-weapon-1" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="beak" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "ash-wing-wyvern-soot-wing-rake"
         grants "ash-wing-wyvern-ledge-wide-stand"
     }
 
     equipment "ash-wing-wyvern-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

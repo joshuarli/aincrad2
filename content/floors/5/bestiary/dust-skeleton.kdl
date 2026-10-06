@@ -4,9 +4,9 @@
 world {
     monster "Dust Skeleton" {
         level 21
-        col-min 367
-        col-max 597
-        drop "Grave Bone" chance=560 quantity=1
+        col-min 1835
+        col-max 2985
+        drop "Grave Bone" chance=560 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "dust-skeleton-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=150 hands=1 block=6
+        weapon family="sword" power=5 channel="slash" penetration=150 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "dust-skeleton-ash-eyed-chop"
         grants "dust-skeleton-heel-bone-hook"

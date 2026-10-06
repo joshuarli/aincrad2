@@ -4,9 +4,9 @@
 world {
     monster "Mist Wolf" {
         level 14
-        col-min 140
-        col-max 220
-        drop "Mist Wolf Pelt" chance=600 quantity=1
+        col-min 700
+        col-max 1100
+        drop "Mist Wolf Pelt" chance=600 quantity=5
     }
 }
 
@@ -48,7 +48,7 @@ battle {
     }
 
     equipment "mist-wolf-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=200 hands=0
+        weapon family="wolf-jaws" power=5 channel="pierce" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
         grants "mist-wolf-throat-rush"
         grants "mist-wolf-hamstring-snap"

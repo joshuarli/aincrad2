@@ -11,9 +11,9 @@ world {
 
     monster "Warren Burrower" {
         level 6
-        col-min 25
-        col-max 50
-        drop "Burrower Hide" chance=700 quantity=1
+        col-min 125
+        col-max 250
+        drop "Burrower Hide" chance=700 quantity=5
     }
 }
 
@@ -52,7 +52,7 @@ battle {
     }
 
     equipment "burrower-claws" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" hands=0
+        weapon family="claw" power=5 channel="slash" hands=0
         modifier stat="accuracy" kind="flat" amount=-49
     }
 

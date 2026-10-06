@@ -4,9 +4,9 @@
 world {
     monster "Bark Viper" {
         level 37
-        col-min 1372
-        col-max 1572
-        drop "Tree Serpent Scale" chance=260 quantity=1
+        col-min 6860
+        col-max 7860
+        drop "Tree Serpent Scale" chance=260 quantity=5
     }
 }
 
@@ -44,14 +44,14 @@ battle {
     }
 
     equipment "bark-viper-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "bark-viper-knot-hole-snap"
         grants "bark-viper-bark-side-slide"
     }
 
     equipment "bark-viper-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="tail" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

@@ -4,9 +4,9 @@
 world {
     monster "Grave Soldier" {
         level 23
-        col-min 367
-        col-max 597
-        drop "Old Bronze Clasp" chance=560 quantity=1
+        col-min 1835
+        col-max 2985
+        drop "Old Bronze Clasp" chance=560 quantity=5
     }
 }
 
@@ -40,7 +40,7 @@ battle {
     }
 
     equipment "grave-soldier-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="spear" power=4 channel="pierce" penetration=220 hands=1 block=6
+        weapon family="spear" power=5 channel="pierce" penetration=220 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
         grants "grave-soldier-corridor-spear"
         grants "grave-soldier-wall-braced-shove"

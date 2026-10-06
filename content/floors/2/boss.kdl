@@ -19,8 +19,8 @@ world {
         sentinel "Lesser Taurus Striker"
         reward "Kingbreaker Axe"
         recommended-power 6000
-        xp 2000
-        col 24000
+        xp 3000
+        col 36000
         raid-min-level 13
         raid-min-size 3
         phase 1 below-hp=1000 pattern="The King's Measure" hp=2380

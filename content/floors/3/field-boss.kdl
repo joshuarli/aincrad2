@@ -16,8 +16,8 @@ world {
         sentinel "Brood Spider"
         reward "Regina Fang Blade"
         recommended-power 3040
-        xp 2000
-        col 12160
+        xp 3000
+        col 18240
         raid-min-level 15
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Silk and Patience" hp=1760

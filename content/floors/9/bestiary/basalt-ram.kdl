@@ -4,9 +4,9 @@
 world {
     monster "Basalt Ram" {
         level 38
-        col-min 2178
-        col-max 2378
-        drop "Basalt Horn" chance=260 quantity=1
+        col-min 10890
+        col-max 11890
+        drop "Basalt Horn" chance=260 quantity=5
     }
 }
 
@@ -49,14 +49,14 @@ battle {
     }
 
     equipment "basalt-ram-weapon-1" slot="horns" natural=#true {
-        weapon family="horn" power=6 channel="pierce" penetration=250 hands=0
+        weapon family="horn" power=7 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "basalt-ram-wall-side-gore"
         grants "basalt-ram-horn-scrape-charge"
     }
 
     equipment "basalt-ram-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="tail" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

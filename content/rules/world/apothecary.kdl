@@ -18,7 +18,7 @@ apothecary "rules" {
     draught-sick "draught-sick" share=300
     sleep-habit "sleeping-draught"
     // A grade above or below plain is worth 15% of what a plain one does: a crude draught
-    // gives back 85% and a masterwork nearly half as much again, in a fight and out of one.
+    // gives back 85% and superb quality nearly half as much again, in a fight and out of one.
     per-grade 150
     // How people pack. For a place they believe no more dangerous than they are strong,
     // two things on the belt and one of each. For every level it is believed to be above

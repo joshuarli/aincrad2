@@ -16,8 +16,8 @@ world {
         sentinel "Mudjaw Crocodile"
         reward "Sunscale Cove Maul"
         recommended-power 5600
-        xp 2000
-        col 22400
+        xp 3000
+        col 33600
         raid-min-level 31
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Cove Mouth" hp=3080

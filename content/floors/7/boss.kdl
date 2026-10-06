@@ -19,8 +19,8 @@ world {
         sentinel "Palm Ape"
         reward "Igneous Greatblade"
         recommended-power 14000
-        xp 2000
-        col 56000
+        xp 3000
+        col 84000
         raid-min-level 33
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Dry Channels" hp=4972

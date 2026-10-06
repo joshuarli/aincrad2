@@ -4,9 +4,9 @@
 world {
     monster "Stone Tick" {
         level 28
-        col-min 554
-        col-max 754
-        drop "Scree Chitin" chance=260 quantity=1
+        col-min 2770
+        col-max 3770
+        drop "Scree Chitin" chance=260 quantity=5
     }
 }
 
@@ -41,14 +41,14 @@ battle {
     }
 
     equipment "stone-tick-weapon-1" slot="jaws" natural=#true {
-        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        weapon family="mandible" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "stone-tick-greave-edge-pierce"
         grants "stone-tick-ceiling-drop"
     }
 
     equipment "stone-tick-weapon-2" slot="stinger" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

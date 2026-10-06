@@ -16,8 +16,8 @@ world {
         sentinel "Stoneback Gecko"
         reward "Stoneback Crown Axe"
         recommended-power 4960
-        xp 2000
-        col 19840
+        xp 3000
+        col 29760
         raid-min-level 27
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Cleft Headwall" hp=2728

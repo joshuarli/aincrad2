@@ -4,9 +4,9 @@
 world {
     monster "Fishman Captain" {
         level 22
-        col-min 249
-        col-max 408
-        drop "Marsh Oil" chance=260 quantity=1
+        col-min 1245
+        col-max 2040
+        drop "Marsh Oil" chance=260 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "fishman-captain-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="hand-axe" power=4 channel="slash" penetration=150 hands=1 block=6
+        weapon family="hand-axe" power=5 channel="slash" penetration=150 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "fishman-captain-shell-rim-ram"
         grants "fishman-captain-left-hand-catch"

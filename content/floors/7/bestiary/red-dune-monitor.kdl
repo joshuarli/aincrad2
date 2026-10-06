@@ -4,9 +4,9 @@
 world {
     monster "Red-Dune Monitor" {
         level 32
-        col-min 886
-        col-max 1146
-        drop "Red-Dune Hide" chance=260 quantity=1
+        col-min 4430
+        col-max 5730
+        drop "Red-Dune Hide" chance=260 quantity=5
     }
 }
 
@@ -40,14 +40,14 @@ battle {
     }
 
     equipment "red-dune-monitor-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "red-dune-monitor-crest-side-bite"
         grants "red-dune-monitor-sandbar-run"
     }
 
     equipment "red-dune-monitor-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="tail" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

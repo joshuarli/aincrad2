@@ -4,9 +4,9 @@
 world {
     monster "Canopy Hornbill" {
         level 33
-        col-min 1387
-        col-max 1637
-        drop "Canopy Feather" chance=260 quantity=1
+        col-min 6935
+        col-max 8185
+        drop "Canopy Feather" chance=260 quantity=5
     }
 }
 
@@ -41,14 +41,14 @@ battle {
     }
 
     equipment "canopy-hornbill-weapon-1" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="beak" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "canopy-hornbill-casque-seed-throw"
         grants "canopy-hornbill-fork-leaf-gust"
     }
 
     equipment "canopy-hornbill-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

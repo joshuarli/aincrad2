@@ -4,9 +4,9 @@
 world {
     monster "Ash Scorpion" {
         level 22
-        col-min 364
-        col-max 584
-        drop "Ash Scorpion Stinger" chance=260 quantity=1
+        col-min 1820
+        col-max 2920
+        drop "Ash Scorpion Stinger" chance=260 quantity=5
     }
 }
 
@@ -44,14 +44,14 @@ battle {
     }
 
     equipment "ash-scorpion-weapon-1" slot="jaws" natural=#true {
-        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        weapon family="mandible" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "ash-scorpion-urn-side-pincer"
         grants "ash-scorpion-abdomen-drop"
     }
 
     equipment "ash-scorpion-weapon-2" slot="stinger" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

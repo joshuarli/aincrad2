@@ -4,13 +4,13 @@ pack "world"
 
 scale "gear-grade" {
     quantity "grade of gear"
-    describe "How good one made piece is among others of its kind. A plain piece is what a shop sells; a masterwork is the work of one or two hands in a world."
+    describe "How good one made piece is among others of its kind. A plain piece is what a shop sells. Superb quality is the top grade; only rare or rarer pieces at that grade are declared masterworks."
     below "ungraded"
     rung 1 "crude"
     rung 2 "plain"
     rung 3 "fine"
     rung 4 "superior"
-    rung 5 "masterwork"
+    rung 5 "superb"
 }
 
 scale "fare-grade" {

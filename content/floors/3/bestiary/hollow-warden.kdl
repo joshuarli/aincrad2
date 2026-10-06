@@ -4,10 +4,10 @@
 world {
     monster "Hollow Warden" {
         level 20
-        col-min 190
-        col-max 256
-        drop "Ironbark Knot" chance=350 quantity=1
-        drop "Glassweb Silk" chance=450 quantity=1
+        col-min 950
+        col-max 1280
+        drop "Ironbark Knot" chance=350 quantity=5
+        drop "Glassweb Silk" chance=450 quantity=5
     }
 }
 
@@ -51,7 +51,7 @@ battle {
     }
 
     equipment "hollow-warden-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=220 hands=0
+        weapon family="slam" power=7 channel="blunt" penetration=220 hands=0
         modifier stat="accuracy" kind="flat" amount=-51
         grants "hollow-warden-hollow-crush"
         grants "hollow-warden-root-drag"

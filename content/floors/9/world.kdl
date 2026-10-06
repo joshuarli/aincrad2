@@ -42,7 +42,7 @@ location "Black Moor" {
     level-max 40
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Black Moor"
 }
@@ -55,7 +55,7 @@ location "Basalt Steps" {
     level-max 41
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Basalt Steps"
 }
@@ -68,7 +68,7 @@ location "Hound Fields" {
     level-max 42
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Hound Fields"
 }
@@ -81,7 +81,7 @@ location "Wyvern Crags" {
     level-max 43
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Wyvern Crags"
 }
@@ -94,7 +94,7 @@ location "Old Watch Fort" {
     level-max 43
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Old Watch Fort"
 }
@@ -108,7 +108,7 @@ location "Queen's Way" {
     hidden #true
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Queen's Way"
 }
@@ -121,7 +121,7 @@ location "Black Keep" {
     level-max 43
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Black Keep"
 }
@@ -134,7 +134,7 @@ location "Black Keep Level 2" {
     level-max 43
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Black Keep Level 2"
 }
@@ -147,7 +147,7 @@ location "Black Keep Level 3" {
     level-max 44
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Black Keep Level 3"
 }
@@ -160,7 +160,7 @@ location "Black Keep Level 4" {
     level-max 44
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Black Keep Level 4"
 }
@@ -173,7 +173,7 @@ location "Black Keep Level 5" {
     level-max 44
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Black Keep Level 5"
 }
@@ -186,7 +186,7 @@ location "Black Keep Level 6" {
     level-max 44
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Black Keep Level 6"
 }

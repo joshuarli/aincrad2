@@ -4,9 +4,9 @@
 world {
     monster "Block Warden" {
         level 30
-        col-min 560
-        col-max 780
-        drop "Warden Joint Pin" chance=260 quantity=1
+        col-min 2800
+        col-max 3900
+        drop "Warden Joint Pin" chance=260 quantity=5
     }
 }
 
@@ -40,7 +40,7 @@ battle {
     }
 
     equipment "block-warden-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="war-pick" power=4 channel="pierce" penetration=220 hands=1 block=6
+        weapon family="war-pick" power=5 channel="pierce" penetration=220 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
         grants "block-warden-high-pick-feint"
         grants "block-warden-wall-lane-jab"

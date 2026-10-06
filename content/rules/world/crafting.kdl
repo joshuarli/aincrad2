@@ -9,7 +9,7 @@ crafting "rules" {
     // Permille of fighting quality one grade above or below plain is worth: about half a plus on a shop sword.
     quality-per-grade 60
     // Proficiency points an hour's making teaches, before what is left to learn is counted.
-    practice-gain 20
+    practice-gain 8
     // A batch that ages gains a grade for each three days it is left once ready, and age alone never makes it better than excellent.
     age-days 3
     age-cap 4
@@ -38,6 +38,27 @@ crafting "rules" {
     station "still" at="brewhouse" fee=12
     station "cellar" at="brewhouse" fee=6
     station "campfire" at="wild"
+}
+
+// Work tiers are poor, common, uncommon, rare, epic and legendary, in that order.
+// Simple work gives a small share of an hour's learning; advanced work gives it all.
+curve "craft-practice-by-tier" {
+    point 0 125
+    point 1 250
+    point 2 500
+    point 3 1000
+    point 4 1000
+    point 5 1000
+}
+
+// Cheap work reaches adequacy, not mastery. Better recipes are needed to keep learning.
+curve "craft-training-ceiling-by-tier" {
+    point 0 200
+    point 1 400
+    point 2 650
+    point 3 1000
+    point 4 1000
+    point 5 1000
 }
 
 // Tempering: one more plus on a weapon, by whoever has Smithing slotted. The first

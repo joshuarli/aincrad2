@@ -4,10 +4,10 @@
 world {
     monster "Redstone Burrower" {
         level 13
-        col-min 105
-        col-max 155
-        drop "Redstone Core" chance=300 quantity=1
-        drop "Highland Hide" chance=400 quantity=1
+        col-min 525
+        col-max 775
+        drop "Redstone Core" chance=300 quantity=5
+        drop "Highland Hide" chance=400 quantity=5
     }
 }
 
@@ -49,7 +49,7 @@ battle {
     }
 
     equipment "redstone-burrower-claw" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=200 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "redstone-burrower-burst-up"
         grants "redstone-burrower-drag-down"

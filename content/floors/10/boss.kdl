@@ -19,8 +19,8 @@ world {
         sentinel "Iron-Mask Samurai"
         reward "Kagachi Katana"
         recommended-power 19200
-        xp 2000
-        col 76800
+        xp 3000
+        col 115200
         raid-min-level 46
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Banners at Rest" hp=6720

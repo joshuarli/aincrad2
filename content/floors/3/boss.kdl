@@ -19,8 +19,8 @@ world {
         sentinel "Walking Sapling"
         reward "Nerius Cleaver"
         recommended-power 7600
-        xp 2000
-        col 30400
+        xp 3000
+        col 45600
         raid-min-level 17
         raid-min-size 3
         phase 1 below-hp=1000 pattern="The Roots Wake" hp=3080

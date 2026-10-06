@@ -4,10 +4,10 @@
 world {
     monster "Storm Hornet" {
         level 12
-        col-min 110
-        col-max 160
-        drop "Windwasp Wing" chance=450 quantity=1
-        drop "Hornet Venom Sac" chance=300 quantity=1
+        col-min 550
+        col-max 800
+        drop "Windwasp Wing" chance=450 quantity=5
+        drop "Hornet Venom Sac" chance=300 quantity=5
     }
 }
 
@@ -48,7 +48,7 @@ battle {
     }
 
     equipment "storm-hornet-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=5 channel="pierce" penetration=300 hands=0
+        weapon family="sting" power=6 channel="pierce" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "storm-hornet-sky-drop"
         grants "storm-hornet-feint-pass"

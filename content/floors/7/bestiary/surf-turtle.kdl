@@ -4,9 +4,9 @@
 world {
     monster "Surf Turtle" {
         level 32
-        col-min 871
-        col-max 1081
-        drop "Tide Shell" chance=260 quantity=1
+        col-min 4355
+        col-max 5405
+        drop "Tide Shell" chance=260 quantity=5
     }
 }
 
@@ -44,14 +44,14 @@ battle {
     }
 
     equipment "surf-turtle-weapon-1" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "surf-turtle-wave-side-bite"
         grants "surf-turtle-bank-shell-slide"
     }
 
     equipment "surf-turtle-weapon-2" slot="natural" natural=#true {
-        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

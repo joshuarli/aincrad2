@@ -4,9 +4,9 @@
 world {
     monster "Razorback Boar" {
         level 45
-        col-min 3478
-        col-max 3718
-        drop "Razorback Tusk" chance=260 quantity=1
+        col-min 17390
+        col-max 18590
+        drop "Razorback Tusk" chance=260 quantity=5
     }
 }
 
@@ -49,14 +49,14 @@ battle {
     }
 
     equipment "razorback-boar-weapon-1" slot="tusks" natural=#true {
-        weapon family="tusk" power=6 channel="pierce" penetration=250 hands=0
+        weapon family="tusk" power=7 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "razorback-boar-forehead-drive"
         grants "razorback-boar-stair-dust-charge"
     }
 
     equipment "razorback-boar-weapon-2" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

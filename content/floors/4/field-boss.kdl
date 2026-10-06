@@ -16,8 +16,8 @@ world {
         sentinel "Reed Crab"
         reward "Shellback Altar Maul"
         recommended-power 3680
-        xp 2000
-        col 14720
+        xp 3000
+        col 22080
         raid-min-level 19
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Shell Across the Nave" hp=2024

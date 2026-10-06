@@ -4,9 +4,9 @@
 world {
     monster "Chisel Golem" {
         level 30
-        col-min 560
-        col-max 780
-        drop "Golem Chiselstone" chance=260 quantity=1
+        col-min 2800
+        col-max 3900
+        drop "Golem Chiselstone" chance=260 quantity=5
     }
 }
 
@@ -44,14 +44,14 @@ battle {
     }
 
     equipment "chisel-golem-weapon-1" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=7 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "chisel-golem-joint-pin-clip"
         grants "chisel-golem-path-closing-kneel"
     }
 
     equipment "chisel-golem-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

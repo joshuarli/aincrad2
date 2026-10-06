@@ -4,9 +4,9 @@
 world {
     monster "Vein Tender" {
         level 14
-        col-min 110
-        col-max 160
-        drop "Taurus Iron Ring" chance=250 quantity=1
+        col-min 550
+        col-max 800
+        drop "Taurus Iron Ring" chance=250 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "vein-tender-mallet" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="mace" power=5 channel="blunt" penetration=200 hands=1 block=6
+        weapon family="mace" power=6 channel="blunt" penetration=200 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "vein-tender-tending-blow"
         grants "vein-tender-hold-the-vein"

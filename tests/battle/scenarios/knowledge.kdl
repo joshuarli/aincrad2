@@ -62,7 +62,7 @@ scenario "duel-conditioning" determinism=#true {
 // Someone who makes a habit of one skill and feints once it starts being slipped, against
 // someone who learns the habit and starts answering the first sign of it.
 scenario "duel-feint" determinism=#true {
-    seeds 1 500
+    seeds 1 1000
     // The second watcher never moves before it can time a blow, so has nothing to be taught.
     matrix "quick-study.doctrine" "anticipator" "reader"
     side "old-hand" objective="kill" {

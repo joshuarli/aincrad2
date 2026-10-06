@@ -4,9 +4,9 @@
 world {
     monster "Black Crown Centipede" {
         level 39
-        col-min 1405
-        col-max 1715
-        drop "Canopy Feather" chance=260 quantity=1
+        col-min 7025
+        col-max 8575
+        drop "Canopy Feather" chance=260 quantity=5
     }
 }
 
@@ -40,14 +40,14 @@ battle {
     }
 
     equipment "black-crown-centipede-weapon-1" slot="jaws" natural=#true {
-        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        weapon family="mandible" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "black-crown-centipede-knot-hole-feint"
         grants "black-crown-centipede-hollow-heel-rake"
     }
 
     equipment "black-crown-centipede-weapon-2" slot="stinger" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

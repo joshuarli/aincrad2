@@ -4,9 +4,9 @@
 world {
     monster "Razor-Claw Crab" {
         level 33
-        col-min 883
-        col-max 1133
-        drop "Tide Shell" chance=260 quantity=1
+        col-min 4415
+        col-max 5665
+        drop "Tide Shell" chance=260 quantity=5
     }
 }
 
@@ -45,14 +45,14 @@ battle {
     }
 
     equipment "razor-claw-crab-weapon-1" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "razor-claw-crab-bait-basket-cut"
         grants "razor-claw-crab-three-pool-turn"
     }
 
     equipment "razor-claw-crab-weapon-2" slot="natural" natural=#true {
-        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

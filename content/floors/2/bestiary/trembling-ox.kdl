@@ -4,10 +4,10 @@
 world {
     monster "Trembling Ox" {
         level 10
-        col-min 90
-        col-max 130
-        drop "Ox Horn" chance=550 quantity=1
-        drop "Highland Hide" chance=450 quantity=1
+        col-min 450
+        col-max 650
+        drop "Ox Horn" chance=550 quantity=5
+        drop "Highland Hide" chance=450 quantity=5
     }
 }
 
@@ -46,7 +46,7 @@ battle {
     }
 
     equipment "trembling-ox-horns" slot="horns" natural=#true {
-        weapon family="horn" power=4 channel="pierce" penetration=200 hands=0
+        weapon family="horn" power=5 channel="pierce" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "trembling-ox-skittish-gore"
         grants "trembling-ox-wheel-away"

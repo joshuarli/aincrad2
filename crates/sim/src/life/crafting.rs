@@ -8,7 +8,7 @@ use a2_base::ids::*;
 use a2_base::fixed::{ceil_div, mul_div};
 use a2_base::{Part, Permille, SimTime, Station, Stock};
 use a2_content::making::{Output, PLAIN};
-use a2_content::runtime::{ChronicleName, RelRuleName, SkillName};
+use a2_content::runtime::{ChronicleName, CurveName, RelRuleName, SkillName};
 use a2_content::stats::Stat;
 use a2_content::{IngredientNeed, ItemKind, ItemRarity, Made, RecipeDef};
 use a2_protocol::{BatchStatus, Bundle, Failure, Good, Graded, StationQuote};
@@ -287,11 +287,26 @@ impl World {
         Ok(())
     }
 
-    /// An hour's making teaches what an hour's making teaches, whatever was made; the
-    /// piece is counted in the maker's tally at its grade.
+    /// The item's rarity bounds its recipe's training tier. Parts use the authored
+    /// work tier; tempering also checks the existing piece before learning.
+    fn training_tier(&self,def:&RecipeDef)->ItemRarity {match self.content.output(def).expect("a making has a validated output") {Output::Unique(kind)|Output::Graded(kind)=>def.tier.min(self.content.items[kind.index()].rarity),Output::Part(_)|Output::Tempering {..}=>def.tier}}
+    /// Cheap work teaches beginners but cannot replace advanced practice. Only new
+    /// learning is bounded: a skilled maker never loses proficiency by doing simple
+    /// work. Shared fractional rounding still lets a beginner learn from a small gain.
+    pub(crate) fn grow_craft(&mut self,id:PlayerId,craft:SkillId,tier:ItemRarity,gain:u16) {
+        let Some(proficiency)=self.craft_proficiency(id,craft) else {return;};
+        let shaped=|name|self.content.curves[self.content.runtime.curve(name).expect("craft training curve exists").index()].curve.eval(tier as i32);
+        let ceiling=shaped(CurveName::CraftTrainingCeilingByTier);assert!((0..=1000).contains(&ceiling),"craft ceiling is a proficiency");
+        if i32::from(proficiency)>=ceiling {return;}
+        let rate=shaped(CurveName::CraftPracticeByTier);assert!(rate>=0,"craft practice multiplier is nonnegative");
+        let gain=mul_div(i64::from(gain),i64::from(rate),1000).clamp(0,1000);self.grow_skill_id(id,craft,u16::try_from(gain).expect("bounded craft gain"));
+        let learned=self.players[id.index()].proficiency.get_mut(&craft).expect("slotted craft was practised");*learned=Permille::new(i32::from(learned.get()).min(ceiling));
+    }
+    /// Completed work teaches by its hours and training tier; the piece is counted
+    /// in the maker's tally at its grade even when it teaches nothing new.
     fn practise(&mut self,id:PlayerId,craft:SkillId,def:&RecipeDef,grade:u8) {
-        let gain=mul_div(i64::from(self.content.crafting.practice_gain),i64::from(def.minutes),60).clamp(1,1000);
-        self.grow_skill_id(id,craft,u16::try_from(gain).expect("clamped to fit"));
+        let gain=mul_div(i64::from(self.content.crafting.practice_gain),i64::from(def.minutes),60).clamp(0,1000);
+        self.grow_craft(id,craft,self.training_tier(def),u16::try_from(gain).expect("bounded craft gain"));
         if let Some(at)=CRAFTS.iter().position(|name|self.content.runtime.skill(*name)==Some(craft)) {
             // Work better than a shop's plain, and better than anyone's of the craft so far, is
             // told: everyone's tally of the craft says what the best so far was.
@@ -339,7 +354,7 @@ impl World {
         }
         if let Some(made)=first {
             if def.tier>=ItemRarity::Rare {self.record(ChronicleName::MadeRare,actors.clone(),location,Some(made),commission,i32::from(grade));}
-            if grade==5 {self.record(ChronicleName::Masterwork,vec![id],location,Some(made),None,value);}
+            if grade==5&&self.content.items[self.items[made.index()].kind.index()].rarity>=ItemRarity::Rare {self.record(ChronicleName::Masterwork,vec![id],location,Some(made),None,value);}
         }
         if let Some(cid)=commission {
             // What was made is now what the maker owes: the thing itself, or the count of it.
@@ -362,8 +377,8 @@ impl World {
 
     /// One attempt to temper a weapon to `plus`, by `smith` or by a shop when there is
     /// none. It is the one work that can fail: what went in is spent either way.
-    // A gain of one whole proficiency already saturates every starting value.
-    // Widen authored products before that cap so large valid multipliers remain safe.
+    // Widen authored products before bounding the gain so large valid multipliers
+    // remain safe when the item's training policy is applied.
     fn temper(&mut self,id:PlayerId,item:ItemId,plus:u8,success:Permille,commission:Option<CommitmentId>,smith:Option<PlayerId>)->Result<(),Failure> {
         let tuning=&self.content.tuning;
         let multiplier=match smith {None=>i64::from(tuning.npc_success_multiplier),Some(smith)=>i64::from(tuning.player_upgrade_success_base)+mul_div(i64::from(self.skill(smith,SkillName::Smithing)),1,i64::from(tuning.player_upgrade_skill_divisor))};
@@ -375,7 +390,8 @@ impl World {
         piece.upgrades.push((self.time,id,plus,won));
         if let Some(smith)=smith {
             let gain=u64::from(tuning.smithing_skill_gain)*u64::from(plus)*u64::from(if won {tuning.smithing_success_gain_multiplier}else{1});
-            self.grow_skill(smith,SkillName::Smithing,u16::try_from(gain.min(1000)).expect("bounded proficiency gain"));
+            let recipe=self.content.tempering(plus).expect("tempering work has a recipe");let (craft,tier)=(recipe.craft,recipe.tier.min(self.content.items[self.items[item.index()].kind.index()].rarity));
+            self.grow_craft(smith,craft,tier,u16::try_from(gain.min(1000)).expect("bounded proficiency gain"));
         }
         let mut actors=vec![id];
         if let Some(cid)=commission {let customer=self.commitments[cid.index()].created_by;if customer!=id {actors.push(customer);}}
@@ -440,8 +456,8 @@ impl World {
         self.destroy_item(item,crate::ledger::Loss::Destroyed);
         if learned {self.learn_recipe(id,def.id);}
         self.record(ChronicleName::TakenApart,vec![id],location,Some(item),None,i32::from(learned));
-        let gain=mul_div(i64::from(rules.practice_gain),i64::from(def.minutes),60).clamp(1,1000);
-        self.grow_skill_id(id,def.craft,u16::try_from(gain).expect("clamped to fit"));
+        let gain=mul_div(i64::from(rules.practice_gain),i64::from(def.minutes),60).clamp(0,1000);
+        self.grow_craft(id,def.craft,self.training_tier(def),u16::try_from(gain).expect("bounded craft gain"));
         Ok(())
     }
 
@@ -683,6 +699,63 @@ mod tests {
         assert_eq!((world.players[ME.index()].failures.last(),world.players[ME.index()].making.stocks[Stock::Metal.index()],made_pieces(&world,SPEAR).len()),(Some(&Failure::MissingItems),6,0));
     }
 
+    #[test]
+    fn the_generic_top_quality_word_does_not_claim_a_masterwork() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");let exported=std::env::temp_dir().join(format!("aincrad-craft-quality-{}",std::process::id()));
+        if exported.exists() {std::fs::remove_dir_all(&exported).unwrap();}a2_cardinal::export_facet(&directory,"world",&exported).unwrap();let content=a2_cardinal::compile(&exported).unwrap();std::fs::remove_dir_all(&exported).unwrap();
+        assert_eq!(content.grade_word(a2_content::runtime::ScaleName::GearGrade,5),"superb");
+    }
+    #[test]
+    fn invalid_craft_training_values_are_refused_when_compiling_and_loading() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");let exported=std::env::temp_dir().join(format!("aincrad-craft-validation-{}",std::process::id()));let overlay=exported.with_extension("kdl");
+        if exported.exists() {std::fs::remove_dir_all(&exported).unwrap();}a2_cardinal::export_facet(&directory,"world",&exported).unwrap();let content=a2_cardinal::compile(&exported).unwrap();
+        for (name,bad) in [(CurveName::CraftPracticeByTier,-1),(CurveName::CraftTrainingCeilingByTier,-1),(CurveName::CraftTrainingCeilingByTier,1001)] {
+            for &tier in ItemRarity::ALL {
+                let points=ItemRarity::ALL.iter().map(|&at|(at as i32,if at==tier {bad}else{1000})).collect::<Vec<_>>();
+                let mut malformed=content.clone();let curve=malformed.runtime.curve(name).unwrap();malformed.curves[curve.index()].curve=a2_base::Curve::new(&points).unwrap();
+                let error=Content::from_bytes(&malformed.to_bytes()).err().expect("a pack refuses an invalid craft training value").to_string();assert!(error.contains(name.name())&&error.contains(tier.name()),"{error}");
+                let points=points.iter().map(|(at,value)|format!("    point {at} {value}\n")).collect::<String>();std::fs::write(&overlay,format!("patch curve \"{}\" {{\n{points}}}\n",name.name())).unwrap();
+                let error=a2_cardinal::compile_with_overlays(&exported,std::slice::from_ref(&overlay)).err().expect("compilation refuses an invalid craft training value").to_string();assert!(error.contains(name.name())&&error.contains(tier.name()),"{error}");
+            }
+        }
+        std::fs::remove_file(&overlay).unwrap();std::fs::remove_dir_all(&exported).unwrap();
+    }
+    #[test]
+    fn top_quality_common_items_are_not_masterworks_even_from_a_rare_recipe() {
+        for tier in [ItemRarity::Common,ItemRarity::Rare] {
+            let mut world=world(SMITHING,1000);let spear=recipe(&world,"spear");std::sync::Arc::make_mut(&mut world.content).recipes[spear.index()].tier=tier;
+            world.add_stock(ME,Stock::Metal,6,Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Haft,1,Some(crate::ledger::Source::Birth)).unwrap();work(&mut world,ME,make(spear)).unwrap();
+            assert_eq!(made_pieces(&world,SPEAR)[0].grade,5);assert!(events(&world,"masterwork").is_empty(),"the actual common item remains common at top quality");
+        }
+    }
+    #[test]
+    fn simple_repairs_disassembly_and_tempering_do_not_bypass_the_item_training_ceiling() {
+        for operation in 0..3 {
+            let mut world=world(SMITHING,450);let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.repair_minutes=60;content.tuning.smithing_skill_gain=30;let weapon=world.players[ME.index()].weapon.unwrap();
+            let action=match operation {
+                0=>{world.items[weapon.index()].durability=1;Action::Repair {item:weapon}},
+                1=>{let spear=recipe(&world,"spear");world.players[ME.index()].making.recipes.retain(|known|*known!=spear);let item=world.create_item(SPEAR,ME,crate::ledger::Source::Birth);world.items[item.index()].grade=3;Action::Make {recipe:spear,item:Some(item),patient:None,commission:None}},
+                _=>{let temper=recipe(&world,"temper-1");std::sync::Arc::make_mut(&mut world.content).recipes[temper.index()].tier=ItemRarity::Rare;world.add_stock(ME,Stock::Metal,4,Some(crate::ledger::Source::Birth)).unwrap();world.players[ME.index()].inventory.insert(AMBER,1);world.ledger.item_source(AMBER,crate::ledger::Source::Birth,1);Action::Make {recipe:temper,item:Some(weapon),patient:None,commission:None}},
+            };
+            work(&mut world,ME,action).unwrap_or_else(|failure|panic!("work operation {operation} was refused: {failure:?}"));assert_eq!(world.skill(ME,SkillName::Smithing),450);
+        }
+    }
+    #[test]
+    fn common_work_teaches_beginners_and_adepts_but_cannot_train_a_master() {
+        for (proficiency,expected) in [(0,None),(200,None),(399,Some(400)),(400,Some(400)),(800,Some(800))] {
+            let mut world=world(SMITHING,proficiency);let spear=recipe(&world,"spear");let content=std::sync::Arc::make_mut(&mut world.content);content.crafting.practice_gain=8;content.recipes[spear.index()].minutes=30;content.recipes[spear.index()].tier=ItemRarity::Rare;
+            world.add_stock(ME,Stock::Metal,6,Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Haft,1,Some(crate::ledger::Source::Birth)).unwrap();work(&mut world,ME,make(spear)).unwrap();
+            let after=world.skill(ME,SkillName::Smithing);if let Some(expected)=expected {assert_eq!(after,expected);}else{assert!(i32::from(after)>proficiency,"work still teaches someone below its ceiling");}
+        }
+    }
+    #[test]
+    fn the_same_hour_of_common_work_teaches_far_less_than_rare_work() {
+        let mut common=world(SMITHING,0);let mut rare=common.clone();let spear=recipe(&common,"spear");let rapier=recipe(&rare,"rapier");
+        std::sync::Arc::make_mut(&mut common.content).recipes[spear.index()].minutes=rare.content.recipes[rapier.index()].minutes;
+        common.add_stock(ME,Stock::Metal,6,Some(crate::ledger::Source::Birth)).unwrap();common.add_parts(ME,Part::Haft,1,Some(crate::ledger::Source::Birth)).unwrap();
+        rare.add_stock(ME,Stock::Metal,8,Some(crate::ledger::Source::Birth)).unwrap();rare.players[ME.index()].inventory.insert(AMBER,1);rare.ledger.item_source(AMBER,crate::ledger::Source::Birth,1);
+        work(&mut common,ME,make(spear)).unwrap();work(&mut rare,ME,make(rapier)).unwrap();assert!(common.skill(ME,SkillName::Smithing)>0);assert!(common.skill(ME,SkillName::Smithing)*2<rare.skill(ME,SkillName::Smithing));
+    }
     #[test]
     fn a_rare_thing_asks_for_its_key_and_is_told_and_a_masterwork_is_told_again() {
         let mut world=world(SMITHING,1000);

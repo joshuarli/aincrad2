@@ -4,9 +4,9 @@
 world {
     monster "Palm Ape" {
         level 31
-        col-min 862
-        col-max 1042
-        drop "Palm Ape Sinew" chance=560 quantity=1
+        col-min 4310
+        col-max 5210
+        drop "Palm Ape Sinew" chance=560 quantity=5
     }
 }
 
@@ -49,14 +49,14 @@ battle {
     }
 
     equipment "palm-ape-weapon-1" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=7 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "palm-ape-branch-drop-club"
         grants "palm-ape-sand-double-palm"
     }
 
     equipment "palm-ape-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

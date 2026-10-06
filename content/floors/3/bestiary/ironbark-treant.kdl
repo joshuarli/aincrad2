@@ -4,10 +4,10 @@
 world {
     monster "Ironbark Treant" {
         level 18
-        col-min 180
-        col-max 256
-        drop "Ironbark Knot" chance=350 quantity=1
-        drop "Glassweb Silk" chance=450 quantity=1
+        col-min 900
+        col-max 1280
+        drop "Ironbark Knot" chance=350 quantity=5
+        drop "Glassweb Silk" chance=450 quantity=5
     }
 }
 
@@ -48,7 +48,7 @@ battle {
     }
 
     equipment "ironbark-treant-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=200 hands=0
+        weapon family="slam" power=7 channel="blunt" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "ironbark-treant-root-stride"
         grants "ironbark-treant-bough-crush"

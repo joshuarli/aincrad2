@@ -4,9 +4,9 @@
 world {
     monster "Ossuary Lintel Keeper" {
         level 27
-        col-min 391
-        col-max 656
-        drop "Guardian Core" chance=260 quantity=1
+        col-min 1955
+        col-max 3280
+        drop "Guardian Core" chance=260 quantity=5
     }
 }
 
@@ -40,14 +40,14 @@ battle {
     }
 
     equipment "ossuary-lintel-keeper-weapon-1" slot="vines" natural=#true {
-        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        weapon family="lash" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "ossuary-lintel-keeper-lintel-root-lash"
         grants "ossuary-lintel-keeper-stone-brow-shelter"
     }
 
     equipment "ossuary-lintel-keeper-weapon-2" slot="jaws" natural=#true {
-        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

@@ -4,9 +4,9 @@
 world {
     monster "Dark Elf Knight" {
         level 42
-        col-min 2193
-        col-max 2443
-        drop "Dark Elf Rivet" chance=260 quantity=1
+        col-min 10965
+        col-max 12215
+        drop "Dark Elf Rivet" chance=260 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "dark-elf-knight-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="greatsword" power=4 channel="slash" penetration=150 hands=2 block=5
+        weapon family="greatsword" power=5 channel="slash" penetration=150 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-50
         grants "dark-elf-knight-right-arm-stair-cut"
         grants "dark-elf-knight-red-sash-command"

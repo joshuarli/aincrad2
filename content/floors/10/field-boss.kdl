@@ -16,8 +16,8 @@ world {
         sentinel "White-Coil Sentinel"
         reward "White Coil Crest Spear"
         recommended-power 7680
-        xp 2000
-        col 30720
+        xp 3000
+        col 46080
         raid-min-level 44
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Forge Door" hp=4224

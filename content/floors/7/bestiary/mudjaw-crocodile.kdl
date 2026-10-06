@@ -4,9 +4,9 @@
 world {
     monster "Mudjaw Crocodile" {
         level 34
-        col-min 886
-        col-max 1146
-        drop "Crocodile Tooth" chance=260 quantity=1
+        col-min 4430
+        col-max 5730
+        drop "Crocodile Tooth" chance=260 quantity=5
     }
 }
 
@@ -45,14 +45,14 @@ battle {
     }
 
     equipment "mudjaw-crocodile-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "mudjaw-crocodile-third-plate-tail-sweep"
         grants "mudjaw-crocodile-channel-mouth-bite"
     }
 
     equipment "mudjaw-crocodile-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="tail" power=5 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

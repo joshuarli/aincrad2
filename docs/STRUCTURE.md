@@ -145,7 +145,7 @@ Current versions:
 | Constant | Value | Defined in |
 |---|---|---|
 | `PROTOCOL_VERSION` | 20 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 31 | `crates/content/src/lib.rs` |
+| `PACK_FORMAT` | 32 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
@@ -246,3 +246,7 @@ boss cardinality so absence can be interpreted as zero only under that contract.
 World goods mutation helpers require an explicit source or loss classification;
 an explicit `None` denotes a transfer. Creating a unique item requires a source.
 These native helper signatures change without changing the controller protocol.
+
+Pack 32 requires the authored craft-practice and training-ceiling curves whenever
+craft training can occur. The binary field layout is unchanged, but earlier packs
+must be rebuilt to supply that policy; no native fallback is inferred.

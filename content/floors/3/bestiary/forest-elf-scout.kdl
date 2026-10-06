@@ -4,10 +4,10 @@
 world {
     monster "Forest Elf Scout" {
         level 15
-        col-min 150
-        col-max 240
-        drop "Mist Wolf Pelt" chance=500 quantity=1
-        drop "Elf-Tempered Rivet" chance=250 quantity=1
+        col-min 750
+        col-max 1200
+        drop "Mist Wolf Pelt" chance=500 quantity=5
+        drop "Elf-Tempered Rivet" chance=250 quantity=5
     }
 }
 
@@ -40,7 +40,7 @@ battle {
     }
 
     equipment "forest-elf-scout-spear" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="spear" power=4 channel="pierce" penetration=200 hands=1 block=6
+        weapon family="spear" power=5 channel="pierce" penetration=200 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-46
         grants "forest-elf-scout-mist-thrust"
         grants "forest-elf-scout-fall-back"

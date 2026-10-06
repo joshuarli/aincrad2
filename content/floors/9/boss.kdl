@@ -19,8 +19,8 @@ world {
         sentinel "Basalt Ram"
         reward "Wyvern Blackblade"
         recommended-power 17200
-        xp 2000
-        col 68800
+        xp 3000
+        col 103200
         raid-min-level 41
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Chain Court" hp=6048

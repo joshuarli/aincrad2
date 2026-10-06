@@ -4,9 +4,9 @@
 world {
     monster "Ruin Gargoyle" {
         level 24
-        col-min 367
-        col-max 597
-        drop "Gargoyle Stone" chance=560 quantity=1
+        col-min 1835
+        col-max 2985
+        drop "Gargoyle Stone" chance=560 quantity=5
     }
 }
 
@@ -40,14 +40,14 @@ battle {
     }
 
     equipment "ruin-gargoyle-weapon-1" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="beak" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "ruin-gargoyle-cornice-peck"
         grants "ruin-gargoyle-stone-wing-cover"
     }
 
     equipment "ruin-gargoyle-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

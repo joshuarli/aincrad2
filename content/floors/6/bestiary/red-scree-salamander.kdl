@@ -4,9 +4,9 @@
 world {
     monster "Red Scree Salamander" {
         level 31
-        col-min 584
-        col-max 884
-        drop "Redscale Plate" chance=560 quantity=1
+        col-min 2920
+        col-max 4420
+        drop "Redscale Plate" chance=560 quantity=5
     }
 }
 
@@ -40,7 +40,7 @@ battle {
     }
 
     equipment "red-scree-salamander-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "red-scree-salamander-crack-tongue-flick"
         grants "red-scree-salamander-shelf-slit-retreat"

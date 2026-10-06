@@ -4,9 +4,9 @@
 world {
     monster "Fishman Netter" {
         level 19
-        col-min 246
-        col-max 408
-        drop "Fishman Cord" chance=260 quantity=1
+        col-min 1230
+        col-max 2040
+        drop "Fishman Cord" chance=260 quantity=5
     }
 }
 
@@ -41,7 +41,7 @@ battle {
     }
 
     equipment "fishman-netter-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="knife" power=4 channel="pierce" penetration=220 hands=1 block=6
+        weapon family="knife" power=5 channel="pierce" penetration=220 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "fishman-netter-weighted-cast"
         grants "fishman-netter-quay-side-haul"

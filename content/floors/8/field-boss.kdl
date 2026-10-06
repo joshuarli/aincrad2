@@ -16,8 +16,8 @@ world {
         sentinel "Bridge Mantis"
         reward "Matron Spinneret Halberd"
         recommended-power 6240
-        xp 2000
-        col 24960
+        xp 3000
+        col 37440
         raid-min-level 35
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Nest Web" hp=3432

@@ -19,8 +19,8 @@ world {
         sentinel "Block Warden"
         reward "Right-Angle Blade"
         recommended-power 12400
-        xp 2000
-        col 49600
+        xp 3000
+        col 74400
         raid-min-level 29
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Five Straight Lines" hp=4435

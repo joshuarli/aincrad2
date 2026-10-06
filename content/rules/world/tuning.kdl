@@ -36,10 +36,11 @@ tuning {
     // Player crafting success multiplier: permille base plus smithing proficiency divided by the positive divisor.
     player-upgrade-success-base 500
     player-upgrade-skill-divisor 2
-    // Proficiency points gained through combat, searching and smithing.
-    combat-skill-gain 30
-    searching-skill-gain 20
-    smithing-skill-gain 20
+    // Larger encounter XP shares buy levels, not faster mastery: combat and search
+    // learning bases compensate for their shared danger weighting. Smithing has its own work policy.
+    combat-skill-gain 6
+    searching-skill-gain 4
+    smithing-skill-gain 8
     // Successful upgrades multiply the ordinary proficiency gain by this factor.
     smithing-success-gain-multiplier 2
     // Minutes a boss must be left alone after a failed attempt before it is whole again.
@@ -113,12 +114,12 @@ tuning {
     weapon-type-margin 250
     // Encounter XP by signed effective enemy-level difference; permille share of the level cost.
     xp-danger -3 0
-    xp-danger -2 50
-    xp-danger -1 120
-    xp-danger 0 200
-    xp-danger 1 300
-    xp-danger 2 450
-    xp-danger 3 650
+    xp-danger -2 250
+    xp-danger -1 600
+    xp-danger 0 1000
+    xp-danger 1 1500
+    xp-danger 2 2250
+    xp-danger 3 3250
     // Party XP multipliers in permille, ordered by party size from one through six.
     party-xp 1000 750 600 500 450 400
 }

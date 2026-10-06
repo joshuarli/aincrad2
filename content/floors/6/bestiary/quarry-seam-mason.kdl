@@ -4,9 +4,9 @@
 world {
     monster "Quarry Seam Mason" {
         level 31
-        col-min 575
-        col-max 845
-        drop "Warden Joint Pin" chance=260 quantity=1
+        col-min 2875
+        col-max 4225
+        drop "Warden Joint Pin" chance=260 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "quarry-seam-mason-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="hammer" power=4 channel="blunt" penetration=150 hands=1 block=6
+        weapon family="hammer" power=5 channel="blunt" penetration=150 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "quarry-seam-mason-floor-groove-mallet"
         grants "quarry-seam-mason-low-head-check"

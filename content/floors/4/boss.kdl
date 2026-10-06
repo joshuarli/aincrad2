@@ -19,8 +19,8 @@ world {
         sentinel "Fishman Netter"
         reward "Hippocampus Glaive"
         recommended-power 9200
-        xp 2000
-        col 36800
+        xp 3000
+        col 55200
         raid-min-level 21
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Platforms in Reach" hp=3360

@@ -4,9 +4,9 @@
 world {
     monster "Lesser Taurus Striker" {
         level 12
-        col-min 100
-        col-max 150
-        drop "Taurus Iron Ring" chance=300 quantity=1
+        col-min 500
+        col-max 750
+        drop "Taurus Iron Ring" chance=300 quantity=5
     }
 }
 
@@ -52,7 +52,7 @@ battle {
     }
 
     equipment "lesser-taurus-striker-hammer" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="hammer" power=5 channel="blunt" penetration=200 hands=1 block=6
+        weapon family="hammer" power=6 channel="blunt" penetration=200 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "lesser-taurus-striker-hammer-fall"
         grants "lesser-taurus-striker-shoulder-charge"

@@ -16,8 +16,8 @@ world {
         sentinel "Taurus Ironguard"
         reward "Bullbous Horn Maul"
         recommended-power 2400
-        xp 2000
-        col 9600
+        xp 3000
+        col 14400
         raid-min-level 11
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Pawing the Dust" hp=1320

@@ -27,16 +27,21 @@ pub(crate) fn fixture()->Content {
     c.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"smithing".into()},SkillDef {id:SkillId(2),name:"searching".into()}];
     c.vendors=vec![VendorDef {id:VendorId(0),name:"Vendor".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(1),price:50}]}];
     for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","rest","run-ended","commitment-void","item-transferred","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","proposal-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold","death","loot-after-death","retreated","flight","lasting-injury","saved","abandoned","friendly-fire","mercy","surrender"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into()});}
+    craft_training(&mut c);
     c
+}
+fn craft_training(c:&mut Content) {
+    for (name,points) in [("craft-practice-by-tier",vec![(0,125),(1,250),(2,500),(3,1000),(4,1000),(5,1000)]),("craft-training-ceiling-by-tier",vec![(0,200),(1,400),(2,650),(3,1000),(4,1000),(5,1000)])] {if !c.curves.iter().any(|curve|curve.name==name) {c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}}
 }
 /// Gives a fixture what making needs: what a grade is worth, every station free to anyone
 /// at `town` and a fire wherever there is no town, and the kinds making may record.
 pub(crate) fn workshop(c:&mut Content,town:LocationId) {
+    craft_training(c);
     use a2_content::{CraftingDef,Station,StationPlace,StationRule,TownDef};
     c.crafting=CraftingDef {grade_step:150,input_bonus:1,quality_per_grade:60,practice_gain:20,age_days:3,age_cap:4,work_out_margin:300,work_out_minutes:3000,take_apart_base:300,take_apart_floor:50,npc_tier:None,maker_discount:800,stock_pieces:3,collect_urgency:400,cook_urgency:300,
         stations:Station::ALL.iter().map(|&station|if station==Station::Campfire {StationRule {station,place:StationPlace::Wild,fee:None}}else{StationRule {station,place:StationPlace::Town,fee:Some(0)}}).collect()};
     c.towns.push(TownDef {location:town,tavern:String::new(),describe:String::new(),house_dish:ItemKindId(0),house_drink:ItemKindId(0),bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
-    for name in ["upgrade","npc-upgrade","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart","finest-yet"] {
+    for name in ["upgrade","npc-upgrade","repair","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart","finest-yet"] {
         if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None});}
     }
 }
@@ -112,12 +117,14 @@ fn an_invalid_tell_shares_nothing_and_one_that_asserts_nothing_is_an_introductio
 #[test]
 fn authored_upgrade_success_and_skill_rewards_control_shared_resolver_outcomes() {
     for (base,multiplier,expected_plus,expected_skill) in [(0,3,0,30),(1000,3,1,90),(1000,u16::MAX,1,1000)] {
-        let mut c=fixture();c.population.count=1;c.tuning.smithing_skill_gain=30;workshop(&mut c,LocationId(0));
+        let mut c=fixture();c.population.count=1;c.tuning.smithing_skill_gain=30;c.items[0].rarity=a2_content::ItemRarity::Rare;workshop(&mut c,LocationId(0));
+        let key=ItemKindId(u16::try_from(c.items.len()).unwrap());let mut kind=c.items[1].clone();kind.id=key;kind.name="Tempering key".into();kind.kind=ItemKind::Key;kind.rarity=a2_content::ItemRarity::Rare;kind.heal=0;c.items.push(kind);c.floor_lives.push(FloorLifeDef {floor:1,weather:Vec::new(),weather_note:String::new(),scarce:None,tempering_keys:vec![key]});
         c.tuning.player_upgrade_success_base=base;c.tuning.player_upgrade_skill_divisor=2;c.tuning.smithing_success_gain_multiplier=multiplier;
         let temper=recipe(&mut c,SkillId(1),a2_content::Station::Forge,a2_content::Made::Tempering {plus:1,success:Permille::ONE});
-        let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].slots[1]=Some(SkillId(1));w.setup_external(PlayerId(0),0).unwrap();w.run_until(SimTime::ZERO);
+        c.recipes[temper.index()].tier=a2_content::ItemRarity::Rare;
+        let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].slots[1]=Some(SkillId(1));w.players[0].inventory.insert(key,1);w.ledger.item_source(key,crate::ledger::Source::Birth,1);w.learn_recipe(PlayerId(0),temper);w.setup_external(PlayerId(0),0).unwrap();w.run_until(SimTime::ZERO);
         let item=w.players[0].weapon.unwrap();let report=w.submit_external(PlayerId(0),Turn {acts:Vec::new(),action:Action::Make {recipe:temper,item:Some(item),patient:None,commission:None}});
-        assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());w.run_until(SimTime(60));
+        assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);w.run_until(SimTime(60));
         assert_eq!(w.items[item.index()].plus,expected_plus);assert_eq!(w.items[item.index()].maker,if expected_plus==0 {None}else{Some(PlayerId(0))});
         assert_eq!(w.players[0].proficiency[&SkillId(1)].get(),expected_skill);
     }

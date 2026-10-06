@@ -16,8 +16,8 @@ world {
         sentinel "Crag Wyvern"
         reward "Blackfang Wing Pick"
         recommended-power 6880
-        xp 2000
-        col 27520
+        xp 3000
+        col 41280
         raid-min-level 39
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Paved Road Dive" hp=3784

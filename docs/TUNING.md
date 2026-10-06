@@ -1,5 +1,9 @@
 # Tuning and outcome inspection
 
+Current combat and crafting changes, measured evidence and outstanding validation
+are recorded in [BALANCE.md](BALANCE.md). The generated catalogue below predates
+those changes and must not be read as the current pack's defaults.
+
 Start with [tuning.kdl](../content/rules/world/tuning.kdl) for shared simulation
 parameters and named balance curves. This guide is the central index for the
 remaining settings: each value is authored once, either there or on the entity

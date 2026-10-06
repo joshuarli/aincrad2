@@ -4,9 +4,9 @@
 world {
     monster "Jagged Worm" {
         level 11
-        col-min 95
-        col-max 140
-        drop "Redstone Core" chance=250 quantity=1
+        col-min 475
+        col-max 700
+        drop "Redstone Core" chance=250 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "jagged-worm-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="slash" penetration=250 hands=0
+        weapon family="bite" power=5 channel="slash" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "jagged-worm-scree-lunge"
         grants "jagged-worm-coil-under"

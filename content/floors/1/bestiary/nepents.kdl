@@ -18,19 +18,19 @@ world {
 
     monster "Little Nepent" {
         level 4
-        col-min 12
-        col-max 24
-        drop "Wolf Fang" chance=300 quantity=1
-        drop "Nepent Stalk" chance=400 quantity=1
-        drop "Nepent Vine" chance=300 quantity=1
+        col-min 60
+        col-max 120
+        drop "Wolf Fang" chance=300 quantity=5
+        drop "Nepent Stalk" chance=400 quantity=5
+        drop "Nepent Vine" chance=300 quantity=5
     }
 
     monster "Flowering Nepent" {
         level 5
-        col-min 20
-        col-max 40
-        drop "Nepent Stalk" chance=600 quantity=1
-        drop "Nepent Vine" chance=500 quantity=1
+        col-min 100
+        col-max 200
+        drop "Nepent Stalk" chance=600 quantity=5
+        drop "Nepent Vine" chance=500 quantity=5
     }
 }
 
@@ -71,12 +71,12 @@ battle {
     }
 
     equipment "nepent-vines" slot="vines" natural=#true {
-        weapon family="lash" power=4 channel="slash" hands=0
+        weapon family="lash" power=5 channel="slash" hands=0
         modifier stat="accuracy" kind="flat" amount=-31
     }
 
     equipment "flowering-vines" slot="vines" natural=#true {
-        weapon family="lash" power=4 channel="slash" hands=0
+        weapon family="lash" power=5 channel="slash" hands=0
         modifier stat="accuracy" kind="flat" amount=-31
     }
 

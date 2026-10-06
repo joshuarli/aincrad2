@@ -4,9 +4,9 @@
 world {
     monster "Bridge Mantis" {
         level 38
-        col-min 1381
-        col-max 1611
-        drop "Mantis Blade" chance=260 quantity=1
+        col-min 6905
+        col-max 8055
+        drop "Mantis Blade" chance=260 quantity=5
     }
 }
 
@@ -45,14 +45,14 @@ battle {
     }
 
     equipment "bridge-mantis-weapon-1" slot="jaws" natural=#true {
-        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        weapon family="mandible" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "bridge-mantis-rail-side-hook"
         grants "bridge-mantis-bridge-line-guard"
     }
 
     equipment "bridge-mantis-weapon-2" slot="stinger" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

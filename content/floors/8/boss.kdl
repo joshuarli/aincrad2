@@ -19,8 +19,8 @@ world {
         sentinel "Branch Ape"
         reward "Canopy King's Axe"
         recommended-power 15600
-        xp 2000
-        col 62400
+        xp 3000
+        col 93600
         raid-min-level 37
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Five Limb Crown" hp=5510

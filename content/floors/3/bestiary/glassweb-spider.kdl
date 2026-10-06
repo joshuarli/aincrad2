@@ -4,10 +4,10 @@
 world {
     monster "Glassweb Spider" {
         level 14
-        col-min 150
-        col-max 230
-        drop "Glassweb Silk" chance=650 quantity=1
-        drop "Spider Venom Sac" chance=300 quantity=1
+        col-min 750
+        col-max 1150
+        drop "Glassweb Silk" chance=650 quantity=5
+        drop "Spider Venom Sac" chance=300 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "glassweb-spider-fangs" slot="jaws" natural=#true {
-        weapon family="mandible" power=4 channel="pierce" penetration=220 hands=0
+        weapon family="mandible" power=5 channel="pierce" penetration=220 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "glassweb-spider-drop-line"
         grants "glassweb-spider-thread-snare"

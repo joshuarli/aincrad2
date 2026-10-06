@@ -4,9 +4,9 @@
 world {
     monster "Scree Centipede" {
         level 26
-        col-min 569
-        col-max 819
-        drop "Scree Chitin" chance=260 quantity=1
+        col-min 2845
+        col-max 4095
+        drop "Scree Chitin" chance=260 quantity=5
     }
 }
 
@@ -40,14 +40,14 @@ battle {
     }
 
     equipment "scree-centipede-weapon-1" slot="jaws" natural=#true {
-        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        weapon family="mandible" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "scree-centipede-fifth-leg-bite"
         grants "scree-centipede-scree-ring-roll"
     }
 
     equipment "scree-centipede-weapon-2" slot="stinger" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

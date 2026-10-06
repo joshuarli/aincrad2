@@ -4,10 +4,10 @@
 world {
     monster "Dark Elf Skirmisher" {
         level 16
-        col-min 160
-        col-max 250
-        drop "Elf-Tempered Rivet" chance=300 quantity=1
-        drop "Mist Wolf Pelt" chance=500 quantity=1
+        col-min 800
+        col-max 1250
+        drop "Elf-Tempered Rivet" chance=300 quantity=5
+        drop "Mist Wolf Pelt" chance=500 quantity=5
     }
 }
 
@@ -44,7 +44,7 @@ battle {
     }
 
     equipment "dark-elf-skirmisher-knife" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="knife" power=4 channel="slash" penetration=150 hands=1 block=6
+        weapon family="knife" power=5 channel="slash" penetration=150 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-45
         grants "dark-elf-skirmisher-low-cut"
         grants "dark-elf-skirmisher-veil-step"

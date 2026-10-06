@@ -4,9 +4,9 @@
 world {
     monster "Mist Moth" {
         level 19
-        col-min 180
-        col-max 256
-        drop "Glassweb Silk" chance=600 quantity=1
+        col-min 900
+        col-max 1280
+        drop "Glassweb Silk" chance=600 quantity=5
     }
 }
 
@@ -43,7 +43,7 @@ battle {
     }
 
     equipment "mist-moth-winglash" slot="jaws" natural=#true {
-        weapon family="lash" power=3 channel="blunt" penetration=100 hands=0
+        weapon family="lash" power=4 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
         grants "mist-moth-wing-buffet"
         grants "mist-moth-dust-veil"

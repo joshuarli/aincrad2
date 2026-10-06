@@ -10,18 +10,18 @@ world {
 
     monster "Dire Wolf" {
         level 3
-        col-min 8
-        col-max 16
-        drop "Wolf Fang" chance=700 quantity=1
-        drop "Wolf Pelt" chance=300 quantity=1
+        col-min 40
+        col-max 80
+        drop "Wolf Fang" chance=700 quantity=5
+        drop "Wolf Pelt" chance=300 quantity=5
     }
 
     monster "Hill Wolf" {
         level 7
-        col-min 28
-        col-max 56
-        drop "Wolf Fang" chance=800 quantity=1
-        drop "Wolf Pelt" chance=400 quantity=1
+        col-min 140
+        col-max 280
+        drop "Wolf Fang" chance=800 quantity=5
+        drop "Wolf Pelt" chance=400 quantity=5
     }
 }
 
@@ -49,12 +49,12 @@ battle {
     }
 
     equipment "dire-wolf-fangs" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" hands=0
+        weapon family="wolf-jaws" power=5 channel="pierce" hands=0
         modifier stat="accuracy" kind="flat" amount=-55
     }
 
     equipment "hill-wolf-fangs" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=3 channel="pierce" penetration=100 hands=0
+        weapon family="wolf-jaws" power=4 channel="pierce" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-51
     }
 

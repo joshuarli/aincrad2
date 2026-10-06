@@ -4,9 +4,9 @@
 world {
     monster "Iron-Mask Samurai" {
         level 47
-        col-min 3487
-        col-max 3757
-        drop "Samurai Mask Shard" chance=260 quantity=1
+        col-min 17435
+        col-max 18785
+        drop "Samurai Mask Shard" chance=260 quantity=5
     }
 }
 
@@ -40,7 +40,7 @@ battle {
     }
 
     equipment "iron-mask-samurai-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="katana" power=4 channel="slash" penetration=150 hands=2 block=5
+        weapon family="katana" power=5 channel="slash" penetration=150 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-49
         grants "iron-mask-samurai-mask-bow-cut"
         grants "iron-mask-samurai-fallen-foe-pause"

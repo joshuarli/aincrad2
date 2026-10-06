@@ -42,7 +42,7 @@ location "South Pasture" {
     level-max 12
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "South Pasture"
 }
@@ -55,7 +55,7 @@ location "Windcut Shelf" {
     level-max 13
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Windcut Shelf"
 }
@@ -68,7 +68,7 @@ location "Redstone Gully" {
     level-max 14
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Redstone Gully"
 }
@@ -81,7 +81,7 @@ location "North Table" {
     level-max 15
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "North Table"
 }
@@ -94,7 +94,7 @@ location "Hornet Cave" {
     level-max 15
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Hornet Cave"
 }
@@ -108,7 +108,7 @@ location "Bullbous Den" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "Bullbous Den"
 }
@@ -121,7 +121,7 @@ location "Lapis Labyrinth" {
     level-max 14
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Lapis Labyrinth"
 }
@@ -134,7 +134,7 @@ location "Blue Ramp Approach" {
     level-max 15
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Blue Ramp Approach"
 }
@@ -147,7 +147,7 @@ location "Horned Gallery" {
     level-max 15
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Horned Gallery"
 }
@@ -160,7 +160,7 @@ location "Wind Shaft Stairs" {
     level-max 16
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Wind Shaft Stairs"
 }
@@ -173,7 +173,7 @@ location "Ring Court" {
     level-max 16
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Ring Court"
 }
@@ -186,7 +186,7 @@ location "Throne Approach" {
     level-max 16
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Throne Approach"
 }

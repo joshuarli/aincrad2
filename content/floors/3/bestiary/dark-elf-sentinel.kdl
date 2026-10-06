@@ -4,10 +4,10 @@
 world {
     monster "Dark Elf Sentinel" {
         level 18
-        col-min 192
-        col-max 320
-        drop "Elf-Tempered Rivet" chance=350 quantity=1
-        drop "Glassweb Silk" chance=450 quantity=1
+        col-min 960
+        col-max 1600
+        drop "Elf-Tempered Rivet" chance=350 quantity=5
+        drop "Glassweb Silk" chance=450 quantity=5
     }
 }
 
@@ -46,7 +46,7 @@ battle {
     }
 
     equipment "dark-elf-sentinel-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="curved-sword" power=5 channel="slash" penetration=250 hands=1 block=6
+        weapon family="curved-sword" power=6 channel="slash" penetration=250 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-47
         grants "dark-elf-sentinel-mirror-cut"
         grants "dark-elf-sentinel-low-sweep"

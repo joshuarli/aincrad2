@@ -4,9 +4,9 @@
 world {
     monster "Ridge Vulture" {
         level 40
-        col-min 2187
-        col-max 2417
-        drop "Ash-Wing Talon" chance=260 quantity=1
+        col-min 10935
+        col-max 12085
+        drop "Ash-Wing Talon" chance=260 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "ridge-vulture-weapon-1" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="beak" power=5 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "ridge-vulture-wounded-arm-peck"
         grants "ridge-vulture-wall-side-grit-beat"

@@ -22,7 +22,7 @@ location "West Field" {
     level-max 3
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 10
     respawn-per-hour 15
     encounter-table "West Field"
 }
@@ -48,7 +48,7 @@ location "Horunka Forest" {
     level-max 6
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 40
+    spawn-pool 6
     respawn-per-hour 10
     encounter-table "Horunka Forest"
 }
@@ -60,7 +60,7 @@ location "Hidden Hollow" {
     level-max 7
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 12
+    spawn-pool 2
     respawn-per-hour 1
     encounter-table "Hidden Hollow"
     hidden #true
@@ -74,7 +74,7 @@ location "East Hills" {
     level-max 8
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 32
+    spawn-pool 5
     respawn-per-hour 8
     encounter-table "East Hills"
 }
@@ -100,7 +100,7 @@ location "Town Watch Beat" {
     level-max 8
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Town Watch Beat"
 }
@@ -112,7 +112,7 @@ location "Kobold Warrens" {
     level-max 9
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Kobold Warrens"
 }
@@ -124,7 +124,7 @@ location "Sunken Spider Den" {
     level-max 10
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Sunken Spider Den"
 }
@@ -136,7 +136,7 @@ location "Burrow Depths" {
     level-max 11
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 24
+    spawn-pool 4
     respawn-per-hour 6
     encounter-table "Burrow Depths"
 }

@@ -19,8 +19,8 @@ world {
         sentinel "Reaver Champion"
         reward "Vacant Edge"
         recommended-power 10800
-        xp 2000
-        col 43200
+        xp 3000
+        col 64800
         raid-min-level 25
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Empty Seat" hp=3897

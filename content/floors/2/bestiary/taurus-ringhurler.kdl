@@ -4,9 +4,9 @@
 world {
     monster "Taurus Ringhurler" {
         level 13
-        col-min 105
-        col-max 155
-        drop "Taurus Iron Ring" chance=250 quantity=1
+        col-min 525
+        col-max 775
+        drop "Taurus Iron Ring" chance=250 quantity=5
     }
 }
 
@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "taurus-ringhurler-ring" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="mace" power=4 channel="slash" penetration=250 hands=1 block=6
+        weapon family="mace" power=5 channel="slash" penetration=250 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-45
         grants "taurus-ringhurler-ring-throw"
         grants "taurus-ringhurler-fall-back"

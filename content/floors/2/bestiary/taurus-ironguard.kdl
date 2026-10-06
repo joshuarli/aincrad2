@@ -4,9 +4,9 @@
 world {
     monster "Taurus Ironguard" {
         level 14
-        col-min 110
-        col-max 160
-        drop "Taurus Iron Ring" chance=200 quantity=1
+        col-min 550
+        col-max 800
+        drop "Taurus Iron Ring" chance=200 quantity=5
     }
 }
 
@@ -44,7 +44,7 @@ battle {
     }
 
     equipment "taurus-ironguard-hammer" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="hammer" power=6 channel="blunt" penetration=250 hands=1 block=6
+        weapon family="hammer" power=7 channel="blunt" penetration=250 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "taurus-ironguard-iron-sweep"
         grants "taurus-ironguard-stand-fast"
