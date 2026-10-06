@@ -448,8 +448,8 @@ are outside this. Taken by floors 1 to 3:
 | `humanoid` | `opportunist` `skilled` `duelist` `honorable` `kobold-guard` `vanguard` `captain` `support` |
 | `quadruped` | `mob` `guard-when-low` `opportunist` `wolf-pack` |
 | `ox` | `bold` `cautious` `guard-when-low` |
-| `insect` | `mob` `duelist` `support` |
-| `plant` | `mob` `vanguard` `captain` |
+| `insect` | `mob` `bold` `duelist` `support` |
+| `plant` | `mob` `bold` `vanguard` `captain` |
 | `serpent` | `skilled` `honorable` |
 | `spider` | `bold` `cautious` |
 | `burrower` | `mob` `wolf-pack` |
