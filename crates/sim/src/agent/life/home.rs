@@ -135,7 +135,10 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         if !goods.is_empty() {offered.push(passing(BEQUEST,vec![Act::Take {goods:Bundle {goods}}]));}
     }
     let Some(home)=view.me.home.as_deref() else {
-        if let Some(quote)=door(view,content,spare,None) {offered.push(passing(DOOR,vec![Act::Rent {dwelling:quote.dwelling}]));}
+        // A door is looked for in the town they last paid to sleep in, while that stay
+        // still stands: where their nights are spent is where a home is worth having.
+        let slept_here=view.here.inn.as_ref().is_some_and(|stay|stay.fee==0&&stay.minutes<content.tuning.inn_stay_minutes);
+        if slept_here && let Some(quote)=door(view,content,spare,None) {offered.push(passing(DOOR,vec![Act::Rent {dwelling:quote.dwelling}]));}
         return offered;
     };
     let def=&content.dwellings[home.dwelling.index()];

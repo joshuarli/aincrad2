@@ -295,6 +295,24 @@ mod tests {
     fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![100;world.chronicle.len()])}
 
     #[test]
+    fn a_home_and_a_household_are_told_to_those_they_happened_to() {
+        let (content,mut world)=fixture();
+        let place=&content.dwellings[0].name;
+        world.players[1].life=Life::Dead {at:SimTime(3000),event:EventId(2)};
+        world.chronicle=vec![recorded(&content,0,100,"home-taken",&[1],0),recorded(&content,1,200,"household-formed",&[2,1],0),recorded(&content,2,3000,"death",&[1],0),
+            recorded(&content,3,3000,"home-inherited",&[0,1],0),recorded(&content,4,4000,"evicted",&[2],0)];
+        let index=index(&world,&content);
+        let told=|player:u32|index.lines(PlayerId(player)).iter().map(|line|{assert!(line.evidence[0]==EventId(2)||line.text.contains(place.as_str()),"{}",line.text);line.evidence[0]}).collect::<Vec<_>>();
+        // Whoever took the place is told of taking it, of being joined there, and of who it went to.
+        assert_eq!(told(1),[EventId(0),EventId(1),EventId(2),EventId(3)]);
+        // The heir is told of what they were left, and the one who moved in of that and of being put out.
+        assert_eq!((told(0),told(2),told(3)),(vec![EventId(3)],vec![EventId(1),EventId(4)],Vec::new()));
+        let lines=|player:u32,event:u32|index.lines(PlayerId(player)).iter().find(|line|line.evidence[0]==EventId(event)).unwrap().text.clone();
+        assert_ne!(lines(1,1),lines(2,1),"moving in and being joined are two things");
+        assert_ne!(lines(1,3),lines(0,3),"leaving a home to someone and being left it are two things");
+    }
+
+    #[test]
     fn noisy_progression_does_not_pad_a_life_or_repeat_its_name() {
         let (mut content,mut world)=fixture();
         if !content.chronicle_kinds.iter().any(|kind|kind.name=="level-up") {

@@ -305,6 +305,8 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     macro_rules! dense {($($field:ident),*)=>{$(if pack.$field.iter().enumerate().any(|(index,def)|def.id.index()!=index) {return Err(Error::new(concat!("content: ",stringify!($field)," IDs must form a dense table")));})*};}
     dense!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
     if !pack.dwellings.is_empty() && pack.household.tenures.is_empty() {return Err(Error::new("content: a pack with dwellings needs a household block to say how they are held"));}
+    // A week under one roof is no one event, so there is none for a memory of it to point at.
+    if pack.household.warm.iter().chain(pack.household.grates.iter().map(|grate|&grate.rule)).any(|rule|pack.rel_rules[rule.index()].memory) {return Err(Error::new("content: the relationship rules a household block names say memory #false"));}
     macro_rules! held {($($field:ident),*)=>{($(pack.$field.iter().map(|def|def.item).collect::<BTreeSet<ItemKindId>>(),)*)};}
     let (materials,keys,ingredients,fish,dishes,drinks,books)=held!(materials,keys,ingredients,fish,dishes,drinks,books);
     let item=|id:ItemKindId|&pack.items[id.index()];

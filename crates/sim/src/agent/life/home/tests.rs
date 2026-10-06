@@ -2,7 +2,7 @@
 
 use a2_base::Permille;
 use a2_content::{BedDef, DwellingRung, FurnishingDef, FurnishingKind, HouseholdDef, ItemKindDef, ItemRarity, PlacesDef, StoringDef, TenureDef};
-use a2_protocol::{BedQuote, CommitmentState, CommitmentStatus, EstateQuote, InventoryEntry, Lot, ObligationDuty, ObligationState, ObligationStatus, Observation, PerceivedPlayer, RelationshipStatus, SkillStatus, TraitStatus};
+use a2_protocol::{BedQuote, InnQuote, CommitmentState, CommitmentStatus, EstateQuote, InventoryEntry, Lot, ObligationDuty, ObligationState, ObligationStatus, Observation, PerceivedPlayer, RelationshipStatus, SkillStatus, TraitStatus};
 use crate::agent::fixtures::{pack, subjective, view};
 use super::*;
 
@@ -19,6 +19,7 @@ const LAMP:ItemKindId=ItemKindId(2);
 /// let whole and a comfortable loft, under rules of the tests' own.
 fn content()->Content {
     let mut content=pack();
+    content.tuning.inn_stay_minutes=720;
     let place=|raw:u16,name:&str,rung,rent:u32,beds,comfort,features:&[DwellingFeature],furnish_slots|DwellingDef {id:DwellingId(raw),name:name.into(),location:LocationId(0),rung,rent_weekly:Some(rent),price:None,beds,comfort,features:features.to_vec(),furnish_slots,describe:String::new(),drawback:String::new()};
     content.dwellings=vec![place(0,"Dormitory",DwellingRung::LetRoom,30,6,1,&[],1),place(1,"Garret",DwellingRung::LetRoom,150,1,1,&[],1),place(2,"Forge",DwellingRung::Lease,600,2,2,&[DwellingFeature::Forge],2),place(3,"Loft",DwellingRung::LetRoom,420,2,3,&[DwellingFeature::Bath],2)];
     for (raw,name,kind) in [(0,"Sword",ItemKind::Weapon),(1,"Chest",ItemKind::Furnishing),(2,"Lamp",ItemKind::Furnishing)] {
@@ -38,6 +39,7 @@ fn content()->Content {
 fn townsperson(content:&Content,col:u32)->Observation {
     let mut actor=view();
     actor.me.col=col;
+    actor.here.inn=Some(InnQuote {fee:0,minutes:300});
     actor.here.life.housing.beds=vec![BedQuote {bed:Lodging::Rough,fee:0,comfort:0},BedQuote {bed:Lodging::Bunk,fee:10,comfort:2},BedQuote {bed:Lodging::Room,fee:30,comfort:4}];
     actor.here.life.housing.dwellings=content.dwellings.iter().map(|def|{let rent=def.rent_weekly.unwrap();DwellingQuote {dwelling:def.id,tenants:Vec::new(),vacant:def.beds,open:true,due:rent,weekly:rent,left:Vec::new()}}).collect();
     actor
@@ -108,8 +110,14 @@ fn the_door_taken_is_the_cheapest_the_purse_covers_that_suits_who_the_person_is(
     friendly.here.life.housing.dwellings[LOFT.index()].tenants=vec![FRIEND];
     assert_eq!(acts(&friendly,&content),[vec![Act::Rent {dwelling:LOFT}]]);
     // A place that is not open to them is not a door.
-    for quote in &mut friendly.here.life.housing.dwellings {quote.open=false;}
+    let mut shut=friendly.clone();
+    for quote in &mut shut.here.life.housing.dwellings {quote.open=false;}
+    assert!(acts(&shut,&content).is_empty());
+    // Nor is one in a town they have not paid to sleep in, or whose stay has run out.
+    friendly.here.inn=Some(InnQuote {fee:10,minutes:720});
     assert!(acts(&friendly,&content).is_empty());
+    friendly.here.inn=Some(InnQuote {fee:0,minutes:720});
+    assert!(acts(&friendly,&content).is_empty(),"a bed that costs nothing because it is the ground is not a stay");
 }
 
 #[test]
