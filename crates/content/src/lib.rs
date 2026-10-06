@@ -4,13 +4,15 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 16;
+pub const PACK_FORMAT: u32 = 17;
 
 #[macro_use]
 pub mod stats;
 mod definitions;
 pub use definitions::*;
 pub mod fighting;
+mod fare;
+pub use fare::{FareDef, MAX_LAST_MEALS};
 pub mod registry;
 pub mod runtime;
 pub mod sheet;
@@ -94,6 +96,8 @@ pub struct Content {
     /// The fighting styles, in the order they are tried.
     pub styles: Vec<StyleDef>,
     pub angling: AnglingDef,
+    /// What eating and drinking do; without it nothing is eaten or drunk.
+    pub fare: Option<FareDef>,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -191,6 +195,7 @@ impl Content {
             fighting: FightingDef::default(),
             styles: Vec::new(),
             angling: AnglingDef::default(),
+            fare: None,
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

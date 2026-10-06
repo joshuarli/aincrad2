@@ -151,6 +151,8 @@ impl Reader<'_> {
                 None=>format!("{} ×{}",self.kind(entry.kind),entry.qty),
             })));
         }
+        // The kind's number and the grade are what eating or drinking one of them is asked by.
+        if !me.larder.pantry.is_empty() {lines.push(format!("Pantry: {}",each(&me.larder.pantry,|held|format!("{} {} ×{} (kind {}, grade {})",self.kind(held.kind),scales::numeral(held.grade),held.qty,held.kind.0,held.grade))));}
         if !me.quests.is_empty() {lines.push(format!("Quests: {}",each(&me.quests,|quest|self.quest(quest))));}
         if let Some(party)=&me.party {lines.push(format!("Party {}{} led by {}: {}{}",party.id.0,if party.suspended {" (suspended)"} else {""},self.who(party.leader),each(&party.members,|id|self.who(*id)),party.next_action.as_ref().map_or(String::new(),|action|format!("; next {}",wire(action)))));}
         if let Some(raid)=&me.raid {lines.push(format!("Raid {} on {} led by {}: {}{}",raid.id.0,content.bosses[raid.boss.index()].name,self.who(raid.leader),each(&raid.members,|id|self.who(*id)),raid.next_action.as_ref().map_or(String::new(),|action|format!("; next {}",wire(action)))));}
@@ -309,6 +311,7 @@ mod tests {
         let graded=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition").id;
         world.apply_condition(PlayerId(0),graded,3);
         world.use_habit(PlayerId(0),content.habits[0].id);
+        world.add_graded(PlayerId(0),content.items[0].id,3,2).unwrap();
         let skill=world.players[0].slots.iter().flatten().next().copied().expect("everyone starts with a skill slotted");
         world.players[0].proficiency.insert(skill,Permille::new(312));
         world.players[0].body.hp=world.players[0].body.hp_max/3;
@@ -330,6 +333,7 @@ mod tests {
         let held=view.me.conditions.iter().find(|held|held.kind==graded.id).expect("the condition is in the view");
         assert!(status.contains(&format!("{} III ({})",graded.title,scales::time_left(held.until.0-world.time.0)))&&status.contains(&format!("  {}: {}",graded.title,graded.describe)),"a condition with its grade, its time and its line: {status}");
         assert!(status.contains(&format!("Habits: {} {}",content.habits[0].title,word(ScaleName::Habit,i32::from(view.me.habits[0].level)))),"{status}");
+        assert!(status.contains(&format!("Pantry: {} III ×2 (kind 0, grade 3)",content.items[0].name)),"what there is to eat, as the consume command asks for it: {status}");
         let skill=&view.me.skills.iter().find(|held|held.proficiency.get()==312).expect("the practiced skill is slotted");
         let rung=scales::read(content,ScaleName::SkillProficiency,312);
         assert!(rung.rank().is_some()&&status.contains(&format!("slot {} {} {}",skill.slot,content.skills[skill.skill.index()].name,rung.short())),"a skill by rank and word: {status}");

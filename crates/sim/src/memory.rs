@@ -254,7 +254,7 @@ fn goal_backing(goal: &a2_protocol::GoalStatus) -> u64 {
 fn reason_backing(reason: &Reason) -> u64 {
     match &reason.reference {
         ReasonRef::Consideration {name,..} => string_backing(name),
-        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) | ReasonRef::Appeal(_) => 0,
+        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) | ReasonRef::Appeal(_) | ReasonRef::Condition(_) => 0,
     }
 }
 
@@ -317,7 +317,7 @@ fn content_backing(content: &Content) -> u64 {
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // What fishing is, in numbers: all of it inline.
-        angling: _,
+        angling: _, fare,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -375,6 +375,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(errands, errand_def_backing)
         + table(pastimes, pastime_def_backing)
         + table(styles, style_def_backing)
+        + fare.as_ref().map_or(0, |fare| vec_backing(&fare.savours))
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -1142,7 +1143,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2320,40,64,12,0,2,6,4),"a person is 2,320 B, 116 B of it daily life; 2 B for each recipe known, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2368,40,112,12,0,2,6,4),"a person is 2,368 B, 164 B of it daily life; 2 B for each recipe known, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]

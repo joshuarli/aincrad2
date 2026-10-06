@@ -6,7 +6,7 @@ use a2_protocol::{Act, Action, MAX_ACTS_PER_TURN};
 use super::Deliberation;
 
 mod making;
-mod larder;
+pub(super) mod larder;
 pub(in crate::agent) mod water;
 mod home;
 mod leisure;

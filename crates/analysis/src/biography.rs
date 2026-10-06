@@ -6,6 +6,8 @@ use a2_protocol::ReasonRef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason,Life}};
 use crate::{character,history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
 
+mod fare;
+
 // This is a display ceiling, never a target number of beats for a life.
 pub const MAX_BIOGRAPHY_LINES:usize=12;
 
@@ -65,7 +67,7 @@ impl BiographyIndex {
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 enum Emphasis {Recognition,Consequence,CausalConsequence,Death}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
-enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Ending}
+enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Ending,Table,Cup}
 struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
@@ -217,7 +219,7 @@ impl Context<'_> {
                 if (at,death)>=(event.time,event.id){return None;}
                 let mut line=self.point(event,"biography-inheritance",&[("{other}",self.player(other))]);line.evidence.push(death);Some((line,Emphasis::Recognition,Theme::Equipment))
             }
-            _=>None,
+            _=>self.fare_turn(event,player),
         }
     }
     /// A life lived by the line, for someone who took up the angler's trade and landed
@@ -261,6 +263,7 @@ impl Context<'_> {
             candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
         }
         candidates.extend(self.angler(player,events));
+        candidates.extend(self.fare_lines(player));
         if self.world.players[player.index()].is_alive()&&matches!(self.world.ended,Some(EndReason::FloorCleared {..}))
             &&!events.iter().any(|(event,_)|matches!(self.kind(event),"boss-clear"|"boss-cleared")) {
             let evidence=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended").map(|event|vec![event.id]).unwrap_or_default();

@@ -154,6 +154,7 @@ impl World {
             ReasonRef::Event(id)=>format!("event {}",id.0),
             ReasonRef::Trait(kind)=>self.content.traits[kind.index()].name.clone(),
             ReasonRef::Appeal(by)=>format!("how {} put it",self.player_name(*by)),
+            ReasonRef::Condition(kind)=>format!("being {}",self.content.conditions[kind.index()].title.to_lowercase()),
         };
         format!("{description} {:+}",reason.weight)
     }

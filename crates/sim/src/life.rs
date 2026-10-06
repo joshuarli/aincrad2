@@ -14,7 +14,7 @@ pub mod water;
 pub mod home;
 pub mod leisure;
 pub use making::{Batch, ChestState, Making};
-pub use larder::{Graded, Larder, WaterState, MAX_PANTRY};
+pub use larder::{Graded, Larder, Tally, WaterState, MAX_PANTRY};
 pub use water::{Angling, Record, WaterTally, MAX_RECORDS};
 pub use home::{DwellingState, Home, StationAccess};
 pub use leisure::Leisure;

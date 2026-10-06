@@ -9,6 +9,7 @@ use a2_content::*;
 pub mod battle;
 mod error;
 mod fighting;
+mod fare;
 mod kdl;
 mod life;
 mod source;
@@ -83,7 +84,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
             let category=string(node,0).ok_or_else(||source.error("patch requires a category"))?;
             // A pack has one tuning block, one population and one fighting block, so a patch of any of them names nothing more.
-            let name=match (matches!(category,"tuning"|"population"|"fighting"),string(node,1)) {
+            let name=match (matches!(category,"tuning"|"population"|"fighting"|"fare"),string(node,1)) {
                 (true,None)=>None,
                 (false,Some(name))=>Some(name),
                 (true,Some(_))=>return Err(source.error(format!("a patch of {category} names no entity: a pack has one"))),
@@ -94,7 +95,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             let target_children=target.node.ensure_children();
             for change in changes {
                 let key=change.name();
-                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food"|"temperament"|"friend"|"starts-with") || (key=="weapon-type" && category=="population") || life::repeated(category,key);
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food"|"temperament"|"friend"|"starts-with") || (key=="weapon-type" && category=="population") || life::repeated(category,key) || fare::repeated(category,key);
                 let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector")) && (key!="modifier" || (field.prop("stat")==change.prop("stat") && field.prop("kind")==change.prop("kind")))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
@@ -106,7 +107,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"commitment"|"template"|"shelf") && !fighting::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"upgrade"|"commitment"|"template"|"shelf") && !fighting::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }

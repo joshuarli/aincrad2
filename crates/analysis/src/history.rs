@@ -69,6 +69,7 @@ pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
         ReasonRef::Event(id) => format!("event {}",id.0),
         ReasonRef::Trait(kind) => world.content.traits[kind.index()].name.clone(),
         ReasonRef::Appeal(by) => format!("how {} put it",world.player_name(*by)),
+        ReasonRef::Condition(kind) => format!("being {}",world.content.conditions[kind.index()].title.to_lowercase()),
     }
 }
 

@@ -249,6 +249,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         let name=format!("material_price_spread.{}",item.name);
         if !values.contains_key(&name){metrics.unavailable.push(name);}
     }
+    crate::fare::measure(world,content,&mut metrics.values);
     metrics
 }
 
@@ -302,6 +303,8 @@ mod tests {
     fn encounter_world(players:u16,lethal:bool)->World {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=players;
+        // Nobody arrives fed: the queue is cleared below, and the meal's end would go with it.
+        content.fare=None;
         let location=content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Field&&!content.is_retired(location.id)).unwrap().id;
         content.locations[location.index()].encounters_per_hour=if lethal {1}else{2};
         let table=content.locations[location.index()].encounter_table.unwrap();
@@ -432,7 +435,9 @@ mod tests {
     #[test]
     fn the_floors_own_waters_give_fish_to_a_beginner_with_a_bare_line() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=1;
+        // The queue is emptied below, and where a pack has rules for eating a person arrives
+        // fed with that condition's end waiting in it, so this one has none.
+        content.population.count=1;content.fare=None;
         let pond=content.waters.iter().find(|water|!water.hidden&&content.locations[water.location.index()].safe).expect("the floor has a water inside a town's walls").clone();
         let mut world=World::new(&content,battle_pack(),3);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
         world.players[0].body.location=pond.location;
