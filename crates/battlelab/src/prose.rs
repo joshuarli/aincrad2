@@ -117,6 +117,36 @@ pub fn party_fights(lab: &Lab, _: bool) -> SuiteResult {
     Ok(format!("{told} party fights: every summary is within {} sentences and tells every death, severing, rout and rescue", crate::bounds::PARTY_SUMMARY_SENTENCES))
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compressed_consequences_keep_the_ending_that_carries_their_evidence() {
+        use a2_battle::record::{Event,Log};
+        use a2_battle::EventId;
+        let mut lab=crate::tests::lab();lab.text.summary_limit=2;
+        let scenario=lab.scenario("party-vs-kobolds").unwrap();let instance=scenario.instantiate(&lab.pack,42,&scenario.cells().remove(0));let dossier=lab.dossier(&instance);
+        let log=Log {events:[EventKind::BattleStarted,EventKind::Died {actor:ActorId(3),by:Some(ActorId(0))},EventKind::Died {actor:ActorId(4),by:Some(ActorId(1))},EventKind::Routed {actor:ActorId(5)},EventKind::BattleEnded {stalled:false}].into_iter().enumerate().map(|(index,kind)|Event {id:EventId(index as u32),tick:index as u32,cause:None,kind}).collect()};
+        let reading=Reading::new(Source {pack:&lab.pack,text:&lab.text,setup:&instance.setup,dossier:&dossier,log:&log,trace:None});
+        let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
+        assert!(summary.sentences.len()<=2);
+        for event in &log.events[1..] {assert!(summary.covers(event.id),"missing {} in compressed consequences",event.kind.key());}
+    }
+
+    #[test]
+    fn a_party_summary_keeps_every_grave_event_when_compressed() {
+        let lab=crate::tests::lab();let scenario=lab.scenario("party-vs-kobolds").unwrap();let cell=scenario.cells().remove(0);
+        let (instance,outcome)=lab.fight(scenario,42,&cell,Recorder::Log);let dossier=lab.dossier(&instance);
+        let reading=Reading::new(Source {pack:&lab.pack,text:&lab.text,setup:&instance.setup,dossier:&dossier,log:&outcome.log,trace:None});
+        let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
+        for event in outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::Died {..}|EventKind::PartSevered {..}|EventKind::Routed {..}|EventKind::Stabilized {..})) {
+            assert!(summary.covers(event.id),"missing #{} {}: {:?}; beats {:?}",event.id.0,event.kind.key(),summary.sentences.iter().map(|sentence|(&sentence.text,&sentence.evidence)).collect::<Vec<_>>(),reading.beats.iter().filter(|beat|beat.evidence.contains(&event.id)||beat.key=="battle-ended").map(|beat|(beat.id,beat.key,beat.significance,&beat.evidence)).collect::<Vec<_>>());
+        }
+        assert!(summary.sentences.len()<=crate::bounds::PARTY_SUMMARY_SENTENCES);
+    }
+}
+
 /// Narration quality over the corpus: every event kind that occurs reaches prose or is
 /// bookkeeping, summaries keep what matters, beats are varied, and nothing is said twice
 /// in a row or too often.

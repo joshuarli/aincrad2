@@ -764,7 +764,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let mut mandatory: Vec<&Beat> = reading.beats.iter().filter(|beat| grave(beat) || Some(beat.id) == ending).collect();
                 let mut optional: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold && !grave(beat) && Some(beat.id) != ending).collect();
                 optional.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
-                mandatory.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
+                // Grouped consequences are told at the ending, so it must survive
+                // every compression step even when a death weighs more than it.
+                mandatory.sort_by_key(|beat| (Some(beat.id) != ending, std::cmp::Reverse(beat.significance), beat.id));
                 let fresh = |narrator: &Self| Narrator::new(narrator.reading, narrator.viewpoint);
                 let mut keep = optional.len();
                 let passed = |keep: usize| -> Vec<u32> { optional[keep..].iter().map(|beat| beat.id).collect() };
