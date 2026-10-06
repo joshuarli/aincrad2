@@ -364,14 +364,6 @@ world {
         sell-price 0
     }
 
-    item "Herbal Draught" {
-        rarity "common"
-        kind "consumable"
-        heal 150
-        buy-price 50
-        sell-price 12
-    }
-
     item "Blank Page" {
         rarity "common"
         kind "page"

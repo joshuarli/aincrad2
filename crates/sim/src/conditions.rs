@@ -27,11 +27,6 @@ pub(crate) fn stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,c
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
     stat_of(content,player.sheet.traits.iter().chain(&player.leisure.lifestyle).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
 }
-/// How many kinds of stack this person can carry: the ordinary load, more or fewer by what they can carry.
-pub(crate) fn stack_kinds(content:&Content,player:&Player)->usize {
-    let kinds=STACK_KINDS+i64::from(player_stat(content,player,Stat::Carry,0))*i64::from(content.tuning.carry_kinds_per_point);
-    usize::try_from(kinds.clamp(MIN_STACK_KINDS,MAX_STACK_KINDS)).expect("a bounded load fits")
-}
 /// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
 fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {
     u32::try_from(mul_div(i64::from(price),(1000+sign*i64::from(points)*i64::from(step)).max(0),1000)).expect("a haggled price fits")

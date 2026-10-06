@@ -116,6 +116,7 @@ core {
     tag-vital "vital"
     tag-limb "limb"
     tag-head "head"
+    tag-bleeding "bleeding"
     grip "grip"
     mobility "mobility"
     signature "signature"

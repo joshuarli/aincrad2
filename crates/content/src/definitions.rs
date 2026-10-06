@@ -55,7 +55,7 @@ definition!(#[derive(Default)] TuningDef {
     significance_rarity_bonus:u16, significance_participant_weight:u16, significance_reversal_bonus:u16,
     narrow_survival_hp_threshold:u16, wealth_loss_threshold:u16, trait_drift_significance:u16, knowledge_sales_week_target:u16,
     player_upgrade_success_base:u16, player_upgrade_skill_divisor:u16, smithing_success_gain_multiplier:u16, conflicting_evidence_divisor:u16, misinformation_trust_divisor:u16, encounter_group_danger_after:u16, encounter_group_danger_cap:u16,
-    carry_kinds_per_point:u16, belief_capacity_step:u16, haggle_step:u16, persuasion_weight:u16,
+    belief_capacity_step:u16, haggle_step:u16, persuasion_weight:u16,
     // How much more attack, permille, a weapon of another type must have before a person takes it over one of their own.
     weapon_type_margin:u16
 });
@@ -69,18 +69,19 @@ definition!(
     /// may give back, the chance of a flaw and of its second level, and the shares by which
     /// a background, a weapon aptitude and each purchase are drawn. `starting_weapons` is
     /// the practice weapon a person of each handed-out weapon type arrives with; `weapon`
-    /// is what anyone else arrives with. `cast` puts the authored
+    /// is what anyone else arrives with, and `kit` what everyone arrives carrying beside it,
+    /// each thing and how many. `cast` puts the authored
     /// people among the population, and `cast_extended_from` is the population from which
     /// the extended ones are among them too.
     PopulationDef { count:u16, start:LocationId, start_minute:u32,
-    wallet:u32, weapon:ItemKindId, potion:ItemKindId, potion_count:u16, combat_skill:SkillId,
+    wallet:u32, weapon:ItemKindId, kit:Vec<(ItemKindId,u16)>, combat_skill:SkillId,
     friend_count:u16, friend_min:u16, friend_max:u16, trait_ranges:Vec<(TraitId,u16,u16,u16)>,
     sheet_budget:u8, refund_cap:u16, flaw_chance:u16, flaw_level_two:u16,
     backgrounds:Vec<(BackgroundId,u16)>, weapon_types:Vec<(WeaponTypeId,u16)>, starting_weapons:Vec<(WeaponTypeId,ItemKindId)>, buys:Vec<(Purchase,u16)>,
     cast:bool, cast_extended_from:u16 });
 impl Default for PopulationDef {
     fn default() -> Self { Self { count:0,start:LocationId(0),start_minute:0,wallet:0,
-        weapon:ItemKindId(0),potion:ItemKindId(0),potion_count:0,combat_skill:SkillId(0),friend_count:0,
+        weapon:ItemKindId(0),kit:Vec::new(),combat_skill:SkillId(0),friend_count:0,
         friend_min:0,friend_max:0,trait_ranges:Vec::new(),sheet_budget:0,refund_cap:0,flaw_chance:0,flaw_level_two:0,
         backgrounds:Vec::new(),weapon_types:Vec::new(),starting_weapons:Vec::new(),buys:Vec::new(),cast:false,cast_extended_from:0 } }
 }
@@ -178,12 +179,15 @@ pub enum StyleNeed {
     Holds { any:Vec<TraitId>, level:u8 },
     /// Knows the kind of weapon in hand this well or better, permille.
     Proficiency(u16),
+    /// Has this skill in one of their slots.
+    Slotted(SkillId),
 }
 definition!(
     /// A way of fighting and who fights that way. `fights_as` names a doctrine of the
     /// battle pack; a person fights by the first style, in the pack's order, whose every
-    /// need they meet.
-    StyleDef { name:String, fights_as:String, needs:Vec<StyleNeed> });
+    /// need they meet. `carries` is what someone who fights this way hangs on their belt,
+    /// in the order they reach for it.
+    StyleDef { name:String, fights_as:String, needs:Vec<StyleNeed>, carries:Vec<crate::RemedyKind> });
 definition!(
     /// What meeting a fear does. `afraid` is the condition someone takes on, at the
     /// fear's level, when a fight begins with what they fear; `feared_danger_per_level`
@@ -420,8 +424,10 @@ definition!(
 definition!(
     /// How much room things take where they are kept, in places. One of a kind is one
     /// place. A stack of one kind and grade is a place for each `stack` of it or part of
-    /// that; bulk a place for each `stock` units; made parts a place for each `parts`.
-    #[derive(Default)] PlacesDef { stack:u16, stock:u16, parts:u8 });
+    /// that; bulk a place for each `stock` units; made parts a place for each `parts`. A
+    /// remedy or a field tool is a place for each `remedy` of one kind and grade; with
+    /// none written it stacks as anything else does.
+    #[derive(Default)] PlacesDef { stack:u16, stock:u16, parts:u8, remedy:u8 });
 impl PlacesDef {
     /// The places `many` things take that go `per` to a place; none where no rule is written.
     const fn at(many:u32,per:u32)->u32 { if per==0 {0} else {many.div_ceil(per)} }

@@ -6,7 +6,6 @@ use a2_base::fixed::mul_div;
 use a2_base::{Permille, Stock};
 use a2_battle::{Carryover, Order};
 use a2_content::runtime::{ChronicleName, FactName, SkillName};
-use a2_content::stats::Stat;
 use a2_content::{HarvestDef, HarvestState, ItemKind, KeyDef, Need, Origin};
 use a2_content::Content;
 use a2_protocol::{CommitmentState, Failure, Good, ObligationDuty, ObligationState, StockQuotes};
@@ -15,15 +14,6 @@ use crate::rng::{stream, RngTag};
 use crate::state::*;
 use crate::World;
 
-/// The units of bulk a person can carry: what anyone can, more or fewer by their carry.
-/// A pack that says nothing of loads does not bound them.
-pub(crate) fn bulk_capacity(content:&Content,player:&Player)->u32 {
-    let rules=&content.materials_rules;
-    if rules.carry_base==0&&rules.carry_per_point==0 {return u32::MAX;}
-    let units=i64::from(rules.carry_base)+i64::from(crate::conditions::player_stat(content,player,Stat::Carry,0))*i64::from(rules.carry_per_point);
-    u32::try_from(units.max(0)).expect("a load fits")
-}
-pub(crate) fn bulk_held(player:&Player)->u32 {player.making.stocks.iter().map(|held|u32::from(*held)).sum()}
 
 /// How a creature's body ended a fight, as a harvest asks about it: the part itself
 /// crippled or worse, and the part gone with or without what it grew from.
@@ -116,10 +106,11 @@ pub fn stock_spare(view:&AgentView<'_>,content:&Content)->[u32;5] {
 }
 
 impl World {
-    pub fn bulk_room(&self,id:PlayerId)->u32 {let player=&self.players[id.index()];bulk_capacity(&self.content,player).saturating_sub(bulk_held(player))}
+    /// The units of a stock someone's pack still has room for.
+    pub fn bulk_room(&self,id:PlayerId,stock:Stock)->u32 {crate::life::apothecary::bulk_room(&self.content,&self.players[id.index()],stock)}
     /// Gives someone as much of `amount` of a stock as they can still carry, and says how much that was.
     pub fn gain_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->u16 {
-        let taken=u16::try_from(u32::from(amount).min(self.bulk_room(id)).min(u32::from(u16::MAX-self.players[id.index()].making.stocks[stock.index()]))).expect("no more than was offered");
+        let taken=u16::try_from(u32::from(amount).min(self.bulk_room(id,stock)).min(u32::from(u16::MAX-self.players[id.index()].making.stocks[stock.index()]))).expect("no more than was offered");
         self.players[id.index()].making.stocks[stock.index()]+=taken;
         taken
     }
@@ -202,7 +193,10 @@ impl World {
         let unit=self.vendor_charge(id,self.stock_price(location,stock).expect("the town has a market"));
         let cost=unit.checked_mul(u32::from(amount)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
-        if self.bulk_room(id)<u32::from(amount) {return Err(Failure::InvalidParams);}
+        if self.bulk_room(id,stock)<u32::from(amount) {
+            let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.left=shelf.left.saturating_add(1);
+            return Err(Failure::NoRoom);
+        }
         self.add_stock(id,stock,amount)?;
         self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);
         self.remember_price(id,location,stock);
@@ -254,22 +248,36 @@ impl World {
         if let Some(material)=self.content.material(kind) {
             let (stock,worth)=(material.stock,material.worth);
             let content=self.content.clone();
-            if let Some(owner)=self.loot_owner(members,|player|bulk_capacity(&content,player)>bulk_held(player)&&player.making.stocks[stock.index()]<u16::MAX)&&self.gain_stock(owner,stock,worth)>0 {
+            if let Some(owner)=self.loot_owner(members,|player|crate::life::apothecary::bulk_room(&content,player,stock)>0&&player.making.stocks[stock.index()]<u16::MAX)&&self.gain_stock(owner,stock,worth)>0 {
                 let taken=&mut self.players[owner.index()].making.taken;
                 match taken.iter_mut().find(|(known,_)|*known==kind) {Some((_,count))=>*count=count.saturating_add(1),None=>taken.push((kind,1))}
-            }
+            } else if let Some(&first)=members.first() {self.left_behind(first,self.players[first.index()].body.location,kind);}
             return true;
         }
         if self.content.ingredient(kind).is_some() {
             let shares=self.content.materials_rules.game_grades;
             // Whoever's turn it is takes it if their pantry has a place for one more kind of
             // thing. Its grade is drawn for them, the kind, the episode and how many they hold.
-            let Some(owner)=self.loot_owner(members,|player|player.larder.pantry.len()<crate::life::MAX_PANTRY) else {return true;};
+            let content=self.content.clone();
+            let Some(owner)=self.loot_owner(members,|player|player.larder.pantry.len()<crate::life::MAX_PANTRY&&crate::life::apothecary::pack_free(&content,player)>0) else {
+                if let Some(&first)=members.first() {self.left_behind(first,self.players[first.index()].body.location,kind);}
+                return true;
+            };
             let held:u64=self.players[owner.index()].larder.pantry.iter().filter(|held|held.kind==kind).map(|held|u64::from(held.qty)).sum();
             let roll=stream(self.seed,RngTag::Drop,1<<63|u64::from(kind.0)<<32|u64::from(owner.0),u64::from(self.next_episode)<<20|held).range(0,1000);
             let mut reached=0u32;
             let grade=shares.iter().position(|share|{reached+=u32::from(*share);roll<reached}).map_or(1,|index|u8::try_from(index+1).expect("five grades"));
             self.add_graded(owner,kind,grade,1).expect("whoever takes it has room for it");
+            return true;
+        }
+        // A remedy or a field tool that falls is as plain as a shop's, and goes with what is carried.
+        if self.content.items[kind.index()].kind==ItemKind::Consumable {
+            let content=self.content.clone();
+            let good=Good::Graded {kind,grade:a2_content::making::PLAIN,qty:1};
+            match self.loot_owner(members,|player|(player.larder.pantry.len()<crate::life::MAX_PANTRY||player.larder.pantry.iter().any(|held|(held.kind,held.grade)==(kind,a2_content::making::PLAIN)))&&crate::life::apothecary::fits(&content,player,&good)) {
+                Some(owner)=>self.add_graded(owner,kind,a2_content::making::PLAIN,1).expect("whoever takes it has room for it"),
+                None=>if let Some(&first)=members.first() {self.left_behind(first,self.players[first.index()].body.location,kind);},
+            }
             return true;
         }
         false
@@ -358,7 +366,7 @@ impl World {
     /// who is after it and can carry it.
     pub(crate) fn key_seeker(&self,members:&[PlayerId],kind:ItemKindId)->Option<PlayerId> {
         self.content.key(kind)?;
-        members.iter().copied().find(|member|{let player=&self.players[member.index()];self.wants_key(*member,kind).is_some()&&(player.inventory.contains_key(&kind)||player.inventory.len()<crate::conditions::stack_kinds(&self.content,player))})
+        members.iter().copied().find(|member|{let player=&self.players[member.index()];self.wants_key(*member,kind).is_some()&&(player.inventory.contains_key(&kind)||i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS)})
     }
     /// A key has come into someone's hands. They now know where it comes from, and the
     /// taking is told with the order it fills, if it fills one.
@@ -445,7 +453,7 @@ impl World {
     /// Gives someone a key by the stack, if they can carry another kind of thing.
     pub(crate) fn hand_key(&mut self,id:PlayerId,kind:ItemKindId,location:LocationId)->bool {
         let player=&self.players[id.index()];
-        if !player.inventory.contains_key(&kind)&&player.inventory.len()>=crate::conditions::stack_kinds(&self.content,player)||player.inventory.get(&kind).is_some_and(|held|*held==u16::MAX) {return false;}
+        if !player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")>=MAX_STACK_KINDS||player.inventory.get(&kind).is_some_and(|held|*held==u16::MAX) {return false;}
         *self.players[id.index()].inventory.entry(kind).or_default()+=1;
         self.key_gained(id,kind,location);
         true
@@ -539,7 +547,7 @@ pub(crate) mod tests {
         content.chests.push(ChestDef {id:ChestId(0),name:"root-cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,col:250});
         content.errands.push(ErrandDef {id:ErrandId(0),name:"hides".into(),title:"Hides for the Tanner".into(),giver:TOWN,summary:String::new(),needs:vec![(HIDE,10)],reward_book:Some(PRIMER),reward_ingredient:None,reward_key:None,reward_col:40});
         content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
-        content.materials_rules=MaterialsDef {carry_base:60,carry_per_point:10,stock_spread:750,stock_swing:150,game_grades:[0,1000,0,0,0],third_slot_level:6,chest_notice:1000,lesson_minutes:60,lesson_fee:60,loan_minutes:120,
+        content.materials_rules=MaterialsDef {stock_spread:750,stock_swing:150,game_grades:[0,1000,0,0,0],third_slot_level:6,chest_notice:1000,lesson_minutes:60,lesson_fee:60,loan_minutes:120,
             order_days:2,order_markup:3000,order_offer:300,book_resale:600,purchase_share:500,hunt_hours:2,leaning:600,errand_grade:3};
         // The first tempering: four hides and a bar of iron, as so much of their stocks.
         content.recipes.push(RecipeDef {makes:Made::Tempering {plus:1,success:Permille::ONE},fuel:vec![(Stock::Hide,4),(Stock::Metal,4)],..recipe(TEMPER,"a first tempering",Vec::new())});
@@ -575,13 +583,18 @@ pub(crate) mod tests {
         assert_eq!((player.making.stocks[Stock::Hide.index()],player.making.stocks[Stock::Metal.index()]),(3,4));
         assert!(!player.inventory.contains_key(&HIDE)&&!player.inventory.contains_key(&IRON));
         assert_eq!(player.making.taken,[(HIDE,3),(IRON,1)],"the names are kept for the telling of the episode");
-        // What cannot be carried is left where it fell.
+        // What cannot be carried is left where it fell: a pack with no place free takes only
+        // what goes in beside what it already holds of a stock.
         world.players[me.index()].making.stocks=[58,0,0,0,0];
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.household.places=a2_content::PlacesDef {stack:10,stock:20,parts:5,remedy:3};content.apothecary.pack_places=1;}
+        let full=u16::try_from(world.pack_used(me)).unwrap();
+        std::sync::Arc::make_mut(&mut world.content).apothecary.pack_places=full;
         world.combat_drop(&[me],HOLLOW,IRON,None);
-        assert_eq!(world.players[me.index()].making.stocks,[58,2,0,0,0],"a load is sixty units");
-        world.combat_drop(&[me],HOLLOW,HIDE,None);
-        assert_eq!(bulk_held(&world.players[me.index()]),60);
+        assert_eq!((world.players[me.index()].making.stocks,world.players[me.index()].apothecary.shelf.left),([58,0,0,0,0],1),"iron would begin a place the pack does not have");
+        for _ in 0..3 {world.combat_drop(&[me],HOLLOW,HIDE,None);}
+        assert_eq!(world.players[me.index()].making.stocks,[60,0,0,0,0],"the third place of hide had room for two units more");
         world.validate_invariants().unwrap();
+        std::sync::Arc::make_mut(&mut world.content).apothecary.pack_places=0;
         // An ingredient goes to the pantry at the grade it fell at.
         world.combat_drop(&[me],HOLLOW,MEAT,None);
         assert_eq!(world.players[me.index()].larder.pantry.iter().map(|held|(held.kind,held.grade,held.qty)).collect::<Vec<_>>(),[(MEAT,2,1)]);

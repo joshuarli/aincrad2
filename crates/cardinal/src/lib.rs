@@ -756,7 +756,7 @@ mod tests {
         let sold_at_start=|item:a2_base::ids::ItemKindId|pack.vendors.iter().filter(|vendor|vendor.location==population.start).any(|vendor|vendor.stock.iter().any(|stock|stock.item==item));
         for (kind,weapon) in &population.starting_weapons {assert_eq!(pack.items[weapon.index()].weapon_type,Some(*kind));assert!(sold_at_start(*weapon),"{}",pack.items[weapon.index()].name);}
         assert_eq!(pack.tuning.weapon_type_margin,250);
-        assert_eq!((pack.tuning.carry_kinds_per_point,pack.tuning.belief_capacity_step,pack.tuning.haggle_step,pack.tuning.persuasion_weight),(2,8,20,50));
+        assert_eq!((pack.tuning.belief_capacity_step,pack.tuning.haggle_step,pack.tuning.persuasion_weight),(8,20,50));
         // Every background can be afforded with a weapon aptitude beside it, and what it grants is written.
         assert!(pack.backgrounds.iter().all(|def|u16::from(def.cost)<u16::from(population.sheet_budget)));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());

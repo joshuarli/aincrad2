@@ -7,8 +7,8 @@ population {
     wallet 300
     // What someone with no weapon aptitude arrives with.
     weapon "Recruit's Practice Blade"
-    potion "Herbal Draught"
-    potion-count 2
+    // What everyone arrives carrying beside it.
+    kit "Herbal Draught" 2
     combat-skill "combat"
     friend-count 20
     friend-min 2

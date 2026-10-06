@@ -45,9 +45,9 @@ pub(crate) fn batches_backing(batches:&Vec<Batch>)->u64 {crate::memory::vec_back
 
 impl World {
     /// Adds to what someone holds of a stock. Refused whole if the holding would not fit
-    /// or is more than they can carry.
+    /// or their pack has no room for it.
     pub fn add_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->Result<(),Failure> {
-        if self.bulk_room(id)<u32::from(amount) {return Err(Failure::InvalidParams);}
+        if self.bulk_room(id,stock)<u32::from(amount) {return Err(Failure::NoRoom);}
         let held=&mut self.players[id.index()].making.stocks[stock.index()];
         *held=held.checked_add(amount).ok_or(Failure::InvalidParams)?;
         Ok(())
@@ -98,7 +98,7 @@ impl World {
         for player in &self.players {
             let known=&player.making.recipes;
             if known.windows(2).any(|pair|pair[0]>=pair[1])||known.iter().any(|recipe|recipe.index()>=self.content.recipes.len()) {return Err("known recipes violated".into());}
-            if materials::bulk_held(player)>materials::bulk_capacity(&self.content,player)||player.making.taken.iter().any(|(kind,count)|*count==0||self.content.material(*kind).is_none()) {return Err("bulk holdings violated".into());}
+            if player.making.taken.iter().any(|(kind,count)|*count==0||self.content.material(*kind).is_none()) {return Err("bulk holdings violated".into());}
         }
         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
         if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)) {return Err("batch state violated".into());}

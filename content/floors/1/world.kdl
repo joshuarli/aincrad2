@@ -264,6 +264,9 @@ vendor "tob-general" {
     stock "Recruit's Practice Halberd" price=117
     stock "Novice's Traveling Cloak" price=150
     stock "Herbal Draught" price=50
+    stock "Steeped Draught" price=60
+    stock "Linen Bandage" price=20
+    stock "Healing Salve" price=45
     stock "Blank Page" price=20
 }
 
@@ -271,6 +274,16 @@ vendor "horunka-potions" {
     location "Horunka"
     smith #false
     stock "Herbal Draught" price=50
+    stock "Steeped Draught" price=60
+    stock "Linen Bandage" price=20
+    stock "Antidote" price=40
+    stock "Quickening Tonic" price=70
+    stock "Nerve Draught" price=60
+    stock "Healing Salve" price=45
+    stock "Bone-Knit Poultice" price=80
+    stock "Sleeping Draught" price=35
+    stock "Smoke Pot" price=55
+    stock "Venom Phial" price=85
     stock "Blank Page" price=20
     stock "Sawn Timber" price=30
 }
@@ -291,6 +304,16 @@ vendor "tolbana-general" {
     stock "Tolbana Iron Halberd" price=1050
     stock "Kobold Hide Vest" price=700
     stock "Herbal Draught" price=50
+    stock "Steeped Draught" price=60
+    stock "Linen Bandage" price=20
+    stock "Antidote" price=40
+    stock "Quickening Tonic" price=70
+    stock "Nerve Draught" price=60
+    stock "Healing Salve" price=45
+    stock "Bone-Knit Poultice" price=80
+    stock "Smoke Pot" price=55
+    stock "Weighted Net" price=65
+    stock "Fire Flask" price=75
     stock "Blank Page" price=20
     stock "Bolt of Cloth" price=36
 }

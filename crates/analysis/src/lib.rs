@@ -6,6 +6,7 @@ pub mod history;
 pub mod biography;
 pub mod cast;
 mod fare;
+mod apothecary;
 pub mod metrics;
 pub mod stories;
 pub mod fights;

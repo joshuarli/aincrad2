@@ -139,7 +139,6 @@ fn worth_making(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> 
         // A stall holds so many of each sort of thing: unsold furniture does not keep a smith from making a sword.
         Some(Output::Unique(kind)) => wares(view, content).filter(|ware| content.items[ware.kind.index()].kind == content.items[kind.index()].kind).count() < usize::from(stall),
         Some(Output::Graded(kind)) => view.me.larder.pantry.iter().filter(|held| held.kind == kind).map(|held| u32::from(held.qty)).sum::<u32>() < u32::from(stall) && !view.me.making.batches.iter().any(|batch| batch.recipe == recipe.id),
-        Some(Output::Stack(kind)) => carried(view, kind) < u32::from(stall) + u32::from(content.population.potion_count),
         Some(Output::Part(part)) => view.me.making.parts[part.index()] < stall,
         Some(Output::Tempering { .. }) | None => false,
     }) && (recipe.batch_days == 0 || view.me.making.batches.len() < crate::life::crafting::MAX_BATCHES)
@@ -249,8 +248,8 @@ pub(crate) fn offer_for(view: &AgentView<'_>, content: &Content, buyer: &Perceiv
     }
     let craft = own_craft(view, content)?;
     if Some(craft) == content.runtime.skill(SkillName::Mixing)
-        && let Some(entry) = view.me.inventory.iter().find(|entry| entry.item.is_none() && content.is_draught(entry.kind) && entry.qty > content.population.potion_count) {
-        return one(Good::Items { kind: entry.kind, qty: 1 }, entry.kind, 1);
+        && let Some(held) = view.me.larder.pantry.iter().find(|held| content.remedy(held.kind).is_some() && held.qty > content.per_place(held.kind)) {
+        return one(Good::Graded { kind: held.kind, grade: held.grade, qty: 1 }, held.kind, 1);
     }
     if Some(craft) == content.runtime.skill(SkillName::Mixing) || Some(craft) == content.runtime.skill(SkillName::Cooking) {
         let fare = |kind: ItemKind| view.me.larder.pantry.iter().filter(move |held| content.items[held.kind.index()].kind == kind);
@@ -276,7 +275,7 @@ pub(crate) fn has_wares(view: &AgentView<'_>, content: &Content) -> bool {
     if wares(view, content).any(|ware| content.items[ware.kind.index()].kind != ItemKind::Furnishing) { return true; }
     if Part::ALL.iter().any(|&part| u32::from(view.me.making.parts[part.index()]) > parts_needed(view, content, part)) { return true; }
     let mixes = Some(craft) == content.runtime.skill(SkillName::Mixing);
-    if mixes && view.me.inventory.iter().any(|entry| entry.item.is_none() && content.is_draught(entry.kind) && entry.qty > content.population.potion_count) { return true; }
+    if mixes && view.me.larder.pantry.iter().any(|held| content.remedy(held.kind).is_some() && held.qty > content.per_place(held.kind)) { return true; }
     (mixes || Some(craft) == content.runtime.skill(SkillName::Cooking)) && [ItemKind::Food, ItemKind::Drink].into_iter()
         .any(|kind| view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == kind).map(|held| u32::from(held.qty)).sum::<u32>() >= 2)
 }

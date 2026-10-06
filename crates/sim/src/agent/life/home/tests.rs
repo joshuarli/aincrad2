@@ -30,7 +30,7 @@ fn content()->Content {
     content.household=HouseholdDef {
         beds:[(Lodging::Rough,0,0),(Lodging::Bunk,2,1000),(Lodging::Room,4,3000)].into_iter().map(|(bed,comfort,price)|BedDef {bed,comfort,price,rest:1000,leaves:None}).collect(),
         tenures:vec![tenure(DwellingRung::LetRoom,Dues::Each,Entry::Open,2),tenure(DwellingRung::Lease,Dues::Shared,Entry::Invited,4),tenure(DwellingRung::Deed,Dues::Once,Entry::Invited,8)],
-        places:PlacesDef {stack:10,stock:20,parts:5},storing:vec![StoringDef {kind:FurnishingKind::Chest,places:4,per_grade:1}],
+        places:PlacesDef {stack:10,stock:20,parts:5,remedy:0},storing:vec![StoringDef {kind:FurnishingKind::Chest,places:4,per_grade:1}],
         reserve_weeks:3,room_nights:30,bedtime_fatigue:400,leave_after_nights:10,heir_affinity:400,evict_after:2,..HouseholdDef::default()
     };
     content

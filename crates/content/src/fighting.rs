@@ -10,12 +10,14 @@ impl Content {
     /// The style a person fights in: the first, in the pack's order, whose every need
     /// they meet, as an index into `styles`. `held` is the level they hold a trait at (0
     /// for not at all), `stands` where they stand on a temperament axis, and `proficiency`
-    /// how well they know the kind of weapon in hand, permille, if they have one.
-    pub fn fighting_style(&self,held:impl Fn(TraitId)->u8,stands:impl Fn(TraitId)->Option<Permille>,proficiency:Option<i32>)->Option<usize> {
+    /// how well they know the kind of weapon in hand, permille, if they have one; `slotted`
+    /// is whether they have a skill in one of their slots.
+    pub fn fighting_style(&self,held:impl Fn(TraitId)->u8,stands:impl Fn(TraitId)->Option<Permille>,proficiency:Option<i32>,slotted:impl Fn(a2_base::ids::SkillId)->bool)->Option<usize> {
         self.styles.iter().position(|style|style.needs.iter().all(|need|match need {
             StyleNeed::Temperament {axis,end,level}=>stands(*axis).is_some_and(|value|{let (leans,far)=self.temperament_level(value);leans==*end&&far>=*level}),
             StyleNeed::Holds {any,level}=>any.iter().any(|kind|held(*kind)>=*level),
             StyleNeed::Proficiency(least)=>proficiency.is_some_and(|known|known>=i32::from(*least)),
+            StyleNeed::Slotted(skill)=>slotted(*skill),
         }))
     }
 
@@ -52,7 +54,7 @@ mod tests {
         let fear=|id:TraitId,name:&str,places:Vec<LocationKind>|TraitDef {family:TraitFamily::Fear,about:TraitAbout::Feared(FearedDef {what:name.into(),creatures:Vec::new(),places}),..TraitDef::axis(id,name)};
         content.traits.push(fear(DARK,"afraid-of-the-dark",vec![LocationKind::Labyrinth,LocationKind::Boss]));
         content.traits.push(fear(HEIGHTS,"afraid-of-heights",Vec::new()));
-        let style=|name:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:name.into(),needs};
+        let style=|name:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:name.into(),needs,carries:Vec::new()};
         content.styles=vec![
             style("careful",vec![StyleNeed::Temperament {axis:COURAGE,end:TemperamentEnd::Low,level:2}]),
             style("fencer",vec![StyleNeed::Holds {any:vec![RIPOSTE,FEINT],level:1}]),
@@ -68,7 +70,7 @@ mod tests {
     #[test]
     fn a_person_fights_in_the_first_style_whose_every_need_they_meet() {
         let content=content();
-        let style=|courage:i32,held:&[(TraitId,u8)],proficiency:Option<i32>|content.fighting_style(|kind|held.iter().find(|(known,_)|*known==kind).map_or(0,|(_,level)|*level),|axis|(axis==COURAGE).then_some(Permille::new(courage)),proficiency).map(|at|content.styles[at].name.as_str());
+        let style=|courage:i32,held:&[(TraitId,u8)],proficiency:Option<i32>|content.fighting_style(|kind|held.iter().find(|(known,_)|*known==kind).map_or(0,|(_,level)|*level),|axis|(axis==COURAGE).then_some(Permille::new(courage)),proficiency,|_|false).map(|at|content.styles[at].name.as_str());
         assert_eq!(style(500,&[],Some(0)),None,"nobody in particular fights as anybody does");
         assert_eq!(style(350,&[],None),Some("careful"));
         assert_eq!(style(351,&[],None),None,"a lean of one level is not two");
@@ -83,7 +85,7 @@ mod tests {
         assert_eq!(style(849,&[],Some(100)),None);
         // Every need of a style has to hold, not one of them.
         let both=Content {styles:content.styles[2..3].to_vec(),..content.clone()};
-        let style=|held:&[(TraitId,u8)],proficiency:i32|both.fighting_style(|kind|held.iter().find(|(known,_)|*known==kind).map_or(0,|(_,level)|*level),|_|None,Some(proficiency)).is_some();
+        let style=|held:&[(TraitId,u8)],proficiency:i32|both.fighting_style(|kind|held.iter().find(|(known,_)|*known==kind).map_or(0,|(_,level)|*level),|_|None,Some(proficiency),|_|false).is_some();
         assert_eq!((style(&[(FEINT,3)],400),style(&[(FEINT,2)],400),style(&[(FEINT,3)],399),style(&[(RIPOSTE,5)],1000)),(true,false,false,false));
     }
 

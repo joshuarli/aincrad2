@@ -68,7 +68,9 @@ contract! {
         TakeQuest { quest: QuestId },
         TurnIn { quest: QuestId },
         Equip { item: ItemId },
-        Use { kind: ItemKindId },
+        /// Use one remedy of a kind and grade the actor carries, outside a fight: on
+        /// themself, or on someone who is where they are.
+        Use { kind: ItemKindId, grade: u8, on: Option<PlayerId> },
         Read { item: ItemId },
         SetSkillSlot { slot: u8, skill: SkillId },
         SetPolicy { policy: Policy },
@@ -103,6 +105,9 @@ contract! {
         BuyStock { vendor: VendorId, stock: Stock, amount: u16 },
         /// Sell units of a stock to the shops of the town the actor is in.
         SellStock { vendor: VendorId, stock: Stock, amount: u16 },
+        /// Hang these things the actor carries on the belt, in place of what hung there:
+        /// what a fight can reach. One kind of remedy or field tool to a place.
+        Belt { places: Vec<BeltPlace> },
     }
 
     #[serde(rename_all = "kebab-case")]
@@ -110,6 +115,9 @@ contract! {
         Upgrade { plus: u8 },
         Repair,
     }
+
+    /// One place of a belt: a remedy or a field tool of this kind and grade.
+    pub struct BeltPlace { pub kind: ItemKindId, pub grade: u8 }
 
     /// Identifies a fact (mirror of the simulation's `FactKey`).
     pub struct FactRef {

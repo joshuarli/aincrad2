@@ -101,7 +101,7 @@ impl BattlePack {
 owns!(crate::setup::ZoneDef { features, states });
 owns!(crate::setup::SideSetup { orders });
 owns!(crate::setup::Build { nodes, abilities, proficiency });
-owns!(crate::setup::CombatantSetup { attributes, build, equipment, consumables, injuries, start_shares, start_gauges, start_statuses, knowledge });
+owns!(crate::setup::CombatantSetup { attributes, build, equipment, consumables, qualities, injuries, start_shares, start_gauges, start_statuses, knowledge });
 impl Heap for crate::setup::ScriptStep {
     fn heap(&self) -> u64 {
         use crate::setup::{ScriptAction, ScriptWhen};

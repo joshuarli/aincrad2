@@ -1,0 +1,139 @@
+// Field tools: the other half of the shelf. Nobody heals with them. They are made,
+// carried and used by the same rules as a remedy, and each is for one thing.
+
+world {
+    // To get away under.
+    item "Smoke Pot" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 55
+        sell-price 14
+    }
+
+    remedy "Smoke Pot" {
+        kind "smoke-pot"
+        describe "A stoppered clay pot packed with damp herbs over a slow coal. Broken on the ground it blinds everyone standing there, the one who threw it included, and only that one knows which way they mean to run."
+    }
+
+    recipe "smoke-pot" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Smoke Pot" qty=2
+        difficulty 180
+        minutes 45
+        part "pot" 1
+        fuel "wood" 2
+        ingredient-of "greens" 2
+        in-book "The Stillroom Book"
+    }
+
+    // To hold something. A net is a tailor's.
+    item "Weighted Net" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 65
+        sell-price 16
+    }
+
+    remedy "Weighted Net" {
+        kind "net"
+        describe "Knotted cord with iron sewn into the hem. It holds what would otherwise not be there to hit: something on the wing, something that has turned to run. Thrown at anything that means to stand and fight, it is a wasted net."
+    }
+
+    recipe "weighted-net" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Weighted Net" qty=1
+        difficulty 200
+        minutes 90
+        fuel "fibre" 6
+        fuel "metal" 2
+        in-book "Straight Seams"
+    }
+
+    // A flask needs a smith's fittings.
+    item "Fire Flask" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 75
+        sell-price 19
+    }
+
+    remedy "Fire Flask" {
+        kind "fire-flask"
+        describe "Lamp oil in thin glass with an iron collar and a rag for a wick. It burns everyone on the ground it lands on, whoever they are with, so it is thrown by people who went out alone."
+    }
+
+    recipe "fire-flask" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Fire Flask" qty=2
+        difficulty 220
+        minutes 60
+        part "fittings" 1
+        ingredient "Cooking Oil" 2
+        in-book "Hoops and Hinges"
+    }
+
+    // For an edge.
+    item "Venom Phial" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 85
+        sell-price 21
+    }
+
+    remedy "Venom Phial" {
+        kind "venom-phial"
+        describe "What can be pressed out of wasp grubs, kept under vinegar. Wiped along an edge it goes into whatever the edge next cuts, and one coating lasts most of a fight."
+    }
+
+    recipe "venom-phial" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Venom Phial" qty=2
+        difficulty 260
+        minutes 60
+        ingredient "Wasp Grubs" 2
+        ingredient "Vinegar" 1
+        in-book "The Stillroom Book"
+    }
+
+    // A queen's sting has a use beyond a war pick.
+    item "Queen's Venom" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 260
+        sell-price 65
+    }
+
+    remedy "Queen's Venom" {
+        kind "venom-phial"
+        potency 1500
+        describe "The sac behind a thornback queen's sting, drawn whole and thinned with vinegar. It coats an edge as any venom does and stays on it half as long again."
+    }
+
+    recipe "queens-venom" {
+        craft "mixing"
+        station "still"
+        tier "rare"
+        makes "Queen's Venom" qty=2
+        difficulty 380
+        minutes 90
+        key "Queen's Sting" 1
+        ingredient "Vinegar" 1
+        in-book "The Stillroom Book"
+    }
+}
+
+battle {
+    item "smoke-pot" ability="throw-smoke" mirrors-item="Smoke Pot"
+    item "weighted-net" ability="throw-net" mirrors-item="Weighted Net"
+    item "fire-flask" ability="throw-flask" mirrors-item="Fire Flask"
+    item "venom-phial" ability="coat-blade" mirrors-item="Venom Phial"
+    item "queens-venom" ability="coat-blade" mirrors-item="Queen's Venom"
+}

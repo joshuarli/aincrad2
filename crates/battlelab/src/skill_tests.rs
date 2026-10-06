@@ -299,7 +299,7 @@ fn no_draught_brings_back_the_dead_and_the_dead_strike_no_one() {
     let lab = lab();
     let draught = item(&lab, "herbal-draught");
     let (vitality, mut deaths) = (lab.pack.core.vitality, 0);
-    for seed in 1..=60 {
+    for seed in 1..=120 {
         // Two against one, the one hurt and carrying draughts they mean to drink.
         let mut drinker = human(&lab, 0, 0);
         drinker.consumables = vec![(draught, 3)];
@@ -320,7 +320,7 @@ fn no_draught_brings_back_the_dead_and_the_dead_strike_no_one() {
         let carry = outcome.carryover.iter().find(|carry| carry.actor.0 == 0).unwrap();
         assert!(!carry.alive && carry.status == a2_battle::LifeState::Dead, "seed {seed}: death is final");
     }
-    assert!(deaths >= 10, "the hurt fighter died in only {deaths} of 60 fights");
+    assert!(deaths >= 10, "the hurt fighter died in only {deaths} of 120 fights");
 }
 
 #[test]

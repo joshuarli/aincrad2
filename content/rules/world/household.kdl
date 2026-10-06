@@ -17,9 +17,11 @@ household "rules" {
     tenure "let-room" comfort-cap=5 dues="each" entry="open" places=4
     tenure "lease" comfort-cap=8 dues="shared" entry="invited" places=10
     tenure "deed" comfort-cap=10 dues="once" entry="invited" places=16
-    // What takes a place. One of a kind is one. A stack of one kind and grade is a place
-    // for every ten of it, bulk a place for every twenty units, made parts one for every five.
-    places stack=10 stock=20 parts=5
+    // What takes a place, in a store and in a pack alike. One of a kind is one. A stack of
+    // one kind and grade is a place for every ten of it, bulk a place for every twenty units
+    // of one stock, made parts one for every five. A remedy or a field tool is bulkier than
+    // it looks: a place for every three of one kind and grade.
+    places stack=10 stock=20 parts=5 remedy=3
     // A chest and a shelf stood in a home add to its store, a better-made one more. They
     // take a furnishing slot like anything else, so room to keep things is room not given
     // to comfort.

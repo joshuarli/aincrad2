@@ -160,11 +160,9 @@ impl World {
             assert_eq!(carry.actor,entered.id,"carryover follows the order combatants entered in");
             let aftermath=self.aftermath(id,carry,entered);
             self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,misled);
-            for &(item,spent) in &carry.consumed {
-                let kind=ItemKindId(u16::try_from(self.links.consumables.iter().position(|known|*known==Some(item)).expect("what was drunk was carried in")).expect("item kinds fit"));
-                self.consume(id,kind,spent).expect("what was drunk was carried in");
-                self.players[id.index()].episode_potions=self.players[id.index()].episode_potions.checked_add(spent).expect("episode potions fit");
-            }
+            let ending=crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won),foes:u16::try_from(setup.combatants.len().saturating_sub(party.len())).expect("an encounter fits")};
+            self.settle_belt(id,location,carry,ending);
+            if let Some(share)=outcome.contribution.iter().find(|share|share.actor==entered.id) {self.count_aid(id,share);}
             if let Some(weapon)=self.players[id.index()].weapon {
                 let wear=self.gear_wear(weapon,carry,entered);
                 let item=&mut self.items[weapon.index()];
@@ -203,6 +201,8 @@ impl World {
                 injuries.remove(least);
             }
         }
+        // Whoever came through a fight with something that poisons knows the place holds one.
+        if let Some(&(monster,_,_))=hunted.as_ref() {self.learn_venom(&party,location,monster);}
         // What the living watched closely enough to know better next time becomes belief:
         // seen with their own eyes, as sure as the fight left them.
         if let (Some(kind),Some(signature),Some(&(monster,_,_)))=(self.links.technique_fact,self.battle.core.signature,hunted.as_ref()) {
@@ -294,6 +294,7 @@ impl World {
                     self.combat_metrics.rescues=self.combat_metrics.rescues.checked_add(1).expect("rescue count fits");
                     if !self.players[saved.index()].is_alive() {continue;}
                     let event=self.record(ChronicleName::Saved,vec![saved,subject],location,self.players[subject.index()].weapon,None,0);
+                    self.medic_saved(subject,saved,location);
                     self.relation_effect(saved,subject,RelRuleName::Saved,event,None);self.apply_drift(saved,DriftName::Saved);event
                 },
                 (SocialKind::AllyAbandoned,Some(left))=>{
@@ -354,7 +355,7 @@ impl World {
         let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book);
         let content=self.content.clone();
         // A key goes first to whoever in the group is after it.
-        let owner=if let Some(seeker)=self.key_seeker(members,kind) {Some(seeker)} else {self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<crate::conditions::stack_kinds(&content,player))})};
+        let owner=if let Some(seeker)=self.key_seeker(members,kind) {Some(seeker)} else {self.loot_owner(members,|player|if unique {crate::life::apothecary::thing_fits(&content,player)}else{(player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS))&&crate::life::apothecary::fits(&content,player,&a2_protocol::Good::Items {kind,qty:1})})};
         if let Some(owner)=owner {
             if unique {
                 let item=self.create_item(kind,owner);self.items[item.index()].won=won;
@@ -365,7 +366,10 @@ impl World {
                 Some((owner,FightLoot::Unique {item}))
             }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;self.key_gained(owner,kind,location);Some((owner,FightLoot::Stack {kind,quantity:1}))}
         }
-        else {if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}None}
+        else {
+            // Nobody had a place for it: it lies where it fell.
+            if let Some(&first)=members.first() {self.left_behind(first,location,kind);}
+            if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}None}
     }
 
     /// Adds a world-awarded boss drop to its fight's receipt, where the fight was kept: one
@@ -438,7 +442,7 @@ pub(crate) mod tests {
     pub(crate) fn fixture_content(count:u16)->Content {
         let mut content=Content::empty("combat-test");
         content.names=(0..count).map(|n|format!("player-{n}")).collect();
-        content.population=PopulationDef {count,potion:ItemKindId(1),potion_count:2,..PopulationDef::default()};content.give_blank_background();
+        content.population=PopulationDef {count,kit:vec![(ItemKindId(1),2)],..PopulationDef::default()};content.give_blank_background();
         content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_per_level:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
         content.locations.push(LocationDef {id:LocationId(0),name:"field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:4,hidden:false,difficulty:0,inn_price:0,encounter_table:Some(EncounterTableId(0)),encounters_per_hour:4,spawn_pool:12,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
         content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0, weapon_type: None});
@@ -1084,7 +1088,7 @@ pub(crate) mod tests {
             world=next;episode=found+1;
         }
         assert_eq!(world.players[0].body.xp,300);assert_eq!(world.players[1].body.xp,300);
-        assert_eq!(world.players[0].inventory[&ItemKindId(1)]+world.players[1].inventory[&ItemKindId(1)]+world.players.iter().map(|player|player.episode_potions).sum::<u16>(),6,"two draughts each, one more each from the drops, less what was drunk");
+        assert_eq!(world.players[0].inventory[&ItemKindId(1)]+world.players[1].inventory[&ItemKindId(1)]+world.players.iter().map(|player|player.episode_remedies).sum::<u16>(),6,"two draughts each, one more each from the drops, less what was drunk");
         assert_eq!(world.players[0].wallet,6);assert_eq!(world.players[1].wallet,4);
         assert_eq!(world.parties[0].loot_cursor,2);
         world.validate_invariants().unwrap();

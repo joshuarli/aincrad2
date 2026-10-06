@@ -13,7 +13,7 @@ use a2_base::Lodging;
 use a2_content::runtime::{ChronicleName, FactName, RelRuleName, ScaleName};
 use a2_content::stats::{Stat, StressCause};
 use a2_base::Part;
-use a2_content::{Bearing, Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind, PlacesDef, Station, TenureDef};
+use a2_content::{Bearing, Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind, Station, TenureDef};
 use a2_protocol::{BedQuote, Bundle, DwellingQuote, EstateQuote, Failure, Good, HomeStatus, InnQuote, LocalHousing, Proposal, Window};
 use serde::{Deserialize, Serialize};
 use crate::state::{CPhase, Commitment, Duty, EventKind, FactKey, ItemOwner, OStatus, Player};
@@ -100,10 +100,11 @@ pub(crate) fn dwellings_backing(dwellings:&Vec<DwellingState>)->u64 {
 }
 
 /// The places one good takes where it is kept. Col and knowledge are kept nowhere.
-pub fn places(rule:&PlacesDef,good:&Good)->u32 {
+pub fn places(content:&Content,good:&Good)->u32 {
+    let rule=&content.household.places;
     match good {
         Good::Item {..}=>1,
-        Good::Items {qty,..}|Good::Graded {qty,..}=>rule.stacked(*qty),
+        Good::Items {kind,qty}|Good::Graded {kind,qty,..}=>content.item_places(*kind,u32::from(*qty)),
         Good::Stock {amount,..}=>rule.bulk(*amount),
         Good::Parts {qty,..}=>rule.made(*qty),
         Good::Col {..}|Good::Fact {..}=>0,
@@ -111,7 +112,7 @@ pub fn places(rule:&PlacesDef,good:&Good)->u32 {
 }
 /// The places goods take where they are kept, each counted as it stands: two lots of
 /// one kind are two stacks.
-pub fn places_of<'a>(rule:&PlacesDef,goods:impl IntoIterator<Item=&'a Good>)->u32 {goods.into_iter().map(|good|places(rule,good)).sum()}
+pub fn places_of<'a>(content:&Content,goods:impl IntoIterator<Item=&'a Good>)->u32 {goods.into_iter().map(|good|places(content,good)).sum()}
 
 /// Whether two goods are the same thing, however many of it each is.
 fn same(a:&Good,b:&Good)->bool {
@@ -277,7 +278,7 @@ impl World {
         let kept=|feature:DwellingFeature|if def.features.contains(&feature) {rules.keeps.iter().find(|keeps|keeps.feature==feature).map_or(0,|keeps|u32::from(keeps.places))} else {0};
         let (mut food,mut drink,mut other)=(0u32,0u32,0u32);
         for lot in &self.dwellings[dwelling.index()].store {
-            let taken=places(&rules.places,&lot.good);
+            let taken=places(&self.content,&lot.good);
             let kind=match &lot.good {Good::Items {kind,..}|Good::Graded {kind,..}=>Some(self.content.items[kind.index()].kind),_=>None};
             match (kind,&lot.good) {
                 (Some(ItemKind::Ingredient|ItemKind::Food),_)=>food+=taken,
@@ -599,9 +600,8 @@ impl World {
     fn receive(&mut self,id:PlayerId,good:&Good)->Result<(),Failure> {
         match good {
             Good::Items {kind,qty}=>{
-                let limit=crate::conditions::stack_kinds(&self.content,&self.players[id.index()]);
                 let inventory=&mut self.players[id.index()].inventory;
-                if !inventory.contains_key(kind)&&inventory.len()>=limit {return Err(Failure::InvalidParams);}
+                if !inventory.contains_key(kind)&&i64::try_from(inventory.len()).expect("stacks fit")>=crate::state::MAX_STACK_KINDS {return Err(Failure::InvalidParams);}
                 let total=inventory.get(kind).copied().unwrap_or(0).checked_add(*qty).ok_or(Failure::InvalidParams)?;
                 inventory.insert(*kind,total);
             },
@@ -650,6 +650,7 @@ impl World {
             return Err(failure);
         }
         for item in moved {self.transfer_item(item,ItemOwner::Dwelling(dwelling));}
+        let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.stowed=shelf.stowed.saturating_add(1);
         Ok(())
     }
     /// Takes goods out of the store of the taker's home, or out of what a dead friend
@@ -666,8 +667,10 @@ impl World {
         let person=&self.players[id.index()];
         let before=(person.inventory.clone(),person.making.clone(),person.larder.clone(),self.dwellings[dwelling.index()].clone());
         let unique=person.unique_items.len()+goods.goods.iter().filter(|good|matches!(good,Good::Item {..})).count();
+        // What is taken out has to be carried: a pack with no room for all of it takes none of it.
+        let carried=crate::life::apothecary::fits_all(&self.content,person,goods.goods.iter().filter(|good|!matches!(good,Good::Item {item} if self.dwellings[dwelling.index()].furnishings.contains(item))));
         let mut taken:Vec<(PlayerId,Good)>=Vec::new();
-        let done=if unique>16 {Err(Failure::InvalidParams)} else {goods.goods.iter().try_for_each(|good|{
+        let done=if unique>16 {Err(Failure::InvalidParams)} else if !carried {Err(Failure::NoRoom)} else {goods.goods.iter().try_for_each(|good|{
             let state=&mut self.dwellings[dwelling.index()];
             // Someone who does not live there has no hand in anything but what is theirs.
             if !member&&state.store.iter().filter(|lot|lot.by==id&&same(&lot.good,good)).map(|lot|count(&lot.good)).sum::<u32>()<count(good) {return Err(Failure::MissingItems);}

@@ -22,7 +22,13 @@ doctrine "guard-when-low" {
 // technique once it is hurt. Never covers up and never leaves. Across open ground it
 // comes in with a blow where its weapon has one that closes the distance.
 doctrine "bold" {
+    // Binds nothing, drinks nothing that mends and never throws smoke to leave under. What
+    // it carries is for the attack: wind when it is spent, fire for a crowd, venom for the edge.
+    rule do="tag:potion-tonic" target="self" when="and(cmp(gauge-share(stamina), lt, const(300)), cmp(threat-eta, gt, const(16)))"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
+    rule do="tag:fire-flask" target="nearest" when="and(cmp(count(enemies), ge, const(2)), cmp(count(allies), eq, const(0)))"
+    rule do="tag:venom-phial" target="self" when="cmp(threat-eta, gt, const(14))"
+    rule do="tag:net" target="nearest"
     rule do="tag:charge" target="nearest" when="not(in-range(engaged))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:skill" when="and(cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
@@ -36,8 +42,15 @@ doctrine "bold" {
 // the blade while it has the breath to (a parry is paid for in stamina, blow for
 // blow) and holds a plain guard when it has nothing in hand to turn one with.
 doctrine "cautious" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    // Careful with the body too: a wound is bound while it is small, the slow draught is
+    // drunk before anything is urgent, and when it is time to go it is under smoke.
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(950)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:slow-draught" target="self" when="and(cmp(gauge-share(vitality), lt, const(850)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:nerve" target="self" when="and(has-tag(morale), cmp(threat-eta, gt, const(14)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="tag:smoke-pot" target="nearest" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="tag:parry" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(550)))"
     rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), not(has-tag(able-to-parry)), cmp(gauge-share(stamina), ge, const(150)))"
@@ -64,10 +77,16 @@ doctrine "cautious" {
 // whose recovery is long enough for it. Outnumbered there is no waiting for an opening
 // that two more blows will close, and it goes for the weakest like anyone else.
 doctrine "opportunist" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    // Fights for the opening: venom on the edge that will find it, and a net for what
+    // will not hold still.
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="tag:smoke-pot" target="nearest" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="tag:venom-phial" target="self" when="cmp(threat-eta, gt, const(14))"
+    rule do="tag:net" target="nearest"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:skill" target="lowest(gauge-share(vitality))" when="and(cmp(count(enemies), ge, const(2)), cmp(gauge-share(stamina), ge, const(600)))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))" when="cmp(count(enemies), ge, const(2))"
@@ -91,7 +110,11 @@ doctrine "opportunist" {
 // A trained fighter: leads with a sword skill while there is breath for it, covers
 // nothing, and leaves when it has gone wrong.
 doctrine "skilled" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    // Spends breath on techniques and buys it back with a tonic.
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(800)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:potion-tonic" target="self" when="and(cmp(gauge-share(stamina), lt, const(350)), cmp(threat-eta, gt, const(16)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
@@ -107,7 +130,11 @@ doctrine "skilled" {
 // will too. No feints and no lying in wait for an opening: it stands to meet a blow on
 // the blade when one is coming, and attacks by the book when none is.
 doctrine "honorable" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    // Tends what is hurt and steadies what is shaken; throws nothing and poisons nothing.
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(800)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:nerve" target="self" when="and(has-tag(morale), cmp(threat-eta, gt, const(14)))"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="surrender" target="self" when="and(cmp(gauge-share(vitality), lt, retreat-threshold), known(takes-prisoners))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
@@ -146,7 +173,9 @@ doctrine "kobold-guard" {
 
 // The front of a party: stands where the enemy must come, and strikes what comes.
 doctrine "vanguard" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(750)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
     rule do="advance" target="nearest" when="not(in-range(close))"
@@ -158,7 +187,9 @@ doctrine "vanguard" {
 
 // A leader at the front: as the vanguard, and steadies the others when someone falls.
 doctrine "captain" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(750)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="rally" target="self" when="cmp(ticks-since(ally-fell), le, const(60))"
     rule do="tag:basic" target="highest(threat)" when="in-range(engaged)"
@@ -171,7 +202,11 @@ doctrine "captain" {
 
 // Behind the line: tends the fallen, strikes past the front rank, and leaves if the line is gone.
 doctrine "support" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    // Binds whoever is bleeding, their own wound or a companion's.
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:bandage" target="ally" when="cmp(threat-eta, gt, const(16))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:slow-draught" target="self" when="and(cmp(gauge-share(vitality), lt, const(750)), cmp(threat-eta, gt, const(16)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="stabilize" target="ally"
     rule do="rouse" target="ally" when="not(in-range(close))"
@@ -188,10 +223,14 @@ doctrine "support" {
 // blows, shows them one that is not coming. Outnumbered it fights like anyone else,
 // at the weakest: a return cut at one opponent is an opening for the next.
 doctrine "duelist" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    // Keeps the tempo with a tonic, and puts venom on the edge for the return cut.
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:potion-tonic" target="self" when="and(cmp(gauge-share(stamina), lt, const(300)), cmp(threat-eta, gt, const(16)))"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="dodge" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="tag:venom-phial" target="self" when="cmp(threat-eta, gt, const(14))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:skill" target="lowest(gauge-share(vitality))" when="and(cmp(count(enemies), ge, const(2)), cmp(gauge-share(stamina), ge, const(600)))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))" when="cmp(count(enemies), ge, const(2))"
@@ -212,4 +251,25 @@ doctrine "mob" {
     rule do="tag:basic" target="highest(threat)"
     utility damage=1000 mobility=400 idle=10
     boldness 1000
+}
+
+// A party's medic: whoever is down, poisoned or bleeding comes before any enemy, their
+// own hurts before anyone else's blows, and only with nobody to tend do they fight, at
+// whoever is weakest. They leave when the others would.
+doctrine "medic" {
+    rule do="stabilize" target="ally"
+    rule do="tag:antidote" target="ally" when="cmp(threat-eta, gt, const(8))"
+    rule do="tag:bandage" target="ally" when="cmp(threat-eta, gt, const(10))"
+    rule do="rouse" target="ally" when="cmp(threat-eta, gt, const(14))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:slow-draught" target="self" when="and(cmp(gauge-share(vitality), lt, const(750)), cmp(threat-eta, gt, const(16)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(150)))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))"
+    utility damage=600 defense=800 escape=600 treat=1200 idle=10
+    retreat-below 300
+    boldness 300
+    potion-below 400
 }

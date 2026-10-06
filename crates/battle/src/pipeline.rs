@@ -48,7 +48,7 @@ impl Battle<'_> {
         let weapon = ctx.via.and_then(|gear| match &pack.equipment[self.st.actors[attacker].gear[usize::from(gear)].def.index()].kind { EquipKind::Weapon(weapon) => Some(weapon), EquipKind::Armor(_) => None });
         let channel = spec.channel.or(weapon.map(|weapon| weapon.channel)).unwrap_or(ChannelId(0));
         let channel_def = &pack.channels[channel.index()];
-        let base = match spec.power { Power::Weapon => weapon.zip(ctx.via).map_or(0, |(weapon, gear)| pm(weapon.power, self.gear_worth(attacker, usize::from(gear)))), Power::Fixed(power) => power };
+        let base = match spec.power { Power::Weapon => weapon.zip(ctx.via).map_or(0, |(weapon, gear)| pm(weapon.power, self.gear_worth(attacker, usize::from(gear)))), Power::Fixed(power) => pm(power, ctx.quality) };
         let power_stat = pack.core.power.map_or(1000, |stat| self.st.actors[attacker].stats[stat.index()]);
         // What the attacker has made of this technique, and the defender of the one they are holding.
         let (tuned_power, tuned_accuracy) = if spec.unavoidable { (0, 0) } else { (self.tuned(attacker, ctx.ability, Tuned::Power), self.tuned(attacker, ctx.ability, Tuned::Accuracy)) };

@@ -15,7 +15,7 @@ pub(crate) fn fixture()->Content {
     c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;
     c.tuning.raid_min_size=2;c.tuning.trait_drift_limit=200;
     c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
-    c.population.weapon=ItemKindId(0);c.population.potion=ItemKindId(1);c.population.potion_count=2;
+    c.population.weapon=ItemKindId(0);c.population.kit=vec![(ItemKindId(1),2)];
     c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];c.give_blank_background();
     c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];
     c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0}];
@@ -241,7 +241,7 @@ fn terminal_run_voids_every_pending_obligation_once() {
 #[test]
 fn explicit_use_consumes_a_stack_and_has_identical_validation_for_every_controller() {
     let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),7).unwrap();
-    for raw in 0..2 {let id=PlayerId(raw);w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1)}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].inventory[&ItemKindId(1)],1);}
+    for raw in 0..2 {let id=PlayerId(raw);w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1),grade:2,on:None}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].inventory[&ItemKindId(1)],1);}
 }
 
 #[test]

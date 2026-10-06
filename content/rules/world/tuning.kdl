@@ -96,11 +96,10 @@ tuning {
     trait-drift-significance 100
     // Weekly knowledge-sale target: count of actual paid fact or guide transactions.
     knowledge-sales-week-target 5
-    // What a point of a person stat is worth where the stat is counted in points. Carry:
-    // kinds of stack more or fewer than the ordinary load. Belief capacity: beliefs more or
-    // fewer than belief-limit. Haggle: permille off what a shop charges and on what it pays.
-    // Persuasion: utility added to a proposal for each point its proposer had when making it.
-    carry-kinds-per-point 2
+    // What a point of a person stat is worth where the stat is counted in points. Belief
+    // capacity: beliefs more or fewer than belief-limit. Haggle: permille off what a shop
+    // charges and on what it pays. Persuasion: utility added to a proposal for each point
+    // its proposer had when making it. What a point of carry is worth is the pack's to say.
     belief-capacity-step 8
     haggle-step 20
     persuasion-weight 50

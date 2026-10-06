@@ -46,6 +46,9 @@ pub(crate) struct Ctx {
     pub depth: u8,
     /// Keys this action's random streams together with the actor.
     pub counter: u32,
+    /// How good the thing being used is, permille of a plain one: what an item restores,
+    /// how long what it puts on lasts and how hard it hits scale by it. 1000 without an item.
+    pub quality: i32,
 }
 
 impl<'p> Battle<'p> {
@@ -182,14 +185,14 @@ impl<'p> Battle<'p> {
             attributes, stats: vec![0; pack.stats.len()], dirty: true, mods_dirty: true, hands: 0, covered: 0, vital_lost: false, capacities: vec![0; pack.capacities.len()],
             parts, wounds, drifting: (0..pack.gauges.len()).filter(|&gauge| gauges[gauge].present && (pack.gauges[gauge].regen != 0 || pack.gauges[gauge].regen_stat.is_some())).map(|gauge| GaugeId(gauge as u8)).collect(),
             gauges, statuses: Vec::new(), gear, abilities,
-            items: setup.consumables.iter().map(|&(item, count)| (item, count, 0)).collect(), clocks,
+            items: setup.consumables.iter().map(|&(item, count)| (item, count, 0)).collect(), qualities: setup.qualities.clone(), clocks,
             band: setup.placement.band.min(self.st.bands - 1), slot: setup.placement.slot, engaged: Vec::new(), stance: None,
             doctrine: setup.doctrine,
             retreat_below: if setup.retreat_below > 0 { setup.retreat_below } else { doctrine.retreat_below },
             potion_below: if setup.potion_below > 0 { setup.potion_below } else { doctrine.potion_below },
             nodes: setup.build.nodes.clone(), proficiency: setup.build.proficiency.clone(), family_uses: Vec::new(),
             facts: Vec::new(), fact_capacity: crate::knowledge::CAPACITY, intents: Vec::new(), patterns: Vec::new(),
-            moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,
+            moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, kills: 0, assists: 0, rescues: 0, healed: 0, tended: 0, last_hit: false,
             morale: MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None,
             attackers: Vec::new(), threat: Vec::new(), reactions_this_tick: (0, 0), joined: self.st.now, vitality_start: 0,
         });
@@ -502,7 +505,11 @@ impl<'p> Battle<'p> {
         self.forget_intents(id, clock);
         let event = self.emit(EventKind::ActionResolved { actor: id, ability: action.ability }, Some(action.event));
         self.read_of = Some(event);
-        let ctx = Ctx { actor, ability: Some(action.ability), via: action.via, aim: action.aim, cause: event, depth: 0, counter: action.counter };
+        let quality = action.item.and_then(|item| self.st.actors[actor].qualities.iter().find(|held| held.0 == item)).map_or(1000, |held| held.1);
+        // A practised hand does more with the same remedy, by the same measure.
+        let quality = crate::num::pm(quality, (1000 + self.tuned(actor, Some(action.ability), Tuned::Care)).max(0));
+        self.note_tuned(actor, Some(action.ability), Tuned::Care, event);
+        let ctx = Ctx { actor, ability: Some(action.ability), via: action.via, aim: action.aim, cause: event, depth: 0, counter: action.counter, quality };
         let mut targets = std::mem::take(&mut self.targets);
         targets.clear();
         self.expand_targets(actor, action.ability, action.via, action.target.map(usize::from), &mut targets);
@@ -669,7 +676,7 @@ impl<'p> Battle<'p> {
             }
             ScriptAction::Effect(id, effect) => {
                 if let Some(actor) = self.index_of(id) {
-                    let ctx = Ctx { actor, ability: None, via: None, aim: None, cause: event, depth: 0, counter: self.bump(actor) };
+                    let ctx = Ctx { actor, ability: None, via: None, aim: None, cause: event, depth: 0, counter: self.bump(actor), quality: 1000 };
                     self.apply_effect(&effect, ctx, actor);
                 }
             }
@@ -837,7 +844,7 @@ impl<'p> Battle<'p> {
             contribution.push(Contribution {
                 actor: actor.id,
                 damage_share: if total > 0 { u16::try_from(i64::from(actor.dealt) * 1000 / total).expect("share fits") } else { 0 },
-                assists: actor.assists, rescues: actor.rescues, last_hit: actor.last_hit,
+                assists: actor.assists, rescues: actor.rescues, last_hit: actor.last_hit, healed: actor.healed, tended: actor.tended,
             });
             for fact in actor.facts.iter().filter(|fact| fact.provenance == Provenance::Observed && fact.last_confirmed > 0) { learned.push((actor.id, *fact)); }
         }

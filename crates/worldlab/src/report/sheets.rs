@@ -442,9 +442,18 @@ impl<'a> Ctx<'a> {
             for (slot,item) in worn {write!(body,"<li><span class=\"slot\">{slot}</span><span>{}</span></li>",self.mention(Ref::Gear(item))).expect("string write");}
             body.push_str("</ul>");
         }
-        if !player.inventory.is_empty() {
-            body.push_str("<h3>Pack</h3><ul class=\"gearlist\">");
+        // The belt first: it is the part of the pack a fight can reach.
+        if !player.apothecary.belt.is_empty() {
+            body.push_str("<h3>Belt</h3><ul class=\"gearlist\">");
+            for (item,grade) in &player.apothecary.belt {write!(body,"<li><span>{}</span><span class=\"slot\">grade {grade}</span></li>",self.mention(Ref::Kind(*item))).expect("string write");}
+            body.push_str("</ul>");
+        }
+        let shelf:Vec<_>=player.larder.pantry.iter().filter(|held|self.saved.content.remedy(held.kind).is_some()).collect();
+        if !player.inventory.is_empty()||!shelf.is_empty() {
+            let places=a2_sim::life::apothecary::pack_places(&self.saved.content,player);
+            write!(body,"<h3>Pack{}</h3><ul class=\"gearlist\">",if places==u32::MAX {String::new()} else {format!(" ({} of {} places)",a2_sim::life::apothecary::pack_used(&self.saved.content,player),places)}).expect("string write");
             for (item,quantity) in &player.inventory {write!(body,"<li><span>{}</span><span class=\"slot\">×{quantity}</span></li>",self.mention(Ref::Kind(*item))).expect("string write");}
+            for held in shelf {write!(body,"<li><span>{}</span><span class=\"slot\">grade {} ×{}</span></li>",self.mention(Ref::Kind(held.kind)),held.grade,held.qty).expect("string write");}
             body.push_str("</ul>");
         }
         Entry {kind:"player",eyebrow:"Player".into(),title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:rank_attrs(standing.rank)}
@@ -457,9 +466,23 @@ impl<'a> Ctx<'a> {
         facts=match item.kind {
             a2_content::ItemKind::Weapon=>facts.add(self.mention_as(Word::Attack,"Attack"),item.attack).add(self.mention_as(Word::Upgrade,"Per plus"),format!("+{}",item.per_plus)).add(self.mention_as(Word::Upgrade,"Max plus"),format!("+{}",item.max_plus)),
             a2_content::ItemKind::Armor=>facts.add(self.mention_as(Word::Defense,"Defense"),item.defense),
-            a2_content::ItemKind::Consumable=>facts.add("Restores",format!("{} {}",item.heal,self.mention_as(Word::Health,"HP"))),
             _=>facts,
         };
+        // What a thing of the shelf is for, in the numbers its rules run on.
+        if let Some(remedy)=saved.content.remedy(id) {
+            let (rules,places)=(&saved.content.apothecary,&saved.content.household.places);
+            facts=facts.add("Kind",remedy.kind.name().replace('-'," "));
+            if remedy.potency!=1000 {facts=facts.add("Potency",format!("{}% of what a plain one of its kind does",remedy.potency/10));}
+            let mut outside=Vec::new();
+            if remedy.heals>0 {outside.push(format!("gives back {} {}",remedy.heals,self.mention_as(Word::Health,"HP")));}
+            if remedy.eases>0 {outside.push(format!("takes {} off what is on the nerves",remedy.eases));}
+            if let Some(condition)=remedy.condition {let def=&saved.content.conditions[condition.index()];outside.push(format!("leaves its user {} for {} minutes",def.title.to_lowercase(),def.lasts_minutes));}
+            if remedy.kind==a2_content::RemedyKind::Poultice {outside.push("sets one wound nobody has set, as a healer would".to_owned());}
+            if remedy.kind.sickens() && let Some(sick)=rules.draught_sick {outside.push(format!("leaves its user draught-sick for {} minutes, while another gives back {}% of this",saved.content.conditions[sick.index()].lasts_minutes,rules.sick_share/10));}
+            facts=facts.add("Outside a fight",if outside.is_empty() {"nothing: it is only for a fight".to_owned()} else {outside.join("; ")});
+            facts=facts.add("Grade",format!("each grade above or below plain is worth {}% of what a plain one does, in a fight and out of one",rules.per_grade/10));
+            facts=facts.add("Carried",format!("{} of one kind and grade to a place of the pack{}",places.remedy,if remedy.kind.fought_with() {format!("; one place of the belt's {} reaches that many in a fight",rules.belt_places)} else {"; it has no place on a belt".to_owned()}));
+        }
         if let Some(instance) = instance {
             let held=&saved.world.items[instance.index()];
             facts=facts.add(self.mention_as(Word::Durability,"Durability"),format!("{} / {}",held.durability,item.durability));
@@ -488,7 +511,7 @@ impl<'a> Ctx<'a> {
                 if let Some(kind)=item.weapon_type {preview.push(format!("Type {}",saved.content.weapon_types[kind.index()].title));}
             },
             a2_content::ItemKind::Armor=>preview.push(format!("Defense {}",item.defense)),
-            a2_content::ItemKind::Consumable=>preview.push(format!("Restores {} HP",item.heal)),
+            a2_content::ItemKind::Consumable=>if let Some(remedy)=saved.content.remedy(id) {preview.push(remedy.kind.name().replace('-'," "));},
             _=>{},
         }
         if item.buy_price>0 {preview.push(format!("Buy {} · sell {} col",item.buy_price,item.sell_price));}

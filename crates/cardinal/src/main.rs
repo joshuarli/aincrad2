@@ -15,7 +15,7 @@ Commands:
       Compile a battle rules directory into a battle pack. Each --with is a further
       directory layered on top of the first, in order.
   check-bridge <WORLD> <BATTLE>
-      Fail unless every world monster, weapon, armor and potion has exactly one battle counterpart.
+      Fail unless every world monster, weapon, armor, remedy and field tool has exactly one battle counterpart.
   build-battle-text <DIR> --battle-pack <BATTLE_PACK> -o, --out <OUT>
       Compile a battle narration directory against a compiled battle pack.
   build-scenarios <DIR> --battle-pack <BATTLE_PACK> -o, --out <OUT>
@@ -137,7 +137,7 @@ fn run(cmd: Cmd) -> Result<()> {
             a2_cardinal::battle::check_bridge(&content, &pack)?;
             #[allow(clippy::print_stdout)]
             {
-                println!("every world monster, weapon, armor and potion has one battle counterpart");
+                println!("every world monster, weapon, armor, remedy and field tool has one battle counterpart");
             }
             Ok(())
         }

@@ -5,7 +5,14 @@ pack "battle"
 // Someone who came to this floor to get stronger and means to leave it alive: drinks
 // when there is a moment to, leaves when it has gone wrong, uses what they have learned.
 doctrine "adventurer" {
-    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), cmp(threat-eta, gt, const(20)))"
+    // What hangs at the belt is used for what it treats, when there is a moment for it:
+    // each thing has its own rule, and nothing is used on what it does not treat.
+    rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(800)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
+    rule do="tag:slow-draught" target="self" when="and(cmp(gauge-share(vitality), lt, const(700)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:potion-tonic" target="self" when="and(cmp(gauge-share(stamina), lt, const(250)), cmp(threat-eta, gt, const(16)))"
+    rule do="tag:smoke-pot" target="nearest" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
     rule do="dodge" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(300)))"
@@ -14,6 +21,8 @@ doctrine "adventurer" {
     rule do="watch" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(18)), cmp(gauge-share(stamina), ge, const(300)))"
     // With company: a shout when a blow one can time is coming at someone else, if there is a moment for it.
     rule do="warning" target="self" when="and(cmp(watched-read, ge, const(2)), cmp(threat-eta, gt, const(10)))"
+    rule do="tag:fire-flask" target="nearest" when="and(cmp(count(enemies), ge, const(2)), cmp(count(allies), eq, const(0)))"
+    rule do="tag:net" target="nearest"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:skill" target="lowest(gauge-share(vitality))" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))"

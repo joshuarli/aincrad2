@@ -1,21 +1,6 @@
 //! Recovery, group choices, purchases and the final controller turn.
 use super::*;
 
-pub(super) fn potion_supply(view: &Deliberation, content: &Content) -> Option<LocationId> {
-    if view.me.inventory.iter().any(|entry| entry.kind == content.population.potion && entry.qty > 0) { return None; }
-    if view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|quote| quote.kind == content.population.potion && quote.buy_price <= uncommitted_col(view))) {
-        return Some(view.me.location);
-    }
-    let kind = fact_kind(content, FactName::VendorPrice)?;
-    view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.b == u32::from(content.population.potion.0) && belief.confidence.get() >= content.tuning.assumption_confidence)
-        .filter_map(|belief| {
-            let price = u32::try_from(belief.value).ok()?;
-            let location = LocationId(u16::try_from(belief.fact.a).ok()?);
-            if price > uncommitted_col(view) || location.index() >= content.locations.len() || !content.locations[location.index()].safe { return None; }
-            route(view, content, location).map(|(_, minutes)| (minutes, price, location))
-        }).min().map(|(_, _, location)| location)
-}
-
 pub(super) fn health_emergency(view: &AgentView<'_>, content: &Content) -> bool {
     ratio(view.me.hp, view.me.hp_max) <= i32::from(content.tuning.emergency_hp)
         || view.me.fatigue >= content.tuning.emergency_fatigue
@@ -67,9 +52,7 @@ pub(super) fn planned_combat_recovery_needed(view: &Deliberation, content: &Cont
     })
 }
 
-pub(super) fn emergency(view: &Deliberation, content: &Content) -> bool {
-    health_emergency(view, content) || potion_supply(view, content).is_some_and(|location| location != view.me.location)
-}
+pub(super) fn emergency(view: &Deliberation, content: &Content) -> bool { health_emergency(view, content) }
 
 pub(super) fn quest_ready(view: &AgentView<'_>, content: &Content, quest: &QuestStatus) -> bool {
     bill_short(view, content, &[(quest.needs.kind, quest.needs.qty)]).is_empty()
@@ -198,7 +181,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     if emergency(view, content) || combat_recovery_needed(view, content) {
         let compatible = match action {
             Some(Action::Travel { to }) => {
-                let destination = if health_emergency(view, content) || combat_recovery_needed(view, content) { safe_town(view, content, false) } else { potion_supply(view, content) };
+                let destination = safe_town(view, content, false);
                 destination.and_then(|destination| route(view, content, destination)).is_some_and(|(first, _)| first == *to)
             }
             Some(Action::Rest { .. } | Action::RestToHeal { .. }) if (health_emergency(view, content) || combat_recovery_needed(view, content)) && content.locations[view.me.location.index()].safe => {
@@ -670,7 +653,9 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
 // This is deliberately partial evidence: explicit selected risk inputs and the
 // used first-hop route are covered. Uninstrumented inputs, losing targets and
 // future boss phases cannot become causes just because their facts are held.
-pub(super) fn finish_decision(view: &Deliberation, content: &Content, acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+    // Whoever is about to leave a safe place packs for where they are going.
+    super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
     recruit_raid(view, content, &mut turn.acts);
     if !capture { return (turn, Vec::new()); }
@@ -745,18 +730,6 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     equip_owned(view, content, &mut acts);
     let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content)
         || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
-    // Recovery needs its quoted fee before optional stock purchases. Only the
-    // current inn quote reserves cash; future sales or remote fees are unknown.
-    let recovery_fee = if needs_rest && content.locations[view.me.location.index()].safe {
-        view.here.inn.as_ref().map_or(0, |quote| quote.fee)
-    } else { 0 };
-    let potion_budget = uncommitted_col(view).min(view.me.col.saturating_sub(recovery_fee));
-    if view.me.inventory.iter().filter(|i| i.kind == content.population.potion).map(|i| u32::from(i.qty)).sum::<u32>() == 0
-        && let Some((vendor, stock)) = view.here.vendors.iter().flat_map(|v| v.stock.iter().map(move |s| (v, s)))
-            .filter(|(_, s)| s.kind == content.population.potion && s.buy_price <= potion_budget)
-            .min_by_key(|(v, s)| (s.buy_price, v.vendor)) {
-        acts.push(Act::Buy { vendor: vendor.vendor, item: stock.kind, qty: 1 });
-    }
     if !health_emergency(view, content) && let Some(action) = replace_weapon(view, content, &mut acts) {
         return finish_decision(view, content, acts, action, capture, false);
     }
@@ -766,9 +739,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
     }
     if emergency(view, content) || needs_rest {
-        let action = if !needs_rest && let Some(target) = potion_supply(view, content) {
-            route(view, content, target).map_or(Action::Wait { minutes: content.tuning.max_episode_minutes }, |(to, _)| Action::Travel { to })
-        } else if content.locations[view.me.location.index()].safe
+        let action = if content.locations[view.me.location.index()].safe
             && view.here.inn.as_ref().is_some_and(|quote| fund_inn(view, content, &mut acts, quote.fee)) {
             if view.me.party.is_some() && view.failures.contains(&Failure::InsufficientCol) && !acts.contains(&Act::LeaveParty) {
                 if acts.len() == MAX_ACTS_PER_TURN { return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes }, capture, false); }
@@ -777,7 +748,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
             let hours = u8::try_from(mul_div(i64::from(content.tuning.max_episode_minutes), 1, i64::from(MINUTES_PER_HOUR))).expect("rest hours fit").clamp(1, 6);
             if bed_rest_wanted(view, content, hours) { Action::RestToHeal { hours } } else { Action::Rest { hours } }
         } else {
-            let destination = if needs_rest { safe_town(view, content, false).filter(|location| *location != view.me.location) } else { potion_supply(view, content) };
+            let destination = safe_town(view, content, false).filter(|location| *location != view.me.location);
             destination.and_then(|target| route(view, content, target)).map_or(Action::Wait { minutes: content.tuning.max_episode_minutes }, |(to, _)| Action::Travel { to })
         };
         return finish_decision(view, content, acts, action, capture, false);
@@ -965,7 +936,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Explore);
         assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
@@ -1224,7 +1195,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.failures.push(Failure::PartyFull);
         let (mind, cause) = review_with_cause(&actor, &content);
         assert_ne!(cause, ReviewCause::Failure);
@@ -1235,7 +1206,6 @@ mod tests {
     #[test]
     fn routine_income_sales_keep_the_potion_that_the_reflex_would_repurchase() {
         let mut content = pack();
-        content.population.potion = ItemKindId(1);
         for (id, kind) in [(0, ItemKind::Material), (1, ItemKind::Consumable)] {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 50, sell_price: 25, weapon_type: None });
         }
@@ -1312,7 +1282,6 @@ mod tests {
     #[test]
     fn armor_preparation_buys_and_equips_an_improvement_without_repeating_or_spending_promised_cash() {
         let mut content = pack();
-        content.population.potion = ItemKindId(2);
         for (id, kind, defense, price) in [(0, ItemKind::Armor, 6, 150), (1, ItemKind::Armor, 12, 700), (2, ItemKind::Consumable, 0, 50)] {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0, weapon_type: None });
         }
@@ -1432,7 +1401,6 @@ mod tests {
     fn a_weaponless_agent_buys_a_visible_replacement_then_equips_it() {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
-        content.population.potion = ItemKindId(1);
         content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5, weapon_type: None });
         let mut actor = view();
         actor.me.col = 100;
@@ -1469,7 +1437,6 @@ mod tests {
     #[test]
     fn routine_purchases_protect_accepted_cash_but_urgent_inn_recovery_can_use_it() {
         let mut content = pack();
-        content.population.potion = ItemKindId(1);
         for (id, name, kind, price) in [(0, "page", ItemKind::Page, 100), (1, "potion", ItemKind::Consumable, 20)] {
             content.items.push(ItemKindDef { id: ItemKindId(id), name: name.into(), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 0, weapon_type: None });
         }

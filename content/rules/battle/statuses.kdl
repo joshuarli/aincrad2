@@ -98,7 +98,7 @@ status "slipping" tags="stance" {
 status "stabilized" tags="stabilized"
 
 // A wound that will not close on its own: a serrated edge, a barbed point.
-status "bleeding" tags="blood" {
+status "bleeding" tags="blood bleeding" {
     stacking "add" max=5
     duration 120
     every 10 {
@@ -144,7 +144,7 @@ status "hasted" tags="tempo" {
     modifier stat="rate" kind="permille" amount=300 category="tempo"
 }
 
-status "netted" tags="control" {
+status "netted" tags="control netted" {
     duration 60
     no-move
     modifier stat="evasion" kind="stage" amount=-2 category="footing"
@@ -157,6 +157,46 @@ status "coated-venom" tags="coating" {
     on "hit-dealt" {
         effect "apply-status" "poisoned" ticks=150
     }
+}
+
+// A quick draught still at work: the next one does little until this has passed.
+status "draught-sick" tags="draught-sick carried" mirrors-condition="draught-sick" {
+    duration 240
+}
+
+// A slow draught at work: strength back a little at a time.
+status "mending" tags="mending" {
+    duration 150
+    every 10 {
+        effect "heal" amount=5
+    }
+}
+
+// A tonic at work. The quickness is its own state; this is the bill, which comes due
+// when it stops.
+status "tonic-working" tags="tonic" {
+    duration 120
+    on "expired" {
+        effect "apply-status" "tonic-spent" ticks=100
+    }
+}
+
+// What a tonic leaves: slower than before it was drunk, and no drinking another yet.
+status "tonic-spent" tags="tempo tonic" {
+    duration 100
+    modifier stat="rate" kind="permille" amount=-200 category="tempo"
+}
+
+// A nerve draught at work: it takes more to shake the drinker.
+status "steadied" tags="steadied" {
+    duration 200
+    modifier stat="resolve" kind="permille" amount=250 category="nerve"
+}
+
+// Knowing which way to go under one's own smoke: hard to run down.
+status "smoke-cover" tags="smoke-cover" {
+    duration 60
+    modifier stat="fleet" kind="permille" amount=400 category="smoke"
 }
 
 // The rhythm of a fight going well.

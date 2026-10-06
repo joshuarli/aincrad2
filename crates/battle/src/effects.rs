@@ -34,27 +34,37 @@ impl Battle<'_> {
                 if !present(self, subject) { return; }
                 let value = quantity(amount, &TruthLens { battle: self, who: subject, actor: ctx.actor });
                 let value = if *share { pm(self.st.actors[subject].gauges[gauge.index()].max, value) } else { value };
+                // A better-made remedy restores more; what an action costs or drains is not the thing's to change.
+                let value = if value > 0 { pm(value, ctx.quality) } else { value };
                 // Restoring vitality never raises the fallen: that takes stabilization.
                 if *gauge == pack.core.vitality && value > 0 && self.st.actors[subject].life != LifeState::Active { return; }
+                let before = self.st.actors[subject].gauges[gauge.index()].cur;
                 self.change_gauge(subject, *gauge, value, ctx.cause, true);
+                // Strength given back to someone else is the giver's doing.
+                let gained = self.st.actors[subject].gauges[gauge.index()].cur - before;
+                if *gauge == pack.core.vitality && gained > 0 && subject != ctx.actor { self.st.actors[ctx.actor].healed += gained; }
             }
             Effect::Treat { class, who } => {
                 let subject = pick(who);
                 if !present(self, subject) { return; }
                 let (by, id) = (self.st.actors[ctx.actor].id, self.st.actors[subject].id);
+                let mut tended = false;
                 for index in 0..self.st.actors[subject].wounds.len() {
                     let wound = self.st.actors[subject].wounds[index];
                     if wound.treated || !pack.wounds[wound.wound.index()].treat_tags.contains(class) { continue; }
                     self.st.actors[subject].wounds[index].treated = true;
+                    tended = true;
                     self.emit(EventKind::Treated { actor: id, by, part: Some(wound.part), wound: Some(wound.wound) }, Some(ctx.cause));
                 }
                 while let Some(index) = self.st.actors[subject].statuses.iter().position(|status| !status.held && pack.statuses[status.status.index()].treat_tags.contains(class)) {
                     self.remove_status(subject, index, ctx.cause);
+                    tended = true;
                 }
+                if tended && subject != ctx.actor { self.st.actors[ctx.actor].tended += 1; }
             }
             Effect::ApplyStatus { status, ticks, stacks, who } => {
                 let subject = pick(who);
-                self.apply_status(subject, crate::statuses::Applying { status: *status, ticks: *ticks, stacks: (*stacks).max(1), by: Some(ctx.actor), held: false, carried: false }, ctx.cause);
+                self.apply_status(subject, crate::statuses::Applying { status: *status, ticks: pm(*ticks as i32, ctx.quality).max(0) as u32, stacks: (*stacks).max(1), by: Some(ctx.actor), held: false, carried: false }, ctx.cause);
             }
             Effect::RemoveStatus { tag, who } => {
                 let subject = pick(who);
@@ -113,7 +123,7 @@ impl Battle<'_> {
                 for _ in 0..*count {
                     let id = ActorId(self.st.actors.last().map_or(0, |last| last.id.0) + 1);
                     let setup = crate::setup::CombatantSetup {
-                        id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(),
+                        id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(), qualities: Vec::new(),
                         injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
                     };
                     self.enter(&setup);
@@ -151,6 +161,7 @@ impl Battle<'_> {
                 if let Some(status) = pack.core.stabilized { self.apply_status(target, crate::statuses::Applying { held: true, ..crate::statuses::Applying::new(status, Some(ctx.actor)) }, event); }
                 if target != ctx.actor {
                     self.st.actors[ctx.actor].rescues += 1;
+                    self.st.actors[ctx.actor].tended += 1;
                     self.st.social.push(SocialEvent { kind: SocialKind::AllyRescued, subject: by, object: Some(id), cause: event });
                 }
             }
@@ -174,9 +185,10 @@ impl Battle<'_> {
                 fighter.life = LifeState::Active;
                 fighter.downed_for = 0;
                 let gauge = &mut fighter.gauges[pack.core.vitality.index()];
-                let (from, to) = (gauge.cur, (*vitality).clamp(1, gauge.max.max(1)));
+                let (from, to) = (gauge.cur, pm(*vitality, ctx.quality).clamp(1, gauge.max.max(1)));
                 gauge.cur = to;
                 let id = fighter.id;
+                if target != ctx.actor { let by = &mut self.st.actors[ctx.actor]; by.healed += to - from; by.tended += 1; }
                 self.st.recount = true;
                 let event = self.emit(EventKind::GaugeChanged { actor: id, gauge: pack.core.vitality, from, to }, Some(ctx.cause));
                 for status in [pack.core.downed, pack.core.stabilized].into_iter().flatten() {

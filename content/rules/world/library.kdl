@@ -20,6 +20,7 @@ book "Hoops and Hinges" {
     teaches "make-horn-lantern"
     teaches "make-iron-brazier"
     teaches "make-box-stove"
+    teaches "fire-flask"
     min-proficiency 0
     from how="shop"
     price 180
@@ -42,6 +43,7 @@ book "Straight Seams" {
     teaches "make-rag-rug"
     teaches "make-hide-rug"
     teaches "make-sacking-curtains"
+    teaches "weighted-net"
     min-proficiency 0
     from how="shop"
     price 180
@@ -121,7 +123,6 @@ book "Small Beer and Better" {
     teaches "rough-cider"
     teaches "table-wine"
     teaches "herbal-draught"
-    teaches "strong-draught"
     min-proficiency 0
     from how="shop"
     price 200

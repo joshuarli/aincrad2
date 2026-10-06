@@ -707,10 +707,10 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         // One `tune` line names a tag and any of the numbers it changes; each number is one entry.
         let mut tunes = Vec::new();
         for tune in at.named("tune") {
-            tune.allow(&["accuracy", "power", "guard", "evasion", "toll", "startup", "when", "per-level"], &[])?;
+            tune.allow(&["accuracy", "power", "guard", "evasion", "toll", "startup", "care", "when", "per-level"], &[])?;
             let (tag, when, per_level) = (names.tag(tune.arg_str(0)?), names.pred(tune, tune.prop_str("when"))?, tune.prop_bool("per-level")?);
             let before = tunes.len();
-            for (key, what) in [("accuracy", Tuned::Accuracy), ("power", Tuned::Power), ("guard", Tuned::Guard), ("evasion", Tuned::Evasion), ("toll", Tuned::Toll), ("startup", Tuned::Startup)] {
+            for (key, what) in [("accuracy", Tuned::Accuracy), ("power", Tuned::Power), ("guard", Tuned::Guard), ("evasion", Tuned::Evasion), ("toll", Tuned::Toll), ("startup", Tuned::Startup), ("care", Tuned::Care)] {
                 if let Some(amount) = tune.prop_int::<i32>(key)? { tunes.push(Tune { tag, when: when.clone(), what, amount, per_level }); }
             }
             if tunes.len() == before { return Err(tune.error("a tune changes at least one of accuracy, power, guard, evasion, toll, startup")); }
@@ -862,7 +862,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership", "frame", "fleet"];
     const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
     const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed", "stabilized"];
-    const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head"];
+    const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head", "tag-bleeding"];
     const CAPACITIES: &[&str] = &["grip", "mobility"];
     let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "resists"]].concat();
     at.allow(&[], &all)?;
@@ -889,6 +889,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     core.tag_vital = tag(names, "tag-vital")?;
     core.tag_limb = tag(names, "tag-limb")?;
     core.tag_head = tag(names, "tag-head")?;
+    core.tag_bleeding = tag(names, "tag-bleeding")?;
     Ok(core)
 }
 
@@ -1007,7 +1008,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                 let mut def = ScenarioCombatant {
                     name: combatant.arg_str(0)?.to_owned(), species,
                     doctrine: match combatant.prop_str("doctrine") { Some(doctrine) => names.doctrine(combatant, doctrine)?, None => pack.species[species.index()].doctrine },
-                    attributes: Vec::new(), equipment: Vec::new(), consumables: Vec::new(), knowledge: Vec::new(), injuries: Vec::new(), start_gauges: Vec::new(), build: Build::default(),
+                    attributes: Vec::new(), equipment: Vec::new(), consumables: Vec::new(), qualities: Vec::new(), knowledge: Vec::new(), injuries: Vec::new(), start_gauges: Vec::new(), build: Build::default(),
                     placement: Placement { band: combatant.int_or("band", 0)?, slot: combatant.int_or("slot", 0)?, zone: None }, leader: combatant.prop_bool("leader")?,
                     retreat_below: combatant.int_or("retreat-below", 0)?, potion_below: combatant.int_or("potion-below", 0)?, count: combatant.int_or("count", 1)?, bindings: Vec::new(),
                     level: combatant.prop_int("level")?,
@@ -1025,7 +1026,11 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                     def.bindings.push(Binding::Ladder(pieces));
                 }
                 for attribute in combatant.named("attribute") { def.attributes.push((names.attribute(attribute, attribute.arg_str(0)?)?, attribute.arg_int(1)?)); }
-                for carry in combatant.named("carry") { def.consumables.push((names.item(carry, carry.arg_str(0)?)?, carry.int_or("count", 1)?)); }
+                for carry in combatant.named("carry") {
+                    let item = names.item(carry, carry.arg_str(0)?)?;
+                    def.consumables.push((item, carry.int_or("count", 1)?));
+                    if carry.node.prop("quality").is_some() { def.qualities.push((item, carry.int_or("quality", 1000)?)); }
+                }
                 for knows in combatant.named("knows") { def.knowledge.push(names.knowledge(knows)?); }
                 for gauge in combatant.named("gauge") { def.start_gauges.push((names.gauge(gauge, gauge.arg_str(0)?)?, gauge.arg_int(1)?)); }
                 for proficiency in combatant.named("proficiency") { def.build.proficiency.push((names.family(proficiency, proficiency.arg_str(0)?)?, proficiency.arg_int(1)?)); }
@@ -1133,10 +1138,22 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
     for item in world.items.iter().filter(|item| !world.is_retired(item.id)) {
         match item.kind {
             a2_content::ItemKind::Weapon | a2_content::ItemKind::Armor => tally(if item.kind == a2_content::ItemKind::Weapon { "weapon" } else { "armor" }, &item.name, pack.equipment.iter().filter(|equipment| equipment.mirrors.as_deref() == Some(item.name.as_str())).count()),
-            a2_content::ItemKind::Consumable if item.heal > 0 => tally("consumable", &item.name, pack.items.iter().filter(|consumable| consumable.mirrors.as_deref() == Some(item.name.as_str())).count()),
+            a2_content::ItemKind::Consumable if world.remedy_kind(item.id).is_some_and(|kind| kind.fought_with()) => tally("consumable", &item.name, pack.items.iter().filter(|consumable| consumable.mirrors.as_deref() == Some(item.name.as_str())).count()),
             a2_content::ItemKind::Prosthetic => tally("prosthetic", &item.name, pack.prosthetics.iter().filter(|prosthetic| prosthetic.mirrors.as_deref() == Some(item.name.as_str())).count()),
             _ => {}
         }
+    }
+    // Things of one kind on the shelf are one thing in a fight, however good each is: a
+    // belt holds one of a kind, so two that did different things there could never both be used.
+    for &kind in a2_content::RemedyKind::ALL {
+        let mut done: Vec<(&str, AbilityId)> = Vec::new();
+        for remedy in world.remedies.iter().filter(|remedy| remedy.kind == kind && !world.is_retired(remedy.item)) {
+            let name = world.items[remedy.item.index()].name.as_str();
+            let mirrored = pack.items.iter().find(|consumable| consumable.mirrors.as_deref() == Some(name));
+            if !kind.fought_with() { if mirrored.is_some() { problems.push(format!("remedy \"{name}\" is a {} and is not used in a fight, yet a battle item mirrors it", kind.name())); } continue; }
+            if let Some(consumable) = mirrored { done.push((name, consumable.ability)); }
+        }
+        if let Some((name, _)) = done.iter().find(|(_, ability)| *ability != done[0].1) { problems.push(format!("remedies \"{}\" and \"{name}\" are both a {} and do different things in a fight", done[0].0, kind.name())); }
     }
     // A weapon is one type of weapon in the world and one family of weapon in a fight, and they are the same one.
     for item in world.items.iter().filter(|item| !world.is_retired(item.id)) {

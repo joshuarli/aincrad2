@@ -224,7 +224,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     // learned of a weapon: how many arrived so, how many of those are dead, and the levels
     // they reached. The same people arrive under any overlay of the styles, so two batches
     // of the same seeds can be set side by side group for group.
-    let born=|player:&a2_sim::state::Player|content.fighting_style(|kind|player.sheet.level(kind),|axis|player.base_traits.get(&axis).copied(),None).map_or("none",|style|content.styles[style].name.as_str());
+    let born=|player:&a2_sim::state::Player|content.fighting_style(|kind|player.sheet.level(kind),|axis|player.base_traits.get(&axis).copied(),None,|_|false).map_or("none",|style|content.styles[style].name.as_str());
     for name in content.styles.iter().map(|style|style.name.as_str()).chain(["none"]) {for measure in ["born","born.dead","born.levels"] {values.insert(format!("{measure}.{name}"),0);}}
     for player in &world.players {
         let name=born(player);
@@ -343,6 +343,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if !values.contains_key(&name){metrics.unavailable.push(name);}
     }
     crate::fare::measure(world,content,&mut metrics.values);
+    crate::apothecary::measure(world,content,&mut metrics.values);
     metrics
 }
 
@@ -424,16 +425,17 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
                 sales+=1;paid+=i64::from(amount);shop+=i64::from(kind.buy_price);
             }
             Good::Parts {qty,..}=>parts+=i64::from(*qty),
+            Good::Graded {kind,qty,..} if content.remedy(*kind).is_some()=>draughts+=i64::from(*qty),
             Good::Graded {qty,..}=>servings+=i64::from(*qty),
-            Good::Items {kind,qty} if content.is_draught(*kind)=>draughts+=i64::from(*qty),
             _=>{}
         }
     }
     values.insert("gear.sold_by_makers".into(),sales);
     if shop>0 {values.insert("gear.maker_price_permille".into(),mul_div(paid,1000,shop));}
     values.insert("wares.parts_sold".into(),parts);values.insert("wares.servings_sold".into(),servings);values.insert("wares.draughts_sold".into(),draughts);
-    let draughts_made:i64=world.players.iter().map(|player|i64::from(player.making.works.draughts_made)).sum();
-    let draughts_bought:i64=world.players.iter().map(|player|i64::from(player.making.works.draughts_bought)).sum();
+    // Everything of the shelf, by where it came from: a made remedy is used wherever a bought one is.
+    let draughts_made:i64=world.players.iter().map(|player|i64::from(player.apothecary.shelf.made)).sum();
+    let draughts_bought:i64=world.players.iter().map(|player|i64::from(player.apothecary.shelf.bought)).sum();
     values.insert("draughts.made".into(),draughts_made);values.insert("draughts.bought".into(),draughts_bought);
     if draughts_made+draughts_bought>0 {values.insert("draughts.made_share_permille".into(),mul_div(draughts_made,1000,draughts_made+draughts_bought));}
     // Who is known for a craft: a living maker whom enough other living people believe to follow it.
@@ -522,7 +524,7 @@ mod tests {
         let monster=&mut content.monsters[group.monster.index()];monster.level=if lethal {3}else{1};
         if !lethal {content.tuning.xp_per_level=10;content.tuning.xp_danger=vec![(-255,1000)];}
         let mut world=World::new(&content,battle_pack(),0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
-        for player in &mut world.players {player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.inventory.remove(&content.population.potion);}
+        for player in &mut world.players {player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.apothecary.belt.clear();}
         if players==2 {
             world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:vec![],active:true,suspended:false,hunts:0,loot_cursor:0});
             for player in &mut world.players {player.party=Some(PartyId(0));}

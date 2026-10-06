@@ -649,6 +649,16 @@ trait "aptitude-searching" {
     modifier stat="proficiency-gain:searching" kind="scale" amount=20 per-level=#true
 }
 
+trait "aptitude-first-aid" {
+    family "aptitude"
+    title "First Aid Aptitude"
+    describe "Steady with other people's blood and quick to see what a hurt needs first, so every wound tended teaches the hands something."
+    weight 1
+    levels "First Aid Aptitude"
+    about-skill "first-aid"
+    modifier stat="proficiency-gain:first-aid" kind="scale" amount=20 per-level=#true
+}
+
 trait "aptitude-combat" {
     family "aptitude"
     title "Combat Aptitude"

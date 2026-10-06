@@ -4,18 +4,16 @@
 
 use a2_base::fixed::mul_div;
 use a2_base::ids::{ItemKindId, LocationId};
-use crate::{Content, DrinkKind, FoodGroup, ItemKind, ItemRarity, Made, RecipeDef, Station, StationPlace};
+use crate::{Content, FoodGroup, ItemKind, ItemRarity, Made, RecipeDef, Station, StationPlace};
 
 /// Where what a recipe makes is kept once it is made.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Output {
     /// One thing with a grade and a maker: gear, a tool, a furnishing, a made limb.
     Unique(ItemKindId),
-    /// Counted at a grade in the pantry: a dish, a drink, an ingredient.
+    /// Counted at a grade with what is carried: a dish, a drink, an ingredient, a remedy
+    /// or a field tool.
     Graded(ItemKindId),
-    /// Counted with what is carried, and no grade kept: a healing draught, which is
-    /// drunk wherever a bought one is.
-    Stack(ItemKindId),
     Part(a2_base::Part),
     Tempering { plus: u8 },
 }
@@ -28,8 +26,6 @@ impl Content {
     pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
         self.ingredients.iter().find(|def| def.item == item).map(|def| def.group).or_else(|| self.fish.iter().any(|def| def.item == item).then_some(FoodGroup::Fish))
     }
-    /// Whether an item is a draught: the drink that heals.
-    pub fn is_draught(&self, item: ItemKindId) -> bool { self.drinks.iter().any(|drink| drink.item == item && drink.kind == DrinkKind::Draught) }
     /// What an hour at a station nobody owns costs at a place, if the place has one.
     /// A kitchen serves for a campfire wherever there is a kitchen.
     pub fn public_station(&self, location: LocationId, station: Station) -> Option<u32> {
@@ -48,8 +44,7 @@ impl Content {
             Made::Tempering { plus, .. } => Output::Tempering { plus },
             Made::Item(kind) => match self.items[kind.index()].kind {
                 ItemKind::Weapon | ItemKind::Armor | ItemKind::Tool | ItemKind::Furnishing | ItemKind::Prosthetic => Output::Unique(kind),
-                ItemKind::Food | ItemKind::Drink | ItemKind::Ingredient => Output::Graded(kind),
-                ItemKind::Consumable => Output::Stack(kind),
+                ItemKind::Food | ItemKind::Drink | ItemKind::Ingredient | ItemKind::Consumable => Output::Graded(kind),
                 ItemKind::Material | ItemKind::Key | ItemKind::Page | ItemKind::Guide | ItemKind::Book => return None,
             },
         })

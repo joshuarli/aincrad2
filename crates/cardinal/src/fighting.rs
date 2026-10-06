@@ -38,9 +38,9 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         }
         "fighting-style"=>{
             if source.node.entries().len()!=1 || source.node.entries()[0].name().is_some() {return Err(source.error("fighting-style takes one name and no properties"));}
-            check_fields(source,&source.node,&["fights-as","temperament","holds","proficiency"],&[])?;
+            check_fields(source,&source.node,&["fights-as","temperament","holds","proficiency","slotted","carries"],&[])?;
             let fights_as=only(source,"fights-as")?.and_then(|node|string(node,0)).filter(|name|!name.is_empty()).ok_or_else(||source.error("missing string fights-as"))?.to_owned();
-            let mut needs=Vec::new();
+            let (mut needs,mut carries)=(Vec::new(),Vec::new());
             for child in children(&source.node) {
                 if child.children().is_some() {return Err(source.error(format!("unexpected nested block in {}",child.name())));}
                 let names=||child.entries().iter().filter(|entry|entry.name().is_none()).map(|entry|entry.value().as_string().ok_or_else(||source.error(format!("{} names traits",child.name())))).collect::<Result<Vec<&str>>>();
@@ -64,10 +64,19 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                         let least=integer(child,0).filter(|_|child.entries().len()==1).and_then(|least|u16::try_from(least).ok()).filter(|least|(1..=1000).contains(least)).ok_or_else(||source.error("proficiency is one value within 1..1000"))?;
                         needs.push(StyleNeed::Proficiency(least));
                     }
+                    "slotted"=>{
+                        props(&[])?;
+                        let [skill]=names()?[..] else {return Err(source.error("slotted names one skill"));};
+                        needs.push(StyleNeed::Slotted(SkillId(*ids.values.get(&("skill".to_owned(),skill.to_owned())).ok_or_else(||source.error(format!("unknown skill {skill}")))?)));
+                    }
+                    "carries"=>{
+                        props(&[])?;
+                        for name in names()? {carries.push(a2_content::RemedyKind::parse(name).ok_or_else(||source.error(format!("unknown remedy kind {name}")))?);}
+                    }
                     _=>{}
                 }
             }
-            pack.styles.push(StyleDef {name:source.name()?.to_owned(),fights_as,needs});
+            pack.styles.push(StyleDef {name:source.name()?.to_owned(),fights_as,needs,carries});
         }
         _=>return Err(source.error("unsupported category")),
     }
@@ -91,7 +100,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             match need {
                 StyleNeed::Temperament {axis,..}=>if pack.traits[axis.index()].family!=TraitFamily::Temperament {return refuse(format!("{} is not a temperament axis",pack.traits[axis.index()].name));},
                 StyleNeed::Holds {any,..}=>if let Some(kind)=any.iter().find(|kind|pack.traits[kind.index()].family==TraitFamily::Temperament) {return refuse(format!("{} is a temperament axis, which nobody holds at a level: ask for it with temperament",pack.traits[kind.index()].name));},
-                StyleNeed::Proficiency(_)=>{}
+                StyleNeed::Proficiency(_)|StyleNeed::Slotted(_)=>{}
             }
         }
     }
@@ -117,8 +126,8 @@ mod tests {
         let afraid=pack.conditions.iter().find(|def|def.name=="hungry-graded").unwrap().id;
         assert_eq!(pack.fighting,FightingDef {afraid:Some(afraid),feared_danger_per_level:2});
         assert_eq!(pack.styles,[
-            StyleDef {name:"first".into(),fights_as:"cautious".into(),needs:vec![StyleNeed::Temperament {axis:named("boldness"),end:TemperamentEnd::Low,level:2},StyleNeed::Proficiency(300)]},
-            StyleDef {name:"second".into(),fights_as:"duelist".into(),needs:vec![StyleNeed::Holds {any:vec![named("knack-riposte"),named("knack-feint")],level:2}]},
+            StyleDef {name:"first".into(),fights_as:"cautious".into(),needs:vec![StyleNeed::Temperament {axis:named("boldness"),end:TemperamentEnd::Low,level:2},StyleNeed::Proficiency(300)],carries:Vec::new()},
+            StyleDef {name:"second".into(),fights_as:"duelist".into(),needs:vec![StyleNeed::Holds {any:vec![named("knack-riposte"),named("knack-feint")],level:2}],carries:Vec::new()},
         ]);
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         // An overlay sends a style's people to fight another way, and changes what fear costs.

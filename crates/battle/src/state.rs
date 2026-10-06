@@ -175,6 +175,8 @@ pub struct Fighter {
     pub abilities: Vec<Known>,
     /// `(item, carried, used)`.
     pub items: Vec<(ItemRef, u16, u16)>,
+    /// The quality of each carried item that is not plain, permille.
+    pub qualities: Vec<(ItemRef, i32)>,
     pub clocks: Vec<Clock>,
     pub band: u8,
     pub slot: u8,
@@ -200,6 +202,9 @@ pub struct Fighter {
     pub kills: u16,
     pub assists: u16,
     pub rescues: u16,
+    /// Vitality given back to others, and things set right on others.
+    pub healed: i32,
+    pub tended: u16,
     pub last_hit: bool,
     pub morale: MoraleState,
     /// Upkeeps spent downed without stabilization.

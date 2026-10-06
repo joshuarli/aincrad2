@@ -45,3 +45,13 @@ spec "knack-dodge" levels=5 {
 spec "knack-first-strike" levels=5 {
     tune "melee" power=80 accuracy=5 when="cmp(ticks-since(battle-start), le, const(30))" per-level=#true
 }
+
+// First aid: not a feel for a technique but practice at tending people. Whoever has the
+// skill slotted holds this at a level for their proficiency. Every treatment (binding a
+// wound, giving an antidote, steadying or rousing someone who is down) is begun a tenth
+// sooner for each level and does 15% more: more blood back under the bandage, more
+// strength in whoever is brought round. An untrained hand does the same things at the
+// written numbers.
+spec "first-aid" levels=5 {
+    tune "treatment" startup=-100 care=150 per-level=#true
+}

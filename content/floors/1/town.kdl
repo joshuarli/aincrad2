@@ -246,6 +246,7 @@ shelf "tob-general" {
 }
 
 shelf "horunka-potions" {
+    stock "The Stillroom Book" price=180
     stock "A Forester's Table" price=160
 }
 

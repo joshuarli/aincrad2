@@ -86,6 +86,9 @@ pub struct CombatantSetup {
     pub build: Build,
     pub equipment: Vec<Equipped>,
     pub consumables: Vec<(ItemRef, u16)>,
+    /// How good each carried consumable is: the share of what a plain one does, permille.
+    /// One not listed here is plain.
+    pub qualities: Vec<(ItemRef, i32)>,
     pub injuries: Vec<Injury>,
     /// Gauges to start at this share of their maximum, permille, instead of the authored one.
     pub start_shares: Vec<(GaugeId, i32)>,
@@ -283,6 +286,12 @@ pub struct Contribution {
     pub assists: u16,
     pub rescues: u16,
     pub last_hit: bool,
+    /// Vitality this combatant's own acts gave back to others: a remedy put to someone
+    /// else's lips, a fallen companion brought round.
+    pub healed: i32,
+    /// Things this combatant set right on someone else: a wound closed, a poison ended,
+    /// a fallen companion steadied or brought round, each counted once.
+    pub tended: u16,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

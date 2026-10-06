@@ -23,3 +23,8 @@ skill "mixing" {
 
 skill "fishing" {
 }
+
+// Tending people: binding, setting, dosing. In a slot like any other skill, so that
+// whoever takes it gives up something else.
+skill "first-aid" {
+}

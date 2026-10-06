@@ -2,11 +2,6 @@ pack "world"
 
 // What bulk, keys, books and chests run on.
 materials-rules "world" {
-    // Units of bulk anyone can carry, and how many more or fewer a point of carry is
-    // worth. An upgrade asks for 4 to 24 units and an hour's hunting brings in about
-    // three, so an ordinary load is some days of hunting and a strong back a third more.
-    carry-base 60
-    carry-per-point 10
     // A shop pays a quarter of what it charges for a unit, as it does for anything else
     // it buys back, and its price for a stock moves by up to 15% either way each week.
     stock-spread 750

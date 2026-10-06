@@ -60,7 +60,7 @@ method "buy-from-vendor" {
     for "acquire-item"
     min-minutes 60
     consider "needs-money"
-    step "buy" argument="potion"
+    step "buy" argument="remedy"
 }
 
 method "quest-reward" {

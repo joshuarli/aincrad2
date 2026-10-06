@@ -55,6 +55,10 @@ pub struct Links {
     /// off: every fear one of whose creature tags its species carries, ascending.
     pub monster_fears:Vec<Vec<TraitId>>,
     pub boss_fears:Vec<Vec<TraitId>>,
+    /// For each world monster, whether anything it does in a fight can poison.
+    pub poisoners:Vec<bool>,
+    /// The build node someone with first aid slotted fights with, if both packs have it.
+    pub first_aid:Option<SpecNodeId>,
 }
 
 impl Links {
@@ -67,7 +71,10 @@ impl Links {
             let carries=|tag:&String|battle.species[species.index()].tags.iter().any(|id|battle.tags[id.index()]==*tag);
             content.traits.iter().filter(|def|matches!(&def.about,a2_content::TraitAbout::Feared(feared) if feared.creatures.iter().any(carries))).map(|def|def.id).collect()
         };
+        let monsters:Vec<Option<SpeciesId>>=content.monsters.iter().map(|monster|species(&monster.name)).collect();
         Links {
+            poisoners:crate::life::apothecary::poisoners(content,battle,&monsters),
+            first_aid:content.apothecary.aid_node.as_ref().and_then(|name|battle.spec_nodes.iter().position(|spec|spec.name==*name)).map(|index|SpecNodeId(u16::try_from(index).expect("spec nodes fit"))),
             knacks:content.traits.iter().map(|def|match &def.about {a2_content::TraitAbout::Knack(node)=>battle.spec_nodes.iter().position(|spec|spec.name==*node).map(|index|SpecNodeId(u16::try_from(index).expect("spec nodes fit"))),_=>None}).collect(),
             styles:content.styles.iter().map(|style|battle.doctrines.iter().position(|doctrine|doctrine.name==style.fights_as).map(|index|DoctrineId(u16::try_from(index).expect("doctrines fit")))).collect(),
             monster_fears:content.monsters.iter().map(|monster|fears_of(species(&monster.name))).collect(),
@@ -303,11 +310,12 @@ impl World {
                 }
             }
         }
-        let consumables=player.inventory.iter().filter_map(|(kind,count)|self.links.consumables[kind.index()].map(|item|(item,*count))).collect();
+        // Only what hangs on the belt can be reached in a fight.
+        let (consumables,qualities)=self.belt_carried(id);
         let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
         CombatantSetup {id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
-            build:Build {nodes:self.held_nodes(id),abilities:player.build.abilities.clone(),proficiency},equipment,consumables,
+            build:Build {nodes:self.held_nodes(id),abilities:player.build.abilities.clone(),proficiency},equipment,consumables,qualities,
             injuries:player.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]))).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.stress))).into_iter().collect(),
             start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
@@ -327,7 +335,7 @@ impl World {
         let pack=&self.battle;let id=self.links.monster(monster);let species=&pack.species[id.index()];
         CombatantSetup {id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
             equipment:species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect(),
-            consumables:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
+            consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
     }
 
     /// The fight for one encounter: the living party in id order, then the monsters, all
