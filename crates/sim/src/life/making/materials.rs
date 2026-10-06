@@ -364,6 +364,21 @@ impl World {
         let hops=u8::from(source!=Source::Observed);
         self.learn(id,Belief {key,value,confidence,source,hops,learned:self.time,contested:false});
     }
+    /// A town's smith says what the next tempering of a weapon asks for, and of a key it
+    /// asks for, where one is to be had: each day, to whoever is in a town that has a
+    /// smith and carries a weapon whose next tempering asks for a key.
+    pub(crate) fn smiths_say_what_a_tempering_needs(&mut self) {
+        if self.content.keys.is_empty() {return;}
+        let content=self.content.clone();
+        for index in 0..self.players.len() {
+            let player=&self.players[index];
+            if !player.is_alive()||!content.vendors.iter().any(|vendor|vendor.smith&&vendor.location==player.body.location) {continue;}
+            let Some(weapon)=player.weapon else {continue;};
+            let Some(upgrade)=content.upgrades.iter().find(|upgrade|upgrade.plus==u16::from(self.items[weapon.index()].plus)+1) else {continue;};
+            let id=player.id;
+            for &(kind,_) in &upgrade.needs {self.learn_key_source(id,kind,Source::Observed,Permille::ONE);}
+        }
+    }
     /// Where a key is to be had: where what carries it is met, or where it lies.
     pub(crate) fn key_source(&self,key:&KeyDef)->Option<LocationId> {
         match key.from {
@@ -779,6 +794,21 @@ pub(crate) mod tests {
         for material in &content.materials {assert!(material.worth>0,"{} is worth something",content.items[material.item.index()].name);}
         assert!(content.stock_markets.iter().all(|market|content.locations[market.location.index()].safe));
         for chest in &content.chests {assert!(matches!(content.locations[chest.location.index()].kind,LocationKind::Field|LocationKind::Labyrinth),"{} stands where a search can be made",chest.name);}
+    }
+
+    #[test]
+    fn a_town_s_smith_says_where_the_key_a_tempering_asks_for_is_had() {
+        let mut content=pack();
+        content.vendors[0].smith=true;
+        content.upgrades[0].needs.push((AMBER,1));
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        let (armed,away,unarmed)=(PlayerId(0),PlayerId(1),PlayerId(2));
+        world.players[away.index()].body.location=HOLLOW;
+        if let Some(weapon)=world.players[unarmed.index()].weapon.take() {world.transfer_item(weapon,ItemOwner::Destroyed);}
+        let source=world.content.runtime.fact(FactName::KeySource).unwrap();
+        let knows=|world:&World,id:PlayerId|world.players[id.index()].beliefs.iter().any(|belief|belief.key==(FactKey {kind:source,a:u32::from(AMBER.0),b:0})&&belief.value==i32::from(HOLLOW.0));
+        world.day_making();
+        assert_eq!([armed,away,unarmed].map(|id|knows(&world,id)),[true,false,false],"only someone there with a weapon to temper is told");
     }
 
     #[test]

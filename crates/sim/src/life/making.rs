@@ -89,7 +89,7 @@ impl World {
         if text.contains("{recipe}") {text=text.replace("{recipe}",recipe_words(&self.content,RecipeId(u16::try_from(named("{recipe}")).expect("a recipe fits an id"))));}
         text
     }
-    pub(crate) fn day_making(&mut self) {}
+    pub(crate) fn day_making(&mut self) {self.smiths_say_what_a_tempering_needs();}
     pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}
     pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);}
     /// The chests a search of the place may find, and whatever else lies about it.

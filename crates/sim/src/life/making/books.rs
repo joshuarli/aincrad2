@@ -2,7 +2,7 @@
 //! lent and copied, lessons, and the errands that pay in a book, a key or an ingredient.
 
 use a2_base::ids::*;
-use a2_base::{Permille, SimTime};
+use a2_base::Permille;
 use a2_content::runtime::{ChronicleName, RelRuleName};
 use a2_content::{Content, ItemKind};
 use a2_protocol::{Bundle, Failure, Good, Proposal, Window};
@@ -222,10 +222,6 @@ impl World {
 }
 
 fn offered(errand:&a2_content::ErrandDef)->bool {!errand.needs.is_empty()&&Content::errand_reward(errand).is_some()}
-/// When a lesson or a loan proposed now would run: from now, for as long as it takes.
-pub fn window_from(now:SimTime,minutes:u16)->Window {Window {start:now,end:now.plus_minutes(u32::from(minutes))}}
-/// What `content` says a book is, for anything that holds one.
-pub fn is_book(content:&Content,kind:ItemKindId)->bool {content.items[kind.index()].kind==ItemKind::Book}
 
 #[cfg(test)]
 mod tests {
@@ -235,6 +231,7 @@ mod tests {
     use a2_protocol::{Act, Action, Turn};
     use crate::life::making::materials::tests::*;
 
+    fn window_from(now:a2_base::SimTime,minutes:u32)->Window {Window {start:now,end:now.plus_minutes(minutes)}}
     fn smith(world:&mut World,id:PlayerId,proficiency:i32) {world.players[id.index()].slots[1]=Some(SMITHING);world.players[id.index()].proficiency.insert(SMITHING,Permille::new(proficiency));}
     fn accept(world:&mut World,to:PlayerId) {let message=*world.players[to.index()].inbox.last().unwrap();world.reply(to,message,true).unwrap();}
 

@@ -95,7 +95,8 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
 /// A book in hand that can be followed is read. One that cannot be used, or has been
 /// read, or is a second copy, is the holder's to dispose of as they are inclined: the
 /// greedy sell it, the warm lend it to a friend, the curious copy what may be copied,
-/// and anyone sells a copy they have no need of. Everyone else keeps what they have.
+/// and anyone sells a copy they have no need of or a read book any shop could replace.
+/// What is left is a book the world holds a counted few of, and that is kept.
 fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if content.books.is_empty() {return;}
     let safe=content.locations[view.me.location.index()].safe;
@@ -113,11 +114,14 @@ fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         if !spare&&proficiency(view,craft).is_some()&&teaches_new(view,book) {continue;}
         let reader=view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player))
             .find(|player|practises(view,content,*player,craft,book.min_proficiency));
-        if (spare||leans(view,content,TraitName::Greed))&&let Some(buyer)=reader {
+        // A book of which any number exist is, once read, only a thing to sell, unless a friend could use it.
+        let done=book.copies.is_none()&&!teaches_new(view,book);
+        let lends=leans(view,content,TraitName::Sociability)&&safe&&reader.is_some_and(|player|friend(view,player));
+        if (spare||leans(view,content,TraitName::Greed)||done&&!lends)&&let Some(buyer)=reader {
             let price=u32::try_from(a2_base::fixed::mul_div(i64::from(book_worth(content,book)),i64::from(content.materials_rules.book_resale),1000).max(1)).expect("a price fits");
             let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:price}]},at:view.me.location,window:crate::agent::window(view,content)};
             if can_propose(view,content,buyer,&proposal) {offered.push(Candidate {score:PASS_ON_BOOK,acts:vec![Act::Propose {to:buyer,proposal,via:None}],action:None});return;}
-        } else if leans(view,content,TraitName::Sociability)&&safe&&let Some(borrower)=reader.filter(|player|friend(view,*player)) {
+        } else if lends&&let Some(borrower)=reader {
             let proposal=Proposal::Loan {item,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.loan_minutes))}};
             if can_propose(view,content,borrower,&proposal) {offered.push(Candidate {score:PASS_ON_BOOK,acts:vec![Act::Propose {to:borrower,proposal,via:None}],action:None});return;}
         } else if leans(view,content,TraitName::Curiosity)&&safe&&!spare&&book.copies.is_none()&&!teaches_new(view,book)
@@ -188,11 +192,11 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if i64::try_from(cost).is_ok_and(|cost|cost<=budget) {offered.push(Candidate {score:BUY_STOCK,acts,action:None});}
 }
 
-/// Where a key is believed to come from, if it is somewhere the person would go.
+/// Where a key is believed to come from, if it is somewhere the person would go and knows the way to.
 fn source(view:&Deliberation,content:&Content,key:ItemKindId)->Option<LocationId> {
     let held=belief(view,content,FactName::KeySource,u32::from(key.0),0)?;
     let location=LocationId(u16::try_from(held.value).ok()?);
-    (location.index()<content.locations.len()&&risk(view,content,location)<=0).then_some(location)
+    (location.index()<content.locations.len()&&risk(view,content,location)<=0&&route(view,content,location).is_some()).then_some(location)
 }
 /// The keys this person has promised and does not hold, each with the promise.
 fn promised<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=(&'a CommitmentStatus,ItemKindId)>+'a {
@@ -232,13 +236,18 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     // A key wanted for themself and lying about the place they stand in is searched for.
     // One that something carries is hunted as anything else is, by the plan that brought them.
     if source(view,content,key)==Some(view.me.location)&&matches!(seek(content,key),Action::Explore) {offered.push(Candidate {score:SEEK_KEY,acts:Vec::new(),action:Some(Action::Explore)});return;}
-    // Otherwise it is asked of a hunter who is here, to be brought by a day agreed.
-    if !content.locations[view.me.location.index()].safe {return;}
+    // One they would go for themself is left to the plan that takes them there. Any other
+    // is asked of someone who is here, to be brought by a day agreed: a known hunter
+    // first, and failing that, if the person can say where it is to be had, whoever
+    // here is most able and has not turned them down.
+    if source(view,content,key).is_some()||!content.locations[view.me.location.index()].safe {return;}
     let asked=|commitment:&CommitmentStatus|matches!(&commitment.proposal,Proposal::Exchange {want,..} if want.goods.iter().any(|good|matches!(good,Good::Items {kind,..} if *kind==key)));
     if view.commitments.iter().any(|commitment|commitment.proposer==view.me.id&&open(commitment)&&asked(commitment)) {return;}
     let hunter=content.runtime.career(CareerName::Hunter);
-    let Some(to)=view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player))
-        .find(|player|hunter.is_some_and(|career|belief(view,content,FactName::PlayerOccupation,player.0,0).is_some_and(|held|held.value==i32::from(career.0)))) else {return;};
+    let hunts=|player:PlayerId|hunter.is_some_and(|career|belief(view,content,FactName::PlayerOccupation,player.0,0).is_some_and(|held|held.value==i32::from(career.0)));
+    let known=belief(view,content,FactName::KeySource,u32::from(key.0),0);
+    let Some(to)=view.here.players.iter().filter(|player|player.player!=view.me.id&&!refused_me(view,player.player)&&(hunts(player.player)||known.is_some()&&player.level>=view.me.level))
+        .min_by_key(|player|(!hunts(player.player),std::cmp::Reverse(player.level),player.player)).map(|player|player.player) else {return;};
     let item=&content.items[key.index()];
     let short=qty-u16::try_from(holds(view,key)).expect("fewer than are wanted");
     let each=a2_base::fixed::mul_div(i64::from(item.buy_price.max(item.sell_price)),i64::from(content.materials_rules.order_markup),1000).max(i64::from(content.materials_rules.order_offer));
@@ -246,7 +255,12 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if price==0||price>uncommitted_col(view) {return;}
     let start=SimTime(now(view).0+u32::from(content.materials_rules.order_days)*a2_base::time::MINUTES_PER_DAY);
     let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:price}]},want:Bundle {goods:vec![Good::Items {kind:key,qty:short}]},at:view.me.location,window:Window {start,end:start.plus_minutes(u32::from(content.tuning.max_episode_minutes))}};
-    if can_propose(view,content,to,&proposal) {offered.push(Candidate {score:PLACE_ORDER,acts:vec![Act::Propose {to,proposal,via:None}],action:None});}
+    if !can_propose(view,content,to,&proposal) {return;}
+    // Whoever is asked is told where it is to be had, if the asker knows.
+    let mut acts=Vec::new();
+    if let Some(known)=known {acts.push(Act::Tell {to,facts:vec![a2_protocol::Assertion {fact:known.fact.clone(),value:None}],via:None});}
+    acts.push(Act::Propose {to,proposal,via:None});
+    offered.push(Candidate {score:PLACE_ORDER,acts,action:None});
 }
 
 /// The chests this person believes are still to be opened.
@@ -401,6 +415,26 @@ mod tests {
         world.time=a2_base::SimTime(window.start.0-1000);
         world.players[hunter.index()].inventory.insert(AMBER,1);
         assert!(offered(&world,hunter).is_empty());
+    }
+
+    #[test]
+    fn someone_who_knows_where_a_key_is_had_and_not_the_way_asks_the_ablest_person_here_and_tells_them() {
+        let mut content=pack();
+        content.edges[1].hidden=true;
+        content.quests.push(a2_content::QuestDef {id:QuestId(0),name:"wanted".into(),location:TOWN,needs:AMBER,quantity:1,reward:ItemKindId(0),teaches:Vec::new()});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        let (customer,weaker,abler)=(PlayerId(0),PlayerId(1),PlayerId(2));
+        world.players[customer.index()].wallet=1000;world.players[customer.index()].body.level=3;world.players[weaker.index()].body.level=2;world.players[abler.index()].body.level=5;
+        world.players[customer.index()].quests.push(QuestId(0));
+        assert!(offered(&world,customer).is_empty(),"they do not know where it is had, and nobody here is known to hunt");
+        world.learn_key_source(customer,AMBER,Source::Observed,Permille::ONE);
+        let [Candidate {score:PLACE_ORDER,acts,action:None}]=&offered(&world,customer)[..] else {panic!("an order is placed: {:?}",offered(&world,customer));};
+        let [Act::Tell {to:told,facts,..},Act::Propose {to:asked,proposal:Proposal::Exchange {want,..},..}]=&acts[..] else {panic!("they say where it is had and ask for it: {acts:?}");};
+        assert_eq!((*told,*asked,&want.goods[..]),(abler,abler,&[Good::Items {kind:AMBER,qty:1}][..]));
+        assert_eq!((facts[0].fact.a,facts[0].value),(u32::from(AMBER.0),None));
+        // Whoever knows the way goes themself and asks nobody.
+        std::sync::Arc::make_mut(&mut world.content).edges[1].hidden=false;
+        assert!(offered(&world,customer).iter().all(|candidate|candidate.score!=PLACE_ORDER));
     }
 
     #[test]
