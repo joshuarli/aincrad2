@@ -35,7 +35,14 @@ pub struct CombatMetrics {
     pub injuries:InjuryCounts,
     /// People who left a fight that was still going, and people who went down in one and lived.
     pub flights:u32, pub rescues:u32,
+    /// How people fared by the doctrine they fought by and by the family of the weapon in
+    /// hand, each keyed by its index in the battle pack, and how those who went in afraid did.
+    pub styles:BTreeMap<u16,StyleCounts>, pub families:BTreeMap<u8,StyleCounts>, pub afraid:StyleCounts,
 }
+/// Fights people entered, and of those the ones they died in, left while the fight was
+/// still going, and were on the field for at the winning of.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct StyleCounts { pub entered:u32, pub deaths:u32, pub flights:u32, pub wins:u32 }
 // Injuries the living carried out of encounters, by what they cost: a wound that never
 // mends, one that keeps a person from full use of a part for days, and the rest.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

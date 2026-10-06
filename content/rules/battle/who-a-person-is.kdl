@@ -1,0 +1,13 @@
+pack "battle"
+
+// What fear is in a fight. The world puts it on whoever meets what they are afraid of,
+// one stack for each level of the fear; nothing inside a fight applies it.
+
+// The first fright: blows go wide and nerve gives sooner, the more so the deeper the
+// fear. It wears off as the fight goes on and the thing turns out to bleed like any other.
+status "afraid" tags="carried" mirrors-condition="afraid" {
+    stacking "refresh" max=5
+    duration 120
+    modifier stat="accuracy" kind="permille" amount=-50 category="fear" per-stack=#true
+    modifier stat="resolve" kind="permille" amount=-100 category="fear" per-stack=#true
+}

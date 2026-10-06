@@ -1167,6 +1167,33 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
         }
         if condition.in_a_fight.is_some() && !felt && mirrored == 0 { problems.push(format!("condition \"{}\" says what it does in a fight and does nothing there: give it a modifier on a fight attribute or on shaken-at, or a battle status with mirrors-condition", condition.name)); }
     }
+    // Who a person is in a fight is said in the world pack in the battle pack's names: a
+    // knack's build node, the creature tags a fear is of, the doctrine a style fights by.
+    for def in world.traits.iter().filter(|def| !world.is_retired(def.id)) {
+        match &def.about {
+            a2_content::TraitAbout::Knack(node) => match pack.spec_nodes.iter().find(|spec| spec.name == *node) {
+                None => problems.push(format!("knack \"{}\" names the build node `{node}`, which the battle pack does not define", def.name)),
+                Some(spec) if spec.levels < 5 => problems.push(format!("knack \"{}\" is held at up to five levels and its build node `{node}` has {}", def.name, spec.levels)),
+                Some(_) => {}
+            },
+            a2_content::TraitAbout::Feared(feared) => for tag in &feared.creatures {
+                if !pack.species.iter().any(|species| species.tags.iter().any(|id| pack.tags[id.index()] == *tag)) { problems.push(format!("fear \"{}\" is of creatures tagged `{tag}`, a tag no species of the battle pack carries", def.name)); }
+            },
+            _ => {}
+        }
+    }
+    for style in &world.styles {
+        if !pack.doctrines.iter().any(|doctrine| doctrine.name == style.fights_as) { problems.push(format!("fighting-style \"{}\" fights as `{}`, which is no doctrine of the battle pack", style.name, style.fights_as)); }
+    }
+    // Being afraid is taken on for the fight it begins with, so it has to be something in that fight, at every level a fear has.
+    if let Some(afraid) = world.fighting.afraid {
+        let name = &world.conditions[afraid.index()].name;
+        match pack.statuses.iter().find(|status| status.mirrors.as_deref() == Some(name.as_str())) {
+            None => problems.push(format!("condition \"{name}\" is what someone afraid takes on and no battle status mirrors it")),
+            Some(status) if status.max_stacks < 5 => problems.push(format!("condition \"{name}\" is held at up to five levels and battle status `{}` stacks to {}", status.name, status.max_stacks)),
+            Some(_) => {}
+        }
+    }
     // Every world boss fights as exactly one mapped species, phase for phase at the world's
     // own thresholds, with the world's sentinel for company and the world's names for
     // what its patterns and broken parts are.
@@ -1415,6 +1442,38 @@ mod tests {
         let spear = world.weapon_types.iter().find(|kind| kind.name == "spear").unwrap().id;
         world.items.iter_mut().find(|item| item.name == "Anneal Blade").unwrap().weapon_type = Some(spear);
         assert!(check_bridge(&world, &pack).unwrap_err().to_string().contains("weapon \"Anneal Blade\" is a spear in the world and of the sword family in a fight"));
+    }
+    #[test]
+    fn the_bridge_check_holds_knacks_fears_and_styles_to_the_battle_packs_names() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf();
+        let world = crate::compile(&root.join("content")).unwrap();
+        let (pack, _) = compile_battle_unlocked(&root.join("content")).unwrap();
+        check_bridge(&world, &pack).unwrap();
+        // Shipped: every knack has its node, some fear is of a creature, people fight in more ways than one, and being afraid is a status.
+        assert!(world.traits.iter().filter(|def| def.family == a2_content::TraitFamily::Knack).all(|def| matches!(&def.about, a2_content::TraitAbout::Knack(node) if pack.spec_nodes.iter().any(|spec| spec.name == *node))));
+        assert!(world.traits.iter().any(|def| matches!(&def.about, a2_content::TraitAbout::Feared(feared) if !feared.creatures.is_empty())));
+        assert!(world.styles.len() > 1 && world.fighting.afraid.is_some());
+        let refused = |world: &a2_content::Content, pack: &BattlePack| check_bridge(world, pack).unwrap_err().to_string();
+        let mut nodeless = pack.clone();
+        nodeless.spec_nodes.iter_mut().find(|spec| spec.name == "knack-parry").unwrap().name = "knack-of-parrying".into();
+        assert!(refused(&world, &nodeless).contains("knack \"knack-parry\" names the build node `knack-parry`, which the battle pack does not define"));
+        let mut shallow = pack.clone();
+        shallow.spec_nodes.iter_mut().find(|spec| spec.name == "knack-parry").unwrap().levels = 3;
+        assert!(refused(&world, &shallow).contains("its build node `knack-parry` has 3"));
+        let mut untagged = world.clone();
+        for def in &mut untagged.traits { if let a2_content::TraitAbout::Feared(feared) = &mut def.about && !feared.creatures.is_empty() { feared.creatures = vec!["arachnid".into()]; } }
+        assert!(refused(&untagged, &pack).contains("is of creatures tagged `arachnid`, a tag no species of the battle pack carries"));
+        let mut styled = world.clone();
+        styled.styles[0].fights_as = "berserker".into();
+        assert!(refused(&styled, &pack).contains(&format!("fighting-style \"{}\" fights as `berserker`, which is no doctrine of the battle pack", world.styles[0].name)));
+        let afraid = world.conditions[world.fighting.afraid.unwrap().index()].name.clone();
+        let at = pack.statuses.iter().position(|status| status.mirrors.as_deref() == Some(afraid.as_str())).unwrap();
+        let mut flat = pack.clone();
+        flat.statuses[at].max_stacks = 1;
+        assert!(refused(&world, &flat).contains("is held at up to five levels and battle status"));
+        let mut fearless = pack.clone();
+        fearless.statuses[at].mirrors = None;
+        assert!(refused(&world, &fearless).contains("is what someone afraid takes on and no battle status mirrors it"));
     }
     #[test]
     fn the_bridge_check_ties_a_condition_that_matters_in_a_fight_to_something_a_fight_reads() {

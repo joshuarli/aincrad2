@@ -193,6 +193,34 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     values.insert("encounters.kept".into(),world.fights.len() as i64);
     values.insert("encounters.flights".into(),i64::from(world.combat_metrics.flights));
     values.insert("encounters.rescues".into(),i64::from(world.combat_metrics.rescues));
+    // How people fight. The living who would fight by each doctrine now; and for each
+    // doctrine, each family of weapon and for those who went in afraid, the fights
+    // entered, deaths in them, fights left while still going and fights won on the field.
+    if let Some(bridge)=world.battle.bridge.as_ref() {
+        let doctrine=|id:a2_battle::DoctrineId|world.battle.doctrines[id.index()].name.as_str();
+        for name in std::iter::once(bridge.player_doctrine).chain(world.links.styles.iter().flatten().copied()).map(doctrine) {
+            for measure in ["style","fights.style","deaths.style","flights.style","wins.style"] {values.insert(format!("{measure}.{name}"),0);}
+        }
+        for player in world.players.iter().filter(|player|player.is_alive()) {*values.entry(format!("style.{}",doctrine(world.fighting_doctrine(player.id)))).or_default()+=1;}
+        let mut counted=|kind:&str,name:&str,counts:&a2_sim::state::StyleCounts|{
+            for (measure,count) in [("fights",counts.entered),("deaths",counts.deaths),("flights",counts.flights),("wins",counts.wins)] {values.insert(format!("{measure}.{kind}{name}"),i64::from(count));}
+        };
+        for (&id,counts) in &world.combat_metrics.styles {counted("style.",doctrine(a2_battle::DoctrineId(id)),counts);}
+        for (&id,counts) in &world.combat_metrics.families {counted("weapon.",&world.battle.families[usize::from(id)].name,counts);}
+        counted("afraid","",&world.combat_metrics.afraid);
+    }
+    // The style each person arrived with, before any drift and whatever they have since
+    // learned of a weapon: how many arrived so, how many of those are dead, and the levels
+    // they reached. The same people arrive under any overlay of the styles, so two batches
+    // of the same seeds can be set side by side group for group.
+    let born=|player:&a2_sim::state::Player|content.fighting_style(|kind|player.sheet.level(kind),|axis|player.base_traits.get(&axis).copied(),None).map_or("none",|style|content.styles[style].name.as_str());
+    for name in content.styles.iter().map(|style|style.name.as_str()).chain(["none"]) {for measure in ["born","born.dead","born.levels"] {values.insert(format!("{measure}.{name}"),0);}}
+    for player in &world.players {
+        let name=born(player);
+        *values.entry(format!("born.{name}")).or_default()+=1;
+        *values.entry(format!("born.dead.{name}")).or_default()+=i64::from(!player.is_alive());
+        *values.entry(format!("born.levels.{name}")).or_default()+=i64::from(player.body.level);
+    }
     values.insert("players_carrying_permanent_injury".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.permanent)).count() as i64);
     // The craft loop the body feeds: pieces whose last mending was a player smith's or a shop's, and parts made and still worn.
     values.insert("items.mended_by_smith".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_some())).count() as i64);
@@ -270,6 +298,28 @@ mod tests {
         assert_eq!(measured.values["encounters.band.1.group.2.deaths"],0);
         assert_eq!(measured.values["normal_encounter_participant_attempts"],2);
         assert_eq!(measured.values["normal_encounter_death_rate_permille"],500);
+    }
+
+    #[test]
+    fn people_are_counted_by_the_style_they_fight_in_and_fights_by_how_each_style_fared() {
+        let world=encounter_world(2,true);
+        let measured=measure(&world,&world.content);
+        let doctrine=|id:PlayerId|world.battle.doctrines[world.fighting_doctrine(id).index()].name.clone();
+        // Everyone who can be given a style has a count, whether or not anyone fights that way.
+        for style in &world.content.styles {for measure in ["style","fights.style","deaths.style","flights.style","wins.style"] {assert!(measured.values.contains_key(&format!("{measure}.{}",style.fights_as)),"{measure}.{}",style.fights_as);}}
+        assert!(measured.values.contains_key("style.adventurer"));
+        // The one who lived is counted where they would fight now; the dead are not.
+        let living:i64=measured.values.iter().filter(|(name,_)|name.starts_with("style.")).map(|(_,count)|*count).sum();
+        assert_eq!((living,measured.values[&format!("style.{}",doctrine(PlayerId(1)))]>=1),(1,true));
+        // One fight entered by two: one death, and the other left it.
+        let sum=|measure:&str|measured.values.iter().filter(|(name,_)|name.starts_with(&format!("{measure}.style."))).map(|(_,count)|*count).sum::<i64>();
+        assert_eq!((sum("fights"),sum("deaths"),sum("flights"),sum("wins")),(2,1,1,0));
+        let by_weapon=|measure:&str|measured.values.iter().filter(|(name,_)|name.starts_with(&format!("{measure}.weapon."))).map(|(_,count)|*count).sum::<i64>();
+        assert_eq!((by_weapon("fights"),by_weapon("deaths")),(2,1));
+        assert_eq!((measured.values["fights.afraid"],measured.values["deaths.afraid"]),(0,0));
+        // A world with no fights in it has no styles to count.
+        let empty_content=Content::empty("no fights");
+        assert!(!measure(&World::new(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content).values.keys().any(|name|name.starts_with("style.")));
     }
 
     #[test]

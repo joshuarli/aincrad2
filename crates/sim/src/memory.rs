@@ -98,6 +98,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
         + vec_backing(&links.conditions) + vec_backing(&links.family_types)
+        + vec_backing(&links.knacks) + vec_backing(&links.styles) + table(&links.monster_fears, vec_backing) + table(&links.boss_fears, vec_backing)
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
@@ -111,9 +112,9 @@ fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics)
 }
 
 fn combat_metrics_backing(metrics: &crate::state::CombatMetrics) -> u64 {
-    let crate::state::CombatMetrics {bands, wins_by_level, injuries: crate::state::InjuryCounts {permanent: _, serious: _, light: _}, flights: _, rescues: _} = metrics;
+    let crate::state::CombatMetrics {bands, wins_by_level, injuries: crate::state::InjuryCounts {permanent: _, serious: _, light: _}, flights: _, rescues: _, styles, families, afraid: crate::state::StyleCounts {entered: _, deaths: _, flights: _, wins: _}} = metrics;
     tree_backing(bands) + bands.values().map(encounter_counts_backing).sum::<u64>()
-        + tree_backing(wins_by_level)
+        + tree_backing(wins_by_level) + tree_backing(styles) + tree_backing(families)
 }
 
 fn encounter_counts_backing(counts: &crate::state::EncounterCounts) -> u64 {
@@ -313,6 +314,7 @@ fn content_backing(content: &Content) -> u64 {
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
+        fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -369,6 +371,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(feast_days, feast_day_def_backing)
         + table(errands, errand_def_backing)
         + table(pastimes, pastime_def_backing)
+        + table(styles, style_def_backing)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -612,6 +615,14 @@ fn pastime_def_backing(value: &a2_content::PastimeDef) -> u64 {
     string_backing(name) + string_backing(title) + string_backing(describe) + vec_backing(liked_by)
 }
 
+fn style_def_backing(value: &a2_content::StyleDef) -> u64 {
+    let a2_content::StyleDef {name, fights_as, needs} = value;
+    string_backing(name) + string_backing(fights_as) + table(needs, |need| match need {
+        a2_content::StyleNeed::Holds {any, level: _} => vec_backing(any),
+        a2_content::StyleNeed::Temperament {axis: _, end: _, level: _} | a2_content::StyleNeed::Proficiency(_) => 0,
+    })
+}
+
 fn upgrade_def_backing(value: &a2_content::UpgradeDef) -> u64 {
     let a2_content::UpgradeDef {
         plus: _, needs, base_success: _,
@@ -674,7 +685,8 @@ fn trait_def_backing(value: &a2_content::TraitDef) -> u64 {
     } = value;
     string_backing(name) + string_backing(title) + table(low, string_backing) + table(levels, string_backing) + string_backing(describe) + vec_backing(modifiers) + optional_string_backing(earned_by)
         + match about {
-            a2_content::TraitAbout::Technique(what) | a2_content::TraitAbout::Feared(what) => string_backing(what),
+            a2_content::TraitAbout::Knack(node) => string_backing(node),
+            a2_content::TraitAbout::Feared(a2_content::FearedDef {what, creatures, places}) => string_backing(what) + table(creatures, string_backing) + vec_backing(places),
             a2_content::TraitAbout::Nothing | a2_content::TraitAbout::Weapon(_) | a2_content::TraitAbout::Skill(_) => 0,
         }
 }
@@ -1077,13 +1089,13 @@ mod tests {
         assert_eq!((size_of::<crate::sheet::Sheet>(),size_of::<(TraitId,u8)>()),(32,4),"a sheet is 32 B in the person and 4 B for each trait held");
         let before=state_allocation_bound(&world);
         let content=std::sync::Arc::make_mut(&mut world.content);
-        content.traits.push(a2_content::TraitDef {title:String::with_capacity(3),low:vec![String::with_capacity(5)],levels:vec![String::with_capacity(7)],describe:String::with_capacity(11),modifiers:Vec::with_capacity(2),about:a2_content::TraitAbout::Feared(String::with_capacity(13)),..a2_content::TraitDef::axis(TraitId(0),"")});
+        content.traits.push(a2_content::TraitDef {title:String::with_capacity(3),low:vec![String::with_capacity(5)],levels:vec![String::with_capacity(7)],describe:String::with_capacity(11),modifiers:Vec::with_capacity(2),about:a2_content::TraitAbout::Feared(a2_content::FearedDef {what:String::with_capacity(13),creatures:Vec::new(),places:Vec::new()}),..a2_content::TraitDef::axis(TraitId(0),"")});
         content.weapon_types.push(a2_content::WeaponTypeDef {id:WeaponTypeId(0),name:String::with_capacity(17),title:String::with_capacity(19)});
         content.backgrounds.push(a2_content::BackgroundDef {id:BackgroundId(1),name:String::with_capacity(23),title:String::with_capacity(29),age_min:1,age_max:2,cost:0,grants:Vec::with_capacity(3),comfort_foods:Vec::with_capacity(4),first_line:String::with_capacity(31)});
         content.comfort_foods.push(String::with_capacity(37));
         content.population.weapon_types.reserve_exact(5);content.population.buys.reserve_exact(6);
         let def=&content.traits[0];
-        let strings=def.title.capacity()+def.low[0].capacity()+def.levels[0].capacity()+def.describe.capacity()+match &def.about {a2_content::TraitAbout::Feared(what)=>what.capacity(),_=>0}
+        let strings=def.title.capacity()+def.low[0].capacity()+def.levels[0].capacity()+def.describe.capacity()+match &def.about {a2_content::TraitAbout::Feared(feared)=>feared.what.capacity(),_=>0}
             +content.weapon_types[0].name.capacity()+content.weapon_types[0].title.capacity()+content.backgrounds[1].name.capacity()+content.backgrounds[1].title.capacity()+content.backgrounds[1].first_line.capacity()+content.comfort_foods.last().unwrap().capacity();
         assert!(strings>=3+5+7+11+13+17+19+23+29+31+37);
         // The fixture already has one background and one dish, so those two tables grew from one entry.

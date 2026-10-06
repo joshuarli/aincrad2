@@ -8,6 +8,7 @@ use a2_content::*;
 
 pub mod battle;
 mod error;
+mod fighting;
 mod kdl;
 mod life;
 mod source;
@@ -81,8 +82,8 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
         if source.category()=="patch" {
             if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
             let category=string(node,0).ok_or_else(||source.error("patch requires a category"))?;
-            // A pack has one tuning block and one population, so a patch of either names nothing more.
-            let name=match (matches!(category,"tuning"|"population"),string(node,1)) {
+            // A pack has one tuning block, one population and one fighting block, so a patch of any of them names nothing more.
+            let name=match (matches!(category,"tuning"|"population"|"fighting"),string(node,1)) {
                 (true,None)=>None,
                 (false,Some(name))=>Some(name),
                 (true,Some(_))=>return Err(source.error(format!("a patch of {category} names no entity: a pack has one"))),
@@ -105,8 +106,8 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"commitment"|"template") {return Err(source.error(format!("unknown category {}",source.category())));}
-            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || matches!(source.category(),"template"|"commitment")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"commitment"|"template") && !fighting::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
     }
@@ -606,7 +607,7 @@ mod tests {
         assert_ne!(searching,SkillId(u16::MAX));
     }
 
-    const TEST_SHEET:&str="weapon-type \"test-whip\" {\n    title \"Whip\"\n}\ntrait \"test-lithe\" {\n    family \"gift\"\n    title \"Lithe\"\n    describe \"Bends.\"\n    weight 2\n    levels \"Lithe\" \"Limber\" \"Supple\" \"Fluid\" \"Boneless\"\n    modifier stat=\"agility\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"family-gain:test-whip\" kind=\"scale\" amount=-20\n    modifier stat=\"proficiency-gain:searching\" kind=\"scale\" amount=15 per-level=#true\n    opposite \"test-stiff\"\n}\ntrait \"test-stiff\" {\n    family \"flaw\"\n    title \"Stiff\"\n    describe \"Does not.\"\n    weight -2\n    levels \"Stiff\"\n    modifier stat=\"carry\" kind=\"flat\" amount=-1 per-level=#true\n    opposite \"test-lithe\"\n}\ntrait \"test-whip-aptitude\" {\n    family \"aptitude\"\n    title \"Whip Aptitude\"\n    describe \"Takes to it.\"\n    weight 1\n    levels \"Whip Aptitude\"\n    about-weapon \"test-whip\"\n}\ntrait \"test-snap\" {\n    family \"knack\"\n    title \"Snap\"\n    describe \"Cracks it.\"\n    weight 1\n    levels \"Snap\"\n    technique \"snap\"\n}\ntrait \"test-dread\" {\n    family \"fear\"\n    title \"Dread\"\n    describe \"Of it.\"\n    weight -1\n    levels \"Dread\"\n    feared \"the dark under stairs\"\n}\nbackground \"test-tamer\" {\n    title \"Tamer\"\n    ages 30 41\n    cost 3\n    grant \"test-whip-aptitude\" level=2\n    grant \"test-snap\" level=1\n    comfort-food \"test stew\"\n    comfort-food \"curry rice\"\n    first-line \"a {age}-year-old tamer\"\n}";
+    const TEST_SHEET:&str="weapon-type \"test-whip\" {\n    title \"Whip\"\n}\ntrait \"test-lithe\" {\n    family \"gift\"\n    title \"Lithe\"\n    describe \"Bends.\"\n    weight 2\n    levels \"Lithe\" \"Limber\" \"Supple\" \"Fluid\" \"Boneless\"\n    modifier stat=\"agility\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"family-gain:test-whip\" kind=\"scale\" amount=-20\n    modifier stat=\"proficiency-gain:searching\" kind=\"scale\" amount=15 per-level=#true\n    opposite \"test-stiff\"\n}\ntrait \"test-stiff\" {\n    family \"flaw\"\n    title \"Stiff\"\n    describe \"Does not.\"\n    weight -2\n    levels \"Stiff\"\n    modifier stat=\"carry\" kind=\"flat\" amount=-1 per-level=#true\n    opposite \"test-lithe\"\n}\ntrait \"test-whip-aptitude\" {\n    family \"aptitude\"\n    title \"Whip Aptitude\"\n    describe \"Takes to it.\"\n    weight 1\n    levels \"Whip Aptitude\"\n    about-weapon \"test-whip\"\n}\ntrait \"test-snap\" {\n    family \"knack\"\n    title \"Snap\"\n    describe \"Cracks it.\"\n    weight 1\n    levels \"Snap\"\n    node \"knack-snap\"\n}\ntrait \"test-dread\" {\n    family \"fear\"\n    title \"Dread\"\n    describe \"Of it.\"\n    weight -1\n    levels \"Dread\"\n    feared \"the dark under stairs\"\n    fears-creature \"bat\" \"moth\"\n    fears-place \"labyrinth\"\n}\nbackground \"test-tamer\" {\n    title \"Tamer\"\n    ages 30 41\n    cost 3\n    grant \"test-whip-aptitude\" level=2\n    grant \"test-snap\" level=1\n    comfort-food \"test stew\"\n    comfort-food \"curry rice\"\n    first-line \"a {age}-year-old tamer\"\n}";
 
     #[test]
     fn traits_backgrounds_and_weapon_types_compile_from_their_declarations() {
@@ -626,7 +627,7 @@ mod tests {
         assert_eq!(*lithe,TraitDef {id:lithe.id,name:"test-lithe".into(),title:"Lithe".into(),family:TraitFamily::Gift,low:Vec::new(),levels:["Lithe","Limber","Supple","Fluid","Boneless"].map(String::from).to_vec(),weight:2,describe:"Bends.".into(),opposite:Some(stiff.id),about:TraitAbout::Nothing,earned_by:None,
             modifiers:vec![modifier(Stat::Fight(FightAttribute::Agility),ModifierKind::Flat,1,true),modifier(Stat::FamilyGain(whip.id),ModifierKind::Scale,-20,false),modifier(Stat::ProficiencyGain(searching),ModifierKind::Scale,15,true)]});
         assert_eq!((stiff.family,stiff.weight,stiff.opposite,stiff.levels.len(),stiff.modifiers[0]),(TraitFamily::Flaw,-2,Some(lithe.id),1,modifier(Stat::Carry,ModifierKind::Flat,-1,true)));
-        assert_eq!((&held("test-whip-aptitude").about,&held("test-snap").about,&held("test-dread").about),(&TraitAbout::Weapon(whip.id),&TraitAbout::Technique("snap".into()),&TraitAbout::Feared("the dark under stairs".into())));
+        assert_eq!((&held("test-whip-aptitude").about,&held("test-snap").about,&held("test-dread").about),(&TraitAbout::Weapon(whip.id),&TraitAbout::Knack("knack-snap".into()),&TraitAbout::Feared(FearedDef {what:"the dark under stairs".into(),creatures:vec!["bat".into(),"moth".into()],places:vec![LocationKind::Labyrinth]})));
         let tamer=pack.backgrounds.iter().find(|def|def.name=="test-tamer").unwrap();
         let curry=ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="curry rice").unwrap()).unwrap());
         assert_eq!(*tamer,BackgroundDef {id:tamer.id,name:"test-tamer".into(),title:"Tamer".into(),age_min:30,age_max:41,cost:3,grants:vec![(held("test-whip-aptitude").id,2),(held("test-snap").id,1)],comfort_foods:vec![ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="test stew").unwrap()).unwrap()),curry],first_line:"a {age}-year-old tamer".into()});
@@ -775,7 +776,7 @@ mod tests {
         use a2_content::runtime::ScaleName;
         use a2_content::stats::Stat;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(14,29,3));
+        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(14,30,3));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
         // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.

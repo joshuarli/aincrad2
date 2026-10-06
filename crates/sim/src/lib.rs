@@ -18,6 +18,7 @@ pub mod bridge;
 mod boss;
 mod social;
 mod conditions;
+mod fighting;
 pub mod sheet;
 pub mod life;
 pub use world::World;

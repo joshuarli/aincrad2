@@ -184,6 +184,11 @@ impl Context<'_> {
             // Combat records the saved member before the rescuer.
             "saved" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-rescued",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Survival)),
             "saved" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rescue",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
+            // The fear it was is the event's value.
+            "overcome-by-fear" if personal=>{
+                let fear=usize::try_from(event.value).ok().and_then(|id|self.content.traits.get(id)).expect("a fight lost to a fear names the fear");
+                Some((self.point(event,"biography-overcome-by-fear",&[("{fear}",Told::naming(&fear.title.to_lowercase(),Entity::Trait(fear.id)))]),Emphasis::Consequence,Theme::Survival))
+            }
             "lasting-injury" if personal=>Some((self.point(event,"biography-lasting-injury",&[("{injury}",crate::fights::injury_told(self.world,event.value))]),Emphasis::Consequence,Theme::Survival)),
             // The smith is recorded before the one fitted; someone who made their own stands alone.
             "prosthetic-made" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-part-maker",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Equipment)),

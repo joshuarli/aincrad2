@@ -112,6 +112,8 @@ impl World {
             }
         }
         let share=hunted.as_ref().map_or(0,|&(monster,count,_)|self.danger_share(members,monster,count));
+        // Whoever fears what they have met takes that into the fight with them.
+        let frightened=self.frighten(&party,location,met);
         let setup=match met {Met::Monsters {monster,count}=>self.encounter_setup(&party,monster,count,episode,index),Met::Boss(boss)=>self.boss_setup(&party,boss,episode,index)};
         // Whoever fights by hand fights by the choices they have made; everyone else by habit.
         let choosers:Vec<ActorId>=party.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==a2_protocol::FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("party fits"))).collect();
@@ -218,6 +220,12 @@ impl World {
                 self.combat_metrics.flights=self.combat_metrics.flights.checked_add(1).expect("flight count fits");
                 self.record(ChronicleName::Flight,vec![id],location,None,None,cause);
             }
+            // Someone who went in afraid and ran or fell: the fear had its part in that.
+            let fear=frightened.iter().find(|(afraid,_)|*afraid==id).map(|(_,fear)|*fear);
+            let fled=carry.status==LifeState::Fled;
+            if let Some(fear)=fear&&(fled||!carry.alive) {self.record(ChronicleName::OvercomeByFear,vec![id],location,None,None,i32::from(fear.0));}
+            let won=carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won);
+            self.count_fared(&setup.combatants[slot],fear.is_some(),crate::fighting::Fared {died:!carry.alive,fled,won});
             if carry.alive {continue;}
             self.die(id,location,members,&held,&zone_reasons,cause);
             if let Some((_,_,definition))=&hunted {

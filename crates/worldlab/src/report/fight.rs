@@ -10,7 +10,7 @@ use a2_content::runtime::ScaleName;
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::codex::{Term,Word};
 use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::{escape,kind,proper_name};
+use super::{escape,kind,proper_name,readable};
 use crate::storage::SavedRun;
 
 /// How one combatant came out of a fight, in the engine's own units.
@@ -268,7 +268,8 @@ impl<'a> Ctx<'a> {
                 match injury.wound {Some(wound)=>format!("{} on the {part}",self.mention(Rule::Wound(wound))),None=>format!("the {part} gone")}
             }).collect::<Vec<_>>();
             let draughts=combatant.consumables.iter().map(|(_,count)|u32::from(*count)).sum::<u32>();
-            let mut facts=Facts::default();
+            // The way of fighting their own sheet gave them when this fight began.
+            let mut facts=Facts::default().add("Fights as",escape(&readable(&pack.doctrines[combatant.doctrine.index()].name)));
             if draughts>0 {facts=facts.add(self.mention_as(Word::Draughts,"Draughts"),draughts).add(self.mention_as(Word::DrinkBelow,"Drinks"),format!("below {}",scales::percent(i64::from(combatant.potion_below))));}
             facts=facts.add(self.mention_as(Word::LeaveBelow,"Leaves"),format!("below {}",scales::percent(i64::from(combatant.retreat_below))));
             if !wounds.is_empty() {facts=facts.add(self.mention_as(Word::OldWounds,"Old wounds"),wounds.join(" · "));}

@@ -96,6 +96,7 @@ names!(ChronicleName {
     MissedClear => "missed-clear",
     NearDeath => "near-death",
     NpcUpgrade => "npc-upgrade",
+    OvercomeByFear => "overcome-by-fear",
     PartyFormed => "party-formed",
     PartyHunt => "party-hunt",
     PartyLeft => "party-left",
@@ -721,6 +722,8 @@ impl Content {
         for name in &[CareerName::Broker, CareerName::Frontliner, CareerName::Hunter, CareerName::Merchant, CareerName::Scout, CareerName::Smith] { if self.runtime.career(*name).is_none() { return Err(format!("missing runtime career {}", name.name())); } }
         for name in &[VerbName::AnnounceRaid, VerbName::Buy, VerbName::CopyGuide, VerbName::CraftProsthetic, VerbName::Explore, VerbName::FightBoss, VerbName::HangOut, VerbName::Hunt, VerbName::LeaveParty, VerbName::NpcService, VerbName::Propose, VerbName::Repair, VerbName::Rest, VerbName::RestToHeal, VerbName::Sell, VerbName::TakeQuest, VerbName::Tell, VerbName::Travel, VerbName::Treat, VerbName::TurnIn, VerbName::Upgrade, VerbName::Wait, VerbName::WriteGuide] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
         for name in ScaleName::ALL { if self.runtime.scale(*name).is_none() { return Err(format!("missing runtime scale {}", name.name())); } }
+        // A pack in which people can be afraid tells of it when it costs them a fight.
+        if self.fighting.afraid.is_some() && self.runtime.chronicle(ChronicleName::OvercomeByFear).is_none() { return Err(format!("missing runtime chronicle {}", ChronicleName::OvercomeByFear.name())); }
         Ok(())
     }
 }
