@@ -43,6 +43,15 @@ pub(super) fn tavern_attendance(view: &AgentView<'_>, content: &Content) -> Opti
     Some((slot, action))
 }
 
+/// The bulk a person would part with to another person and what it is worth to them:
+/// all they hold beyond what they keep back of the first stock they have any to spare
+/// of, at what a shop charges for it.
+fn spare_bulk(view: &AgentView<'_>, content: &Content) -> Option<(Good, u32)> {
+    let (stock, spare) = a2_base::Stock::ALL.iter().zip(stock_spare(view, content)).find(|(_, spare)| *spare > 0)?;
+    let amount = u16::try_from(spare).expect("no more than is held");
+    Some((Good::Stock { stock: *stock, amount }, stock_worth(view, content, *stock).0.checked_mul(spare).expect("material sale overflow")))
+}
+
 pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatus, step: &StepDef, runtime: &RuntimeStep, depth: u8) -> Option<Vec<BoundStep>> {
     let selector = runtime.selector;
     match step.operator {
@@ -98,7 +107,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     if !view.me.skills.iter().any(|s| s.skill == skill) { return None; }
                     let plus = if content.runtime.goal_complete(goal.kind) == Condition::WeaponPlusAtLeast { u8::try_from(goal.target).ok()? } else { view.me.weapon.as_ref()?.plus.checked_add(1)? };
                     let upgrade = content.upgrades.iter().find(|u| u.plus == u16::from(plus))?;
-                    if !upgrade.needs.iter().all(|(kind, qty)| view.me.inventory.iter().filter(|i| i.kind == *kind).map(|i| u32::from(i.qty)).sum::<u32>() >= u32::from(*qty)) { return None; }
+                    if !bill_short(view, content, &upgrade.needs).is_empty() { return None; }
                     BoundStep::Action(Action::Upgrade { item: weapon()?, plus, commission: None })
                 },
                 VerbName::Repair => BoundStep::Action(Action::Repair { item: weapon()? }),
@@ -115,7 +124,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             if uncommitted_col(view) < u32::from(content.tuning.npc_upgrade_fee) { return None; }
                             let plus = u8::try_from(goal.target).ok()?;
                             let recipe = content.upgrades.iter().find(|upgrade| upgrade.plus == u16::from(plus))?;
-                            if !recipe.needs.iter().all(|(kind, qty)| view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(*qty)) { return None; }
+                            if !bill_short(view, content, &recipe.needs).is_empty() { return None; }
                             NpcService::Upgrade { plus }
                         }
                         StepArgument::Repair => {
@@ -183,10 +192,14 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         StepArgument::BuyMaterials => {
                             let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
                             let upgrade = content.upgrades.iter().find(|upgrade| upgrade.plus == plus)?;
-                            let &(kind, qty) = upgrade.needs.iter().find(|(kind, qty)| view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*qty))?;
-                            let payment = u32::from(content.items[kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material payment overflow");
-                            if payment > uncommitted_col(view) { return None; }
-                            Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: payment }] }, want: Bundle { goods: vec![Good::Items { kind, qty }] }, at: view.me.location, window: window(view, content) }
+                            let &(kind, qty) = bill_short(view, content, &upgrade.needs).first()?;
+                            // Bulk is paid for by the unit, at what a shop would give its seller.
+                            let (wanted, payment) = match good_for(content, kind, qty) {
+                                Good::Stock { stock, amount } => (Good::Stock { stock, amount }, stock_worth(view, content, stock).1.checked_mul(u32::from(amount)).expect("material payment overflow")),
+                                wanted => (wanted, u32::from(content.items[kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material payment overflow")),
+                            };
+                            if payment == 0 || payment > uncommitted_col(view) { return None; }
+                            Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: payment }] }, want: Bundle { goods: vec![wanted] }, at: view.me.location, window: window(view, content) }
                         }
                         StepArgument::SellFact => {
                             let fact = guide_facts(view, content).into_iter().max_by_key(|fact| (content.facts[fact.kind.index()].price, std::cmp::Reverse((fact.kind, fact.a, fact.b))))?;
@@ -205,9 +218,12 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         }
                         StepArgument::SellMaterials => {
                             let material = view.me.inventory.iter().filter(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material)
-                                .min_by_key(|entry| entry.kind)?;
-                            let price = material_price(view, content, material.kind).checked_mul(u32::from(material.qty)).expect("material sale overflow");
-                            Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: material.kind, qty: material.qty }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) }
+                                .min_by_key(|entry| entry.kind);
+                            let (give, price) = match material {
+                                Some(material) => (Good::Items { kind: material.kind, qty: material.qty }, material_price(view, content, material.kind).checked_mul(u32::from(material.qty)).expect("material sale overflow")),
+                                None => spare_bulk(view, content)?,
+                            };
+                            Proposal::Exchange { give: Bundle { goods: vec![give] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) }
                         }
                         StepArgument::Exchange => {
                             let valuable = guide_facts(view, content).into_iter().find(|f| content.facts[f.kind.index()].price > 0);
@@ -221,6 +237,8 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                                 return Some(vec![BoundStep::Act(Act::Propose { to, proposal, via: None })]);
                             } else if let Some(item) = material {
                                 (Good::Items { kind: item.kind, qty: item.qty }, u32::from(content.items[item.kind.index()].sell_price) * u32::from(item.qty))
+                            } else if let Some(bulk) = spare_bulk(view, content) {
+                                bulk
                             } else {
                                 let fact = valuable?;
                                 let price = u32::from(content.facts[fact.kind.index()].price);
@@ -232,8 +250,8 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             if uncommitted_col(view) < u32::from(content.tuning.player_repair_fee) { return None; }
                             let plus = u8::try_from(goal.target).ok()?;
                             let recipe = content.upgrades.iter().find(|upgrade| upgrade.plus == u16::from(plus))?;
-                            if !recipe.needs.iter().all(|(kind, qty)| view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(*qty)) { return None; }
-                            Proposal::Commission { item: weapon()?, plus, materials: Bundle { goods: recipe.needs.iter().map(|(kind, qty)| Good::Items { kind: *kind, qty: *qty }).collect() }, payment: Bundle { goods: vec![Good::Col { amount: u32::from(content.tuning.player_repair_fee) }] }, at: location_selector(view, content, Selector::BestKnownSmithLocation)?, window: window(view, content) }
+                            if !bill_short(view, content, &recipe.needs).is_empty() { return None; }
+                            Proposal::Commission { item: weapon()?, plus, materials: Bundle { goods: recipe.needs.iter().map(|(kind, qty)| good_for(content, *kind, *qty)).collect() }, payment: Bundle { goods: vec![Good::Col { amount: u32::from(content.tuning.player_repair_fee) }] }, at: location_selector(view, content, Selector::BestKnownSmithLocation)?, window: window(view, content) }
                         },
                         unknown => panic!("unregistered proposal kind {unknown:?}"),
                     };
@@ -244,6 +262,12 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     BoundStep::Act(Act::Propose { to, proposal, via: None })
                 }
                 VerbName::Sell => {
+                    // Bulk goes first, by the unit, where the town trades in it: the stock whose spare fetches most.
+                    if let (Some(market), Some(vendor)) = (&view.here.life.market, view.here.vendors.first())
+                        && let Some((_, stock, amount)) = a2_base::Stock::ALL.iter().zip(stock_spare(view, content)).filter(|(_, spare)| *spare > 0)
+                            .map(|(stock, spare)| (u64::from(spare) * u64::from(market.sell[stock.index()]), *stock, spare)).filter(|(fetched, _, _)| *fetched > 0).max_by_key(|(fetched, stock, _)| (*fetched, std::cmp::Reverse(stock.index()))) {
+                        return Some(vec![BoundStep::Act(Act::SellStock { vendor: vendor.vendor, stock, amount: u16::try_from(amount).expect("no more than is held") })]);
+                    }
                     let (vendor, item, quantity) = view.here.vendors.iter().flat_map(|vendor| vendor.buyback.iter().map(move |quote| (vendor.vendor, quote)))
                         .filter(|(_, quote)| quote.unit_price > 0)
                         .filter_map(|(vendor, quote)| {

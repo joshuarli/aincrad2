@@ -133,7 +133,9 @@ impl World {
             Truth::ZoneMaterial=> {
                 let location=self.content.locations.get(usize::try_from(key.a).ok()?)?;
                 let table=self.content.encounter_tables.get(location.encounter_table?.index())?;
-                Some(i32::from(table.groups.iter().filter_map(|g|self.content.monsters[g.monster.index()].drops.iter().find(|d|u32::from(d.item.0)==key.b).map(|d|d.quantity)).max().unwrap_or(0)))
+                // A key something there carries is to be had there too, one at a time.
+                let carried=|monster:MonsterId|self.content.keys.iter().any(|def|u32::from(def.item.0)==key.b&&def.from==a2_content::Origin::Drop(monster)).then_some(1);
+                Some(i32::from(table.groups.iter().filter_map(|g|self.content.monsters[g.monster.index()].drops.iter().find(|d|u32::from(d.item.0)==key.b).map(|d|d.quantity).or_else(||carried(g.monster))).max().unwrap_or(0)))
             },
             Truth::QuestAvailable=>self.content.quests.get(usize::try_from(key.b).ok()?).map(|q|i32::from(u32::from(q.location.0)==key.a)),
             Truth::VendorPrice=>self.content.vendors.iter().filter(|v|u32::from(v.location.0)==key.a).flat_map(|v|&v.stock).find(|s|u32::from(s.item.0)==key.b).map(|s|i32::from(s.price)),
@@ -144,6 +146,9 @@ impl World {
             Truth::RaidOrganizer=>self.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
             Truth::PlayerAlive=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.is_alive())),
             Truth::PlayerLocation=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.body.location.0)),
+            Truth::StockPrice=>self.stock_price(LocationId(u16::try_from(key.a).ok()?),*a2_base::Stock::ALL.get(usize::try_from(key.b).ok()?)?).map(|price|i32::try_from(price).expect("a price fits a fact")),
+            Truth::KeySource=>self.content.key(ItemKindId(u16::try_from(key.a).ok()?)).and_then(|key|self.key_source(key)).map(|location|i32::from(location.0)),
+            Truth::ChestUnopened=>self.chests.get(usize::try_from(key.a).ok()?).map(|chest|i32::from(chest.opened_by.is_none())),
             Truth::PlayerSkill=>{let skill=SkillId(u16::try_from(key.b).ok()?);self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.proficiency.get(&skill).copied().unwrap_or(Permille::ZERO).get()))},
         }
     }
@@ -158,9 +163,7 @@ impl World {
                 Some(FactName::ZoneMaterial)=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
                 Some(FactName::Route)=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
                 Some(FactName::QuestAvailable)=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
-                // What a tavern or a grocer has on the board is read off it by whoever stands there, and is not kept:
-                // a price for every dish, drink and staple in every town would crowd out everything else a person knows.
-                Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in &vendor.stock {if !matches!(self.content.items[stock.item.index()].kind,a2_content::ItemKind::Food|a2_content::ItemKind::Drink|a2_content::ItemKind::Ingredient) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}}},
+                Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|crate::life::making::materials::price_is_kept(&self.content,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
                 Some(FactName::PlayerAlive)=>for p in &self.players {
                     if !self.content.locations[location.index()].monument&&!present.contains(&p.id){continue;}
                     let key=FactKey {kind:def.id,a:p.id.0,b:0};
@@ -243,8 +246,12 @@ impl World {
         self.validate_commitment_capacity(player)?;self.validate_commitment_capacity(to)?;
         let (window,location,obligations)=match &proposal {
             Proposal::Exchange {give,want,at,window}=> {
-                self.validate_bundle(player,give)?;self.validate_bundle(to,want)?;
-                if !self.bundle_fits(to,give,Some(want))||!self.bundle_fits(player,want,Some(give)){return Err(Failure::InvalidParams);}
+                // An order is an exchange agreed before the thing exists: a key the other
+                // does not hold yet may be asked for by a day that has not come.
+                let ordered=window.start>self.time&&self.is_order(to,want);
+                self.validate_bundle(player,give)?;
+                if !ordered {self.validate_bundle(to,want)?;}
+                if !self.bundle_fits(to,give,if ordered {None} else {Some(want)})||!self.bundle_fits(player,want,Some(give)){return Err(Failure::InvalidParams);}
                 (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(give.clone())),obligation(to,Duty::Give(want.clone()))])
             },
             Proposal::Commission {item,plus,materials,payment,at,window}=> {
@@ -276,7 +283,16 @@ impl World {
             Proposal::Outing {pastime,at,window}=>return self.propose_outing(player,to,*pastime,*at,window),
             Proposal::Spar {at,window}=>return self.propose_spar(player,to,*at,window),
             Proposal::Tenancy {dwelling}=>return self.propose_tenancy(player,to,*dwelling),
+            Proposal::Loan {item,at,window}=>return self.propose_loan(player,to,*item,*at,window),
         };
+        self.commit_proposal(player,to,proposal,(window,location,obligations),via)
+    }
+
+    /// Puts a proposal whose terms have been checked before the one it is made to, as a
+    /// commitment neither has yet agreed to. Its terms are when it runs, where it is
+    /// kept if it is kept somewhere, and what each owes.
+    pub(crate) fn commit_proposal(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,terms:(Window,Option<LocationId>,Vec<Obligation>),via:Option<StoryletId>)->Result<(),Failure> {
+        let (window,location,obligations)=terms;
         if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
         self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
@@ -444,7 +460,9 @@ impl World {
         if let Duty::Give(bundle)=&o.duty {if self.validate_bundle(o.who,bundle).is_err(){return;}let other=if o.who==c.created_by {c.recipient}else{c.created_by};if !self.bundle_fits(other,bundle,None){return;}self.move_bundle(o.who,other,bundle);}self.terminal_obligation(id,i,OStatus::Met);}
             },
             Proposal::Friend|Proposal::RaidSignup {..}=>{},
-            Proposal::Lesson {..}|Proposal::Outing {..}|Proposal::Spar {..}|Proposal::Tenancy {..}=>unreachable!("none of these becomes a commitment yet: each is refused when it is proposed"),
+            Proposal::Lesson {..}=>self.settle_lesson(id),
+            Proposal::Loan {..}=>self.settle_loan(id),
+            Proposal::Outing {..}|Proposal::Spar {..}|Proposal::Tenancy {..}=>unreachable!("none of these becomes a commitment yet: each is refused when it is proposed"),
         }
     }
 
@@ -462,7 +480,9 @@ impl World {
         for (i,o) in c.obligations.iter().enumerate() {
             if o.status!=OStatus::Pending {continue;}
             let other=if o.who==c.created_by {c.recipient}else{c.created_by};
-            let dependency_void=matches!(c.proposal,Proposal::Commission {..})&&((i==1||i==2)&&c.obligations[0].status!=OStatus::Met||i==3&&c.obligations[2].status!=OStatus::Met);
+            let dependency_void=matches!(c.proposal,Proposal::Commission {..})&&((i==1||i==2)&&c.obligations[0].status!=OStatus::Met||i==3&&c.obligations[2].status!=OStatus::Met)
+                // What was never lent is not owed back.
+                ||matches!(c.proposal,Proposal::Loan {..})&&i==1&&c.obligations[0].status!=OStatus::Met;
             let status=if dependency_void||!self.players[o.who.index()].is_alive()||!self.players[other.index()].is_alive(){OStatus::Void}else{
                 let reason=match &o.duty {Duty::Pay(n) if self.players[o.who.index()].wallet<*n=>BreakReason::InsufficientCol,Duty::Give(bundle) if self.validate_bundle(o.who,bundle).is_err()||!self.bundle_fits(other,bundle,match &c.proposal {Proposal::Exchange {give,want,..}=>Some(if o.who==c.created_by{want}else{give}),_=>None})=>BreakReason::GoodsUnavailable,_=>BreakReason::NoShow};OStatus::Broken(reason)
             };
@@ -491,27 +511,33 @@ impl World {
 
     fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
         let p=&self.players[player.index()];
-        let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();let mut graded=BTreeMap::<(ItemKindId,u8),u32>::new();
+        let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();let mut graded=BTreeMap::<(ItemKindId,u8),u32>::new();let mut bulk=[0u32;5];
         for good in &bundle.goods {match good {
             Good::Col {amount}=>{if *amount>i32::MAX as u32{return Err(Failure::InvalidParams);}col=col.checked_add(u64::from(*amount)).ok_or(Failure::InvalidParams)?;},
-            Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
+            // Bulk is never a thing to hand over: it changes hands as so much of its stock.
+            Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len()||self.content.material(*kind).is_some(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
             Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
             Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||!p.beliefs.iter().any(|b|b.key==key){return Err(Failure::InvalidParams);}},
             Good::Graded {kind,grade,qty}=> {if *qty==0||!(1..=5).contains(grade)||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*graded.entry((*kind,*grade)).or_default()+=u32::from(*qty);},
+            Good::Stock {stock,amount}=>{if *amount==0{return Err(Failure::InvalidParams);}bulk[stock.index()]+=u32::from(*amount);},
             // Nothing moves these between people yet, so a bundle that holds one is refused here, before anything is promised.
-            Good::Stock {..}|Good::Parts {..}=>return Err(Failure::NotAllowedHere),
+            Good::Parts {..}=>return Err(Failure::NotAllowedHere),
         }}
         for ((kind,grade),qty) in graded {if qty>p.larder.pantry.iter().find(|held|held.kind==kind&&held.grade==grade).map_or(0,|held|u32::from(held.qty)){return Err(Failure::MissingItems);}}
         if col>i32::MAX as u64{return Err(Failure::InvalidParams);}
         if col>u64::from(p.wallet){return Err(Failure::InsufficientCol);}
+        if bulk.iter().zip(&p.making.stocks).any(|(owed,held)|*owed>u32::from(*held)){return Err(Failure::MissingItems);}
         for (kind,qty) in stacks {if qty>u32::from(p.inventory.get(&kind).copied().unwrap_or(0)){return Err(Failure::MissingItems);}}
         Ok(())
     }
 
     fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
-        let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;
+        let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;let mut bulk=p.making.stocks.map(i64::from);
         let mut pantry:BTreeMap<(ItemKindId,u8),i64>=p.larder.pantry.iter().map(|held|((held.kind,held.grade),i64::from(held.qty))).collect();
-        for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{},Good::Graded {kind,grade,qty}=>*pantry.entry((*kind,*grade)).or_default()+=sign*i64::from(*qty),Good::Stock {..}|Good::Parts {..}=>return false}}}}
+        for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{},Good::Graded {kind,grade,qty}=>*pantry.entry((*kind,*grade)).or_default()+=sign*i64::from(*qty),Good::Stock {stock,amount}=>bulk[stock.index()]+=sign*i64::from(*amount),Good::Parts {..}=>return false}}}}
+        // Bulk has to be carried away: what comes in must fit beside what is left.
+        let carried=incoming.goods.iter().any(|good|matches!(good,Good::Stock {..}));
+        if bulk.iter().any(|held|!(0..=i64::from(u16::MAX)).contains(held))||carried&&bulk.iter().sum::<i64>()>i64::from(crate::life::making::materials::bulk_capacity(&self.content,p)) {return false;}
         pantry.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&pantry.values().filter(|q|**q>0).count()<=crate::life::MAX_PANTRY&&(0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=crate::conditions::stack_kinds(&self.content,p)
     }
 
@@ -521,7 +547,7 @@ impl World {
     }
 
     fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle) {
-        for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},Good::Graded {kind,grade,qty}=>self.take_graded(from,*kind,*grade,*qty).expect("validated pantry"),Good::Stock {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated")}}
+        for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},Good::Graded {kind,grade,qty}=>self.take_graded(from,*kind,*grade,*qty).expect("validated pantry"),Good::Stock {stock,amount}=>self.players[from.index()].making.stocks[stock.index()]-=amount,Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated")}}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[from.index()].inventory.retain(|_,qty|*qty>0);
     }
@@ -533,8 +559,20 @@ impl World {
             Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
             Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=facts.iter().find(|b|b.key==key).expect("validated belief").clone();self.tell_fact(from,to,belief);},
             Good::Graded {kind,grade,qty}=>{self.add_graded(to,*kind,*grade,*qty).expect("a bundle that was found to fit");self.note_graded_given(from,to,*kind,*qty);},
-            Good::Stock {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated"),
+            Good::Stock {stock,amount}=>{let held=&mut self.players[to.index()].making.stocks[stock.index()];*held=held.checked_add(*amount).expect("stock overflow");},
+            Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated"),
         }}
+        // A key that changed hands is a key gained, however it was come by.
+        let keys:Vec<ItemKindId>=bundle.goods.iter().filter_map(|good|match good {Good::Items {kind,..} if self.content.key(*kind).is_some()=>Some(*kind),_=>None}).collect();
+        for kind in keys {self.learn_key_source(to,kind,Source::Told(from),Permille::new(i32::from(self.content.tuning.confidence_tell)));}
+    }
+
+    /// Whether what is asked of `to` is an order: they hold everything asked of them but
+    /// some key, which is still to be found.
+    fn is_order(&self,to:PlayerId,want:&Bundle)->bool {
+        let held=|kind:&ItemKindId|self.players[to.index()].inventory.get(kind).copied().unwrap_or(0);
+        let (awaited,rest):(Vec<Good>,Vec<Good>)=want.goods.iter().cloned().partition(|good|matches!(good,Good::Items {kind,qty} if held(kind)<*qty&&self.content.key(*kind).is_some()));
+        !awaited.is_empty()&&self.validate_bundle(to,&Bundle {goods:rest}).is_ok()
     }
 
     // A paid transaction is one sale even when several facts and guides change hands together.
@@ -544,6 +582,7 @@ impl World {
         if payment==0{return;}let payment=i32::try_from(payment).expect("validated bundle payment fits chronicle");
         let facts:Vec<_>=give.goods.iter().filter_map(|good|if let Good::Fact {fact}=good{Some(fact.clone())}else{None}).collect();
         let guides:Vec<_>=give.goods.iter().filter_map(|good|if let Good::Item {item}=good && self.content.items[self.items[item.index()].kind.index()].kind==a2_content::ItemKind::Guide{Some(*item)}else{None}).collect();
+        self.note_books_sold(seller,buyer,give,commitment,payment);
         if facts.is_empty()&&guides.is_empty(){return;}
         self.note_knowledge_sale(seller);
         let location=self.players[seller.index()].body.location;
@@ -796,7 +835,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),_=>false})
 }
 
 #[cfg(test)]

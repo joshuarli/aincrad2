@@ -97,6 +97,8 @@ impl Reader<'_> {
             FactType::Water=>named(index.and_then(|index|content.waters.get(index)).map(|water|&water.name)),
             FactType::Pattern=>named(index.and_then(|index|content.patterns.get(index)).map(|pattern|&pattern.name)),
             FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
+            FactType::Stock=>index.and_then(|index|a2_base::Stock::ALL.get(index)).map_or_else(||raw.to_string(),|stock|stock.name().into()),
+            FactType::Chest=>named(index.and_then(|index|content.chests.get(index)).map(|chest|&chest.name)),
             FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},
             FactType::Minutes=>u32::try_from(raw).map_or_else(|_|raw.to_string(),scales::duration),
             FactType::Level=>format!("level {raw}"),
@@ -171,7 +173,7 @@ impl Reader<'_> {
         lines
     }
     fn quest(&self,quest:&QuestStatus)->String {
-        format!("{} ({}) at {}: bring {} ×{} for {}{}",self.content().quests[quest.quest.index()].name,quest.quest.0,self.place(quest.location),self.kind(quest.needs.kind),quest.needs.qty,self.kind(quest.reward),
+        format!("{} ({}) at {}: bring {} ×{} for {}{}",quest.description,quest.quest.0,self.place(quest.location),self.kind(quest.needs.kind),quest.needs.qty,self.kind(quest.reward),
             if quest.completed {", done"} else if quest.accepted {", taken"} else {""})
     }
     fn mind(&self)->Vec<String> {

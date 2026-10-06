@@ -281,9 +281,16 @@ impl World {
             // Whoever did most of the work has a claim on what falls, whoever's turn it is to take it.
             let claim=u16::try_from(self.bridge().loot_claim.clamp(0,1000)).expect("clamped");
             let claimant=outcome.contribution.iter().take(party.len()).filter(|share|share.damage_share>=claim).max_by_key(|share|(share.damage_share,std::cmp::Reverse(share.actor))).map(|share|party[usize::from(share.actor.0)]).filter(|id|winners.contains(id));
-            for _ in 0..slain {for drop in &definition.drops {if rng.roll(drop.chance) {for _ in 0..drop.quantity {
-                if let Some((owner,loot))=self.combat_drop(&winners,location,drop.item,claimant.map(|by|(by,monster))) {record_loot(&mut rewards,owner,loot);}
-            }}}}
+            // Each fallen creature is judged by its own body: a key falls only from one the
+            // fight left as the key needs, whatever became of the others.
+            let mut spoiled=Vec::new();
+            for fallen in outcome.carryover.iter().skip(party.len()).filter(|carry|carry.status==LifeState::Dead) {
+                for drop in &definition.drops {if rng.roll(drop.chance)&&self.body_yields(monster,drop.item,fallen) {for _ in 0..drop.quantity {
+                    if let Some((owner,loot))=self.combat_drop(&winners,location,drop.item,claimant.map(|by|(by,monster))) {record_loot(&mut rewards,owner,loot);}
+                }}}
+                self.key_drops(&winners,location,monster,fallen,&mut rng,&mut spoiled);
+            }
+            self.note_spoiled(&winners,location,&spoiled);
         }
         // What people did to each other, as the engine's rules saw it.
         let who=|actor:ActorId|party.get(usize::from(actor.0)).copied();
@@ -350,9 +357,12 @@ impl World {
     /// where it came from: `won` is who did most to win it and from what. When the turn
     /// falls to someone else, the one with the claim sees it go, and remembers.
     pub(crate) fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId,won:Option<(PlayerId,MonsterId)>)->Option<(PlayerId,FightLoot)> {
-        let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide);
+        // Bulk and ingredients are never things: they go straight to a stock or a pantry.
+        if self.store_drop(members,kind) {return None;}
+        let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book);
         let content=self.content.clone();
-        let owner=self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<crate::conditions::stack_kinds(&content,player))});
+        // A key goes first to whoever in the group is after it.
+        let owner=if let Some(seeker)=self.key_seeker(members,kind) {Some(seeker)} else {self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<crate::conditions::stack_kinds(&content,player))})};
         if let Some(owner)=owner {
             if unique {
                 let item=self.create_item(kind,owner);self.items[item.index()].won=won;
@@ -361,7 +371,7 @@ impl World {
                     self.relation_effect(claimant,owner,RelRuleName::LootEnvy,event,None);
                 }
                 Some((owner,FightLoot::Unique {item}))
-            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;Some((owner,FightLoot::Stack {kind,quantity:1}))}
+            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;self.key_gained(owner,kind,location);Some((owner,FightLoot::Stack {kind,quantity:1}))}
         }
         else {if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}None}
     }

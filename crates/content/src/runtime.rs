@@ -26,6 +26,8 @@ names!(FactName {
     BossStrength => "boss-strength",
     FishRises => "fish-rises",
     HiddenWater => "hidden-water",
+    ChestUnopened => "chest-unopened",
+    KeySource => "key-source",
     LocationExists => "location-exists",
     MarketPrice => "market-price",
     MonsterTechnique => "monster-technique",
@@ -38,6 +40,7 @@ names!(FactName {
     RaidOrganizer => "raid-organizer",
     Reputation => "reputation",
     Route => "route",
+    StockPrice => "stock-price",
     VendorPrice => "vendor-price",
     ZoneDanger => "zone-danger",
     ZoneMaterial => "zone-material",
@@ -46,6 +49,14 @@ names!(FactName {
 names!(ChronicleName {
     ProposalRefused => "proposal-refused",
     Abandoned => "abandoned",
+    BookBought => "book-bought",
+    BookCopied => "book-copied",
+    BookFound => "book-found",
+    BookLent => "book-lent",
+    BookLost => "book-lost",
+    BookRead => "book-read",
+    BookReturned => "book-returned",
+    BookSold => "book-sold",
     BossAttempt => "boss-attempt",
     BossClear => "boss-clear",
     BossCleared => "boss-cleared",
@@ -53,6 +64,8 @@ names!(ChronicleName {
     BossSurprise => "boss-surprise",
     Buy => "buy",
     CareerChange => "career-change",
+    ChestEmpty => "chest-empty",
+    ChestOpened => "chest-opened",
     ClearMissed => "clear-missed",
     CommitmentBroken => "commitment-broken",
     CommitmentExcused => "commitment-excused",
@@ -80,13 +93,17 @@ names!(ChronicleName {
     GuideSold => "guide-sold",
     GuideWritten => "guide-written",
     HiddenWaterFound => "hidden-water-found",
+    HarvestSpoiled => "harvest-spoiled",
     Hunt => "hunt",
     Inheritance => "inheritance",
     IntentionChange => "intention-change",
     ItemTransferred => "item-transferred",
+    KeyTaken => "key-taken",
     LastAttack => "last-attack",
     LastAttackBonus => "last-attack-bonus",
+    LastReaderDied => "last-reader-died",
     LastingInjury => "lasting-injury",
+    LessonGiven => "lesson-given",
     LevelMilestone => "level-milestone",
     Lie => "lie",
     LieDetected => "lie-detected",
@@ -195,6 +212,7 @@ names!(MemoryName {
     RefusedMyProposal => "refused-my-proposal",
     Saved => "saved",
     Spared => "spared",
+    TaughtMe => "taught-me",
     TreatedMe => "treated-me",
 });
 
@@ -224,6 +242,7 @@ names!(RelRuleName {
     RefusedMyProposal => "refused-my-proposal",
     Saved => "saved",
     Spared => "spared",
+    TaughtMe => "taught-me",
     TreatedMe => "treated-me",
     WithdrewInAdvance => "withdrew-in-advance",
 });
@@ -286,6 +305,7 @@ names!(VerbName {
     AnnounceRaid => "announce-raid",
     BattleMove => "battle-move",
     Buy => "buy",
+    BuyStock => "buy-stock",
     Collect => "collect",
     Consume => "consume",
     CopyGuide => "copy-guide",
@@ -311,6 +331,7 @@ names!(VerbName {
     Rest => "rest",
     RestToHeal => "rest-to-heal",
     Sell => "sell",
+    SellStock => "sell-stock",
     SetPolicy => "set-policy",
     SetSkillSlot => "set-skill-slot",
     Stow => "stow",
@@ -446,6 +467,8 @@ names!(StepArgument {
 names!(Truth {
     BossPattern => "boss-pattern",
     BossStrength => "boss-strength",
+    ChestUnopened => "chest-unopened",
+    KeySource => "key-source",
     LocationExists => "location-exists",
     MarketPrice => "market-price",
     MonsterTechnique => "monster-technique",
@@ -456,6 +479,7 @@ names!(Truth {
     RaidMeeting => "raid-meeting",
     RaidOrganizer => "raid-organizer",
     Route => "route",
+    StockPrice => "stock-price",
     VendorPrice => "vendor-price",
     ZoneDanger => "zone-danger",
     ZoneMaterial => "zone-material",
@@ -465,6 +489,7 @@ names!(Resolver {
     AnnounceRaid => "announce-raid",
     BattleMove => "battle-move",
     Buy => "buy",
+    BuyStock => "buy-stock",
     Collect => "collect",
     Consume => "consume",
     CopyGuide => "copy-guide",
@@ -490,6 +515,7 @@ names!(Resolver {
     Rest => "rest",
     RestToHeal => "rest-to-heal",
     Sell => "sell",
+    SellStock => "sell-stock",
     SetPolicy => "set-policy",
     SetSkillSlot => "set-skill-slot",
     Stow => "stow",
@@ -753,6 +779,11 @@ impl Content {
         for name in ScaleName::ALL { if self.runtime.scale(*name).is_none() { return Err(format!("missing runtime scale {}", name.name())); } }
         // A pack in which people can be afraid tells of it when it costs them a fight.
         if self.fighting.afraid.is_some() && self.runtime.chronicle(ChronicleName::OvercomeByFear).is_none() { return Err(format!("missing runtime chronicle {}", ChronicleName::OvercomeByFear.name())); }
+        // What bulk, keys, books and chests are known by, recorded as and done through.
+        for name in &[FactName::ChestUnopened, FactName::KeySource, FactName::StockPrice] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
+        for name in &[ChronicleName::BookBought, ChronicleName::BookCopied, ChronicleName::BookFound, ChronicleName::BookLent, ChronicleName::BookLost, ChronicleName::BookRead, ChronicleName::BookReturned, ChronicleName::BookSold, ChronicleName::ChestEmpty, ChronicleName::ChestOpened, ChronicleName::HarvestSpoiled, ChronicleName::KeyTaken, ChronicleName::LastReaderDied, ChronicleName::LessonGiven] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
+        if self.runtime.rel_rule(RelRuleName::TaughtMe).is_none() { return Err("missing runtime relationship rule taught-me".into()); }
+        for name in &[VerbName::BuyStock, VerbName::SellStock] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
         Ok(())
     }
 }

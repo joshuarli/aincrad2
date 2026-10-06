@@ -1,0 +1,13 @@
+pack "world"
+
+// Someone who showed you how a thing is made: respected for it more than liked.
+rel-rule "taught-me" {
+    trust 60
+    affinity 40
+    respect 120
+    familiarity 40
+    memory #true
+}
+
+memory "taught-me" {
+}

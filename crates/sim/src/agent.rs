@@ -11,6 +11,7 @@ use a2_protocol::*;
 use serde::{Deserialize, Serialize};
 use std::cell::OnceCell;
 use crate::view::{AgentView, MemoryView};
+use crate::life::making::materials::{bill_short, good_for, stock_spare, stock_worth};
 
 mod routes;
 mod scoring;

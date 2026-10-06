@@ -21,8 +21,19 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
         Good::Graded { kind, grade, qty } => life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming),
+        // Bulk is worth what a shop charges for as much of it as the next tempering still
+        // wants, and what a shop pays for the rest.
+        Good::Stock { stock, amount } => {
+            let (buy, sell) = stock_worth(view, content, *stock);
+            let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
+            let required: u32 = content.upgrades.iter().find(|recipe| recipe.plus == plus).map_or(0, |recipe| recipe.needs.iter()
+                .filter_map(|(kind, qty)| match content.need(*kind, *qty) { a2_content::Need::Stock(asked, units) if asked == *stock => Some(u32::from(units)), _ => None }).sum());
+            let (owned, quantity) = (u32::from(view.me.making.stocks[stock.index()]), u32::from(*amount));
+            let needed = if incoming { quantity.min(required.saturating_sub(owned)) } else { quantity.saturating_sub(owned.saturating_sub(required)) };
+            i64::from(needed) * i64::from(buy) + i64::from(quantity - needed) * i64::from(sell)
+        },
         // Nobody has yet learned what these are worth to them.
-        Good::Stock { .. } | Good::Parts { .. } => 0,
+        Good::Parts { .. } => 0,
         Good::Items { kind, qty } => {
             let item = &content.items[kind.index()];
             if item.kind != ItemKind::Material { return i64::from(item.buy_price) * i64::from(*qty); }
@@ -38,6 +49,14 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
         Good::Item { item } => {
             let known = view.me.inventory.iter().find(|entry| entry.item == Some(*item)).map(|entry| (entry.kind, entry.plus))
                 .or_else(|| view.here.players.iter().filter_map(|player| player.weapon.as_ref()).find(|weapon| weapon.item == *item).map(|weapon| (weapon.kind, weapon.plus)));
+            // A book is worth its price to whoever could learn from it, and what a shop
+            // would give for it to anyone else, its reader included once it is read.
+            let kind = known.map(|(kind, _)| kind).or_else(|| view.commitments.iter().flat_map(|commitment| &commitment.offered_items).find(|offered| offered.item == *item).map(|offered| offered.kind));
+            if let Some(book) = kind.and_then(|kind| content.book(kind)) {
+                let useful = book.craft.is_none_or(|craft| view.me.skills.iter().any(|held| held.skill == craft && held.proficiency.get() >= book.min_proficiency))
+                    && book.teaches.iter().any(|recipe| view.me.making.recipes.binary_search(recipe).is_err());
+                return if useful { i64::from(super::life::book_worth(content, book)) } else { i64::from(content.items[book.item.index()].sell_price) };
+            }
             if let Some(offered) = view.commitments.iter().flat_map(|commitment| &commitment.offered_items).find(|offered| offered.item == *item) {
                 let trust = offered.author.as_ref().and_then(|author| view.relationships.iter().find(|edge| edge.player == *author)).map_or(0, |edge| i32::from(edge.trust));
                 let reliability = Permille::new(500 + trust);
@@ -69,6 +88,8 @@ pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool
         (Proposal::Escort { to: a, .. }, Proposal::Escort { to: b, .. }) => a == b,
         (Proposal::RaidSignup { boss: a }, Proposal::RaidSignup { boss: b }) => a == b,
         (Proposal::Friend, Proposal::Friend) | (Proposal::PartyInvite, Proposal::PartyInvite) => true,
+        (Proposal::Lesson { recipe: a, .. }, Proposal::Lesson { recipe: b, .. }) => a == b,
+        (Proposal::Loan { item: a, .. }, Proposal::Loan { item: b, .. }) => a == b,
         _ => false,
     }
 }
@@ -168,7 +189,9 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
         // Nobody is yet drawn to these, and none can be proposed.
-        Proposal::Lesson { .. } | Proposal::Outing { .. } | Proposal::Spar { .. } | Proposal::Tenancy { .. } => 0,
+        Proposal::Lesson { recipe, fee, .. } => super::life::lesson_value(view, content, *recipe, *fee),
+        Proposal::Loan { item, .. } => super::life::loan_value(view, content, *item),
+        Proposal::Outing { .. } | Proposal::Spar { .. } | Proposal::Tenancy { .. } => 0,
     }
 }
 
@@ -199,6 +222,9 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
         Proposal::Commission { .. } if skill_id(content, SkillName::Smithing).is_none_or(|skill| !view.me.skills.iter().any(|slotted| slotted.skill == skill)) => 1000,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * 100),
+        // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
+        Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Items { kind, qty } if content.key(*kind).is_some()
+            && view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*qty) && !super::life::could_hunt(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
         _ => 0,
     };
     if let Proposal::Exchange { want, .. } = proposal

@@ -53,7 +53,7 @@ impl World {
     /// Whether today is the first day of a calendar week.
     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
     /// What daily life shows of a place to someone standing in it.
-    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player)}}
+    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player)}}
     pub(crate) fn validate_life(&self)->Result<(),String> {
         self.validate_making()?;
         self.validate_larder()?;
@@ -121,7 +121,6 @@ mod tests {
             assert!(world.players[me.index()].activity.is_none());
         }
         let acts=vec![Act::Consume {kind:ItemKindId(1),grade:2},Act::Rent {dwelling:DwellingId(0)},Act::MoveOut,Act::Furnish {item:ItemId(0)},Act::Stow {goods:nothing()},Act::Take {goods:nothing()},Act::NameHeir {heir:Some(PlayerId(1))},Act::Collect {batch:0},
-            Act::Propose {to:PlayerId(1),proposal:Proposal::Lesson {recipe:RecipeId(0),fee:10,at:LocationId(0),window:window.clone()},via:None},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Outing {pastime:PastimeId(0),at:LocationId(0),window:window.clone()},via:None},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Spar {at:LocationId(0),window},via:None},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Tenancy {dwelling:DwellingId(0)},via:None}];

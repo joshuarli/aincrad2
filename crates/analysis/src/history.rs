@@ -54,7 +54,7 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
         let goal=content.goals.get(usize::try_from(event.value).expect("goal chronicle value is nonnegative")).expect("goal chronicle references an authored goal");
         text=text.replace("{goal}",&goal.name);
     }
-    text
+    world.making_words(event, text)
 }
 
 /// A reason by what it was. How much it weighed is arithmetic, which a decision trace

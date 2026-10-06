@@ -1,0 +1,31 @@
+pack "world"
+
+// What the shops of each town of the first floor charge for a unit of bulk in an
+// ordinary week. A boar hide is one unit of hide and a wolf's fang one of bone, and
+// their prices in the Town of Beginnings are what those two cost before they were
+// counted; a lump of kobold iron is four units of metal. Hide and wood are cheapest in
+// the forest village, metal at the frontier where the kobolds are, and fibre is short
+// everywhere on this floor.
+stock-market "Town of Beginnings" {
+    price "hide" 20
+    price "metal" 34
+    price "wood" 10
+    price "fibre" 26
+    price "bone" 32
+}
+
+stock-market "Horunka" {
+    price "hide" 16
+    price "metal" 38
+    price "wood" 6
+    price "fibre" 24
+    price "bone" 28
+}
+
+stock-market "Tolbana" {
+    price "hide" 24
+    price "metal" 28
+    price "wood" 12
+    price "fibre" 30
+    price "bone" 36
+}

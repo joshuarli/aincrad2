@@ -85,7 +85,7 @@ pub(super) fn view() -> Observation {
             skills: vec![SkillStatus { slot: 0, skill: SkillId(0), proficiency: Permille::new(800) }], inventory: vec![], party: None,
             policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open, fights: FightMode::Habit } },
         mind: MindStatus { traits: vec![TraitStatus { kind: TraitId(0), value: Permille::new(600) }, TraitStatus { kind: TraitId(1), value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: [].into(), intention: None },
-        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![] } },
+        here: LocalPerception { location, inn: Some(InnQuote { fee: 0, minutes: 360 }), players: vec![], vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None } },
         last_outcome: None, beliefs: vec![zone_belief(1, 4), zone_belief(2, 8)], relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None }
 }
 

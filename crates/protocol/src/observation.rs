@@ -77,7 +77,13 @@ contract! {
     /// What daily life finds at a place: the day's weather, and the waters there that the
     /// person could fish, ascending. A hidden water is among them only for someone who
     /// has found it or been told of it.
-    pub struct LocalLife { pub weather: Weather, pub waters: Vec<WaterHere> }
+    pub struct LocalLife { pub weather: Weather, pub waters: Vec<WaterHere>,
+        /// What the shops here charge this person for a unit of each stock and pay them
+        /// for one, where the place trades in bulk.
+        pub market: Option<StockQuotes> }
+
+    /// A town's prices for bulk by the unit, each in the order of the stocks.
+    pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }
 
     /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
     pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }

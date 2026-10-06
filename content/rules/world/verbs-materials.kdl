@@ -1,0 +1,23 @@
+pack "world"
+
+verb "buy-stock" {
+    kind "act"
+    resolver "buy-stock"
+    describe "Buy bulk material by the unit from the shops of the town you are in, at the town's price for it."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "buy"
+}
+
+verb "sell-stock" {
+    kind "act"
+    resolver "sell-stock"
+    describe "Sell bulk material by the unit to the shops of the town you are in."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "sell"
+}

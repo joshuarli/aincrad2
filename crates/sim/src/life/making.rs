@@ -6,17 +6,22 @@ use a2_base::{Part, SimTime, Stock};
 use a2_content::Content;
 use a2_protocol::{Failure, MakingStatus, Window};
 use serde::{Deserialize, Serialize};
-use crate::state::Player;
+use crate::state::{ChronicleEvent, Player};
 use crate::World;
 
+pub mod materials;
+pub mod books;
+
 /// Bulk holdings by stock and made parts by part, each indexed as its list is, and the
-/// recipes known, ascending.
+/// recipes known, ascending. `taken` is the bulk that fell to them in the episode they
+/// are in, by the name each piece had and how many: it is all that is left of the names,
+/// kept so that the episode can be told, and emptied when the next one begins.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId> }
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)> }
 impl Making {
     pub(crate) fn backing(&self)->u64 {
-        let Making {stocks:_,parts:_,recipes}=self;
-        crate::memory::vec_backing(recipes)
+        let Making {stocks:_,parts:_,recipes,taken}=self;
+        crate::memory::vec_backing(recipes)+crate::memory::vec_backing(taken)
     }
 }
 /// A chest is opened once in a world, by whoever found it.
@@ -27,14 +32,22 @@ pub struct ChestState { pub opened_by:Option<PlayerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Batch { pub owner:PlayerId, pub recipe:RecipeId, pub at:LocationId, pub grade:u8, pub ready:SimTime }
 
+/// A chest as it is told: its name is written as an id, so it is said as the words the id is made of.
+pub fn chest_words(content:&Content,chest:ChestId)->String {format!("the {}",content.chests[chest.index()].name.replace('-'," "))}
+/// A recipe as it is told: by the thing it makes, since its own name is only an id.
+pub fn recipe_words(content:&Content,recipe:RecipeId)->&str {
+    match content.recipes[recipe.index()].makes {a2_content::Made::Item(kind)=>&content.items[kind.index()].name,a2_content::Made::Part(part)=>part.name()}
+}
 /// Every chest the pack has, unopened.
 pub(crate) fn chests(content:&Content)->Vec<ChestState> {vec![ChestState::default();content.chests.len()]}
 pub(crate) fn chests_backing(chests:&Vec<ChestState>)->u64 {crate::memory::vec_backing(chests)}
 pub(crate) fn batches_backing(batches:&Vec<Batch>)->u64 {crate::memory::vec_backing(batches)}
 
 impl World {
-    /// Adds to what someone holds of a stock. Refused whole if the holding would not fit.
+    /// Adds to what someone holds of a stock. Refused whole if the holding would not fit
+    /// or is more than they can carry.
     pub fn add_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->Result<(),Failure> {
+        if self.bulk_room(id)<u32::from(amount) {return Err(Failure::InvalidParams);}
         let held=&mut self.players[id.index()].making.stocks[stock.index()];
         *held=held.checked_add(amount).ok_or(Failure::InvalidParams)?;
         Ok(())
@@ -65,15 +78,27 @@ impl World {
     pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
         MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone()}
     }
-    pub(crate) fn day_making(&mut self) {}
+    /// Fills in what a chronicle template says of making: `{held}` is the one item the
+    /// event is about, and `{thing}`, `{chest}` and `{recipe}` the kind of item, the chest
+    /// and the recipe its value names.
+    pub fn making_words(&self,event:&ChronicleEvent,mut text:String)->String {
+        let named=|what:&str|usize::try_from(event.value).unwrap_or_else(|_|panic!("an event told with {what} names one by its value"));
+        if text.contains("{held}") {text=text.replace("{held}",&self.content.items[self.items[event.item.expect("an event told with {held} is about an item").index()].kind.index()].name);}
+        if text.contains("{thing}") {text=text.replace("{thing}",&self.content.items[named("{thing}")].name);}
+        if text.contains("{chest}") {text=text.replace("{chest}",&chest_words(&self.content,ChestId(u16::try_from(named("{chest}")).expect("a chest fits an id"))));}
+        if text.contains("{recipe}") {text=text.replace("{recipe}",recipe_words(&self.content,RecipeId(u16::try_from(named("{recipe}")).expect("a recipe fits an id"))));}
+        text
+    }
+    pub(crate) fn day_making(&mut self) {self.smiths_say_what_a_tempering_needs();}
     pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}
-    pub(crate) fn death_making(&mut self,_dead:PlayerId) {}
-    /// The chests a search of the place may find.
-    pub(crate) fn explore_making(&mut self,_player:PlayerId,_location:LocationId,_episode:EpisodeId) {}
+    pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);}
+    /// The chests a search of the place may find, and whatever else lies about it.
+    pub(crate) fn explore_making(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.search_place(player,location,episode);}
     pub(crate) fn validate_making(&self)->Result<(),String> {
         for player in &self.players {
             let known=&player.making.recipes;
             if known.windows(2).any(|pair|pair[0]>=pair[1])||known.iter().any(|recipe|recipe.index()>=self.content.recipes.len()) {return Err("known recipes violated".into());}
+            if materials::bulk_held(player)>materials::bulk_capacity(&self.content,player)||player.making.taken.iter().any(|(kind,count)|*count==0||self.content.material(*kind).is_none()) {return Err("bulk holdings violated".into());}
         }
         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
         if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)) {return Err("batch state violated".into());}
@@ -83,7 +108,7 @@ impl World {
     pub(crate) fn start_make(&self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<u32,Failure> {Err(Failure::NotAllowedHere)}
     pub(crate) fn complete_make(&mut self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
     pub(crate) fn collect(&mut self,_id:PlayerId,_batch:u32)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn propose_lesson(&mut self,_from:PlayerId,_to:PlayerId,_recipe:RecipeId,_fee:u32,_at:LocationId,_window:&Window)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
+    pub(crate) fn propose_lesson(&mut self,from:PlayerId,to:PlayerId,recipe:RecipeId,fee:u32,at:LocationId,window:&Window)->Result<(),Failure> {self.lesson_proposal(from,to,recipe,fee,at,window)}
 }
 
 #[cfg(test)]

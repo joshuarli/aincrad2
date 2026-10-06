@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 17;
+pub const PACK_FORMAT: u32 = 18;
 
 #[macro_use]
 pub mod stats;
@@ -16,6 +16,8 @@ pub use fare::{FareDef, MAX_LAST_MEALS};
 pub mod registry;
 pub mod runtime;
 pub mod sheet;
+mod materials;
+pub use materials::{MaterialsDef, Need, StockMarketDef};
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -98,6 +100,8 @@ pub struct Content {
     pub angling: AnglingDef,
     /// What eating and drinking do; without it nothing is eaten or drunk.
     pub fare: Option<FareDef>,
+    pub stock_markets: Vec<StockMarketDef>,
+    pub materials_rules: MaterialsDef,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -196,6 +200,8 @@ impl Content {
             styles: Vec::new(),
             angling: AnglingDef::default(),
             fare: None,
+            stock_markets: Vec::new(),
+            materials_rules: MaterialsDef::default(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

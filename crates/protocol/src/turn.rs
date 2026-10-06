@@ -101,6 +101,10 @@ contract! {
         /// Take what a finished batch of the actor's made. `batch` is its place among the
         /// world's batches.
         Collect { batch: u32 },
+        /// Buy units of a stock from the shops of the town the actor is in, at the town's price.
+        BuyStock { vendor: VendorId, stock: Stock, amount: u16 },
+        /// Sell units of a stock to the shops of the town the actor is in.
+        SellStock { vendor: VendorId, stock: Stock, amount: u16 },
     }
 
     #[serde(rename_all = "kebab-case")]
@@ -188,6 +192,9 @@ contract! {
         Spar { at: LocationId, window: Window },
         /// An invitation to share the proposer's home.
         Tenancy { dwelling: DwellingId },
+        /// The proposer hands over a book or a guide of theirs, to be given back at the
+        /// same place before the window closes.
+        Loan { item: ItemId, at: LocationId, window: Window },
     }
 
     /// Why an act or action did not happen. Fed back into the next observation.
@@ -247,17 +254,20 @@ mod tests {
             (serde_json::json!({"take":{"goods":{"goods":[]}}}), Act::Take { goods: Bundle { goods: Vec::new() } }),
             (serde_json::json!({"name-heir":{"heir":null}}), Act::NameHeir { heir: None }),
             (serde_json::json!({"collect":{"batch":0}}), Act::Collect { batch: 0 }),
+            (serde_json::json!({"buy-stock":{"vendor":1,"stock":"wood","amount":6}}), Act::BuyStock { vendor: VendorId(1), stock: Stock::Wood, amount: 6 }),
+            (serde_json::json!({"sell-stock":{"vendor":1,"stock":"hide","amount":9}}), Act::SellStock { vendor: VendorId(1), stock: Stock::Hide, amount: 9 }),
         ] { assert_eq!(serde_json::to_value(&act).unwrap(), value); assert_eq!(serde_json::from_value::<Act>(value).unwrap(), act); }
         for (value, proposal) in [
             (serde_json::json!({"lesson":{"recipe":3,"fee":40,"at":1,"window":{"start":60,"end":120}}}), Proposal::Lesson { recipe: RecipeId(3), fee: 40, at: LocationId(1), window: window() }),
             (serde_json::json!({"outing":{"pastime":5,"at":1,"window":{"start":60,"end":120}}}), Proposal::Outing { pastime: PastimeId(5), at: LocationId(1), window: window() }),
             (serde_json::json!({"spar":{"at":1,"window":{"start":60,"end":120}}}), Proposal::Spar { at: LocationId(1), window: window() }),
             (serde_json::json!({"tenancy":{"dwelling":2}}), Proposal::Tenancy { dwelling: DwellingId(2) }),
+            (serde_json::json!({"loan":{"item":9,"at":1,"window":{"start":60,"end":120}}}), Proposal::Loan { item: ItemId(9), at: LocationId(1), window: window() }),
         ] { assert_eq!(serde_json::to_value(&proposal).unwrap(), value); assert_eq!(serde_json::from_value::<Proposal>(value).unwrap(), proposal); }
         // Every value of the lists the contract names is written as it is authored.
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
-        for &weather in a2_base::Weather::ALL { assert_eq!(serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }] }).unwrap(), serde_json::json!({"weather": weather.name(), "waters": [{"water": 2, "stock": 40}]})); }
+        for &weather in a2_base::Weather::ALL { assert_eq!(serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None }).unwrap(), serde_json::json!({"weather": weather.name(), "waters": [{"water": 2, "stock": 40}], "market": null})); }
         assert!(serde_json::from_value::<Good>(serde_json::json!({"stock":{"stock":"stone","amount":1}})).is_err());
     }
 

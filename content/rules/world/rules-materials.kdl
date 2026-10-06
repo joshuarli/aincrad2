@@ -1,0 +1,46 @@
+pack "world"
+
+// What bulk, keys, books and chests run on.
+materials-rules "world" {
+    // Units of bulk anyone can carry, and how many more or fewer a point of carry is
+    // worth. An upgrade asks for 4 to 24 units and an hour's hunting brings in about
+    // three, so an ordinary load is some days of hunting and a strong back a third more.
+    carry-base 60
+    carry-per-point 10
+    // A shop pays a quarter of what it charges for a unit, as it does for anything else
+    // it buys back, and its price for a stock moves by up to 15% either way each week.
+    stock-spread 750
+    stock-swing 150
+    // How good a cut of meat or a handful of grubs is when it falls: the share of each
+    // grade from scrawny to trophy.
+    game-grade 300
+    game-grade 400
+    game-grade 220
+    game-grade 70
+    game-grade 10
+    third-slot-level 6
+    // The chance that one search of a place notices a chest that is there.
+    chest-notice 350
+    lesson-minutes 60
+    lesson-fee 60
+    // A book is lent for an afternoon: long enough to read it through where it was handed over.
+    loan-minutes 120
+    // An order for a key is due in two days. It offers three times what the key is
+    // priced at, and never less than 300 col for each: no shop sells most keys, so most
+    // have no price, and 300 is some days of a hunter's ordinary takings.
+    order-days 2
+    order-markup 3000
+    order-offer 300
+    // A reader asks another reader for six tenths of what the shop charges for a book.
+    book-resale 600
+    // Half of what someone has to spare may go on a book they can learn from, or on the
+    // bulk their next tempering is short of.
+    purchase-share 500
+    // A hunter after a key to order hunts two hours at a time, as for anything else.
+    hunt-hours 2
+    // A temperament past six tenths decides what is done with a book: the greedy sell,
+    // the warm lend, the curious copy.
+    leaning 600
+    // What an errand pays for the pantry is good: neither the best nor the worst of it.
+    errand-grade 3
+}

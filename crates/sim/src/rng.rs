@@ -29,6 +29,8 @@ pub enum RngTag {
     Weather = 17,
     /// What eating and drinking leave to chance, per person and minute.
     Fare = 18,
+    /// A town's price for a stock, per town and stock and week.
+    Market = 19,
 }
 
 /// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.

@@ -71,8 +71,8 @@ pub(super) fn emergency(view: &Deliberation, content: &Content) -> bool {
     health_emergency(view, content) || potion_supply(view, content).is_some_and(|location| location != view.me.location)
 }
 
-pub(super) fn quest_ready(view: &AgentView<'_>, quest: &QuestStatus) -> bool {
-    view.me.inventory.iter().filter(|entry| entry.kind == quest.needs.kind).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(quest.needs.qty)
+pub(super) fn quest_ready(view: &AgentView<'_>, content: &Content, quest: &QuestStatus) -> bool {
+    bill_short(view, content, &[(quest.needs.kind, quest.needs.qty)]).is_empty()
 }
 
 // After handover, custody and supplied materials enable an independent work trip.
@@ -83,9 +83,7 @@ pub(super) fn commission_work(view: &Deliberation, content: &Content, commitment
     let smithing = skill_id(content, SkillName::Smithing)?;
     if !view.me.skills.iter().any(|skill| skill.skill == smithing)
         || !view.me.inventory.iter().any(|entry| entry.item == Some(item) && entry.plus.checked_add(1) == Some(plus))
-        || !content.upgrades.iter().find(|recipe| recipe.plus == u16::from(plus)).is_some_and(|recipe| recipe.needs.iter().all(|(kind, quantity)| {
-            view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() >= u32::from(*quantity)
-        })) { return None; }
+        || !content.upgrades.iter().find(|recipe| recipe.plus == u16::from(plus)).is_some_and(|recipe| bill_short(view, content, &recipe.needs).is_empty()) { return None; }
     if content.locations[view.me.location.index()].safe { return Some(Action::Upgrade { item, plus, commission: Some(commitment.id) }); }
     let workshop = safe_town(view, content, false)?;
     route(view, content, workshop).map(|(to, _)| Action::Travel { to })
@@ -420,8 +418,9 @@ pub(super) fn routine_purchase_available(view: &AgentView<'_>, act: &Act, planne
 
 pub(super) fn reserved_material(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> u32 {
     let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-    let upgrade = content.upgrades.iter().find(|recipe| recipe.plus == plus)
-        .and_then(|recipe| recipe.needs.iter().find(|(needed, _)| *needed == kind)).map_or(0, |(_, quantity)| u32::from(*quantity));
+    // A key is kept for any tempering still ahead of the weapon, not only the next: it is not to be had for the asking.
+    let upgrade = content.upgrades.iter().filter(|recipe| recipe.plus == plus || recipe.plus > plus && content.key(kind).is_some())
+        .filter_map(|recipe| recipe.needs.iter().find(|(needed, _)| *needed == kind)).map(|(_, quantity)| u32::from(*quantity)).max().unwrap_or(0);
     let pledged = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods: bundle } = &obligation.duty { Some(bundle) } else { None })
@@ -449,6 +448,23 @@ pub(super) fn fund_inn(view: &AgentView<'_>, content: &Content, acts: &mut Vec<A
         .filter(|(_, quote)| quote.unit_price > 0).collect();
     quotes.sort_by_key(|(vendor, quote)| (std::cmp::Reverse(quote.unit_price), quote.kind, *vendor));
     for preserve in [true, false] {
+        // Bulk is sold by the unit where the town trades in it: first what is to spare, then what was being kept.
+        if let (Some(market), Some(vendor)) = (&view.here.life.market, view.here.vendors.first()) {
+            let spare = stock_spare(view, content);
+            for &stock in a2_base::Stock::ALL {
+                let unit = market.sell[stock.index()];
+                if shortfall == 0 { return true; }
+                if unit == 0 { continue; }
+                if acts.len() == MAX_ACTS_PER_TURN { return false; }
+                let taken = acts.iter().filter_map(|act| if let Act::SellStock { stock: sold, amount, .. } = act { (*sold == stock).then_some(u32::from(*amount)) } else { None }).sum::<u32>();
+                let available = if preserve { spare[stock.index()] } else { u32::from(view.me.making.stocks[stock.index()]) }.saturating_sub(taken);
+                let required = mul_div(shortfall + i64::from(unit) - 1, 1, i64::from(unit));
+                let amount = u16::try_from(required.min(i64::from(available))).expect("holdings bound the sale");
+                if amount == 0 { continue; }
+                acts.push(Act::SellStock { vendor: vendor.vendor, stock, amount });
+                shortfall = (shortfall - i64::from(amount) * i64::from(unit)).max(0);
+            }
+        }
         for (vendor, quote) in &quotes {
             if shortfall == 0 { return true; }
             if acts.len() == MAX_ACTS_PER_TURN { return false; }
@@ -521,8 +537,14 @@ pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, o
                 let held = view.me.larder.pantry.iter().find(|entry| entry.kind == *kind && entry.grade == *grade).map_or(0, |entry| entry.qty);
                 if *qty > held || planned.iter().flat_map(outgoing_goods).any(|good| matches!(good, Good::Graded { kind: chosen, grade: at, .. } if chosen == kind && at == grade)) { return false; }
             }
+            // Bulk is offered only from what is to spare, less what this turn already parts with.
+            Good::Stock { stock, amount } => {
+                let parted = planned.iter().flat_map(outgoing_goods).filter_map(|good| if let Good::Stock { stock: chosen, amount } = good { (chosen == stock).then_some(u32::from(*amount)) } else { None }).sum::<u32>()
+                    + planned.iter().filter_map(|act| if let Act::SellStock { stock: sold, amount, .. } = act { (sold == stock).then_some(u32::from(*amount)) } else { None }).sum::<u32>();
+                if u32::from(*amount) + parted > stock_spare(view, content)[stock.index()] { return false; }
+            }
             // Nothing yet counts what of these is already spoken for, so none is offered.
-            Good::Stock { .. } | Good::Parts { .. } => return false,
+            Good::Parts { .. } => return false,
         }
     }
     true
@@ -773,7 +795,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     if let Some(action) = tend_body(view, content) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(action) = maintain_weapon(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(action) = super::life::upkeep(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
-    if let Some(quest) = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && quest_ready(view, quest))
+    if let Some(quest) = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest))
         .filter_map(|quest| route(view, content, quest.location).map(|(_, minutes)| (minutes, quest.quest, quest.location))).min() {
         if quest.2 == view.me.location {
             acts.push(Act::TurnIn { quest: quest.1 });

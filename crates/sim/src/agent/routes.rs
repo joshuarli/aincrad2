@@ -265,23 +265,26 @@ pub(super) fn material_price(view: &AgentView<'_>, content: &Content, kind: Item
 
 pub(super) fn upgrade_deficit(view: &AgentView<'_>, content: &Content) -> u32 {
     let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-    content.upgrades.iter().find(|recipe| recipe.plus == plus).map_or(0, |recipe| recipe.needs.iter().map(|(kind, required)| {
-        let owned = view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
-        u32::from(*required).saturating_sub(owned)
-    }).sum())
+    content.upgrades.iter().find(|recipe| recipe.plus == plus).map_or(0, |recipe| bill_short(view, content, &recipe.needs).iter().map(|(_, missing)| u32::from(*missing)).sum())
 }
 
 pub(super) fn missing_upgrade_material(view: &AgentView<'_>, content: &Content) -> Option<ItemKindId> {
     let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
     let recipe = content.upgrades.iter().find(|recipe| recipe.plus == plus)?;
-    recipe.needs.iter().find(|(kind, required)| view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*required)).map(|(kind, _)| *kind)
+    bill_short(view, content, &recipe.needs).first().map(|(kind, _)| *kind)
 }
 
 // A familiar hunting zone does not establish a source for a different material.
-// Gathering requires a positive, confident yield belief and a feasible route.
+// Gathering requires a positive, confident yield belief and a feasible route. Bulk is
+// wanted by its stock, so a zone that yields anything of that stock is a source of it.
 pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKindId) -> Option<LocationId> {
+    let stock = content.material(kind).map(|def| def.stock);
+    let yields = |raw: u32| raw == u32::from(kind.0) || stock.is_some() && u16::try_from(raw).ok().and_then(|other| content.material(ItemKindId(other))).map(|def| def.stock) == stock;
+    // A key is had where the person has learned it comes from.
+    if content.key(kind).is_some() && let Some(known) = belief(view, content, FactName::KeySource, u32::from(kind.0), 0).and_then(|held| u16::try_from(held.value).ok()).map(LocationId)
+        .filter(|location| location.index() < content.locations.len() && risk(view, content, *location) <= 0 && route(view, content, *location).is_some()) { return Some(known); }
     fact_kind(content, FactName::ZoneMaterial).and_then(|fact| view.beliefs.iter()
-        .filter(|belief| belief.fact.kind == fact && belief.fact.b == u32::from(kind.0) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+        .filter(|belief| belief.fact.kind == fact && yields(belief.fact.b) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
             if location.index() >= content.locations.len() || risk(view, content, location) > 0 { return None; }
@@ -420,7 +423,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::FrontierTarget => frontier(view, content),
         Selector::UpgradeMaterialZone => material_zone(view, content, missing_upgrade_material(view, content)?),
         Selector::QuestMaterialZone => {
-            let quest = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && !quest_ready(view, quest)).min_by_key(|quest| quest.quest)?;
+            let quest = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && !quest_ready(view, content, quest)).min_by_key(|quest| quest.quest)?;
             material_zone(view, content, quest.needs.kind)
         }
         Selector::BestKnownSmithLocation => {

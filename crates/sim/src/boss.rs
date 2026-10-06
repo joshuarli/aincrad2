@@ -78,7 +78,7 @@ impl World {
             placement:Placement::default(),leader:false,retreat_below:0,potion_below:0});
         let script=mapping.script(pack,lord,MONSTERS,lord.0+1,party.len());
         Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
-            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:Vec::new()},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script}
+            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.harvest_orders(party,a2_content::Origin::BossPart(boss),species.body)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script}
     }
 
     /// How many of the boss's phases a fight got to, the first included: every phase
@@ -145,6 +145,7 @@ impl World {
             let body=&pack.bodies[pack.species[mapping.species.index()].body.index()];
             let yielded:Vec<ItemKindId>=lord.broken.iter().flat_map(|part|self.links.boss_drops[boss.id.index()].iter().filter(|(tag,_)|body.parts[part.index()].tags.contains(tag)).map(|(_,item)|*item)).collect();
             for kind in yielded {if let Some((owner,loot))=self.combat_drop(&living,location,kind,None) {self.record_fight_loot(fight,owner,loot);}}
+            self.guard_keys(&living,location,boss.sentinel,&outcome.carryover[party.len()+1..],episode);
         }
         let cleared=!lord.alive&&!living.is_empty();
         if cleared {
@@ -153,6 +154,7 @@ impl World {
             let winner=outcome.contribution.iter().filter(|share|share.last_hit).find_map(|share|standing(share.actor))
                 .or_else(||outcome.contribution.iter().filter_map(|share|standing(share.actor).map(|id|(share.damage_share,std::cmp::Reverse(id)))).max().map(|(_,id)|id.0))
                 .unwrap_or(living[0]);
+            self.find_book(winner,location);
             let item=self.create_item(boss.reward,winner);
             if self.players[winner.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(location));}
             if self.items[item.index()].owner==ItemOwner::Player(winner) {self.record_fight_loot(fight,winner,FightLoot::Unique {item});}
@@ -215,7 +217,7 @@ pub(crate) mod tests {
             let id=PlayerId(u32::from(id));let blade=world.create_item(BLADE,id);
             let player=&mut world.players[id.index()];
             player.body.level=10;player.body.hp_max=560;player.body.hp=560;player.weapon=Some(blade);
-            player.proficiency.insert(SkillId(0),Permille::new(700));player.slots=[Some(SkillId(0)),None];
+            player.proficiency.insert(SkillId(0),Permille::new(700));player.slots=[Some(SkillId(0)),None,None];
             player.inventory.insert(ItemKindId(1),3);
             player.policy.retreat_below=Permille::new(350);player.policy.potion_below=Permille::new(500);
         }

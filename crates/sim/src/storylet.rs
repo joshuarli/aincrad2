@@ -10,6 +10,7 @@ use a2_protocol::*;
 use std::collections::BTreeMap;
 use std::cell::OnceCell;
 use crate::view::AgentView;
+use crate::life::making::materials::{bill_short, good_for, stock_spare, stock_worth};
 
 // A four-role cast has a bounded local neighborhood even in crowded towns.
 const CANDIDATES_PER_ROLE: usize = 16;
@@ -48,16 +49,17 @@ fn next_upgrade<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a a2
     content.upgrades.iter().find(|upgrade| upgrade.plus == u16::from(weapon.plus) + 1)
 }
 
-fn held(view: &AgentView<'_>, kind: ItemKindId) -> u16 {
-    view.me.inventory.iter().filter(|entry| entry.kind == kind && entry.item.is_none())
-        .map(|entry| entry.qty).sum()
+fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16)> {
+    bill_short(view, content, &next_upgrade(view, content)?.needs).first().copied()
 }
 
-fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16)> {
-    next_upgrade(view, content)?.needs.iter().find_map(|&(kind, quantity)| {
-        let missing = quantity.saturating_sub(held(view, kind));
-        (missing > 0).then_some((kind, missing))
-    })
+/// What a shop would give for `qty` of `kind`: by the unit for bulk, at the price the
+/// person knows for its stock, and otherwise the item's own.
+fn shop_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, qty: u16) -> u32 {
+    match good_for(content, kind, qty) {
+        Good::Stock { stock, amount } => stock_worth(view, content, stock).1.checked_mul(u32::from(amount)).expect("material price overflow"),
+        _ => u32::from(content.items[kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material price overflow"),
+    }
 }
 
 fn valuable_facts(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
@@ -98,7 +100,7 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
         Predicate::NeedsUpgrade => next_upgrade(view, content).is_some(),
         Predicate::NeedsParty => planned_group_work(view, content) && view.me.raid.is_none() && view.me.party.as_ref().is_none_or(|party|
             party.leader == view.me.id && !party.suspended && party.members.len() < 6),
-        Predicate::HasMaterials => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material),
+        Predicate::HasMaterials => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material) || stock_spare(view, content).iter().any(|spare| *spare > 0),
         Predicate::KnowsValuableFact => view.beliefs.iter().any(|belief| content.facts[belief.fact.kind.index()].price > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence),
         Predicate::KnowsBoss => known_boss(view, content).is_some(),
@@ -298,19 +300,26 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
                 at: view.me.location, window }
         }
         OfferKind::SellMaterials => {
-            let material = view.me.inventory.iter().find(|entry| entry.item.is_none() && entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material)?;
-            let qty = if storylet.quantity == 0 { material.qty } else { material.qty.min(storylet.quantity) };
-            let base = u32::from(content.items[material.kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material price overflow");
-            Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: material.kind, qty }] },
+            let material = view.me.inventory.iter().find(|entry| entry.item.is_none() && entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material);
+            let (give, base) = if let Some(material) = material {
+                let qty = if storylet.quantity == 0 { material.qty } else { material.qty.min(storylet.quantity) };
+                (Good::Items { kind: material.kind, qty }, u32::from(content.items[material.kind.index()].sell_price).checked_mul(u32::from(qty)).expect("material price overflow"))
+            } else {
+                // Bulk to spare is offered by the unit, at what a shop would give for it.
+                let (stock, spare) = a2_base::Stock::ALL.iter().zip(stock_spare(view, content)).find(|(_, spare)| *spare > 0)?;
+                let amount = u16::try_from(if storylet.quantity == 0 { spare } else { spare.min(u32::from(storylet.quantity)) }).expect("no more than is held");
+                (Good::Stock { stock: *stock, amount }, stock_worth(view, content, *stock).1.checked_mul(u32::from(amount)).expect("material price overflow"))
+            };
+            if base == 0 { return None; }
+            Proposal::Exchange { give: Bundle { goods: vec![give] },
                 want: Bundle { goods: vec![Good::Col { amount: price(base, storylet.price_multiplier) }] }, at: view.me.location, window }
         }
         OfferKind::AskMaterials => {
             let (material, needed) = shortfall(view, content)?;
             let qty = if storylet.quantity == 0 { needed } else { needed.min(storylet.quantity) };
-            let base = u32::from(content.items[material.index()].sell_price).checked_mul(u32::from(qty)).expect("material price overflow");
-            let amount = price(base, storylet.price_multiplier);
-            if amount > view.me.col { return None; }
-            Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount }] }, want: Bundle { goods: vec![Good::Items { kind: material, qty }] }, at: view.me.location, window }
+            let amount = price(shop_value(view, content, material, qty), storylet.price_multiplier);
+            if amount == 0 || amount > view.me.col { return None; }
+            Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount }] }, want: Bundle { goods: vec![good_for(content, material, qty)] }, at: view.me.location, window }
         }
         OfferKind::Meet => Proposal::Meet { at: view.me.location, window },
         OfferKind::AskEscort => {
@@ -321,9 +330,9 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         }
         OfferKind::Commission => {
             let upgrade = next_upgrade(view, content)?;
-            if upgrade.needs.iter().any(|&(kind, qty)| held(view, kind) < qty) { return None; }
-            let materials = Bundle { goods: upgrade.needs.iter().map(|&(kind, qty)| Good::Items { kind, qty }).collect() };
-            let base: u32 = upgrade.needs.iter().map(|&(kind, qty)| u32::from(content.items[kind.index()].sell_price) * u32::from(qty)).sum();
+            if !bill_short(view, content, &upgrade.needs).is_empty() { return None; }
+            let materials = Bundle { goods: upgrade.needs.iter().map(|&(kind, qty)| good_for(content, kind, qty)).collect() };
+            let base: u32 = upgrade.needs.iter().map(|&(kind, qty)| shop_value(view, content, kind, qty)).sum();
             let amount = price(base, storylet.price_multiplier);
             if amount > view.me.col { return None; }
             Proposal::Commission { item: view.me.weapon.as_ref()?.item, plus: u8::try_from(upgrade.plus).expect("weapon plus fits"),
@@ -480,7 +489,7 @@ mod tests {
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
-                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![] } },
+                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None } },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
