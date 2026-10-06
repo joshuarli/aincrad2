@@ -313,6 +313,7 @@ fn content_backing(content: &Content) -> u64 {
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
+        leisure, pastime_tastes, lifestyles,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -369,6 +370,9 @@ fn content_backing(content: &Content) -> u64 {
         + table(feast_days, feast_day_def_backing)
         + table(errands, errand_def_backing)
         + table(pastimes, pastime_def_backing)
+        + leisure_def_backing(leisure)
+        + table(pastime_tastes, |taste| vec_backing(&taste.temperament) + vec_backing(&taste.wants))
+        + vec_backing(lifestyles)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -603,6 +607,17 @@ fn errand_def_backing(value: &a2_content::ErrandDef) -> u64 {
         id: _, name, title, giver: _, summary, needs, reward_book: _, reward_ingredient: _, reward_key: _, reward_col: _,
     } = value;
     string_backing(name) + string_backing(title) + string_backing(summary) + vec_backing(needs)
+}
+
+fn leisure_def_backing(value: &a2_content::LeisureDef) -> u64 {
+    let a2_content::LeisureDef {
+        strain, daily, grief: _, homesick: _, good_spirits: _, worn_down: _, broken: _, unfed, unrested,
+        stale_per_repeat: _, fresh_days: _, stale_floor: _, company_from: _, company_bonus: _, comfort_step: _, town_comfort: _, feast_bonus: _, practice_per_hour: _,
+        daylight: _, clear_eases: _, rain_indoors: _, fog_danger: _, lifestyle_fade_days: _,
+        relax_from: _, urge_per_stress: _, evening_from: _, evening_urge: _, session_hours: _, daily_minutes: _, travel_from: _,
+        outing_notice_minutes: _, outing_window_minutes: _, spar_below: _,
+    } = value;
+    vec_backing(strain) + vec_backing(daily) + vec_backing(unfed) + vec_backing(unrested)
 }
 
 fn pastime_def_backing(value: &a2_content::PastimeDef) -> u64 {

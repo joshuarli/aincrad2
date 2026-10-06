@@ -344,6 +344,97 @@ definition!(
     /// A way to spend an hour that eases stress. `liked_by` is how much more, in permille
     /// for each level, whoever holds the trait enjoys it.
     PastimeDef { id:PastimeId, name:String, title:String, describe:String, needs:Option<PastimeNeed>, fee:u16, eases_per_hour:u16, leaves:Option<ConditionId>, company:Company, liked_by:Vec<(TraitId,u16)>, also_gives:Option<PastimeGift> });
+// ── Nerve and leisure: what stress costs, what eases it, and what a person comes to be known for ──
+spelled!(
+    /// Something a pastime cannot be had without that is not a thing found at a place:
+    /// being at one's own address, in a field one has outgrown, by day, on a market day
+    /// where one is held, or with a book to hand.
+    PastimeWant { Home => "home", Field => "field", Daylight => "daylight", MarketDay => "market-day", Book => "book" }
+);
+spelled!(
+    /// What an earning rule counts of what it watches: the hours spent at it, the times
+    /// it was done or happened, or the days it was done on.
+    LifestyleUnit { Hours => "hours", Times => "times", Days => "days" }
+);
+definition!(
+    /// What a pastime is to a person beyond its card. `temperament` is how much more, in
+    /// permille for each level, someone leaning to an end of an axis enjoys it (`true` is
+    /// the high end). `wants` is what it needs besides its place. `outdoors` is had under
+    /// the sky, `rests` gives back fatigue as resting does, and `feast` is worth more on a
+    /// feast day.
+    PastimeTasteDef { pastime:PastimeId, temperament:Vec<(TraitId,bool,u16)>, wants:Vec<PastimeWant>, outdoors:bool, rests:bool, feast:bool });
+/// What a lifestyle trait is recognised from: time at a pastime, or a kind of thing the
+/// chronicle says happened to the person.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum LifestyleSource { Pastime(PastimeId), Event(ChronicleKindId) }
+definition!(
+    /// How a lifestyle trait is earned: `first` of the unit brings its first level and
+    /// every `each` more the next. One that `fades` loses a level when the person has
+    /// left it alone too long; `lost_by` is a kind of chronicle event that undoes it.
+    LifestyleDef { earns:TraitId, source:LifestyleSource, unit:LifestyleUnit, first:u16, each:u16, fades:bool, lost_by:Option<ChronicleKindId> });
+definition!(
+    /// Mourning: the condition a friend's death leaves, the warmth from which a tie is
+    /// mourned, the days stress does not fade for, and the stress of losing the warmest tie
+    /// there can be (the cause's own amount is for a tie only just warm enough).
+    GriefDef { condition:ConditionId, from:i16, days:u8, warmest:u16 });
+definition!(
+    /// Homesickness: its condition, how many days pass between its returns, and the
+    /// longing from which a person feels it.
+    HomesickDef { condition:ConditionId, every_days:u16, from:u16 });
+definition!(
+    /// A mood stress brings on: its condition and the stress it comes at. In good spirits
+    /// comes below its level and the others at or above theirs; `days` is how long a
+    /// broken nerve keeps a person in town.
+    NerveStateDef { condition:ConditionId, at:u16, days:u8 });
+definition!(
+    /// The rules of nerve and leisure. All of it is zero and empty in a kernel pack, which
+    /// then has no stress but a fight's and no pastimes.
+    ///
+    /// Stress in: `strain` is what each cause puts on someone; `daily` are the conditions
+    /// that put their cause on whoever holds them as a day begins. Stress out: the three
+    /// moods and what counts against being fed and rested.
+    ///
+    /// An hour of a pastime: `stale_per_repeat` comes off its freshness for each time it
+    /// was done in the last `fresh_days`, down to `stale_floor`; `company_bonus` is added
+    /// when someone at least `company_from` warm is at the same thing; each point of a
+    /// place's comfort adds `comfort_step`, and a town's own places have `town_comfort`;
+    /// `feast_bonus` is added on a feast day to what is kept with one; `practice_per_hour`
+    /// is the practice an hour gives of the skill a pastime teaches.
+    ///
+    /// The day: `daylight` is the minutes of the day it lasts between; `clear_eases` is the
+    /// stress a clear day takes off whoever is outdoors as it begins; rain adds
+    /// `rain_indoors` to what a pastime under a roof is worth to someone choosing and takes
+    /// as much off one under the sky; fog adds `fog_danger` thousandths of a level to how
+    /// dangerous a field looks to someone judging it. A lifestyle trait left alone for
+    /// `lifestyle_fade_days` loses a level.
+    ///
+    /// Choosing: leisure is sought from `relax_from` stress, mattering `urge_per_stress`
+    /// for each point of it, or with `evening_urge` once the day's work is done (from
+    /// `evening_from`, a minute of the day), `session_hours` at a time and no more than
+    /// `daily_minutes` a day unless nerve is shaken; from `travel_from` stress a person
+    /// will walk to a town for it. An outing is proposed to begin `outing_notice_minutes`
+    /// on and waits `outing_window_minutes`; a spar is proposed below `spar_below` stress.
+    #[derive(Default)]
+    LeisureDef { strain:Vec<(crate::stats::StressCause,u16)>, daily:Vec<(ConditionId,crate::stats::StressCause)>, grief:Option<GriefDef>, homesick:Option<HomesickDef>,
+    good_spirits:Option<NerveStateDef>, worn_down:Option<NerveStateDef>, broken:Option<NerveStateDef>, unfed:Vec<ConditionId>, unrested:Vec<ConditionId>,
+    stale_per_repeat:u16, fresh_days:u8, stale_floor:u16, company_from:i16, company_bonus:u16, comfort_step:u16, town_comfort:u8, feast_bonus:u16, practice_per_hour:u16,
+    daylight:(u16,u16), clear_eases:u16, rain_indoors:u16, fog_danger:u16, lifestyle_fade_days:u16,
+    relax_from:u16, urge_per_stress:u16, evening_from:u16, evening_urge:u16, session_hours:u8, daily_minutes:u16, travel_from:u16,
+    outing_notice_minutes:u16, outing_window_minutes:u16, spar_below:u16 });
+impl LeisureDef {
+    /// What `cause` puts on someone before their own stats scale it; nothing for a cause the pack does not weigh.
+    pub fn strain_of(&self,cause:crate::stats::StressCause)->u16 { self.strain.iter().find(|(known,_)|*known==cause).map_or(0,|(_,amount)|*amount) }
+}
+impl crate::Content {
+    /// What a pastime is to a person beyond its card, where the pack says.
+    pub fn taste(&self,pastime:PastimeId)->Option<&PastimeTasteDef> { self.pastime_tastes.binary_search_by_key(&pastime,|taste|taste.pastime).ok().map(|at|&self.pastime_tastes[at]) }
+    /// The feast day kept on a day of the world, which is a day of the year counted from the day the world began.
+    pub fn feast_on(&self,day:u32)->Option<&FeastDayDef> { let of_year=day%DAYS_PER_YEAR; self.feast_days.iter().find(|feast|u32::from(feast.day_of_year)==of_year) }
+    /// The town or village a place is, where the pack says what it has.
+    pub fn town(&self,location:LocationId)->Option<&TownDef> { self.towns.iter().find(|town|town.location==location) }
+}
+/// The days of a year. The calendar is the real one, so this is a fact about it.
+pub const DAYS_PER_YEAR:u32=365;
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

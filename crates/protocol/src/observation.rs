@@ -65,12 +65,43 @@ contract! {
     /// Where the person lives, who with, and the last day the rent is paid for.
     pub struct HomeStatus { pub dwelling: DwellingId, pub housemates: Vec<PlayerId>, pub paid_through_day: u32 }
 
-    /// What the person's leisure has been.
+    /// A pastime had on a day.
+    pub struct PastimeDone { pub pastime: PastimeId, pub day: u32 }
+
+    /// An outing both came to and have yet to have: the pastime, who with, and until when.
+    pub struct OutingStatus { pub pastime: PastimeId, pub with: PlayerId, pub until: SimTime }
+
+    /// What the person's leisure has been: the lifestyle traits it has earned them,
+    /// ascending by kind; the pastimes of the last few days, oldest first; the minutes of
+    /// leisure taken today; the day a broken nerve keeps them in town until, and the day
+    /// they mourn until, while either lasts; an outing kept and not yet had; and the day
+    /// they last asked someone out or to a bout.
     #[derive(Default)]
-    pub struct LeisureStatus {}
+    pub struct LeisureStatus {
+        pub lifestyle: Vec<SheetTrait>,
+        pub recent: Vec<PastimeDone>,
+        pub minutes_today: u16,
+        pub withdrawn_until: Option<u32>,
+        pub mourning_until: Option<u32>,
+        pub outing: Option<OutingStatus>,
+        pub asked_day: Option<u32>,
+    }
+
+    /// A pastime that can be had here by this person now: what it would cost them and how
+    /// comfortable the place it is had in is.
+    pub struct PastimeOffer { pub pastime: PastimeId, pub fee: u32, pub comfort: u8 }
+
+    /// Someone here who is at a pastime.
+    pub struct AtLeisure { pub player: PlayerId, pub pastime: PastimeId }
+
+    /// What leisure finds at a place: whether its market is on, the feast day being kept,
+    /// the pastimes to be had, ascending, who is at one, and who is plainly keeping to
+    /// themselves because their nerve has broken.
+    #[derive(Default)]
+    pub struct LocalLeisure { pub market_day: bool, pub feast: Option<FeastDayId>, pub pastimes: Vec<PastimeOffer>, pub at_leisure: Vec<AtLeisure>, pub withdrawn: Vec<PlayerId> }
 
     /// What daily life finds at a place.
-    pub struct LocalLife { pub weather: Weather }
+    pub struct LocalLife { pub weather: Weather, pub leisure: LocalLeisure }
 
     /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
     pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }

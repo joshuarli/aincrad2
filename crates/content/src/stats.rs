@@ -31,7 +31,7 @@ spelled!(
 );
 spelled!(
     /// What put stress on someone.
-    StressCause { FriendDied => "friend-died", SawDeath => "saw-death", NearDeath => "near-death", Betrayed => "betrayed", Debt => "debt", SleptRough => "slept-rough", Unfed => "unfed", Craving => "craving", Homesick => "homesick", Fear => "fear" }
+    StressCause { FriendDied => "friend-died", SawDeath => "saw-death", NearDeath => "near-death", Betrayed => "betrayed", Debt => "debt", SleptRough => "slept-rough", Unfed => "unfed", Craving => "craving", Homesick => "homesick", Fear => "fear", Alone => "alone" }
 );
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

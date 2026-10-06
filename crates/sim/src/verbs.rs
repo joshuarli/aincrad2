@@ -331,7 +331,9 @@ impl World {
     }
     pub(crate) fn has_skill(&self,id:PlayerId,name:SkillName)->bool {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).is_some_and(|s|self.players[id.index()].slots.contains(&Some(s.id)))}
     pub(crate) fn skill(&self,id:PlayerId,name:SkillName)->u16 {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).and_then(|s|self.players[id.index()].proficiency.get(&s.id)).map_or(0,|p|p.get())}
-    pub(crate) fn grow_skill(&mut self,id:PlayerId,name:SkillName,gain:u16){let Some(skill)=self.content.runtime.skill(name)else{return;};if self.players[id.index()].slots.contains(&Some(skill)){let learns=self.rate(id,Stat::ProficiencyGain(skill));let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let room=1000-i64::from(prof.get());let addition=mul_div(i64::from(gain)*learns,room,1_000_000).min(room);*prof=Permille::new(i32::from(prof.get())+i32::try_from(addition).expect("gain fits"));}}
+    pub(crate) fn grow_skill(&mut self,id:PlayerId,name:SkillName,gain:u16){let Some(skill)=self.content.runtime.skill(name)else{return;};self.grow_skill_of(id,skill,gain);}
+    /// Practice at a skill the pack has, which only someone who has slotted it gains by.
+    pub(crate) fn grow_skill_of(&mut self,id:PlayerId,skill:SkillId,gain:u16){if self.players[id.index()].slots.contains(&Some(skill)){let learns=self.rate(id,Stat::ProficiencyGain(skill));let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let room=1000-i64::from(prof.get());let addition=mul_div(i64::from(gain)*learns,room,1_000_000).min(room);*prof=Permille::new(i32::from(prof.get())+i32::try_from(addition).expect("gain fits"));}}
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         let members=self.group_members(id);let minutes=self.time.0-activity.started.0;
@@ -385,7 +387,7 @@ impl World {
         for prior in before {
             let member=prior.id;let p=&self.players[member.index()];
             let hp=mul_div(i64::from(p.body.hp),1000,i64::from(p.body.hp_max));
-            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);}
+            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);self.strain(member,a2_content::stats::StressCause::NearDeath);}
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0})}).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();

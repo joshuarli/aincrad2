@@ -352,7 +352,8 @@ impl World {
         let (now,fade)=(self.time,i64::from(self.bridge().stress_fade.max(0)));
         for raw in 0..self.players.len() {
             let id=self.players[raw].id;
-            let (mending,easing)=(self.rate(id,Stat::MendingRate),self.rate(id,Stat::StressFade));
+            // Someone who mourns, or wants what they have come to depend on, does not settle.
+            let (mending,easing)=(self.rate(id,Stat::MendingRate),if self.stress_held(id) {0} else {self.rate(id,Stat::StressFade)});
             let pack=&self.battle;
             let player=&mut self.players[raw];
             if mending!=1000&&player.is_alive() {
@@ -387,6 +388,53 @@ impl World {
         instance.mended=Some(crate::state::Mend {time:now,by:smith,quality,count:instance.mended.map_or(0,|mend|mend.count).saturating_add(1)});
     }
 
+    /// What a fight taught of each kind of weapon used in it, at the pace this person learns that kind.
+    pub(crate) fn practise_families(&mut self,id:PlayerId,used:&[(a2_battle::ids::FamilyId,i32)]) {
+        let use_gain=self.bridge().use_gain;
+        for &(family,uses) in used {
+            let pace=self.links.family_types[family.index()].map_or(1000,|kind|self.rate(id,Stat::FamilyGain(kind)));
+            let proficiency=&mut self.players[id.index()].build.proficiency;
+            let at=match proficiency.iter().position(|(known,_)|*known==family) {Some(at)=>at,None=>{proficiency.push((family,0));proficiency.len()-1}};
+            let known=&mut proficiency[at].1;
+            let taught=i32::try_from(mul_div(i64::from(pm(uses.saturating_mul(use_gain),1000-*known)),pace,1000)).expect("a share of a proficiency fits");
+            *known=(*known+taught).min(1000);
+        }
+    }
+
+    /// A practice bout between two people, fought to the first clean blow: each goes in
+    /// whole, breaks off the moment they are hurt at all, and is not followed. Nothing the
+    /// bout does to a body, a nerve or a blade leaves the ring; what it leaves is practice
+    /// with the weapon in hand. A world with no fight rules has no bouts. A bout is fought
+    /// by habit whoever is in it, since nobody's turn is waiting on it.
+    pub(crate) fn bout(&mut self,pair:[PlayerId;2],location:LocationId,commitment:CommitmentId)->Option<crate::life::leisure::Bout> {
+        self.battle.bridge.as_ref()?;
+        // In id order, as every fight lists its people.
+        let mut pair=pair;pair.sort();
+        let vitality=self.battle.core.vitality;
+        let combatants:Vec<_>=pair.iter().enumerate().map(|(slot,&id)|{
+            let mut entered=self.combatant(id,ActorId(u16::try_from(slot).expect("two fit")),false,&[]);
+            entered.side=[PARTY,MONSTERS][slot];entered.retreat_below=1000;entered.consumables.clear();
+            for share in &mut entered.start_shares {if share.0==vitality {share.1=1000;}}
+            entered
+        }).collect();
+        // Keyed by the agreement, apart from every episode's fights.
+        let setup=Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,(1u64<<32)|u64::from(commitment.0),0),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
+            sides:vec![SideSetup {id:PARTY,objective:Objective::Rout,orders:Vec::new()},SideSetup {id:MONSTERS,objective:Objective::Rout,orders:Vec::new()}],combatants,script:Vec::new()};
+        let outcome=crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(&self.battle,&setup,&mut a2_battle::Doctrine::new(&self.battle),a2_battle::Recorder::Off));
+        for (slot,&id) in pair.iter().enumerate() {self.practise_families(id,&outcome.carryover[slot].proficiency);}
+        let winner=outcome.results.iter().find(|(_,result)|*result==a2_battle::SideResult::Won).map(|(side,_)|pair[usize::from(side.0)]);
+        let id=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
+        // A record is the fight as it was fought. One in which the rules saw somebody killed is not what happened here, and is not kept.
+        let kept=outcome.carryover.iter().all(|carry|carry.alive);
+        if kept {
+            let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes fit");
+            // The result is the first of the two's: they landed the blow, or broke off, or neither did.
+            let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
+            self.retain_fight(FightRecord {id,time:self.time,episode,encounter_index:0,location,raid:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
+        }
+        Some(crate::life::leisure::Bout {winner,fight:(kept&&self.fights.iter().any(|fight|fight.id==id)).then_some(id)})
+    }
+
     pub fn fight_for_event(&self,event:EventId)->Option<&FightRecord> {self.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok())}
 
     /// Keeps a fight if it matters, and makes room by dropping what matters least (the oldest first).
@@ -403,7 +451,9 @@ impl World {
         if self.fights.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more fights are kept than the bound allows".into());}
         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
         for fight in &self.fights {
-            if fight.id.0>=self.fight_count||fight.time>self.time||fight.location.index()>=self.locations.len()||fight.monster.index()>=self.content.monsters.len()||fight.count==0||fight.significance==0
+            // A bout is two people and nothing met: `count` is 0 and `monster` says nothing.
+            let bout=fight.count==0;
+            if fight.id.0>=self.fight_count||fight.time>self.time||fight.location.index()>=self.locations.len()||!bout&&fight.monster.index()>=self.content.monsters.len()||bout&&(fight.players.len()!=2||fight.boss.is_some())||fight.significance==0
                 ||fight.raid.is_some_and(|raid|raid.index()>=self.raids.len())||fight.players.is_empty()||fight.players.windows(2).any(|pair|pair[0]>=pair[1])
                 ||fight.players.iter().any(|player|player.index()>=self.players.len())||fight.setup.combatants.len()!=fight.players.len()+usize::from(fight.count)
                 ||fight.events.windows(2).any(|pair|pair[0]>=pair[1]) {
@@ -415,7 +465,7 @@ impl World {
             // The record is the fight: resolving it again must end in the state it ended in.
             let outcome=fight.resolve(&self.battle,a2_battle::Recorder::Off);
             if outcome.state_digest!=fight.digest {return Err("kept fight does not resolve to its recorded end".into());}
-            let dead=outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count();
+            let dead=if bout {0} else {outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count()};
             let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(self.chronicle[id.index()].kind)==Some(ChronicleName::Death)).count();
             if dead!=recorded {return Err("kept fight death receipts violated".into());}
         }

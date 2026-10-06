@@ -166,8 +166,11 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::Pay { amount, .. } => score_input(i64::from(*amount)),
         Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
-        // Nobody is yet drawn to these, and none can be proposed.
-        Proposal::Lesson { .. } | Proposal::Outing { .. } | Proposal::Spar { .. } | Proposal::Tenancy { .. } => 0,
+        // Time with someone draws the sociable, and a bout the bold.
+        Proposal::Outing { .. } => trait_value(view, content, TraitName::Sociability),
+        Proposal::Spar { .. } => trait_value(view, content, TraitName::Boldness),
+        // Nobody is yet drawn to these, and neither can be proposed.
+        Proposal::Lesson { .. } | Proposal::Tenancy { .. } => 0,
     }
 }
 
@@ -208,7 +211,7 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
         risk += lost_progress;
     }
     let conflict = match proposal {
-        Proposal::Meet { at, .. } | Proposal::Exchange { at, .. } | Proposal::Pay { at, .. } | Proposal::Commission { at, .. }
+        Proposal::Meet { at, .. } | Proposal::Exchange { at, .. } | Proposal::Pay { at, .. } | Proposal::Commission { at, .. } | Proposal::Outing { at, .. } | Proposal::Spar { at, .. }
             if route(view, content, *at).is_none() => i32::from(content.tuning.proposal_threshold) + 1000,
         _ => 0,
     };

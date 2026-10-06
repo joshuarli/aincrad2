@@ -5,7 +5,6 @@ use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::Permille;
 use a2_base::fixed::mul_div;
-use a2_battle::num::pm;
 use a2_battle::{ActorId,LifeState,Recorder,SideResult,SocialKind};
 use a2_content::ItemKind;
 use a2_content::stats::Stat;
@@ -133,7 +132,7 @@ impl World {
         // Harm taken on a briefing that was wrong about a phase the fight reached is laid to that briefing.
         let misled=match met {Met::Boss(boss)=>self.misleading_briefing(boss,&party,&outcome),Met::Monsters {..}=>None};
         let bridge=self.bridge();
-        let (use_gain,injury_limit,weights,stress_gauge)=(bridge.use_gain,usize::from(bridge.injury_limit),bridge.retain,self.battle.core.stress);
+        let (injury_limit,weights,stress_gauge)=(usize::from(bridge.injury_limit),bridge.retain,self.battle.core.stress);
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
         let held:Vec<PlayerId>=party.iter().zip(&outcome.carryover).filter(|(_,carry)|matches!(carry.status,LifeState::Active|LifeState::Downed)).map(|(id,_)|*id).collect();
         let stress_gain:Vec<i64>=party.iter().map(|&id|self.rate(id,Stat::StressGain)).collect();
@@ -165,18 +164,11 @@ impl World {
                 self.transfer_item(item,ItemOwner::Destroyed);
                 if carry.alive {self.record(ChronicleName::ProstheticLost,vec![id],location,Some(item),None,i32::from(part));}
             }
-            // What a fight teaches of a kind of weapon, it teaches at the pace this person learns that kind.
-            let family_gain:Vec<i64>=carry.proficiency.iter().map(|(family,_)|self.links.family_types[family.index()].map_or(1000,|kind|self.rate(id,Stat::FamilyGain(kind)))).collect();
+            self.practise_families(id,&carry.proficiency);
             let player=&mut self.players[id.index()];
             player.episode_damage=player.episode_damage.checked_add(aftermath.harm).expect("episode damage fits");
             player.body.hp=aftermath.hp;
             if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
-            for (&(family,uses),&pace) in carry.proficiency.iter().zip(&family_gain) {
-                let at=match player.build.proficiency.iter().position(|(known,_)|*known==family) {Some(at)=>at,None=>{player.build.proficiency.push((family,0));player.build.proficiency.len()-1}};
-                let known=&mut player.build.proficiency[at].1;
-                let taught=i32::try_from(mul_div(i64::from(pm(uses.saturating_mul(use_gain),1000-*known)),pace,1000)).expect("a share of a proficiency fits");
-                *known=(*known+taught).min(1000);
-            }
             if !carry.alive {continue;}
             for wound in aftermath.fresh {
                 let counts=&mut self.combat_metrics.injuries;
@@ -353,7 +345,7 @@ impl World {
             self.transfer_item(item,owner.map(ItemOwner::Player).unwrap_or(ItemOwner::Location(location)));
             if let Some(owner)=owner {let loot=self.record(ChronicleName::LootAfterDeath,vec![owner,id],location,Some(item),None,0);self.chronicle[loot.index()].reasons.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
         }
-        for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);}
+        for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);self.strain(survivor,a2_content::stats::StressCause::SawDeath);}
         let commitments:Vec<_>=self.commitments.iter().filter(|c|matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
         for cid in commitments {let signup=matches!(self.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
         self.life_death(id);
@@ -367,6 +359,7 @@ pub(crate) mod tests {
     use a2_protocol::{Action,Failure};
     use a2_content::*;
     use a2_battle::ActorId;
+    use a2_battle::num::pm;
 
     /// The compiled Floor 1 battle rules, built once: encounters in these tests are real fights.
     pub(crate) fn battle_pack()->&'static a2_battle::BattlePack {
