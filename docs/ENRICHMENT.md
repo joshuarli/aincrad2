@@ -23,7 +23,7 @@ Six subcampaigns, on a handful of shared primitives:
 | | Subcampaign | What it adds |
 |---|---|---|
 | **A** | Nerve and leisure | stress that matters in both directions; pastimes; weather and a calendar; habits |
-| **B** | The larder | fishing, ingredients, cooking, drink and coffee, dependence |
+| **B** | The larder | fishing, ingredients, cooking, drink and coffee, dependence; the apothecary's remedies and field tools |
 | **C** | Making | bulk materials as fuel, rare ones as keys; recipes as knowledge found in books; chests; four crafts that need each other |
 | **D** | A door that locks | lodging from a bunk to a deed; storage, kitchens, baths, workshops; households; furnishing; estates |
 | **E** | Who a person is | a character sheet bought from a point budget: background, temperament, gifts and flaws in levels I to V, lifestyle traits earned by living |
@@ -494,6 +494,53 @@ herbs home.
 
 **Age.** Sheets carry an age (§7). People under twenty do not drink: the rule reads
 the age, and needs no trait. This matches canon's cast, most of whom are children.
+
+### 4.5 The apothecary
+
+One healing draught drunk below a threshold is not a decision. It was the whole of
+what a person could carry into a fight, and the first draft of this plan only gave it
+a stronger sibling. The fight rules have had more for some time: a bandage that stops
+bleeding, a quickening tonic, a smoke pot, a weighted net, a fire flask, a venom
+phial. None of them existed in the world. Fights already leave things worth treating
+(wounds bleed; poison and burns are statuses with named treatments; wind and nerve
+run out), and outside a fight a condition is exactly what a remedy is. So the single
+draught is replaced by an apothecary's shelf, all of it content on what exists.
+
+**Remedies differ in kind, not in size.**
+
+| Kind | In a fight | Its cost |
+|---|---|---|
+| quick draught | health at once | *draught-sick* for a while: the next one does little |
+| slow draught | health over the next minutes | nothing at once; wasted if the fight ends first |
+| bandage | stops bleeding | takes a moment in which nothing else is done |
+| antidote | ends poison | does nothing for anything else |
+| tonic | wind back, quicker for a while | a harder fall when it wears off |
+| nerve draught | steadies: stress eases, shaken later | heals nothing |
+
+**Outside a fight** a remedy is a condition: a salve under which wounds mend faster, a
+poultice that does for a wound nobody has set what a healer would have, a sleeping
+draught that deepens a night's rest and can become a habit (§2.6) like any other.
+
+**Field tools** are the other half of the shelf, and nobody heals with them: a smoke
+pot to get away under, a net to hold something, a flask of fire, a phial of venom for
+an edge. They are made, carried and used by the same rules.
+
+**Made, and graded.** Every one is a recipe (§2.3): Mixing for what is brewed and
+compounded, the other crafts for what holds it (a net is a tailor's; a flask needs a
+smith's fittings). Herbs and stocks make the plain ones; the maker's grade sets how
+strong or how long; the best ask for one of the floor's keys, so a Queen's Sting has
+a use beyond a war pick. The system vendor keeps selling the plain quick draught as
+the price ceiling.
+
+**The belt.** What can be reached in a fight is small: a few places on a belt, more
+with a pack. What a person carries there is a choice they make before they leave
+town, by temperament, by what they expect to meet and by what they can afford, and
+a fighting style says when each thing is used. Two people of one level and one
+weapon who packed differently are in different fights.
+
+It earns its place by the plan's own rule: it gives Mixing a product line fighters
+need, gives foraged herbs and three of the floor's keys a market, and makes bleeding
+and poison matter between fights as well as in them.
 
 ## 5. Subcampaign C: making
 
@@ -1195,6 +1242,7 @@ leisure, which needs every place the others built.
 | **E6** | **The cup** | stimulants, drink, tipsy to hungover, loose tongues and rash promises, habits and dependence, Mixing, batches, draughts | between 3 and 12 in a hundred become dependent and someone in most worlds gets out; a secret leaked drunk and a promise made drunk each appear in at least 5 of 10 worlds; half the draughts drunk were made by a player |
 | **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage, stations, furnishing and comfort, households, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10 |
 | **E8** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, weather, the calendar, outings and sparring, lifestyle traits, the longing axis if taken | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies; the front is no slower than before the campaign |
+| **EA** | **The apothecary** | remedies that differ in kind (quick and slow draughts, bandage, antidote, tonic, nerve draught) and field tools (smoke pot, net, fire flask, venom phial) as made things, each a world item with its counterpart in a fight; salve, poultice and sleeping draught as conditions; their recipes, grades and the keys the best ask for; the belt and what a person chooses to carry; when each fighting style uses each thing; draught-sickness. Built after E3 to E8, on `make`, the fight bridge and the styles | at least six kinds are used in fights in most worlds and the plain quick draught is under half of all uses; a bandage or an antidote is used on what it treats in most worlds; most of what is used was made by a person; four different belts are each carried by a tenth of the living; deaths per world do not rise |
 | **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept, the book nobody would sell, the empty chest, the room that fell vacant); epithets; codex entries; card kinds and the second pack prompt; the economy pass; docs | the hundred-biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
 
 What can go wrong, and what watches for it:

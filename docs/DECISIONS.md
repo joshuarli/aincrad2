@@ -957,3 +957,25 @@ nothing reads until town markets give shops prices ([FRONTIER.md](FRONTIER.md)).
 **Revisit when.** Town markets are built, or a review of lives finds homes with
 nothing to do in them.
 
+### D62 — The healing draught is replaced by an apothecary's shelf
+
+**Decision.** The enrichment campaign gains a milestone, the apothecary
+([ENRICHMENT.md](ENRICHMENT.md) §4.5): remedies that differ in kind and not in size
+(a quick and a slow draught, a bandage, an antidote, a tonic, a nerve draught; a
+salve, a poultice and a sleeping draught outside a fight) and field tools (a smoke
+pot, a net, a fire flask, a venom phial), all made by recipe and graded, carried on
+a belt of a few places that each person chooses how to fill. It is built after the
+parallel milestones, on `make`, the fight bridge and the fighting styles.
+
+**Why.** One draught drunk below a threshold is not a decision, and a stronger one
+is the same non-decision with a bigger number. The fight rules already had six
+other carried things that the world never did, and fights already leave bleeding,
+poison and spent wind to treat.
+
+**Cost.** One more milestone and its balance: every fighting style needs rules for
+what it carries, and the first floor's fights are recalibrated with those things in
+hand. The reflex "drink below a share of health" becomes one rule among several.
+
+**Revisit when.** One belt is carried by most of the living, or a remedy is never
+used in a ten-seed batch.
+
