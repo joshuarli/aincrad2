@@ -1,0 +1,125 @@
+//! Who knew whom: the people who mattered on a sheet, the drawing of them, and group sheets.
+use super::*;
+use a2_analysis::ties::{self,Ties};
+use a2_base::ids::RaidId;
+
+/// The block of a person's sheet that tells who mattered to them, where it has one.
+fn mattered(sheet:&str)->Option<&str> {sheet.split("<h3>People who mattered</h3>").nth(1).map(|rest|rest.split("<h3>Lifeline</h3>").next().unwrap())}
+/// The keys a fragment's links open, in order.
+fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
+/// The rows of the block: one for each of the weightiest ties.
+fn rows(block:&str)->Vec<&str> {block.split("<ol class=\"ties\">").nth(1).unwrap().split("</ol>").next().unwrap().split("<li><div class=\"tie-who\">").skip(1).collect()}
+
+#[test]
+fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stand_now() {
+    let (saved,html)=climb();
+    let entries=templates(html);
+    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+        let weighed=Ties::new(world,&saved.content);
+        let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
+        let mut told=0;
+        for player in &world.players {
+            let sheet=entry_in(html,tab,&Ref::Player(player.id).key());
+            let ranked=weighed.of(world,player.id);
+            let Some(block)=mattered(sheet) else {assert!(ranked.is_empty(),"{tab}: someone nothing passed with has no block");continue;};
+            let standings=ties::standings(world,player.id);
+            // The drawing: a dot for each of the first twelve, in rank order, each a link.
+            let drawing=block.split("<figure class=\"ego\">").nth(1).unwrap().split("</figure>").next().unwrap();
+            let drawn:Vec<String>=ranked.iter().take(12).map(|tie|Ref::Player(tie.other).key()).collect();
+            assert_eq!(opened(drawing),drawn,"{tab}: the drawing is of the weightiest ties in order");
+            assert_eq!(drawing.matches("class=\"ego-tie\"").count(),drawn.len());
+            assert_eq!(drawing.matches(" data-gone").count(),ranked.iter().take(12).filter(|tie|!world.players[tie.other.index()].is_alive()).count(),"a hollow dot has died");
+            // The rows: the first six, each opening on who it is.
+            let listed=rows(block);
+            assert_eq!(listed.len(),ranked.len().min(6));
+            for (row,tie) in listed.iter().zip(&ranked) {
+                assert_eq!(opened(row)[0],Ref::Player(tie.other).key());
+                let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
+                let now=row.split("<p class=\"tie-now\">").nth(1).unwrap().split("</p>").next().unwrap();
+                match standing {
+                    Some(standing)=>assert!(unlinked(now).starts_with("warmth ")&&now.ends_with(&format!("last met day {}",standing.last_contact)),"{now}"),
+                    None=>assert_eq!(now,"no longer kept in mind"),
+                }
+                let tags=row.split("<small>").nth(1).unwrap().split("</small>").next().unwrap();
+                assert_eq!(tags.starts_with("friend"),standing.is_some_and(|standing|standing.friend),"{tags}");
+                assert_eq!(tags.contains("talked "),tie.talked>0);
+                assert_eq!(tags.contains("they died day")||tags.contains("died day"),!world.players[tie.other.index()].is_alive());
+                // What passed is told from the weightiest, with the days of its first and last.
+                let first=&tie.passed[0];
+                let (from,to)=(world.chronicle[first.first.index()].time.day(),world.chronicle[first.last.index()].time.day());
+                let passed=row.split("<p class=\"tie-passed\">").nth(1).unwrap().split("</p>").next().unwrap();
+                assert!(passed.split(';').next().unwrap().trim_end_matches('.').ends_with(&if from==to {format!("day {from}")} else {format!("days {from}–{to}")}),"{passed}");
+                told+=1;
+            }
+            for key in opened(block) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
+            assert_eq!(sheet.contains(&format!("<dd>{} players</dd>",ties::acquaintances(world,player.id))),true,"how many they know is read from the same record");
+        }
+        assert!(told>world.players.len(),"{tab}: most people had someone who mattered");
+    }
+}
+
+#[test]
+fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people_link_to_theirs() {
+    let (saved,html)=climb();
+    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+        let (guide,story)=tab_panels(html,tab);
+        let companies=ties::companies(world,&saved.content);let homes=ties::households(world,&saved.content);
+        assert!(!companies.is_empty()&&!homes.is_empty(),"{tab}: eight days of this seed have both");
+        let anchor=if tab=="floor-2" {"groups".to_owned()} else {format!("{tab}/groups")};
+        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Companies and households</a></li>")));
+        let section=story.split(&format!("<section id=\"{anchor}\" class=\"groups\">")).nth(1).expect("the groups section").split("</section>").next().unwrap();
+        // The page lists the companies with the most hunts, most first.
+        let listed=section.split("<h3>Hunting parties</h3>").nth(1).unwrap().split("</ul>").next().unwrap();
+        assert_eq!(opened(listed),companies.iter().take(6).map(|company|Ref::company(company).key()).collect::<Vec<_>>());
+        for company in &companies {
+            let key=Ref::company(company).key();
+            // Everyone in a company links to it from their own sheet, and its sheet says what the world holds of it.
+            for member in &company.members {assert!(entry_in(html,tab,&Ref::Player(*member).key()).contains(&format!("data-ref=\"{key}\"")),"{tab}: a member's sheet links their company");}
+            let sheet=entry_in(html,tab,&key);
+            let (from,to)=(company.first.day(),company.last.day());
+            assert!(unlinked(sheet).contains(&format!(" hunted in one party {} times, {}, and won {} fight",company.hunts.len(),if from==to {format!("day {from}")} else {format!("days {from}–{to}")},company.wins)),"{}",unlinked(sheet));
+            let who=sheet.split("<dt>Who</dt>").nth(1).unwrap().split("</dd>").next().unwrap();
+            assert_eq!(opened(who),company.members.iter().map(|member|Ref::Player(*member).key()).collect::<Vec<_>>());
+            assert!(sheet.contains("<dt>How it ended</dt>"));
+        }
+        for home in &homes {
+            let sheet=entry_in(html,tab,&Ref::Household(home.dwelling).key());
+            let tenants=&world.dwellings[home.dwelling.index()].tenants;
+            match sheet.split("<dt>Living here</dt>").nth(1) {
+                Some(living)=>assert_eq!(opened(living.split("</dd>").next().unwrap()),tenants.iter().map(|tenant|Ref::Player(*tenant).key()).collect::<Vec<_>>(),"{tab}: who lives there is who the world has there"),
+                None=>assert!(tenants.is_empty()),
+            }
+            for tenant in tenants {assert!(entry_in(html,tab,&Ref::Player(*tenant).key()).contains(&format!("data-ref=\"{}\"",Ref::Household(home.dwelling).key())),"{tab}: a tenant's sheet links their household");}
+        }
+    }
+    // A company that hunted on after the first fall has more hunts in the later tab, and one that did not is stored once.
+    let (early,late)=(ties::companies(&saved.floors[0].world,&saved.content),ties::companies(&saved.world,&saved.content));
+    assert!(late.len()>=early.len());
+    let entries=templates(html);
+    for company in &early {
+        let key=Ref::company(company).key();
+        let later=late.iter().find(|other|other.members==company.members).expect("a company of the first tab is one of the second");
+        let stored=entries.iter().filter(|(known,_,_)|*known==key).count();
+        if later.hunts.len()>company.hunts.len() {assert_eq!(stored,2,"{key} tells more in the later tab");}
+    }
+}
+
+#[test]
+fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
+    let mut saved=fixture();
+    for minute in [100,200] {event(&mut saved,"raid-announced",vec![PlayerId(0)],minute);}
+    let muster=event(&mut saved,"raid-formed",vec![PlayerId(0),PlayerId(1)],300);
+    saved.world.raids.push(a2_sim::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+    let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1)],320);
+    let mut fight=boss_fight(&saved,vec![attempt]);fight.raid=Some(RaidId(0));fight.time=SimTime(320);saved.world.fights.push(fight);
+    let found=ties::raids(&saved.world,&saved.content);
+    assert_eq!(found.len(),1);
+    assert_eq!((found[0].mustered.clone(),found[0].muster,found[0].calls_before,found[0].outcome),(vec![PlayerId(0),PlayerId(1)],muster,1,ties::RaidOutcome::Repelled(SimTime(320))),"the call that mustered them is not one that mustered nobody");
+    let html=render(&saved);
+    let sheet=sheet_in(&html,"r0");
+    assert!(unlinked(sheet).contains(" on day 0 against Illfang the Kobold Lord, under ")&&unlinked(sheet).contains(", after 1 call that mustered nobody. They went in on day 0 and came away with the boss standing."),"{}",unlinked(sheet));
+    assert!(sheet.contains("<h3>The fight</h3><p class=\"fights\"><a class=\"chip\" href=\"#e0\" data-ref=\"e0\""),"what the company did together opens the boss fight");
+    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<dt>Mustered for</dt><dd><a class=\"ref\" href=\"#r0\" data-ref=\"r0\" data-kind=\"group\">The day 0 raid on Illfang the Kobold Lord</a>"));}
+    let section=html.split("<section id=\"groups\" class=\"groups\">").nth(1).unwrap().split("</section>").next().unwrap();
+    assert!(section.contains("<h3>Raid companies</h3>")&&opened(section).contains(&"r0"));
+}

@@ -14,6 +14,7 @@ mod sheets;
 mod livelihood;
 mod works;
 mod things;
+mod ties;
 mod timeline;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
@@ -391,6 +392,7 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
         let anchor=tab.anchor(index);
         write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",escape(chapter.title)).expect("string write");
     }
+    if ties::any(ctx) {let anchor=ties::anchor(tab);write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",ties::TITLE).expect("string write");}
     if works::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("works");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",works::TITLE).expect("string write");}
     if things::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("things");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",things::TITLE).expect("string write");}
     out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
@@ -461,6 +463,7 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
         }
         story.push_str("</section>");
     }
+    story.push_str(&ctx.groups_section(&ties::anchor(tab)));
     story.push_str(&works::section(&ctx,|time|tab.tells(time),&tab.anchor_of("works")));
     story.push_str(&things::section(&ctx,|time|tab.tells(time),&tab.anchor_of("things")));
     story.push_str("</main>");

@@ -27,7 +27,13 @@ pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(
     /// A notable work, by the chronicle event it is told at.
     Work(EventId),
     /// A followed count of something made or caught: one making, or one catch.
-    Lot(LotId)}
+    Lot(LotId),
+    /// A roster that kept hunting in one party, by the first hunt it made together.
+    Company(EventId),
+    /// A home that has held two people at once.
+    Household(a2_base::ids::DwellingId),
+    /// The company of a raid that mustered.
+    Raid(a2_base::ids::RaidId)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -47,6 +53,7 @@ impl Ref {
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
             Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),
+            Self::Company(id)=>format!("c{}",id.0),Self::Household(id)=>format!("h{}",id.0),Self::Raid(id)=>format!("r{}",id.0),
         }
     }
 }
@@ -162,12 +169,14 @@ pub(super) struct Ctx<'a> {
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
     /// What was made, sold, earned and spent, added up the first time it is asked for.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
+    /// What passed between every two people, and the groups they formed, gathered the first time either is asked for.
+    pub(super) ties:OnceCell<a2_analysis::ties::Ties>,pub(super) groups:OnceCell<super::ties::Groups>,
     /// The run's days and where each life was spent, read the first time either is drawn.
     pub(super) timeline:OnceCell<a2_analysis::timeline::WorldTimeline>,pub(super) stays:OnceCell<Vec<Vec<a2_analysis::timeline::Stay>>>,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new()}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -214,7 +223,7 @@ impl<'a> Ctx<'a> {
                 format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
             },
             Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
-            Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
+            Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             Ref::Work(id)=>format!("<a class=\"chip work\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
             // A term is mentioned far more often than anything else, so its link carries the
@@ -252,6 +261,7 @@ impl<'a> Ctx<'a> {
             Ref::Term(term)=>self.term_label(term),
             Ref::Work(id)=>self.work_label(id),
             Ref::Lot(id)=>self.lot_label(id),
+            Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>self.group_label(target),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
@@ -336,6 +346,9 @@ impl<'a> Ctx<'a> {
             Ref::Term(term)=>self.term_entry(term),
             Ref::Work(id)=>self.work_sheet(id),
             Ref::Lot(id)=>self.lot_sheet(id),
+            Ref::Company(id)=>self.company_sheet(id),
+            Ref::Household(id)=>self.household_sheet(id),
+            Ref::Raid(id)=>self.raid_sheet(id),
         }
     }
 
@@ -400,7 +413,7 @@ impl<'a> Ctx<'a> {
     fn player_sheet(&self,id:PlayerId)->Entry {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         let standing=self.standings.players[id.index()];
-        let known=player.relations.iter().filter(|edge|edge.familiarity.get()>0).count();
+        let known=a2_analysis::ties::acquaintances(&saved.world,id);
         let col=|amount:u32|format!("{amount} {}",self.mention(Word::Col));
         let name=history::player_name(&saved.world,&saved.content,id);
         let read=|scale:ScaleName,value:i32,of:&str|self.reading(self.scale(scale).read(value),&format!("{name}{of}"));
@@ -427,16 +440,7 @@ impl<'a> Ctx<'a> {
         if !player.habits.is_empty() {
             held_facts=held_facts.add("Habits",player.habits.iter().map(|known|format!("{} {}",self.mention(Term::Habit(known.kind)),read(ScaleName::Habit,i32::from(known.level),&format!("'s {}",self.term_label(Term::Habit(known.kind)).to_lowercase())))).collect::<Vec<_>>().join(" · "));
         }
-        // The few people known best, and how this one stands toward each.
-        let mut ties:Vec<&a2_sim::state::Relationship>=player.relations.iter().filter(|edge|edge.familiarity.get()>0).collect();
-        ties.sort_by_key(|edge|(std::cmp::Reverse(edge.friend),std::cmp::Reverse(edge.familiarity.get()),edge.to));
-        if !ties.is_empty() {
-            held_facts=held_facts.add("Closest ties",ties.iter().take(3).map(|edge|{
-                let other=history::player_name(&saved.world,&saved.content,edge.to);
-                let toward=|scale:ScaleName,value:i32,what:&str|read(scale,value,&format!("'s {what} toward {other}"));
-                format!("{}: warmth {}, trust {}, respect {}",self.mention(Ref::Player(edge.to)),toward(ScaleName::Warmth,i32::from(edge.affinity.get()),"warmth"),toward(ScaleName::Trust,i32::from(edge.trust.get()),"trust"),toward(ScaleName::Respect,i32::from(edge.respect.get()),"respect"))
-            }).collect::<Vec<_>>().join("<br>"));
-        }
+
         if let Some(bridge)=&saved.battle.bridge {
             let body=saved.battle.species[bridge.player_species.index()].body;
             let hurts:Vec<String>=player.injuries.iter().map(|injury|{
@@ -482,6 +486,7 @@ impl<'a> Ctx<'a> {
         let life_line=self.life_line(player);
         let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Who they are</h3>{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"),who.html("wide"));
         body.push_str(&self.livelihood(id));
+        body.push_str(&self.ties_of(id));
         let life=self.biographies.lines(id);
         write!(body,"<h3>Lifeline</h3>{}",self.lifeline(id,life)).expect("string write");
         if !life.is_empty() {
@@ -598,7 +603,7 @@ impl<'a> Ctx<'a> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work"}
+    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

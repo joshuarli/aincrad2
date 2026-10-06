@@ -1,0 +1,436 @@
+//! Who knew whom: how people stand toward one another, what passed between them, and the
+//! groups they formed. A tie is weighed by what happened between two people and never by
+//! how often they met. Each kind of thing that passed counts its authored significance,
+//! less the commoner that kind of thing is in this world (as a notable work is weighed:
+//! times `(limit + 1) / (limit + times)`, the limit one for every ten people), so a rescue
+//! outweighs any number of refusals in a world where everyone refuses everyone; and it
+//! counts once more each time its count doubles. Talk is counted and weighs nothing.
+//! Everything is read from the chronicle and the world's records; nothing is resolved again.
+use std::collections::{BTreeMap,BTreeSet};
+use a2_base::{SimTime,ids::{BossId,DwellingId,EventId,FightId,LocationId,PlayerId,RaidId}};
+use a2_content::{Content,runtime::ChronicleName};
+use a2_sim::{World,bridge::FightResult,state::Life};
+
+/// How one person stands toward another as the world keeps it now.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct Standing {pub familiarity:i32,pub trust:i32,pub affinity:i32,pub respect:i32,pub friend:bool,pub last_contact:u32}
+/// The one place the relationship record is read: whoever `from` keeps a record of,
+/// ascending, with how they stand toward each.
+pub fn standings(world:&World,from:PlayerId)->Vec<(PlayerId,Standing)> {
+    world.players[from.index()].relations.iter().map(|edge|(edge.to,Standing {familiarity:i32::from(edge.familiarity.get()),trust:i32::from(edge.trust.get()),affinity:i32::from(edge.affinity.get()),respect:i32::from(edge.respect.get()),friend:edge.friend,last_contact:edge.last_contact})).collect()
+}
+/// How many people someone still has any familiarity with.
+pub fn acquaintances(world:&World,from:PlayerId)->usize {standings(world,from).iter().filter(|(_,standing)|standing.familiarity>0).count()}
+
+/// One kind of thing that passed between two people, as the one whose tie it is lived it.
+#[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
+pub enum Bond {Befriended,HuntedWith,SavedBy,Saved,LeftBehindBy,LeftBehind,Traded,SoldKnowledgeTo,BoughtKnowledgeFrom,KeptWordTo,WordKeptBy,BrokeWordTo,WordBrokenBy,TurnedAway,TurnedAwayBy,MovedInWith,JoinedBy,MovedOutOn,LeftBy,Mourned,MournedBy,Tended,TendedBy,MisledBy,Misled,KeptCompany,Taught,TaughtBy,NamedHeir,NamedHeirBy,InheritedFrom,LeftTo}
+/// What sort of tie a bond makes, for a drawing that tells sorts apart.
+#[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
+pub enum Sort {Warm,Party,House,Trade,Harm,Loss}
+impl Bond {
+    pub fn sort(self)->Sort {
+        match self {
+            Self::Befriended|Self::SavedBy|Self::Saved|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy=>Sort::Warm,
+            Self::HuntedWith=>Sort::Party,
+            Self::MovedInWith|Self::JoinedBy|Self::MovedOutOn|Self::LeftBy=>Sort::House,
+            Self::Traded|Self::SoldKnowledgeTo|Self::BoughtKnowledgeFrom|Self::KeptWordTo|Self::WordKeptBy=>Sort::Trade,
+            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::TurnedAway|Self::TurnedAwayBy|Self::MisledBy|Self::Misled=>Sort::Harm,
+            Self::Mourned|Self::MournedBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo=>Sort::Loss,
+        }
+    }
+}
+
+/// One kind of thing that passed, how often, the first and last events of it, and what it weighs.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct Passed {pub bond:Bond,pub count:u32,pub first:EventId,pub last:EventId,pub weight:i64}
+/// What one person's history holds of another: everything that passed, heaviest first.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Tie {
+    pub other:PlayerId,pub weight:i64,pub passed:Vec<Passed>,
+    /// How often the two talked, which weighs nothing.
+    pub talked:u32,
+    /// The kept fights both were in, ascending.
+    pub fights:Vec<FightId>,
+    /// When the other died, where this one was still alive then.
+    pub outlived:Option<SimTime>,
+}
+impl Tie {
+    /// The sort of tie it mostly is: that of the heaviest thing that passed.
+    pub fn sort(&self)->Sort {self.passed.first().map_or(Sort::Warm,|passed|passed.bond.sort())}
+}
+
+/// What one kind of thing weighs when it has passed `count` times: once, and once more
+/// each time the count doubles.
+fn weight(once:i64,count:u32)->i64 {once*i64::from(1+count.ilog2())}
+/// What one event of a kind weighs in a world it happened `times` in, in thousandths of
+/// its authored significance's unit.
+fn rarity(significance:u16,times:u32,limit:u32)->i64 {i64::from(significance)*1000*i64::from(limit+1)/i64::from(limit+times)}
+
+#[derive(Clone,Default)]
+struct Raw {passed:Vec<(Bond,u32,EventId,EventId,a2_base::ids::ChronicleKindId)>,talked:u32}
+/// What passed between every two people of a world, read once.
+pub struct Ties {by:Vec<BTreeMap<PlayerId,Raw>>,
+    /// What one event of each chronicle kind weighs in this world.
+    once:Vec<i64>}
+impl Ties {
+    pub fn new(world:&World,content:&Content)->Self {
+        let mut by:Vec<BTreeMap<PlayerId,Raw>>=vec![BTreeMap::new();world.players.len()];
+        let mut note=|from:PlayerId,to:PlayerId,bond:Bond,event:EventId,kind:a2_base::ids::ChronicleKindId|{
+            if from==to {return;}
+            let raw=by[from.index()].entry(to).or_default();
+            match raw.passed.iter_mut().find(|known|known.0==bond) {Some(known)=>{known.1+=1;known.3=event;},None=>raw.passed.push((bond,1,event,event,kind))}
+        };
+        let mut talks:Vec<(PlayerId,PlayerId)>=Vec::new();
+        let mut times=vec![0u32;content.chronicle_kinds.len()];
+        for event in &world.chronicle {
+            times[event.kind.index()]+=1;
+            let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
+            let significance=event.kind;
+            let Some(&first)=event.actors.first() else {continue;};
+            let others=&event.actors[1..];
+            // What the first actor lived, then what each other one did.
+            let mut both=|ours:Bond,theirs:Bond|for other in others {note(first,*other,ours,event.id,significance);note(*other,first,theirs,event.id,significance);};
+            match name {
+                ChronicleName::Conversation=>if let Some(&other)=others.first() {talks.push((first,other));},
+                ChronicleName::FriendAdded=>both(Bond::Befriended,Bond::Befriended),
+                ChronicleName::Saved=>both(Bond::SavedBy,Bond::Saved),
+                ChronicleName::Abandoned=>both(Bond::LeftBehindBy,Bond::LeftBehind),
+                ChronicleName::FairTrade=>both(Bond::Traded,Bond::Traded),
+                ChronicleName::FactSold=>both(Bond::SoldKnowledgeTo,Bond::BoughtKnowledgeFrom),
+                ChronicleName::CommitmentBroken=>both(Bond::BrokeWordTo,Bond::WordBrokenBy),
+                ChronicleName::CommitmentRefused=>both(Bond::TurnedAway,Bond::TurnedAwayBy),
+                ChronicleName::HouseholdFormed=>both(Bond::MovedInWith,Bond::JoinedBy),
+                ChronicleName::HouseholdSplit=>both(Bond::MovedOutOn,Bond::LeftBy),
+                ChronicleName::Grief=>both(Bond::Mourned,Bond::MournedBy),
+                ChronicleName::Treated|ChronicleName::PatientSeen|ChronicleName::InfectionCuredBy|ChronicleName::LimbTakenBy|ChronicleName::BleedingStoppedBy|ChronicleName::ProstheticMade=>both(Bond::Tended,Bond::TendedBy),
+                ChronicleName::Misinformed=>both(Bond::MisledBy,Bond::Misled),
+                ChronicleName::OutingKept|ChronicleName::FeastKept|ChronicleName::Spar=>both(Bond::KeptCompany,Bond::KeptCompany),
+                ChronicleName::LessonGiven=>both(Bond::Taught,Bond::TaughtBy),
+                ChronicleName::HeirNamed=>both(Bond::NamedHeir,Bond::NamedHeirBy),
+                ChronicleName::HomeInherited=>both(Bond::InheritedFrom,Bond::LeftTo),
+                // A word kept is kept to the other party of the agreement, whoever else the event names.
+                ChronicleName::CommitmentKept=>if let Some(agreement)=event.commitment.and_then(|id|world.commitments.get(id.index())) {
+                    let other=if agreement.created_by==first {agreement.recipient} else {agreement.created_by};
+                    note(first,other,Bond::KeptWordTo,event.id,significance);note(other,first,Bond::WordKeptBy,event.id,significance);
+                },
+                // Everyone who hunted in one party hunted with each of the others.
+                ChronicleName::PartyHunt=>{
+                    let mut members=event.actors.clone();members.sort();members.dedup();
+                    for a in &members {for b in &members {note(*a,*b,Bond::HuntedWith,event.id,significance);}}
+                },
+                _=>{},
+            }
+        }
+        for (a,b) in talks {by[a.index()].entry(b).or_default().talked+=1;by[b.index()].entry(a).or_default().talked+=1;}
+        let limit=crate::works::rare_limit(world.players.len());
+        let once=content.chronicle_kinds.iter().zip(&times).map(|(kind,times)|rarity(kind.significance,*times,limit)).collect();
+        Self {by,once}
+    }
+    /// The people who mattered to someone, heaviest tie first; equal weights go to a friend, then to the lower id.
+    pub fn of(&self,world:&World,player:PlayerId)->Vec<Tie> {
+        let me=&world.players[player.index()];
+        let ended=|who:PlayerId|match world.players[who.index()].life {Life::Dead {at,..}=>Some(at),Life::Alive=>None};
+        let friends:BTreeSet<PlayerId>=standings(world,player).into_iter().filter(|(_,standing)|standing.friend).map(|(to,_)|to).collect();
+        let mut ties:Vec<Tie>=self.by[player.index()].iter().filter(|(_,raw)|!raw.passed.is_empty()).map(|(other,raw)|{
+            let mut passed:Vec<Passed>=raw.passed.iter().map(|(bond,count,first,last,kind)|Passed {bond:*bond,count:*count,first:*first,last:*last,weight:weight(self.once[kind.index()],*count)}).collect();
+            passed.sort_by_key(|passed|(std::cmp::Reverse(passed.weight),passed.bond));
+            let fights=world.fights.iter().filter(|fight|fight.players.contains(&player)&&fight.players.contains(other)).map(|fight|fight.id).collect();
+            let outlived=ended(*other).filter(|at|ended(me.id).is_none_or(|mine|mine>*at));
+            Tie {other:*other,weight:passed.iter().map(|passed|passed.weight).sum(),passed,talked:raw.talked,fights,outlived}
+        }).collect();
+        ties.sort_by_key(|tie|(std::cmp::Reverse(tie.weight),!friends.contains(&tie.other),tie.other));
+        ties
+    }
+}
+
+/// How many hunts together make a roster a company worth a sheet: more than a few.
+pub const COMPANY_HUNTS:u32=4;
+/// How a company's hunting together stopped.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Ended {
+    /// Every one of them is alive and in one party at the world's moment.
+    Together,
+    /// One of them died, on or after their last hunt together.
+    Died {who:PlayerId,at:SimTime},
+    /// One of them walked away from a party after their last hunt together.
+    Left {who:PlayerId,at:SimTime,event:EventId},
+    /// Nobody left and nobody died: they have not hunted together since.
+    Apart,
+}
+/// The same people hunting in one party, more than a few times: exactly this roster and
+/// nobody else, each hunt one `party-hunt` event.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Company {
+    /// Ascending.
+    pub members:Vec<PlayerId>,
+    /// Every hunt together, in order.
+    pub hunts:Vec<EventId>,
+    /// The fights won across those hunts.
+    pub wins:u32,pub first:SimTime,pub last:SimTime,
+    /// Where they hunted and how often, most first.
+    pub grounds:Vec<(LocationId,u32)>,
+    /// The kept fights exactly these people fought, ascending.
+    pub fights:Vec<FightId>,
+    pub ended:Ended,
+}
+/// Every company of a world, the most hunts first; equal counts by roster.
+pub fn companies(world:&World,content:&Content)->Vec<Company> {
+    let (Some(hunt),left)=(content.runtime.chronicle(ChronicleName::PartyHunt),content.runtime.chronicle(ChronicleName::PartyLeft)) else {return Vec::new();};
+    let mut rosters=BTreeMap::<Vec<PlayerId>,Vec<&a2_sim::state::ChronicleEvent>>::new();
+    for event in world.chronicle.iter().filter(|event|event.kind==hunt) {
+        let mut members=event.actors.clone();members.sort();members.dedup();
+        if members.len()>=2 {rosters.entry(members).or_default().push(event);}
+    }
+    let mut found:Vec<Company>=rosters.into_iter().filter(|(_,hunts)|hunts.len()>=COMPANY_HUNTS as usize).map(|(members,hunts)|{
+        let (first,last)=(hunts[0].time,hunts[hunts.len()-1].time);
+        let mut grounds=BTreeMap::<LocationId,u32>::new();
+        for hunt in &hunts {*grounds.entry(hunt.location).or_default()+=1;}
+        let mut grounds:Vec<_>=grounds.into_iter().collect();grounds.sort_by_key(|(place,count)|(std::cmp::Reverse(*count),*place));
+        let party=world.players[members[0].index()].party;
+        let together=party.is_some()&&members.iter().all(|member|world.players[member.index()].is_alive()&&world.players[member.index()].party==party);
+        let died=members.iter().filter_map(|member|match world.players[member.index()].life {Life::Dead {at,..} if at>=last=>Some((at,*member)),_=>None}).min();
+        let walked=world.chronicle[hunts[hunts.len()-1].id.index()..].iter().find(|event|Some(event.kind)==left&&event.actors.first().is_some_and(|actor|members.contains(actor)));
+        let ended=if together {Ended::Together} else {match (died,walked) {
+            (Some((at,who)),Some(event)) if at<=event.time=>Ended::Died {who,at},
+            (_,Some(event))=>Ended::Left {who:event.actors[0],at:event.time,event:event.id},
+            (Some((at,who)),None)=>Ended::Died {who,at},
+            (None,None)=>Ended::Apart,
+        }};
+        let fights=world.fights.iter().filter(|fight|{let mut fought=fight.players.clone();fought.sort();fought==members}).map(|fight|fight.id).collect();
+        Company {wins:hunts.iter().map(|hunt|u32::try_from(hunt.value.max(0)).expect("wins fit")).sum(),hunts:hunts.iter().map(|hunt|hunt.id).collect(),members,first,last,grounds,fights,ended}
+    }).collect();
+    found.sort_by_key(|company|(std::cmp::Reverse(company.hunts.len()),company.members.clone()));
+    found
+}
+
+/// How a tenancy ended.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Leaving {
+    /// Left a home others stayed on in.
+    MovedOut,
+    /// Put out with the rent unpaid.
+    PutOut,
+    Died,
+    /// Gone by this minute: leaving a home nobody else lived in is not recorded, so this
+    /// is when they next took a home, or the world's moment.
+    GoneBy,
+}
+/// One person's time in one home.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct Tenancy {pub who:PlayerId,pub from:SimTime,pub to:Option<(SimTime,Leaving)>}
+/// A home that has held two people at once, and everyone who has lived in it.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Household {
+    pub dwelling:DwellingId,
+    /// In the order they moved in.
+    pub tenancies:Vec<Tenancy>,
+    /// The most living there at once.
+    pub most:usize,
+    /// What the chronicle records of the home, in order.
+    pub events:Vec<EventId>,
+}
+impl Household {
+    /// How many different people have lived there.
+    pub fn people(&self)->usize {self.tenancies.iter().map(|tenancy|tenancy.who).collect::<BTreeSet<_>>().len()}
+    /// Who lives there at the world's moment, ascending.
+    pub fn living(&self)->Vec<PlayerId> {let mut living:Vec<_>=self.tenancies.iter().filter(|tenancy|tenancy.to.is_none()).map(|tenancy|tenancy.who).collect();living.sort();living}
+}
+/// Every household of a world, by dwelling.
+pub fn households(world:&World,content:&Content)->Vec<Household> {
+    let mut homes:BTreeMap<DwellingId,Household>=BTreeMap::new();
+    // Where each person lives as the chronicle is read, so that a move is seen to end the home before.
+    let mut at_home:Vec<Option<DwellingId>>=vec![None;world.players.len()];
+    let close=|homes:&mut BTreeMap<DwellingId,Household>,dwelling:DwellingId,who:PlayerId,time:SimTime,how:Leaving|{
+        if let Some(open)=homes.get_mut(&dwelling).and_then(|home|home.tenancies.iter_mut().find(|tenancy|tenancy.who==who&&tenancy.to.is_none())) {open.to=Some((time,how));}
+    };
+    for event in &world.chronicle {
+        let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
+        let Some(&first)=event.actors.first() else {continue;};
+        if name==ChronicleName::Death {
+            if let Some(dwelling)=at_home[first.index()].take() {close(&mut homes,dwelling,first,event.time,Leaving::Died);}
+            continue;
+        }
+        if !matches!(name,ChronicleName::HomeTaken|ChronicleName::HouseholdFormed|ChronicleName::HouseholdSplit|ChronicleName::Evicted|ChronicleName::RentMissed|ChronicleName::HomeFurnished|ChronicleName::HomeInherited|ChronicleName::HeirNamed|ChronicleName::StoreEmptied) {continue;}
+        let moved_in=matches!(name,ChronicleName::HomeTaken|ChronicleName::HouseholdFormed);
+        // An heir is named to a person and not at a home: it is told where the one who named them lives.
+        let dwelling=if name==ChronicleName::HeirNamed {at_home[first.index()]} else {u16::try_from(event.value).ok().map(DwellingId)};
+        let Some(dwelling)=dwelling.filter(|dwelling|dwelling.index()<content.dwellings.len()) else {continue;};
+        if moved_in&&let Some(before)=at_home[first.index()].filter(|before|*before!=dwelling) {close(&mut homes,before,first,event.time,Leaving::GoneBy);}
+        let home=homes.entry(dwelling).or_insert_with(||Household {dwelling,tenancies:Vec::new(),most:0,events:Vec::new()});
+        home.events.push(event.id);
+        match name {
+            ChronicleName::HomeTaken|ChronicleName::HouseholdFormed=>{
+                if !home.tenancies.iter().any(|tenancy|tenancy.who==first&&tenancy.to.is_none()) {home.tenancies.push(Tenancy {who:first,from:event.time,to:None});}
+                at_home[first.index()]=Some(dwelling);
+                home.most=home.most.max(home.tenancies.iter().filter(|tenancy|tenancy.to.is_none()).count());
+            },
+            ChronicleName::HouseholdSplit=>{at_home[first.index()]=None;close(&mut homes,dwelling,first,event.time,Leaving::MovedOut);},
+            ChronicleName::Evicted=>{at_home[first.index()]=None;close(&mut homes,dwelling,first,event.time,Leaving::PutOut);},
+            _=>{},
+        }
+    }
+    // Whoever the world no longer has living in a home left it without a record of when.
+    for (dwelling,home) in &mut homes {
+        let tenants=&world.dwellings[dwelling.index()].tenants;
+        for tenancy in home.tenancies.iter_mut().filter(|tenancy|tenancy.to.is_none()&&!tenants.contains(&tenancy.who)) {tenancy.to=Some((world.time,Leaving::GoneBy));}
+    }
+    homes.into_values().filter(|home|home.most>=2).collect()
+}
+
+/// How a raid's company came out of it.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum RaidOutcome {
+    /// They went in and the boss fell.
+    Cleared(SimTime),
+    /// They went in and came away with the boss standing.
+    Repelled(SimTime),
+    /// They broke up without going in.
+    BrokeUp,
+    /// Still mustered at the world's moment.
+    Mustered,
+}
+/// The company of one raid: who mustered, under whom and against what, and what came of it.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct RaidCompany {
+    pub raid:RaidId,pub boss:BossId,pub leader:PlayerId,
+    /// Who was at the muster, in the order the chronicle names them.
+    pub mustered:Vec<PlayerId>,
+    pub formed:SimTime,pub muster:EventId,pub place:LocationId,
+    /// The calls to a raid that mustered nobody, since the muster before this one.
+    pub calls_before:u32,
+    /// Who walked away from it, and when.
+    pub left:Vec<(PlayerId,SimTime)>,
+    /// The kept fights of this raid, ascending.
+    pub fights:Vec<FightId>,
+    pub outcome:RaidOutcome,
+}
+/// Every raid that mustered, in the order they did. The world's raids and the chronicle's
+/// musters are the same list: a raid is made in the minute its muster is recorded.
+pub fn raids(world:&World,content:&Content)->Vec<RaidCompany> {
+    let kind=|name|content.runtime.chronicle(name);
+    let (Some(formed),called,left)=(kind(ChronicleName::RaidFormed),kind(ChronicleName::RaidAnnounced),kind(ChronicleName::RaidLeft)) else {return Vec::new();};
+    let musters:Vec<_>=world.chronicle.iter().filter(|event|event.kind==formed).collect();
+    assert_eq!(musters.len(),world.raids.len(),"every raid has its muster in the chronicle");
+    let mut calls=0;let mut companies=Vec::new();let mut next=0;
+    for event in &world.chronicle {
+        if Some(event.kind)==called {calls+=1;}
+        if event.kind!=formed {continue;}
+        let raid=&world.raids[next];let muster=musters[next];next+=1;
+        let until=musters.get(next).map_or(world.time,|later|later.time);
+        let walked=world.chronicle[muster.id.index()..].iter().take_while(|later|later.time<=until).filter(|later|Some(later.kind)==left&&later.actors.first().is_some_and(|actor|muster.actors.contains(actor))).map(|later|(later.actors[0],later.time)).collect();
+        let fights:Vec<&a2_sim::bridge::FightRecord>=world.fights.iter().filter(|fight|fight.raid==Some(raid.id)).collect();
+        let outcome=match fights.last() {
+            Some(fight) if fight.result==FightResult::Won&&world.bosses[raid.boss.index()].fallen.is_some_and(|(at,_)|at==fight.time)=>RaidOutcome::Cleared(fight.time),
+            Some(fight)=>RaidOutcome::Repelled(fight.time),
+            None if raid.active=>RaidOutcome::Mustered,
+            None=>RaidOutcome::BrokeUp,
+        };
+        // The call that mustered them is not one that mustered nobody.
+        companies.push(RaidCompany {raid:raid.id,boss:raid.boss,leader:raid.leader,mustered:muster.actors.clone(),formed:muster.time,muster:muster.id,place:muster.location,calls_before:u32::try_from(calls).expect("calls fit").saturating_sub(1),left:walked,fights:fights.iter().map(|fight|fight.id).collect(),outcome});
+        calls=0;
+    }
+    companies
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_run::twelve_days;
+
+    #[test]
+    fn a_tie_weighs_what_passed_by_how_rare_it_is_and_once_more_each_time_its_count_doubles() {
+        assert_eq!((weight(400,1),weight(400,2),weight(400,3),weight(400,5),weight(400,60)),(400,800,800,1200,2400));
+        // With a limit of twenty, the one rescue of a world keeps its whole weight and a refusal among thousands almost none.
+        assert_eq!((rarity(500,1,20),rarity(400,20,20),rarity(400,24928,20)),(500_000,210_000,336));
+    }
+
+    #[test]
+    fn what_passed_between_two_people_is_what_the_chronicle_holds_of_them_and_is_lived_from_both_sides() {
+        let (content,world)=twelve_days();
+        let ties=Ties::new(world,content);
+        let count=|name:ChronicleName|{let kind=content.runtime.chronicle(name).unwrap();world.chronicle.iter().filter(|event|event.kind==kind).count()};
+        let mut refused=0;let mut turned_away=0;let mut mattered=0;
+        for player in &world.players {
+            let mine=ties.of(world,player.id);
+            assert!(mine.windows(2).all(|pair|pair[0].weight>=pair[1].weight),"heaviest first");
+            for tie in &mine {
+                assert!(tie.other!=player.id&&tie.weight>0&&tie.weight==tie.passed.iter().map(|passed|passed.weight).sum::<i64>());
+                assert!(tie.passed.windows(2).all(|pair|pair[0].weight>=pair[1].weight),"the weightiest thing that passed is told first");
+                for passed in &tie.passed {
+                    let (first,last)=(&world.chronicle[passed.first.index()],&world.chronicle[passed.last.index()]);
+                    assert!(first.time<=last.time&&passed.count>=1&&(passed.count>1||passed.first==passed.last));
+                    // A word kept is kept to the other party of the agreement, who need not be named by the event.
+                    if !matches!(passed.bond,Bond::KeptWordTo|Bond::WordKeptBy) {assert!(first.actors.contains(&player.id)&&first.actors.contains(&tie.other),"both were in what passed");}
+                    match passed.bond {Bond::TurnedAway=>turned_away+=passed.count as usize,Bond::TurnedAwayBy=>refused+=passed.count as usize,_=>{}}
+                }
+                // Each side of a tie holds the other's side of everything that passed.
+                let theirs=ties.of(world,tie.other).into_iter().find(|back|back.other==player.id).expect("a tie has two ends");
+                assert_eq!((theirs.talked,theirs.passed.len(),theirs.fights.clone()),(tie.talked,tie.passed.len(),tie.fights.clone()));
+                if let Some(at)=tie.outlived {assert!(matches!(world.players[tie.other.index()].life,Life::Dead {at:died,..} if died==at));}
+            }
+            mattered+=mine.len();
+        }
+        let recorded=count(ChronicleName::CommitmentRefused);
+        assert!(recorded>0&&mattered>world.players.len());
+        assert_eq!((turned_away,refused),(recorded,recorded),"every refusal is one person turning another away");
+    }
+
+    #[test]
+    fn how_people_stand_is_read_from_the_relationship_record() {
+        let (_,world)=twelve_days();
+        let player=world.players.iter().find(|player|player.relations.iter().any(|edge|edge.friend)).expect("someone has a friend");
+        let read=standings(world,player.id);
+        assert_eq!(read.len(),player.relations.len());
+        for ((to,standing),edge) in read.iter().zip(&player.relations) {
+            assert_eq!((*to,standing.friend,standing.trust,standing.affinity,standing.last_contact),(edge.to,edge.friend,i32::from(edge.trust.get()),i32::from(edge.affinity.get()),edge.last_contact));
+        }
+        assert_eq!(acquaintances(world,player.id),player.relations.iter().filter(|edge|edge.familiarity.get()>0).count());
+    }
+
+    #[test]
+    fn a_company_is_one_roster_that_hunted_together_more_than_a_few_times() {
+        let (content,world)=twelve_days();
+        let found=companies(world,content);
+        assert!(!found.is_empty(),"twelve days of this seed have parties that kept hunting");
+        assert!(found.windows(2).all(|pair|pair[0].hunts.len()>=pair[1].hunts.len()));
+        for company in &found {
+            assert!(company.hunts.len()>=COMPANY_HUNTS as usize&&company.members.len()>=2&&company.members.windows(2).all(|pair|pair[0]<pair[1]));
+            let mut wins=0;
+            for hunt in &company.hunts {
+                let event=&world.chronicle[hunt.index()];
+                let mut hunters=event.actors.clone();hunters.sort();hunters.dedup();
+                assert_eq!(hunters,company.members,"each hunt is of exactly this roster");
+                assert!(event.time>=company.first&&event.time<=company.last);wins+=u32::try_from(event.value.max(0)).unwrap();
+            }
+            assert_eq!((wins,company.grounds.iter().map(|(_,count)|*count as usize).sum::<usize>()),(company.wins,company.hunts.len()));
+            match company.ended {
+                Ended::Together=>assert!(company.members.iter().all(|member|world.players[member.index()].is_alive()&&world.players[member.index()].party==world.players[company.members[0].index()].party)),
+                Ended::Died {who,at}=>assert!(company.members.contains(&who)&&at>=company.last&&!world.players[who.index()].is_alive()),
+                Ended::Left {who,at,event}=>assert!(company.members.contains(&who)&&at>=company.last&&world.chronicle[event.index()].actors==vec![who]),
+                Ended::Apart=>assert!(company.members.iter().all(|member|world.players[member.index()].is_alive())),
+            }
+        }
+    }
+
+    #[test]
+    fn a_households_open_tenancies_are_the_tenants_the_world_has_in_the_home() {
+        let (content,world)=twelve_days();
+        let homes=households(world,content);
+        assert!(!homes.is_empty(),"people shared homes");
+        for home in &homes {
+            assert!(home.most>=2&&!home.events.is_empty());
+            assert_eq!(home.living(),world.dwellings[home.dwelling.index()].tenants,"{}: who lives there is who the world has there",content.dwellings[home.dwelling.index()].name);
+            for tenancy in &home.tenancies {
+                if let Some((at,how))=tenancy.to {
+                    assert!(at>=tenancy.from&&at<=world.time);
+                    if how==Leaving::Died {assert!(matches!(world.players[tenancy.who.index()].life,Life::Dead {at:died,..} if died==at));}
+                }
+            }
+        }
+        // Everyone the world has in a shared home has a tenancy in it.
+        for (index,_) in world.dwellings.iter().enumerate().filter(|(_,state)|state.tenants.len()>=2) {
+            assert!(homes.iter().any(|home|home.dwelling.index()==index),"{} is shared and has a household",content.dwellings[index].name);
+        }
+    }
+}

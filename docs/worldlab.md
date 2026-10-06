@@ -605,8 +605,8 @@ to it. While a dialog is open the page behind is inert and does not scroll. The
 address names the topmost dialog, so `history.html#p0` (player 0) or `#e12` (kept
 fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
 `m` (creature), `k` (kind of item), `g` (a piece of gear), `s` (a followed count of
-food, drink, remedies or fish) and `w` (a notable work, by the chronicle event it is
-told at). An address may
+food, drink, remedies or fish), `w` (a notable work, by the chronicle event it is
+told at), `c` (a hunting company), `h` (a household) and `r` (a raid's company). An address may
 name a tab before the key (see below); without one it means the last tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
@@ -868,6 +868,57 @@ or a broken nerve as the day began, and whether they were drunk at any hour of
 it. The ground colours are four steps of the colour of a place (`data-ground`):
 safe ground, field, labyrinth, and a boss's room in the colour of its boss.
 
+### Who knew whom
+
+A person's sheet has a block of the **people who mattered** to them
+(`a2_analysis::ties`, `report/ties.rs`), ranked by what passed between the two and
+never by how often they met. Each kind of thing that passed counts its kind's
+authored significance, less the commoner that kind is in this world (as a notable
+work is weighed: times `(limit + 1) / (limit + times)`, the limit one for every
+ten people), and counts once more each time its count doubles; so the one rescue
+of a world outweighs any number of refusals in a world where everyone refuses
+everyone. Talk is counted and weighs nothing. What passes is read from chronicle
+events that name both: becoming friends, hunting in one party, a rescue and who
+was rescued, running and leaving someone on the ground, a fair trade, knowledge
+sold, a word kept or broken (to the other party of the agreement), a refusal,
+moving in and out of a shared home, mourning, tending wounds, a falsehood found
+out, an outing, a lesson, an heir named and a home left. Each is told from the
+side of the person whose sheet it is.
+
+- **The drawing**: the person in the middle and the first twelve round them, in
+  rank order clockwise from the top. A line's weight is the tie's and its colour
+  and stroke the sort of its weightiest part (friendship, care and company; one
+  party; a shared home; trade and promises kept; harm; loss), named in a legend of
+  the sorts drawn. A dot is a link to that person; a hollow one has died.
+- **The rows**: the first six, each with whether they are a friend, whether they
+  died and whether this one outlived them, how often the two talked; how this
+  person stands toward them now (warmth, trust and respect in the scales' words
+  and the day they last met, or that the record no longer keeps them); and the
+  three weightiest things that passed with how often and on which days, followed
+  by a chip for any notable work among them and for kept fights both were in.
+- **The groups they were of**: each company, household and raid, linked.
+
+How people stand is read through `ties::standings` and nowhere else in the page.
+
+A **group** has a sheet of its own. A company (`c` and the event id of its first
+hunt) is one exact roster that hunted in one party at least four times, each hunt
+one `party-hunt` event: who they are and how each stands, where they hunted and
+how often, the fights won, the kept fights of exactly these people, the other
+rosters that share two of them, and how it ended (still one party at the tab's
+moment, one of them died, one walked away from a party, or nobody did either and
+they have not hunted since). A household (`h` and the dwelling's id) is a home
+that has held two people at once: beds and rent, who lives there, every stay from
+when to when and how it ended (the twenty-four longest in a dormitory), and what
+else the chronicle tells of the home. Leaving a home nobody else lived in is not
+recorded, so such a stay says only the day by which they were gone. A raid's
+company (`r` and the raid's id) is whoever was at its muster: under whom, where,
+against what, after how many calls that mustered nobody, who walked away, how it
+came out, and the boss fight, which is what the company did together.
+
+After its chapters a tab lists its notable groups under `#groups`: the six
+companies with the most hunts, the six households the most people have lived in,
+and every raid that mustered.
+
 ### Words before numbers
 
 A number is shown only where the reader could act on it: col, a count, a level, a
@@ -925,9 +976,8 @@ fight, and back.
 A player sheet holds key facts (for the living, health, fatigue and stress as their
 scales' words), slotted skills each with its rank and word, the conditions carried
 (title, grade as a numeral where the condition is graded, hours left), habits with
-how far each has hold, the three people known best with warmth, trust and respect
-toward each, injuries carried, the kinds of fact they hold beliefs in, who they
-are, a work block and a living block (below), the life
+how far each has hold, injuries carried, the kinds of fact they hold beliefs in, who they
+are, a work block and a living block (below), the people who mattered to them (above), the life
 lifeline (above) and the life
 story as a dated timeline, the things of note they made and carried (above), the equipment they have on (weapon, armor, a made part
 if worn; what else they own is not equipment) and their pack when not empty. Significant battle beats in a life story or chapter
@@ -1019,7 +1069,7 @@ system: scales, light and dark color roles, components), `app.js` (the one small
 embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
 `codex.rs`, `fight.rs`, `board.rs` (the best in each field), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
-and living blocks of a person's sheet), `economy.rs` and `timeline.rs` (the run's timeline and a life's). The page follows the reader's color scheme and reduced-motion
+and living blocks of a person's sheet), `economy.rs`, `timeline.rs` (the run's timeline and a life's) and `ties.rs` (the people who mattered and the groups). The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.
 

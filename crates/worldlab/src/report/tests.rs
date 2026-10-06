@@ -10,6 +10,7 @@ mod board;
 mod economy;
 mod livelihood;
 mod things;
+mod ties;
 mod timeline;
 
 /// A real run of the shipped world with two tabs, and its page: seed 1 through four days,
