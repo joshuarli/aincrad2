@@ -455,6 +455,18 @@ impl<'a> Ctx<'a> {
         if !player.relations.is_empty() {
             let (seen,trades,dead)=(player.relations.iter().filter(|edge|edge.seen.is_some()).count(),player.relations.iter().filter(|edge|edge.occupation.is_some()).count(),player.relations.iter().filter(|edge|edge.dead).count());
             held_facts=held_facts.add("Knows of people",format!("{} known · where {seen} were last seen · what {trades} do · {dead} dead",player.relations.len()));
+            // And of the three they know best, what that is. How they stand toward each is told with the people who mattered to them.
+            let mut best:Vec<&a2_sim::state::Relationship>=player.relations.iter().filter(|edge|edge.familiarity.get()>0&&(edge.seen.is_some()||edge.occupation.is_some()||edge.dead)).collect();
+            best.sort_by_key(|edge|(std::cmp::Reverse(edge.friend),std::cmp::Reverse(edge.familiarity.get()),edge.to));
+            if !best.is_empty() {
+                held_facts=held_facts.add("Knows of them",best.iter().take(3).map(|edge|{
+                    let mut known=self.mention(Ref::Player(edge.to));
+                    if let Some(career)=edge.occupation {known.push_str(&format!(" · {}",self.mention(Term::Career(career))));}
+                    if let Some(seen)=edge.seen {known.push_str(&format!(" · last seen in {} on day {}",self.mention(Ref::Location(seen.at)),seen.time.day()));}
+                    if edge.dead {known.push_str(" · known to be dead");}
+                    known
+                }).collect::<Vec<_>>().join("<br>"));
+            }
         }
         // The map: where they have stood, and how many ways they have seen. None of it is a belief.
         let places:Vec<String>=player.map.places().map(|place|self.mention(Ref::Location(place))).collect();

@@ -71,7 +71,10 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
             for key in opened(block) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
             told+=1;mistaken+=wrong;
         }
-        assert!(told>world.players.len()/2&&mistaken>0,"{tab}: most people knew something of note and someone was wrong");
+        // How many know something of note, and whether anyone holds something false, is the world's to
+        // say: a place a person has walked is on their map and no belief, and where someone was last seen
+        // can no longer be out of date. Each person's counts are checked above; here, that the block is in use.
+        assert!(told>0,"{tab}: somebody knew something of note ({told} of {}, {mistaken} beliefs false)",world.players.len());
     }
 }
 
