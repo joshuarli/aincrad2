@@ -3,12 +3,15 @@ pack "world"
 // An address: taking a place, losing it, and who it went to.
 template "biography-home-taken" {
     text "Took {dwelling} in {location}."
+    many "Took {count} places in turn: {dwelling}, in {location}."
 }
 template "biography-evicted" {
     text "Was put out of {dwelling} in {location} with the rent unpaid."
+    many "Was put out of {dwelling} in {location} with the rent unpaid, {times} in all."
 }
 template "biography-home-inherited" {
     text "Was left {dwelling} in {location} and what was in it by {other}."
+    many "Was left {dwelling} in {location} and what was in them by {other}."
 }
 template "biography-home-left" {
     text "Left {dwelling} and everything in it to {other}."
@@ -20,9 +23,11 @@ template "biography-estate-sale" {
 // A household: who a person lived with, and how that ended.
 template "biography-household-joined" {
     text "Moved in with {others} at {dwelling} in {location}."
+    many "Moved in with {others} at {dwelling} in {location}, {count} moves in all."
 }
 template "biography-household-grew" {
     text "Was joined at {dwelling} in {location} by {others}."
+    many "Was joined at {dwelling} in {location} by {others}."
 }
 template "biography-store-emptied" {
     text "Left {dwelling} in {location} having emptied its store of what {others} kept there."

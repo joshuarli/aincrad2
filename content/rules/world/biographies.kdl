@@ -15,6 +15,65 @@ template "biography-opening-marked-afraid" {
     text "{background}, {traits}, {fear}"
 }
 
+// A template's `many` is how several of its kind in one life are told as one line. Each
+// token of `text` then stands for everything the single lines named, as a row; `{count}`
+// is how many there were and `{times}` how often.
+//
+// A row is joined by the two separators, and past its third name says how many more
+// there were. A count is said in a word where one is written here and in figures past
+// those; `{times}` is `biography-times` unless the number has a word of its own.
+template "biography-list-separator" {
+    text ", "
+}
+template "biography-list-last-separator" {
+    text " and "
+}
+template "biography-list-more" {
+    text "{listed} and {more} more"
+}
+template "biography-times" {
+    text "{count} times"
+}
+template "biography-times-2" {
+    text "twice"
+}
+template "biography-count-1" {
+    text "one"
+}
+template "biography-count-2" {
+    text "two"
+}
+template "biography-count-3" {
+    text "three"
+}
+template "biography-count-4" {
+    text "four"
+}
+template "biography-count-5" {
+    text "five"
+}
+template "biography-count-6" {
+    text "six"
+}
+template "biography-count-7" {
+    text "seven"
+}
+template "biography-count-8" {
+    text "eight"
+}
+template "biography-count-9" {
+    text "nine"
+}
+template "biography-count-10" {
+    text "ten"
+}
+template "biography-count-11" {
+    text "eleven"
+}
+template "biography-count-12" {
+    text "twelve"
+}
+
 template "biography-death" {
     text "Died in {location}."
 }
@@ -23,18 +82,27 @@ template "biography-death-misinformed" {
 }
 template "biography-other-death" {
     text "{other} died in {location}."
+    many "Was there for {count} deaths: {other}, in {location}."
 }
 template "biography-near-death" {
     text "Nearly died in {location}."
+    many "Had {count} close calls, in {location}."
 }
 template "biography-near-death-misinformed" {
     text "Nearly died in {location} after acting on misinformation."
+    many "Had {count} close calls after acting on misinformation, in {location}."
 }
 template "biography-career-turn" {
     text "Changed profession to {career} after {cause}."
+    many "Changed profession {times}: to {career}, after {cause}."
 }
-template "biography-trait-turn" {
-    text "After {cause}, {trait} {direction}."
+template "biography-trait-fell" {
+    text "After {cause}, {trait} decreased."
+    many "After {cause}, {trait} decreased."
+}
+template "biography-trait-rose" {
+    text "After {cause}, {trait} increased."
+    many "After {cause}, {trait} increased."
 }
 template "biography-cause-death" {
     text "{other}'s death"
@@ -53,42 +121,54 @@ template "biography-cause-other-close-call" {
 }
 template "biography-refusal" {
     text "Refused {other}'s proposal, citing an earlier broken promise."
+    many "Refused {count} proposals from people who had broken a promise before: {other}."
 }
 template "biography-rejected" {
     text "Had a proposal refused by {other}, who cited an earlier broken promise."
+    many "Had {count} proposals refused by people who remembered a broken promise: {other}."
 }
 template "biography-boss-clear" {
     text "Helped defeat the floor boss."
 }
 template "biography-boss-attempt" {
     text "Joined an attempt on the floor boss."
+    many "Joined {count} attempts on the floor boss."
 }
 template "biography-boss-surprise" {
     text "The raid faced an unexpected weapon from the floor boss."
+    many "The raid faced {count} unexpected weapons from the floor boss."
 }
 template "biography-retreat" {
     text "Withdrew from the floor boss encounter."
+    many "Withdrew from the floor boss encounter {times}."
 }
 template "biography-rescue" {
     text "Saved {other} during an encounter in {location}."
+    many "Saved {other} during encounters in {location}, {times} in all."
 }
 template "biography-rescued" {
     text "Was saved by {other} during an encounter in {location}."
+    many "Was saved by {other} during encounters in {location}, {times} in all."
 }
 template "biography-lasting-injury" {
     text "Came away from {location} with {injury}."
+    many "Came away from {location} with {count} lasting injuries: {injury}."
 }
 template "biography-abandoned" {
     text "Was left on the ground in {location} when {other} ran."
+    many "Was left on the ground in {location} when {other} ran, {times} in all."
 }
 template "biography-abandoner" {
     text "Ran from a fight in {location} and left {other} behind."
+    many "Ran from fights in {location} and left {other} behind, {times} in all."
 }
 template "biography-discovery" {
     text "Discovered a hidden place: {location}."
+    many "Discovered {count} hidden places: {location}."
 }
 template "biography-inheritance" {
     text "Recovered {other}'s belongings after their death."
+    many "Recovered the belongings of {other} after their deaths."
 }
 template "biography-specialist-smith" {
     text "Built a smithing practice serving several other players."
@@ -108,6 +188,7 @@ template "biography-ending-clear" {
 
 template "biography-part-maker" {
     text "Made {other} a part to wear where one had been lost, in {location}."
+    many "Made parts to wear for {other} where they had lost them, {count} in all."
 }
 template "biography-part-fitted" {
     text "Was fitted by {other} with a made part, in {location}, and fought with it after."
@@ -117,10 +198,13 @@ template "biography-part-own" {
 }
 template "biography-part-lost" {
     text "Had the made part knocked away in a fight in {location}."
+    many "Had made parts knocked away in fights in {location}, {times} in all."
 }
 template "biography-treated" {
     text "Had wounds set and dressed by {other} in {location}."
+    many "Had wounds set and dressed by {other} in {location}, {times} in all."
 }
 template "biography-loot-claim" {
     text "Did most of the killing in {location} and watched the prize go to {other}."
+    many "Did most of the killing in {location} and watched the prize go to {other}, {times} in all."
 }

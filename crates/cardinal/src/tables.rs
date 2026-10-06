@@ -269,7 +269,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "memory"=>pack.memory_kinds.push(MemoryKindDef{id:MemoryKindId(r.own()?),name:name()?}),
             "commitment"=>pack.commitment_kinds.push(CommitmentKindDef{name:name()?,grace_minutes:r.n("grace-minutes")?}),
             "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?}),
-            "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?}),
+            "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?,many:text(node,"many")}),
             "storylet"=>{
                 let kind=match r.s("kind")?.as_str(){"offer"=>StoryletKind::Offer,"observe"=>StoryletKind::Observe,_=>return Err(source.error("storylet kind must be offer or observe"))};
                 let mut roles=Vec::new();for role in children(node).iter().filter(|node|node.name()=="role") {let selector=registry(&r,"selector",property_string(&r,role,"from")?.to_owned(),&mut pack.registry_refs.selectors)?;let requires=children(role).iter().filter(|node|node.name()=="require").map(|node|registry(&r,"predicate",string(node,0).ok_or_else(||source.error("require needs predicate"))?.to_owned(),&mut pack.registry_refs.predicates)).collect::<Result<_>>()?;roles.push(StoryletRoleDef{name:string(role,0).ok_or_else(||source.error("role requires name"))?.to_owned(),selector,requires});}
@@ -628,7 +628,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","rung"],
-        "template"=>&["text"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
+        "template"=>&["text","many"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
     let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with"];
@@ -654,7 +654,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
         let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded","cast"];
-        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","potion","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by"];
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         // A scale's quantity is what it measures, in words; elsewhere a quantity is a count.
         if (string_fields.contains(&name) || (name=="quantity" && source.category()=="scale")) && (child.entries().iter().filter(|entry|entry.name().is_none()).count()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}

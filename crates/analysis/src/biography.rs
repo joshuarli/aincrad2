@@ -10,6 +10,8 @@ mod fare;
 
 // This is a display ceiling, never a target number of beats for a life.
 pub const MAX_BIOGRAPHY_LINES:usize=12;
+// How many of a row of people, places or things a line names before it says how many more there were.
+const MAX_LISTED:usize=3;
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct BiographyLine {
@@ -21,7 +23,6 @@ pub struct BiographyLine {
     pub evidence:Vec<EventId>,
 }
 impl BiographyLine {
-    fn new(from:SimTime,to:SimTime,told:Told,evidence:Vec<EventId>)->Self {Self {from,to,text:told.text,mentions:told.mentions,evidence}}
     pub fn render(&self,why:bool)->String {
         let days=if self.from.day()==self.to.day(){format!("Day {}",self.from.day())}else{format!("Days {}–{}",self.from.day(),self.to.day())};
         let mut line=format!("{days} · {}",self.text);
@@ -52,9 +53,13 @@ impl BiographyIndex {
             for actor in actors {events[actor.index()].push((event,scores[index]));}
             if let Some(commitment)=event.commitment {commitments.entry(commitment).or_default().push(event);}
         }
-        let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template.text.as_str())).collect();
+        let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let context=Context {world,content,templates,by_id,commitments,promoted,clears:crate::floors::clears(world,content)};
-        let players=events.iter().enumerate().map(|(index,events)|context.life(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
+        let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
+        // How common a kind of line is in this world: the lives that could be told it, however often each could.
+        let mut holders=BTreeMap::<String,usize>::new();
+        for life in &lives {for shape in life.iter().map(|candidate|shape(&candidate.line)).collect::<BTreeSet<_>>() {*holders.entry(shape).or_default()+=1;}}
+        let players=lives.into_iter().map(|life|select(context.merged(life,&holders),world.players.len())).collect();
         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
         Self {players,openings}
     }
@@ -68,9 +73,49 @@ impl BiographyIndex {
 enum Emphasis {Recognition,Consequence,CausalConsequence,Death}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Home,Household,Ending,Table,Cup,Craft,Nerve,Living,Company}
-struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
+/// A line before the life is chosen: what it says, and the template and values it was said
+/// with, so that several of one kind in one life can be said as one. `kind` is that
+/// template's name, and is what the line is counted as when a world's lives are compared.
+struct Telling {line:BiographyLine,kind:&'static str,values:Vec<(&'static str,Told)>}
+impl std::ops::Deref for Telling {type Target=BiographyLine;fn deref(&self)->&BiographyLine {&self.line}}
+impl std::ops::DerefMut for Telling {fn deref_mut(&mut self)->&mut BiographyLine {&mut self.line}}
+struct Candidate {line:Telling,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
+/// What a line says with the people and the figures taken out: the kind of line it is when
+/// the lives of a world are compared, so that the same sentence about someone else, or with
+/// another count, is the same kind.
+fn shape(line:&BiographyLine)->String {
+    let mut shape=String::new();let mut at=0;
+    for mention in line.mentions.iter().filter(|mention|matches!(mention.entity,Entity::Player(_))) {shape.push_str(&line.text[at..mention.range.start]);at=mention.range.end;}
+    shape.push_str(&line.text[at..]);shape.retain(|letter|!letter.is_ascii_digit());shape
+}
+/// A line that could be told of a life, with how many of the world's lives could be told one of its kind.
+struct Weighed {candidate:Candidate,held:usize}
+/// What a life tells of everything that could be told of it.
+///
+/// The rarest kind of line is told first, and significance orders only lines equally rare.
+/// A kind that one life in so many has is then told only among a life's first so many
+/// lines: one in ten among the first ten, one in three among the first three, and what
+/// more than half the lives have only where nothing else is told. What must be told is
+/// told first whatever it is. Two lines of a theme at most keep one part of a life from
+/// crowding out the rest. Nothing is added to fill spare space.
+fn select(mut candidates:Vec<Weighed>,lives:usize)->Vec<BiographyLine> {
+    candidates.sort_by_key(|Weighed {candidate,held}|(std::cmp::Reverse(candidate.mandatory),*held,std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
+    let mut selected:Vec<BiographyLine>=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();
+    let mut themes=BTreeMap::<Theme,usize>::new();
+    for Weighed {candidate,held} in candidates {
+        if selected.len()==MAX_BIOGRAPHY_LINES{break;}
+        if !candidate.mandatory {
+            if themes.get(&candidate.theme).is_some_and(|count|*count>=2)||held*(selected.len()+1)>lives{continue;}
+            if !candidate.line.evidence.is_empty()&&candidate.line.evidence.iter().all(|id|covered.contains(id))||texts.contains(&candidate.line.text){continue;}
+        }
+        texts.insert(candidate.line.text.clone());covered.extend(candidate.line.evidence.iter().copied());*themes.entry(candidate.theme).or_default()+=1;selected.push(candidate.line.line);
+    }
+    selected.sort_by_key(|line|(line.from,line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));selected
+}
+/// What a line read out of a kept fight is counted as: it is the narrator's sentence and comes of no template here.
+const KEPT_FIGHT:&str="kept-fight";
 struct Context<'a> {
-    world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
+    world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a a2_content::TemplateDef>,
     by_id:BTreeMap<EventId,&'a ChronicleEvent>,commitments:BTreeMap<a2_base::ids::CommitmentId,Vec<&'a ChronicleEvent>>,
     promoted:&'a [crate::fights::Promoted],
     /// The floors completed by the time of this history, in the order they fell.
@@ -78,9 +123,11 @@ struct Context<'a> {
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
+    fn authored(&self,name:&str)->&a2_content::TemplateDef {self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"))}
     /// The template with each `{token}` replaced by its value, which keeps what it names.
-    fn template(&self,name:&str,values:&[(&str,Told)])->Told {
-        let mut rest:&str=self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"));
+    fn template(&self,name:&str,values:&[(&str,Told)])->Told {self.filled(name,&self.authored(name).text,values)}
+    fn filled(&self,name:&str,text:&str,values:&[(&str,Told)])->Told {
+        let mut rest=text;
         let mut told=Told::default();
         while let Some(open)=rest.find('{') {
             told.push(&rest[..open]);
@@ -90,6 +137,62 @@ impl Context<'_> {
             rest=&rest[close+1..];
         }
         told.push(rest);told
+    }
+    /// A line said with `template`, which is the kind it is counted as.
+    fn told(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>,evidence:Vec<EventId>)->Telling {
+        let told=self.template(template,&values);
+        Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence},kind:template,values}
+    }
+    /// A count as the pack says it: in a word where it has one for the number, and in figures past those.
+    fn count(&self,count:usize)->Told {self.templates.get(format!("biography-count-{count}").as_str()).map_or_else(||count.to_string().into(),|word|word.text.as_str().into())}
+    /// How often, as the pack says it: in a word of its own where it has one, and by the count otherwise.
+    fn times(&self,count:usize)->Told {
+        match self.templates.get(format!("biography-times-{count}").as_str()) {Some(word)=>word.text.as_str().into(),None=>self.template("biography-times",&[("{count}",self.count(count))])}
+    }
+    /// A row of people, places or things as the pack joins one: the first few by name, then how many more.
+    fn list(&self,parts:impl IntoIterator<Item=Told>)->Told {
+        let mut parts:Vec<Told>=parts.into_iter().collect();
+        let more=parts.len().saturating_sub(MAX_LISTED);parts.truncate(MAX_LISTED);
+        // The last of a row is joined differently, unless the row goes on to a count of the rest.
+        let last=if more>0 {parts.len()} else {parts.len().saturating_sub(1)};
+        let mut listed=Told::default();
+        for (index,part) in parts.into_iter().enumerate() {
+            if index>0 {listed.push(self.template(if index==last {"biography-list-last-separator"} else {"biography-list-separator"},&[]));}
+            listed.push(part);
+        }
+        if more>0 {self.template("biography-list-more",&[("{listed}",listed),("{more}",self.count(more))])} else {listed}
+    }
+    /// Several lines of one kind in one life said as one, where the kind has a counted form:
+    /// from the first of them to the last and resting on all of them. Each thing the single
+    /// lines named is named once, as a row; `{count}` and `{times}` say how many there were.
+    /// A line that must be told stands alone. The one line is as rare as the rarest of what
+    /// it gathers: `holders` is how many lives could be told each kind of single line.
+    fn merged(&self,candidates:Vec<Candidate>,holders:&BTreeMap<String,usize>)->Vec<Weighed> {
+        let mut kinds=BTreeMap::<&'static str,Vec<Candidate>>::new();let mut out=Vec::new();
+        let held=|candidate:&Candidate|holders[&shape(&candidate.line)];
+        for candidate in candidates {
+            if candidate.mandatory||self.templates.get(candidate.line.kind).is_none_or(|template|template.many.is_none()) {out.push(Weighed {held:held(&candidate),candidate});} else {kinds.entry(candidate.line.kind).or_default().push(candidate);}
+        }
+        for (kind,mut several) in kinds {
+            let rarest=several.iter().map(held).min().expect("a kind gathered has a line");
+            if several.len()==1 {out.extend(several.pop().map(|candidate|Weighed {candidate,held:rarest}));continue;}
+            several.sort_by_key(|candidate|(candidate.line.from,candidate.line.evidence.clone()));
+            let mut tokens:Vec<&'static str>=Vec::new();
+            for (token,_) in several.iter().flat_map(|candidate|&candidate.line.values) {if !tokens.contains(token) {tokens.push(token);}}
+            let mut values:Vec<(&'static str,Told)>=tokens.into_iter().map(|token|{
+                let mut named:Vec<Told>=Vec::new();
+                for value in several.iter().filter_map(|candidate|candidate.line.values.iter().find(|(known,_)|*known==token)) {if !named.iter().any(|known|known.text==value.1.text) {named.push(value.1.clone());}}
+                (token,self.list(named))
+            }).collect();
+            values.push(("{count}",self.count(several.len())));values.push(("{times}",self.times(several.len())));
+            let told=self.filled(kind,self.authored(kind).many.as_deref().expect("only a kind with a counted form is gathered"),&values);
+            let mut evidence=Vec::new();
+            for id in several.iter().flat_map(|candidate|&candidate.line.evidence) {if !evidence.contains(id) {evidence.push(*id);}}
+            let (from,to)=(several.iter().map(|candidate|candidate.line.from).min().expect("several lines"),several.iter().map(|candidate|candidate.line.to).max().expect("several lines"));
+            out.push(Weighed {held:rarest,candidate:Candidate {line:Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence},kind,values},
+                emphasis:several.iter().map(|candidate|candidate.emphasis).max().expect("several lines"),theme:several[0].theme,score:several.iter().map(|candidate|candidate.score).max().expect("several lines"),mandatory:false}});
+        }
+        out
     }
     fn player(&self,player:PlayerId)->Told {Told::naming(history::player_name(self.world,self.content,player),Entity::Player(player))}
     /// Who a person was, in one line: the life they had outside, the two things most marked
@@ -110,7 +213,7 @@ impl Context<'_> {
             }
         }
         for held in [&mut marked,&mut fears] {held.sort_by_key(|(level,kind,_)|(std::cmp::Reverse(*level),*kind));}
-        let traits=Told::join(marked.into_iter().take(2).map(|(_,_,told)|told)," and ");
+        let traits=self.list(marked.into_iter().take(2).map(|(_,_,told)|told));
         let fear=fears.into_iter().next().map(|(_,_,told)|told);
         let template=match (traits.text.is_empty(),fear.is_some()) {(false,true)=>"biography-opening-marked-afraid",(false,false)=>"biography-opening-marked",(true,true)=>"biography-opening-afraid",(true,false)=>"biography-opening"};
         self.template(template,&[("{background}",character::first_line(content,person.sheet.background,person.sheet.age).into()),("{traits}",traits),("{fear}",fear.unwrap_or_default())])
@@ -118,7 +221,7 @@ impl Context<'_> {
     /// The named place an event of a home is about, which such an event carries as its value.
     fn dwelling(&self,event:&ChronicleEvent)->Told {self.content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name.as_str().into()}
     /// Everyone an event names but `player`, in the order it names them.
-    fn others(&self,event:&ChronicleEvent,player:PlayerId)->Told {Told::join(event.actors.iter().filter(|actor|**actor!=player).map(|actor|self.player(*actor))," and ")}
+    fn others(&self,event:&ChronicleEvent,player:PlayerId)->Told {self.list(event.actors.iter().filter(|actor|**actor!=player).map(|actor|self.player(*actor)))}
     /// What a recipe makes, named as the thing it is where it is one.
     fn made(&self,recipe:i32)->Told {
         match usize::try_from(recipe).ok().and_then(|id|self.content.recipes.get(id)).map(|recipe|recipe.makes) {
@@ -140,17 +243,17 @@ impl Context<'_> {
         let best=made.iter().rposition(|count|*count>0)?+1;
         let fare=matches!(a2_sim::life::crafting::CRAFTS[craft],a2_content::runtime::SkillName::Cooking|a2_content::runtime::SkillName::Mixing);
         let grade=self.content.grade_word(if fare {ScaleName::FareGrade}else{ScaleName::GearGrade},i32::try_from(best).expect("a grade fits"));
-        let told=self.template("biography-maker",&[("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{count}",count.to_string().into()),("{grade}",grade.into())]);
         let until=match person.life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at};
-        Some(Candidate {line:BiographyLine::new(person.mind.career_since.min(until),until,told,Vec::new()),emphasis:Emphasis::Recognition,theme:Theme::Craft,score:i64::from(count),mandatory:false})
+        let line=self.told(person.mind.career_since.min(until),until,"biography-maker",vec![("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{count}",count.to_string().into()),("{grade}",grade.into())],Vec::new());
+        Some(Candidate {line,emphasis:Emphasis::Recognition,theme:Theme::Craft,score:i64::from(count),mandatory:false})
     }
     fn place(&self,location:a2_base::ids::LocationId)->Told {Told::naming(&self.content.locations[location.index()].name,Entity::Location(location))}
-    fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,Told)])->BiographyLine {
+    fn point(&self,event:&ChronicleEvent,template:&'static str,extra:&[(&'static str,Told)])->Telling {
         let mut values=vec![("{location}",self.place(event.location)),("{value}",event.value.to_string().into())];
         // A line may say which floor it happened on, when the place is a floor's.
         if let Some(floor)=crate::floors::of_location(self.content,event.location) {values.push(("{floor}",floor.number.to_string().into()));}
         values.extend_from_slice(extra);
-        BiographyLine::new(event.time,event.time,self.template(template,&values),vec![event.id])
+        self.told(event.time,event.time,template,values,vec![event.id])
     }
     fn alive_at(&self,player:PlayerId,event:&ChronicleEvent)->bool {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
@@ -170,7 +273,7 @@ impl Context<'_> {
         }
         causes.sort_by_key(|event|(event.time,event.id));causes
     }
-    fn turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(BiographyLine,Emphasis,Theme)> {
+    fn turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Emphasis,Theme)> {
         let kind=self.kind(event);let primary=event.actors.first().copied()?;
         let personal=primary==player;
         match kind {
@@ -198,7 +301,7 @@ impl Context<'_> {
                 }else{
                     if event.value==0{return None;}
                     let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&self.content.traits[trait_.index()].title.to_lowercase(),Entity::Trait(*trait_))),_=>None}).expect("trait change records its affected trait");
-                    ("biography-trait-turn",vec![("{trait}",trait_),("{direction}",if event.value<0{"decreased"}else{"increased"}.into()),("{cause}",cause_text)],Theme::Personality)
+                    (if event.value<0 {"biography-trait-fell"} else {"biography-trait-rose"},vec![("{trait}",trait_),("{cause}",cause_text)],Theme::Personality)
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
             }
@@ -313,8 +416,8 @@ impl Context<'_> {
         let (taken_up,score)=events.iter().find(|(event,_)|self.kind(event)=="career-change"&&event.actors.first()==Some(&player)&&event.value==i32::from(trade.0))?;
         let last=match person.life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at};
         let passed=u32::from(angling.sold)+u32::from(angling.traded);
-        let told=self.template(if passed>0 {"biography-angler-sold"} else {"biography-angler"},&[("{hours}",angling.hours.to_string().into()),("{caught}",angling.caught.to_string().into()),("{passed}",passed.to_string().into())]);
-        Some(Candidate {line:BiographyLine::new(taken_up.time,last,told,Vec::new()),emphasis:Emphasis::Recognition,theme:Theme::Career,score:*score,mandatory:false})
+        let line=self.told(taken_up.time,last,if passed>0 {"biography-angler-sold"} else {"biography-angler"},vec![("{hours}",angling.hours.to_string().into()),("{caught}",angling.caught.to_string().into()),("{passed}",passed.to_string().into())],Vec::new());
+        Some(Candidate {line,emphasis:Emphasis::Recognition,theme:Theme::Career,score:*score,mandatory:false})
     }
     /// The kind of item an event's value names, the chest it names, and the kind of the one item it is about.
     fn named_kind(&self,event:&ChronicleEvent)->Told {let kind=a2_base::ids::ItemKindId(u16::try_from(event.value).expect("the event names a kind of item"));Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind))}
@@ -322,7 +425,7 @@ impl Context<'_> {
     fn book(&self,event:&ChronicleEvent)->Told {let kind=self.world.items[event.item.expect("the event is about a book").index()].kind;Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind))}
     /// The turns of a life that nerve and leisure tell: a nerve broken and mended, a
     /// mourning, a way of life come by or lost, and time spent with someone or without.
-    fn leisure_turn(&self,event:&ChronicleEvent,player:PlayerId,kind:&str,primary:PlayerId)->Option<(BiographyLine,Emphasis,Theme)> {
+    fn leisure_turn(&self,event:&ChronicleEvent,player:PlayerId,kind:&str,primary:PlayerId)->Option<(Telling,Emphasis,Theme)> {
         let personal=primary==player;
         let second=event.actors.get(1).copied();
         // Of two who did a thing together, the other one.
@@ -356,17 +459,34 @@ impl Context<'_> {
     fn favourite(&self,player:PlayerId)->Option<Candidate> {
         let (pastime,_,last_day)=self.world.players[player.index()].leisure.favourite(self.content)?;
         let when=SimTime((last_day*a2_base::time::MINUTES_PER_DAY).saturating_sub(a2_base::time::T0_MINUTE_OF_DAY));
-        let told=self.template("biography-pastime",&[("{pastime}",self.content.pastimes[pastime.index()].title.to_lowercase().into())]);
-        Some(Candidate {line:BiographyLine::new(when,when,told,Vec::new()),emphasis:Emphasis::Recognition,theme:Theme::Living,score:0,mandatory:false})
+        let line=self.told(when,when,"biography-pastime",vec![("{pastime}",self.content.pastimes[pastime.index()].title.to_lowercase().into())],Vec::new());
+        Some(Candidate {line,emphasis:Emphasis::Recognition,theme:Theme::Living,score:0,mandatory:false})
     }
-    fn life(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)],detections:&[Detection])->Vec<BiographyLine> {
+    /// Everything that could be told of one life, before any of it is chosen.
+    fn candidates(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)],detections:&[Detection])->Vec<Candidate> {
         if events.is_empty(){return Vec::new();}
         let mut candidates=Vec::new();
         candidates.extend(self.favourite(player));
+        // A way of life come by and then lost is one turn of a life, told from the one day to the
+        // other, and not two. Each loss is paired with the earning before it of the same trait.
+        let mut held=BTreeMap::<i32,&ChronicleEvent>::new();let mut passed=BTreeMap::<EventId,&ChronicleEvent>::new();let mut ended=BTreeSet::new();
+        for (event,_) in events.iter().filter(|(event,_)|event.actors.first()==Some(&player)) {
+            match self.kind(event) {
+                "lifestyle-earned"=>{held.insert(event.value,event);}
+                "lifestyle-lost"=>if let Some(earned)=held.remove(&event.value) {passed.insert(event.id,earned);ended.insert(earned.id);},
+                _=>{},
+            }
+        }
         for (event,score) in events {
             // A death is always told, and so is each floor's fall for whoever was in the room:
             // two floors' falls read alike and are still two days of a life.
             let mandatory=self.kind(event)=="death"&&event.actors.first()==Some(&player)||self.clears.iter().any(|clear|clear.event==event.id);
+            if ended.contains(&event.id) {continue;}
+            if let Some(earned)=passed.get(&event.id) {
+                let Some(way)=usize::try_from(event.value).ok().and_then(|id|self.content.traits.get(id)) else{continue;};
+                let line=self.told(earned.time,event.time,"biography-lifestyle-passed",vec![("{trait}",Told::naming(&way.title.to_lowercase(),Entity::Trait(way.id)))],vec![earned.id,event.id]);
+                candidates.push(Candidate {line,emphasis:Emphasis::Recognition,theme:Theme::Living,score:*score,mandatory});continue;
+            }
             if let Some((line,emphasis,theme))=self.turn(event,player) {candidates.push(Candidate {line,emphasis,theme,score:*score,mandatory});}
         }
         let mut recognized=BTreeMap::<&str,&Detection>::new();
@@ -380,14 +500,13 @@ impl Context<'_> {
             let Some(first)=evidence.iter().min_by_key(|event|(event.time,event.id))else{continue;};
             let last=evidence.iter().max_by_key(|event|(event.time,event.id)).expect("story has evidence");
             let (template,sustained)=match detection.pattern.as_str() {"specialist-smith"=>("biography-specialist-smith",true),"information-broker"=>("biography-information-broker",true),"recurring-party"=>("biography-recurring-party",true),_=>("biography-hidden-knowledge",false)};
-            let companions=Told::join(detection.actors.iter().filter(|id|**id!=player).map(|id|self.player(*id))," and ");
-            let told=self.template(template,&[("{companions}",companions)]);
-            candidates.push(Candidate {line:BiographyLine::new(if sustained{first.time}else{last.time},last.time,told,detection.evidence.clone()),emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(definition.weight),mandatory:false});
+            let companions=self.list(detection.actors.iter().filter(|id|**id!=player).map(|id|self.player(*id)));
+            candidates.push(Candidate {line:self.told(if sustained{first.time}else{last.time},last.time,template,vec![("{companions}",companions)],detection.evidence.clone()),emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(definition.weight),mandatory:false});
         }
         candidates.extend(self.maker(player));
         // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
         for told in self.promoted.iter().filter(|told|told.player==player) {
-            candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
+            candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},kind:KEPT_FIGHT,values:Vec::new()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
         }
         candidates.extend(self.angler(player,events));
         candidates.extend(self.fare_lines(player));
@@ -400,26 +519,9 @@ impl Context<'_> {
             let Some(cleared)=self.by_id.get(&clear.event).copied() else{continue;};
             if !self.alive_at(player,cleared)||cleared.actors.contains(&player){continue;}
             let evidence=ending.filter(|ended|ended.time==clear.time).map_or(clear.event,|ended|ended.id);
-            candidates.push(Candidate {line:BiographyLine::new(clear.time,clear.time,self.template("biography-ending-clear",&[("{floor}",clear.floor.to_string().into())]),vec![evidence]),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
+            candidates.push(Candidate {line:self.told(clear.time,clear.time,"biography-ending-clear",vec![("{floor}",clear.floor.to_string().into())],vec![evidence]),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
         }
-        candidates.sort_by_key(|candidate|(std::cmp::Reverse(candidate.mandatory),std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
-        let mut selected=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();
-        let mut themes=BTreeMap::<Theme,usize>::new();let mut deferred=Vec::new();
-        // One establishing beat and one consequence per theme prevent repetition from
-        // crowding out distinct turning points. Nothing is added to fill spare space.
-        for candidate in candidates {
-            if selected.len()==MAX_BIOGRAPHY_LINES{break;}
-            if !candidate.mandatory&&themes.contains_key(&candidate.theme){deferred.push(candidate);continue;}
-            if !candidate.mandatory&&(!candidate.line.evidence.is_empty()&&candidate.line.evidence.iter().all(|id|covered.contains(id))||texts.contains(&candidate.line.text)){continue;}
-            texts.insert(candidate.line.text.clone());covered.extend(candidate.line.evidence.iter().copied());*themes.entry(candidate.theme).or_default()+=1;selected.push(candidate.line);
-        }
-        for candidate in deferred {
-            if selected.len()==MAX_BIOGRAPHY_LINES{break;}
-            if themes.get(&candidate.theme).is_some_and(|count|*count>=2){continue;}
-            if !candidate.line.evidence.is_empty()&&candidate.line.evidence.iter().all(|id|covered.contains(id))||texts.contains(&candidate.line.text){continue;}
-            texts.insert(candidate.line.text.clone());covered.extend(candidate.line.evidence.iter().copied());*themes.entry(candidate.theme).or_default()+=1;selected.push(candidate.line);
-        }
-        selected.sort_by_key(|line|(line.from,line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));selected
+        candidates
     }
 }
 
@@ -431,7 +533,8 @@ mod tests {
 
     fn fixture()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=4;
+        // Enough lives that what happens to one or two of them is rare in the world.
+        content.population.count=40;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
@@ -487,13 +590,11 @@ mod tests {
         let (mut content,mut world)=fixture();world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
         world.players[1].name=a2_base::ids::NameId(1);world.players[2].name=a2_base::ids::NameId(2);
         for day in 1..6 {world.chronicle.push(recorded(&content,day-1,day*1440,"party-hunt",&[0,1,2],1));}
-        world.chronicle.push(recorded(&content,5,6*1440,"near-death",&[0],100));
-        world.chronicle.push(recorded(&content,6,7*1440,"near-death",&[0],10));world.time=SimTime(8*1440);
-        let mut scores=vec![100;world.chronicle.len()];scores[6]=500;
-        let biography=BiographyIndex::new(&world,&content,&scores);let lines=biography.lines(PlayerId(0));
+        world.chronicle.push(recorded(&content,5,7*1440,"near-death",&[0],10));world.time=SimTime(8*1440);
+        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
         let arc=lines.iter().find(|line|line.evidence.len()==5).unwrap();
         assert_eq!((arc.from.day(),arc.to.day()),(1,5));assert!(arc.render(false).starts_with("Days 1–5"));
-        let close_call=lines.iter().find(|line|line.evidence.first()==Some(&EventId(6))).unwrap();
+        let close_call=lines.iter().find(|line|line.evidence.first()==Some(&EventId(5))).unwrap();
         assert_eq!(close_call.from,SimTime(7*1440));assert_eq!(close_call.from,close_call.to);
         assert!(close_call.render(false).starts_with("Day 7"));
         assert!(lines.iter().all(|line|!line.text.contains("Shun Ito")));
@@ -606,6 +707,87 @@ mod tests {
     }
 
     #[test]
+    fn a_kind_of_line_most_lives_have_gives_way_to_one_few_have() {
+        let (content,mut world)=fixture();
+        let mut id=0;
+        let mut record=|world:&mut World,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,id,kind,actors,10));id+=1;EventId(id-1)};
+        // Three lives in four have had a close call and found a view. One of them has sparred as well, and been left waiting.
+        let mut common=Vec::new();
+        for player in 0..30 {common.push((record(&mut world,"near-death",&[player]),record(&mut world,"vista-found",&[player])));}
+        let (bout,waited)=(record(&mut world,"spar",&[0,39]),record(&mut world,"outing-broken",&[38,0]));
+        // Someone has the view and nothing else.
+        let view=record(&mut world,"vista-found",&[30]);
+        world.time=SimTime(100);
+        // What most lives have is recorded as mattering most, and what few have as mattering least.
+        let scores:Vec<i64>=world.chronicle.iter().map(|event|if [bout,waited].contains(&event.id) {1} else {9999}).collect();
+        let lives=BiographyIndex::new(&world,&content,&scores);
+        let stands=|player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.evidence.clone()).collect::<Vec<_>>();
+        // The two rare lines are told, and after them there is no room for what three lives in four have.
+        assert_eq!(stands(0),[vec![bout],vec![waited]]);
+        // A life with only what is common opens on one such line and has no room for a second.
+        assert_eq!(stands(7),[vec![common[7].0]]);
+        assert_eq!(stands(30),[vec![view]]);
+        // Rarity decides before significance does within a theme too: the two rarest of three, whatever they scored.
+        let kept=record(&mut world,"outing-kept",&[0,1]);
+        for other in 2..20 {record(&mut world,"outing-kept",&[other,other+20]);}
+        let scores:Vec<i64>=world.chronicle.iter().map(|event|if [bout,waited].contains(&event.id) {1} else {9999}).collect();
+        let lives=BiographyIndex::new(&world,&content,&scores);
+        let told:Vec<_>=lives.lines(PlayerId(0)).iter().map(|line|line.evidence.clone()).collect();
+        assert!(told.contains(&vec![bout])&&told.contains(&vec![waited])&&!told.contains(&vec![kept]),"{told:?}");
+    }
+
+    #[test]
+    fn several_of_one_kind_in_a_life_are_told_as_one_counted_line() {
+        let (mut content,mut world)=fixture();
+        for (player,name) in ["Shun Ito","Riku Sasaki","Mio Abe","Kota Mori","Hina Sato","Sota Kimura"].into_iter().enumerate() {world.players[player].name=a2_base::ids::NameId(u16::try_from(player).unwrap());content.names[player]=name.into();}
+        // Four people broke a promise to the first, who then turned down five proposals: two of them from the same one.
+        for other in 1..=4 {world.chronicle.push(recorded(&content,other-1,other*1440,"commitment-broken",&[other,0],0));}
+        for (at,proposer) in [1,2,2,3,4].into_iter().enumerate() {
+            let at=u32::try_from(at).unwrap();
+            let mut refusal=recorded(&content,4+at,(10+at)*1440,"commitment-refused",&[0,proposer],0);
+            refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(proposer-1)),weight:-100});world.chronicle.push(refusal);
+        }
+        // One refusal of another kind stands alone, told as a single one is.
+        let mut alone=recorded(&content,9,20*1440,"commitment-refused",&[5,1],0);
+        alone.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:-100});
+        world.chronicle.insert(1,recorded(&content,10,1440,"commitment-broken",&[1,5],0));alone.reasons[0].reference=ReasonRef::Event(EventId(10));world.chronicle.push(alone);
+        world.time=SimTime(30*1440);
+        let lives=index(&world,&content);
+        let lines=lives.lines(PlayerId(0));
+        assert_eq!(lines.len(),1,"{lines:?}");
+        let line=&lines[0];
+        // From the first to the last, resting on each refusal and on the promise broken before it.
+        assert_eq!((line.from.day(),line.to.day()),(10,14));
+        assert_eq!(line.evidence,[4,0,5,1,6,7,2,8,3].map(EventId));
+        // The count is said in the pack's word for it, each person once, and past the third how many more.
+        assert!(line.text.contains("five"),"{}",line.text);
+        assert!(line.text.contains("Riku Sasaki, Mio Abe, Kota Mori and one more"),"{}",line.text);
+        assert_eq!(line.text.matches("Mio Abe").count(),1);assert!(!line.text.contains("Hina Sato"));
+        // Each name is still a name a page can link.
+        assert_eq!(line.mentions.iter().map(|mention|(&line.text[mention.range.clone()],mention.entity)).collect::<Vec<_>>(),[("Riku Sasaki",Entity::Player(PlayerId(1))),("Mio Abe",Entity::Player(PlayerId(2))),("Kota Mori",Entity::Player(PlayerId(3)))]);
+        let single=lives.lines(PlayerId(5));
+        assert_eq!(single.len(),1);assert_eq!((single[0].from,single[0].evidence.clone()),(single[0].to,vec![EventId(9),EventId(10)]));
+        assert_ne!(shape(&single[0]),shape(line),"one refusal and five are worded differently");
+        // Those turned away have it from their side: whoever was turned away twice, by one person or by two, in one line.
+        assert_eq!(lives.lines(PlayerId(1)).iter().map(|line|line.evidence.clone()).collect::<Vec<_>>(),[[4,0,9,10].map(EventId).to_vec()]);
+        assert_eq!(lives.lines(PlayerId(2)).iter().map(|line|line.evidence.clone()).collect::<Vec<_>>(),[[5,1,6].map(EventId).to_vec()]);
+        assert_eq!(lives.lines(PlayerId(3)).iter().map(|line|(line.from==line.to,line.evidence.clone())).collect::<Vec<_>>(),[(true,[7,2].map(EventId).to_vec())]);
+    }
+
+    #[test]
+    fn a_way_of_life_come_by_and_lost_is_one_turn_and_one_kept_is_another() {
+        let (content,mut world)=fixture();
+        let way=|name:&str|i32::from(content.traits.iter().find(|def|def.name==name).unwrap().id.0);
+        world.chronicle=vec![recorded(&content,0,1440,"lifestyle-earned",&[0],way("bath-regular")),recorded(&content,1,2*1440,"lifestyle-earned",&[0],way("angler")),
+            recorded(&content,2,5*1440,"lifestyle-lost",&[0],way("bath-regular")),recorded(&content,3,6*1440,"lifestyle-earned",&[0],way("bath-regular"))];
+        world.time=SimTime(9*1440);
+        let lives=index(&world,&content);
+        // The bath was a habit from the first day to the fifth, and again from the sixth; the line by the water was kept.
+        assert_eq!(lives.lines(PlayerId(0)).iter().map(|line|(line.from.day(),line.to.day(),line.evidence.clone())).collect::<Vec<_>>(),
+            [(1,5,vec![EventId(0),EventId(2)]),(2,6,vec![EventId(1),EventId(3)])]);
+    }
+
+    #[test]
     fn rescue_receipts_cast_the_saved_member_before_the_rescuer() {
         let (mut content,mut world)=fixture();
         world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
@@ -654,19 +836,19 @@ mod tests {
         let biography=index(&world,&content);assert!(biography.lines(PlayerId(0)).is_empty());
     }
     #[test]
-    fn crowded_lives_keep_exact_milestone_dates_and_do_not_repeat_death() {
+    fn crowded_lives_tell_what_repeats_once_and_do_not_repeat_death() {
         let (content,mut world)=fixture();
         for id in 0..25 {world.chronicle.push(recorded(&content,id,id,"near-death",&[0],i32::try_from(id+1).unwrap()));}
         world.chronicle.push(recorded(&content,25,30,"near-death",&[0],50));
         let mut discovery=recorded(&content,26,30,"discovery",&[0],0);discovery.location=content.locations.iter().find(|location|location.hidden).unwrap().id;world.chronicle.push(discovery);
         world.chronicle.push(recorded(&content,27,30,"death",&[0],0));
         world.players[0].life=Life::Dead {at:SimTime(30),event:EventId(27)};world.time=SimTime(30);
-        let mut scores=vec![100;world.chronicle.len()];scores[25]=999;
-        let biography=BiographyIndex::new(&world,&content,&scores);let lines=biography.lines(PlayerId(0));
+        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
         assert_eq!(lines.len(),3);assert_eq!(lines.iter().filter(|line|line.text.contains("Died")).count(),1);
-        assert!(lines.iter().all(|line|line.from==line.to));
-        let near_death=lines.iter().position(|line|line.evidence==vec![EventId(25)]).unwrap();
-        assert_eq!(lines[near_death].from,SimTime(30));
+        // Twenty-six close calls are one line, from the first of them to the last and resting on them all.
+        let near_death=lines.iter().position(|line|line.evidence==(0..26).map(EventId).collect::<Vec<_>>()).unwrap();
+        assert_eq!((lines[near_death].from,lines[near_death].to),(SimTime(0),SimTime(30)));assert!(lines[near_death].text.contains("26"),"{}",lines[near_death].text);
+        assert!(lines.iter().enumerate().all(|(at,line)|at==near_death||line.from==line.to));
         let discovery=lines.iter().position(|line|line.evidence==vec![EventId(26)]).unwrap();
         let death=lines.iter().position(|line|line.evidence==vec![EventId(27)]).unwrap();assert!(near_death<discovery&&discovery<death);
     }
@@ -680,7 +862,7 @@ mod tests {
     }
     #[test]
     fn broken_obligation_noise_cannot_crowd_out_supported_story_arcs() {
-        let (mut content,_)=fixture();content.population.count=8;
+        let (content,_)=fixture();
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
         world.chronicle.push(recorded(&content,0,0,"career-change",&[0],0));
         let mut all_broken=Vec::new();
@@ -723,10 +905,11 @@ mod tests {
         world.players[1].life=Life::Dead {at:SimTime(10),event:EventId(1)};
         world.players[2].life=Life::Dead {at:SimTime(30),event:EventId(4)};world.time=SimTime(40);
         let biography=index(&world,&content);
+        // Whoever withdrew twice is told of both at once, so a withdrawal is looked for among what a line rests on.
         for player in [PlayerId(0),PlayerId(1)] {
             let lines=biography.lines(player);
-            assert!(lines.iter().any(|line|line.evidence==vec![EventId(0)]));
-            assert!(!lines.iter().any(|line|line.evidence==vec![EventId(2)]));
+            assert!(lines.iter().any(|line|line.evidence.contains(&EventId(0))));
+            assert!(!lines.iter().any(|line|line.evidence.contains(&EventId(2))));
         }
         assert!(biography.lines(PlayerId(2)).iter().any(|line|line.evidence==vec![EventId(3)]));
         assert_eq!(history::query(&world,&content,&history::ChronicleFilter {kind:Some("retreated"),..Default::default()}).len(),2);

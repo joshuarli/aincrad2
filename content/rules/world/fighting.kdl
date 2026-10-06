@@ -77,4 +77,5 @@ chronicle "overcome-by-fear" {
 template "biography-overcome-by-fear" {
     // {fear} is the fear's own name in lower case, which reads as how they went in.
     text "Went into a fight in {location} {fear}, and lost it to the fear."
+    many "Went into fights in {location} {fear}, and lost them to the fear, {times} in all."
 }

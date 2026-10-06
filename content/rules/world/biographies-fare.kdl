@@ -13,27 +13,35 @@ template "biography-first-drunk" {
 }
 template "biography-secret-slipped" {
     text "Drunk in {location}, let slip to {other} what was meant to be kept."
+    many "Drunk in {location}, let slip to {other} what was meant to be kept, {times} in all."
 }
 template "biography-secret-heard" {
     text "Heard from {other}, drunk in {location}, what was meant to be kept."
+    many "Heard from {other}, drunk in {location}, what was meant to be kept, {times} in all."
 }
 template "biography-drunk-promise" {
     text "Gave {other} a promise, drunk, in {location}."
+    many "Gave {count} promises drunk, in {location}: to {other}."
 }
 template "biography-drunk-promise-kept" {
     text "Gave {other} a promise, drunk, in {location}, and kept it."
+    many "Gave {count} promises drunk, in {location}, and kept them: to {other}."
 }
 template "biography-drunk-promise-broken" {
     text "Gave {other} a promise, drunk, in {location}, and did not keep it."
+    many "Gave {count} promises drunk, in {location}, and kept none of them: to {other}."
 }
 template "biography-drunk-promise-withdrawn" {
     text "Gave {other} a promise, drunk, in {location}, and took it back sober."
+    many "Gave {count} promises drunk, in {location}, and took them back sober: to {other}."
 }
 template "biography-became-dependent" {
     text "Could no longer go a day without {habit}."
+    many "Could no longer go a day without {habit}."
 }
 template "biography-got-out" {
     text "Went without {habit} until it let go."
+    many "Went without {habit} until it let go."
 }
 template "biography-table" {
     text "Went without a proper meal on {days} days, more than not."

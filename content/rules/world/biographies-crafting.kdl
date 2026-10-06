@@ -5,30 +5,39 @@ pack "world"
 
 template "biography-first-made" {
     text "Was the first in the world to make {thing}, in {location}."
+    many "Was the first in the world to make {count} things: {thing}."
 }
 template "biography-made-rare" {
     text "Made {thing} in {location}, {grade} work of a kind no shop sells."
+    many "Made {count} pieces of a kind no shop sells, in {location}: {thing}, {grade} work."
 }
 template "biography-rare-made-for" {
     text "Had {thing} made by {other}, in {location}."
+    many "Had {count} pieces made by {other}: {thing}."
 }
 template "biography-masterwork" {
     text "Finished a masterwork in {location}: {thing}."
+    many "Finished {count} masterworks in {location}: {thing}."
 }
 template "biography-made-to-order" {
     text "Made {thing} to {other}'s order, in {location}."
+    many "Made {count} things to order, for {other}: {thing}."
 }
 template "biography-worked-out" {
     text "Worked out how {thing} is made, with nobody to teach it."
+    many "Worked out how {count} things are made, with nobody to teach it: {thing}."
 }
 template "biography-took-apart" {
     text "Took {thing} apart in {location} and learned how it was made."
+    many "Took {count} things apart to learn how they were made: {thing}."
 }
 template "biography-batch-opened" {
     text "Opened a batch laid down days before, in {location}, and found it {grade}."
+    many "Opened {count} batches laid down days before, in {location}, and found them {grade}."
 }
 template "biography-tempered-for" {
     text "Brought {other}'s weapon to +{value} at the forge, in {location}."
+    many "Tempered the weapons of {other} at the forge, in {location}: {count} temperings that took."
 }
 template "biography-maker" {
     text "Worked as a {career} and made {count} things, the best of them {grade}."

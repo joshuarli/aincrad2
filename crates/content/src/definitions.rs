@@ -214,7 +214,10 @@ definition!(StoryletDef { id:StoryletId, name:String, kind:StoryletKind, anchor:
     roles:Vec<StoryletRoleDef>, requires:Vec<String>, considerations:Vec<WeightedConsideration>,
     verb:Option<VerbId>, offer:Option<OfferKind>, window_minutes:u16, quantity:u16, price_multiplier:u16,
     base_price:u16, weight:u16, cooldown_minutes:u16, present:String });
-definition!(TemplateDef { name:String, text:String });
+definition!(
+    /// `many` is how several of the thing `text` tells are told at once, where they can be.
+    TemplateDef { name:String, text:String, many:Option<String> }
+);
 definition!(
     /// A named, timed state on a person. `graded` means it is held at a grade from 1 to 5,
     /// which is the level its per-level modifiers count; otherwise it is always grade 1.

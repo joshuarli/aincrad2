@@ -3,46 +3,61 @@ pack "world"
 // Keys, chests, books and lessons, as a life story tells them.
 template "biography-key-ordered" {
     text "Brought {thing} out of {location} to fill an order."
+    many "Filled {count} orders for what only a kill gives: {thing}, out of {location}."
 }
 template "biography-key-taken" {
     text "Came away from {location} with {thing}."
+    many "Came away from {location} with {thing}, {count} such takings in all."
 }
 template "biography-chest-opened" {
     text "Found {chest} in {location} and opened it."
+    many "Found and opened {count} chests: {chest}, in {location}."
 }
 template "biography-chest-empty" {
     text "Went to {location} for {chest} and found that someone had been there first."
+    many "Went for {chest} in {location} and found that someone had been there first, {times} in all."
 }
 template "biography-book-read" {
     text "Read {book} and understood it."
+    many "Read {count} books and understood them: {book}."
 }
 template "biography-book-sold" {
     text "Sold {book} to {other}."
+    many "Sold {count} books: {book}, to {other}."
 }
 template "biography-book-bought" {
     text "Bought {book} from {other}."
+    many "Bought {count} books: {book}, from {other}."
 }
 template "biography-book-lent" {
     text "Lent {book} to {other}."
+    many "Lent {book} to {other}."
 }
 template "biography-book-borrowed" {
     text "Was lent {book} by {other}."
+    many "Was lent {book} by {other}."
 }
 template "biography-book-copied" {
     text "Copied out {book} by hand."
+    many "Copied out {count} books by hand: {book}."
 }
 template "biography-book-found" {
     text "Came on {book} in {location}."
+    many "Came on {count} books: {book}, in {location}."
 }
 template "biography-book-lost" {
     text "Died carrying {book}, which lay where it fell."
+    many "Died carrying {book}, which lay where they fell."
 }
 template "biography-lesson-taught" {
     text "Taught {other} to make {recipe}."
+    many "Gave {count} lessons, in the making of {recipe}: to {other}."
 }
 template "biography-lesson-learned" {
     text "Learned to make {recipe} from {other}."
+    many "Took {count} lessons, in the making of {recipe}: from {other}."
 }
 template "biography-last-reader" {
     text "Was the last of the living who had read {thing}."
+    many "Was the last of the living who had read {thing}."
 }

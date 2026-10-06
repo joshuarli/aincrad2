@@ -906,10 +906,11 @@ fn scale_def_backing(value: &a2_content::ScaleDef) -> u64 {
 
 fn template_def_backing(value: &a2_content::TemplateDef) -> u64 {
     let a2_content::TemplateDef {
-        name, text,
+        name, text, many,
     } = value;
     string_backing(name)
         + string_backing(text)
+        + optional_string_backing(many)
 }
 
 fn registry_refs_backing(value: &a2_content::RegistryRefs) -> u64 {

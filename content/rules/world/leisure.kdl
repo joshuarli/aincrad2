@@ -220,39 +220,56 @@ chronicle "vista-found" {
 
 template "biography-nerve-broken" {
     text "Their nerve broke in {location}; for days they would not leave town."
+    many "Their nerve broke {times}, in {location}; each time they kept to town for days."
 }
 template "biography-nerve-mended" {
     text "Found their nerve again."
+    many "Found their nerve again, {times} in all."
 }
 template "biography-lifestyle-earned" {
     text "Came to be known as {trait}."
+    many "Came to be known as {trait}."
 }
 template "biography-lifestyle-lost" {
     text "Was {trait} no longer."
+    many "Was {trait} no longer."
+}
+// A way of life come by and lost again, told once from the one day to the other.
+template "biography-lifestyle-passed" {
+    text "Was known as {trait} for a time, and then no longer."
+    many "Was known as {trait} for a time, and then no longer."
 }
 template "biography-grief" {
     text "Mourned {other}."
+    many "Mourned {other}."
 }
 template "biography-outing-kept" {
     text "Took to spending time with {other}: {pastime}."
+    many "Took to spending time with {other}: {pastime}."
 }
 template "biography-outing-broken" {
     text "Left {other} waiting in {location}."
+    many "Left {other} waiting in {location}, {times} in all."
 }
 template "biography-stood-up" {
     text "Waited in {location} for {other}, who never came."
+    many "Waited in {location} for {other}, who never came, {times} in all."
 }
 template "biography-spar" {
     text "Sparred with {other} in {location}."
+    many "Sparred with {other} in {location}, {times} in all."
 }
 template "biography-feast-kept" {
     text "Kept {feast} with {other}."
+    many "Kept {feast} with {other}."
 }
 template "biography-feast-alone" {
     text "Spent {feast} alone."
+    many "Spent {feast} alone."
 }
 template "biography-vista-found" {
     text "Found a view worth the walk in {location}."
+    many "Found {count} views worth the walk, in {location}."
 }
 template "biography-pastime" {
     text "Went back to it most days: {pastime}."

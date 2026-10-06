@@ -5,7 +5,7 @@ use a2_base::ids::{ItemKindId,PlayerId};
 use a2_content::runtime::ScaleName;
 use a2_sim::state::{ChronicleEvent,Life};
 use crate::told::{Entity,Told};
-use super::{BiographyLine,Candidate,Context,Emphasis,Theme};
+use super::{Candidate,Context,Emphasis,Telling,Theme};
 
 impl Context<'_> {
     fn dish(&self,value:i32)->Told {
@@ -20,7 +20,7 @@ impl Context<'_> {
         [("commitment-broken","biography-drunk-promise-broken"),("commitment-kept","biography-drunk-promise-kept"),("commitment-withdrawn","biography-drunk-promise-withdrawn")].into_iter()
             .find_map(|(kind,template)|later.clone().rfind(|event|self.kind(event)==kind).map(|event|(*event,template)))
     }
-    pub(super) fn fare_turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(BiographyLine,Emphasis,Theme)> {
+    pub(super) fn fare_turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Emphasis,Theme)> {
         let primary=event.actors.first().copied()?;
         let personal=primary==player;
         let other=event.actors.get(1).copied();
@@ -49,15 +49,15 @@ impl Context<'_> {
         let Some(fare)=self.content.fare.as_ref() else {return Vec::new();};
         let person=&self.world.players[player.index()];
         let at=match person.life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at};
-        let line=|told:Told,theme:Theme|Candidate {line:BiographyLine::new(at,at,told,Vec::new()),emphasis:Emphasis::Recognition,theme,score:0,mandatory:false};
+        let line=|template:&'static str,values:Vec<(&'static str,Told)>,theme:Theme|Candidate {line:self.told(at,at,template,values,Vec::new()),emphasis:Emphasis::Recognition,theme,score:0,mandatory:false};
         let mut lines=Vec::new();
         let unfed=person.larder.tally.days-person.larder.tally.fed_days;
-        if u32::from(unfed)*2>u32::from(person.larder.tally.days) {lines.push(line(self.template("biography-table",&[("{days}",unfed.to_string().into())]),Theme::Table));}
+        if u32::from(unfed)*2>u32::from(person.larder.tally.days) {lines.push(line("biography-table",vec![("{days}",unfed.to_string().into())],Theme::Table));}
         for habit in [fare.alcohol,fare.caffeine] {
             let level=person.habits.iter().find(|known|known.kind==habit).map_or(0,|known|known.level);
             if level<self.content.habits[habit.index()].tolerance_at {continue;}
             let word=crate::scales::read(self.content,ScaleName::Habit,i32::from(level)).word();
-            lines.push(line(self.template("biography-habit",&[("{word}",word.into()),("{habit}",self.habit(i32::from(habit.0)))]),Theme::Cup));
+            lines.push(line("biography-habit",vec![("{word}",word.into()),("{habit}",self.habit(i32::from(habit.0)))],Theme::Cup));
         }
         lines
     }

@@ -53,7 +53,7 @@ bonus`. All weights are in content. A kind's optional magnitude curve handles
 signed quantities. Participant weight counts incoming relationships with nonzero
 familiarity for each distinct actor at the inspected snapshot; a negative memory
 reason marks a reversal. Scores are recomputed for inspection and never affect
-decisions. They rank biography lines, the events `summary` lists and the report's
+decisions. They order biography lines of equally rare kinds, and rank the events `summary` lists and the reportx27s
 evidence.
 
 ### Kept fights
@@ -161,7 +161,25 @@ lines resting on a kept fight, the fight. Templates are authored in
   both events as evidence. Recurring parties, specialist smithing and
   information dealing get authored storylet treatment when the history supports
   them.
-- A milestone uses its exact date; a date range is for a sustained arc, never a
+- Several events of one kind in one life are one line. A template's `many` is
+  its counted form: each token of `text` then stands for everything the single
+  lines named, said once each as a row (three by name, then how many more),
+  `{count}` is how many there were and `{times}` how often. The line runs from
+  the first of them to the last and keeps the evidence of all of them. Rows and
+  count words are authored beside the templates (`biography-list-*`,
+  `biography-count-N`, `biography-times*`). A kind with no `many` is never
+  gathered, and neither is a line that must be told (a death, a floor's fall).
+- Which lines a life tells is decided by how common their kind is in this world.
+  A line's kind is its sentence with the people and the figures taken out, and
+  it is held by every life that could be told it. The rarest kind is told
+  first; significance orders only lines equally rare. A kind one life in *k*
+  holds is told only among a life's first *k* lines, so what a third of the
+  lives have is told in a life with at most two rarer things and what more than
+  half have only where nothing else is. A gathered line is as rare as the
+  rarest thing in it. Deaths and floor clears are told first and regardless.
+  Two lines of one theme at most.
+- A milestone uses its exact date; a date range is for a sustained arc or for
+  several events gathered into one line, never a
   run of routine receipts. Lines describe the protagonist implicitly, with
   counterparts kept in roles. A death gets one beat. Surviving a shared clear
   does not imply taking part in defeating the boss.
