@@ -42,8 +42,9 @@ pub struct World {
     pub chronicle:Vec<ChronicleEvent>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
     pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
-    /// Every outing beyond a safe place, by its id, and of those that are over the ones whose logs are kept, ascending.
-    pub expeditions:Vec<crate::expedition::Expedition>, pub told:Vec<ExpeditionId>, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
+    /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
+    /// ever began, which of the ended keep their logs (ascending), and every ended one counted.
+    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     /// The fight the pending decision is about, when it is a choice inside one, and the
@@ -100,7 +101,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),told:Vec::new(),propagation:Vec::new(),stories:Vec::new(),
+            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };

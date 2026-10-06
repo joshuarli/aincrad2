@@ -950,6 +950,12 @@ pub(crate) mod tests {
         assert_eq!(world.fights.len(),limit);assert!(world.fights.iter().all(|fight|fight.id!=FightId(0)),"the oldest of the least significant made room");
         assert!(world.fights.iter().any(|fight|fight.id==FightId(1001))&&world.fights.iter().any(|fight|fight.id==FightId(1)));
         assert!(world.fights.windows(2).all(|pair|pair[0].id<pair[1].id));
+        // The fight a boss fell in weighs less than a death and is kept all the same, however many deaths follow it.
+        let mut fall=record(2000,1);fall.boss=Some(BossId(0));fall.result=FightResult::Won;
+        world.retain_fight(fall);
+        for id in 0..u32::try_from(limit).unwrap()*2 {world.retain_fight(record(3000+id,1000));}
+        assert_eq!(world.fights.len(),limit);assert!(world.fights.iter().any(|fight|fight.id==FightId(2000)));
+        assert!(world.fights.iter().all(|fight|fight.id==FightId(2000)||fight.significance==1000));
     }
 
     #[test]

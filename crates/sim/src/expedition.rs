@@ -55,8 +55,12 @@ impl Tally {
 /// rest: who, where, and the number that says which.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Mark {
-    /// A place someone of the group stood in for the first time.
+    /// Some of the group came to stand in a place.
+    Came,
+    /// The same, in a place one of them had never stood in.
     Reached,
+    /// The first anyone stood on a floor.
+    Floor,
     Chest,ChestEmpty,
     /// A hidden way, a water, a view or a book come upon.
     Found,
@@ -85,6 +89,8 @@ pub struct LogEntry {pub time:SimTime,pub what:Logged}
 pub struct Detail {pub path:Vec<(SimTime,LocationId)>,pub log:Vec<LogEntry>,pub unlogged:u32}
 
 /// One group's outing, from leaving a safe place together until each of them is home or dead.
+/// The run holds every one that is out; of those that are over it holds the ones that
+/// weighed something, as far as there is room, and only counts the rest.
 ///
 /// `members` is ascending and `lost` is in the order they died; whoever is in the first
 /// and not the second came back, once `ended` says it is over. `deepest` is the place
@@ -115,17 +121,40 @@ impl Expedition {
     }
 }
 
+/// Every expedition that has ended, counted: how many, and of them how many of each
+/// size, depth and ending, with their fights, their dead, the minutes they were out
+/// and the col they took. An outing that weighed nothing is here and nowhere else once
+/// it is over.
+///
+/// `sizes` are one person, two, three or four, and five or more; `depths` are the
+/// labyrinth levels got down to, 0 for none and the last for seven or more; `endings`
+/// are home, turned back, driven off, nobody back, and a boss brought down.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct OutingCounts {pub ended:u32,pub sizes:[u32;4],pub depths:[u32;8],pub endings:[u32;5],pub fights:u32,pub lost:u32,pub minutes:u32,pub col:u32}
+impl OutingCounts {
+    fn count(&mut self,expedition:&Expedition) {
+        let add=|counter:&mut u32,by:u32|*counter=counter.saturating_add(by);
+        add(&mut self.ended,1);
+        add(&mut self.sizes[match expedition.members.len() {1=>0,2=>1,3|4=>2,_=>3}],1);
+        add(&mut self.depths[usize::from(expedition.depth).min(7)],1);
+        add(&mut self.endings[match expedition.ending {Ending::Home=>0,Ending::TurnedBack(_)=>1,Ending::Fled=>2,Ending::WipedOut=>3,Ending::BossFell(_)=>4}],1);
+        add(&mut self.fights,expedition.tally.fights());add(&mut self.lost,u32::try_from(expedition.lost.len()).unwrap_or(u32::MAX));
+        add(&mut self.minutes,expedition.ended.map_or(0,|ended|ended.0-expedition.started.0));add(&mut self.col,expedition.tally.col);
+    }
+}
+
 /// What a fight came to for the people in it, as its expedition logs it.
 pub(crate) struct Fought {pub fight:FightId,pub place:LocationId,pub monster:MonsterId,pub count:u16,pub boss:Option<BossId>,pub result:FightResult,pub harm:u32,pub remedies:u16,pub xp:u32,pub col:u32,pub kept:bool}
 
 /// The line a chronicle kind makes in the log of the expedition it happened on, for the
 /// kinds that make one.
-fn mark_of(name:ChronicleName)->Option<Mark> {
+pub fn mark_of(name:ChronicleName)->Option<Mark> {
     Some(match name {
         ChronicleName::ChestOpened=>Mark::Chest,
         ChronicleName::ChestEmpty=>Mark::ChestEmpty,
         ChronicleName::Discovery|ChronicleName::HiddenWaterFound|ChronicleName::VistaFound|ChronicleName::BookFound=>Mark::Found,
-        ChronicleName::FloorReached=>Mark::Reached,
+        ChronicleName::TravelArrived=>Mark::Came,
+        ChronicleName::FloorReached=>Mark::Floor,
         ChronicleName::LastingInjury=>Mark::Wound,
         ChronicleName::Treated|ChronicleName::TendedSelf|ChronicleName::BleedingStopped|ChronicleName::BleedingStoppedBy|ChronicleName::MedicSaved=>Mark::Dressed,
         ChronicleName::RemedySaved|ChronicleName::RemedyRanOut|ChronicleName::ToolTurnedFight=>Mark::Remedy,
@@ -149,16 +178,23 @@ fn mark_of(name:ChronicleName)->Option<Mark> {
 }
 
 impl World {
-    /// The expedition a raid marched as, if it ever left where it mustered.
-    pub fn expedition_of_raid(&self,raid:RaidId)->Option<&Expedition> {self.expeditions.iter().find(|expedition|matches!(expedition.company,Band::Raid {raid:of,..} if of==raid))}
+    /// Where a kept expedition stands in the table, which is ascending by id.
+    fn kept_at(&self,id:ExpeditionId)->Option<usize> {self.expeditions.binary_search_by_key(&id,|expedition|expedition.id).ok()}
+    /// An expedition the run still holds: every one that is out, and of those that are
+    /// over the ones that weighed something, as far as there is room for them.
+    pub fn expedition(&self,id:ExpeditionId)->Option<&Expedition> {self.kept_at(id).map(|at|&self.expeditions[at])}
+    /// The record of an expedition that is out. Nothing is done to one that is over.
+    fn out(&mut self,id:ExpeditionId)->&mut Expedition {let at=self.kept_at(id).expect("an expedition that is out is kept");&mut self.expeditions[at]}
+    /// Each time a raid set out, in order.
+    pub fn expeditions_of_raid(&self,raid:RaidId)->impl Iterator<Item=&Expedition>+'_ {self.expeditions.iter().filter(move |expedition|matches!(expedition.company,Band::Raid {raid:of,..} if of==raid))}
     /// The expedition a fight was fought on: the one its record names if it was kept,
     /// and otherwise the one whose log still holds it.
     pub fn expedition_of_fight(&self,fight:FightId)->Option<&Expedition> {
-        if let Ok(at)=self.fights.binary_search_by_key(&fight,|kept|kept.id) {return self.fights[at].expedition.map(|id|&self.expeditions[id.index()]);}
+        if let Ok(at)=self.fights.binary_search_by_key(&fight,|kept|kept.id) {return self.fights[at].expedition.and_then(|id|self.expedition(id));}
         self.expeditions.iter().find(|expedition|expedition.fights().any(|logged|logged==fight))
     }
-    /// The expedition a chronicle event happened on.
-    pub fn expedition_of_event(&self,event:EventId)->Option<&Expedition> {self.chronicle.get(event.index())?.expedition.map(|id|&self.expeditions[id.index()])}
+    /// The expedition a chronicle event happened on, if the run still holds it.
+    pub fn expedition_of_event(&self,event:EventId)->Option<&Expedition> {self.chronicle.get(event.index())?.expedition.and_then(|id|self.expedition(id))}
 
     /// How many labyrinth levels down a place is: 1 for a first level, one more than the
     /// last level for the room of the floor's boss, 0 for anywhere outside a labyrinth. A
@@ -189,18 +225,23 @@ impl World {
         for member in members {if let Some(id)=self.players[member.index()].expedition&&!outings.contains(&id) {outings.push(id);}}
         outings
     }
+    /// The expeditions the living of `members` are on as a fight begins, each with where
+    /// in its log the fight's line belongs: before whatever the fight goes on to cause.
+    pub(crate) fn outings_entering(&self,members:&[PlayerId])->Vec<(ExpeditionId,usize)> {
+        self.outings_of(members).into_iter().map(|id|(id,self.expedition(id).and_then(|expedition|expedition.detail.as_ref()).map_or(0,|detail|detail.log.len()))).collect()
+    }
 
     /// A group led by `leader` sets out from the safe place `origin`.
     pub(crate) fn begin_expedition(&mut self,leader:PlayerId,members:&[PlayerId],origin:LocationId) {
         // Whoever is somehow still counted out on an earlier one is home: they are standing in a safe place.
         for &member in members {self.expedition_home(member);}
-        let id=ExpeditionId(u32::try_from(self.expeditions.len()).expect("expeditions fit"));
+        let id=ExpeditionId(self.expedition_count);self.expedition_count=self.expedition_count.checked_add(1).expect("expeditions fit");
         let raid=self.players[leader.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let party=self.players[leader.index()].party.filter(|party|self.parties[party.index()].active&&!self.parties[party.index()].suspended);
         let company=match (raid,party) {(Some(raid),_)=>Band::Raid {raid,boss:self.raids[raid.index()].boss},(None,Some(party)) if members.len()>1=>Band::Party(party),_=>Band::Alone};
         let mut members=members.to_vec();members.sort();members.dedup();
         for member in &members {self.players[member.index()].expedition=Some(id);}
-        crate::world::room_for_one(&mut self.expeditions);
+        // The newest id is the greatest: the table stays ascending.
         self.expeditions.push(Expedition {id,started:self.time,ended:None,origin,deepest:origin,depth:0,leader,company,members,lost:Vec::new(),ending:Ending::Home,tally:Tally::default(),significance:0,detail:Some(Box::default())});
     }
 
@@ -211,35 +252,30 @@ impl World {
         let wild=!self.content.locations[location.index()].safe;
         for id in self.outings_of(members) {
             // Anywhere wild is further than where it set out from; a safe place is never where it got to.
-            let from=&self.expeditions[id.index()];
-            let further=wild&&(from.deepest==from.origin||far>self.farness(from.deepest));
-            let expedition=&mut self.expeditions[id.index()];
+            let (deepest,origin)={let from=self.out(id);(from.deepest,from.origin)};
+            let further=wild&&(deepest==origin||far>self.farness(deepest));
+            let time=self.time;
+            let expedition=self.out(id);
             if further {expedition.deepest=location;}
             expedition.depth=expedition.depth.max(depth);
-            if let Some(detail)=&mut expedition.detail {detail.path.push((self.time,location));}
+            if let Some(detail)=&mut expedition.detail {detail.path.push((time,location));}
         }
-    }
-
-    /// The expeditions the living of `members` are on as a fight begins, each with where
-    /// in its log the fight's line belongs: before whatever the fight goes on to cause.
-    pub(crate) fn outings_entering(&self,members:&[PlayerId])->Vec<(ExpeditionId,usize)> {
-        self.outings_of(members).into_iter().map(|id|(id,self.expeditions[id.index()].detail.as_ref().map_or(0,|detail|detail.log.len()))).collect()
     }
 
     /// Adds a line to an expedition's log at `at`, or at its end, if it has a log and there is room.
     fn log(&mut self,id:ExpeditionId,at:Option<usize>,what:Logged) {
-        let limit=usize::from(self.content.expeditions.log_entries);
-        let Some(detail)=&mut self.expeditions[id.index()].detail else {return;};
+        let (limit,time)=(usize::from(self.content.expeditions.log_entries),self.time);
+        let Some(detail)=&mut self.out(id).detail else {return;};
         if detail.log.len()>=limit {detail.unlogged=detail.unlogged.saturating_add(1);return;}
         let at=at.unwrap_or(detail.log.len()).min(detail.log.len());
-        detail.log.insert(at,LogEntry {time:self.time,what});
+        detail.log.insert(at,LogEntry {time,what});
     }
 
     /// A chronicle event has been recorded on an expedition. `value` is the event's own.
     pub(crate) fn expedition_event(&mut self,id:ExpeditionId,name:ChronicleName,event:EventId,value:i32) {
         let Some(mark)=mark_of(name) else {return;};
         self.expedition_mark(id,mark,event);
-        let expedition=&mut self.expeditions[id.index()];
+        let expedition=self.out(id);
         match name {
             // Driven off: by a fight that was not won, or by what a won one cost.
             ChronicleName::Retreated=>if expedition.ending==Ending::Home {expedition.ending=Ending::TurnedBack(Why::Hurt);},
@@ -252,21 +288,28 @@ impl World {
 
     /// Logs a line of a kind, pointing at its chronicle event, and counts it.
     pub(crate) fn expedition_mark(&mut self,id:ExpeditionId,mark:Mark,event:EventId) {
-        let tally=&mut self.expeditions[id.index()].tally;
+        let tally=&mut self.out(id).tally;
         let counter=match mark {
             Mark::Chest=>Some(&mut tally.chests),Mark::Found|Mark::RoomFound=>Some(&mut tally.finds),
             Mark::TrapSprung=>Some(&mut tally.sprung),Mark::TrapSpotted=>Some(&mut tally.spotted),Mark::TrapDisarmed=>Some(&mut tally.disarmed),
-            Mark::Chance=>Some(&mut tally.chance),Mark::Wound=>Some(&mut tally.wounds),Mark::LeftBehind=>Some(&mut tally.left),Mark::Reached=>Some(&mut tally.reached),
+            Mark::Chance=>Some(&mut tally.chance),Mark::Wound=>Some(&mut tally.wounds),Mark::LeftBehind=>Some(&mut tally.left),
             _=>None,
         };
         if let Some(counter)=counter {*counter=counter.saturating_add(1);}
         self.log(id,None,Logged::Event {mark,event});
     }
 
+    /// The arrival just logged was somewhere one of the arrivals had never stood: it is told and counted as that.
+    pub(crate) fn expedition_first_steps(&mut self,id:ExpeditionId,arrival:EventId) {
+        let expedition=self.out(id);
+        expedition.tally.reached=expedition.tally.reached.saturating_add(1);
+        if let Some(entry)=expedition.detail.as_mut().and_then(|detail|detail.log.last_mut())&&entry.what==(Logged::Event {mark:Mark::Came,event:arrival}) {entry.what=Logged::Event {mark:Mark::Reached,event:arrival};}
+    }
+
     /// A fight is over for the expeditions that were in it as it began.
     pub(crate) fn expedition_fought(&mut self,outings:&[(ExpeditionId,usize)],fought:Fought) {
         for &(id,at) in outings {
-            let expedition=&mut self.expeditions[id.index()];let tally=&mut expedition.tally;
+            let expedition=self.out(id);let tally=&mut expedition.tally;
             let counter=match fought.result {FightResult::Won=>&mut tally.won,FightResult::Fled=>&mut tally.fled,FightResult::Defeated=>&mut tally.lost,FightResult::Stalemate=>&mut tally.stalled};
             *counter=counter.saturating_add(1);
             tally.kept=tally.kept.saturating_add(u16::from(fought.kept));
@@ -287,7 +330,7 @@ impl World {
     /// boss's fall pays is settled around the fight, not in it.
     pub(crate) fn expedition_gain(&mut self,member:PlayerId,fight:FightId,xp:u32,col:u32) {
         let Some(id)=self.players[member.index()].expedition else {return;};
-        let expedition=&mut self.expeditions[id.index()];
+        let expedition=self.out(id);
         expedition.tally.xp=expedition.tally.xp.saturating_add(xp);expedition.tally.col=expedition.tally.col.saturating_add(col);
         let entry=expedition.detail.iter_mut().flat_map(|detail|detail.log.iter_mut().rev()).find_map(|entry|match &mut entry.what {Logged::Fight {fight:logged,xp,col,..} if *logged==fight=>Some((xp,col)),_=>None});
         if let Some((logged_xp,logged_col))=entry {*logged_xp=logged_xp.saturating_add(xp);*logged_col=logged_col.saturating_add(col);}
@@ -295,19 +338,19 @@ impl World {
 
     /// Hit points a trap or anything else that is not a fight cost someone on an expedition.
     pub(crate) fn expedition_harm(&mut self,member:PlayerId,harm:u32) {
-        if let Some(id)=self.players[member.index()].expedition {let tally=&mut self.expeditions[id.index()].tally;tally.harm=tally.harm.saturating_add(harm);}
+        if let Some(id)=self.players[member.index()].expedition {let tally=&mut self.out(id).tally;tally.harm=tally.harm.saturating_add(harm);}
     }
 
     /// Col that came to someone on an expedition from something that is not a fight.
     pub(crate) fn expedition_takings(&mut self,member:PlayerId,col:u32) {
-        if let Some(id)=self.players[member.index()].expedition {let tally=&mut self.expeditions[id.index()].tally;tally.col=tally.col.saturating_add(col);}
+        if let Some(id)=self.players[member.index()].expedition {let tally=&mut self.out(id).tally;tally.col=tally.col.saturating_add(col);}
     }
 
     /// Someone has died. Their expedition counts them lost; whoever killed them says
     /// when it can be judged over, since a fight is logged only after its dead are counted.
     pub(crate) fn expedition_lost(&mut self,member:PlayerId)->Option<ExpeditionId> {
         let id=self.players[member.index()].expedition.take()?;
-        let expedition=&mut self.expeditions[id.index()];
+        let expedition=self.out(id);
         expedition.lost.push(member);
         if expedition.ending==Ending::Home {expedition.ending=Ending::TurnedBack(Why::LostSomeone);}
         Some(id)
@@ -318,35 +361,55 @@ impl World {
         if let Some(id)=self.players[member.index()].expedition.take() {self.expedition_settle(id);}
     }
 
-    /// Ends an expedition nobody is out on any more, and decides whether its log is kept.
+    /// Ends an expedition nobody is out on any more. It is counted; if it weighs nothing
+    /// that is all that is kept of it, and otherwise its record stays while there is room
+    /// and its log while there is room for that.
     pub(crate) fn expedition_settle(&mut self,id:ExpeditionId) {
-        let expedition=&self.expeditions[id.index()];
+        let Some(at)=self.kept_at(id) else {return;};
+        let expedition=&self.expeditions[at];
         if expedition.ended.is_some()||expedition.members.iter().any(|member|self.players[member.index()].expedition==Some(id)) {return;}
-        let (rules,weigh)=(self.content.expeditions,self.content.expeditions.weigh);
-        let expedition=&mut self.expeditions[id.index()];
-        expedition.ended=Some(self.time);
+        let (rules,weigh,time)=(self.content.expeditions,self.content.expeditions.weigh,self.time);
+        let expedition=&mut self.expeditions[at];
+        expedition.ended=Some(time);
         if expedition.lost.len()==expedition.members.len() {expedition.ending=Ending::WipedOut;}
         let tally=&expedition.tally;
         let counted=[(expedition.lost.len(),weigh.death),(usize::from(expedition.raid().is_some()),weigh.raid),(usize::from(matches!(expedition.ending,Ending::BossFell(_))),weigh.boss),(usize::from(tally.kept),weigh.fight),
             (usize::from(tally.finds),weigh.find),(usize::from(tally.sprung)+usize::from(tally.spotted)+usize::from(tally.disarmed),weigh.trap),(usize::from(tally.chance),weigh.chance),(usize::from(tally.chests),weigh.chest),(usize::from(expedition.depth),weigh.depth)];
         expedition.significance=counted.iter().fold(0u32,|sum,&(count,weight)|sum.saturating_add(u32::try_from(count).expect("counts fit").saturating_mul(weight)));
-        if expedition.significance==0||rules.told==0 {expedition.detail=None;return;}
-        if let Some(detail)=&mut expedition.detail {detail.path.shrink_to_fit();detail.log.shrink_to_fit();}
-        let at=self.told.binary_search(&id).expect_err("an expedition ends once");
-        self.told.insert(at,id);
-        if self.told.len()>usize::from(rules.told) {
-            let least=self.told.iter().enumerate().min_by_key(|(_,told)|(self.expeditions[told.index()].significance,**told)).map(|(at,_)|at).expect("expeditions are told");
-            let dropped=self.told.remove(least);
-            self.expeditions[dropped.index()].detail=None;
+        self.outings.count(&self.expeditions[at]);
+        // An outing that weighs nothing is its count and no more.
+        if self.expeditions[at].significance==0||rules.kept==0 {self.expeditions.remove(at);return;}
+        let expedition=&mut self.expeditions[at];
+        expedition.members.shrink_to_fit();expedition.lost.shrink_to_fit();
+        if rules.told==0 {expedition.detail=None;}
+        if let Some(detail)=&mut expedition.detail {
+            detail.path.shrink_to_fit();detail.log.shrink_to_fit();
+            let place=self.told.binary_search(&id).expect_err("an expedition ends once");
+            self.told.insert(place,id);
+            if self.told.len()>usize::from(rules.told) {
+                let least=self.told.iter().enumerate().min_by_key(|(_,told)|(self.expedition(**told).expect("a told expedition is kept").significance,**told)).map(|(at,_)|at).expect("expeditions are told");
+                let dropped=self.told.remove(least);
+                self.out(dropped).detail=None;
+            }
+        }
+        // Past the room for records, what weighs least goes, the oldest first: its count stays.
+        let over=self.expeditions.iter().filter(|expedition|expedition.ended.is_some()).count();
+        if over>usize::from(rules.kept) {
+            let least=self.expeditions.iter().enumerate().filter(|(_,expedition)|expedition.ended.is_some()).min_by_key(|(_,expedition)|(expedition.significance,expedition.id)).map(|(at,_)|at).expect("ended expeditions are kept");
+            let dropped=self.expeditions.remove(least);
+            self.told.retain(|told|*told!=dropped.id);
         }
     }
 
     pub(crate) fn validate_expeditions(&self)->Result<(),String> {
         let rules=self.content.expeditions;
         if self.told.len()>usize::from(rules.told)||self.told.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("told expeditions exceed their budget or are out of order".into());}
-        for (index,expedition) in self.expeditions.iter().enumerate() {
+        if self.expeditions.windows(2).any(|pair|pair[0].id>=pair[1].id)||self.expeditions.iter().any(|expedition|expedition.id.0>=self.expedition_count) {return Err("expeditions are out of order or ahead of their count".into());}
+        if self.expeditions.iter().filter(|expedition|expedition.ended.is_some()).count()>usize::from(rules.kept) {return Err("more ended expeditions are kept than there is room for".into());}
+        if u64::from(self.outings.ended)+self.expeditions.iter().filter(|expedition|expedition.ended.is_none()).count() as u64!=u64::from(self.expedition_count) {return Err("expeditions begun are not the ones ended and the ones out".into());}
+        for expedition in &self.expeditions {
             let id=expedition.id;
-            if id.index()!=index||expedition.members.is_empty()||expedition.members.windows(2).any(|pair|pair[0]>=pair[1])||expedition.members.iter().any(|member|member.index()>=self.players.len())
+            if expedition.members.is_empty()||expedition.members.windows(2).any(|pair|pair[0]>=pair[1])||expedition.members.iter().any(|member|member.index()>=self.players.len())
                 ||expedition.lost.iter().any(|lost|!expedition.members.contains(lost)||self.players[lost.index()].is_alive())||!expedition.members.contains(&expedition.leader)
                 ||expedition.started>self.time||expedition.ended.is_some_and(|ended|ended<expedition.started||ended>self.time)
                 ||expedition.origin.index()>=self.locations.len()||expedition.deepest.index()>=self.locations.len() {return Err("expedition identity violated".into());}
@@ -354,6 +417,7 @@ impl World {
             if expedition.ended.is_some()&&out {return Err("someone is out on an expedition that is over".into());}
             let told=self.told.binary_search(&id).is_ok();
             if expedition.ended.is_some()&&expedition.detail.is_some()!=told||expedition.ended.is_none()&&told {return Err("the logs kept of ended expeditions are not the ones given room".into());}
+            if expedition.ended.is_some()&&expedition.significance==0 {return Err("an ended expedition that weighs nothing is kept".into());}
             if expedition.ended.is_none()&&expedition.detail.is_none() {return Err("an expedition that is out keeps no log".into());}
             if expedition.ending==Ending::WipedOut&&expedition.lost.len()!=expedition.members.len() {return Err("an expedition wiped out has someone left".into());}
             if let Some(detail)=&expedition.detail {
@@ -368,12 +432,15 @@ impl World {
                 }
             }
         }
+        if self.told.iter().any(|told|self.expedition(*told).is_none()) {return Err("a told expedition is not kept".into());}
         for player in &self.players {
-            if let Some(id)=player.expedition&&!(player.is_alive()&&self.expeditions.get(id.index()).is_some_and(|expedition|expedition.ended.is_none()&&expedition.members.contains(&player.id)&&!expedition.lost.contains(&player.id))) {return Err("a person is out on an expedition that does not have them".into());}
-            if let Some(activity)=&player.activity&&activity.expedition.is_some_and(|id|id.index()>=self.expeditions.len()) {return Err("an action names an expedition that does not exist".into());}
+            if let Some(id)=player.expedition&&!(player.is_alive()&&self.expedition(id).is_some_and(|expedition|expedition.ended.is_none()&&expedition.members.contains(&player.id)&&!expedition.lost.contains(&player.id))) {return Err("a person is out on an expedition that does not have them".into());}
+            if let Some(activity)=&player.activity&&activity.expedition.is_some_and(|id|id.0>=self.expedition_count) {return Err("an action names an expedition that never began".into());}
         }
         for fight in &self.fights {
-            if let Some(id)=fight.expedition&&!self.expeditions.get(id.index()).is_some_and(|expedition|fight.time>=expedition.started&&expedition.ended.is_none_or(|ended|fight.time<=ended)&&fight.players.iter().any(|player|expedition.members.contains(player))) {return Err("a kept fight names an expedition it was not fought on".into());}
+            let Some(id)=fight.expedition else {continue;};
+            if id.0>=self.expedition_count {return Err("a kept fight names an expedition that never began".into());}
+            if let Some(expedition)=self.expedition(id)&&!(fight.time>=expedition.started&&expedition.ended.is_none_or(|ended|fight.time<=ended)&&fight.players.iter().any(|player|expedition.members.contains(player))) {return Err("a kept fight names an expedition it was not fought on".into());}
         }
         Ok(())
     }

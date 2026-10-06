@@ -1,11 +1,14 @@
 pack "world"
 
 // Going out. Every group that leaves a safe place together is one expedition, from the
-// gate until the last of them is home or dead. Each keeps who went, where it got to,
-// how it ended and what it came to for the whole run. The places it passed and the log
-// of what happened are kept while it is out, and afterwards only for the `told` that
-// weigh most (the oldest going first among equals).
+// gate until the last of them is home or dead. It is whole while it is out and counted
+// when it ends. One that weighs nothing (a walk between towns, an hour's hunting in the
+// fields) is then its count and no more. Of the rest, the `kept` that weigh most keep
+// who went, where it got to, how it ended and what it came to; the `told` that weigh
+// most of those keep the places it passed and the log of what happened as well. Among
+// equals the oldest goes first.
 expeditions {
+    kept 2000
     told 96
     // The most lines one log holds. Past it an outing is still counted, and its log
     // says how many lines it had no room for.

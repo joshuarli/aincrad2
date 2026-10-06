@@ -282,30 +282,37 @@ dead. It is the one record of "what happened on that trip": a chronicle event, a
 fight, an action and a person each carry `expedition: Option<ExpeditionId>`, stamped
 where they are made (`World::record`, the end of `engage`, `start_action`).
 
-- **Kept for the whole run** (136 B and 4 B a member): when it set out and ended, where
-  from, the furthest place it got to and how many labyrinth levels down, its leader, what
-  it set out as (`Band`: alone, a party, a raid against a boss), its members and its
-  lost, its `Ending` (home, turned back and why, fled, wiped out, a boss fell) and a
-  fixed `Tally` (fights by outcome, harm, remedies, experience and col, chests, finds,
-  traps, chance events, wounds, things left behind, places first stood in).
-- **Kept while it is out, and afterwards only if it is worth telling** (`Detail`): each
-  place it came to with the minute, and an ordered log. A fight's line carries its
-  `FightId`, what was met and how many, the result, harm, remedies, experience and col,
-  because most fights are not kept; every other line is a `Mark` and the `EventId` of
-  the chronicle event that holds the rest. `World::record` writes those lines by
-  chronicle kind, so nothing that happens out there needs a hook of its own. A fight's
-  line stands before the lines of what it caused. A log holds at most `log-entries`
-  lines and counts what it had no room for.
-- **Worth telling** is the `expeditions` block's weights times what the outing had
-  (someone lost, a raid, a boss fallen, a kept fight, a find, a trap, a chance event, a
-  chest, each level of depth). When an expedition ends its weight is set; one that
-  weighs nothing drops its log, and of the rest the `told` heaviest keep theirs, the
-  oldest going first among equals. `World::told` lists them.
+- **While it is out** it is whole: when it set out, where from, the furthest place it
+  got to and how many labyrinth levels down, its leader, what it set out as (`Band`:
+  alone, a party, a raid against a boss), its members and its lost, how it would end if
+  it turned for home now (`Ending`: home, turned back and why, fled, wiped out, a boss
+  fell), a fixed `Tally` (fights by outcome, harm, remedies, experience and col, chests,
+  finds, traps, chance events, wounds, things left behind, places first stood in), and
+  its `Detail`: each place it came to with the minute, and an ordered log. A fight's
+  line carries its `FightId`, what was met and how many, the result, harm, remedies,
+  experience and col, because most fights are not kept; every other line is a `Mark`
+  and the `EventId` of the chronicle event that holds the rest. `World::record` writes
+  those lines by chronicle kind, so nothing that happens out there needs a hook of its
+  own. A fight's line stands before the lines of what it caused. A log holds at most
+  `log-entries` lines and counts what it had no room for.
+- **When it ends** it is counted in `World::outings` (`OutingCounts`: how many, by
+  size, depth and ending, with their fights, dead, minutes and col) and weighed: the
+  `expeditions` block's weights times what it had (someone lost, a raid, a boss fallen,
+  a kept fight, a find, a trap, a chance event, a chest, each level of depth).
+- **One that weighs nothing** (a walk between towns, an hour's hunting in the fields)
+  is then its count and no more. Its chronicle events still carry its id, which is
+  what groups them.
+- **Of the rest**, the `kept` heaviest keep their record without the detail (136 B and
+  4 B a member), and the `told` heaviest of those keep the detail as well. Among
+  equals the oldest goes first. `World::expeditions` is ascending by id and holds
+  exactly these and the ones that are out; `World::told` lists the ones with a log.
 
-`World::expedition_of_raid`, `expedition_of_fight` and `expedition_of_event` find one
-by what it held. A group that parts while out stays one expedition until each of them
-is home; two groups that meet out there stay two, and a fight they share is in both
-logs and names the first's.
+`World::expedition` finds one by id, if the run still holds it; `expeditions_of_raid`,
+`expedition_of_fight` and `expedition_of_event` find them by what they held. A group
+that parts while out stays one expedition until each of them is home; two groups that
+meet out there stay two, and a fight they share is in both logs and names the first's.
+The fight a boss fell in is never dropped from the kept fights, so a raid's sheet can
+always open it.
 
 ### Collections rules
 
@@ -581,12 +588,16 @@ World-owned state is counted in the same bound but not per player:
   applied by the world afterward. A boss attempt is a kept fight like any other, and its setup also
   carries the script that brings the boss through its phases. Kept fights are passive,
   are hashed with the world, and never reach a controller.
-- **Expeditions.** One 136 B record for every outing of the run, with 4 B for each
-  member and again for each lost: an ordinary outing of one person that is over costs
-  140 B and nothing else. While it is out, and afterwards for at most `told` (96
-  shipped) of them, 56 B more plus 8 B for each place it came to and 36 B for each log
-  line, at most `log-entries` (400 shipped) of them: 14.4 KB for a full log. Passive,
-  hashed with the world, never shown to a controller.
+- **Expeditions.** Bounded by the pack's `expeditions` block, whatever the length of
+  the run. Each outing that is out, and each of at most `kept` (2,000 shipped) ended
+  ones, is a 136 B record with 4 B for each member and again for each lost. While it
+  is out, and afterwards for at most `told` (96 shipped) of them, 56 B more plus 8 B
+  for each place it came to and 36 B for each log line, at most `log-entries` (400
+  shipped): 14.4 KB for a full log. Every other ended outing costs nothing: it is in
+  the 88 B of `OutingCounts`. At the shipped bounds that is under 300 KB of records and
+  under 1.4 MB of logs if every log were full; seed 1 at day 116 holds 313 KB, 1.6 KB
+  a player, for 24,926 outings begun. Passive, hashed with the world, never shown to a
+  controller.
 - **The battle pack.** 285 KB as compiled from `content` (2.9 KB per player at 100
   players), counted by `BattlePack::memory_bytes`.
 - **Combat metrics.** Two ordered maps (72 B inline): encounter bands keyed by

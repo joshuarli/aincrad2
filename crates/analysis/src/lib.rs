@@ -13,6 +13,7 @@ pub mod stories;
 pub mod economy;
 pub mod fields;
 pub mod fights;
+pub mod expeditions;
 pub mod floors;
 pub mod climb;
 pub mod told;

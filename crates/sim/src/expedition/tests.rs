@@ -20,7 +20,7 @@ pub(crate) fn outing_content(count:u16)->Content {
     content.population.start=TOWN;
     for name in ["travel","travel-arrived","party-hunt","near-death","party-left"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
     content.tuning.max_episode_minutes=360;
-    content.expeditions=ExpeditionRules {told:4,log_entries:64,weigh:ExpeditionWeights {death:40,raid:100,boss:50,fight:8,find:10,trap:4,chance:3,chest:2,depth:5}};
+    content.expeditions=ExpeditionRules {kept:8,told:4,log_entries:64,weigh:ExpeditionWeights {death:40,raid:100,boss:50,fight:8,find:10,trap:4,chance:3,chest:2,depth:5}};
     content
 }
 /// Brings `who` to the end of an action they begin now, without anyone deciding anything in between.
@@ -47,8 +47,10 @@ fn an_outing_is_exactly_one_expedition_with_its_entries_in_order() {
     let open=world.expeditions[0].clone();
     assert!(open.open()&&open.detail.is_some()&&open.returned().next().is_none());
     world.validate_invariants().unwrap();
+    // Something found on it, so that it is worth keeping once it is over.
+    world.expeditions[0].tally.finds=1;
     act(&mut world,P,Action::Travel {to:TOWN});
-    assert_eq!(world.expeditions.len(),1,"one outing, one expedition");
+    assert_eq!((world.expeditions.len(),world.expedition_count),(1,1),"one outing, one expedition");
     let expedition=&world.expeditions[0];
     assert_eq!((expedition.started,expedition.ended,expedition.origin,expedition.deepest,expedition.depth),(SimTime(0),Some(world.time),TOWN,FIELD,0));
     assert_eq!((expedition.leader,expedition.company,&expedition.members[..],expedition.lost.len(),expedition.ending),(P,Band::Alone,&[P][..],0,Ending::Home));
@@ -57,8 +59,8 @@ fn an_outing_is_exactly_one_expedition_with_its_entries_in_order() {
     // Eight boars in two hours of the field, each a fight won and none of them kept.
     assert_eq!((expedition.tally.won,expedition.tally.fights(),expedition.tally.kept,expedition.tally.reached),(8,8,0,1));
     assert_eq!(expedition.tally.col,40,"five col a boar");
-    // Nothing in it weighs anything, so the log is gone and the tally is what is left of it.
-    assert_eq!((expedition.significance,expedition.detail.is_none(),world.told.len()),(0,true,0));
+    assert_eq!((expedition.significance,expedition.detail.is_some(),&world.told[..]),(10,true,&[id][..]));
+    assert_eq!((world.outings.ended,world.outings.sizes,world.outings.fights,world.outings.col,world.outings.minutes),(1,[1,0,0,0],8,40,world.time.0));
     // While it was out its log was the whole of it, in order: the field stood in for the first time, then each fight.
     let log=&open.detail.as_ref().unwrap().log;
     assert_eq!(marks(&open),[vec![Some(Mark::Reached)],vec![None;8]].concat());
@@ -70,9 +72,14 @@ fn an_outing_is_exactly_one_expedition_with_its_entries_in_order() {
     assert!(world.chronicle.iter().all(|event|event.expedition==Some(id)),"{:?}",world.chronicle.iter().filter(|event|event.expedition.is_none()).map(|event|kind(&world,event)).collect::<Vec<_>>());
     assert_eq!(world.expedition_of_event(EventId(0)).map(|found|found.id),Some(id));
     world.validate_invariants().unwrap();
-    // Setting off again is another expedition.
-    world.apply(P,Turn {acts:Vec::new(),action:Action::Travel {to:FIELD}});
-    assert_eq!((world.expeditions.len(),world.players[0].expedition),(2,Some(ExpeditionId(1))));
+    // Setting off again is another expedition. One that comes to nothing is counted when it is over, and that is all that is kept of it.
+    act(&mut world,P,Action::Travel {to:FIELD});
+    assert_eq!((world.expedition_count,world.players[0].expedition,world.expedition(ExpeditionId(1)).map(|out|out.open())),(2,Some(ExpeditionId(1)),Some(true)));
+    let before=world.chronicle.len();
+    act(&mut world,P,Action::Travel {to:TOWN});
+    assert_eq!((world.expeditions.len(),world.expedition(ExpeditionId(1)).is_none(),world.outings.ended,world.outings.endings),(1,true,2,[2,0,0,0,0]));
+    assert!(world.chronicle[before..].iter().all(|event|event.expedition==Some(ExpeditionId(1))),"its events still say which outing they were of");
+    world.validate_invariants().unwrap();
 }
 
 #[test]
@@ -117,31 +124,35 @@ fn a_group_is_one_expedition_until_the_last_of_them_is_home_or_dead() {
     assert_eq!((world.players[Q.index()].expedition,world.expeditions[0].ended,world.players[P.index()].expedition),(None,None,Some(ExpeditionId(0))));
     assert_eq!(world.expeditions[0].returned().count(),0,"nobody is back from an outing that is not over");
     world.validate_invariants().unwrap();
+    world.expeditions[0].tally.finds=1;
     act(&mut world,P,Action::Travel {to:TOWN});
     let expedition=&world.expeditions[0];
     assert_eq!((expedition.ended,expedition.returned().collect::<Vec<_>>()),(Some(world.time),vec![P,Q]));
     assert!(world.expeditions[1].open());
+    assert_eq!((world.outings.ended,world.outings.sizes),(1,[0,1,0,0]));
     world.validate_invariants().unwrap();
 }
 
 #[test]
-fn only_the_outings_that_weigh_most_keep_their_logs_and_every_one_keeps_its_tally() {
-    let mut content=outing_content(1);content.expeditions.told=2;
+fn an_outing_that_weighs_nothing_is_only_counted_and_the_rest_are_kept_and_told_by_weight() {
+    let mut content=outing_content(1);content.expeditions.kept=3;content.expeditions.told=2;
     let mut world=world_of(&content);world.queue.clear();
-    // Five outings that found one, three, nothing, two and one hidden things.
-    for finds in [1u8,3,0,2,1] {
+    let mut outing=|world:&mut World,finds:u8| {
         world.begin_expedition(P,&[P],TOWN);
-        let id=world.players[0].expedition.unwrap();
-        world.expeditions[id.index()].tally.finds=finds;
+        world.expeditions.last_mut().unwrap().tally.finds=finds;
         world.time=SimTime(world.time.0+10);world.expedition_home(P);
-    }
-    assert_eq!(world.expeditions.iter().map(|expedition|(expedition.significance,expedition.detail.is_some(),expedition.tally.finds)).collect::<Vec<_>>(),vec![(10,false,1),(30,true,3),(0,false,0),(20,true,2),(10,false,1)]);
-    assert_eq!(world.told,vec![ExpeditionId(1),ExpeditionId(3)]);
-    world.validate_invariants().unwrap();
+        world.validate_invariants().unwrap();
+    };
+    let held=|world:&World|world.expeditions.iter().map(|expedition|(expedition.id.0,expedition.significance,expedition.detail.is_some())).collect::<Vec<_>>();
+    // Five outings that found one, three, nothing, two and one hidden things, with room for three records and two logs.
+    for finds in [1,3,0] {outing(&mut world,finds);}
+    assert_eq!((held(&world),world.outings.ended),(vec![(0,10,true),(1,30,true)],3),"the one that found nothing is counted and gone");
+    for finds in [2,1] {outing(&mut world,finds);}
+    assert_eq!(held(&world),vec![(1,30,true),(3,20,true),(4,10,false)],"the lightest record went, and of two as light the older");
+    assert_eq!((world.told.clone(),world.outings.ended,world.outings.minutes,world.expedition_count),(vec![ExpeditionId(1),ExpeditionId(3)],5,50,5));
     // Among equals the older makes room.
-    world.begin_expedition(P,&[P],TOWN);world.expeditions[5].tally.finds=2;world.expedition_home(P);
-    assert_eq!(world.told,vec![ExpeditionId(1),ExpeditionId(5)]);
-    world.validate_invariants().unwrap();
+    outing(&mut world,2);
+    assert_eq!((held(&world),world.told.clone()),(vec![(1,30,true),(3,20,false),(5,20,true)],vec![ExpeditionId(1),ExpeditionId(5)]));
 }
 
 #[test]
@@ -163,7 +174,7 @@ fn a_fight_run_from_is_a_flight_until_a_later_one_is_won() {
     let fled=(0..400).find_map(|episode|{let mut trial=world.clone();let fought=trial.combat(&[P],FIELD,BOAR,2,EpisodeId(episode),0);(fought.broke_off&&trial.players[0].is_alive()).then_some(trial)}).expect("some seeded fight is run from");
     assert_eq!((fled.expeditions[0].ending,fled.expeditions[0].tally.fled+fled.expeditions[0].tally.stalled),(Ending::Fled,1));
     let mut home=fled.clone();act(&mut home,P,Action::Travel {to:TOWN});
-    assert_eq!(home.expeditions[0].ending,Ending::Fled);
+    assert_eq!((home.outings.endings,home.expeditions.len()),([0,0,1,0,0],0),"driven off, and nothing else to tell of it");
     // A later fight won puts the flight behind them.
     let mut on=fled.clone();veteran(&mut on,P);on.players[0].policy.retreat_below=a2_base::Permille::new(100);
     assert!(on.combat(&[P],FIELD,BOAR,1,EpisodeId(900),0).won);
@@ -181,7 +192,7 @@ fn a_raid_that_marches_is_an_expedition_found_by_its_raid_and_told_whole() {
     raid(&mut world,&TRUE_PLAN);
     act(&mut world,P,Action::Travel {to:room});
     let world=(0..200).find_map(|episode|{let mut trial=world.clone();trial.attempt_boss(P,EpisodeId(episode));trial.bosses[0].fallen.is_some().then_some(trial)}).expect("some seeded attempt brings the lord down");
-    let expedition=world.expedition_of_raid(RaidId(0)).expect("the raid marched");
+    let expedition=world.expeditions_of_raid(RaidId(0)).next().expect("the raid marched");
     assert_eq!((expedition.company,expedition.leader,expedition.members.len(),expedition.ending,expedition.open()),(Band::Raid {raid:RaidId(0),boss:lord},P,4,Ending::BossFell(lord),true));
     let fight=world.fights.iter().find(|fight|fight.boss==Some(lord)).expect("a boss fight is kept");
     assert_eq!(fight.expedition,Some(expedition.id));
@@ -198,7 +209,7 @@ fn a_raid_that_marches_is_an_expedition_found_by_its_raid_and_told_whole() {
     let mut world=world;
     let living:Vec<PlayerId>=world.players.iter().filter(|player|player.is_alive()).map(|player|player.id).collect();
     for &member in &living {world.players[member.index()].activity=None;act(&mut world,member,Action::Travel {to:below});}
-    let expedition=world.expedition_of_raid(RaidId(0)).unwrap();
+    let expedition=world.expeditions_of_raid(RaidId(0)).next().unwrap();
     assert_eq!((expedition.ended,expedition.ending,expedition.returned().collect::<Vec<_>>(),expedition.detail.is_some()),(Some(world.time),Ending::BossFell(lord),living,true));
     assert!(expedition.significance>=150,"a raid that brought a boss down is told");
     world.validate_invariants().unwrap();

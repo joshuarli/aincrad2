@@ -7,6 +7,7 @@ use a2_sim::bridge::{FightRecord,FightResult};
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 
 mod board;
+mod expedition;
 mod economy;
 mod livelihood;
 mod things;

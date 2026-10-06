@@ -13,7 +13,7 @@ use std::ops::Range;
 use a2_analysis::{biography::BiographyIndex,character,history,scales};
 use a2_analysis::told::{Entity,Mentioned,Rule};
 use a2_base::fixed::mul_div;
-use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,LotId,MonsterId,PlayerId};
+use a2_base::ids::{BossId,EventId,ExpeditionId,FightId,ItemId,ItemKindId,LocationId,LotId,MonsterId,PlayerId};
 use a2_content::runtime::ScaleName;
 use a2_sim::bridge::FightRecord;
 use a2_sim::state::Life;
@@ -27,7 +27,9 @@ pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(
     /// A notable work, by the chronicle event it is told at.
     Work(EventId),
     /// A followed count of something made or caught: one making, or one catch.
-    Lot(LotId)}
+    Lot(LotId),
+    /// One group's outing beyond a safe place, of those the run holds.
+    Expedition(ExpeditionId)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -46,7 +48,7 @@ impl Ref {
         match self {
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
-            Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),
+            Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),Self::Expedition(id)=>format!("x{}",id.0),
         }
     }
 }
@@ -210,6 +212,7 @@ impl<'a> Ctx<'a> {
             Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             Ref::Work(id)=>format!("<a class=\"chip work\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
+            Ref::Expedition(id)=>format!("<a class=\"chip outing\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"expedition\" data-result=\"{}\">{label}</a>",self.expedition_result(id)),
             // A term is mentioned far more often than anything else, so its link carries the
             // key and little more: the key's first word is what the stylesheet tints it by.
             // A technique also says where it stands, so that a skill does not read like a plain cut.
@@ -245,6 +248,7 @@ impl<'a> Ctx<'a> {
             Ref::Term(term)=>self.term_label(term),
             Ref::Work(id)=>self.work_label(id),
             Ref::Lot(id)=>self.lot_label(id),
+            Ref::Expedition(id)=>self.expedition_label(id),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
@@ -329,6 +333,7 @@ impl<'a> Ctx<'a> {
             Ref::Term(term)=>self.term_entry(term),
             Ref::Work(id)=>self.work_sheet(id),
             Ref::Lot(id)=>self.lot_sheet(id),
+            Ref::Expedition(id)=>self.expedition_sheet(id),
         }
     }
 
@@ -482,7 +487,7 @@ impl<'a> Ctx<'a> {
             write!(body,"<li>{}</li>",self.told(&opening.text,&opening.mentions)).expect("string write");
             for line in life {
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
-                write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)).expect("string write");
+                write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)+&self.expedition_chips(&line.evidence)).expect("string write");
             }
             body.push_str("</ol>");
         }
@@ -589,7 +594,7 @@ impl<'a> Ctx<'a> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work"}
+    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Expedition(_)=>"expedition"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

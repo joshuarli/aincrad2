@@ -58,7 +58,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         commitments, messages, locations, bosses, floors, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, expeditions, told, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
+        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
         waters, chests, batches, dwellings, weather: _, first_made, lots,
     } = world;
     bytes(1, size_of::<World>())
@@ -1204,8 +1204,9 @@ mod tests {
         world.told.reserve_exact(4);
         let expected=2*size_of::<Expedition>()+2*4*size_of::<PlayerId>()+size_of::<Detail>()+5*size_of::<(SimTime,LocationId)>()+7*size_of::<LogEntry>()+4*size_of::<ExpeditionId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+        assert_eq!(size_of::<crate::expedition::OutingCounts>(),88,"every ended outing is counted in 88 B the world holds once");
         assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(136,36,56,36,8,88,96),
-            "an expedition that is over and not told is 136 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 56 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 88 B and an action 96 B, 8 B of each the expedition it belongs to");
+            "an expedition that is over, weighed something and is not told is 136 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 56 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 88 B and an action 96 B, 8 B of each the expedition it belongs to");
     }
 
     #[test]

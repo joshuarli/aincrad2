@@ -658,6 +658,49 @@ and the rest of the story as dated lines. Whatever is read of a person is said a
 the tab's moment. A work chip also follows any life-story line or chapter paragraph
 whose evidence is the work, and a person's sheet lists the works they are first in.
 
+### Notable expeditions
+
+Every time a person or a group leaves a safe place is one expedition
+([architecture.md §3](architecture.md#expeditions)). After the notable works a tab
+lists the notable expeditions of its stretch, under `#expeditions`
+(`crates/worldlab/src/report/expedition.rs`; what is listed is
+`a2_analysis::expeditions::notable`): every raid that marched, then the five that went
+deepest, lost most people, took most col, found most, and met most traps. An outing is
+listed in the tab of the stretch it set out in. Each line says who went, from where,
+how far, how many fights and how it ended, and ends in a chip that opens its sheet.
+
+**An expedition's sheet** is built like a fight's: what it came to, then what happened.
+
+- **The summary.** A badge for how it ended (came home, turned back and why, driven
+  off, none came back, a boss brought down), who set out from where and how far they
+  got; when, for how long, led by whom, how many went, how many came back and who was
+  lost; its fights by outcome with how many of them the run kept; what it cost in hit
+  points, remedies and lasting wounds; what it took in experience and col, in all and a
+  head; what it found. The fights by outcome are the tally's, and the test
+  `every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log` holds
+  the log to them.
+- **A raid** has more around it, on the same sheet: the call (who sounded it, where,
+  for when), everyone who put their name to it with what became of the promise, the
+  muster, who left before it was over, the plan it agreed phase by phase with how sure
+  it was and whether each was right, the other times it set out, and what the boss's
+  fall paid each of them, from the kept fight's receipt.
+- **Who went**, each with what became of them.
+- **The log.** Every line dated to the minute, in the order things happened: each place
+  come to (and by whom, once a group has parted), each fight with what was met, how it
+  ended and what it cost and gave, and whatever else the log holds, told in the
+  chronicle's words with its people, places and things as links. A fight the run kept
+  ends in its chip, which opens the battle sheet; that sheet's summary says "Fought on"
+  and links back.
+- **Afterwards.** What happened to its people within a day of its end: who died, who
+  left a party or a raid, whose nerve broke.
+
+An outing whose log the run kept is told from the log. One whose log was not kept (it
+weighed too little against the others) is told from the chronicle events that name it,
+and says so: its arrivals and whatever else a log would hold are there, and its fights
+are in its tally only. An outing that weighed nothing is counted and has no sheet. A
+chip for an expedition follows any life-story line or chapter paragraph whose evidence
+happened on a raid or on an outing whose log was kept.
+
 ### The story of a thing
 
 A thing of note tells its own story on its sheet, which opens wherever its name is

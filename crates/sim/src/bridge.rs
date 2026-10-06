@@ -509,11 +509,13 @@ impl World {
     pub fn fight_for_event(&self,event:EventId)->Option<&FightRecord> {self.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok())}
 
     /// Keeps a fight if it matters, and makes room by dropping what matters least (the oldest first).
+    /// The fight a boss fell in never makes room: there is one for each boss, and it is the fight its floor is told by.
     pub(crate) fn retain_fight(&mut self,record:FightRecord) {
         if record.significance==0 {return;}
         self.fights.push(record);
         if self.fights.len()>usize::from(self.bridge().retained_fights) {
-            let least=self.fights.iter().enumerate().min_by_key(|(_,fight)|(fight.significance,fight.id)).map(|(index,_)|index).expect("fights are kept");
+            let fall=|fight:&FightRecord|fight.boss.is_some()&&fight.result==FightResult::Won;
+            let least=self.fights.iter().enumerate().min_by_key(|(_,fight)|(fall(fight),fight.significance,fight.id)).map(|(index,_)|index).expect("fights are kept");
             self.fights.remove(least);
         }
     }
