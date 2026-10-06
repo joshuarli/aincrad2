@@ -37,7 +37,7 @@ impl World {
     pub fn stat(&self,player:PlayerId,stat:Stat,base:i32)->i32 {player_stat(&self.content,&self.players[player.index()],stat,base)}
 
     /// How many beliefs this person holds at most: the pack's limit, more or fewer by their memory.
-    pub(crate) fn belief_limit(&self,player:PlayerId)->usize {
+    pub fn belief_limit(&self,player:PlayerId)->usize {
         let limit=i64::from(self.content.tuning.belief_limit)+i64::from(self.stat(player,Stat::BeliefCapacity,0))*i64::from(self.content.tuning.belief_capacity_step);
         usize::try_from(limit.clamp(0,MAX_BELIEFS)).expect("a bounded limit fits")
     }

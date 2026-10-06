@@ -144,6 +144,14 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if let Some(value) = percentile(&counts, 50) { values.insert(format!("{name}_p50"), i64::from(value)); }
         if let Some(value) = percentile(&counts, 99) { values.insert(format!("{name}_p99"), i64::from(value)); }
     }
+    // What the living hold at the end: how full their memory is, and of what.
+    let living:Vec<_>=world.players.iter().filter(|player|player.is_alive()).collect();
+    if let Some(value)=percentile(&living.iter().map(|player|player.beliefs.len() as u32).collect::<Vec<_>>(),50) {values.insert("beliefs.living_p50".into(),i64::from(value));}
+    if !living.is_empty() {
+        values.insert("beliefs.living_max".into(),living.iter().map(|player|player.beliefs.len() as i64).max().unwrap_or(0));
+        values.insert("beliefs.at_limit_permille".into(),mul_div(living.iter().filter(|player|player.beliefs.len()>=world.belief_limit(player.id)).count() as i64,1000,living.len() as i64));
+        for kind in &content.facts {values.insert(format!("beliefs.kind.{}",kind.name),living.iter().map(|player|player.beliefs.iter().filter(|belief|belief.key.kind==kind.id).count() as i64).sum());}
+    }
     let chronicle_bytes = postcard::to_allocvec(&world.chronicle).expect("chronicle serializes").len() as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
