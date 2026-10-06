@@ -144,7 +144,10 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     let mut to = match selector.unwrap_or(Selector::FriendToAccompany) {
                         Selector::BestKnownSmith => best_smith(view, content)?,
                         Selector::BestKnownMaterialSeller => material_seller(view, content)?,
-                        Selector::WaresBuyer => view.here.players.iter().filter(|player| player.player != view.me.id && ware_for(view, content, player).is_some()).map(|player| player.player).min()?,
+                        // Whoever here has a use for something on the stall and has not just turned it down.
+                        Selector::WaresBuyer => view.here.players.iter().filter(|player| player.player != view.me.id)
+                            .filter(|player| offer_for(view, content, player).is_some_and(|(give, price)| can_propose(view, content, player.player, &Proposal::Exchange { give, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) })))
+                            .map(|player| player.player).min()?,
                         Selector::UpgradedWeaponSeller => view.here.players.iter().filter(|player| player.player != view.me.id)
                             .filter(|player| player.weapon.as_ref().is_some_and(|weapon| i32::from(weapon.plus) >= goal.target && weapon.durability > 0 && takes_weapon(view, content, weapon.kind, weapon.plus, weapon.durability)))
                             .min_by_key(|player| (player.weapon.as_ref().expect("filtered weapon").plus, player.player))?.player,
@@ -189,8 +192,8 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         }
                         StepArgument::SellWares => {
                             let buyer = view.here.players.iter().find(|player| player.player == to)?;
-                            let ware = ware_for(view, content, buyer)?;
-                            Proposal::Exchange { give: Bundle { goods: vec![Good::Item { item: ware.item? }] }, want: Bundle { goods: vec![Good::Col { amount: asking_price(content, ware.kind, 1) }] }, at: view.me.location, window: window(view, content) }
+                            let (give, price) = offer_for(view, content, buyer)?;
+                            Proposal::Exchange { give, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) }
                         }
                         StepArgument::SellFact => {
                             let fact = guide_facts(view, content).into_iter().max_by_key(|fact| (content.facts[fact.kind.index()].price, std::cmp::Reverse((fact.kind, fact.a, fact.b))))?;
@@ -257,6 +260,13 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             (surplus > 0).then_some((vendor, quote.kind, u16::try_from(surplus).expect("owned stack bounded")))
                         }).min_by_key(|(vendor, item, _)| (*item, *vendor))?;
                     BoundStep::Act(Act::Sell { vendor, item, qty: quantity })
+                }
+                // What the next piece of work is short of, from a shop here that sells it.
+                VerbName::Buy if runtime.argument == Some(StepArgument::CraftSupplies) => {
+                    let (location, kind, qty) = supply_run(view, content)?;
+                    if location != view.me.location { return None; }
+                    let vendor = view.here.vendors.iter().filter(|vendor| vendor.stock.iter().any(|stock| stock.kind == kind)).map(|vendor| vendor.vendor).min()?;
+                    BoundStep::Act(Act::Buy { vendor, item: kind, qty })
                 }
                 VerbName::Buy => {
                     if content.runtime.goal_complete(goal.kind) == Condition::WeaponPlusAtLeast { return None; }

@@ -19,6 +19,9 @@ fn offered_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, plus
     let wanted = match item.kind {
         ItemKind::Weapon => takes_weapon(view, content, kind, plus, durability) && view.me.weapon.as_ref().is_none_or(|held| weapon_attack(content, kind, plus, durability) > weapon_attack(content, held.kind, held.plus, held.durability)),
         ItemKind::Armor => item.defense > owned_armor_defense(view, content),
+        // A tool is wanted by someone with the skill it serves who has none like it, and a furnishing by someone with a home to put it in.
+        ItemKind::Tool => !view.me.inventory.iter().any(|entry| entry.kind == kind) && content.tools.iter().any(|tool| tool.item == kind && match tool.kind { a2_content::ToolKind::Rod => skill_id(content, SkillName::Fishing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)) }),
+        ItemKind::Furnishing => view.me.home.is_some() && !view.me.inventory.iter().any(|entry| entry.kind == kind),
         _ => true,
     };
     if wanted { equipment_value(content, kind, plus) } else { i64::from(item.sell_price) }
@@ -32,10 +35,17 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
         Good::Stock { stock, amount } => stock_price(content, *stock) * i64::from(*amount),
-        Good::Graded { kind, qty, .. } => i64::from(shop_worth(content, *kind)) * i64::from(*qty),
-        // A part is worth what the cheapest way of making one costs.
-        Good::Parts { part, qty } => content.recipes.iter().filter(|recipe| recipe.makes == a2_content::Made::Part(*part) && recipe.quantity > 0)
-            .map(|recipe| a2_base::fixed::ceil_div(recipe_cost(content, recipe), i64::from(recipe.quantity))).min().unwrap_or(0) * i64::from(*qty),
+        // Food and drink offered are worth a shop's price to someone with none of their own, and nothing to someone provided for.
+        Good::Graded { kind, qty, .. } => {
+            let class = content.items[kind.index()].kind;
+            let provided = incoming && matches!(class, ItemKind::Food | ItemKind::Drink) && view.me.larder.pantry.iter().any(|held| content.items[held.kind.index()].kind == class);
+            if provided { 0 } else { i64::from(shop_worth(content, *kind)) * i64::from(*qty) }
+        }
+        // A part is worth what the cheapest way of making one costs; one offered is worth that only as far as the person's own craft wants more of it.
+        Good::Parts { part, qty } => {
+            let wanted = if incoming { u32::from(*qty).min(parts_needed(view, content, *part).saturating_sub(u32::from(view.me.making.parts[part.index()]))) } else { u32::from(*qty) };
+            part_worth(content, *part) * i64::from(wanted)
+        }
         Good::Items { kind, qty } => {
             let item = &content.items[kind.index()];
             if item.kind != ItemKind::Material { return i64::from(item.buy_price) * i64::from(*qty); }

@@ -20,6 +20,14 @@ method "gather-for-craft" {
     step "hunt"
 }
 
+method "buy-for-craft" {
+    for "practice-craft"
+    min-minutes 60
+    consider "craft-supplies-known" gate=#true
+    step "travel" selector="craft-supply-location"
+    step "buy" argument="craft-supplies"
+}
+
 method "sell-wares" {
     for "earn-col"
     min-minutes 60

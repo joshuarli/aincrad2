@@ -20,6 +20,7 @@ pub const SELECTORS: &[&str] = &[
     Selector::BestTrainingZone.name(),
     Selector::BossRoom.name(),
     Selector::CraftMaterialZone.name(),
+    Selector::CraftSupplyLocation.name(),
     Selector::FactBuyers.name(),
     Selector::FriendToAccompany.name(),
     Selector::FrontierTarget.name(),
@@ -61,7 +62,7 @@ pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
         Some(Resolver::Propose) => matches!(argument, StepArgument::Friend | StepArgument::PartyInvite | StepArgument::Meet | StepArgument::RaidSignUp | StepArgument::Commission | StepArgument::Exchange | StepArgument::BuyUpgradedWeapon | StepArgument::BuyMaterials | StepArgument::SellMaterials | StepArgument::SellGuide | StepArgument::SellFact | StepArgument::BuyTargetItem | StepArgument::SellWares),
         Some(Resolver::Make) => matches!(argument, StepArgument::Practice | StepArgument::Temper),
         Some(Resolver::Tell) => matches!(argument, StepArgument::OwnOccupation | StepArgument::RaidMeeting),
-        Some(Resolver::Buy) => matches!(argument, StepArgument::Page | StepArgument::Potion | StepArgument::Material | StepArgument::Weapon | StepArgument::Armor),
+        Some(Resolver::Buy) => matches!(argument, StepArgument::Page | StepArgument::Potion | StepArgument::Material | StepArgument::Weapon | StepArgument::Armor | StepArgument::CraftSupplies),
         Some(Resolver::NpcService) => matches!(argument, StepArgument::Upgrade | StepArgument::Repair),
         _ => false,
     }

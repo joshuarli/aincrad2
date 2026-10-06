@@ -46,27 +46,40 @@ struct Plan {work:Work,craft:SkillId,minutes:u32,fee:u32,grade:u8,taken:Vec<Grad
 /// What a recipe's ingredient lines would take from a pantry and from what is carried,
 /// and the grade of the main ingredient: the first line's, at the worst of what is taken
 /// for it. The main line is filled from the best there is and every other from the
-/// worst, so a fine thing is spent where it shows.
+/// worst, so a fine thing is spent where it shows. An ingredient carried as it was
+/// bought has no grade of its own and counts as a plain one; a key is always carried.
 #[allow(clippy::type_complexity)]
 pub(crate) fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn Fn(ItemKindId)->u16,recipe:&RecipeDef)->Result<(Vec<Graded>,Vec<(ItemKindId,u16)>,Option<u8>),Failure> {
     let mut pantry=held.to_vec();
     let (mut taken,mut stacks,mut main)=(Vec::<Graded>::new(),Vec::<(ItemKindId,u16)>::new(),None);
+    let pledged=|stacks:&[(ItemKindId,u16)],kind:ItemKindId|stacks.iter().filter(|(held,_)|*held==kind).map(|(_,count)|*count).sum::<u16>();
     for (line,&(need,qty)) in recipe.ingredients.iter().enumerate() {
-        // A key asked for as an ingredient is carried, not kept in the pantry.
         if let IngredientNeed::Item(kind)=need && content.items[kind.index()].kind==ItemKind::Key {
-            let pledged:u16=stacks.iter().filter(|(held,_)|*held==kind).map(|(_,count)|*count).sum();
-            if carried(kind)<pledged.checked_add(qty).ok_or(Failure::InvalidParams)? {return Err(Failure::MissingItems);}
+            if carried(kind)<pledged(&stacks,kind).checked_add(qty).ok_or(Failure::InvalidParams)? {return Err(Failure::MissingItems);}
             stacks.push((kind,qty));continue;
         }
-        let fits=|held:&Graded|match need {IngredientNeed::Item(kind)=>held.kind==kind,IngredientNeed::AnyOf(group)=>content.food_group(held.kind)==Some(group)};
+        let fits=|kind:ItemKindId|match need {IngredientNeed::Item(asked)=>kind==asked,IngredientNeed::AnyOf(group)=>content.food_group(kind)==Some(group)};
+        // What is carried of the kinds this line takes, lowest kind first.
+        let loose:Vec<ItemKindId>=match need {
+            IngredientNeed::Item(kind)=>vec![kind],
+            IngredientNeed::AnyOf(group)=>content.ingredients.iter().filter(|def|def.group==group).map(|def|def.item).collect(),
+        };
         let mut left=qty;
         while left>0 {
-            let candidates=pantry.iter().enumerate().filter(|(_,held)|held.qty>0&&fits(held));
-            let Some((at,_))=(if line==0 {candidates.max_by_key(|(_,held)|(held.grade,std::cmp::Reverse(held.kind)))}else{candidates.min_by_key(|(_,held)|(held.grade,held.kind))}) else {return Err(Failure::MissingItems);};
-            let take=left.min(pantry[at].qty);
-            pantry[at].qty-=take;left-=take;
-            if line==0 {main=Some(main.map_or(pantry[at].grade,|worst:u8|worst.min(pantry[at].grade)));}
-            match taken.iter_mut().find(|held|(held.kind,held.grade)==(pantry[at].kind,pantry[at].grade)) {Some(held)=>held.qty+=take,None=>taken.push(Graded {kind:pantry[at].kind,grade:pantry[at].grade,qty:take})}
+            let graded=pantry.iter().enumerate().filter(|(_,held)|held.qty>0&&fits(held.kind)).map(|(at,held)|(held.grade,held.kind,Some(at),held.qty));
+            let bought=loose.iter().filter_map(|&kind|{let free=carried(kind).saturating_sub(pledged(&stacks,kind));(free>0).then_some((PLAIN,kind,None,free))});
+            let candidates=graded.chain(bought);
+            // Between equals what is in the pantry goes first.
+            let Some((grade,kind,at,free))=(if line==0 {candidates.max_by_key(|&(grade,kind,at,_)|(grade,at.is_some(),std::cmp::Reverse(kind)))}else{candidates.min_by_key(|&(grade,kind,at,_)|(grade,at.is_none(),kind))}) else {return Err(Failure::MissingItems);};
+            let take=left.min(free);left-=take;
+            if line==0 {main=Some(main.map_or(grade,|worst:u8|worst.min(grade)));}
+            match at {
+                Some(at)=>{
+                    pantry[at].qty-=take;
+                    match taken.iter_mut().find(|held|(held.kind,held.grade)==(kind,grade)) {Some(held)=>held.qty+=take,None=>taken.push(Graded {kind,grade,qty:take})}
+                }
+                None=>stacks.push((kind,take)),
+            }
         }
     }
     Ok((taken,stacks,main))
@@ -656,6 +669,11 @@ mod tests {
         for (kind,grade,qty) in [(TROUT,5,1),(TROUT,3,1),(TROUT,1,4),(GREENS,1,1),(GREENS,5,1)] {world.add_graded(ME,kind,grade,qty).unwrap();}
         work(&mut world,ME,make(stew)).unwrap();
         assert_eq!(pantry(&world,ME),[(TROUT,1,4),(GREENS,5,1),(STEW,4,4)],"the worst fish taken for it was good, so the stew may be excellent, which this cook can reach");
+        // What is carried as it was bought counts as plain, and goes in after what the pantry has at that grade.
+        world.players[ME.index()].larder.pantry.clear();
+        world.add_graded(ME,TROUT,2,1).unwrap();world.players[ME.index()].inventory.insert(TROUT,3);world.players[ME.index()].inventory.insert(GREENS,1);
+        work(&mut world,ME,make(stew)).unwrap();
+        assert_eq!((pantry(&world,ME),world.players[ME.index()].inventory.get(&TROUT).copied(),world.players[ME.index()].inventory.get(&GREENS)),(vec![(STEW,3,4)],Some(2),None));
         // A trophy fish in a novice's hands is spent on a poor dish.
         let mut world=self::world(COOKING,150);
         world.add_graded(ME,TROUT,5,2).unwrap();world.add_graded(ME,GREENS,5,1).unwrap();

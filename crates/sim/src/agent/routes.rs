@@ -427,6 +427,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::KnownWeaponVendorLocation => weapon_supply(view, content).map(|(location, _, _)| location),
         Selector::WorkStation => station_town(view, content, choose_recipe(view, content, false)?.station),
         Selector::CraftMaterialZone => material_zone(view, content, wanted_material(view, content)?),
+        Selector::CraftSupplyLocation => supply_run(view, content).map(|(location, _, _)| location),
         Selector::TemperingStation => station_town(view, content, next_tempering(view, content)?.station),
         Selector::BestHuntingZone => hunting_zone(view, content, false),
         Selector::BestTrainingZone => training_zone(view, content),
