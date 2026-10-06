@@ -118,7 +118,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         Condition::CraftUnslotted => practised_skill(view, content).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id)),
         Condition::FriendUnavailable => {
             let id = match &goal.origin { GoalOrigin::Relationship(player) => Some(*player), _ => friend(view) };
-            id.is_none_or(|id| belief(view, content, FactName::PlayerAlive, id.0, 0).is_some_and(|b| b.value == 0) || !view.relationships.iter().any(|r| r.player == id && r.friend && r.affinity > 0))
+            id.is_none_or(|id| !view.relationships.iter().any(|r| r.player == id && r.friend && r.affinity > 0 && !r.dead))
         }
         Condition::NoUpgradePath => best_smith(view, content).is_none() && skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id))
             && npc_smith_location(view, content).is_none(),
@@ -448,7 +448,7 @@ mod tests {
         actor.mind.traits[0].value = Permille::new(450);
         assert_eq!(review(&actor, &content).career.unwrap(), CareerId(0));
         actor.relationships.push(RelationshipStatus { player: PlayerId(1), trust: 0, affinity: 40, respect: 0, familiarity: Permille::new(60), friend: false,
-            memories: vec![MemoryStatus { kind: "party-member-died".into(), event: EventId(7), time: now(&subjective(&actor,&mut content)), weight: 40, text: "companion died during shared combat".into() }] });
+            memories: vec![MemoryStatus { kind: "party-member-died".into(), event: EventId(7), time: now(&subjective(&actor,&mut content)), weight: 40, text: "companion died during shared combat".into() }], seen: None, dead: false, occupation: None });
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::DaysSinceWitnessedDeath, None), 0);
         let (changed, cause) = review_with_cause(&actor, &content);
         assert_eq!(changed.career.unwrap(), CareerId(1));
@@ -556,11 +556,14 @@ mod tests {
     fn knowing_ones_own_smith_career_does_not_create_a_self_commission_target() {
         let mut content = pack();
         content.careers[0].name = "smith".into();
-        content.facts.push(FactKindDef { id: FactKindId(3), name: "player-occupation".into(), args: vec![], value: FactType::Occupation, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         let mut actor = view();
-        let mut occupation = zone_belief(actor.me.id.0, 0);
-        occupation.fact.kind = FactKindId(3);
-        actor.beliefs.push(occupation);
+        actor.mind.career = Some(CareerId(0));
+        // Even a record of themself as a smith sends them to nobody.
+        actor.relationships.push(RelationshipStatus { player: actor.me.id, affinity: 0, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: vec![], seen: None, dead: false, occupation: Some(CareerId(0)) });
         assert_eq!(best_smith(&subjective(&actor,&mut content), &content), None);
+        actor.relationships[0].player = PlayerId(1);
+        assert_eq!(best_smith(&subjective(&actor,&mut content), &content), Some(PlayerId(1)), "someone else known to be a smith is who they go to");
+        actor.relationships[0].dead = true;
+        assert_eq!(best_smith(&subjective(&actor,&mut content), &content), None, "nobody goes to the dead");
     }
 }

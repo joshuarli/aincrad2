@@ -236,17 +236,12 @@ pub(super) fn skill_slot(view: &AgentView<'_>, skill: SkillId) -> Option<u8> {
     view.me.skills.iter().min_by_key(|s| (s.proficiency, s.slot)).map(|s| s.slot)
 }
 
+/// The smith the person would go to: of the people they know to be smiths and do not know to be dead, the one they trust and respect most.
 pub(super) fn best_smith(view: &AgentView<'_>, content: &Content) -> Option<PlayerId> {
     let smith = content.runtime.career(CareerName::Smith)?;
-    let kind = fact_kind(content, FactName::PlayerOccupation)?;
-    view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value == i32::from(smith.0))
-        .filter_map(|b| {
-            let id = PlayerId(b.fact.a);
-            if id == view.me.id { return None; }
-            if belief(view, content, FactName::PlayerAlive, id.0, 0).is_some_and(|f| f.value == 0) { return None; }
-            let rel = view.relationships.iter().find(|r| r.player == id);
-            Some((id, rel.map_or(0, |r| i32::from(r.trust) + i32::from(r.respect))))
-        }).min_by_key(|(id, score)| (-*score, *id)).map(|(id, _)| id)
+    view.relationships.iter().filter(|known| known.occupation == Some(smith) && !known.dead && known.player != view.me.id)
+        .map(|known| (known.player, i32::from(known.trust) + i32::from(known.respect)))
+        .min_by_key(|(id, score)| (-*score, *id)).map(|(id, _)| id)
 }
 
 pub(super) fn npc_smith_location(view: &Deliberation, content: &Content) -> Option<LocationId> {
@@ -259,8 +254,7 @@ pub(super) fn material_seller(view: &AgentView<'_>, content: &Content) -> Option
     let hunter = content.runtime.career(CareerName::Hunter);
     view.here.players.iter().filter(|player| player.player != view.me.id)
         .min_by_key(|player| {
-            let occupation = belief(view, content, FactName::PlayerOccupation, player.player.0, 0);
-            let hunter = hunter.is_some_and(|id| occupation.is_some_and(|b| b.value == i32::from(id.0)));
+            let hunter = hunter.is_some() && occupation_of(view, player.player) == hunter;
             let trust = view.relationships.iter().find(|edge| edge.player == player.player).map_or(0, |edge| edge.trust);
             (!hunter, std::cmp::Reverse(trust), std::cmp::Reverse(player.level), player.player)
         }).map(|player| player.player)
@@ -481,7 +475,7 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     if to == view.me.id || !view.relationships.iter().find(|edge| edge.player == to).is_none_or(|edge| edge.trust >= 0)
         || !view.here.players.iter().any(|player| player.player == to)
             && !view.relationships.iter().any(|edge| edge.player == to && edge.friend)
-        || belief(view, content, FactName::PlayerAlive, to.0, 0).is_some_and(|belief| belief.value == 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+        || known_dead(view, to)
         || !can_propose(view, content, to, &Proposal::RaidSignup { boss }) { return None; }
     let kind = fact_kind(content, FactName::RaidMeeting)?;
     view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.a == u32::from(boss.0)
@@ -532,9 +526,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
             material_zone(view, content, quest.needs.kind)
         }
         Selector::BestKnownSmithLocation => {
-            let id = best_smith(view, content)?;
-            let b = belief(view, content, FactName::PlayerLocation, id.0, 0)?;
-            u16::try_from(b.value).ok().map(LocationId)
+            last_seen(view, best_smith(view, content)?)
         }
         Selector::QuestFor => {
             let active = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && wants_reward(view, content, quest.reward))
@@ -547,7 +539,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::FriendToAccompany => {
             let id = friend(view)?;
             if view.here.players.iter().any(|p| p.player == id) { return Some(view.me.location); }
-            belief(view, content, FactName::PlayerLocation, id.0, 0).and_then(|b| u16::try_from(b.value).ok().map(LocationId))
+            last_seen(view, id)
         }
         Selector::BossRoom => raid_target(view, content).map(|boss| content.bosses[boss.index()].location),
         Selector::OwnRaidBossRoom => {

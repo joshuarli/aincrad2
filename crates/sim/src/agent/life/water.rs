@@ -9,7 +9,7 @@ use a2_content::{CatchDef, Content, FoodGroup, ItemKind, ItemRarity, LocationKin
 use a2_protocol::{Act, Action, BoundStep, Bundle, CommitmentState, Good, IntentionStatus, Proposal};
 use super::{hours, means, outweighs, Candidate, Hours};
 use crate::agent::social::can_propose;
-use crate::agent::{belief, knows_location, leads_company, group_follower, risk, route, uncommitted_col, window, Deliberation};
+use crate::agent::{belief, knows_location, leads_company, group_follower, occupation_of, risk, route, uncommitted_col, window, Deliberation};
 use crate::life::water::{bites_at, graded_worth, has_a_secret, wants_a_rod};
 
 /// The most kinds of fish offered or sold at one time.
@@ -144,7 +144,7 @@ pub(in crate::agent) fn unsearched_place(view: &Deliberation, content: &Content)
 fn cooks(view: &Deliberation, content: &Content, player: PlayerId) -> bool {
     let Some(cooking) = content.runtime.skill(SkillName::Cooking) else { return false; };
     belief(view, content, FactName::PlayerSkill, player.0, u32::from(cooking.0)).is_some_and(|held| held.value > 0)
-        || belief(view, content, FactName::PlayerOccupation, player.0, 0).is_some_and(|held| usize::try_from(held.value).ok().and_then(|career| content.careers.get(career)).is_some_and(|career| career.slot == Some(cooking)))
+        || occupation_of(view, player).is_some_and(|career| content.careers[career.index()].slot == Some(cooking))
 }
 /// A cook who is here to be sold to, the one most trusted first.
 pub(in crate::agent) fn catch_buyer(view: &Deliberation, content: &Content) -> Option<PlayerId> {
@@ -154,10 +154,8 @@ pub(in crate::agent) fn catch_buyer(view: &Deliberation, content: &Content) -> O
 /// Where the nearest cook the person knows of is held to be.
 pub(in crate::agent) fn catch_buyer_location(view: &Deliberation, content: &Content) -> Option<LocationId> {
     if catch_buyer(view, content).is_some() { return Some(view.me.location); }
-    let (skill, occupation, place) = (content.runtime.fact(FactName::PlayerSkill), content.runtime.fact(FactName::PlayerOccupation), content.runtime.fact(FactName::PlayerLocation)?);
-    view.beliefs.iter().filter(|held| Some(held.fact.kind) == skill || Some(held.fact.kind) == occupation).map(|held| PlayerId(held.fact.a))
-        .filter(|player| *player != view.me.id && cooks(view, content, *player))
-        .filter_map(|player| view.beliefs.iter().find(|held| held.fact.kind == place && held.fact.a == player.0).and_then(|held| u16::try_from(held.value).ok()).map(LocationId))
+    // Only someone the person knows has a place they were last seen in.
+    view.relationships.iter().filter(|known| !known.dead && cooks(view, content, known.player)).filter_map(|known| known.seen).map(|seen| seen.at)
         .filter(|at| at.index() < content.locations.len())
         .filter_map(|at| route(view, content, at).map(|(_, walk)| (walk, at))).min().map(|(_, at)| at)
 }
@@ -209,7 +207,7 @@ fn bait_for_an_angler(view: &Deliberation, content: &Content) -> Option<Act> {
         && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == FoodGroup::Bait) && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
     let asked = |to: PlayerId| view.commitments.iter().any(|plan| plan.proposer == view.me.id && plan.recipient == to && matches!(plan.proposal, Proposal::Exchange { .. }) && matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active));
     let buyer = view.here.players.iter().map(|seen| seen.player).filter(|player| *player != view.me.id && !asked(*player)
-        && belief(view, content, FactName::PlayerOccupation, player.0, 0).is_some_and(|held| held.value == i32::from(angler.0))).min()?;
+        && occupation_of(view, *player) == Some(angler)).min()?;
     let qty = bait.qty.min(content.angling.bait_stock);
     let price = u32::from(content.items[bait.kind.index()].buy_price) * u32::from(qty);
     let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: bait.kind, grade: bait.grade, qty }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) };
@@ -314,7 +312,8 @@ mod tests {
     const HIDDEN_WATER: FactKindId = FactKindId(3);
     const FISH_RISES: FactKindId = FactKindId(4);
     const PLAYER_SKILL: FactKindId = FactKindId(5);
-    const PLAYER_LOCATION: FactKindId = FactKindId(6);
+    /// Someone the person knows, and nothing more of them.
+    fn known(player: PlayerId) -> RelationshipStatus { RelationshipStatus { player, affinity: 0, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None } }
 
     /// A bank at the nearer field with a minnow, a trout of the evening and a king who
     /// wants a worm, and a hidden pool beside it that holds only trout. The fixture's
@@ -334,7 +333,7 @@ mod tests {
             worth_by_grade: [700, 1000, 1300, 1700, 2500], cook_premium: 1500, ask_premium: 1200, bait_stock: 6, creel: 12 };
         content.tuning.fatigue_penalty_at = 700;
         for name in ["fishing", "cooking"] { content.skills.push(SkillDef { id: SkillId(u16::try_from(content.skills.len()).unwrap()), name: name.into() }); }
-        for name in ["hidden-water", "fish-rises", "player-skill", "player-location"] {
+        for name in ["hidden-water", "fish-rises", "player-skill"] {
             content.facts.push(FactKindDef { id: FactKindId(u16::try_from(content.facts.len()).unwrap()), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         }
         content.verbs.push(VerbDef { id: VerbId(2), name: "fish".into(), kind: VerbKind::Action, resolver: "fish".into(), describe: "Fish".into(), min_minutes: 60, max_minutes: 240, fatigue_per_hour: 15, learns: vec![], chronicles: vec![] });
@@ -427,7 +426,7 @@ mod tests {
             [Act::Sell { vendor: VendorId(0), item: TROUT, qty: 2 }, Act::Sell { vendor: VendorId(0), item: MINNOW, qty: 4 }], "bait is not catch");
         // Knowing of a cook, they keep the better fish back for them.
         actor.beliefs.push(belief(PLAYER_SKILL, 7, u32::from(COOKING.0), 300));
-        actor.beliefs.push(belief(PLAYER_LOCATION, 7, 0, 0));
+        actor.relationships.push(RelationshipStatus { seen: Some(Sighting { at: LocationId(0), time: a2_base::SimTime::ZERO }), ..known(PlayerId(7)) });
         assert_eq!(decide(&actor, &content).acts.iter().filter(|act| matches!(act, Act::Sell { .. })).cloned().collect::<Vec<_>>(), [Act::Sell { vendor: VendorId(0), item: MINNOW, qty: 4 }]);
         // Once the better fish alone would fill the creel there is no keeping them back.
         actor.me.larder.pantry.push(fish(TROUT, 3, 10));
@@ -513,15 +512,13 @@ mod tests {
     fn bait_nobody_sells_is_offered_to_an_angler_by_whoever_carries_it_and_is_worth_more_to_them_than_its_price() {
         let mut content = waters();
         content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None), raw_risk: None, describe: String::new() });
-        const PLAYER_OCCUPATION: FactKindId = FactKindId(7);
-        content.facts.push(FactKindDef { id: PLAYER_OCCUPATION, name: "player-occupation".into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         let offered = |actor: &Observation| asked(actor, &content, candidates);
         // A hunter with worms in their pantry, and someone here they hold to be an angler.
         let mut hunter = view();
         hunter.me.larder.pantry.push(fish(WORM, 2, 9));
         hunter.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         assert_eq!(offered(&hunter), [], "nobody here is known to fish for a living");
-        hunter.beliefs.push(belief(PLAYER_OCCUPATION, 7, 0, i32::from(ANGLER.0)));
+        hunter.relationships.push(RelationshipStatus { occupation: Some(ANGLER), ..known(PlayerId(7)) });
         let found = offered(&hunter);
         let [Candidate { acts, action: None, .. }] = &found[..] else { panic!("an offer in passing: {found:?}") };
         let [Act::Propose { to: PlayerId(7), proposal: proposal @ Proposal::Exchange { give, want, .. }, via: None }] = &acts[..] else { panic!("to the angler: {acts:?}") };
@@ -642,7 +639,7 @@ mod tests {
         assert_eq!(buyer(&seller), (Some(PlayerId(7)), Some(LocationId(0))));
         seller.here.players.clear();
         assert_eq!(buyer(&seller), (None, None), "a cook gone nobody knows where cannot be walked to");
-        seller.beliefs.push(belief(PLAYER_LOCATION, 7, 0, 2));
+        seller.relationships.push(RelationshipStatus { seen: Some(Sighting { at: LocationId(2), time: a2_base::SimTime::ZERO }), ..known(PlayerId(7)) });
         seller.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: 0, b: 2 }, value: 30, ..zone_belief(0, 0) });
         assert_eq!(buyer(&seller), (None, Some(LocationId(2))));
     }

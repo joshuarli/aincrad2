@@ -809,7 +809,7 @@ mod tests {
     }
     fn tie(world:&mut World,from:PlayerId,to:PlayerId,affinity:i32) {
         let relations=&mut world.players[from.index()].relations;
-        relations.push(Relationship {to,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(affinity),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new()});
+        relations.push(Relationship {to,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(affinity),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         relations.sort_by_key(|tie|tie.to);
     }
     fn warm(world:&mut World,a:PlayerId,b:PlayerId) {tie(world,a,b,400);tie(world,b,a,400);}

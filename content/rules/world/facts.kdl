@@ -154,48 +154,6 @@ fact "raid-organizer" {
     track #false
 }
 
-fact "player-alive" {
-    args "player"
-    value "bool"
-    truth "player-alive"
-    secrecy 0
-    news 800
-    floor 100
-    cap 40
-    decay-per-day 0
-    price 0
-    lie-allowed #false
-    track #false
-}
-
-fact "player-location" {
-    args "player"
-    value "location"
-    truth "player-location"
-    secrecy 100
-    news 200
-    floor 100
-    cap 40
-    decay-per-day 100
-    price 0
-    lie-allowed #true
-    track #false
-}
-
-fact "player-occupation" {
-    args "player"
-    value "occupation"
-    truth "none"
-    secrecy 50
-    news 300
-    floor 100
-    cap 40
-    decay-per-day 30
-    price 10
-    lie-allowed #true
-    track #false
-}
-
 fact "player-skill" {
     args "player" "skill"
     value "proficiency"

@@ -307,12 +307,14 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     BoundStep::Act(if content.runtime.verb_name(verb.id) == Some(VerbName::TurnIn) { Act::TurnIn { quest: quest.quest } } else { Act::TakeQuest { quest: quest.quest } })
                 }
                 VerbName::Tell => {
-                    let (to, facts) = if runtime.argument == Some(StepArgument::OwnOccupation) {
-                        let fact = belief(view, content, FactName::PlayerOccupation, view.me.id.0, 0)?.fact.clone();
+                    let introduction = runtime.argument == Some(StepArgument::OwnOccupation);
+                    let (to, facts) = if introduction {
+                        // Someone with a trade says so by introducing themself: a Tell that asserts nothing, to whoever here knows them least.
+                        view.mind.career?;
                         let to = view.here.players.iter().filter(|player| player.player != view.me.id)
                             .filter(|player| !view.me.party.as_ref().is_some_and(|party| party.members.contains(&player.player)))
                             .min_by_key(|player| (view.relationships.iter().find(|edge| edge.player == player.player).map_or(Permille::ZERO, |edge| edge.familiarity), player.player))?.player;
-                        (to, vec![fact])
+                        (to, Vec::new())
                     } else if runtime.argument == Some(StepArgument::RaidMeeting) {
                         let facts = raid_recruitment_facts(view, content)?;
                         let to = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player| player.player).min()?;
@@ -320,7 +322,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     } else {
                         (friend(view).filter(|id| view.here.players.iter().any(|player| player.player == *id))?, guide_facts(view, content).into_iter().take(usize::from(content.tuning.gossip_facts)).collect())
                     };
-                    if facts.is_empty() { return None; }
+                    if facts.is_empty() && !introduction { return None; }
                     BoundStep::Act(Act::Tell { to, facts: facts.into_iter().map(|fact| Assertion { fact, value: None }).collect(), via: None })
                 },
                 VerbName::LeaveParty => BoundStep::Act(Act::LeaveParty),
@@ -446,13 +448,11 @@ pub(super) fn assumptions<'s>(view: &AgentView<'_>, content: &Content, steps: im
         },
         _ => false,
     });
-    let players: Vec<_> = steps.clone().filter_map(|s| match s { BoundStep::Act(Act::Propose { to, .. }) => Some(*to), _ => None }).collect();
     let mut relevant: Vec<_> = view.beliefs.iter().filter(|b| {
         if b.confidence.get() < content.tuning.assumption_confidence { return false; }
         let name = content.runtime.fact_name(b.fact.kind);
         (fighting_boss && name == Some(FactName::BossPattern))
             || targets.iter().any(|target| b.fact.a == u32::from(target.0) && matches!(name, Some(FactName::LocationExists | FactName::ZoneDanger)))
-            || players.iter().any(|player| b.fact.a == player.0 && matches!(name, Some(FactName::PlayerAlive | FactName::PlayerLocation | FactName::PlayerOccupation)))
     }).collect();
     // Final-phase knowledge is the most consequential assumption in a boss plan.
     relevant.sort_by_key(|b| (content.runtime.fact_name(b.fact.kind) != Some(FactName::BossPattern), std::cmp::Reverse(b.fact.b), b.fact.kind, b.fact.a));

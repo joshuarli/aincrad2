@@ -68,7 +68,7 @@ pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {
     match share {
         ShareMode::Open=>false,
         ShareMode::Guarded=>kind.secrecy.get()>=300,
-        ShareMode::Secretive=>!(content.runtime.fact_name(kind.id)==Some(FactName::Reputation)||content.runtime.fact_name(kind.id)==Some(FactName::PlayerAlive)&&fact.value==0),
+        ShareMode::Secretive=>content.runtime.fact_name(kind.id)!=Some(FactName::Reputation),
     }
 }
 /// What is left in a water of the day's fish, and what it has given since the world began.

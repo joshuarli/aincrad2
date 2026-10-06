@@ -11,7 +11,7 @@ use a2_content::{Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind};
 use a2_protocol::{Act, Action, Bundle, DwellingQuote, Good, HomeStatus, Proposal};
 use super::{hours, means, outweighs, until_morning, Candidate, Hours};
 use crate::agent::actions::uncommitted_col;
-use crate::agent::{belief, group_follower, leads_company, route, safe_town, trait_value, Deliberation};
+use crate::agent::{group_follower, known_dead, leads_company, route, safe_town, trait_value, Deliberation};
 use crate::view::AgentView;
 
 /// How much each thing a home asks for in passing matters beside the others it could
@@ -83,7 +83,6 @@ pub(in crate::agent) fn wants_storage(view:&AgentView<'_>,content:&Content)->boo
 
 fn slotted(view:&AgentView<'_>,content:&Content,name:SkillName)->bool {content.runtime.skill(name).is_some_and(|skill|view.me.skills.iter().any(|held|held.skill==skill))}
 fn friends(view:&AgentView<'_>)->Vec<PlayerId> {view.relationships.iter().filter(|relation|relation.friend).map(|relation|relation.player).collect()}
-fn believed_dead(view:&AgentView<'_>,content:&Content,player:PlayerId)->bool {belief(view,content,FactName::PlayerAlive,player.0,0).is_some_and(|held|held.value==0)}
 
 /// How well a place suits who the person is: a station for a craft they practise, a
 /// room to themself if they are timid, a friend already under its roof.
@@ -189,7 +188,7 @@ fn to_a_dead_friends_door(view:&Deliberation,content:&Content)->Option<Candidate
     let (_,to,_)=view.beliefs.iter().filter(|held|held.fact.kind==holder).filter_map(|held|{
         let friend=PlayerId(u32::try_from(held.value).ok()?);
         let place=content.dwellings.get(usize::try_from(held.fact.a).ok()?)?.location;
-        if place==view.me.location||!close(friend)||!believed_dead(view,content,friend) {return None;}
+        if place==view.me.location||!close(friend)||!known_dead(view,friend) {return None;}
         route(view,content,place).map(|(to,walk)|(place,to,walk))
     }).min_by_key(|(place,_,walk)|(*walk,*place))?;
     let score=i32::from(content.tuning.obligation_base);
@@ -286,8 +285,8 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     }
     offered.extend(bed(view,content));
     // What is theirs goes to the friend they like best, if they like one well enough.
-    if view.me.heir.is_none_or(|heir|believed_dead(view,content,heir)) {
-        let best=view.relationships.iter().filter(|relation|relation.friend&&relation.affinity>=rules.heir_affinity&&!believed_dead(view,content,relation.player)).min_by_key(|relation|(std::cmp::Reverse(relation.affinity),relation.player)).map(|relation|relation.player);
+    if view.me.heir.is_none_or(|heir|known_dead(view,heir)) {
+        let best=view.relationships.iter().filter(|relation|relation.friend&&relation.affinity>=rules.heir_affinity&&!relation.dead).min_by_key(|relation|(std::cmp::Reverse(relation.affinity),relation.player)).map(|relation|relation.player);
         if best!=view.me.heir {offered.push(passing(HEIR,vec![Act::NameHeir {heir:best}]));}
     }
     offered

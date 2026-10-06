@@ -452,11 +452,10 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     let draughts_bought:i64=world.players.iter().map(|player|i64::from(player.apothecary.shelf.bought)).sum();
     values.insert("draughts.made".into(),draughts_made);values.insert("draughts.bought".into(),draughts_bought);
     if draughts_made+draughts_bought>0 {values.insert("draughts.made_share_permille".into(),mul_div(draughts_made,1000,draughts_made+draughts_bought));}
-    // Who is known for a craft: a living maker whom enough other living people believe to follow it.
-    let occupation=content.runtime.fact(a2_content::runtime::FactName::PlayerOccupation);
+    // Who is known for a craft: a living maker whom enough other living people know to follow it.
     for career in content.careers.iter().filter(|career|career.slot.is_some_and(|slot|a2_sim::life::crafting::CRAFTS.iter().any(|craft|content.runtime.skill(*craft)==Some(slot)))) {
         let known=world.players.iter().filter(|maker|maker.is_alive()&&maker.mind.career==Some(career.id)).filter(|maker|world.players.iter().filter(|other|other.id!=maker.id&&other.is_alive()
-            &&other.beliefs.iter().any(|belief|Some(belief.key.kind)==occupation&&belief.key.a==maker.id.0&&belief.value==i32::from(career.id.0))).count()>=KNOWN_BY).count();
+            &&other.relations.iter().any(|known|known.to==maker.id&&known.occupation==Some(career.id))).count()>=KNOWN_BY).count();
         values.insert(format!("known.{}",career.name),known as i64);
     }
 }

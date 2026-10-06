@@ -186,16 +186,18 @@ enum RelationshipProjection<'a> {
     Borrowed { relationships: &'a [Relationship], content: &'a Content, chronicle: &'a [ChronicleEvent] },
 }
 impl<'a> Relationships<'a> {
+    /// The relationship with one person, if there is one.
+    pub fn with(&self, player: PlayerId) -> Option<RelationshipView<'a>> { self.iter().find(|relationship| relationship.player == player) }
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = RelationshipView<'a>> + ExactSizeIterator + '_ {
         let length = match self.source { RelationshipProjection::Owned(relationships) => relationships.len(), RelationshipProjection::Borrowed { relationships, .. } => relationships.len() };
         (0..length).map(|index| match self.source {
             RelationshipProjection::Owned(relationships) => {
                 let relationship = &relationships[index];
-                RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
+                RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
             }
             RelationshipProjection::Borrowed { relationships, content, chronicle } => {
                 let relationship = &relationships[index];
-                RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
+                RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
             }
         })
     }
@@ -209,11 +211,17 @@ pub struct RelationshipView<'a> {
     pub respect: i16,
     pub familiarity: Permille,
     pub friend: bool,
+    /// Where they were last seen or heard of, and when.
+    pub seen: Option<Sighting>,
+    /// Known to be dead.
+    pub dead: bool,
+    /// What they are held to do.
+    pub occupation: Option<CareerId>,
     pub memories: Memories<'a>,
 }
 impl RelationshipView<'_> {
     fn into_status(self) -> RelationshipStatus {
-        RelationshipStatus { player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
+        RelationshipStatus { player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
     }
 }
 
@@ -413,7 +421,7 @@ mod tests {
         world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(1)],LocationId(0),None,None,991122333);
         let player=&mut world.players[0];
         player.beliefs.push(Belief {key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
-        player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}]});
+        player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}],seen:None,dead:false,occupation:None});
         player.map.stand_in(LocationId(1));player.explored_locations.push(LocationId(1));
         player.conditions=vec![crate::ActiveCondition {kind:ConditionId(3),grade:4,until:SimTime(600)},crate::ActiveCondition {kind:ConditionId(1),grade:1,until:SimTime(90)}];
         player.habits=vec![crate::HabitState {kind:HabitId(0),level:720,last_use_day:0},crate::HabitState {kind:HabitId(2),level:15,last_use_day:0}];

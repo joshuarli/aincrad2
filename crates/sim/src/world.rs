@@ -71,6 +71,9 @@ const HISTORY_STEP:usize=1024;
 /// allocation empty, which a world of a hundred people pays for in megabytes.
 pub(crate) fn room_for_one<T>(history:&mut Vec<T>) {if history.len()==history.capacity() {history.reserve_exact(HISTORY_STEP);}}
 
+/// More decisions than this for each person in one minute of the clock is no crowd's
+/// doing: it is people waking each other without end. A structural bound, not a rule.
+const DECISIONS_A_MINUTE_EACH:usize=64;
 impl World {
     pub fn new(content:&Content,battle:&BattlePack,seed:u64)->Self {
         let mut content=content.clone();content.resolve_runtime().expect("content runtime references must resolve");
@@ -191,10 +194,18 @@ impl World {
     pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX));self.pending.as_ref().map(|p|p.player)}
     fn advance_to(&mut self,until:SimTime) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        // Decisions made since the clock last moved. People who wake each other as fast as
+        // they decide would never let it move again, so past any number a crowd could
+        // honestly reach in one minute the run stops and says so.
+        let (mut minute,mut decided)=(self.time,0usize);
         loop {
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
-            if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);self.decide_player(player);continue;}
+            if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);
+                if minute!=self.time {(minute,decided)=(self.time,0);}
+                decided+=1;
+                assert!(decided<=DECISIONS_A_MINUTE_EACH*self.players.len().max(1),"minute {} does not end: {} decisions in it, the last one {}'s",self.time.0,decided,self.player_name(player));
+                self.decide_player(player);continue;}
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.time=until;}break;};
             if time>until {self.time=until;break;}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -255,13 +266,10 @@ impl World {
                 (kind,goal.kind,reasons)
             }).collect();
             // Preserve derived perception across the review's mutations. Subjective sets
-            // are borrowed again afterwards, so learning the new occupation is visible.
+            // are borrowed again afterwards.
             let mut projection=view.into_projection();
             crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&projection,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             self.players[player.index()].mind=mind;
-            if let Some(career)=self.players[player.index()].mind.career.as_ref() && let Some(kind)=self.content.runtime.fact(FactName::PlayerOccupation) {
-                self.learn(player,Belief {key:FactKey {kind,a:player.0,b:0},value:i32::from(career.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
-            }
             if let Some(reasons)=career_reasons {
                 let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career");
                 let event=self.record(ChronicleName::CareerChange,vec![player],self.players[player.index()].body.location,None,None,i32::from(career.0));self.chronicle[event.index()].reasons=reasons;
@@ -451,7 +459,7 @@ fn validate_content_functions(content:&Content)->Result<(),String> {
 }
 
 /// The tie to someone who was a friend before the game began.
-fn friend_from_before(to:PlayerId)->Relationship {Relationship {to,familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()}}
+fn friend_from_before(to:PlayerId)->Relationship {Relationship {to,familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
 
 
 fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {assert!(lo<=mode&&mode<=hi,"invalid trait distribution");let weights:Vec<(u32,u32)>=(u32::from(lo)..=u32::from(hi)).map(|v|{let w=if v<=u32::from(mode){u32::try_from(a2_base::fixed::mul_div(i64::from(v-u32::from(lo)+1),1000,i64::from(mode-lo)+1)).expect("weight fits")}else{u32::try_from(a2_base::fixed::mul_div(i64::from(u32::from(hi)-v+1),1000,i64::from(hi-mode)+1)).expect("weight fits")};(v,w)}).collect();let total:u32=weights.iter().map(|(_,w)|*w).sum();let roll=rng.range(0,total);let mut sum=0;weights.into_iter().find_map(|(v,w)|{sum+=w;(roll<sum).then_some(v)}).expect("weighted trait sample")}

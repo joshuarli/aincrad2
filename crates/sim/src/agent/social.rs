@@ -330,7 +330,7 @@ mod tests {
         let content=pack();let mut actor=view();actor.mind=review(&actor,&content);
         let sender=PlayerId(1);
         actor.relationships.push(RelationshipStatus {player:sender,trust:0,affinity:0,respect:0,familiarity:Permille::ONE,friend:false,
-            memories:vec![MemoryStatus {kind:"broken-promise".into(),event:EventId(3),time:SimTime::ZERO,weight:70,text:"broken promise".into()}]});
+            memories:vec![MemoryStatus {kind:"broken-promise".into(),event:EventId(3),time:SimTime::ZERO,weight:70,text:"broken promise".into()}],seen:None,dead:false,occupation:None});
         actor.inbox.push(InboxMessage {id:MessageId(9),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None, appeal: 0});
         let expected=trace(&actor,&content).proposals.into_iter().find(|proposal|proposal.message==MessageId(9)).unwrap().terms;
         assert_eq!(expected.len(),1);assert_eq!(expected[0].weight,-70);
@@ -345,7 +345,7 @@ mod tests {
         let other = PlayerId(1);
         actor.inbox.push(InboxMessage { id: MessageId(0), from: other, time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 });
         assert!(trace(&actor, &content).proposals[0].accept);
-        actor.relationships.push(RelationshipStatus { player: other, familiarity: Permille::ZERO, affinity: 0, trust: 0, respect: 0, friend: true, memories: vec![MemoryStatus { kind: "commitment-broken".into(), event: EventId(7), time: SimTime::ZERO, weight: 800, text: "failed to attend".into() }] });
+        actor.relationships.push(RelationshipStatus { player: other, familiarity: Permille::ZERO, affinity: 0, trust: 0, respect: 0, friend: true, memories: vec![MemoryStatus { kind: "commitment-broken".into(), event: EventId(7), time: SimTime::ZERO, weight: 800, text: "failed to attend".into() }], seen: None, dead: false, occupation: None });
         let scored = &trace(&actor, &content).proposals[0];
         assert!(!scored.accept);
         assert!(matches!(&scored.terms[0].reference, ReasonRef::Memory { about, slot: 0 } if *about == other));
@@ -424,7 +424,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("party-invite".into()), until: None }];
         let mut actor = view();
         let friend = PlayerId(1);
-        actor.relationships.push(RelationshipStatus { player: friend, trust: 100, affinity: 100, respect: 0, familiarity: Permille::ZERO, friend: true, memories: vec![] });
+        actor.relationships.push(RelationshipStatus { player: friend, trust: 100, affinity: 100, respect: 0, familiarity: Permille::ZERO, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: (actor.me.id), members: vec![friend], next_action: None });
         actor.mind = review(&actor, &content);
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })));
@@ -443,9 +443,8 @@ mod tests {
     }
 
     #[test]
-    fn a_service_advertisement_tells_only_the_actors_owned_occupation_opinion() {
+    fn a_service_advertisement_is_an_introduction_that_asserts_nothing() {
         let mut content = pack();
-        content.facts.push(FactKindDef { id: FactKindId(3), name: "player-occupation".into(), args: vec![], value: FactType::Occupation, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         content.goals[0].complete = "ongoing".into();
         content.verbs[1].name = "tell".into();
         content.verbs[1].resolver = "tell".into();
@@ -453,14 +452,12 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("service-customers".into()), argument: Some("own-occupation".into()), until: None }];
         let mut actor = view();
         actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        let mut opinion = zone_belief(0, 1);
-        opinion.fact.kind = FactKindId(3);
-        actor.beliefs.push(opinion);
         actor.mind = review(&actor, &content);
+        assert!(actor.mind.career.is_some(), "someone with a trade to speak of");
         let turn = decide(&actor, &content);
-        assert!(turn.acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), facts, .. } if facts.len() == 1 && facts[0].fact.kind == FactKindId(3) && facts[0].fact.a == actor.me.id.0 && facts[0].value.is_none())));
+        assert!(turn.acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), facts, .. } if facts.is_empty())));
         actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(2), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, trust: 0, affinity: 0, respect: 0, familiarity: Permille::new(100), friend: false, memories: vec![] });
+        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, trust: 0, affinity: 0, respect: 0, familiarity: Permille::new(100), friend: false, memories: vec![], seen: None, dead: false, occupation: None });
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(2), .. })));
@@ -611,7 +608,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("meet".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
         let partner = PlayerId(1);
-        actor.relationships.push(RelationshipStatus { player: partner, trust: 100, affinity: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![] });
+        actor.relationships.push(RelationshipStatus { player: partner, trust: 100, affinity: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         actor.mind = review(&actor, &content);
         let initial = actor.mind.intention.as_ref().unwrap().started;
         let Act::Propose { proposal, .. } = &decide(&actor, &content).acts.iter().find(|act| matches!(act, Act::Propose { .. })).unwrap().clone() else { unreachable!() };
@@ -718,7 +715,7 @@ mod tests {
         let mut actor = view();
         let partner = PlayerId(1);
         let response = now(&subjective(&actor,&mut content));
-        actor.relationships.push(RelationshipStatus { player: partner, trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![MemoryStatus { kind: "refused-my-proposal".into(), event: EventId(0), time: response, weight: 10, text: "declined".into() }] });
+        actor.relationships.push(RelationshipStatus { player: partner, trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![MemoryStatus { kind: "refused-my-proposal".into(), event: EventId(0), time: response, weight: 10, text: "declined".into() }], seen: None, dead: false, occupation: None });
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: (actor.me.id), recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
         assert!(can_propose(&subjective(&actor,&mut content), &content, PlayerId(1), &Proposal::Friend));
         actor.commitments.clear();
@@ -754,7 +751,7 @@ mod tests {
         content.methods[0].steps=vec![StepDef {operator:StepOperator::Verb(VerbId(1)),selector:Some("party-candidates".into()),argument:Some("party-invite".into()),until:None},StepDef {operator:StepOperator::Attend,selector:None,argument:None,until:None}];
         let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player:PlayerId(id),level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
         let response=now(&subjective(&actor,&mut content));actor.time.minute_of_day+=u32::from(content.tuning.max_episode_minutes);
-        actor.relationships.push(RelationshipStatus {player:actor.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:response,weight:10,text:"declined".into()}]});
+        actor.relationships.push(RelationshipStatus {player:actor.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:response,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
         actor.mind=review(&actor,&content);let turn=decide(&actor,&content);
         assert!(turn.acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(2),proposal:Proposal::PartyInvite,..})));assert!(!turn.acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,..})));
         assert!(can_propose(&subjective(&actor,&mut content),&content,PlayerId(1),&Proposal::Friend));
@@ -944,7 +941,7 @@ mod tests {
         actor.time.minute_of_day += 120;
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
         actor.time.minute_of_day -= 120;
-        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, trust: -1, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![] });
+        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, trust: -1, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
         actor.relationships[0].trust = 0;
         actor.here.players.clear();
@@ -1099,7 +1096,7 @@ mod tests {
         for id in (1..=8).rev() {
             actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(id), level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
-        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![] });
+        actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         let turn = decide(&actor, &content);
         let recipients: Vec<_> = turn.acts.iter().filter_map(|act| if let Act::Tell { to, facts: assertions, via: None } = act {
             assert_eq!(assertions.iter().map(|assertion| assertion.fact.clone()).collect::<Vec<_>>(), facts);

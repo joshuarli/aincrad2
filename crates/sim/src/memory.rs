@@ -990,7 +990,7 @@ mod tests {
         let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
         content.rel_rules[0].affinity=0;content.rel_rules[0].familiarity=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=vec![Relationship {to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024)}];
+        world.players[0].relations=vec![Relationship {to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),a2_content::runtime::RelRuleName::Conversation,EventId(0),None);capture(&world);});
         assert_eq!(report.peak_bytes,before);assert!(state_allocation_bound(&world)<before);
@@ -1059,11 +1059,23 @@ mod tests {
     fn relationships_include_memory_backing() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new()});
+        world.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let relation = state_allocation_bound(&world);
         assert!(relation > before);
         world.players[0].relations[0].memories.reserve_exact(8);
         assert_eq!(state_allocation_bound(&world) - relation, u64::try_from(world.players[0].relations[0].memories.capacity() * std::mem::size_of::<Memory>()).unwrap());
+    }
+
+    #[test]
+    fn a_map_and_what_is_known_of_a_person_are_counted_at_their_size() {
+        let mut world = world();
+        let (places, ways) = (world.content.locations.len(), world.content.edges.len());
+        assert_eq!(crate::map::Map::new(&world.content).backing(), u64::try_from((places.div_ceil(32) + ways.div_ceil(32)) * size_of::<u64>()).unwrap());
+        let before = state_allocation_bound(&world);
+        for place in 0..places { world.players[0].map.stand_in(LocationId(u16::try_from(place).unwrap())); }
+        assert_eq!(state_allocation_bound(&world), before, "a map walked in full is no larger than one just begun");
+        assert_eq!((size_of::<crate::map::Map>(), size_of::<Relationship>(), size_of::<Option<a2_protocol::Sighting>>(), size_of::<Option<CareerId>>()), (48, 64, 12, 4),
+            "a map is 48 B in the person and 8 B for every 32 places and every 32 ways of the pack, whatever has been walked; a relationship is 64 B, 16 of them what is known of the person: where and when they were last seen, that they are dead, and what they do");
     }
 
     #[test]

@@ -369,6 +369,14 @@ contract! {
         pub text: String,
     }
 
+    /// Where someone was, and when: as the one who holds it saw, or as they were told.
+    #[derive(Copy)]
+    pub struct Sighting { pub at: LocationId, pub time: SimTime }
+
+    /// Someone a person knows. `seen`, `dead` and `occupation` are what they know of
+    /// them as a person in the world: where they were last seen or heard of and when,
+    /// whether they are known to be dead, and what they are held to do. Nothing of the
+    /// kind is kept of anyone a person has no relationship with.
     pub struct RelationshipStatus {
         pub player: PlayerId,
         pub affinity: i16,
@@ -377,6 +385,9 @@ contract! {
         pub familiarity: Permille,
         pub friend: bool,
         pub memories: Vec<MemoryStatus>,
+        pub seen: Option<Sighting>,
+        pub dead: bool,
+        pub occupation: Option<CareerId>,
     }
 
     pub struct PerceivedPlayer {

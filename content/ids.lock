@@ -1328,13 +1328,10 @@ fact "boss-pattern" 14
 fact "boss-strength" 15
 fact "raid-meeting" 16
 fact "raid-organizer" 17
-fact "player-alive" 18
-fact "player-location" 19
-fact "player-occupation" 20
-fact "player-skill" 21
-fact "reputation" 22
-fact "monster-technique" 23
-fact "boss-fallen" 24
+fact "player-skill" 18
+fact "reputation" 19
+fact "monster-technique" 20
+fact "boss-fallen" 21
 condition "afraid" 35
 chronicle "overcome-by-fear" 141
 item "Plank Bed" 416
@@ -1399,7 +1396,7 @@ rel-rule "housemates" 0
 rel-rule "housemate-noise" 1
 rel-rule "housemate-clutter" 2
 rel-rule "housemate-drink" 3
-fact "vista" 25
+fact "vista" 22
 rel-rule "outing" 4
 memory "outing" 0
 rel-rule "spar" 5

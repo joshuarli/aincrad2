@@ -57,7 +57,7 @@ fn offered(actor:&Observation,content:&Content)->Vec<Candidate> {
     candidates(&Deliberation::new(&subjective(actor,&mut content),&content),&content)
 }
 fn acts(actor:&Observation,content:&Content)->Vec<Vec<Act>> {offered(actor,content).into_iter().map(|candidate|candidate.acts).collect()}
-fn befriend(actor:&mut Observation,player:PlayerId,affinity:i16) {actor.relationships.push(RelationshipStatus {player,affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new()});}
+fn befriend(actor:&mut Observation,player:PlayerId,affinity:i16) {actor.relationships.push(RelationshipStatus {player,affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});}
 fn unique(item:u32,kind:ItemKindId)->InventoryEntry {InventoryEntry {item:Some(ItemId(item)),kind,qty:1,plus:0,durability:100,grade:0}}
 fn set_trait(actor:&mut Observation,kind:u16,value:i32) {
     actor.mind.traits.retain(|held|held.kind!=TraitId(kind));actor.mind.traits.push(TraitStatus {kind:TraitId(kind),value:Permille::new(value)});actor.mind.traits.sort_by_key(|held|held.kind);
@@ -242,9 +242,8 @@ fn a_close_friend_believed_dead_is_gone_to_where_they_lived() {
     let mut content=content();
     content.tuning.obligation_base=1500;
     let fact=|name:&str,args|a2_content::FactKindDef {id:FactKindId(0),name:name.into(),args,value:a2_content::FactType::Player,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,floor:0,cap:8,price:0,lie_allowed:false,truth:None,track:false};
-    let (holder,alive)=(FactKindId(u16::try_from(content.facts.len()).unwrap()),FactKindId(u16::try_from(content.facts.len()+1).unwrap()));
+    let holder=FactKindId(u16::try_from(content.facts.len()).unwrap());
     content.facts.push(a2_content::FactKindDef {id:holder,..fact("dwelling-holder",vec![a2_content::FactType::Dwelling])});
-    content.facts.push(a2_content::FactKindDef {id:alive,value:a2_content::FactType::Bool,..fact("player-alive",vec![a2_content::FactType::Player])});
     content.dwellings[GARRET.index()].location=LocationId(1);
     let held=|kind,a:u32,value|a2_protocol::BeliefStatus {fact:a2_protocol::FactRef {kind,a,b:0},value,confidence:Permille::ONE,source:a2_protocol::BeliefSource::Observed,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO,hops:0};
     let mut actor=townsperson(&content,100);
@@ -254,7 +253,7 @@ fn a_close_friend_believed_dead_is_gone_to_where_they_lived() {
     actor.beliefs.push(held(holder,u32::from(GARRET.0),i32::try_from(FRIEND.0).unwrap()));
     let timed=|actor:&Observation|offered(actor,&content).into_iter().filter(|candidate|candidate.action.is_some()).collect::<Vec<_>>();
     assert!(timed(&actor).is_empty(),"a living friend's place is their own business");
-    actor.beliefs.push(held(alive,FRIEND.0,0));
+    actor.relationships[0].dead=true;
     assert_eq!(timed(&actor),[Candidate {score:1500,acts:Vec::new(),action:Some(Action::Travel {to:LocationId(1)})}]);
     // Not for an acquaintance, and not when something matters more.
     let mut distant=actor.clone();
