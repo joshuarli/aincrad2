@@ -27,6 +27,13 @@ consideration "fishing-water-known" {
     weight 300
 }
 
+// Whether there is a water to fish at all: a gate on taking up the trade, which adds nothing to its pull.
+consideration "can-fish-somewhere" {
+    input "fishing-water-known"
+    curve "boolean-gate"
+    weight 0
+}
+
 consideration "named-fish-within-reach" {
     input "named-fish-within-reach"
     curve "boolean-gate"
@@ -63,7 +70,7 @@ career "angler" {
     slot "fishing"
     goal "work-the-water" weight=900
     goal "keep-company" weight=300
-    consider "fishing-water-known" gate=#true
+    consider "can-fish-somewhere" gate=#true
     consider "timid"
     consider "content-with-little"
     consider "fishing-experience"

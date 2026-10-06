@@ -380,6 +380,29 @@ mod tests {
     }
 
     #[test]
+    fn the_floors_own_waters_give_fish_to_a_beginner_with_a_bare_line() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=1;
+        let pond=content.waters.iter().find(|water|!water.hidden&&content.locations[water.location.index()].safe).expect("the floor has a water inside a town's walls").clone();
+        let mut world=World::new(&content,battle_pack(),3);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
+        world.players[0].body.location=pond.location;
+        for _ in 0..3 {
+            world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
+            assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Fish {water:pond.id,hours:6}}).action_failure.is_none());
+            world.advance_until_external();
+        }
+        world.validate_invariants().unwrap();
+        let measured=measure(&world,&world.content).values;
+        let landed=measured["water.caught"];
+        assert_eq!((measured["water.hours"],measured["water.people_who_fished"]),(18,1));
+        assert!(landed>0&&landed+measured["water.empty_hours"]==18,"{landed} fish in eighteen hours");
+        // Nobody starts with a rod or the skill: what comes up is what a bare line and no practice can hold.
+        assert_eq!(landed,measured["water.caught.grade.1"]+measured["water.caught.grade.2"]);
+        assert_eq!(i64::from(world.players[0].larder.pantry.iter().filter(|held|content.fish.iter().any(|fish|fish.item==held.kind)).map(|held|u32::from(held.qty)).sum::<u32>()),landed);
+        assert_eq!(i64::from(world.waters[pond.id.index()].stock),i64::from(pond.stock_per_day)-landed,"and the water is that much thinner until tomorrow");
+    }
+
+    #[test]
     fn recorded_context_coverage_includes_known_context_without_attributed_harm() {
         let content=Content::empty("coverage");let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);
         world.misinformation_metrics=a2_sim::state::MisinformationMetrics {injured_episodes:3,attributed_harms:1,unknown_episodes:1};

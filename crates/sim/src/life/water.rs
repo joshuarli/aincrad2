@@ -126,10 +126,9 @@ impl World {
         let pastime=content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Water));
         for member in self.group_members(id) {
             if !self.players[member.index()].is_alive()||!self.knows_water(&self.players[member.index()],water) {continue;}
-            for hour in 0..hours {
-                self.fish_hour(member,water,episode,SimTime(started.0+hour*60),hour);
-                self.grow_skill(member,SkillName::Fishing,content.angling.skill_gain);
-            }
+            for hour in 0..hours {self.fish_hour(member,water,episode,SimTime(started.0+hour*60),hour);}
+            // What a bout taught is known when it is over, and counted once: an hour's gain alone is too small to count against what is already known.
+            self.grow_skill(member,SkillName::Fishing,u16::try_from(u32::from(content.angling.skill_gain)*hours).expect("a bout's gain fits"));
             self.fatigue(member,minutes,tiring);
             // An hour by the water is rest, by as much as this person takes to it.
             if let Some(pastime)=pastime {
@@ -560,8 +559,10 @@ mod tests {
         let (me,other)=(&world.players[ME.index()],&world.players[OTHER.index()]);
         assert_eq!((me.stress,other.stress),(16,16),"eight an hour for three hours");
         assert_eq!((me.body.fatigue,other.body.fatigue),(45,45),"fifteen an hour");
-        assert_eq!((me.proficiency[&FISHING].get(),other.proficiency.get(&FISHING)),(34,None),"twelve an hour, a little less each time for what is already known");
+        assert_eq!((me.proficiency[&FISHING].get(),other.proficiency.get(&FISHING)),(36,None),"twelve an hour for someone who knew nothing");
         assert_eq!(me.body.hp,me.body.hp_max,"and nothing by the water bites back");
+        fish(&mut world,ME,BANK,3).unwrap();
+        assert_eq!(world.players[ME.index()].proficiency[&FISHING].get(),70,"a second bout teaches a little less, for what is already known");
         // Someone who takes to it is eased the more for it.
         let mut content=pack();
         content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Angler".into()],modifiers:vec![a2_content::stats::ModifierDef {stat:Stat::Enjoys(PastimeId(0)),kind:a2_content::stats::ModifierKind::Scale,amount:500,per_level:false}],..TraitDef::axis(TraitId(0),"angler")});

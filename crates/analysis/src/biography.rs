@@ -381,11 +381,11 @@ mod tests {
 
     #[test]
     fn the_water_is_told_in_the_lives_of_those_it_happened_to() {
-        let (mut content,mut world)=fixture();
-        content.waters.push(a2_content::WaterDef {id:a2_base::ids::WaterId(0),name:"The Amber Pool".into(),location:LocationId(0),hidden:true,describe:String::new(),stock_per_day:1,named_fish:None,catches:Vec::new()});
+        let (content,mut world)=fixture();
+        let pool=content.waters.iter().find(|water|water.hidden).expect("the floor has a hidden water");
         let angler=i32::from(content.careers.iter().find(|career|career.name=="angler").unwrap().id.0);
         let fish=content.items[0].name.clone();
-        world.chronicle=vec![recorded(&content,0,1440,"career-change",&[0],angler),recorded(&content,1,2*1440,"hidden-water-found",&[0],0),
+        world.chronicle=vec![recorded(&content,0,1440,"career-change",&[0],angler),recorded(&content,1,2*1440,"hidden-water-found",&[0],i32::from(pool.id.0)),
             recorded(&content,2,3*1440,"rare-catch",&[0],0),recorded(&content,3,4*1440,"named-fish-lost",&[0],0),recorded(&content,4,5*1440,"named-fish-landed",&[0],0),
             recorded(&content,5,6*1440,"water-secret-sold",&[0,1],80),recorded(&content,6,6*1440,"trophy-catch",&[2],0)];
         world.players[0].larder.angling=a2_sim::life::Angling {hours:120,caught:40,traded:5,to_cooks:5,sold:30,earned:200,records:Vec::new()};
@@ -398,7 +398,7 @@ mod tests {
         assert_eq!(shape(&lives,0),[(1,8,vec![]),(2,2,vec![1]),(4,4,vec![3]),(5,5,vec![4])]);
         let own=lives.lines(PlayerId(0));
         for counted in ["120","40","35"] {assert!(own[0].text.contains(counted),"{}",own[0].text);}
-        assert!(own[1].text.contains("The Amber Pool"));
+        assert!(own[1].text.contains(&pool.name));
         assert!(own[2].text.contains(&fish)&&own[3].text.contains(&fish));
         assert_eq!(own[3].mentions.iter().map(|mention|mention.entity).collect::<Vec<_>>(),[Entity::Kind(content.items[0].id),Entity::Location(LocationId(0))]);
         // The buyer's life has the sale from their side.

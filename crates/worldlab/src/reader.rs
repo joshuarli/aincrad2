@@ -362,6 +362,22 @@ mod tests {
     }
 
     #[test]
+    fn a_water_is_shown_by_the_number_a_line_is_cast_with() {
+        let mut world=world();
+        let (plain,hidden)=(world.content.waters.iter().find(|water|!water.hidden).expect("the floor has a water in plain sight").clone(),world.content.waters.iter().find(|water|water.hidden).expect("and one that is hidden").clone());
+        world.players[0].body.location=plain.location;
+        let view=world.observe(PlayerId(0));
+        let left=view.here.life.waters.iter().find(|seen|seen.water==plain.id).expect("a plain water is seen by whoever stands at it").stock;
+        let look=Inspect::Look.read(&view,&world);
+        assert!(look.contains(&format!("Waters: {} ({}), {left} fish left today",plain.name,plain.id.0)),"{look}");
+        assert!(matches!(crate::client::parse(&format!("fish {} 2h",plain.id.0),&view,&world).unwrap(),crate::client::Command::Action(a2_protocol::Action::Fish {water,hours:2}) if water==plain.id));
+        // A hidden water is not on the page of someone who was never shown it.
+        world.players[0].body.location=hidden.location;
+        let view=world.observe(PlayerId(0));
+        assert!(!Inspect::Look.read(&view,&world).contains(&hidden.name));
+    }
+
+    #[test]
     fn the_wire_form_of_every_inspection_is_the_protocol_values_own() {
         let world=world();let view=world.observe(PlayerId(0));
         assert_eq!(Inspect::Look.json(&view).unwrap(),serde_json::to_value(&view).unwrap());

@@ -3,7 +3,8 @@ pack "world"
 // What fishing is, in numbers. Chances and shares are in thousandths.
 angling "fishing" {
     // Proficiency an hour with a line in the water gives, before what the angler already knows is counted against it.
-    skill-gain 12
+    // At this rate three hundred hours, a long life by the water, bring someone to about 780: within sight of a water's great fish.
+    skill-gain 5
     // The share of hours that bring nothing: a little over half for a beginner, about one in seven for a master.
     empty-at-novice 550
     empty-at-master 150

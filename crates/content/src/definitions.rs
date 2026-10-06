@@ -307,7 +307,8 @@ definition!(
 definition!(WaterDef { id:WaterId, name:String, location:LocationId, hidden:bool, describe:String, stock_per_day:u16, named_fish:Option<ItemKindId>, catches:Vec<CatchDef> });
 definition!(
     /// What fishing is, in numbers; all zero in a pack with no waters. Shares and chances
-    /// are permille. An hour with a line brings nothing with a chance that falls from
+    /// are permille. `skill_gain` is the proficiency an hour with a line gives someone who
+    /// knows nothing, counted bout by bout. An hour with a line brings nothing with a chance that falls from
     /// `empty_at_novice` to `empty_at_master` as proficiency rises, and rises as the water's
     /// stock for the day is fished down. `rare_shift` is what full proficiency adds to a
     /// catch line's weight for each step of its fish's rarity above poor. A catch is a grade
