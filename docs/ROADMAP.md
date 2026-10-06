@@ -36,8 +36,9 @@ The frontier's first milestone, three longer floors on the content expansion, is
 before the story campaign, and the rest of the frontier after it
 ([DECISIONS.md](DECISIONS.md) D65). The numbered sections below are in the older order.
 
-After the second the owner reads the HTML history of an enriched first floor. That
-review is a stopping point: what follows begins after it and may be changed by it.
+Nothing waits between them: when enrichment closes, without a tuning pass, the three floors begin. The owner
+reads the HTML history as it is built and says what to change; that review was once a
+stopping point after enrichment and no longer is ([DECISIONS.md](DECISIONS.md) D66).
 There was a fifth, "ten floors"; the frontier has absorbed it
 ([DECISIONS.md](DECISIONS.md) D64).
 
@@ -103,7 +104,7 @@ does not depend on, with `explain` and `why-not`; the six existing detectors
 migrated and their Rust deleted; then enrichment's eight story shapes and its
 epithets authored without new Rust. Offer storylets are not touched.
 
-**Order.** It follows enrichment and the owner's review. Its first milestone, S0
+**Order.** It follows enrichment and the frontier's three floors (D65). Its first milestone, S0
 (schemas and causes), comes before the browser game, planned separately, whose
 journal needs named roles. S1 to S3 come before the frontier, which authors its own
 eight shapes in the language as it builds what they recognise.

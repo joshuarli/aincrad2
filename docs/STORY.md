@@ -1139,7 +1139,7 @@ see only the view; nothing in the simulation reads a match.
 
 ## 10. Plan
 
-The campaign follows enrichment and the owner's review of its history. S0 comes
+The campaign follows enrichment and the frontier's three floors. S0 comes
 before the browser game (planned separately), whose journal needs named roles; the
 rest comes before the frontier.
 

@@ -287,7 +287,7 @@ impl World {
                 self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);
                 let gained=self.gain_xp(member,xp);
                 rewards.push(FightReward {player:member,xp:gained,col:reward,loot:Vec::new()});
-                let gain=u16::try_from(mul_div(i64::from(self.content.tuning.combat_skill_gain),i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
+                let gain=u16::try_from(a2_base::fixed::ceil_div(i64::from(self.content.tuning.combat_skill_gain)*i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
                 for &other in &winners {if other!=member {self.relation_effect(member,other,RelRuleName::PartyHunt,event,None);}}
             }
             // Whoever ran before it was won has part of the experience and none of the takings.
