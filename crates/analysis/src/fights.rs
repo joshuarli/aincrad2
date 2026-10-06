@@ -231,3 +231,22 @@ pub fn promoted(world: &World, content: &Content, text: &a2_battle_text::Narrati
     lines
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_injury_reads_in_a_history_as_it_does_in_a_journal() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world=World::new(&a2_cardinal::compile(&directory).unwrap(),&a2_cardinal::battle::compile_battle_unlocked(&directory).unwrap().0,0);
+        let pack=&world.battle;
+        let parts=pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()].parts.len();
+        assert!(parts>1&&pack.wounds.len()>1);
+        // Every part with every wound, each part lost, and a part and a wound nobody has.
+        for part in 0..=parts {for wound in 0..=pack.wounds.len()+1 {
+            let value=i32::try_from(part|(wound<<8)).unwrap();
+            assert_eq!(injury_text(&world,value),a2_sim::bridge::injury_words(pack,value),"part {part}, wound {wound}");
+        }}
+    }
+}

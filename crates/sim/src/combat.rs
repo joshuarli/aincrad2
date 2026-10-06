@@ -373,6 +373,20 @@ pub(crate) mod tests {
         PACK.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).expect("the battle rules compile").0)
     }
 
+    #[test]
+    fn a_journal_says_a_lasting_injury_in_words() {
+        let mut content=fixture_content(1);
+        content.chronicle_kinds.iter_mut().find(|kind|kind.name=="lasting-injury").unwrap().template="{p0} came away from {loc} with {injury}.".into();
+        let mut world=world_of(&content);world.queue.clear();
+        // The first wound in the first part of a person, and then that part gone.
+        for value in [1<<8,0] {world.record(ChronicleName::LastingInjury,vec![PlayerId(0)],LocationId(0),None,None,value);}
+        let told:Vec<_>=world.journal(PlayerId(0)).into_iter().map(|entry|entry.text).collect();
+        let (part,wound)=(battle_pack().bodies[battle_pack().species[battle_pack().bridge.as_ref().unwrap().player_species.index()].body.index()].parts[0].name.replace('-'," "),battle_pack().wounds[0].name.replace('-'," "));
+        assert_eq!(told.len(),2);
+        assert!(told[0].starts_with("player-0 came away from field with ")&&told[0].ends_with(&format!("{wound} in the {part}.")),"{}",told[0]);
+        assert_eq!(told[1],format!("player-0 came away from field with the loss of the {part}."));
+    }
+
     /// A small world whose monsters and gear carry Floor 1 names, so the battle pack knows them.
     pub(crate) fn fixture(count:u16)->World {world_of(&fixture_content(count))}
 
