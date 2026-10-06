@@ -1137,7 +1137,7 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     // A second weapon among the player's things is not equipment until it is wielded.
     let item=a2_base::ids::ItemId(u32::try_from(saved.world.items.len()).unwrap());
     let mut piece=saved.world.items[weapon.index()].clone();piece.id=item;piece.kind=spare;
-    saved.world.items.push(piece);saved.world.players[0].unique_items.push(item);
+    saved.world.items.push(piece);saved.world.players[0].unique_items.push(item);saved.world.ledger.items[spare.index()].sources[a2_sim::ledger::Source::Birth as usize]+=1;
     let html=render(&saved);
     let sheet=sheet_in(&html,"p0");
     assert!(sheet.contains("<span class=\"slot\">Weapon</span>")&&!sheet.contains("Carried")&&!sheet.contains(&format!("data-ref=\"g{}\"",item.0)),"{sheet}");

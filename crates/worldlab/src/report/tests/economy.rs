@@ -1,5 +1,6 @@
 //! The economy at a glance, as the page shows it.
 use super::*;
+use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
 
 /// The section of a story panel, if it has one.
 fn section(story:&str)->Option<&str> {story.split(" class=\"economy\">").nth(1).map(|rest|rest.split("</section>").next().unwrap())}
@@ -19,6 +20,16 @@ fn busy()->SavedRun {
     saved.world.money_sinks=1000;
     let sold=event(&mut saved,"sell",vec![PlayerId(0)],100);saved.world.chronicle[sold.index()].value=40;
     saved.world.money_sources=400;
+    saved.world.players[0].wallet+=40; saved.world.players[0].wallet-=100+25;
+    saved.world.players[1].wallet-=250;saved.world.players[2].wallet-=125;saved.world.players[3].wallet+=360;saved.world.players[3].wallet-=500;
+    saved.world.ledger.money_sources[MoneySource::Monster as usize]=360;saved.world.ledger.money_sources[MoneySource::ItemSales as usize]=40;
+    for (sink,amount) in [(MoneySink::Goods,100),(MoneySink::Food,250),(MoneySink::Beds,125),(MoneySink::Rent,500),(MoneySink::Station,25)] {saved.world.ledger.money_sinks[sink as usize]=amount;}
+    for (service,amount) in [(Service::Beds,125),(Service::Rent,500),(Service::Station,25)] {saved.world.ledger.services[service as usize]=amount;}
+    let page=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Page).unwrap().id;
+    let food=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Food).unwrap().id;
+    let goods=&mut saved.world.ledger.items[page.index()];goods.sources[Source::Bought as usize]=1;goods.losses[Loss::Sold as usize]=1;goods.col_spent=100;goods.col_earned=40;
+    let meals=&mut saved.world.ledger.items[food.index()];meals.sources[Source::Bought as usize]=1200;meals.losses[Loss::Eaten as usize]=1200;meals.col_spent=250;
+    saved.world.ledger.validate(&saved.world.ledger_holdings()).unwrap();
     saved
 }
 
@@ -47,7 +58,7 @@ fn the_economy_is_bars_a_divided_bar_and_lines_with_every_figure_in_the_text() {
     assert!(!section.contains("<h3>Sold</h3>"),"a tally with nothing in it is left out");
     // Where the col went: one bar divided part by part, and the same parts named and counted under it.
     let went=card(section,"Where the col went");
-    let parts=[("food and drink","250","25%"),("beds at an inn","125","12.5%"),("rent","500","50%"),("goods from shops and estate sales","100","10%"),("fees: repairs, tempering, stations and pastimes","25","2.5%")];
+    let parts=[("goods","100","10%"),("food","250","25%"),("beds","125","12.5%"),("rent","500","50%"),("stations","25","2.5%")];
     for (index,(label,col,share)) in parts.iter().enumerate() {
         let slot=index+1;
         assert!(went.contains(&format!("<span data-series=\"{slot}\" style=\"flex-grow:{col}\" title=\"{label}: {col} col ({share})\"></span>")),"{label} is a part of the bar: {went}");
@@ -56,11 +67,10 @@ fn the_economy_is_bars_a_divided_bar_and_lines_with_every_figure_in_the_text() {
     assert_eq!(went.matches("data-series=").count(),2*parts.len(),"a part takes the next colour and none is used twice");
     // Where it came from is counted the same way, without a bar.
     let came=card(section,"Where the col came from");
-    assert!(!came.contains("class=\"stack\"")&&came.contains("<li><span>loot and stock sold to shops</span><b>40 col</b><small>10%</small></li>")&&came.contains("<b>360 col</b><small>90%</small>"),"{came}");
-    // Records that come to more than the world counted are shown as they are, and the page says they disagree.
-    let mut short=saved.clone();short.world.money_sinks=900;
-    let short=render(&short);
-    assert!(card(self::section(&short).unwrap(),"Where the col went").contains("The records disagree: these parts come to 75 col more than the 900 the world counted.")&&!went.contains("The records disagree"));
+    assert!(!came.contains("class=\"stack\"")&&came.contains("<li><span>item-sales</span><b>40 col</b><small>10%</small></li>")&&came.contains("<b>360 col</b><small>90%</small>"),"{came}");
+    // Invalid counters are rejected instead of being completed by a remainder.
+    let mut short=saved.clone();short.world.ledger.money_sinks[MoneySink::Station as usize]+=1;
+    assert!(std::panic::catch_unwind(||render(&short)).is_err());assert!(!went.contains("The records disagree"));
     // A town's price for each stock is a line through its weeks, with this week's beside it and every week's in words.
     let prices=card(section,"Town prices for stock");
     let markets=&saved.content.stock_markets;
@@ -82,8 +92,8 @@ fn the_economy_is_bars_a_divided_bar_and_lines_with_every_figure_in_the_text() {
 #[test]
 fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     let (mut saved,mut first,mut second)=two_floors();
-    first.world.money_sinks=100;first.world.players[0].home.inn_paid=100;
-    second.world.money_sinks=300;second.world.players[0].home.inn_paid=300;
+    first.world.money_sinks=100;first.world.players[0].home.inn_paid=100;first.world.players[0].wallet-=100;first.world.ledger.money_sinks[MoneySink::Beds as usize]=100;first.world.ledger.services[Service::Beds as usize]=100;
+    second.world.money_sinks=300;second.world.players[0].home.inn_paid=300;second.world.players[0].wallet-=300;second.world.ledger.money_sinks[MoneySink::Beds as usize]=300;second.world.ledger.services[Service::Beds as usize]=300;
     saved.world=second.world.clone();saved.floors=vec![first,second];
     let html=render(&saved);
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");

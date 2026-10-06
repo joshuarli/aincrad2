@@ -2,6 +2,7 @@
 use super::*;
 use a2_base::{Permille,Stock};
 use a2_content::runtime::SkillName;
+use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
 
 /// A block of a sheet by its heading, with its links taken away: from the heading to the next.
 fn block(sheet:&str,heading:&str)->Option<String> {
@@ -29,6 +30,14 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     person.body.xp=50;
     // What one person earned and spent is part of all that the world did.
     saved.world.money_sources=80;saved.world.money_sinks=140+6+40+300;
+    saved.world.money_initial+=200;saved.world.ledger.money_sources[MoneySource::Birth as usize]+=200;saved.world.players[0].wallet+=200+80;saved.world.players[0].wallet-=140+6+40+300;
+    saved.world.ledger.money_sources[MoneySource::ItemSales as usize]=80;saved.world.ledger.stocks[Stock::Metal.index()].sources[Source::Birth as usize]=18;
+    for (sink,amount) in [(MoneySink::Food,140),(MoneySink::Drink,6),(MoneySink::Beds,40),(MoneySink::Rent,300)] {saved.world.ledger.money_sinks[sink as usize]=amount;}
+    for (service,amount) in [(Service::Beds,40),(Service::Rent,300)] {saved.world.ledger.services[service as usize]=amount;}
+    let catch=&mut saved.world.ledger.items[fish.index()];catch.sources[Source::Found as usize]=12;catch.losses[Loss::Sold as usize]=5;catch.losses[Loss::Discarded as usize]=7;catch.col_earned=80;
+    let food=content.items.iter().find(|item|item.kind==a2_content::ItemKind::Food).unwrap().id;let drink=content.items.iter().find(|item|item.kind==a2_content::ItemKind::Drink).unwrap().id;
+    for (kind,qty,cost) in [(food,21,140),(drink,3,6)] {let flow=&mut saved.world.ledger.items[kind.index()];flow.sources[Source::Bought as usize]=qty;flow.losses[Loss::Eaten as usize]=qty;flow.col_spent=cost;}
+    saved.world.ledger.validate(&saved.world.ledger_holdings()).unwrap();
     // Someone who fished more stands above them.
     saved.world.players[3].larder.angling.caught=40;
     let html=render(&saved);
