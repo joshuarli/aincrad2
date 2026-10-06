@@ -1,7 +1,10 @@
 # Card pack 02: the life of the ten floors
 
-The answer, so far, to `docs/content/ENRICHMENT-PROMPT.md`: the life of the
-enrichment campaign (`docs/ENRICHMENT.md`). `a2-cards check-cards` reads and checks
+The answer to the first request for the life of the ten floors: the life of the
+enrichment campaign (`docs/ENRICHMENT.md`). That request was
+`docs/content/ENRICHMENT-PROMPT.md` as it stood until it was rewritten as the request
+for the expansion; "the request" below means the earlier text, which the history of
+that file keeps. `a2-cards check-cards` reads and checks
 every card. `a2-cards import-cards` writes every kind the world pack has a table for
 into the content tree, which is every kind but the cast: the cast's files under
 `content/cast/` are written and kept by hand, and their cards are only checked. What
@@ -26,11 +29,13 @@ here to the same request, with `docs/ENRICHMENT.md` as the spec for floor 1.
 `shared-rules-1.json` was pasted into a conversation and written out from it; its
 whitespace is not the sender's.
 
-## What is not here yet
+## What is not here
 
 `floor-02` to `floor-10` (each floor's materials, keys, fish, waters, ingredients,
 dishes, drinks, towns, made gear, tools, recipes, books, chests, dwellings, vistas and
-errands).
+errands). They were never written. The request that now stands in
+`docs/content/ENRICHMENT-PROMPT.md` asks for them again, amended by what is listed
+under "What to know before using it", and its answer will be a pack of its own.
 
 ## How it was checked
 
