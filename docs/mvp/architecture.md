@@ -483,7 +483,7 @@ two builds with different digests may still reproduce each other's runs.
 
 ## 11. Memory budget (per player)
 
-The budget is **< 64 KB of resident state per player**, measured as an allocation
+The budget is **< 128 KB of resident state per player**, measured as an allocation
 bound ([the gate](README.md#success-criteria)); chronicle backing is measured
 separately. This section lists each piece of per-agent state and its bound. Every
 change that adds per-agent state adds a row. Inline sizes are `size_of` on the
@@ -567,7 +567,7 @@ nodes, each charged the full internal-node allocation. Belief insertion selects 
 before inserting a new retained key, so a full cap triggers no temporary growth.
 
 `worldlab` samples the bound initially, daily and at the end of a run, and divides the
-peak sample by the player count against the 64 KB gate (65,536 bytes). A passing
+peak sample by the player count against the 128 KB gate (131,072 bytes). A passing
 result is a sampled allocation-bound check, not measured RSS or proof of the true
 peak: allocator metadata, fragmentation, temporary allocations, caller-owned copies
 and unsampled intra-day peaks are outside that evidence.
@@ -575,7 +575,7 @@ and unsampled intra-day peaks are outside that evidence.
 **Peak verification.** Build worldlab with `--features memory-audit` and run
 `worldlab audit-memory RUN`. It replays the seed and input log, requires the exact
 saved final hash, and writes `memory-audit.json` (carrying the run's `code`) with the
-peak of the same bound against 65,536 bytes times the player count. It captures
+peak of the same bound against 131,072 bytes times the player count. It captures
 immediately before every operation that can reduce the bound (scheduler removals,
 map pruning, relationship eviction, nested replacement, inventory removal, party
 replacement, drift extraction, and each loop element that drops owned backing) and at

@@ -803,7 +803,7 @@ mod tests {
         content.tuning.fatigue_penalty_at = 700;
         content.tuning.emergency_fatigue = 850;
         // The raid in these views is on a boss, so the pack has one.
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         for in_raid in [false, true] {
             let mut actor = view();
             actor.mind = review(&actor, &content);

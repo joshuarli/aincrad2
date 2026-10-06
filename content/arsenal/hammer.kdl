@@ -3,6 +3,8 @@
 
 battle {
     cue "hammer-hefted"
+    cue "hammer-overhead"
+    cue "hammer-falling"
 
     family "hammer" {
         ability "smash"
@@ -13,6 +15,7 @@ battle {
         ability "hammer-haft-beat"
         ability "hammer-return-smash"
         ability "hammer-false-heft"
+        ability "numbing-impact"
     }
 
     ability "smash" tags="melee basic blunt" {
@@ -116,6 +119,31 @@ battle {
         proficiency 500
     }
 
+    // The hammer's last word: the head brought down on the ground between everyone in front, hard
+    // enough to take their feet from under them. The hammer goes all the way up first, and it
+    // has to be pulled out of the floor after.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "numbing-impact" tags="melee skill blunt area ultimate" {
+        intent "damage" "control" "area"
+        phases startup=30 resolve=3 recovery=50
+        cost stamina=28 momentum=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2000 accuracy=31 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=16
+            }
+        }
+        telegraph at=0 cue="hammer-hefted" specificity=1
+        telegraph at=22 cue="hammer-overhead" specificity=2
+        telegraph at=26 cue="hammer-falling" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     equipment "warhammer" slot="main-hand" integrity=140 encumbrance=20 tags="able-to-parry" {
         weapon family="hammer" power=18 channel="blunt" penetration=100 reach=0 hands=1 block=4
     }
@@ -126,11 +154,15 @@ text {
     term "ability" "smash" "swing"
     term "ability" "aimed-smash" "measured swing"
     term "ability" "parting-blow" "parting blow"
+    term "ability" "concussive-blow" "skull-ringing blow" known="Concussive Blow"
     term "cue" "hammer-hefted" "a hefted hammer"
     term "ability" "hammer-haft-beat" "haft beat"
     term "ability" "hammer-return-smash" "return smash"
     term "ability" "hammer-butt-jab" "butt jab"
     term "ability" "hammer-false-heft" "false heft" known="False Swing"
+    term "ability" "numbing-impact" "ground-shaking blow" known="Numbing Impact"
+    term "cue" "hammer-overhead" "a hammer carried up over the head in both hands"
+    term "cue" "hammer-falling" "a hammer coming down on the ground itself"
 
     verbs "weight" family="hammer" channel="blunt" {
         tier 0 "clipped" "glanced off" "brushed"
@@ -138,5 +170,10 @@ text {
         tier 2 "smashed" "cracked" "pounded" "drove into"
         tier 3 "crushed" "shattered" "broke"
         finisher "struck down" "beat down" "finished"
+    }
+    verbs "numbing-impact" ability="numbing-impact" {
+        tier 1 "hammered" "battered" "pounded"
+        tier 2 "hammered" "battered" "pounded"
+        tier 3 "crushed" "broke" "stove in"
     }
 }

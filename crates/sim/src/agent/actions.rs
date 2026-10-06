@@ -1013,7 +1013,7 @@ mod tests {
         let mut content = pack();
         content.tuning.obligation_base = 1000;
         // The raid in these views is on a boss, so the pack has one.
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         for in_raid in [false, true] {
             let mut actor = view();
             actor.mind = review(&actor, &content);
@@ -1048,7 +1048,7 @@ mod tests {
         detour.id = LocationId(3);
         detour.name = "detour".into();
         content.locations.push(detour);
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         content.goals[0].name = "upgrade-weapon".into();
         content.goals[0].complete = "ongoing".into();
         content.goals.push(GoalDef { id: GoalKindId(1), name: "clear-boss".into(), complete: "boss-defeated".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![] });

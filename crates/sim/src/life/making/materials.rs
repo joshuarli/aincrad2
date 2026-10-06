@@ -175,12 +175,19 @@ impl World {
 
     /// What the shops of a place charge for a unit of a stock this week, before anyone
     /// haggles. The week's price is drawn once for the town and the stock.
-    pub fn stock_price(&self,location:LocationId,stock:Stock)->Option<u32> {
+    pub fn stock_price(&self,location:LocationId,stock:Stock)->Option<u32> {self.stock_price_in_week(location,stock,calendar_week(self.time))}
+    /// The same price in a given calendar week. A week's draw depends on nothing but
+    /// the week, so the price of a week gone by can be asked for again.
+    fn stock_price_in_week(&self,location:LocationId,stock:Stock,week:u32)->Option<u32> {
         let base=i64::from(self.content.stock_market(location)?.prices[stock.index()]);
         let swing=u32::from(self.content.materials_rules.stock_swing);
-        let week=u64::from(calendar_week(self.time));
-        let drawn=stream(self.seed,RngTag::Market,u64::from(location.0)*8+stock.index() as u64,week).range(0,2*swing+1);
+        let drawn=stream(self.seed,RngTag::Market,u64::from(location.0)*8+stock.index() as u64,u64::from(week)).range(0,2*swing+1);
         Some(u32::try_from(mul_div(base,1000+i64::from(drawn)-i64::from(swing),1000).max(1)).expect("a price fits"))
+    }
+    /// What the shops of a place charged for a unit of a stock in each calendar week the
+    /// world has seen, the first week first and this week last.
+    pub fn stock_prices_by_week(&self,location:LocationId,stock:Stock)->Option<Vec<u32>> {
+        (0..=calendar_week(self.time)).map(|week|self.stock_price_in_week(location,stock,week)).collect()
     }
     /// What a shop pays for a unit it would charge `price` for.
     fn stock_buyback(&self,price:u32)->u32 {u32::try_from(mul_div(i64::from(price),1000-i64::from(self.content.materials_rules.stock_spread),1000)).expect("a price fits")}
@@ -619,6 +626,19 @@ pub(crate) mod tests {
         assert_eq!(act(&mut world,me,Act::SellStock {vendor,stock:Stock::Hide,amount:1}),Err(Failure::NotAtLocation));
         assert!(world.observe(me).here.life.market.is_none());
         assert_eq!(world.money_sources+u64::from(world.content.population.wallet)*3+100_000-u64::from(before-6*price+4*paid),world.players.iter().map(|player|u64::from(player.wallet)).sum::<u64>()+world.money_sinks,"col is conserved");
+    }
+
+    #[test]
+    fn the_price_of_a_week_gone_by_can_be_asked_for_again() {
+        let mut world=world();
+        let first=world.stock_price(TOWN,Stock::Hide).unwrap();
+        assert_eq!(world.stock_prices_by_week(TOWN,Stock::Hide),Some(vec![first]));
+        assert_eq!(world.stock_prices_by_week(HOLLOW,Stock::Hide),None,"a place with no market has no prices");
+        // Two weeks on there are three weeks of prices: the first as it was, and the last this week's.
+        world.time=a2_base::SimTime(15*1440);
+        let weeks=world.stock_prices_by_week(TOWN,Stock::Hide).unwrap();
+        assert_eq!((weeks.len(),weeks[0],weeks[2]),(3,first,world.stock_price(TOWN,Stock::Hide).unwrap()));
+        assert!(weeks.iter().all(|price|(17..=23).contains(price)),"every week's price is within the swing: {weeks:?}");
     }
 
     #[test]

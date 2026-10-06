@@ -13,7 +13,7 @@ verbs "chop" family="cleaver" {
 
 // Whatever fits nothing above.
 verbs "plain" {
-    tier 0 "grazed" "clipped"
+    tier 0 "skimmed" "clipped"
     tier 1 "struck" "hit" "caught" "marked" "reached" "tagged"
     tier 2 "hurt" "struck hard at"
     tier 3 "tore into" "broke"
@@ -22,7 +22,7 @@ verbs "plain" {
 
 // Wolves and their like: they nip, then savage, then maul.
 verbs "jaws" family="bite" {
-    tier 0 "snapped at" "nipped" "grazed"
+    tier 0 "snapped at" "nipped" "skimmed"
     tier 1 "bit" "snapped at" "tore at" "caught" "worried" "nipped hard at"
     tier 2 "bit deep into" "sank teeth into" "ripped at" "savaged" "tore into"
     tier 3 "tore open" "mangled" "mauled" "ripped open"

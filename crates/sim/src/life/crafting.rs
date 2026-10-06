@@ -292,6 +292,12 @@ impl World {
         let gain=mul_div(i64::from(self.content.crafting.practice_gain),i64::from(def.minutes),60).clamp(1,1000);
         self.grow_skill_id(id,craft,u16::try_from(gain).expect("clamped to fit"));
         if let Some(at)=CRAFTS.iter().position(|name|self.content.runtime.skill(*name)==Some(craft)) {
+            // Work better than a shop's plain, and better than anyone's of the craft so far, is
+            // told: everyone's tally of the craft says what the best so far was.
+            let best=self.players.iter().filter_map(|player|player.making.works.made[at].iter().rposition(|count|*count>0)).max().map_or(0,|best|best+1);
+            if grade>PLAIN&&usize::from(grade)>best {
+                self.record(ChronicleName::FinestYet,vec![id],self.players[id.index()].body.location,None,None,crate::life::making::finest_value(def.id,grade));
+            }
             let made=&mut self.players[id.index()].making.works.made[at][usize::from(grade.clamp(1,5))-1];
             *made=made.saturating_add(1);
         }
@@ -598,6 +604,37 @@ mod tests {
     fn pantry(world:&World,id:PlayerId)->Vec<(ItemKindId,u8,u16)> {world.players[id.index()].larder.pantry.iter().map(|held|(held.kind,held.grade,held.qty)).collect()}
     fn made_pieces(world:&World,kind:ItemKindId)->Vec<&ItemInstance> {world.items.iter().filter(|item|item.kind==kind&&item.grade>0).collect()}
 
+    #[test]
+    fn the_finest_work_of_a_craft_yet_is_told_and_told_again_only_when_it_is_bettered() {
+        use crate::life::making::finest_of_value;
+        let mut world=world(SMITHING,250);
+        let spear=recipe(&world,"spear");
+        let stocked=|world:&mut World,id:PlayerId|{world.add_stock(id,Stock::Metal,6).unwrap();world.add_parts(id,Part::Haft,1).unwrap();};
+        let told=|world:&World|events(world,"finest-yet").iter().map(|event|(event.actors.clone(),finest_of_value(event.value))).collect::<Vec<_>>();
+        // Plain work is what a shop sells, and being the first of its craft does not make it news.
+        stocked(&mut world,ME);work(&mut world,ME,make(spear)).unwrap();
+        assert!(told(&world).is_empty());
+        world.players[ME.index()].proficiency.insert(SMITHING,Permille::new(450));
+        stocked(&mut world,ME);work(&mut world,ME,make(spear)).unwrap();
+        let fine=made_pieces(&world,SPEAR).iter().map(|item|item.grade).max().unwrap();
+        assert!(fine>a2_content::making::PLAIN);
+        assert_eq!(told(&world),[(vec![ME],(spear,fine))]);
+        // As good again is nobody's news, whoever makes it.
+        stocked(&mut world,ME);work(&mut world,ME,make(spear)).unwrap();
+        follow(&mut world,OTHER,SMITHING,450);world.learn_recipe(OTHER,spear);
+        stocked(&mut world,OTHER);work(&mut world,OTHER,make(spear)).unwrap();
+        assert_eq!(told(&world).len(),1);
+        // Better than anyone has done is.
+        world.players[OTHER.index()].proficiency.insert(SMITHING,Permille::new(800));
+        stocked(&mut world,OTHER);work(&mut world,OTHER,make(spear)).unwrap();
+        let finer=made_pieces(&world,SPEAR).iter().map(|item|item.grade).max().unwrap();
+        assert!(finer>fine);
+        assert_eq!(told(&world),[(vec![ME],(spear,fine)),(vec![OTHER],(spear,finer))]);
+        // The telling names what was made and how good it was.
+        let last=events(&world,"finest-yet")[1];
+        let words=world.making_words(last,"{finest}, {finest-grade}".into());
+        assert_eq!(words,format!("{}, {}",crate::life::making::recipe_words(&world.content,spear),world.content.grade_word(a2_content::runtime::ScaleName::GearGrade,i32::from(finer))));
+    }
     #[test]
     fn gear_is_made_at_the_makers_grade_from_what_the_recipe_asks_and_the_station_is_paid_by_the_hour() {
         let mut world=world(SMITHING,250);

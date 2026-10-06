@@ -912,7 +912,7 @@ mod tests {
 
     /// A second floor small enough to read: a boss room up a stair from the first lord's, its
     /// lord, and one thing only that floor sells.
-    const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
+    const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    xp 2000\n    col 4000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
 
     #[test]
     fn the_shipped_pack_knows_what_its_one_floor_holds() {
@@ -955,7 +955,7 @@ mod tests {
         assert_eq!(with_token.floors.iter().map(|floor|floor.items.len()).collect::<Vec<_>>(),[lower.items.len(),0]);
         std::fs::write(&rules,source).unwrap();
         // A directory that is not a number is not a floor, and one floor has one boss.
-        std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
+        std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    xp 2000\n    col 4000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
         let error=compile(&fixture.dir).unwrap_err().to_string();
         assert!(error.contains("floor 2 already has a boss")&&(error.contains("rival.kdl:1:")||error.contains("world.kdl:")),"{error}");
         std::fs::remove_file(fixture.dir.join("floors/2/rival.kdl")).unwrap();

@@ -158,6 +158,21 @@ impl World {
             let item=self.create_item(boss.reward,winner);
             if self.players[winner.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(location));}
             if self.items[item.index()].owner==ItemOwner::Player(winner) {self.record_fight_loot(fight,winner,FightLoot::Unique {item});}
+            // Its fall is worth the same experience to each who saw the fight through, and
+            // what it leaves is shared among them; whoever ran has part of the experience.
+            let held:Vec<PlayerId>=party.iter().zip(&outcome.carryover).filter(|(id,carry)|matches!(carry.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed)&&living.contains(id)).map(|(id,_)|*id).collect();
+            let each=boss.col/u32::try_from(held.len().max(1)).expect("raid fits");
+            for (slot,&member) in party.iter().enumerate() {
+                if !living.contains(&member) {continue;}
+                let stayed=held.contains(&member);
+                if !stayed&&outcome.carryover[slot].status!=a2_battle::LifeState::Fled {continue;}
+                let earned=if stayed {boss.xp} else {crate::combat::fled_xp(boss.xp,outcome.contribution[slot].effort_share,party.len(),self.content.tuning.fled_xp_share)};
+                // The first to have stayed takes what does not divide.
+                let col=if stayed {each+if held.first()==Some(&member) {boss.col-each*u32::try_from(held.len()).expect("raid fits")} else {0}} else {0};
+                self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(col).expect("wallet fits");self.money_sources+=u64::from(col);
+                let gained=self.gain_xp(member,earned);
+                if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight) {crate::combat::record_gain(&mut record.rewards,member,gained,col);}
+            }
             let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
             let clear=self.record(ChronicleName::BossCleared,members.clone(),location,None,None,i32::from(boss.id.0));
             for &member in &living {
@@ -210,7 +225,9 @@ pub(crate) mod tests {
         content.facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});
         content.patterns=["Axe and Buckler","Sentinels","Nodachi","Talwar"].iter().enumerate().map(|(id,name)|PatternDef {id:PatternId(u16::try_from(id).unwrap()),name:(*name).into()}).collect();
         content.items.push(ItemKindDef {id:ItemKindId(4),name:"Lord's Tail Spine".into(),kind:ItemKind::Material,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:400, weapon_type: None});
-        content.bosses.push(BossDef {id:LORD,name:"Illfang the Kobold Lord".into(),location:LocationId(0),phases:[(1000,0,1500),(500,1,750),(250,2,250)].iter().map(|&(below,pattern,hp)|BossPhaseDef {below_hp:Permille::new(below),pattern:PatternId(pattern),hp}).collect(),sentinel:MonsterId(1),reward:COAT,recommended_power:1200});
+        content.bosses.push(BossDef {id:LORD,name:"Illfang the Kobold Lord".into(),location:LocationId(0),phases:[(1000,0,1500),(500,1,750),(250,2,250)].iter().map(|&(below,pattern,hp)|BossPhaseDef {below_hp:Permille::new(below),pattern:PatternId(pattern),hp}).collect(),sentinel:MonsterId(1),reward:COAT,recommended_power:1200,xp:600,col:700});
+        // The lord is worth less than a level here, so that nobody grows in the telling of something else.
+        content.tuning.fled_xp_share=500;
         let mut world=world_of(&content);
         world.bosses[0]=BossState {hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1};
         for id in 0..count {
@@ -428,7 +445,33 @@ pub(crate) mod tests {
         let mut world=chamber(3);raid(&mut world,&TRUE_PLAN);
         let world=attempt_where(&world,cleared);
         assert!(world.combat_metrics.bands.is_empty()&&world.combat_metrics.wins_by_level.is_empty());
-        assert!(world.players.iter().all(|player|player.body.xp==0),"the lord is not hunted for experience");
+    }
+
+    #[test]
+    fn the_lords_fall_is_worth_experience_and_col_to_each_who_saw_it_through() {
+        let mut world=chamber(3);raid(&mut world,&TRUE_PLAN);
+        let before:Vec<u32>=world.players.iter().map(|player|player.wallet).collect();
+        let stayed=|world:&World|world.fights[0].resolve(&world.battle,Recorder::Off).carryover[..3].iter().all(|carry|matches!(carry.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed));
+        let world=attempt_where(&world,|world|cleared(world)&&living(world)==3&&stayed(world));
+        let receipt=&world.fights[0].rewards;
+        assert_eq!(receipt.iter().map(|reward|(reward.player,reward.xp,reward.col)).collect::<Vec<_>>(),[(PlayerId(0),600,234),(PlayerId(1),600,233),(PlayerId(2),600,233)],"the same experience each, and the col shared with the odd coin to the first");
+        for (player,had) in world.players.iter().zip(before) {assert_eq!(player.wallet-had,receipt[player.id.index()].col);}
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn whoever_ran_from_the_lord_has_half_of_what_their_part_earned_and_none_of_the_col() {
+        let mut world=chamber(4);raid(&mut world,&TRUE_PLAN);
+        world.players[3].body.hp=100;world.players[3].policy.retreat_below=Permille::new(900);
+        let left=|world:&World|->Vec<bool> {world.fights[0].resolve(&world.battle,Recorder::Off).carryover[..4].iter().map(|carry|carry.status==a2_battle::LifeState::Fled).collect()};
+        let world=attempt_where(&world,|world|cleared(world)&&living(world)==4&&left(world)==[false,false,false,true]);
+        let effort=world.fights[0].resolve(&world.battle,Recorder::Off).contribution[3].effort_share;
+        let earned=crate::combat::fled_xp(600,effort,4,500);
+        let ran=world.fights[0].rewards.iter().find(|reward|reward.player==PlayerId(3)).map_or((0,0),|reward|(reward.xp,reward.col));
+        assert_eq!(ran,(earned,0));
+        assert!(earned<=300,"never more than half of what staying was worth: {earned}");
+        assert!(world.fights[0].rewards.iter().filter(|reward|reward.player!=PlayerId(3)).all(|reward|reward.xp==600&&reward.col>0));
+        assert_eq!(world.fights[0].rewards.iter().map(|reward|reward.col).sum::<u32>(),700);
     }
 
     #[test]

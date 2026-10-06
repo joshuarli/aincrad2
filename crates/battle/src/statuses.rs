@@ -28,6 +28,13 @@ impl Applying {
 }
 
 impl Battle<'_> {
+    /// Counts vitality `by` gave back to `to` as part of what `by` did for their side.
+    /// What a fighter restores to themself is not counted: it keeps them in the fight and
+    /// their blows say what that was worth.
+    pub(crate) fn mended(&mut self, by: usize, to: usize, amount: i32) {
+        if by != to && amount > 0 && self.st.actors[by].side == self.st.actors[to].side { self.st.actors[by].mended += amount; }
+    }
+
     /// Changes a gauge within its bounds and applies whatever thresholds it crossed.
     /// Returns the change that actually happened.
     pub(crate) fn change_gauge(&mut self, actor: usize, gauge: GaugeId, delta: i32, cause: EventId, announce: bool) -> i32 {

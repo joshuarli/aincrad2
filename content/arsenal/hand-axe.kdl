@@ -8,6 +8,8 @@ battle {
     cue "close-hew-rise"
     cue "hand-axe-wide-wind"
     cue "returning-bite-reverse"
+    cue "hand-axe-run-in"
+    cue "sundering-leap"
 
     // A compact chopping weapon with strong limb and guard pressure, but little reach and a tendency to stick on misses.
     family "hand-axe" {
@@ -22,6 +24,7 @@ battle {
         ability "hand-axe-hook"
         ability "hand-axe-hook-chop"
         ability "hand-axe-half-swing"
+        ability "sundering-arc"
     }
 
     // The plain hand axe attack.
@@ -179,6 +182,31 @@ battle {
         proficiency 450
     }
 
+    // The hand axe's last word: two steps, a leap, and the axe from as high as the arm goes. It
+    // comes down through whatever is held up against it, and its user lands off both feet with
+    // the axe low.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "sundering-arc" tags="melee skill edged ultimate" {
+        intent "damage" "single"
+        phases startup=27 resolve=3 recovery=45
+        cost stamina=27 momentum=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=34 {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        telegraph at=0 cue="hand-axe-wide-wind" specificity=1
+        telegraph at=19 cue="hand-axe-run-in" specificity=2
+        telegraph at=23 cue="sundering-leap" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain hand axe: numbers derived from the timing of its basic attack.
     equipment "hand-axe" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="hand-axe" power=13 channel="slash" penetration=0 reach=0 hands=1 block=4
@@ -206,8 +234,11 @@ text {
     term "ability" "hand-axe-hook-chop" "chop off the hook"
     term "ability" "hand-axe-short-chop" "short chop"
     term "ability" "hand-axe-half-swing" "half swing" known="Half Swing"
+    term "ability" "sundering-arc" "leaping overhand chop" known="Sundering Arc"
+    term "cue" "hand-axe-run-in" "an axe carried low at a run"
+    term "cue" "sundering-leap" "an axe at the top of a leap"
     verbs "hand-axe" family="hand-axe" {
-        tier 0 "nicked" "grazed" "scored"
+        tier 0 "nicked" "skimmed" "scored"
         tier 1 "chopped" "hewed" "cut"
         tier 2 "chopped" "hewed" "cut"
         tier 3 "carved" "hewed" "bit twice"
@@ -242,5 +273,10 @@ text {
         tier 1 "carved" "hewed" "bit twice"
         tier 2 "carved" "hewed" "bit twice"
         tier 3 "carved" "hewed" "bit twice"
+    }
+    verbs "sundering-arc" ability="sundering-arc" {
+        tier 1 "hewed into" "chopped into" "split open"
+        tier 2 "hewed into" "chopped into" "split open"
+        tier 3 "cleaved through" "split" "hewed through"
     }
 }

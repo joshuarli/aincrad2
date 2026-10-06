@@ -19,6 +19,8 @@ world {
         sentinel "Reed Crab"
         reward "Hippocampus Glaive"
         recommended-power 3680
+        xp 2000
+        col 14720
         phase 1 below-hp=1000 pattern="Opening Measure (Wythege The Hippocampus)" hp=4147
         phase 2 below-hp=600 pattern="Broken Rhythm (Wythege The Hippocampus)" hp=3110
         phase 3 below-hp=300 pattern="Last Gate (Wythege The Hippocampus)" hp=3110
