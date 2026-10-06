@@ -127,7 +127,8 @@ mod tests {
         assert_eq!((content.bars(FIELD_BOSS), content.bars(LORD)), (Some(DOOR), None), "the boss that bars nothing is the floor's");
         assert_eq!(content.chests_on(SECOND).map(|chest| chest.name.as_str()).collect::<Vec<_>>(), ["coffer"]);
         assert_eq!(content.chests_on(FIRST).count(), 0);
-        assert_eq!(content, Content::from_bytes(&content.to_bytes()).unwrap());
+        // What is read back is the same pack: its indexes are rebuilt on loading and are no part of what is written.
+        assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap().to_bytes(), content.to_bytes());
     }
 
     #[test]

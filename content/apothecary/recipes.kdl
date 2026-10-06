@@ -25,6 +25,20 @@ world {
         in-book "The Field Kit"
     }
 
+    // Linen from the loom's stock, greens off the hills and vinegar from the grocer.
+    recipe "field-medkit" {
+        craft "mixing"
+        station "still"
+        tier "common"
+        makes "Field Medkit" qty=1
+        difficulty 160
+        minutes 60
+        fuel "fibre" 2
+        ingredient-of "greens" 2
+        ingredient "Vinegar" 1
+        in-book "The Stillroom Book"
+    }
+
     recipe "antidote" {
         craft "mixing"
         station "still"
@@ -138,6 +152,7 @@ world {
         teaches "steeped-draught"
         teaches "healing-salve"
         teaches "antidote"
+        teaches "field-medkit"
         teaches "quickening-tonic"
         teaches "nerve-draught"
         teaches "bone-knit-poultice"

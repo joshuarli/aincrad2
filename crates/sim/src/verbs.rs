@@ -103,6 +103,7 @@ impl World {
             Act::Equip {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon=Some(item),ItemKind::Armor=>self.players[id.index()].armor=Some(item),_=>return Err(Failure::InvalidParams)}}
             Act::Use {kind,grade,on}=>self.use_remedy(id,kind,grade,on)?,
             Act::Belt {places}=>self.hang_belt(id,&places)?,
+            Act::Practise {open}=>self.keep_practice(id,open)?,
             Act::Read {item} if self.items.get(item.index()).is_some_and(|held|held.owner==ItemOwner::Player(id)&&self.content.items[held.kind.index()].kind==ItemKind::Book)=>self.read_book(id,item)?,
             Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}for mut belief in instance.facts.clone(){belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn(id,belief);}self.record(ChronicleName::GuideRead,vec![id],location,Some(item),None,0);}
             Act::SetSkillSlot {slot,skill}=>{if slot>=3||skill.index()>=self.content.skills.len(){return Err(Failure::InvalidParams);}let third=self.content.materials_rules.third_slot_level;let p=&mut self.players[id.index()];
@@ -211,10 +212,8 @@ impl World {
                 if self.bosses[boss.id.index()].fallen.is_some(){let fallen=boss.id;self.learn_fallen(id,fallen);return Err(Failure::BossFallen);}
                 if self.bosses[boss.id.index()].engaged_by.is_some(){return Err(Failure::BossEngaged);}let verb=self.content.runtime.verb(VerbName::FightBoss).map(|kind|&self.content.verbs[kind.index()]).expect("fight-boss requires an authored verb definition");u32::from(verb.max_minutes.min(self.content.tuning.max_episode_minutes))},
             Action::Wait {minutes}=>{if *minutes==0{return Err(Failure::InvalidParams);}u32::from(*minutes).min(u32::from(self.content.tuning.max_episode_minutes))},
-            Action::Treat {patient}=>{if !safe{return Err(Failure::NotAllowedHere);}self.treatable(id,*patient)?;
-                // A practised hand is quicker about it.
-                let quicker=1000-i64::from(self.aid_level(id))*i64::from(self.content.apothecary.aid_speed);
-                u32::try_from(mul_div(i64::from(self.verb_minutes(VerbName::Treat)),quicker.max(100),1000)).expect("no longer than the verb").max(1)},
+            Action::Treat {patient,care}=>self.start_treat(id,*patient,*care)?,
+            Action::Forage {hours}=>self.start_forage(id,*hours)?,
             Action::RestToHeal {hours}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
             // A move in a fight is answered where the fight is waiting, never begun as an episode.
@@ -224,8 +223,8 @@ impl World {
             Action::Relax {pastime,hours}=>self.start_relax(id,*pastime,*hours)?,
         };
         if duration==0 {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Relax {..}=>VerbName::Relax};
-        if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
+        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Relax {..}=>VerbName::Relax};
+        if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && !matches!(action,Action::Treat {..}) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         // The verb's bounds are on the work; how long the work takes is the worker's own pace.
         let duration=if matches!(action,Action::Explore) {self.paced_minutes(id,SkillName::Searching,duration)}else{duration};
         let full_duration=duration;
@@ -251,7 +250,7 @@ impl World {
         if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
         let members=self.group_members(id);
-        if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {for &member in &members {self.departed(member);}}
+        if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {for &member in &members {self.departed(member);self.departed_with_kit(member);}}
         for member in &members {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default()});}
@@ -288,39 +287,6 @@ impl World {
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
         for &member in members {let bed=self.bed_rest(member);let (rest,recovery)=(mul_div(self.rate(member,Stat::RestRate),bed,1000),mul_div(self.rate(member,Stat::HpRecovery),bed,1000));let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes)*i64::from(self.content.tuning.rest_fatigue_per_hour),rest,60_000);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max)*i64::from(minutes),recovery,i64::from(self.content.tuning.rest_full_hp_minutes)*1000);p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
     }
-    /// What an authored verb of fixed length takes.
-    fn verb_minutes(&self,name:VerbName)->u32 {let id=self.content.runtime.verb(name).unwrap_or_else(||panic!("{} requires an authored verb definition",name.name()));u32::from(self.content.verbs[id.index()].min_minutes)}
-    /// Whether `healer` can tend `patient` now: together, and something on the patient wants tending.
-    fn treatable(&self,healer:PlayerId,patient:PlayerId)->Result<(),Failure> {
-        let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
-        if !other.is_alive()||other.body.location!=self.players[healer.index()].body.location {return Err(Failure::TargetUnavailable);}
-        if !other.injuries.iter().any(|injury|injury.untended(&self.battle)) {return Err(Failure::InvalidParams);}
-        Ok(())
-    }
-    /// Sets and dresses everything on the patient that wanted it. From now each such wound
-    /// mends in its authored days, where untended it would have taken longer.
-    fn complete_treat(&mut self,healer:PlayerId,patient:PlayerId)->Result<(),Failure> {
-        self.treatable(healer,patient)?;
-        let location=self.players[healer.index()].body.location;
-        let mut tended=0i32;
-        for at in 0..self.players[patient.index()].injuries.len() {
-            let injury=self.players[patient.index()].injuries[at];
-            if !injury.untended(&self.battle) {continue;}
-            let days=u32::from(self.battle.wounds[usize::from(injury.wound.expect("untended wounds are wounds"))].heal_days);
-            let set=self.set_until(healer,days);
-            let known=&mut self.players[patient.index()].injuries[at];
-            known.treated=true;known.mends=Some(known.mends.map_or(set,|mends|mends.min(set)));
-            tended+=1;
-        }
-        let actors=if healer==patient {vec![healer]}else{vec![healer,patient]};
-        let event=self.record(ChronicleName::Treated,actors,location,None,None,tended);
-        if healer!=patient {
-            self.relation_effect(patient,healer,RelRuleName::TreatedMe,event,None);
-            let shelf=&mut self.players[healer.index()].apothecary.shelf;shelf.aided_out=shelf.aided_out.saturating_add(1);
-        }
-        self.grow_skill(healer,a2_content::runtime::SkillName::FirstAid,self.content.apothecary.aid_gain.saturating_mul(u16::try_from(tended.max(0)).expect("wounds fit")));
-        Ok(())
-    }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
     /// Returns how many wounds it helped.
     fn convalesce(&mut self,id:PlayerId,minutes:u32)->u16 {
@@ -336,7 +302,7 @@ impl World {
             if let Some(mends)=injury.mends {injury.mends=Some(SimTime(mends.0.saturating_sub(gained).max(now.0)));helped+=1;}
         }
         player.stress=player.stress.saturating_sub(eased);
-        player.injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
+        player.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
         helped
     }
     fn believed_travel(&self,id:PlayerId,from:LocationId,to:LocationId)->Option<u32> {
@@ -365,7 +331,8 @@ impl World {
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
                 self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000});self.observe_facts(member);}self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
             Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,SkillName::Smithing,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,crate::world::MENDED_BY_HAND);}},
-            Action::Treat {patient}=>{if let Err(failure)=self.complete_treat(id,patient){self.players[id.index()].failures.push(failure);}},
+            Action::Treat {patient,care}=>{if let Err(failure)=self.complete_treat(id,patient,care){self.players[id.index()].failures.push(failure);}},
+            Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id);},
             Action::RestToHeal {..}=>{
                 self.rest(&members,minutes);self.slept(&members,minutes);
                 for &member in &members {let eased=self.convalesce(member,minutes);self.record(ChronicleName::Convalesced,vec![member],location,None,None,i32::from(eased));}
@@ -428,9 +395,11 @@ impl World {
     fn discover(&mut self,id:PlayerId,location:LocationId,physical:bool){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;let kind=self.content.runtime.fact(FactName::LocationExists);if let Some(kind)=kind{self.learn(id,Belief {key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         if physical&&!self.players[id.index()].rewarded_discoveries.contains(&location){self.players[id.index()].rewarded_discoveries.push(location);self.players[id.index()].rewarded_discoveries.sort();self.gain_xp(id,u32::from(self.content.tuning.discovery_xp));}
         if first {self.record(ChronicleName::Discovery,vec![id],location,None,None,0);}}
-    pub(crate) fn explore(&mut self,id:PlayerId,episode:EpisodeId){let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();let searching=self.reach(id,SkillName::Searching);for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};
-        // A hidden way is as hard to find as it says, or as the hidden place it leads to is.
-        let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=Permille::new(i32::from(searching)+1000-i32::from(difficulty));if stream(self.seed,RngTag::Encounter,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0)).roll(chance){self.discover(id,target,true);if let Some(kind)=self.content.runtime.fact(FactName::Route){self.learn(id,Belief {key:FactKey {kind,a:u32::from(location.0),b:u32::from(target.0)},value:i32::from(edge.minutes),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}}}
+    pub(crate) fn explore(&mut self,id:PlayerId,episode:EpisodeId){let searching=self.reach(id,SkillName::Searching);self.search_ways(id,episode,RngTag::Encounter,searching,1000);}
+    /// Looks for each hidden way out of where `id` stands, with `reach` of whatever skill
+    /// finds it and `share` permille of what an explorer's chance would be. Returns the
+    /// places it led to whose way this person did not know.
+    pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if stream(self.seed,tag,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0)).roll(chance){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target,true);if let Some(kind)=self.content.runtime.fact(FactName::Route){self.learn(id,Belief {key:FactKey {kind,a:u32::from(location.0),b:u32::from(target.0)},value:i32::from(edge.minutes),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}}found}
     pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32{let xp=u32::try_from(mul_div(i64::from(xp),self.rate(id,Stat::XpGain),1000)).expect("xp fits");let p=&mut self.players[id.index()];p.body.xp=p.body.xp.checked_add(xp).expect("xp overflow");let unit=u32::from(self.content.tuning.xp_per_level);assert!(unit>0,"playable content must define XP per level");while p.body.xp>=unit {p.body.xp-=unit;p.body.level=p.body.level.checked_add(1).expect("level overflow");let before=p.body.hp_max;p.body.hp_max=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level)*u32::from(p.body.level);p.body.hp+=p.body.hp_max-before;}xp}
     pub(crate) fn apply_drift(&mut self,id:PlayerId,name:DriftName){if let Some(rule)=self.content.runtime.drift(name).map(|kind|&self.content.drift[kind.index()]){for &(trait_id,delta) in &rule.changes {let drift=self.players[id.index()].pending_drift.entry(trait_id).or_default();*drift=drift.saturating_add(delta);}}}
     pub(crate) fn own_shock(&mut self,id:PlayerId,name:ChronicleName,value:i32) {

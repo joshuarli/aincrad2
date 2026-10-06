@@ -128,7 +128,7 @@ pub(super) fn verb_minutes(content: &Content, name: VerbName) -> u32 {
 pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Action) -> u32 {
     match action {
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
-        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
         Action::Make { recipe, .. } => content.recipes.get(recipe.index()).map_or(0, |recipe| u32::from(recipe.minutes)),
         // A choice in a fight takes no time of its own: the fight's time is the episode's.
         Action::BattleMove { .. } => 0,
@@ -330,7 +330,7 @@ pub(super) fn tend_body(view: &AgentView<'_>, content: &Content) -> Option<Actio
     // A leader's episode is the company's: their own body waits until they are not holding others to it.
     if !content.locations[view.me.location.index()].safe || !view.failures.is_empty() || leads_company(view) { return None; }
     if content.runtime.verb(VerbName::Treat).is_some() && view.me.injuries.iter().any(|injury| injury.needs_treatment && !injury.treated && !injury.permanent) {
-        return Some(Action::Treat { patient: view.me.id });
+        return Some(Action::Treat { patient: view.me.id, care: a2_protocol::Care::Own });
     }
     // A limb is made by whoever may follow the recipe for it, holds what it asks and stands at a station for it.
     let limb = |kind: ItemKindId| content.recipes.iter().find(|recipe| recipe.makes == a2_content::Made::Item(kind) && can_follow(view, content, recipe)
@@ -735,6 +735,8 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     equip_owned(view, content, &mut acts);
     let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content)
         || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
+    // A bleed, an infection or an open wound comes before the rest of the day.
+    if let Some(action) = super::life::tend_urgently(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
     if !health_emergency(view, content) && let Some(action) = replace_weapon(view, content, &mut acts) {
         return finish_decision(view, content, acts, action, capture, false);
     }
@@ -844,7 +846,7 @@ mod tests {
         let mut content = infirmary();
         let mut actor = view();
         actor.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
-        assert_eq!(decide(&actor, &content).action, Action::Treat { patient: actor.me.id });
+        assert_eq!(decide(&actor, &content).action, Action::Treat { patient: actor.me.id, care: a2_protocol::Care::Own });
         // Once set there is nothing to do about it but wait; a bruise never wanted setting.
         actor.me.injuries = vec![hurt(2, Some("fracture"), true, true), hurt(1, Some("bruise"), false, false)];
         assert!(!matches!(decide(&actor, &content).action, Action::Treat { .. }));
@@ -860,7 +862,7 @@ mod tests {
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, next_action: None, leader: me, members: vec![me, PlayerId(5)] });
         assert_eq!(tend_body(&subjective(&actor,&mut content), &content), None);
         actor.me.party.as_mut().unwrap().members.truncate(1);
-        assert_eq!(tend_body(&subjective(&actor,&mut content), &content), Some(Action::Treat { patient: actor.me.id }), "a party of one is nobody's company");
+        assert_eq!(tend_body(&subjective(&actor,&mut content), &content), Some(Action::Treat { patient: actor.me.id, care: a2_protocol::Care::Own }), "a party of one is nobody's company");
     }
 
     #[test]
@@ -877,7 +879,7 @@ mod tests {
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
         actor.here.life.stations = vec![forge()];
-        let other = |id: u32, missing: &[u16]| PerceivedPlayer { player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
+        let other = |id: u32, missing: &[u16]| PerceivedPlayer { hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
         actor.here.players = vec![other(4, &[0]), other(2, &[1, 0]), other(3, &[])];
         assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)), "the lowest id among those missing something, and the first part they miss");
         actor.me.injuries = vec![InjuryStatus { limb: Some(ItemKindId(0)), ..hurt(6, None, false, false) }];
@@ -1195,7 +1197,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.me.col = 0;
-        actor.here.players.push(PerceivedPlayer { player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         actor.me.col = 100;
@@ -1269,7 +1271,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
         let partner = PlayerId(1);
-        actor.here.players.push(PerceivedPlayer { player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         let deadline = window(&subjective(&actor,&mut content), &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: (actor.me.id), recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location) });

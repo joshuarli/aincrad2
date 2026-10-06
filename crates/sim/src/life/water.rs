@@ -692,7 +692,8 @@ mod tests {
         content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lot-sold".into(),significance:10,magnitude_curve:None,template:"{actors}".into()});
         let mut world=world_of(&content);
         skilled(&mut world,ME,1000);
-        fish(&mut world,ME,BANK,6).unwrap();
+        // A trophy is luck on top of skill, so the line goes in until one comes.
+        for _ in 0..40 {if events(&world,"trophy-catch")>0 {break;} fish(&mut world,ME,BANK,6).unwrap();}
         // Of a master's trophies only the first is told, and that one is followed.
         let caught=u16::try_from(held(&world,ME,"minnow")).unwrap();
         let trophy=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="trophy-catch").unwrap().id;

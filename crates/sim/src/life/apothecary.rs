@@ -157,6 +157,9 @@ impl World {
     /// How many of a belt place's thing a fight can reach: what is held of it, as far as one place goes.
     fn belt_reach(&self,player:&Player,kind:ItemKindId,grade:u8)->u16 {
         let held=player.larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
+        // A kit of several dressings is one thing in a place, and what is left in it is what can be reached.
+        let each=u32::from(self.content.medicine.uses(kind));
+        if each>1 {return u16::try_from(self.uses_held(player,kind,grade).min(each)).expect("a kit's dressings fit");}
         // A pack that says nothing of places puts no bound on a belt's either.
         match self.content.per_place(kind) {0=>held,per=>held.min(per)}
     }
@@ -238,9 +241,12 @@ impl World {
         }
         let content=std::sync::Arc::clone(&self.content);
         let remedy=content.items.get(kind.index()).and_then(|item|content.remedy(item.id)).ok_or(Failure::InvalidParams)?;
-        let sets=remedy.kind==RemedyKind::Poultice;
-        if remedy.heals==0&&remedy.eases==0&&remedy.condition.is_none()&&!sets {return Err(Failure::NotAllowedHere);}
-        if sets&&!self.players[id.index()].injuries.iter().any(|injury|injury.untended(&self.battle)) {return Err(Failure::InvalidParams);}
+        let poultice=remedy.kind==RemedyKind::Poultice;
+        // A poultice draws an infection that has only begun, and sets a wound nobody has: it is not spent on someone with neither.
+        let draws=poultice&&self.infection_stage(&self.players[id.index()]).is_some_and(|stage|stage<usize::from(content.medicine.poultice_cures));
+        let sets=poultice&&self.players[id.index()].injuries.iter().any(|injury|injury.untended(&self.battle));
+        if remedy.heals==0&&remedy.eases==0&&remedy.condition.is_none()&&!poultice {return Err(Failure::NotAllowedHere);}
+        if poultice&&!sets&&!draws {return Err(Failure::InvalidParams);}
         let cut=self.lots_cut(by,kind,grade,1);
         self.take_graded(by,kind,grade,1)?;
         self.note_lots_used(id,&cut);
@@ -261,6 +267,7 @@ impl World {
             let known=&mut self.players[id.index()].injuries[at];
             known.treated=true;known.mends=Some(known.mends.map_or(set,|mends|mends.min(set)));
         }
+        if draws {self.poultice_draws(by,id);}
         if let Some(condition)=remedy.condition {self.apply_condition(id,condition,grade);}
         if let Some(sick)=sick {self.apply_condition(id,sick,1);}
         if remedy.kind==RemedyKind::SleepingDraught && let Some(habit)=content.apothecary.sleep_habit {self.use_habit(id,habit);}
@@ -313,7 +320,7 @@ impl World {
             let grade=self.players[id.index()].apothecary.belt.iter().find(|place|place.0==kind).expect("what was used hung on the belt").1;
             let reached=self.belt_reach(&self.players[id.index()],kind,grade);
             let cut=self.lots_cut(id,kind,grade,spent);
-            self.take_graded(id,kind,grade,spent).expect("what was used was held");
+            self.spend_use(id,kind,grade,spent).expect("what was used was held");
             self.note_lots_used(id,&cut);
             self.clear_belt(id);
             let Some(remedy)=content.remedy_kind(kind) else {continue;};
@@ -323,7 +330,7 @@ impl World {
             held.shelf.used[remedy.index()]=held.shelf.used[remedy.index()].saturating_add(spent);
             if held.packed_for==held.trips&&held.trips>0 {held.shelf.packed=held.shelf.packed.saturating_add(spent);}
             // The engine lets a bandage on only what bleeds and an antidote down only the poisoned.
-            if matches!(remedy,RemedyKind::Bandage|RemedyKind::Antidote) {held.shelf.treated=held.shelf.treated.saturating_add(spent);}
+            if matches!(remedy,RemedyKind::Bandage|RemedyKind::Medkit|RemedyKind::Antidote) {held.shelf.treated=held.shelf.treated.saturating_add(spent);}
             used.push((kind,remedy,spent>=reached));
         }
         if used.is_empty() {return;}
@@ -333,7 +340,7 @@ impl World {
         }
         let told=|name:ChronicleName|content.runtime.chronicle(name).is_some();
         let share=mul_div(i64::from(carry.vitality.max(0)),1000,i64::from(carry.vitality_max.max(1)));
-        let mends=|remedy:RemedyKind|matches!(remedy,RemedyKind::Antidote|RemedyKind::Bandage|RemedyKind::QuickDraught|RemedyKind::SlowDraught);
+        let mends=|remedy:RemedyKind|matches!(remedy,RemedyKind::Antidote|RemedyKind::Bandage|RemedyKind::Medkit|RemedyKind::QuickDraught|RemedyKind::SlowDraught);
         let lost=!carry.alive||ending.fled;
         if carry.alive&&!ending.fled&&share<i64::from(content.apothecary.saved_below)
             && let Some(&(kind,..))=used.iter().filter(|(_,remedy,_)|mends(*remedy)).min_by_key(|(kind,remedy,_)|(remedy.index()!=RemedyKind::Antidote.index(),remedy.index()!=RemedyKind::Bandage.index(),*kind)) {

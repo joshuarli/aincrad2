@@ -1,0 +1,216 @@
+//! What medicine would have a person do now: stop a bleed before anything else, dress
+//! what is open, see to an infection where it can be ended, and for whoever has made
+//! tending people their trade, keep a practice and go after what the shelf is made from.
+//! All of it from what they carry, what they can see of the people with them, what they
+//! believe of the medics about, and what the place they stand in offers.
+
+use a2_base::fixed::mul_div;
+use a2_base::ids::*;
+use a2_content::runtime::{CareerName, FactName, SkillName, VerbName};
+use a2_content::{CarePlace, Content, Origin, RemedyKind};
+use a2_protocol::{Act, Action, Care, CareQuote, Hurt};
+use super::Candidate;
+use crate::agent::actions::{group_follower, leads_company, uncommitted_col};
+use crate::agent::routes::{risk, route, safe_town};
+use crate::agent::{belief, Deliberation};
+
+/// How much each thing matters beside the others daily life could ask for.
+const POULTICE:i32=70;
+const PRACTICE:i32=30;
+const FORAGE:i32=28;
+const SELL_HERBS:i32=20;
+
+fn is_medic(view:&Deliberation,content:&Content)->bool {view.mind.career.is_some()&&view.mind.career==content.runtime.career(CareerName::Medic)}
+/// The points of the best thing this person carries to dress a wound with.
+fn kit_points(view:&Deliberation,content:&Content)->i32 {
+    view.me.larder.pantry.iter().filter_map(|held|content.medicine.kit_points(held.kind,held.grade)).max().unwrap_or(0)
+}
+/// How good a dressing their own hand would make where they stand, with `kit` points of
+/// something to do it with. Their company may have a better hand, and then it comes out better.
+fn own_quality(view:&Deliberation,content:&Content,kit:i32)->u8 {
+    let place=if !content.locations[view.me.location.index()].safe {CarePlace::Road} else if view.me.medicine.practice==Some(view.me.location) {CarePlace::Practice} else {CarePlace::Town};
+    content.medicine.quality(view.me.medicine.hand,kit,place)
+}
+/// What is plain of their own state, as they would see it of anyone.
+fn own_hurt(view:&Deliberation,content:&Content)->Hurt {
+    let rules=&content.medicine;
+    let open=||view.me.injuries.iter().filter(|wound|wound.open);
+    Hurt {bleeding:rules.bleeding_out.is_some_and(|condition|view.me.conditions.iter().any(|held|held.kind==condition)),open:u8::try_from(open().count()).unwrap_or(u8::MAX),dressing:open().map(|wound|wound.dressing).min().unwrap_or(0),
+        unset:view.me.injuries.iter().any(|wound|wound.needs_treatment&&!wound.treated&&!wound.permanent),infection:view.me.conditions.iter().find_map(|held|rules.stage(held.kind)).map_or(0,|stage|u8::try_from(stage+1).expect("stages fit"))}
+}
+/// What a visit that does all `hurt` asks would cost at `quote`, where the care is of
+/// `quality`, and whether it would end the infection: a town's healer ends any, a medic
+/// what their work is good enough for.
+fn visit(content:&Content,quote:&CareQuote,quality:u8,hurt:Hurt,town:bool)->(u32,bool) {
+    let stage=usize::from(hurt.infection).checked_sub(1);
+    let ends=stage.is_some_and(|stage|town||content.medicine.cures_at.get(stage).is_some_and(|needed|quality>=*needed));
+    (quote.visit+if hurt.bleeding {quote.staunch} else {0}+stage.filter(|_|ends).and_then(|stage|quote.cures.get(stage)).copied().unwrap_or(0),ends)
+}
+/// How good they believe a medic's work at their practice to be: by what they have
+/// heard of the hand, or the least a practice asks where they have heard nothing, with
+/// the best kit there is.
+fn believed_quality(view:&Deliberation,content:&Content,medic:PlayerId)->u8 {
+    let rules=&content.medicine;
+    let heard=content.runtime.skill(SkillName::FirstAid).and_then(|skill|belief(view,content,FactName::PlayerSkill,medic.0,u32::from(skill.0)));
+    let level=heard.map_or(rules.practice_level.max(1),|held|u8::try_from((1+mul_div(i64::from(held.value.max(0)),1,i64::from(content.apothecary.aid_step.max(1)))).min(5)).expect("at most five"));
+    let kit=rules.dressings.iter().map(|kit|i32::from(kit.points)).max().unwrap_or(0);
+    rules.quality(level,kit,CarePlace::Practice)
+}
+/// Whose hands to put a patient in, here and now. Their own company's if that ends what
+/// must be ended and leaves the wounds dressed as well as `wanted`; failing that the
+/// cheapest care for pay that does and can be afforded; failing that their own
+/// company's again if it helps at all. `kit` is what they have to dress with.
+fn choose_care(view:&Deliberation,content:&Content,hurt:Hurt,wanted:u8,kit:i32)->Option<Care> {
+    let rules=&content.medicine;
+    let own=own_quality(view,content,kit);
+    let stage=usize::from(hurt.infection).checked_sub(1);
+    let own_ends=stage.is_none_or(|stage|rules.cures_at.get(stage).is_some_and(|needed|own>=*needed));
+    let own_helps=hurt.bleeding||hurt.unset||hurt.open>0&&hurt.dressing<own||stage.is_some()&&own_ends;
+    let left=if hurt.open>0 {hurt.dressing.max(own)} else {u8::MAX};
+    if own_helps&&own_ends&&left>=wanted {return Some(Care::Own);}
+    // A life is paid for out of everything; a better dressing only out of what is to spare.
+    let grave=hurt.bleeding||stage.is_some();
+    let purse=if grave {view.me.col} else {uncommitted_col(view)};
+    let better=|quality:u8|hurt.open>0&&quality>=wanted&&quality>left;
+    let care=&view.here.life.care;
+    let mut offers:Vec<(u32,u8,u32,Care)>=Vec::new();
+    for practice in &care.practices {
+        let quality=believed_quality(view,content,practice.medic);
+        let (fee,ends)=visit(content,&practice.quote,quality,hurt,false);
+        if (stage.is_none()||ends)&&(grave||better(quality)) {offers.push((fee,0,practice.medic.0,Care::Medic {medic:practice.medic}));}
+    }
+    if let Some(quote)=&care.healer {
+        let (fee,_)=visit(content,quote,quote.quality,hurt,true);
+        if grave||better(quote.quality) {offers.push((fee,1,0,Care::Town));}
+    }
+    offers.into_iter().filter(|(fee,..)|*fee<=purse).min_by_key(|(fee,order,medic,_)|(*fee,*order,*medic)).map(|(_,_,_,care)|care).or(own_helps.then_some(Care::Own))
+}
+/// The dressing a wound should have: as good as a town's healer would leave it for
+/// anything serious, and one short of that for a scratch.
+fn wanted(content:&Content,severe:bool)->u8 {if severe {content.medicine.town_quality} else {content.medicine.town_quality.saturating_sub(1)}.max(1)}
+/// The best thing to dress a wound with that a shop here sells and they can pay for out
+/// of what is to spare, if it is better than what they carry: who sells it, what it is
+/// and the points it adds.
+fn kit_for_sale(view:&Deliberation,content:&Content,held:i32)->Option<(VendorId,ItemKindId,i32)> {
+    let spare=uncommitted_col(view);
+    if view.me.pack.used>=view.me.pack.places {return None;}
+    view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move |quote|(vendor.vendor,quote)))
+        .filter_map(|(vendor,quote)|content.medicine.kit_points(quote.kind,a2_content::making::PLAIN).filter(|points|*points>held&&quote.buy_price<=spare).map(|points|(points,std::cmp::Reverse(quote.buy_price),std::cmp::Reverse(quote.kind),vendor)))
+        .max().map(|(points,_,kind,vendor)|(vendor,kind.0,points))
+}
+
+/// What cannot wait for the plan. Whoever decides for themself, or for a company, sees
+/// first to whoever among them is bleeding out, then to an infection, then to what is
+/// open or wants setting; and heads for a town when an infection is past what they can
+/// end where they stand. In a town a kit is bought first if one would be of use.
+/// Nothing is tried again that has just been refused.
+pub(in crate::agent) fn urgent(view:&Deliberation,content:&Content,acts:&mut Vec<Act>)->Option<Action> {
+    let rules=&content.medicine;
+    if !rules.on()||!view.me.alive||group_follower(view)||!view.failures.is_empty() {return None;}
+    let me=own_hurt(view,content);
+    let company=view.me.party.as_ref().filter(|party|!party.suspended&&party.leader==view.me.id).map(|party|party.members.as_slice()).unwrap_or(&[]);
+    let with_me=||view.here.players.iter().filter(|other|company.contains(&other.player));
+    let treat=|patient:PlayerId,care:Care|Some(Action::Treat {patient,care});
+    // A bleed first: theirs, then a companion's. There is no time to shop for it.
+    let carried=kit_points(view,content);
+    if me.bleeding {return treat(view.me.id,choose_care(view,content,me,0,carried).unwrap_or(Care::Own));}
+    if let Some(other)=with_me().filter(|other|other.hurt.bleeding).min_by_key(|other|other.player) {return treat(other.player,choose_care(view,content,other.hurt,0,carried).unwrap_or(Care::Own));}
+    let mut sick:Vec<(PlayerId,Hurt)>=std::iter::once((view.me.id,me)).chain(with_me().map(|other|(other.player,other.hurt))).filter(|(_,hurt)|hurt.infection>0).collect();
+    sick.sort_by_key(|(player,hurt)|(std::cmp::Reverse(hurt.infection),*player));
+    let severe=view.me.injuries.iter().any(|wound|wound.open&&wound.severity>=2);
+    let needs=|hurt:Hurt,wanted:u8,own:u8|hurt.unset||hurt.open>0&&(hurt.dressing<wanted||hurt.dressing<own);
+    // With something to tend and a shop that sells better to tend it with than is carried, that is bought first.
+    let tending=!sick.is_empty()||needs(me,wanted(content,severe),0)||with_me().any(|other|other.hurt.open>0&&other.hurt.dressing<rules.town_quality);
+    let bought=kit_for_sale(view,content,carried).filter(|_|tending&&acts.len()<a2_protocol::MAX_ACTS_PER_TURN);
+    let kit=bought.map_or(carried,|(_,_,points)|points);
+    let own=own_quality(view,content,kit);
+    let buy=|acts:&mut Vec<Act>|if let Some((vendor,item,_))=bought {acts.push(Act::Buy {vendor,item,qty:1});};
+    // An infection: a poultice in passing while it is only inflamed, or whoever can end it.
+    let poultice=view.me.larder.pantry.iter().filter(|held|content.remedy_kind(held.kind)==Some(RemedyKind::Poultice)).min_by_key(|held|(held.grade,held.kind));
+    for &(patient,hurt) in &sick {
+        if hurt.infection<=rules.poultice_cures && let Some(held)=poultice {
+            acts.push(Act::Use {kind:held.kind,grade:held.grade,on:(patient!=view.me.id).then_some(patient)});
+            return None;
+        }
+        let stage=usize::from(hurt.infection)-1;
+        let own_ends=rules.cures_at.get(stage).is_some_and(|needed|own>=*needed);
+        if let Some(care)=choose_care(view,content,hurt,0,kit).filter(|care|*care!=Care::Own||own_ends) {
+            if care==Care::Own {buy(acts);}
+            return treat(patient,care);
+        }
+        // Their own last stage in a limb, with nobody here who can end it: their own hands take the limb off.
+        if patient==view.me.id&&usize::from(hurt.infection)==rules.stages.len()&&view.me.injuries.iter().any(|wound|wound.infected&&wound.severable) {return treat(patient,Care::Own);}
+    }
+    // What nobody here can end is taken to a town, where a healer can.
+    if !sick.is_empty()&&!content.healer_at(view.me.location) && let Some((to,_))=safe_town(view,content,false).filter(|town|*town!=view.me.location).and_then(|town|route(view,content,town)) {
+        return Some(Action::Travel {to});
+    }
+    // What is open or wants setting: theirs, then a companion's.
+    let asked=wanted(content,severe);
+    if needs(me,asked,own) && let Some(care)=choose_care(view,content,me,asked,kit) {
+        if care==Care::Own {buy(acts);}
+        return treat(view.me.id,care);
+    }
+    let patient=with_me().filter(|other|other.hurt.unset||other.hurt.open>0&&other.hurt.dressing<own).min_by_key(|other|other.player)?;
+    buy(acts);
+    treat(patient.player,Care::Own)
+}
+
+/// The herbs and the like a person carries: what is foraged somewhere.
+fn foraged(content:&Content,kind:ItemKindId)->bool {content.ingredients.iter().any(|ingredient|ingredient.item==kind&&matches!(ingredient.from,Origin::Forage(_)))}
+fn herbs(view:&Deliberation,content:&Content)->u32 {view.me.larder.pantry.iter().filter(|held|foraged(content,held.kind)).map(|held|u32::from(held.qty)).sum()}
+/// The nearest place they know where something grows and that is not beyond them.
+fn forage_zone(view:&Deliberation,content:&Content)->Option<LocationId> {
+    let mut places:Vec<LocationId>=content.ingredients.iter().filter_map(|ingredient|match ingredient.from {Origin::Forage(place)=>Some(place),_=>None}).collect();
+    places.sort();places.dedup();
+    places.into_iter().filter(|place|{let def=&content.locations[place.index()];!def.safe&&def.kind==a2_content::LocationKind::Field&&!content.is_retired(*place)&&risk(view,content,*place)<=0})
+        .filter_map(|place|if place==view.me.location {Some((0,place))} else {route(view,content,place).map(|(_,minutes)|(minutes,place))}).min().map(|(_,place)|place)
+}
+
+pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
+    let rules=&content.medicine;
+    if !rules.on()||!view.me.alive {return Vec::new();}
+    let here=view.me.location;
+    let place=&content.locations[here.index()];
+    let medic=is_medic(view,content);
+    let mut offered=Vec::new();
+    // A follower cannot stop to treat anyone; what is only inflamed they draw with a poultice in passing.
+    let infection=own_hurt(view,content).infection;
+    if group_follower(view)&&infection>0&&infection<=rules.poultice_cures
+        && let Some(held)=view.me.larder.pantry.iter().filter(|held|content.remedy_kind(held.kind)==Some(RemedyKind::Poultice)).min_by_key(|held|(held.grade,held.kind)) {
+        offered.push(Candidate {score:POULTICE,acts:vec![Act::Use {kind:held.kind,grade:held.grade,on:None}],action:None});
+    }
+    // A medic keeps a practice where they are at home, or where they stand if they keep none.
+    let town=place.safe&&matches!(place.kind,a2_content::LocationKind::Town|a2_content::LocationKind::Village);
+    let at_home=view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==here);
+    if medic&&town&&view.me.medicine.hand>=rules.practice_level.max(1)&&view.me.medicine.practice!=Some(here)&&(view.me.medicine.practice.is_none()||at_home) {
+        offered.push(Candidate {score:PRACTICE,acts:vec![Act::Practise {open:true}],action:None});
+    }
+    if rules.forage_per_hour==0||group_follower(view)||leads_company(view)||view.me.raid.is_some() {return offered;}
+    // What the shelf is made from. Whoever has first aid picks what grows where they
+    // already are; a medic goes out for it, and sells in town what they brought back.
+    let aid=view.me.medicine.hand>0;
+    let want=u32::from(content.apothecary.shelf_stock)*if medic {2} else {1};
+    let held=herbs(view,content);
+    let room=view.me.pack.used<view.me.pack.places;
+    let fit=mul_div(i64::from(view.me.hp),1000,i64::from(view.me.hp_max.max(1)))>=i64::from(content.apothecary.drink_below)&&view.me.fatigue<content.household.bedtime_fatigue.max(1);
+    let longest=content.runtime.verb(VerbName::Forage).map_or(content.tuning.max_episode_minutes,|verb|content.verbs[verb.index()].max_minutes.min(content.tuning.max_episode_minutes));
+    let hours=u8::try_from(mul_div(i64::from(longest),1,60).clamp(1,6)).expect("clamped");
+    if (medic||aid)&&!place.safe&&room&&fit&&held<want&&forage_zone(view,content)==Some(here) {
+        offered.push(Candidate {score:FORAGE,acts:Vec::new(),action:Some(Action::Forage {hours})});
+    } else if medic&&room&&fit&&held*2<want && let Some((to,_))=forage_zone(view,content).filter(|zone|*zone!=here).and_then(|zone|route(view,content,zone)) {
+        offered.push(Candidate {score:FORAGE,acts:Vec::new(),action:Some(Action::Travel {to})});
+    } else if medic&&!place.safe&&held>=want && let Some((to,_))=safe_town(view,content,false).filter(|town|*town!=here).and_then(|town|route(view,content,town)) {
+        offered.push(Candidate {score:FORAGE,acts:Vec::new(),action:Some(Action::Travel {to})});
+    }
+    // Back in a town with a full bag, a medic sells it over the counter.
+    if medic&&place.safe&&held>=want && let Some(vendor)=view.here.vendors.iter().map(|vendor|vendor.vendor).min() {
+        let mut kinds:Vec<(ItemKindId,u32)>=Vec::new();
+        for stack in view.me.larder.pantry.iter().filter(|stack|foraged(content,stack.kind)) {
+            match kinds.iter_mut().find(|(kind,_)|*kind==stack.kind) {Some(entry)=>entry.1+=u32::from(stack.qty),None=>kinds.push((stack.kind,u32::from(stack.qty)))}
+        }
+        let acts:Vec<Act>=kinds.into_iter().take(4).map(|(item,qty)|Act::Sell {vendor,item,qty:u16::try_from(qty).unwrap_or(u16::MAX)}).collect();
+        if !acts.is_empty() {offered.push(Candidate {score:SELL_HERBS,acts,action:None});}
+    }
+    offered
+}

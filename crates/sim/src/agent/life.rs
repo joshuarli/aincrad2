@@ -41,7 +41,9 @@ pub(in crate::agent) mod water;
 mod home;
 mod leisure;
 mod apothecary;
+mod medicine;
 pub(super) use apothecary::{pack, wanted_remedy};
+pub(super) use medicine::urgent as tend_urgently;
 pub(super) use home::{lodging, tenancy_value};
 
 /// Something daily life would have a person do now and how much it matters to them. With
@@ -222,7 +224,7 @@ fn choose(mut offered: Vec<Candidate>, room: usize, mut purse: u64, timed: bool,
 /// thing that takes the person's time, which is then what they do next. Each part is
 /// asked in a fixed order, which settles ties between them.
 pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>, timed: bool) -> Option<Action> {
-    let offered: Vec<Candidate> = making::candidates(view, content).into_iter().chain(larder::candidates(view, content)).chain(water::candidates(view, content)).chain(home::candidates(view, content)).chain(leisure::candidates(view, content)).chain(apothecary::candidates(view, content)).collect();
+    let offered: Vec<Candidate> = making::candidates(view, content).into_iter().chain(larder::candidates(view, content)).chain(water::candidates(view, content)).chain(home::candidates(view, content)).chain(leisure::candidates(view, content)).chain(apothecary::candidates(view, content)).chain(medicine::candidates(view, content)).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum());
     let (added, action) = choose(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act));
     acts.extend(added);

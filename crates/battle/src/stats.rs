@@ -313,9 +313,21 @@ pub struct TruthLens<'a, 'p> {
     pub actor: usize,
 }
 
-/// Whether a combatant has a wound nobody has closed that is still losing blood.
+/// The parts cut off a combatant whose stumps nobody has bound: each the topmost part
+/// lost, of flesh, on a body whose stumps bleed.
+pub(crate) fn open_stumps<'a>(pack: &'a BattlePack, fighter: &'a crate::state::Fighter) -> impl Iterator<Item = usize> + 'a {
+    let body = &pack.bodies[fighter.body.index()];
+    fighter.parts.iter().enumerate().filter(move |(part, state)| {
+        let def = &body.parts[*part];
+        body.stump_bleed > 0 && state.condition == Condition::Gone && !state.bound && state.prosthetic.is_none() && def.severable
+            && !def.parent.is_some_and(|parent| fighter.parts[parent.index()].condition == Condition::Gone)
+    }).map(|(part, _)| part)
+}
+
+/// Whether a combatant has a wound nobody has closed that is still losing blood, or a stump nobody has bound.
 pub(crate) fn bleeding(pack: &BattlePack, fighter: &crate::state::Fighter) -> bool {
     fighter.wounds.iter().any(|wound| { let def = &pack.wounds[wound.wound.index()]; !wound.treated && def.bleed > 0 && (def.clots == 0 || wound.bled < def.clots) })
+        || open_stumps(pack, fighter).next().is_some()
 }
 
 impl Lens for TruthLens<'_, '_> {

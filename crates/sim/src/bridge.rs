@@ -59,6 +59,10 @@ pub struct Links {
     pub poisoners:Vec<bool>,
     /// The build node someone with first aid slotted fights with, if both packs have it.
     pub first_aid:Option<SpecNodeId>,
+    /// For each world monster, and for each world boss, what a wound it makes is fouled
+    /// by: one more than its place among the pack's fouls, 0 for nothing.
+    pub monster_foul:Vec<u8>,
+    pub boss_foul:Vec<u8>,
 }
 
 impl Links {
@@ -73,6 +77,8 @@ impl Links {
         };
         let monsters:Vec<Option<SpeciesId>>=content.monsters.iter().map(|monster|species(&monster.name)).collect();
         Links {
+            monster_foul:monsters.iter().map(|species|crate::life::medicine::creature_foul(content,battle,*species)).collect(),
+            boss_foul:content.bosses.iter().map(|boss|crate::life::medicine::creature_foul(content,battle,battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map(|mapped|mapped.species))).collect(),
             poisoners:crate::life::apothecary::poisoners(content,battle,&monsters),
             first_aid:content.apothecary.aid_node.as_ref().and_then(|name|battle.spec_nodes.iter().position(|spec|spec.name==*name)).map(|index|SpecNodeId(u16::try_from(index).expect("spec nodes fit"))),
             knacks:content.traits.iter().map(|def|match &def.about {a2_content::TraitAbout::Knack(node)=>battle.spec_nodes.iter().position(|spec|spec.name==*node).map(|index|SpecNodeId(u16::try_from(index).expect("spec nodes fit"))),_=>None}).collect(),
@@ -123,7 +129,19 @@ pub fn confidence_byte(permille:i32)->u8 {u8::try_from(mul_div(i64::from(permill
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Wounding {pub part:u8,pub wound:Option<u8>,pub severity:u8,pub permanent:bool,pub treated:bool,pub since:SimTime,pub mends:Option<SimTime>,
     /// The made part worn where this one was lost.
-    pub prosthetic:Option<ItemId>}
+    pub prosthetic:Option<ItemId>,
+    /// How well it is dressed, 1..=5; 0 for one nobody has dressed.
+    pub dressing:u8,
+    /// The minute its skin will have closed over; `None` for one that never broke the
+    /// skin or has closed. Until then it can go bad.
+    pub open_until:Option<SimTime>,
+    /// When it came to be as it now is: when it was taken, or last dressed. An open or
+    /// badly dressed wound is likelier to go bad for every day since.
+    pub tended:SimTime,
+    /// What fouled it: one more than its place among the pack's fouls, 0 for nothing.
+    pub foul:u8,
+    /// It has gone bad, and is the wound the person's infection is in.
+    pub infected:bool}
 
 impl Wounding {
     /// Worth a line in a life: it never mends, or it takes setting and weeks.
@@ -137,6 +155,12 @@ impl Wounding {
     pub fn untended(&self,pack:&BattlePack)->bool {!self.treated&&!self.permanent&&self.wound.is_some_and(|wound|pack.wounds[usize::from(wound)].needs_treatment)}
     /// A part that is gone with nothing worn in its place.
     pub fn bare_loss(&self)->bool {self.wound.is_none()&&self.prosthetic.is_none()}
+    /// Its skin is broken and has not closed over.
+    pub fn open(&self,now:SimTime)->bool {self.open_until.is_some_and(|until|until>now)}
+    /// A wound as a fight leaves it, before anyone has seen to it.
+    pub fn fresh(part:u8,wound:Option<u8>,severity:u8,permanent:bool,treated:bool,since:SimTime,mends:Option<SimTime>)->Wounding {
+        Wounding {part,wound,severity,permanent,treated,since,mends,prosthetic:None,dressing:0,open_until:None,tended:since,foul:0,infected:false}
+    }
 }
 
 /// What a chronicle value written by [`Wounding::chronicle_value`] names: the part, and the wound unless the part was lost.
@@ -363,7 +387,7 @@ impl World {
             let def=injury.wound.map(|wound|&pack.wounds[wound.index()]);
             let days=def.map_or(0,|def|{let days=i64::from(def.heal_days);if def.needs_treatment&&!injury.treated {mul_div(days,i64::from(bridge.untreated_heal),1000)}else{days}});
             let mends=if injury.permanent||def.is_none() {None}else{Some(SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))))};
-            fresh.push(Wounding {part:injury.part.0,wound:injury.wound.map(|wound|wound.0),severity:injury.severity,permanent:injury.permanent||def.is_none(),treated:injury.treated,since:self.time,mends,prosthetic:None});
+            fresh.push(Wounding::fresh(injury.part.0,injury.wound.map(|wound|wound.0),injury.severity,injury.permanent||def.is_none(),injury.treated,self.time,mends));
         }
         // A made part that went in and is not worn coming out was knocked off, or went with the limb above it.
         let unmade=entered.injuries.iter().filter(|injury|injury.prosthetic.is_some()&&!carry.injuries.iter().any(|after|after.part==injury.part&&after.prosthetic.is_some())).map(|injury|injury.part.0).collect();
@@ -409,7 +433,7 @@ impl World {
                     if let Some(mends)=injury.mends {injury.mends=Some(SimTime(u32::try_from((i64::from(mends.0)-sooner).clamp(i64::from(now.0),i64::from(u32::MAX))).expect("clamped")));}
                 }
             }
-            player.injuries.retain(|injury|injury.mends.is_none_or(|mends|mends>now));
+            player.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
             player.stress=player.stress.saturating_sub(u16::try_from(mul_div(fade,easing,1000)).expect("stress fade fits"));
         }
     }

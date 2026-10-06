@@ -56,6 +56,8 @@ doctrine "cautious" {
     // Careful with the body too: a wound is bound while it is small, the slow draught is
     // drunk before anything is urgent, and when it is time to go it is under smoke.
     rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    // Losing blood this fast, nobody waits for a quiet moment: a stump or a deep wound is bound now.
+    rule do="tag:bandage" target="self" when="cmp(gauge-share(blood), lt, const(600))"
     rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(950)), cmp(threat-eta, gt, const(16)))"
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="tag:slow-draught" target="self" when="and(cmp(gauge-share(vitality), lt, const(850)), cmp(threat-eta, gt, const(16)))"
@@ -129,6 +131,8 @@ doctrine "opportunist" {
 doctrine "skilled" {
     // Spends breath on techniques and buys it back with a tonic.
     rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    // Losing blood this fast, nobody waits for a quiet moment: a stump or a deep wound is bound now.
+    rule do="tag:bandage" target="self" when="cmp(gauge-share(blood), lt, const(600))"
     rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(800)), cmp(threat-eta, gt, const(16)))"
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     // Under six tenths of their wind there is no leading with a technique: that is when the tonic is for.
@@ -153,6 +157,8 @@ doctrine "skilled" {
 doctrine "honorable" {
     // Tends what is hurt and steadies what is shaken; throws nothing and poisons nothing.
     rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    // Losing blood this fast, nobody waits for a quiet moment: a stump or a deep wound is bound now.
+    rule do="tag:bandage" target="self" when="cmp(gauge-share(blood), lt, const(600))"
     rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(800)), cmp(threat-eta, gt, const(16)))"
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="tag:nerve" target="self" when="and(has-tag(morale), cmp(threat-eta, gt, const(14)))"
@@ -198,6 +204,8 @@ doctrine "kobold-guard" {
 // The front of a party: stands where the enemy must come, and strikes what comes.
 doctrine "vanguard" {
     rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    // Losing blood this fast, nobody waits for a quiet moment: a stump or a deep wound is bound now.
+    rule do="tag:bandage" target="self" when="cmp(gauge-share(blood), lt, const(600))"
     rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(750)), cmp(threat-eta, gt, const(16)))"
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
@@ -212,6 +220,8 @@ doctrine "vanguard" {
 // A leader at the front: as the vanguard, and steadies the others when someone falls.
 doctrine "captain" {
     rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
+    // Losing blood this fast, nobody waits for a quiet moment: a stump or a deep wound is bound now.
+    rule do="tag:bandage" target="self" when="cmp(gauge-share(blood), lt, const(600))"
     rule do="tag:bandage" target="self" when="and(cmp(gauge-share(blood), lt, const(750)), cmp(threat-eta, gt, const(16)))"
     rule do="tag:potion" target="self" when="and(cmp(gauge-share(vitality), lt, potion-threshold), not(has-tag(draught-sick)), cmp(threat-eta, gt, const(20)))"
     rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"

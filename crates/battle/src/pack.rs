@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 9;
+pub const BATTLE_PACK_FORMAT: u32 = 10;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -454,6 +454,11 @@ pub struct BodyPlanDef {
     pub capacity_full: Vec<i32>,
     /// How many enemies this body can hold in engagement at once.
     pub engage: u8,
+    /// Blood lost at each upkeep through the stump of every part cut off this body, until
+    /// someone binds it; 0 for a body whose lost parts do not bleed so.
+    pub stump_bleed: i32,
+    /// The class of treatment that binds a stump.
+    pub stump_treat: Option<TagId>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

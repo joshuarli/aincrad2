@@ -69,10 +69,16 @@ impl World {
     /// those it takes the place of the one that would have ended soonest (lowest id on a
     /// tie). Whatever it displaces simply goes: only running out leads to a `then`.
     pub fn apply_condition(&mut self,player:PlayerId,condition:ConditionId,grade:u8) {
+        let minutes=u32::from(self.content.conditions[condition.index()].lasts_minutes);
+        self.apply_condition_lasting(player,condition,grade,minutes);
+    }
+    /// Puts a condition on as [`World::apply_condition`] does, to last `minutes` from now
+    /// whatever its authored time.
+    pub fn apply_condition_lasting(&mut self,player:PlayerId,condition:ConditionId,grade:u8,minutes:u32) {
         if !self.players[player.index()].is_alive() {return;}
         let content=&self.content;
         let def=&content.conditions[condition.index()];
-        let fresh=ActiveCondition {kind:condition,grade:if def.graded {grade.clamp(1,5)}else{1},until:SimTime(self.time.0.checked_add(u32::from(def.lasts_minutes)).expect("time fits"))};
+        let fresh=ActiveCondition {kind:condition,grade:if def.graded {grade.clamp(1,5)}else{1},until:SimTime(self.time.0.checked_add(minutes).expect("time fits"))};
         let slot_of=|held:&ActiveCondition|content.conditions[held.kind.index()].slot;
         let held=&mut self.players[player.index()].conditions;
         let place=match def.slot {
@@ -92,7 +98,16 @@ impl World {
         let held=&mut self.players[player.index()].conditions;
         let Some(index)=held.iter().position(|known|known.kind==condition&&known.until==until) else {return;};
         held.remove(index);
+        // A bleed or an infection that has run its time has its own say in what follows.
+        if self.ran_its_course(player,condition) {return;}
         if let Some(next)=self.content.conditions[condition.index()].then {self.apply_condition(player,next,1);}
+    }
+    /// Takes a condition off someone before its time. The end scheduled for it finds
+    /// nothing to end, and nothing follows it. Says whether it was held.
+    pub(crate) fn lift_condition(&mut self,player:PlayerId,condition:ConditionId)->bool {
+        let held=&mut self.players[player.index()].conditions;
+        let Some(index)=held.iter().position(|known|known.kind==condition) else {return false;};
+        held.remove(index);true
     }
 
     /// How far `habit` has hold of this person, 0..=1000.
@@ -415,7 +430,7 @@ mod tests {
         assert_eq!(refused(&|world|extra(world,HUNGRY)),"two conditions share a slot or a kind");
         assert_eq!(refused(&|world|extra(world,FED)),"two conditions share a slot or a kind");
         assert_eq!(refused(&|world|for index in 0..4 {extra(world,ConditionId(LOOSE+index));}),"unslotted condition bound violated");
-        assert_eq!(refused(&|world|{for index in 0..5 {extra(world,ConditionId(LOOSE+index));}extra(world,TIPSY);extra(world,CRAVING);extra(world,TIPSY);}),"condition bound or identity violated","a ninth");
+        assert_eq!(refused(&|world|{for index in 0..5 {extra(world,ConditionId(LOOSE+index));}for kind in [TIPSY,CRAVING,TIPSY,CRAVING,TIPSY] {extra(world,kind);}}),"condition bound or identity violated","an eleventh");
         assert_eq!(refused(&|world|extra(world,ConditionId(99))),"condition bound or identity violated");
         assert_eq!(refused(&|world|world.players[0].conditions[0].grade=6),"condition grade violated");
         assert_eq!(refused(&|world|world.players[0].conditions[0].grade=0),"condition grade violated");
@@ -538,7 +553,7 @@ mod tests {
         content.leisure=a2_content::LeisureDef::default();
         // And a remedy leaves one on whoever used it, so here none does.
         for remedy in &mut content.remedies {remedy.condition=None;}
-        content.apothecary.draught_sick=None;
+        content.apothecary.draught_sick=None;content.medicine=Default::default();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);

@@ -259,18 +259,28 @@ impl<'a> Read<'a> {
 
     fn care(&self)->Option<Field> {
         let (rescued,treated,limbs)=(self.by("saved",1),self.by("treated",0),self.by("prosthetic-made",0));
+        let (staunched,cured,amputated,patients)=(self.by("bleeding-stopped-by",0),self.by("infection-cured-by",0),self.by("limb-taken-by",0),self.by("patient-seen",0));
         let entries=self.people().filter_map(|player|{
             let at=player.id.index();
             let fitted=limbs[at].iter().filter(|event|event.actors.len()>=2).count() as u64;
-            let (rescues,dressed)=(rescued[at].len() as u64,treated[at].len() as u64);
-            if rescues+dressed+fitted==0 {return None;}
+            // A life kept: someone saved in a fight, a bleed stopped, an infection ended or a limb taken off in time.
+            let rescues=rescued[at].len() as u64;
+            let (bleeds,infections,taken)=(staunched[at].len() as u64,cured[at].len() as u64,amputated[at].len() as u64);
+            // Tending someone else is the medic's work; seeing to oneself is anyone's.
+            let tended=treated[at].iter().filter(|event|event.actors.len()>=2).count() as u64;
+            let (seen,fees)=(patients[at].len() as u64,Self::sum(&patients[at]));
+            if rescues+bleeds+infections+taken+tended+fitted==0 {return None;}
             let mut figures=Vec::new();
             if rescues>0 {figures.push(counted(rescues,"rescue in a fight","rescues in a fight"));}
-            if dressed>0 {figures.push(counted(dressed,"wound dressed","wounds dressed"));}
+            if bleeds>0 {figures.push(counted(bleeds,"bleed stopped in time","bleeds stopped in time"));}
+            if infections>0 {figures.push(counted(infections,"infection ended","infections ended"));}
+            if taken>0 {figures.push(counted(taken,"limb taken off to save a life","limbs taken off to save a life"));}
+            if tended>0 {figures.push(counted(tended,"time tending someone else","times tending someone else"));}
+            if seen>0 {figures.push(format!("{} at a practice, for {fees} col",counted(seen,"patient seen","patients seen").text).into());}
             if fitted>0 {figures.push(counted(fitted,"limb made for another","limbs made for others"));}
-            Some((player.id,vec![rescues,dressed,fitted],figures))
+            Some((player.id,vec![rescues+bleeds+infections+taken,tended,fitted],figures))
         }).collect();
-        Field::ranked("Rescue and care",None,"people saved in a fight, then wounds dressed and limbs made for others",entries)
+        Field::ranked("Rescue and care",None,"lives kept (people saved in a fight, bleeds stopped, infections ended, limbs taken off in time), then times tending someone else and limbs made for others",entries)
     }
 
     fn company(&self)->Option<Field> {

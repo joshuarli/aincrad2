@@ -266,7 +266,9 @@ wound "burn" {
     weight 10
 }
 
-body-plan "humanoid" engage=3 {
+// A person's lost limb pumps from the stump: ten blood at each upkeep where a deep cut
+// loses three, which empties a body in a few hundred ticks unless someone binds it.
+body-plan "humanoid" engage=3 stump-bleed=10 stump-treat="bleed" {
     part "torso" weight=34 integrity=110 tags="vital torso" vital-share=1000 {
         slot "hide"
         capacity "breath" 1000

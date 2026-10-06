@@ -39,6 +39,33 @@ world {
         describe "A roll of boiled linen. In a fight it stops a wound bleeding and nothing else is done while it goes on; afterwards a dressed wound mends a little sooner."
     }
 
+    // What a wound is dressed with outside a fight: two points toward the dressing, and
+    // the roll is used up by one.
+    dressing "Linen Bandage" {
+        points 2
+        uses 1
+    }
+
+    // Everything a wound wants in one roll: linen, a needle and gut, vinegar to clean
+    // with and a pad of herbs to lay on. What emergency treatment needs beyond the crudest.
+    item "Field Medkit" {
+        rarity "common"
+        kind "consumable"
+        buy-price 90
+        sell-price 22
+    }
+
+    remedy "Field Medkit" {
+        kind "medkit"
+        potency 1300
+        describe "A waxed roll with linen, a curved needle and gut, a stoppered vial of vinegar and a pad of dried herbs. In a fight it binds as a bandage does and gives more back. Outside one it is what a wound is properly dressed with, in anyone's hands, and holds four dressings."
+    }
+
+    dressing "Field Medkit" {
+        points 4
+        uses 4
+    }
+
     item "Antidote" {
         rarity "common"
         kind "consumable"
@@ -100,7 +127,7 @@ world {
 
     remedy "Bone-Knit Poultice" {
         kind "poultice"
-        describe "A hot mash of herbs and meal bound on in a cloth and left to draw. It does for one wound nobody has set what a healer's hands would have done, wherever its bearer happens to be."
+        describe "A hot mash of herbs and meal bound on in a cloth and left to draw. It sets what nobody has set as a healer's hands would have, and draws an infection that has gone no further than inflaming the wound, wherever its bearer happens to be."
     }
 
     item "Sleeping Draught" {
@@ -150,6 +177,7 @@ battle {
     item "herbal-draught" ability="drink-draught" mirrors-item="Herbal Draught"
     item "steeped-draught" ability="drink-slow-draught" mirrors-item="Steeped Draught"
     item "bandage" ability="bind-wound" mirrors-item="Linen Bandage"
+    item "field-medkit" ability="bind-wound" mirrors-item="Field Medkit"
     item "antidote" ability="drink-antidote" mirrors-item="Antidote"
     item "quickening-tonic" ability="drink-tonic" mirrors-item="Quickening Tonic"
     item "nerve-draught" ability="drink-nerve" mirrors-item="Nerve Draught"

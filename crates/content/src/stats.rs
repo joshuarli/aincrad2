@@ -22,7 +22,7 @@ macro_rules! spelled {
 
 spelled!(
     /// A person holds at most one condition in each slot: a new one replaces the old.
-    ConditionSlot { Meal => "meal", Drink => "drink", Stimulant => "stimulant", Mood => "mood", Sleep => "sleep" }
+    ConditionSlot { Meal => "meal", Drink => "drink", Stimulant => "stimulant", Mood => "mood", Sleep => "sleep", Bleeding => "bleeding", Infection => "infection" }
 );
 spelled!(
     /// The attributes of a fighter that a person's state may shift. The battle pack's

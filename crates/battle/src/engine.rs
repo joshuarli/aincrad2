@@ -96,7 +96,7 @@ impl<'p> Battle<'p> {
         let mut wounds = Vec::new();
         for injury in &setup.injuries {
             match (injury.wound, injury.prosthetic) {
-                (None, None) => parts[injury.part.index()].condition = Condition::Gone,
+                (None, None) => { parts[injury.part.index()].condition = Condition::Gone; parts[injury.part.index()].bound = injury.treated; }
                 (None, Some(prosthetic)) => {
                     let fits = pack.prosthetics[prosthetic.index()].part_tags.iter().all(|tag| body.parts[injury.part.index()].tags.contains(tag));
                     assert!(fits, "prosthetic `{}` does not fit the {}", pack.prosthetics[prosthetic.index()].name, body.parts[injury.part.index()].name);
@@ -621,6 +621,8 @@ impl<'p> Battle<'p> {
                 // Shallow wounds close by themselves; deep ones run until someone closes them.
                 if def.bleed > 0 && (def.clots == 0 || wound.bled < def.clots) { bleed += def.bleed; wound.bled = wound.bled.saturating_add(1); }
             }
+            // A part cut off bleeds from its stump, far faster than any wound, until it is bound.
+            bleed += crate::stats::open_stumps(pack, &self.st.actors[actor]).count() as i32 * pack.bodies[self.st.actors[actor].body.index()].stump_bleed;
             if bleed > 0 { self.change_gauge(actor, blood, -bleed, cause, false); }
         }
         if life == LifeState::Active {
@@ -824,7 +826,7 @@ impl<'p> Battle<'p> {
                 let parent = body.parts[part].parent.map(|parent| &actor.parts[parent.index()]);
                 let topmost = !parent.is_some_and(|parent| parent.condition == Condition::Gone || parent.prosthetic.is_some());
                 let worn = state.prosthetic.filter(|_| state.condition != Condition::Gone);
-                if topmost && (state.condition == Condition::Gone || worn.is_some()) { injuries.push(Injury { part: PartId(part as u8), wound: None, severity: 3, permanent: true, treated: false, prosthetic: worn }); }
+                if topmost && (state.condition == Condition::Gone || worn.is_some()) { injuries.push(Injury { part: PartId(part as u8), wound: None, severity: 3, permanent: true, treated: state.bound, prosthetic: worn }); }
             }
             injuries.sort();
             let vitality = actor.gauges[pack.core.vitality.index()].cur;

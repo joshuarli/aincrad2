@@ -53,6 +53,14 @@ impl Battle<'_> {
                     tended = true;
                     self.emit(EventKind::Treated { actor: id, by, part: Some(wound.part), wound: Some(wound.wound) }, Some(ctx.cause));
                 }
+                if pack.bodies[self.st.actors[subject].body.index()].stump_treat == Some(*class) {
+                    let stumps: Vec<usize> = crate::stats::open_stumps(pack, &self.st.actors[subject]).collect();
+                    for part in stumps {
+                        self.st.actors[subject].parts[part].bound = true;
+                        tended = true;
+                        self.emit(EventKind::Treated { actor: id, by, part: Some(PartId(part as u8)), wound: None }, Some(ctx.cause));
+                    }
+                }
                 while let Some(index) = self.st.actors[subject].statuses.iter().position(|status| !status.held && pack.statuses[status.status.index()].treat_tags.contains(class)) {
                     self.remove_status(subject, index, ctx.cause);
                     tended = true;

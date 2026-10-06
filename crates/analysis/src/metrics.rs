@@ -58,8 +58,12 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if name == "death" {
             *values.entry(format!("deaths.zone.{}", content.locations[event.location.index()].name)).or_default() += 1;
             *values.entry(format!("deaths.day.{}", event.time.day())).or_default() += 1;
-            let source=if content.locations[event.location.index()].kind==a2_content::LocationKind::Boss {"boss"}else{"monster"};
-            *values.entry(format!("deaths.cause.{source}.{}",event.value)).or_default()+=1;
+            // A death no fight ended names what did; one in a fight names what was fought.
+            match crate::medicine::death_cause(event.value) {
+                Some(cause)=>*values.entry(format!("deaths.cause.{cause}")).or_default()+=1,
+                None=>{let source=if content.locations[event.location.index()].kind==a2_content::LocationKind::Boss {"boss"}else{"monster"};
+                    *values.entry(format!("deaths.cause.{source}.{}",event.value)).or_default()+=1;}
+            }
         }
         // A retreat records which boss was left standing as its value.
         if name == "boss-retreat" && let Some(floor)=u16::try_from(event.value).ok().and_then(|boss|crate::floors::of_boss(content,a2_base::ids::BossId(boss))) {
@@ -345,6 +349,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     crate::fare::measure(world,content,&mut metrics.values);
     crate::climb::measure(world,content,&mut metrics.values);
     crate::apothecary::measure(world,content,&mut metrics.values);
+    crate::medicine::measure(world,content,&mut metrics.values);
     metrics
 }
 
