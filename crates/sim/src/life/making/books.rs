@@ -71,7 +71,7 @@ impl World {
         if fee>i32::MAX as u32||window.end.0.saturating_sub(window.start.0)<u32::from(self.content.materials_rules.lesson_minutes) {return Err(Failure::InvalidParams);}
         let duty=|who,duty|Obligation {who,duty,status:OStatus::Pending};
         let obligations=vec![duty(teacher,Duty::BePresent),duty(pupil,Duty::BePresent),duty(pupil,Duty::Pay(fee))];
-        self.commit_proposal(teacher,pupil,Proposal::Lesson {recipe,fee,at,window:window.clone()},window.clone(),Some(at),obligations,None)
+        self.commit_proposal(teacher,pupil,Proposal::Lesson {recipe,fee,at,window:window.clone()},(window.clone(),Some(at),obligations),None)
     }
     pub(crate) fn settle_lesson(&mut self,id:CommitmentId) {
         let commitment=self.commitments[id.index()].clone();
@@ -102,7 +102,7 @@ impl World {
         if self.players[borrower.index()].unique_items.len()>=16 {return Err(Failure::InvalidParams);}
         let duty=|who,duty|Obligation {who,duty,status:OStatus::Pending};
         let obligations=vec![duty(lender,Duty::Give(Bundle {goods:vec![Good::Item {item}]})),duty(borrower,Duty::ReturnItem(item))];
-        self.commit_proposal(lender,borrower,Proposal::Loan {item,at,window:window.clone()},window.clone(),Some(at),obligations,None)
+        self.commit_proposal(lender,borrower,Proposal::Loan {item,at,window:window.clone()},(window.clone(),Some(at),obligations),None)
     }
     /// Whether a borrower has had what a loan was for: everything the book teaches, if
     /// they could follow it at all. Anything else is held until the loan runs out.

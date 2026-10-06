@@ -283,12 +283,14 @@ impl World {
             Proposal::Tenancy {dwelling}=>return self.propose_tenancy(player,to,*dwelling),
             Proposal::Loan {item,at,window}=>return self.propose_loan(player,to,*item,*at,window),
         };
-        self.commit_proposal(player,to,proposal,window,location,obligations,via)
+        self.commit_proposal(player,to,proposal,(window,location,obligations),via)
     }
 
     /// Puts a proposal whose terms have been checked before the one it is made to, as a
-    /// commitment neither has yet agreed to.
-    pub(crate) fn commit_proposal(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,window:Window,location:Option<LocationId>,obligations:Vec<Obligation>,via:Option<StoryletId>)->Result<(),Failure> {
+    /// commitment neither has yet agreed to. Its terms are when it runs, where it is
+    /// kept if it is kept somewhere, and what each owes.
+    pub(crate) fn commit_proposal(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,terms:(Window,Option<LocationId>,Vec<Obligation>),via:Option<StoryletId>)->Result<(),Failure> {
+        let (window,location,obligations)=terms;
         if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
         self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});

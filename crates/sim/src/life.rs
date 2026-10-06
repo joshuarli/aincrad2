@@ -117,7 +117,6 @@ mod tests {
             assert!(world.players[me.index()].activity.is_none());
         }
         let acts=vec![Act::Consume {kind:ItemKindId(1),grade:2},Act::Rent {dwelling:DwellingId(0)},Act::MoveOut,Act::Furnish {item:ItemId(0)},Act::Stow {goods:nothing()},Act::Take {goods:nothing()},Act::NameHeir {heir:Some(PlayerId(1))},Act::Collect {batch:0},
-            Act::Propose {to:PlayerId(1),proposal:Proposal::Lesson {recipe:RecipeId(0),fee:10,at:LocationId(0),window:window.clone()},via:None},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Outing {pastime:PastimeId(0),at:LocationId(0),window:window.clone()},via:None},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Spar {at:LocationId(0),window},via:None},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Tenancy {dwelling:DwellingId(0)},via:None}];

@@ -158,11 +158,9 @@ impl World {
         if let Some(material)=self.content.material(kind) {
             let (stock,worth)=(material.stock,material.worth);
             let content=self.content.clone();
-            if let Some(owner)=self.loot_owner(members,|player|bulk_capacity(&content,player)>bulk_held(player)&&player.making.stocks[stock.index()]<u16::MAX) {
-                if self.gain_stock(owner,stock,worth)>0 {
-                    let taken=&mut self.players[owner.index()].making.taken;
-                    match taken.iter_mut().find(|(known,_)|*known==kind) {Some((_,count))=>*count=count.saturating_add(1),None=>taken.push((kind,1))}
-                }
+            if let Some(owner)=self.loot_owner(members,|player|bulk_capacity(&content,player)>bulk_held(player)&&player.making.stocks[stock.index()]<u16::MAX)&&self.gain_stock(owner,stock,worth)>0 {
+                let taken=&mut self.players[owner.index()].making.taken;
+                match taken.iter_mut().find(|(known,_)|*known==kind) {Some((_,count))=>*count=count.saturating_add(1),None=>taken.push((kind,1))}
             }
             return true;
         }
@@ -242,7 +240,7 @@ impl World {
     /// Who among `members` a key should go to before anyone's turn is asked: the first
     /// who is after it and can carry it.
     pub(crate) fn key_seeker(&self,members:&[PlayerId],kind:ItemKindId)->Option<PlayerId> {
-        if self.content.key(kind).is_none() {return None;}
+        self.content.key(kind)?;
         members.iter().copied().find(|member|{let player=&self.players[member.index()];self.wants_key(*member,kind).is_some()&&(player.inventory.contains_key(&kind)||player.inventory.len()<crate::conditions::stack_kinds(&self.content,player))})
     }
     /// A key has come into someone's hands. They now know where it comes from, and the

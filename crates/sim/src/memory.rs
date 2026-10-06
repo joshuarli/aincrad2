@@ -1121,15 +1121,15 @@ mod tests {
         use a2_base::ids::{ItemId,PlayerId,RecipeId};
         use crate::life::{Batch,ChestState,DwellingState,Graded,Home,Larder,Leisure,Making,WaterState,MAX_PANTRY};
         let mut world=world();let before=state_allocation_bound(&world);
-        world.players[0].making.recipes.reserve_exact(6);world.players[0].larder.pantry.reserve_exact(MAX_PANTRY);
+        world.players[0].making.recipes.reserve_exact(6);world.players[0].making.taken.reserve_exact(3);world.players[0].larder.pantry.reserve_exact(MAX_PANTRY);
         world.waters.reserve_exact(3);world.chests.reserve_exact(4);world.batches.reserve_exact(2);
         world.dwellings.push(DwellingState {tenants:Vec::with_capacity(3),paid_through_day:0,furnishings:Vec::with_capacity(5)});
         let (player,dwelling)=(&world.players[0],&world.dwellings[0]);
-        let expected=player.making.recipes.capacity()*size_of::<RecipeId>()+player.larder.pantry.capacity()*size_of::<Graded>()
+        let expected=player.making.recipes.capacity()*size_of::<RecipeId>()+player.making.taken.capacity()*size_of::<(a2_base::ids::ItemKindId,u16)>()+player.larder.pantry.capacity()*size_of::<Graded>()
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2280,40,24,12,0,2,6),"a person is 2,280 B, 76 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2304,64,24,12,0,2,6),"a person is 2,304 B, 100 B of it daily life; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in and 6 B for each pantry entry, 144 B at the pantry's bound");
     }
 
     #[test]
