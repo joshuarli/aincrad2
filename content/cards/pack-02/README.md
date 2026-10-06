@@ -1,7 +1,7 @@
 # Card pack 02: the life of the ten floors
 
 The answer to the first request for the life of the ten floors: the life of the
-enrichment campaign (`docs/ENRICHMENT.md`). That request was
+enrichment campaign. That request was
 `docs/content/ENRICHMENT-PROMPT.md` as it first stood; "the request" below means that
 text. The file is retired, and the history of `docs/content/` keeps it. `a2-cards check-cards` reads and checks
 every card. `a2-cards import-cards` writes every kind the world pack has a table for
@@ -23,7 +23,7 @@ Four parts of thirteen: `shared-rules` (166 cards in two files, as it arrived),
 | `floor-01.json` | 160 cards: 1 floor-life, 10 materials, 8 keys, 12 ingredients, 16 fish, 4 waters, 14 dishes, 6 drinks, 3 towns, 14 gear (5 uncommon, 7 rare, 2 epic), 2 tools, 3 furnishings, 34 recipes, 10 books, 8 chests, 10 dwellings, 2 vistas, 3 errands |
 
 `shared-larder.json` and `floor-01.json` did not arrive from outside: they were written
-here to the same request, with `docs/ENRICHMENT.md` as the spec for floor 1.
+here to the same request, with the first-floor life plan as their design spec.
 
 `shared-rules-1.json` was pasted into a conversation and written out from it; its
 whitespace is not the sender's.
@@ -119,7 +119,7 @@ plain ASCII, full stops and a length.
   build node, which a card cannot say.
 - **Fears differ only by what is feared**, in words. Tying each to zones and creature
   tags is for the importer.
-- **The cast's sheets add up, so some leave the sketch in `docs/ENRICHMENT.md` §8.2.**
+- **The cast's sheets add up, so some differ from their original sketches.**
   A sheet lists every trait it holds, the background's grants included, at its final
   level; a grant is free at its granted level and a raise pays the difference. Each
   sheet spends its budget exactly. Where the sketch did not fit:
@@ -153,7 +153,7 @@ plain ASCII, full stops and a length.
 
 ### `shared-larder` and `floor-01`
 
-Where the plan (`docs/ENRICHMENT.md`) and the request disagree, or §5 of the request
+Where the first-floor life plan and the request disagree, or §5 of the request
 lacks something, this is what was chosen. Four of them were closed when
 the pack was imported, by amending the cards; each says so, and "What was amended at
 import" lists the cards.

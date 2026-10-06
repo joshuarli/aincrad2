@@ -614,9 +614,9 @@ loses what an author meant.
 
 **Decision.** Food and drink, fishing, pastimes, habits, housing, a rebuilt materials
 and crafting system, a point-bought character sheet and an authored canon cast join
-the MVP as the world-enrichment campaign ([ENRICHMENT.md](ENRICHMENT.md)). It is the
-second campaign of the roadmap and is not built yet; the scope lines it supersedes in
-VISION, the MVP README and floor1.md are edited when its first milestone lands.
+the MVP as the world-enrichment campaign. At the time, it was the second planned
+campaign and was not yet built; the scope lines it supersedes in VISION, the MVP
+README and floor1.md are edited when its first milestone lands.
 
 **Why.** People who differ only by six numbers, own nothing anyone made, live nowhere
 and do nothing between fights but mend cannot have the lives the north star asks for.
@@ -873,8 +873,8 @@ included, is to last weeks: floor length is a goal in its own right. Builds (slo
 weapon and support skills, a technique loadout, working build nodes, five kinds of
 tempering), the raid as a campaign (a labyrinth with depth, a field boss, scouting,
 a briefing, assigned tasks), relationship roles and local markets are planned with
-them as one campaign, [FRONTIER.md](FRONTIER.md), the third of the roadmap. It is not
-built.
+them as one campaign in [FRONTIER.md](FRONTIER.md). It was not yet built when this
+decision was made.
 
 It comes after the whole enrichment campaign (E0 to E9, on the first floor as it
 stands) and after the owner has read the HTML history that campaign produces. That
@@ -917,8 +917,8 @@ too few for two organisations and a raid on the third floor.
 
 ### D60 — The enrichment campaign is built on its plan's own recommendations
 
-**Decision.** The thirteen questions [ENRICHMENT.md](ENRICHMENT.md) left open are
-settled as it recommended: hunger is unpleasant and never fatal; a third skill slot
+**Decision.** The enrichment campaign settled its thirteen open questions: hunger is
+unpleasant and never fatal; a third skill slot
 opens at level 6; the cast is fourteen sheets and their tied friends; Heathcliff is
 left out; people under twenty do not drink; bulk materials are numbers the moment
 they are picked up; one verb, `make`, with tempering and made parts as recipes under
@@ -929,8 +929,8 @@ temperament, who holds drink, a body in a fight, lifestyle traits from what happ
 to someone) is written in this repository as the milestones need it. The campaign
 runs on the first floor and stops for the owner's review of the HTML history.
 
-**Why.** The owner asked for the campaign to be carried through; each recommendation
-is the plan's own, argued there against its alternative.
+**Why.** The owner asked for the campaign to be carried through; each choice followed
+its stated rules and was argued against its alternative.
 
 **Cost.** A gate that needs months of a life cannot be met in a world that ends in
 about three weeks. Such a gate is recorded as unmet for want of time and measured
@@ -944,12 +944,10 @@ owner's review reverses one.
 
 **Decision.** Shopfront sales, letting rooms (player landlords), hosting and the
 mantel, birthdays, and the proposal that asks a friend to stop drinking are not
-built. [ENRICHMENT.md](ENRICHMENT.md) §6.6 lists them. This reverses the part of
-D60 that took player landlords.
+built. This reverses the part of D60 that took player landlords.
 
-**Why.** None had a gate in the plan, and the plan's own first rule deletes anything
-that ends the campaign without two measured effects. Building them to delete them is
-waste.
+**Why.** None had a gate, and the campaign's first rule deleted anything that ended
+without two measured effects. Building them to delete them is waste.
 
 **Cost.** A deed is only a home that needs no rent, and a shopfront is a feature
 nothing reads until town markets give shops prices ([FRONTIER.md](FRONTIER.md)).
@@ -959,8 +957,8 @@ nothing to do in them.
 
 ### D62 — The healing draught is replaced by an apothecary's shelf
 
-**Decision.** The enrichment campaign gains a milestone, the apothecary
-([ENRICHMENT.md](ENRICHMENT.md) §4.5): remedies that differ in kind and not in size
+**Decision.** The enrichment campaign gains an apothecary milestone: remedies that
+differ in kind and not in size
 (a quick and a slow draught, a bandage, an antidote, a tonic, a nerve draught; a
 salve, a poultice and a sleeping draught outside a fight) and field tools (a smoke
 pot, a net, a fire flask, a venom phial), all made by recipe and graded. Nobody

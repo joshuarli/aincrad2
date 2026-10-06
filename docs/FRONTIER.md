@@ -1,13 +1,12 @@
 # The frontier: ten floors, and the people who clear them together
 
 Status: **plan, partly playable.** Floors 1–3 are listed in the built world, but
-their content is not calibrated and the campaign's systems are not complete. This document opens the campaign after
-[ENRICHMENT.md](ENRICHMENT.md). Enrichment makes the people of the first floor into
-individuals with a life outside fighting. This campaign gives them somewhere to go,
-longer to live, and each other: ten floors, a long first one and nine that each take
-weeks, brought into the world three or four at a time; organisations above the
-party, builds that differ, a raid that is a campaign and not an afternoon,
-relationships with a shape, and towns whose prices move.
+their content is not calibrated and the campaign's systems are not complete. The
+first-floor enrichment work gave its people lives outside fighting. This campaign
+gives them somewhere to go, longer to live, and each other: ten floors, a long first
+one and nine that each take weeks, brought into the world three or four at a time;
+organisations above the party, builds that differ, a raid that is a campaign and not
+an afternoon, relationships with a shape, and towns whose prices move.
 
 > **Scope change.** Guilds and organisations above the party, floors 2 to 10 in the
 > built world, slotted weapon and support skills, and moving prices become part of
@@ -56,7 +55,7 @@ exists, the ledger first:
 | Floors 2 to 10 in the tree, rewritten with thirteen ordinary creatures, a field boss and floor boss, six labyrinth levels, ground, shop gear, remedies, tools and additional dwellings beside their life content | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. Floors 4 to 10 remain unbuilt until their stage is calibrated with battle sweeps and world batches |
 | The `boss-strength` fact, which everyone can hold | Anything that reads it |
 
-Enrichment will have added, before this starts: person stats and modifiers,
+Enrichment added before this plan starts: person stats and modifiers,
 conditions, habits and scales; the character sheet; per-person doctrine; the cast;
 stocks and keys, harvest conditions, `make`, books, teaching, chests, five crafts and
 orders; food, fishing and drink; the apothecary's remedies and field tools, the pack

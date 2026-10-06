@@ -51,9 +51,8 @@ Run output paths must be new directories.
 | Doc | What it covers |
 |---|---|
 | [docs/VISION.md](docs/VISION.md) | Thesis, design principles, what "working" means |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Where the project is, the three campaigns in order, and the directions after them |
-| [docs/PERF.md](docs/PERF.md) | The performance campaign |
-| [docs/ENRICHMENT.md](docs/ENRICHMENT.md) | The enrichment campaign: sheets, food, crafts, housing, a cast |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | The story campaign, remaining frontier plan, and later directions |
+| [docs/PERF.md](docs/PERF.md) | Performance measurements and remaining targets |
 | [docs/TUNING.md](docs/TUNING.md) | Central balance/settings index, units and deterministic experiment workflow |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions made so far and why |
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | Workspace layout, crate graph, boundaries, formats and versions, Makefile |

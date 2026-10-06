@@ -1,94 +1,6 @@
 # Roadmap
 
-Where the project is, what comes next in what order, and what waits beyond that.
-
-## Where it stands
-
-One floor, a hundred simulated players, headless. Every player holds beliefs that can
-be wrong, pursues goals through plans, makes and breaks commitments, has relationships
-with memory, takes a career. Every fight is a real fight in the battle engine, told
-from its log. A run is read through the HTML history `make run` writes.
-
-| What | Where it is described |
-|---|---|
-| The thesis and the principles | [VISION.md](VISION.md) |
-| The world, the agents, knowledge, the first floor | [architecture.md](architecture.md), [agents.md](agents.md), [knowledge-and-social.md](knowledge-and-social.md), [floor1.md](floor1.md) |
-| The battle system and where it stands | [BATTLE.md](BATTLE.md), [battle/STATUS.md](battle/STATUS.md) |
-| How the repository is put together | [STRUCTURE.md](STRUCTURE.md) |
-| Why things are the way they are | [DECISIONS.md](DECISIONS.md) |
-
-The project is native tools only for now. The browser build, the MCP server and the
-generated contracts were removed during prototyping ([DECISIONS.md](DECISIONS.md) D53)
-and return with the observer, below.
-
-## The plan
-
-Four campaigns, in this order. Each has its own document, its own milestones and its
-own exit. A campaign that fails its exit sends work *inward* (a better simulation),
-never *outward* (more content).
-
-```
-performance ──► enrichment ──► three floors ──► story ──► the rest of the frontier ──► (the observer, society, the game)
-   PERF.md       ENRICHMENT.md   FRONTIER.md F0    STORY.md    FRONTIER.md F1 on
-```
-
-The frontier's first milestone, three longer floors on the content expansion, is built
-before the story campaign, and the rest of the frontier after it
-([DECISIONS.md](DECISIONS.md) D65). The numbered sections below are in the older order.
-
-Nothing waits between them: when enrichment closes, without a tuning pass, the three floors begin. The owner
-reads the HTML history as it is built and says what to change; that review was once a
-stopping point after enrichment and no longer is ([DECISIONS.md](DECISIONS.md) D66).
-There was a fifth, "ten floors"; the frontier has absorbed it
-([DECISIONS.md](DECISIONS.md) D64).
-
-### 1. Performance
-
-**Status.** Most optimizations are implemented; this pass is closed at the owner's
-request. [PERF.md](PERF.md) records the measured results and remaining allocation,
-build and final measurement targets. The original exit below is not a claim that
-every target passed.
-
-**Why first.** Enrichment puts a sheet, conditions, stocks and a home into every view
-of every decision, and ten floors multiply a run's player-days by twenty. Both are
-cheap on a simulation that does no accidental work and ruinous on one that does.
-
-**What.** [PERF.md](PERF.md): take the remaining accidental work out of a decision
-(views that borrow instead of copy; ids in place of names; names resolved when the pack
-loads), make offer matching scale past a hundred players, and finish thinning the
-build.
-
-**Exit.**
-- A decision allocates a tenth of what it does now and takes under 40 µs.
-- A thousand players on one floor finish a sixty-day run in minutes.
-- A clean build of the tools and the whole test suite each take under a minute and a half.
-- Every behaviour metric of a ten-seed batch is what it was before the campaign,
-  except where a milestone says it changes behaviour and is judged for it.
-
-### 2. Enrichment
-
-**Why second.** Ten floors of people who differ by six numbers and do nothing between
-fights but mend would be ten times nothing. The first floor has to produce lives worth
-reading before there are more floors to read.
-
-**What.** [ENRICHMENT.md](ENRICHMENT.md), milestones E0 to E9: a character sheet
-bought from points; food, drink, fishing and pastimes; materials as fuel and keys,
-recipes found in books, five crafts; housing; a cast of canon characters built from
-more points; words in place of bare numbers everywhere a person reads.
-
-**Content.** The campaign needed far more content than existed. It was asked for and
-came back as card pack 02 (`content/cards/pack-02/`): the vocabulary of people, what
-belongs to no floor, the cast, and the whole life of the first floor, checked and
-imported the way the first pack was ([content-cardinal.md](content-cardinal.md)).
-The life of floors 2 to 10 was asked for by the same request and came later, as card
-pack 03.
-
-**Exit.** The plan's own: all hard gates pass; the hundred-biography review grades
-lives more distinct than before; nothing added is left without two measured effects
-on things that already existed. E0 to E3 (primitives, the sheet, the cast, making)
-stand as a release on their own.
-
-### 3. Story: recognising what happened
+## Story: recognising what happened
 
 **Prototype note.** A partial `a2-story` runtime, Cardinal reader and Worldlab
 integration are being built ahead of this slot to test the design. They do not
@@ -117,13 +29,12 @@ one definition of cause, used by `why`, biographies and patterns; the migrated
 detectors recognise the same casts; a new story shape is a content change with a
 fixture and no Rust; behaviour metrics unchanged throughout.
 
-### 4. The frontier: ten floors, and the people who clear them together
+## The frontier: ten floors, and the people who clear them together
 
 **Why fourth.** Enrichment deepens one life at a time. What stays thin is what several
 people do together over weeks, and there is no time for it: floor 1 clears on day 18
-to 49 (median about 22) and the run ends there. Enrichment reports honestly where a
-gate could not be met for want of time; this campaign's first milestone is what lifts
-that limit.
+to 49 (median about 22) and the run ends there. Several enrichment gates went unmet
+for want of time; this campaign's first milestone is what lifts that limit.
 
 **What.** [FRONTIER.md](FRONTIER.md), milestones F0 to F9. The floors come in three
 stages inside the campaign, each rewritten, given its life, calibrated with

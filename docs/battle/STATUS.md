@@ -223,8 +223,8 @@ knowing what it costs.
 measures them against each other, but every weapon a person can buy or win on the floor is
 a sword. Which weapon a person carries has to come from the person (an aptitude, a
 preference kept when they buy), and the world has none; adding weapons to the smith's
-shelf would send everyone to the cheapest. The character sheet in ENRICHMENT.md gives each
-person a weapon type and the world's weapons their types.
+shelf would send everyone to the cheapest. The character sheet gives each person a
+weapon type, and world weapons declare their types.
 
 **Raids are small and unprepared, so raid roles and orders are engine vocabulary that
 no world raid uses.** World raids are two to six people, and most attempts on the lord

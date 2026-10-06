@@ -1465,8 +1465,7 @@ research and brainstorm output goes here too, each entry naming its source, what
 and whether it maps to an existing primitive or needs a new one.
 
 - Harvest conditions: drops that depend on which parts a fight broke or spared. The
-  engine already knows (`Carryover.broken`); [ENRICHMENT.md](ENRICHMENT.md) §2.5 builds a
-  materials system on it.
+  engine already knows (`Carryover.broken`); the world can use it to shape material drops.
 - A fighting style per person, chosen from who they are. The doctrines are balanced for
   it with a sword in hand; the other weapon families have no return blow and no parry yet
   (see [STATUS.md](battle/STATUS.md), "The answers to a blow belong to the sword alone").
