@@ -2,3 +2,13 @@
 // counter "events.example" rare=#false
 // Observations are printed and do not decide the gate.
 // seen "deaths"
+
+counter "renown.deed_holders"
+counter "events.fortune"
+counter "renown.luck_holders"
+seen "renown.max_fame"
+seen "renown.karma_min"
+seen "renown.karma_max"
+seen "renown.kindest_mean_lean"
+seen "renown.cruellest_mean_lean"
+seen "renown.posted_boards"

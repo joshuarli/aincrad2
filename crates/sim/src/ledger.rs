@@ -9,7 +9,7 @@ macro_rules! domain_enum {($name:ident {$($variant:ident=>$label:literal),*$(,)?
 }}
 domain_enum!(Source {Birth=>"birth",Bought=>"bought",Dropped=>"dropped",Made=>"made",Found=>"found",Quest=>"quest",Recovered=>"recovered",Converted=>"converted"});
 domain_enum!(Loss {Eaten=>"eaten",Used=>"used",Recipe=>"recipe",Sold=>"sold",Destroyed=>"destroyed",Discarded=>"discarded",Lost=>"lost",ConvertedToStock=>"converted-to-stock",ConvertedToParts=>"converted-to-parts",Quest=>"quest"});
-domain_enum!(MoneySource {Birth=>"birth",Monster=>"monsters",Boss=>"bosses",Quest=>"quests",Chest=>"chests",ItemSales=>"item-sales",StockSales=>"stock-sales"});
+domain_enum!(MoneySource {Birth=>"birth",Monster=>"monsters",Boss=>"bosses",Quest=>"quests",Chest=>"chests",ItemSales=>"item-sales",StockSales=>"stock-sales",Fortune=>"fortunes"});
 domain_enum!(MoneySink {Goods=>"goods",Food=>"food",Drink=>"drink",Gear=>"gear",Remedies=>"remedies",BulkStock=>"bulk-stock",Beds=>"beds",Rent=>"rent",Station=>"stations",Repair=>"repairs",Tempering=>"tempering",Care=>"care",Pastime=>"pastimes",Service=>"services",Lost=>"lost"});
 domain_enum!(Service {Beds=>"beds",Rent=>"rent",Station=>"stations",Repair=>"repairs",Tempering=>"tempering",Care=>"care",Pastime=>"pastimes",Teaching=>"teaching",Prosthetics=>"prosthetics"});
 

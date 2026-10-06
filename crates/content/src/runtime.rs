@@ -43,6 +43,7 @@ names!(FactName {
     RaidMeeting => "raid-meeting",
     RaidOrganizer => "raid-organizer",
     Reputation => "reputation",
+    Deed => "deed", Luck => "luck",
     Route => "route",
     StockPrice => "stock-price",
     VendorPrice => "vendor-price",
@@ -119,6 +120,7 @@ names!(ChronicleName {
     Convalesced => "convalesced",
     Conversation => "conversation",
     Death => "death",
+    Fortune => "fortune",
     Discovery => "discovery",
     Explore => "explore",
     FactLearned => "fact-learned",
@@ -895,7 +897,7 @@ impl Content {
             ChronicleDomain::Chest => self.chests.len(), ChronicleDomain::Dwelling => self.dwellings.len(), ChronicleDomain::Trap => self.traps.len(),
             ChronicleDomain::HiddenRoom => self.hidden_rooms.len(), ChronicleDomain::Pattern => self.patterns.len(), ChronicleDomain::Method => self.methods.len(),
             ChronicleDomain::Recipe => self.recipes.len(), ChronicleDomain::Habit => self.habits.len(), ChronicleDomain::Feast => self.feast_days.len(),
-            ChronicleDomain::Storylet => self.storylets.len(),
+            ChronicleDomain::Storylet => self.storylets.len(), ChronicleDomain::Deed=>self.deeds.len(), ChronicleDomain::Fortune=>self.fortunes.len(),
         })
     }
 
@@ -915,7 +917,7 @@ impl Content {
             ChronicleDomain::Skill => self.skills[index].name.clone(), ChronicleDomain::Water => self.waters[index].name.clone(), ChronicleDomain::Chest => self.chests[index].name.clone(),
             ChronicleDomain::Dwelling => self.dwellings[index].name.clone(), ChronicleDomain::Trap => self.traps[index].name.clone(), ChronicleDomain::HiddenRoom => self.hidden_rooms[index].name.clone(),
             ChronicleDomain::Pattern => self.patterns[index].name.clone(), ChronicleDomain::Method => self.methods[index].name.clone(), ChronicleDomain::Recipe => self.recipes[index].name.clone(),
-            ChronicleDomain::Habit => self.habits[index].title.clone(), ChronicleDomain::Feast => self.feast_days[index].title.clone(), ChronicleDomain::Storylet => self.storylets[index].name.clone(),
+            ChronicleDomain::Habit => self.habits[index].title.clone(), ChronicleDomain::Feast => self.feast_days[index].title.clone(), ChronicleDomain::Storylet => self.storylets[index].name.clone(), ChronicleDomain::Deed=>self.deeds[index].describe.clone(), ChronicleDomain::Fortune=>self.fortunes[index].describe.clone(),
         })
     }
 

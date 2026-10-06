@@ -153,7 +153,7 @@ pub fn propagation_chain(world: &World, learner: PlayerId, key: a2_sim::state::F
         let source=match record.source {
             Source::Told(player)=>Some(player),
             Source::Book(item)=>world.items.get(item.index()).and_then(|book|book.author),
-            Source::Observed=>None,
+            Source::Observed|Source::Registry(_)=>None,
         };
         let Some(source)=source else{break;};
         let Some(prior)=world.propagation[..index].iter().rposition(|prior|prior.learner==source&&prior.key==record.key&&prior.value==record.value&&prior.time<=record.time) else{break;};

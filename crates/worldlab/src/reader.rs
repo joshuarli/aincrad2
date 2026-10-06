@@ -113,6 +113,7 @@ impl Reader<'_> {
             FactType::Stock=>index.and_then(|index|a2_base::Stock::ALL.get(index)).map_or_else(||raw.to_string(),|stock|stock.name().into()),
             FactType::Chest=>named(index.and_then(|index|content.chests.get(index)).map(|chest|&chest.name)),
             FactType::Trap=>named(index.and_then(|index|content.traps.get(index)).map(|trap|&trap.name)),
+            FactType::Deed=>named(index.and_then(|index|content.deeds.get(index)).map(|deed|&deed.name)),
             FactType::Room=>named(index.and_then(|index|content.hidden_rooms.get(index)).map(|room|&room.name)),
             FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},
             FactType::Minutes=>u32::try_from(raw).map_or_else(|_|raw.to_string(),scales::duration),
@@ -133,7 +134,7 @@ impl Reader<'_> {
     fn belief(&self,belief:&BeliefStatus)->String {
         let value=self.content().facts.get(belief.fact.kind.index()).map_or_else(||belief.value.to_string(),|def|self.typed(def.value,i64::from(belief.value)));
         let age=i32::try_from(mul_div(i64::from(self.now().0.saturating_sub(belief.learned.0)),1,i64::from(MINUTES_PER_DAY))).expect("days fit");
-        let source=match &belief.source {BeliefSource::Observed=>"seen".to_owned(),BeliefSource::Told {source}=>format!("told by {}",self.who(*source)),BeliefSource::Guide {author,item}=>format!("read in item {} by {}",item.0,self.who(*author))};
+        let source=match &belief.source {BeliefSource::Observed=>"seen".to_owned(),BeliefSource::Registry {location}=>format!("read at the Registry in {}",self.content().locations[location.index()].name),BeliefSource::Told {source}=>format!("told by {}",self.who(*source)),BeliefSource::Guide {author,item}=>format!("read in item {} by {}",item.0,self.who(*author))};
         format!("{} is {value}: {}, {}; {source}{}",self.fact(&belief.fact),self.read(ScaleName::BeliefConfidence,i32::from(belief.confidence.get())),self.read(ScaleName::BeliefAge,age),
             if belief.hops>0 {format!(", {} hand{} from whoever saw it",belief.hops,if belief.hops==1 {""} else {"s"})} else {String::new()})
     }

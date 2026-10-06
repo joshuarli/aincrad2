@@ -41,7 +41,8 @@ impl<'a> TopicScorer<'a> {
         let significance=1000+i64::from(worth)+i64::from(stake);
         let age=self.context.time.day().saturating_sub(learned.day());
         let recency=mul_div(1000,1,i64::from(age)+1);
-        let news=mul_div(i64::from(kind.news.get()),recency,1000);
+        let eagerness=if Some(kind.id)==self.content.runtime.fact(a2_content::runtime::FactName::Deed) {self.content.deeds[fact.b as usize].news} else {kind.news};
+        let news=mul_div(i64::from(eagerness.get()),recency,1000);
         mul_div(news,significance,1000)
     }
 }

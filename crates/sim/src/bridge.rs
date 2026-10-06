@@ -336,7 +336,7 @@ impl World {
         if let (Some(kind),Some(signature))=(self.links.technique_fact,pack.core.signature) {
             for &foe in foes {
                 let Some(belief)=player.beliefs.iter().find(|belief|belief.key.kind==kind&&belief.key.a==u32::from(foe.0)&&belief.value==1) else {continue;};
-                let provenance=match belief.source {Source::Observed=>Provenance::Observed,Source::Told(_)|Source::Book(_)=>if belief.hops<=1 {Provenance::Briefed}else{Provenance::Rumor}};
+                let provenance=match belief.source {Source::Observed=>Provenance::Observed,Source::Registry(_)|Source::Told(_)|Source::Book(_)=>if belief.hops<=1 {Provenance::Briefed}else{Provenance::Rumor}};
                 for &ability in &self.links.techniques[foe.index()] {
                     knowledge.push(KnowledgeFact {key:signature,subject:Subject::Ability(ability),value:1,confidence:confidence_byte(i32::from(belief.confidence.get())),provenance,last_confirmed:0});
                 }

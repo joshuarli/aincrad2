@@ -26,6 +26,7 @@ impl<'a> Ctx<'a> {
     /// How someone came by a fact, in a clause: "from Ren", "from Ren for 60 col", "by their own eyes".
     fn hearing_said(&self,hearing:&Hearing,linked:bool)->String {
         let name=|id:PlayerId|if linked {self.mention(Ref::Player(id))} else {escape(&self.label(Ref::Player(id)))};
+        if let Some(location)=hearing.registry {return format!("from the Registry in {}",self.mention(Ref::Location(location)));}
         match (hearing.from,hearing.read,hearing.sold) {
             (Some(from),_,Some((col,_)))=>format!("from {} for {col} col",name(from)),
             (Some(from),_,None)=>format!("from {}",name(from)),

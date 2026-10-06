@@ -164,6 +164,7 @@ chronicle "infection-worsened" {
     template "The infection {patient} carried grew worse at {loc}, untreated."
     actor "patient"
     value "stage" type="number"
+    luck "patient" -100
 }
 
 chronicle "infection-cured" {
@@ -171,6 +172,7 @@ chronicle "infection-cured" {
     template "The infection {patient} carried was ended at {loc}."
     actor "patient"
     value "stage" type="number"
+    luck "patient" 50
 }
 
 chronicle "infection-cured-by" {

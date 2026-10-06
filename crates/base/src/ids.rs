@@ -42,6 +42,8 @@ define_id!(VerbId(u16));
 define_id!(QuestId(u16));
 define_id!(SkillId(u16));
 define_id!(FactKindId(u16));
+define_id!(DeedKindId(u16));
+define_id!(FortuneKindId(u16));
 define_id!(GoalKindId(u16));
 define_id!(CareerId(u16));
 define_id!(MethodId(u16));

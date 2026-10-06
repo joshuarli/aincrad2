@@ -77,8 +77,10 @@ impl World {
             let eye=living.iter().map(|member|self.reach(*member,SkillName::Searching)).max().expect("someone is living");
             let odds=if known {1000} else {(i32::from(eye)+i32::from(if searching {rules.notice_searching} else {rules.notice_walking})-i32::from(trap.difficulty)).clamp(0,1000)};
             let mut rng=self.chance_stream(RngTag::Trap,u64::from(episode.0),u64::from(trap.id.0));
-            if !rng.roll(self,DrawKind::TrapNotice,living[0],Permille::new(odds)) {
-                let victim=living[rng.range(self,DrawKind::TrapTarget,living[0],0,u32::try_from(living.len()).expect("a group fits")) as usize];
+            if !known&&!rng.roll(self,DrawKind::TrapNotice,living[0],Permille::new(odds)) {
+                let weights:Vec<_>=living.iter().map(|person|self.chance_weight(DrawKind::TrapTarget,*person,1000,-1000)).collect();
+                let mut roll=rng.range(self,DrawKind::TrapTarget,living[0],0,weights.iter().sum());
+                let victim=living.iter().zip(weights).find_map(|(person,weight)|if roll<weight {Some(*person)} else {roll-=weight;None}).expect("victim weights cover draw");
                 self.spring(trap,kind,victim,&living,location,episode);
                 continue;
             }
@@ -121,7 +123,9 @@ impl World {
         if let Some((part,wound))=self.links.trap_wounds.get(trap.kind as usize).copied().flatten() {self.trap_wound(victim,location,part,wound);}
         // An alarm brings the place's creatures down on everyone there.
         let Some(table)=self.content.locations[location.index()].encounter_table else {return;};
-        let groups=self.content.encounter_tables[table.index()].groups.clone();
+        let mut groups=self.content.encounter_tables[table.index()].groups.clone();
+        let greatest=groups.iter().map(|group|i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count)).max().unwrap_or(1);
+        for group in &mut groups {let danger=i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count);let merit=-i32::try_from(a2_base::fixed::mul_div(danger,1000,greatest)).expect("relative danger fits");group.weight=u16::try_from(self.chance_weight(DrawKind::TrapEncounter,members[0],u32::from(group.weight),merit)).expect("encounter weight fits");}
         let weight:u32=groups.iter().map(|group|u32::from(group.weight)).sum();
         if weight==0 {return;}
         let mut rng=self.chance_stream(RngTag::Trap,u64::from(episode.0),u64::from(trap.id.0)|1<<32);

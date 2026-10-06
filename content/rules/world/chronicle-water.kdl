@@ -12,6 +12,7 @@ chronicle "rare-catch" {
     template "{angler} landed a {fish} at {loc}, the first of their life."
     actor "angler"
     value "fish" type="item-kind"
+    luck "angler" 50
 }
 
 chronicle "trophy-catch" {
@@ -26,6 +27,7 @@ chronicle "named-fish-lost" {
     template "{angler} hooked {fish} at {loc}, and lost it."
     actor "angler"
     value "fish" type="item-kind"
+    luck "angler" -100
 }
 
 chronicle "named-fish-landed" {
@@ -33,6 +35,8 @@ chronicle "named-fish-landed" {
     template "{angler} landed {fish} at {loc}."
     actor "angler"
     value "fish" type="item-kind"
+    deed "angler" "named-catch"
+    luck "angler" 100
 }
 
 chronicle "water-secret-sold" {

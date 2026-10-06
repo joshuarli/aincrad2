@@ -110,7 +110,7 @@ impl World {
             while beliefs.len()+usize::from(pending.is_some())>limit {
                 let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b| {
-                        let news=content.facts[b.key.kind.index()].news.get();
+                        let news=if Some(b.key.kind)==content.runtime.fact(FactName::Deed) {content.deeds[b.key.b as usize].news.get()} else {content.facts[b.key.kind.index()].news.get()};
                         let freshness=mul_div(1000,1,i64::from(today.saturating_sub(b.learned.day()))+1) as u64;
                         (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
                     },
@@ -205,6 +205,7 @@ impl World {
         keys.sort();keys.dedup();
         for key in keys {if let Some(value)=self.truth(&key){self.learn(player,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}
         self.forget_empty_dwellings(player,location);
+        self.read_registry(player);
     }
 
     pub(crate) fn social_can_talk(&self,from:PlayerId,to:PlayerId)->bool {
@@ -218,10 +219,12 @@ impl World {
     }
     pub(crate) fn tell_fact_with_cause(&mut self,from:PlayerId,to:PlayerId,mut belief:Belief,cause:Option<EventId>) {
         let trust=self.players[to.index()].relations.iter().find(|r|r.to==from).map(|r|i32::from(r.trust.get()));
-        let reputation=self.content.runtime.fact(FactName::Reputation).map(|id|&self.content.facts[id.index()]).and_then(|f|self.players[to.index()].beliefs.iter().find(|b|b.key.kind==f.id&&b.key.a==from.0&&b.key.b==1)).map(|b|b.value);
+        let name=self.held_name(to,from);
+        let reputation=(name.weight>0).then_some(name.standing);
         let factor=trust.or(reputation).map(|t|self.content.runtime.curve(CurveName::TrustFactor).map(|id|&self.content.curves[id.index()]).expect("trust curve exists").curve.eval(t)).unwrap_or(i32::from(self.content.tuning.confidence_tell));
         let trusted=mul_div(i64::from(belief.confidence.get()),i64::from(factor),1000);
         belief.confidence=Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32);
+        if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed)&&belief.key.a==from.0 {belief.confidence=belief.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
         belief.source=Source::Told(from);belief.hops=belief.hops.saturating_add(1);belief.learned=self.time;
         self.learn_with_causes(to,belief,cause.into_iter().collect());
     }
@@ -400,6 +403,10 @@ impl World {
                 let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
                 let event=self.record_with_evidence(ChronicleName::CommitmentRefused,vec![player,c.created_by],self.players[player.index()].body.location,None,Some(c.id),0,reasons,None);
                 self.relation_effect(c.created_by,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
+                if self.fame(player)>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
+                    let deed=self.content.renown.refusal_deed.expect("known refusals have an authored deed");
+                    self.witness_deed(event,player,deed);
+                }
             }
         }
         self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
@@ -974,14 +981,14 @@ impl World {
 }
 
 // Source kind and hop count establish directness; source IDs settle equal directness deterministically.
-fn source_rank(b:&Belief)->(u8,u8,u32) {let (source,id)=match b.source {Source::Observed=>(0,0),Source::Book(item)=>(2,item.0),Source::Told(player)=>(3,player.0)};(source,b.hops,id)}
+fn source_rank(b:&Belief)->(u8,u8,u32) {let (source,id)=match b.source {Source::Observed=>(0,0),Source::Registry(location)=>(1,u32::from(location.0)),Source::Book(item)=>(2,item.0),Source::Told(player)=>(3,player.0)};(source,b.hops,id)}
 fn obligation(who:PlayerId,duty:Duty)->Obligation {Obligation {who,duty,status:OStatus::Pending}}
 
 pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef)->bool {
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Trap=>value<(content.traps.len() as u32),FactType::Room=>value<(content.hidden_rooms.len() as u32),FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Trap=>value<(content.traps.len() as u32),FactType::Room=>value<(content.hidden_rooms.len() as u32),FactType::Deed=>value<(content.deeds.len() as u32),FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
 }
 
 #[cfg(test)]

@@ -24,7 +24,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::{declarations,export_facet,ways,Declared,numeric_declarations,NumericDeclared,NumericField,NumericSlot};
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","deed","fortune-kind"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -193,7 +193,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages"|"chance-draw") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages"|"chance-draw"|"renown") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style"|"chance-draw")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
@@ -1053,8 +1053,23 @@ mod tests {
             ChronicleConsequence::Strain {role:0,cause:StressCause::Betrayed,amount:StrainAmount::Rule,when:StrainWhen::BrokenWord},
             ChronicleConsequence::Strain {role:0,cause:StressCause::Debt,amount:StrainAmount::Rule,when:StrainWhen::Debt},
             ChronicleConsequence::Strain {role:1,cause:StressCause::Betrayed,amount:StrainAmount::Rule,when:StrainWhen::LetDown},
+            ChronicleConsequence::Deed {role:0,kind:pack.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id},
+            ChronicleConsequence::Karma {role:0,amount:-40},
         ]);
         assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().chance_rules,pack.chance_rules);
+    }
+
+    #[test]
+    fn renown_rejects_unknown_deeds_unbounded_lean_and_impossible_fortunes() {
+        for (file,from,to,message) in [
+            ("chronicle.kdl","deed \"explorer\" \"discovered\"","deed \"explorer\" \"missing\"","unknown deed kind"),
+            ("chance.kdl","lean 50","lean 51","chance lean exceeds its ceiling"),
+            ("renown.kdl","board-days 7","board-days 0","invalid renown rules"),
+            ("renown.kdl","good #true\n    weight 1","good #true\n    weight 0","fortunes require positive weights"),
+        ] {
+            let fixture=Fixture::new();fixture.replace(file,from,to);
+            let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(message),"{error}");
+        }
     }
 
     #[test]

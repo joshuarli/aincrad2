@@ -174,6 +174,7 @@ impl Beliefs<'_> {
                 let belief = beliefs.get(index)?;
                 let source = match belief.source {
                     Source::Observed => BeliefSource::Observed,
+                    Source::Registry(location)=>BeliefSource::Registry {location},
                     Source::Told(player) => BeliefSource::Told { source: player },
                     // A printed book has no author among the people of the world: what was read in one was read with their own eyes.
                     Source::Book(item) => items[item.index()].author.map_or(BeliefSource::Observed, |author| BeliefSource::Guide { author, item }),
@@ -308,6 +309,7 @@ pub struct MemoryView<'a> {
 /// requiring resolution against other entities need owned backing.
 #[derive(Clone, Debug)]
 pub struct SelfView<'a> {
+    pub fame_rung:FameRung, pub registry:Option<RegistryStatus>,
     pub id: PlayerId,
     pub name: Cow<'a,str>,
     pub alive: bool,
@@ -345,17 +347,17 @@ pub struct SelfView<'a> {
 }
 impl<'a> SelfView<'a> {
     fn from_observation(status:&'a SelfStatus)->Self {
-        Self {medicine:status.medicine.clone(),making:Cow::Borrowed(&status.making),larder:Cow::Borrowed(&status.larder),pack:status.pack.clone(),home:status.home.as_ref().map(Cow::Borrowed),heir:status.heir,leisure:status.leisure.clone(),id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),sheet:SheetView {source:SheetProjection::Owned(&status.sheet)},name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
+        Self {fame_rung:status.fame_rung,registry:status.registry.clone(),medicine:status.medicine.clone(),making:Cow::Borrowed(&status.making),larder:Cow::Borrowed(&status.larder),pack:status.pack.clone(),home:status.home.as_ref().map(Cow::Borrowed),heir:status.heir,leisure:status.leisure.clone(),id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),sheet:SheetView {source:SheetProjection::Owned(&status.sheet)},name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
             skills:Skills {source:SkillProjection::Owned(&status.skills)},inventory:Inventory {source:InventoryProjection::Owned(&status.inventory)},explored_locations:&status.explored_locations}
     }
     fn borrowed(status:SelfStatus,player:Own<'a>,content:&'a Content,items:&'a [ItemInstance])->Self {
-        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,sheet,skills,inventory,quests,party,raid,policy,making,larder,pack,home,heir,leisure,medicine}=status;
+        let SelfStatus {fame_rung,registry,id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,sheet,skills,inventory,quests,party,raid,policy,making,larder,pack,home,heir,leisure,medicine}=status;
         let _=(name,inventory,skills,explored_locations,sheet);
-        Self {medicine,making:Cow::Owned(making),larder:Cow::Owned(larder),pack,home:home.map(Cow::Owned),heir,leisure,id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),sheet:SheetView::of(player.sheet),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
+        Self {fame_rung,registry,medicine,making:Cow::Owned(making),larder:Cow::Owned(larder),pack,home:home.map(Cow::Owned),heir,leisure,id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),sheet:SheetView::of(player.sheet),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
             skills:Skills {source:SkillProjection::Borrowed {slots:player.slots,proficiency:player.proficiency}},inventory:Inventory {source:InventoryProjection::Borrowed {stacks:player.inventory,unique:player.unique_items,items}},explored_locations:player.explored_locations}
     }
     fn into_status(self,retain:bool)->SelfStatus {
-        SelfStatus {medicine:self.medicine,making:self.making.into_owned(),larder:self.larder.into_owned(),pack:self.pack,home:self.home.map(Cow::into_owned),heir:self.heir,leisure:self.leisure,id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),sheet:self.sheet.status(retain),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
+        SelfStatus {fame_rung:self.fame_rung,registry:self.registry,medicine:self.medicine,making:self.making.into_owned(),larder:self.larder.into_owned(),pack:self.pack,home:self.home.map(Cow::into_owned),heir:self.heir,leisure:self.leisure,id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),sheet:self.sheet.status(retain),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
             inventory:if retain {self.inventory.iter().collect()}else{Vec::new()},skills:if retain {self.skills.iter().collect()}else{Vec::new()},explored_locations:if retain {self.explored_locations.to_vec()}else{Vec::new()}}
     }
 }

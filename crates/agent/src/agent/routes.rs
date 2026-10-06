@@ -248,7 +248,7 @@ pub(super) fn skill_slot(view: &AgentView<'_>, skill: SkillId) -> Option<u8> {
 pub(super) fn best_smith(view: &AgentView<'_>, content: &Content) -> Option<PlayerId> {
     let smith = content.runtime.career(CareerName::Smith)?;
     view.relationships.iter().filter(|known| known.occupation == Some(smith) && !known.dead && known.player != view.me.id)
-        .map(|known| (known.player, i32::from(known.trust) + i32::from(known.respect)))
+        .map(|known| (known.player, i32::from(known.trust) + i32::from(known.respect) + name_standing(view,content,known.player)))
         .min_by_key(|(id, score)| (-*score, *id)).map(|(id, _)| id)
 }
 
@@ -264,7 +264,7 @@ pub(super) fn material_seller(view: &AgentView<'_>, content: &Content) -> Option
         .min_by_key(|player| {
             let hunter = hunter.is_some() && occupation_of(view, player.player) == hunter;
             let trust = view.relationships.with(player.player).map_or(0, |edge| edge.trust);
-            (!hunter, std::cmp::Reverse(trust), std::cmp::Reverse(player.level), player.player)
+            (!hunter, std::cmp::Reverse(i32::from(trust)+name_standing(view,content,player.player)), std::cmp::Reverse(player.level), player.player)
         }).map(|player| player.player)
 }
 
@@ -482,7 +482,7 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     let Some(organizer)=belief(view,content,FactName::RaidOrganizer,u32::from(boss.0),0).filter(|belief|belief.confidence.get()>=content.tuning.assumption_confidence) else {return {no(R::UnknownOrganizer);None};};
     let Ok(raw)=u32::try_from(organizer.value) else {return {no(R::UnknownOrganizer);None};};let to=PlayerId(raw);
     if to==view.me.id {return {no(R::Duplicate);None};}
-    if !view.relationships.with(to).is_none_or(|edge|edge.trust>=0) {return {no(R::Distrusted);None};}
+    if view.relationships.with(to).map_or(0,|edge|i32::from(edge.trust))+name_standing(view,content,to)<0 {return {no(R::Distrusted);None};}
     if !view.here.players.iter().any(|player|player.player==to)&&!view.relationships.iter().any(|edge|edge.player==to&&edge.friend) {return {no(R::NotAtLocation);None};}
     if known_dead(view,to) {return {no(R::Dead);None};}
     if !can_propose(view,content,to,&Proposal::RaidSignup {boss}) {return {no(R::BusyPromise);None};}

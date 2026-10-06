@@ -27,7 +27,7 @@ pub fn held(world:&World,player:PlayerId)->Vec<Held> {
 /// The first time someone came to hold a fact: when, what they took it to be, and from
 /// whom (nobody, for their own eyes or a book).
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub struct Hearing {pub time:SimTime,pub learner:PlayerId,pub value:i32,pub from:Option<PlayerId>,pub read:bool,pub hops:u8,
+pub struct Hearing {pub registry:Option<a2_base::ids::LocationId>,pub time:SimTime,pub learner:PlayerId,pub value:i32,pub from:Option<PlayerId>,pub read:bool,pub hops:u8,
     /// What they paid whoever told them, and the event of the sale, where it was sold.
     pub sold:Option<(u32,EventId)>}
 /// Someone told one thing who then saw another for themselves.
@@ -101,7 +101,7 @@ pub fn travels(world:&World,content:&Content)->Vec<Travel> {
         let from=match record.source {Source::Told(by)=>Some(by),_=>None};
         if from.is_some() {travel.tellings+=1;}
         if heard.insert((record.key,record.learner)) {
-            travel.hearings.push(Hearing {time:record.time,learner:record.learner,value:record.value,from,read:matches!(record.source,Source::Book(_)),hops:record.hops,sold:None});
+            travel.hearings.push(Hearing {registry:match record.source {Source::Registry(location)=>Some(location),_=>None},time:record.time,learner:record.learner,value:record.value,from,read:matches!(record.source,Source::Book(_)),hops:record.hops,sold:None});
         }
         match (from,told.get(&(record.key,record.learner))) {
             (Some(by),_)=>{told.insert((record.key,record.learner),(by,record.time,record.value));},
@@ -116,7 +116,7 @@ pub fn travels(world:&World,content:&Content)->Vec<Travel> {
     for player in &world.players {
         for belief in held(world,player.id) {
             if untracked.contains(&belief.key.kind) {
-                found.entry(belief.key).or_insert_with(||fresh(belief.key,false)).hearings.push(Hearing {time:belief.learned,learner:player.id,value:belief.value,from:belief.told_by,read:belief.read,hops:belief.hops,sold:None});
+                found.entry(belief.key).or_insert_with(||fresh(belief.key,false)).hearings.push(Hearing {registry:None,time:belief.learned,learner:player.id,value:belief.value,from:belief.told_by,read:belief.read,hops:belief.hops,sold:None});
             }
             if let Some(travel)=found.get_mut(&belief.key) {travel.holders+=1;}
         }

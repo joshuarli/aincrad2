@@ -196,7 +196,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                                 _ => true,
                             };
                             friend(view).filter(|id| eligible(*id)).or_else(|| (selector == Some(Selector::PartyCandidates))
-                                .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min()).flatten())?
+                                .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min_by_key(|id|(std::cmp::Reverse(name_standing(view,content,*id)),*id))).flatten())?
                         },
                         Selector::RaidMeeting => {
                             joinable_raid(view, content).map(|(_, organizer, _)| organizer)?

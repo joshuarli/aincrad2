@@ -273,7 +273,7 @@ impl<'a> Ctx<'a> {
                     if let (Some(id),Some(fishing))=(who,content.runtime.skill(SkillName::Fishing)) {
                         let round=(i64::from(rules.contest_even)+skill(id,fishing)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
                         let all=(0..rules.contest_rounds).fold(1000,|held,_|mul_div(held,round,1000));
-                        facts=facts.add(format!("{}'s odds",name(id)),format!("{}: with a bare line {} a round, {} to land it",stands(id,fishing),percent(round),percent(all)));
+                        facts=facts.add(format!("{}'s odds",name(id)),self.chance_tip(a2_content::DrawKind::FishContest,format!("{}: with a bare line {} a round, {} to land it",stands(id,fishing),percent(round),percent(all))));
                     }
                 } else if let (Some(id),Some(fishing))=(who,content.runtime.skill(SkillName::Fishing)) {
                     let best=world.players[id.index()].larder.angling.records.iter().find(|record|record.fish==fish.id).map(|record|record.grade);
@@ -344,7 +344,7 @@ impl<'a> Ctx<'a> {
                 let Some(key)=named.and_then(|at|content.items.get(at)).and_then(|item|content.keys.iter().find(|key|key.item==item.id)) else {return facts;};
                 let mut how=format!("{} · got {} of the time",self.origin(key.from),percent(i64::from(key.chance.get())));
                 if let Some(harvest)=&key.harvest {write!(how,", and only when the fight leaves the {} {}",escape(&readable(&harvest.part)),harvest.state.name()).expect("string write");}
-                facts=facts.add("The key",format!("{} · {}",thing(key.item),escape(&key.describe))).add("Where it comes from",how);
+                facts=facts.add("The key",format!("{} · {}",thing(key.item),escape(&key.describe))).add("Where it comes from",self.chance_tip(a2_content::DrawKind::FindKey,how));
                 let asking:Vec<String>=content.recipes.iter().filter(|recipe|recipe.keys.iter().any(|(kind,_)|*kind==key.item)).map(|recipe|escape(&content.made_name(recipe))).collect();
                 if !asking.is_empty() {facts=facts.add("What asks for it",asking.join(" · "));}
             },

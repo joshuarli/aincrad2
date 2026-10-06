@@ -81,6 +81,21 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("instrumentation.state_bytes".into(),i64::try_from(world.instrumentation_state_bytes()).expect("instrumentation bytes fit metrics"));
     values.insert("ledger.state_bytes".into(),i64::try_from(world.ledger.state_bytes()).expect("ledger bytes fit metrics"));
     ledger_metrics(world,values);
+    let deeds=content.runtime.fact(a2_content::runtime::FactName::Deed);
+    let luck=content.runtime.fact(a2_content::runtime::FactName::Luck);
+    values.insert("renown.deed_holders".into(),world.players.iter().filter(|person|person.is_alive()&&person.beliefs.iter().any(|belief|Some(belief.key.kind)==deeds)).count() as i64);
+    values.insert("renown.luck_holders".into(),world.players.iter().filter(|person|person.is_alive()&&person.beliefs.iter().any(|belief|Some(belief.key.kind)==luck)).count() as i64);
+    values.insert("renown.max_fame".into(),world.players.iter().map(|person|i64::from(world.fame(person.id))).max().unwrap_or(0));
+    values.insert("renown.karma_min".into(),world.players.iter().map(|person|i64::from(person.renown.karma)).min().unwrap_or(0));
+    values.insert("renown.karma_max".into(),world.players.iter().map(|person|i64::from(person.renown.karma)).max().unwrap_or(0));
+    values.insert("renown.posted_boards".into(),world.registries.len() as i64);
+    let mut karma:Vec<_>=world.players.iter().map(|person|(person.renown.karma,person.id)).collect();karma.sort();
+    let ceiling=content.chance_rules.iter().filter(|row|row.kind!=a2_content::DrawKind::FortuneKind).map(|row|row.lean).max().unwrap_or(0);
+    let tenth=usize::try_from(mul_div(karma.len() as i64,1,10)).expect("population tenth fits").max(1);
+    for (name,people) in [("cruellest",karma.iter().take(tenth).collect::<Vec<_>>()),("kindest",karma.iter().rev().take(tenth).collect::<Vec<_>>())] {
+        let sum: i64=people.iter().map(|(karma,_)|mul_div(i64::from(*karma),i64::from(ceiling),i64::from(content.renown.karma_limit.max(1)))).sum();
+        if !people.is_empty() {values.insert(format!("renown.{name}_mean_lean"),mul_div(sum,1,people.len() as i64));}
+    }
     values.insert("players".into(), world.players.len() as i64);
     values.insert("day".into(), i64::from(world.time.day()));
     values.insert("deaths".into(), world.players.iter().filter(|player| !player.is_alive()).count() as i64);

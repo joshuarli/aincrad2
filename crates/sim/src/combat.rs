@@ -97,7 +97,9 @@ impl World {
         let mut rng=self.chance_stream(RngTag::Encounter,u64::from(id.0),u64::from(episode.0));
         let extra=rng.range(self,DrawKind::EncounterCount,id,0,60)<u32::try_from(numerator%60).expect("remainder fits");
         let count=u16::try_from(whole+i64::from(extra)).expect("encounters fit").min(self.locations[location.index()].pool);
-        let groups=self.content.encounter_tables[table.index()].groups.clone();
+        let mut groups=self.content.encounter_tables[table.index()].groups.clone();
+        let greatest=groups.iter().map(|group|i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count)).max().unwrap_or(1);
+        for group in &mut groups {let danger=i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count);let merit=-i32::try_from(a2_base::fixed::mul_div(danger,1000,greatest)).expect("relative danger fits");group.weight=u16::try_from(self.chance_weight(DrawKind::EncounterKind,id,u32::from(group.weight),merit)).expect("encounter weight fits");}
         let weight:u32=groups.iter().map(|group|u32::from(group.weight)).sum();
         let threshold=self.players[id.index()].policy.retreat_below;
         let mut danger_total=0u32;

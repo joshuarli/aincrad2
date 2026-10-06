@@ -47,10 +47,11 @@ pub enum RngTag {
     Room = 23,
     /// What happens to a group coming into a place, per episode and place.
     Chance = 24,
+    Fortune = 25,
 }
 
 impl RngTag {
-    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance];
+    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune];
     pub fn name(self) -> &'static str { match self {
         Self::Spawn => "spawn",
         Self::Traits => "traits",
@@ -76,6 +77,7 @@ impl RngTag {
         Self::Trap => "trap",
         Self::Room => "room",
         Self::Chance => "chance",
+        Self::Fortune => "fortune",
     } }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().copied().find(|tag| tag.name() == name) }
 }
@@ -147,13 +149,18 @@ impl Pcg32 {
 
     /// Uniform in `lo..hi` (Lemire's method with rejection). `lo < hi`.
     pub fn range(&mut self, lo: u32, hi: u32) -> u32 {
+        self.range_with_fraction(lo,hi).0
+    }
+
+    /// The same rejection draw, retaining its fractional position for bounded odds shifts.
+    pub fn range_with_fraction(&mut self,lo:u32,hi:u32)->(u32,u32) {
         assert!(lo < hi, "empty range");
         let span = hi - lo;
         let threshold = span.wrapping_neg() % span;
         loop {
             let m = u64::from(self.next_u32()) * u64::from(span);
             if (m as u32) >= threshold {
-                return lo + (m >> 32) as u32;
+                return (lo + (m >> 32) as u32, m as u32);
             }
         }
     }

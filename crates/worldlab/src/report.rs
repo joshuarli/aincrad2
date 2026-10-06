@@ -22,6 +22,7 @@ mod timeline;
 mod facts;
 mod why;
 mod knowledge;
+mod renown;
 mod places;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};

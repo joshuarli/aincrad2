@@ -8,7 +8,7 @@ use crate::World;
 pub enum DrawOdds { Roll(Permille), Range { lo:u32, hi:u32 } }
 /// The result and the odds actually used, before any resolver interprets the draw.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Drawn { pub value:u32, pub odds:DrawOdds, pub good:GoodDraw }
+pub struct Drawn { pub value:u32, pub odds:DrawOdds, pub good:GoodDraw, pub lean:i16 }
 impl Drawn {
     pub fn happened(self)->bool {assert!(matches!(self.odds,DrawOdds::Roll(_)),"a ranged draw has no success flag");self.value!=0}
 }
@@ -22,6 +22,8 @@ impl Odds<'_> {
 
 pub(crate) struct ChanceStream { tag:RngTag, a:u64, b:u64, rng:Pcg32 }
 impl ChanceStream {
+    pub(crate) fn draw(&mut self,world:&World,kind:DrawKind,person:PlayerId,draw:DrawOdds)->Drawn {world.chance(kind,person,self.a,self.b,Odds {draw,continuation:Some(self)})}
+
     pub(crate) fn roll(&mut self,world:&World,kind:DrawKind,person:PlayerId,odds:Permille)->bool {
         world.chance(kind,person,self.a,self.b,Odds {draw:DrawOdds::Roll(odds),continuation:Some(self)}).happened()
     }
@@ -42,8 +44,23 @@ impl World {
             },
             None=>{fresh=crate::rng::stream(self.seed,rule.tag,a,b);&mut fresh},
         };
-        let value=match odds.draw {DrawOdds::Roll(odds)=>u32::from(rng.roll(odds)),DrawOdds::Range {lo,hi}=>rng.range(lo,hi)};
-        Drawn {value,odds:odds.draw,good:rule.good}
+        let limit=self.content.renown.karma_limit;
+        let lean=if limit==0 {0} else {a2_base::fixed::mul_div(i64::from(self.players[person.index()].renown.karma),i64::from(rule.lean),i64::from(limit))};
+        let direction=match rule.good {GoodDraw::Failure|GoodDraw::Lower=>-1,GoodDraw::Success|GoodDraw::Higher=>1,GoodDraw::Choice=>0};
+        let draw=match odds.draw {DrawOdds::Roll(odds)=>DrawOdds::Roll(Permille::new(i32::from(odds.get())+i32::try_from(lean*direction).expect("lean fits"))),range=>range};
+        let value=match draw {DrawOdds::Roll(odds)=>u32::from(rng.roll(odds)),DrawOdds::Range {lo,hi}=>{
+            let (value,fraction)=rng.range_with_fraction(lo,hi);
+            let fractional=a2_base::fixed::mul_div(i64::from(fraction),1000,1i64<<32);
+            let shifted=a2_base::fixed::mul_div(i64::from(value)*1000+fractional+i64::from(hi-lo)*lean*direction,1,1000);
+            u32::try_from(shifted.clamp(i64::from(lo),i64::from(hi.saturating_sub(1)))).expect("range fits")
+        }};
+        Drawn {value,odds:draw,good:rule.good,lean:i16::try_from(lean*direction).expect("lean fits")}
+    }
+    /// Unordered choices carry local merit instead of pretending their IDs rank outcomes.
+    pub(crate) fn chance_weight(&self,kind:DrawKind,person:PlayerId,weight:u32,merit:i32)->u32 {
+        let limit=self.content.renown.karma_limit;if limit==0 {return weight;}
+        let lean=a2_base::fixed::mul_div(i64::from(self.players[person.index()].renown.karma),i64::from(self.content.chance_rule(kind).lean),i64::from(limit));
+        u32::try_from((i64::from(weight)+a2_base::fixed::mul_div(i64::from(weight),lean*i64::from(merit.clamp(-1000,1000)),1_000_000)).max(1)).expect("choice weight fits")
     }
     pub(crate) fn chance_stream(&self,tag:RngTag,a:u64,b:u64)->ChanceStream {
         ChanceStream {tag,a,b,rng:crate::rng::stream(self.seed,tag,a,b)}
@@ -53,6 +70,22 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn karma_shifts_small_ranges_by_probability_without_an_extra_draw() {
+        let mut world=World::new(&crate::tests::fixture(),crate::combat::tests::battle_pack(),723);
+        std::sync::Arc::make_mut(&mut world.content).renown.karma_limit=1000;
+        world.players[0].renown.karma=1000;
+        let mut baseline=0;let mut favoured=0;
+        for key in 0..10_000 {
+            let mut original=crate::rng::stream(world.seed,RngTag::Forage,key,0);
+            let mut routed=world.chance_stream(RngTag::Forage,key,0);
+            if original.range(0,3)==0 {baseline+=1;}
+            if routed.range(&world,DrawKind::ForageYield,PlayerId(0),0,3)==0 {favoured+=1;}
+            assert_eq!(original.range(0,1000),routed.range(&world,DrawKind::ForageKind,PlayerId(0),0,1000));
+        }
+        assert!((350..650).contains(&(favoured-baseline)),"the authored 50 per thousand lean shifts a cumulative boundary by five percent");
+    }
+
     #[test]
     fn rolls_ranges_and_continuations_equal_the_original_streams() {
         let world=World::new(&crate::tests::fixture(),crate::combat::tests::battle_pack(),723);

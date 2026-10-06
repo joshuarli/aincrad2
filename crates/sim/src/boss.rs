@@ -178,7 +178,8 @@ impl World {
                 self.expedition_gain(member,fight,gained,col);
             }
             let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
-            let clear=self.record_with_slots_and_evidence(ChronicleName::BossCleared,members.clone(),location,None,None,None,i32::from(boss.id.0),None,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
+            let mut cleared=members.clone();cleared.retain(|member|*member!=id);cleared.insert(0,id);
+            let clear=self.record_with_slots_and_evidence(ChronicleName::BossCleared,cleared,location,None,None,None,i32::from(boss.id.0),None,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
             for &member in &living {
                 // Bringing down what stood in a way is a fight won; only a floor's own boss is a clear.
                 if !boss.field {self.apply_drift(member,DriftName::ClearParticipation);self.apply_pending_drift(member);}

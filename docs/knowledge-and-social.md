@@ -664,3 +664,24 @@ one. A trusted known meeting suppresses a new announcement when the agent has
 a conversation channel to its organizer and a subjective route that reaches
 the meeting before its start. Formation evaluates final-grace attendance before
 the deadline can assign no-show penalties, including equal-time events.
+
+## Deeds, name and luck
+
+`deed(person, kind)` carries an occurrence count. Each dense `DeedKindId` has its
+own weight, signed regard, eagerness and confidence decay. Witnesses learn it on the
+chronicle's authored consequence; absent people learn it through ordinary gossip.
+A person's own telling is capped at brag confidence. A Registry publication teaches
+its best-known deed at board confidence with `Source::Registry(location)` provenance.
+Direct evidence remains stronger than a delayed posted account.
+
+`a2_model::renown::name` weighs only the supplied holder's deed beliefs. Its name
+weight and signed standing are distinct: a feared person can have a loud name.
+Controller proposals cite the deed beliefs that altered their utility; trade and
+invitation selectors use the same subjective standing. Four-dimensional personal
+relationships continue to represent direct dealings. Legacy reputation opinions do
+not substitute for deeds in proposal acceptance or a stranger's gossip reliability.
+
+`luck(person)` is an opinion inferred from witnessed outcomes. It competes for the
+same bounded belief storage, fades and travels, and affects party proposals. It
+never contains karma, the recovery ceiling or an objective chance lean. Only the
+resolver and omniscient report read those private judgments.

@@ -1788,3 +1788,16 @@ fn the_history_footer_names_and_escapes_the_saved_profile() {
     let html=compact_render(&saved);
     assert_eq!(html.matches("Profile: exercise&lt;&amp;&quot;").count(),1);
 }
+
+#[test]
+fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
+    let mut saved=fixture();let person=a2_base::ids::PlayerId(0);let location=saved.world.players[0].body.location;
+    let deed=saved.content.deeds[0].id;
+    saved.world.players[0].renown.karma=600;
+    saved.world.registries.push(a2_sim::renown::RegistryBoard {location,day:7,names:vec![a2_sim::renown::RegistryName {person,weight:900,standing:600,deed,count:1}]});
+    let html=render(&saved);
+    assert!(html.contains("True Fame"));assert!(html.contains("Posted Registry history"));
+    assert!(html.contains("Nobody in the world can read this judgment."));
+    assert!(html.contains("Karma leans this draw by at most"));
+    assert!(html.contains("Judgments behind karma"));
+}

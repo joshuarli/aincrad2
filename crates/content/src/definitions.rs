@@ -26,7 +26,7 @@ spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon"
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room }
+pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room, Deed }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMaterials, Meet, AskEscort, Commission, RaidSignup, Friend, AnnounceRaid }
 
@@ -235,7 +235,7 @@ definition!(CommitmentKindDef { name:String, grace_minutes:u16 });
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum ChronicleDomain {
     Location, Person, Item, ItemKind, Commitment, Fact, Monster, Boss, Combatant, DeathCause, Career, Goal, Condition, Pastime, Trait,
-    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet,
+    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet, Deed, Fortune,
 }
 impl ChronicleDomain {
     pub const ALL: &'static [(Self, &'static str)] = &[
@@ -243,7 +243,7 @@ impl ChronicleDomain {
         (Self::Monster, "monster"), (Self::Boss, "boss"), (Self::Combatant, "combatant"), (Self::DeathCause, "death-cause"), (Self::Career, "career"), (Self::Goal, "goal"),
         (Self::Condition, "condition"), (Self::Pastime, "pastime"), (Self::Trait, "trait"), (Self::Role, "role"), (Self::Quest, "quest"), (Self::Skill, "skill"), (Self::Water, "water"),
         (Self::Chest, "chest"), (Self::Dwelling, "dwelling"), (Self::Trap, "trap"), (Self::HiddenRoom, "hidden-room"), (Self::Pattern, "pattern"), (Self::Method, "method"),
-        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"),
+        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"), (Self::Deed,"deed"), (Self::Fortune,"fortune"),
     ];
     pub fn name(self) -> &'static str { Self::ALL[self as usize].1 }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().find(|(_, known)| *known == name).map(|(domain, _)| *domain) }
@@ -252,7 +252,7 @@ impl FactType {
     /// What an argument or value of this type names, or nothing where it is a number or a truth.
     pub fn domain(self) -> Option<ChronicleDomain> {
         Some(match self {
-            Self::Location => ChronicleDomain::Location, Self::Item => ChronicleDomain::ItemKind, Self::Boss => ChronicleDomain::Boss, Self::Player => ChronicleDomain::Person,
+            Self::Deed=>ChronicleDomain::Deed, Self::Location => ChronicleDomain::Location, Self::Item => ChronicleDomain::ItemKind, Self::Boss => ChronicleDomain::Boss, Self::Player => ChronicleDomain::Person,
             Self::Skill => ChronicleDomain::Skill, Self::Quest => ChronicleDomain::Quest, Self::Pattern => ChronicleDomain::Pattern, Self::Monster => ChronicleDomain::Monster,
             Self::Water => ChronicleDomain::Water, Self::Chest => ChronicleDomain::Chest, Self::Dwelling => ChronicleDomain::Dwelling, Self::Trap => ChronicleDomain::Trap,
             Self::Room => ChronicleDomain::HiddenRoom, Self::Occupation => ChronicleDomain::Career,
@@ -282,7 +282,7 @@ pub enum StrainWhen { Always, BrokenWord, Debt, LetDown }
 pub enum StrainAmount { Rule, Value }
 /// Roles are compiled to their schema indices; no role name is resolved at runtime.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ChronicleConsequence { Strain { role:u8, cause:crate::stats::StressCause, amount:StrainAmount, when:StrainWhen } }
+pub enum ChronicleConsequence { Luck { role:u8, amount:i16 }, Deed { role:u8, kind:DeedKindId }, Karma { role:u8, amount:i16 }, Strain { role:u8, cause:crate::stats::StressCause, amount:StrainAmount, when:StrainWhen } }
 definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef, consequences:Vec<ChronicleConsequence> });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
 definition!(StoryletDef { id:StoryletId, name:String,
@@ -803,3 +803,16 @@ mod tests {
         assert_eq!(TraitFamily::parse("virtue"),None);
     }
 }
+
+definition!(
+    /// A witnessed act: loudness and moral regard are independent.
+    DeedDef { id:DeedKindId, name:String, describe:String, witness:DeedWitness, unit:DeedUnit, every:u16, weight:u16, regard:i16, news:Permille, decay_per_day:u16 });
+definition!(#[derive(Default)] RenownDef { karma_limit:i16, karma_settle:u16, board_days:u16, board_size:u16, board_confidence:u16, brag_confidence:u16, proposal_weight:u16, cost_threshold:u32, envy:u16, failure_strain:u16, refusal_deed:Option<DeedKindId>, fortune_odds:u16 });
+
+definition!(FortuneDef { id:FortuneKindId, name:String, describe:String, good:bool, weight:u16, col:u16, strain:i16, luck:i16 });
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
+pub enum DeedWitness {AllPresent,Actors}
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
+pub enum DeedUnit {Event,Value}

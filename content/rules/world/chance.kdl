@@ -3,148 +3,202 @@ pack "world"
 chance-draw "encounter-count" {
     stream "encounter"
     good "higher"
+    lean 50
 }
 chance-draw "encounter-kind" {
     stream "encounter"
     good "choice"
+    lean 50
 }
 chance-draw "drop-col" {
     stream "drop"
     good "higher"
+    lean 50
 }
 chance-draw "drop-item" {
     stream "drop"
     good "success"
+    lean 50
 }
 chance-draw "game-grade" {
     stream "drop"
     good "higher"
+    lean 50
 }
 chance-draw "upgrade" {
     stream "upgrade"
     good "success"
+    lean 50
 }
 chance-draw "making" {
     stream "making"
     good "success"
+    lean 50
 }
 chance-draw "raw-risk" {
     stream "fare"
     good "higher"
+    lean 50
 }
 chance-draw "secret-slip" {
     stream "fare"
     good "higher"
+    lean 50
 }
 chance-draw "slipped-secret" {
     stream "fare"
     good "choice"
+    lean 0
 }
 chance-draw "infection" {
     stream "infection"
     good "failure"
+    lean 50
 }
 chance-draw "rot-limb" {
     stream "infection"
     good "failure"
+    lean 50
 }
 chance-draw "forage-yield" {
     stream "forage"
     good "lower"
+    lean 50
 }
 chance-draw "forage-kind" {
     stream "forage"
     good "choice"
+    lean 0
 }
 chance-draw "forage-grade" {
     stream "forage"
     good "lower"
+    lean 50
 }
 chance-draw "forage-key" {
     stream "forage"
     good "success"
+    lean 50
 }
 chance-draw "forage-route" {
     stream "forage"
     good "success"
+    lean 50
 }
 chance-draw "route" {
     stream "encounter"
     good "success"
+    lean 50
 }
 chance-draw "hidden-water" {
     stream "fishing"
     good "success"
+    lean 50
 }
 chance-draw "bite" {
     stream "fishing"
     good "success"
+    lean 50
 }
 chance-draw "fish-kind" {
     stream "fishing"
     good "choice"
+    lean 50
 }
 chance-draw "fish-contest" {
     stream "fishing"
     good "success"
+    lean 50
 }
 chance-draw "fish-grade" {
     stream "fishing"
     good "success"
+    lean 50
 }
 chance-draw "fish-key" {
     stream "fishing"
     good "success"
+    lean 50
 }
 chance-draw "find-key" {
     stream "chest"
     good "success"
+    lean 50
 }
 chance-draw "book-notice" {
     stream "chest"
     good "success"
+    lean 50
 }
 chance-draw "chest-notice" {
     stream "chest"
     good "success"
+    lean 50
 }
 chance-draw "trap-notice" {
     stream "trap"
     good "success"
+    lean 50
 }
 chance-draw "trap-target" {
     stream "trap"
     good "choice"
+    lean 50
 }
 chance-draw "trap-encounter" {
     stream "trap"
     good "choice"
+    lean 50
 }
 chance-draw "hidden-room" {
     stream "room"
     good "success"
+    lean 50
 }
 chance-draw "spring" {
     stream "chance"
     good "success"
+    lean 50
 }
 chance-draw "cache" {
     stream "chance"
     good "success"
+    lean 50
 }
 chance-draw "collapse" {
     stream "chance"
     good "failure"
+    lean 50
 }
 chance-draw "stranger" {
     stream "chance"
     good "choice"
+    lean 0
 }
 chance-draw "meeting" {
     stream "chance"
     good "choice"
+    lean 0
 }
 chance-draw "gossip" {
     stream "gossip"
     good "higher"
+    lean 50
+}
+
+chance-draw "fortune" {
+    stream "fortune"
+    good "success"
+    lean 0
+}
+chance-draw "fortune-kind" {
+    stream "fortune"
+    good "success"
+    lean 167
+}
+
+chance-draw "fortune-choice" {
+    stream "fortune"
+    good "choice"
+    lean 0
 }

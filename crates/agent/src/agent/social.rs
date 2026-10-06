@@ -106,6 +106,11 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
     }).sum()
 }
 
+pub(super) fn name_standing(view:&AgentView<'_>,content:&Content,person:PlayerId)->i32 {
+    let name=a2_model::renown::name(content,person,view.beliefs.iter());
+    score_input(mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000))
+}
+
 pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool {
     match (first, second) {
         (Proposal::Exchange { give: a, want: b, at: c, .. }, Proposal::Exchange { give: x, want: y, at: z, .. }) => a == x && b == y && c == z,
@@ -226,9 +231,19 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
 
 fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> (ProposalScore,i32) {
     let edge = view.relationships.with(message.from);
-    let trust = edge.as_ref().map_or_else(|| belief(view, content, FactName::Reputation, message.from.0, 0).map_or(0, |b| b.value), |r| i32::from(r.trust));
+    let trust = edge.as_ref().map_or(0, |r| i32::from(r.trust));
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
     let mut terms = Vec::new();
+    for belief in view.beliefs.iter().filter(|belief|belief.fact.a==message.from.0) {
+        if Some(belief.fact.kind)==content.runtime.fact(FactName::Deed) {
+            let name=a2_model::renown::name(content,message.from,[belief.clone()]);
+            let weight=mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000);
+            terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
+        } else if Some(belief.fact.kind)==content.runtime.fact(FactName::Luck)&&matches!(proposal,Proposal::PartyInvite|Proposal::RaidSignup {..}) {
+            let weight=mul_div(i64::from(belief.value),i64::from(belief.confidence.get())*i64::from(content.renown.proposal_weight),1_000_000);
+            terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
+        }
+    }
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
             terms.push(Reason { reference: ReasonRef::Memory { about: edge.player, slot: u8::try_from(slot).expect("bounded memory ring") }, weight: -i32::from(memory.weight).abs() });
@@ -349,6 +364,20 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn a_strangers_deed_changes_acceptance_and_is_a_reply_reason() {
+        let mut content=pack();let mut actor=view();let sender=PlayerId(1);
+        content.renown.proposal_weight=1000;
+        let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef {id:kind,name:"deed".into(),args:vec![FactType::Player,FactType::Deed],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:24});
+        content.deeds.push(DeedDef {id:DeedKindId(0),name:"saved-life".into(),describe:"Saved a life.".into(),witness:DeedWitness::AllPresent,unit:DeedUnit::Event,every:1,weight:900,regard:900,news:Permille::ONE,decay_per_day:0});content.resolve_runtime().unwrap();
+        actor.inbox.push(InboxMessage {id:MessageId(9),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None,appeal:0});
+        let before=trace(&actor,&content).proposals.into_iter().find(|proposal|proposal.message==MessageId(9)).unwrap().utility;
+        let fact=FactRef {kind,a:sender.0,b:0};actor.beliefs.push(BeliefStatus {fact:fact.clone(),value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
+        let after=trace(&actor,&content).proposals.into_iter().find(|proposal|proposal.message==MessageId(9)).unwrap();
+        assert!(after.utility>before);assert!(after.accept);assert!(after.terms.iter().any(|reason|reason.reference==ReasonRef::Belief(fact.clone())));
+    }
 
     #[test]
     fn reply_evidence_preserves_the_matching_proposals_memory_reasons() {

@@ -28,6 +28,8 @@ chronicle "masterwork" {
     actor "maker"
     item "piece"
     value "recipe" type="recipe"
+    deed "maker" "crafted-finest"
+    luck "maker" 100
 }
 
 chronicle "made-to-order" {

@@ -104,6 +104,8 @@ chronicle "lesson-given" {
     actor "pupil"
     commitment "lesson"
     value "recipe" type="recipe"
+    deed "teacher" "taught-craft"
+    karma "teacher" 10
 }
 
 chronicle "last-reader-died" {

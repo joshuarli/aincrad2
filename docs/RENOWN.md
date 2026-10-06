@@ -1,6 +1,6 @@
 # Renown: fame, karma, and the people who kill
 
-Status: **plan, nothing built.** Campaign R of [CAMPAIGNS.md](CAMPAIGNS.md). It was
+Status: **R0 and R1 implemented for wave one; R2–R4 remain planned.** Campaign R of [CAMPAIGNS.md](CAMPAIGNS.md). It was
 a sketch under *Society*; this is the plan.
 
 Two judgments are passed on every person in the castle, and they are kept apart on
@@ -17,9 +17,46 @@ stories. The rest of this plan is where the two judgments pull hardest against e
 other: crime, where everything turns on who saw and who can be paid not to have; and
 at the far end, one person killing another.
 
-## 1. What is already here
+The implementation lives in `content/rules/world/renown.kdl`, the content compiler,
+`a2_model::renown`, `sim::renown`, the chance gateway and report's renown panel.
+`World::fame(PlayerId)` tallies living holders; `posted_registry(LocationId)` returns
+the last published local board. Controllers receive the board's claims and a coarse
+`FameRung`; they receive no karma, ceiling, objective Fame or fortune lean receipts.
+A Registry account has its own belief provenance and competes with direct evidence.
+Per-town publication receipts prevent rereading one board from increasing confidence.
 
-| Exists | Missing |
+Existing discoveries, rescues, last attacks, leadership of clears, first floors, kept and broken words,
+abandonment, masterworks, named catches, lessons and a hundred wounds mended carry authored deeds. Deeds
+retain the existing belief cap, gossip, confidence and per-kind decay machinery.
+Name and regard influence proposals with belief reasons, raid distrust, selecting a
+smith or material seller, and invitations. Known refusals and failures cost their
+name and strain; rival names bring envy. The board retains its weekly history and
+teaches its delayed claims when read in town.
+
+Karma consequences are private and settle each day. Every chance row has an explicit
+ceiling. Ordered ranges retain fractional draw positions so a small lean remains
+small even in a range of two or three choices; no extra draw is consumed. Unordered
+trap victims, encounter difficulty and fish rarity use domain merit weights, while
+choices with no favourable ordering have zero lean. Weekly authored fortunes use a
+continued stream, preserve eight receipts, count their money source, and teach luck
+beliefs. Ordinary visible catches, trap outcomes, masterworks and infection changes
+also teach luck. The report shows true Fame, posted history, private judgment and
+its authored causes, fortunes, belief gaps and each chance ceiling.
+
+Chronicle lines for Tempo's turned fights, Nerve's held breaks, Whimsy's moments and
+Guilds' founding and joining are applied when those lanes are integrated. Those
+lines use the same `deed`, `karma` and `luck` consequences; no new resolver is needed.
+Crime, duels, marks and their associated deeds stay in R2 and R3.
+
+Focused checks cover unseen gossip, local delayed publication, objective tally,
+hidden judgment observation equality, opposite chance leans, fortunes of both signs,
+money conservation, snapshot persistence, proposal belief reasons and compiler
+rejection of invalid authored rules. Performance gates and long batches were waived
+for this feature wave; the counters remain authored for later exercise runs.
+
+## 1. The baseline before R0
+
+| Before R0 | What R0–R4 add |
 |---|---|
 | Beliefs with confidence and provenance, passed on by gossip with a per-kind eagerness, fading unless retold; a `reputation` fact, an opinion with no truth | A **deed**: a fact about a particular thing a particular person did. Reputation is a number about a person with nothing behind it |
 | Chronicle kinds with named roles, typed fields and weights; last-attack, boss clears, rescues, abandonment and broken promises all recorded | Any of them reaching a stranger's head as something that person did |
@@ -480,7 +517,7 @@ callous is what happened to them.
 |---|---|
 | World pack | `deed` kinds; `deed` and `karma` lines on chronicle kinds; the `deed` and `luck` fact kinds with caps; the `chance` rows gain a `lean`; the fortune table; Registries per town; theft verbs and their notice numbers; the bribe and what it may buy; accusation weights; the situations in which an attack may be weighed; duel and attack verbs; marks, guards, penance; bounties; four innate traits. `PACK_FORMAT` bump |
 | Per-person state | karma and its ceiling (4 B); mark and penance (4 B); fortunes ring for the page (8 × 6 B); the week's fame rung (1 B). Deeds held are beliefs, inside the belief limit, capped at 24 a head. About 60 B; a row in the memory budget. `SAVE_FORMAT` bump |
-| World state | the Fame figure per person (4 B each, recomputed weekly from beliefs in id order); each Registry's posted board, accusations and postings; open bounties, whose col is held and counted in the conservation invariant; a crime ledger for the page (who did what to whom, never readable by agents, as propagation records are) |
+| World state | the Fame figure derived on request from living beliefs in id order; each Registry's posted board, accusations and postings; open bounties, whose col is held and counted in the conservation invariant; a crime ledger for the page (who did what to whom, never readable by agents, as propagation records are) |
 | RNG | `Fortune`, appended. Karma's lean draws nothing: it moves the odds of draws that exist |
 | Chronicle | a deed passing from mouth to mouth is a propagation record, as any belief's is, and not a chronicle kind. New kinds: `fortune`, `stole`, `robbed`, `caught-stealing`, `bribe-offered`, `bribe-taken`, `bribe-refused`, `silence-broken`, `accused`, `posted`, `posting-fell`, `duel`, `attacked-player`, `killed-player`, `marked`, `penance-done`, `bounty-posted`, `bounty-paid`, with schemas, templates and weights |
 | Protocol | `SelfStatus` gains fame rung and mark; what is seen of another person gains their mark; the observation gains the local board; proposal kinds `duel` and `bribe`; acts `lift`, `take`, `rob`, `accuse`, `answer-posting`, `attack-player`, `post-bounty`. `PROTOCOL_VERSION` bump |

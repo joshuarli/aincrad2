@@ -633,3 +633,12 @@ method-sequence diversity (flag it if 80% of agents share one 5-gram of methods)
 `crates/analysis/src/metrics.rs`.
 
 Waking time counts everything but rest; recovery, waiting and social episodes count.
+
+## Renown in decisions
+
+Names are reckoned from the deciding person's deed beliefs with
+`a2_model::renown::name`. Proposal acceptance cites the actual deed facts as reasons;
+smith, supplier and invitation selection and raid distrust use held standing.
+Luck beliefs can draw someone into a party. `SelfStatus.fame_rung` and its local
+Registry projection describe what the interface showed them. Karma and true Fame
+are absent from both owned observations and borrowed views.

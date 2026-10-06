@@ -16,7 +16,7 @@ pub struct FactKey { pub kind:FactKindId, pub a:u32, pub b:u32 }
 impl From<&a2_protocol::FactRef> for FactKey { fn from(f:&a2_protocol::FactRef)->Self { Self {kind:f.kind,a:f.a,b:f.b} } }
 impl From<FactKey> for a2_protocol::FactRef { fn from(f:FactKey)->Self { Self {kind:f.kind,a:f.a,b:f.b} } }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Source { Observed, Told(PlayerId), Book(ItemId) }
+pub enum Source { Observed, Told(PlayerId), Book(ItemId), Registry(LocationId) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Belief { pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

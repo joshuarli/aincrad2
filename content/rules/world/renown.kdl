@@ -1,0 +1,217 @@
+pack "world"
+
+renown "renown" {
+    karma-limit 1000
+    karma-settle 2
+    board-days 7
+    board-size 10
+    board-confidence 500
+    brag-confidence 350
+    proposal-weight 250
+    cost-threshold 1500
+    envy 10
+    failure-strain 20
+    refusal-deed "refused-help"
+    fortune-odds 120
+}
+
+deed "boss-last-attack" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Boss last attack."
+    weight 900
+    regard 600
+    news 950
+    decay-per-day 2
+}
+
+deed "discovered" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Discovered."
+    weight 200
+    regard 300
+    news 500
+    decay-per-day 10
+}
+
+deed "saved-life" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Saved life."
+    weight 700
+    regard 900
+    news 900
+    decay-per-day 3
+}
+
+deed "kept-word" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Kept word."
+    weight 100
+    regard 400
+    news 500
+    decay-per-day 15
+}
+
+deed "broken-word" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Broken word."
+    weight 200
+    regard -600
+    news 850
+    decay-per-day 10
+}
+
+deed "abandoned-companions" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Abandoned companions."
+    weight 500
+    regard -700
+    news 900
+    decay-per-day 5
+}
+
+deed "first-floor" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "First floor."
+    weight 900
+    regard 600
+    news 950
+    decay-per-day 2
+}
+
+deed "named-catch" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Named catch."
+    weight 300
+    regard 400
+    news 650
+    decay-per-day 8
+}
+
+deed "crafted-finest" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Crafted finest."
+    weight 350
+    regard 450
+    news 700
+    decay-per-day 8
+}
+
+deed "taught-craft" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Taught craft."
+    weight 150
+    regard 500
+    news 600
+    decay-per-day 10
+}
+
+fortune-kind "found-purse" {
+    describe "Found a purse beside the road."
+    good #true
+    weight 1
+    col 25
+    strain 0
+    luck 100
+}
+
+fortune-kind "spare-bed" {
+    describe "A stranger offered a quiet bed."
+    good #true
+    weight 1
+    col 0
+    strain -30
+    luck 100
+}
+
+fortune-kind "bad-dreams" {
+    describe "Bad dreams followed them through the night."
+    good #false
+    weight 1
+    col 0
+    strain 30
+    luck -100
+}
+
+fortune-kind "strap-parted" {
+    describe "A pack strap parted at the wrong moment."
+    good #false
+    weight 1
+    col 0
+    strain 20
+    luck -100
+}
+
+deed "refused-help" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "A known name turned someone asking away."
+    weight 20
+    regard -200
+    news 500
+    decay-per-day 30
+}
+
+deed "mended-wounds" {
+    witness "all-present"
+    unit "value"
+    every 100
+    describe "Mended a hundred wounds."
+    weight 200
+    regard 700
+    news 700
+    decay-per-day 5
+}
+
+deed "led-boss-clear" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Led the company that brought down a boss."
+    weight 800
+    regard 700
+    news 900
+    decay-per-day 3
+}
+
+deed "turned-fight" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Turned a losing fight."
+    weight 500
+    regard 700
+    news 800
+    decay-per-day 5
+}
+
+deed "held-nerve" {
+    witness "all-present"
+    unit "event"
+    every 1
+    describe "Held their nerve at the breaking point."
+    weight 400
+    regard 650
+    news 750
+    decay-per-day 5
+}

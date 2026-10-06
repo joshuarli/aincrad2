@@ -12,6 +12,18 @@ impl World {
         let definition=&content.chronicle_kinds[kind.index()];
         for &consequence in &definition.consequences {
             match consequence {
+                ChronicleConsequence::Luck {role,amount}=>{
+                    let actors=self.consequence_people(event,role);
+                    for person in actors {self.witness_luck(event,person,amount);}
+                },
+                ChronicleConsequence::Deed {role,kind}=>{
+                    let actors=self.consequence_people(event,role);
+                    for person in actors {self.witness_deed(event,person,kind);}
+                },
+                ChronicleConsequence::Karma {role,amount}=>{
+                    let actors=self.consequence_people(event,role);
+                    for person in actors {let state=&mut self.players[person.index()].renown;state.karma=(i32::from(state.karma)+i32::from(amount)).clamp(-i32::from(content.renown.karma_limit),i32::from(state.ceiling)) as i16;}
+                },
                 ChronicleConsequence::Strain {role,cause,amount,when}=>{
                     let role=usize::from(role);
                     let actors=&self.chronicle[event.index()].actors;
@@ -29,6 +41,11 @@ impl World {
                 },
             }
         }
+    }
+    fn consequence_people(&self,event:EventId,role:u8)->Vec<PlayerId> {
+        let event=&self.chronicle[event.index()];let definition=&self.content.chronicle_kinds[event.kind.index()];let start=usize::from(role).min(event.actors.len());
+        let end=if matches!(definition.schema.roles[usize::from(role)].value_type,ChronicleValueType::Group {..}) {event.actors.len()} else {(start+1).min(event.actors.len())};
+        event.actors[start..end].to_vec()
     }
     fn strain_applies(&self,event:EventId,person:PlayerId,when:StrainWhen,broken_word:Option<&BreakReason>)->bool {
         if when==StrainWhen::Always {return true;}

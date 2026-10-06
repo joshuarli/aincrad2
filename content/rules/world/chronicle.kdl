@@ -15,6 +15,8 @@ chronicle "discovery" {
     actor "explorer"
     decided-by "explorer"
     caused
+    deed "explorer" "discovered"
+    karma "explorer" 5
 }
 
 chronicle "saved" {
@@ -24,6 +26,8 @@ chronicle "saved" {
     actor "rescuer"
     item "weapon" optional=#true
     caused
+    deed "rescuer" "saved-life"
+    karma "rescuer" 80
 }
 
 chronicle "career-change" {
@@ -66,6 +70,8 @@ chronicle "commitment-kept" {
     actor "keeper"
     actors "beneficiaries" max=49
     commitment "promise"
+    deed "keeper" "kept-word"
+    karma "keeper" 10
 }
 
 chronicle "commitment-broken" {
@@ -77,6 +83,8 @@ chronicle "commitment-broken" {
     strain "breaker" "debt" when="debt"
     strain "wronged" "betrayed" when="let-down"
     commitment "promise"
+    deed "breaker" "broken-word"
+    karma "breaker" -40
 }
 chronicle "friend-added" {
     significance 100
@@ -311,15 +319,18 @@ chronicle "last-attack" {
     actor "winner"
     item "reward"
     value "boss" type="boss"
+    deed "winner" "boss-last-attack"
 }
 
 chronicle "boss-cleared" {
     significance 400
-    template "{raiders} stood among those who cleared the floor boss at {loc}."
-    actors "raiders" max=48
+    template "{leader} led the company that brought down the boss at {loc}; {raiders} stood beside them."
+    actor "leader"
+    actors "raiders" max=47 optional=#true
     value "boss" type="boss"
-    decided-by "raiders"
+    decided-by "leader"
     caused
+    deed "leader" "led-boss-clear"
 }
 
 chronicle "intention-change" {
@@ -567,6 +578,8 @@ chronicle "abandoned" {
     actor "deserter"
     value "opponent" type="combatant"
     caused
+    deed "deserter" "abandoned-companions"
+    karma "deserter" -80
 }
 
 chronicle "friendly-fire" {
@@ -583,6 +596,7 @@ chronicle "mercy" {
     actor "spared"
     actor "merciful"
     caused
+    karma "merciful" 30
 }
 
 chronicle "surrender" {
@@ -602,6 +616,8 @@ chronicle "treated" {
     value "wounds-treated" type="number"
     decided-by "medic"
     caused
+    karma "medic" 20
+    deed "medic" "mended-wounds"
 }
 
 chronicle "convalesced" {
@@ -643,4 +659,14 @@ chronicle "floor-reached" {
     actor "pioneer"
     actors "companions" max=47
     value "floor" type="number"
+    deed "pioneer" "first-floor"
+    karma "pioneer" 5
+}
+
+chronicle "fortune" {
+    significance 250
+    template "{who} met a turn of fortune in {loc}: {turn}, with a luck lean of {second} per thousand."
+    actor "who"
+    value "turn" type="fortune"
+    second "lean" type="number"
 }

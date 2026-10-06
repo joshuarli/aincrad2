@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 35;
+pub const PACK_FORMAT: u32 = 36;
 
 #[macro_use]
 pub mod stats;
@@ -79,6 +79,9 @@ pub struct Content {
     pub commitment_kinds: Vec<CommitmentKindDef>,
     pub chronicle_kinds: Vec<ChronicleKindDef>,
     pub chance_rules: Vec<ChanceRuleDef>,
+    pub deeds: Vec<DeedDef>,
+    pub fortunes: Vec<FortuneDef>,
+    pub renown: RenownDef,
     pub storylets: Vec<StoryletDef>,
     pub conditions: Vec<ConditionDef>,
     pub habits: Vec<HabitDef>,
@@ -214,6 +217,7 @@ impl Content {
             commitment_kinds: Vec::new(),
             chronicle_kinds: Vec::new(),
             chance_rules: Vec::new(),
+            deeds: Vec::new(), fortunes:Vec::new(), renown: RenownDef::default(),
             storylets: Vec::new(),
             conditions: Vec::new(),
             habits: Vec::new(),

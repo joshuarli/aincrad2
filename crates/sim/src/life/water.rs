@@ -149,6 +149,7 @@ impl World {
                 // Skill moves the draw toward the rare end: each step of rarity counts for more.
                 .map(|line|(line,u32::try_from(i64::from(line.weight)*1000+mul_div(i64::from(line.weight)*i64::from(rules.rare_shift)*(rarity_of(&content,line.fish) as i64),proficiency,1000)).expect("a catch weight fits"))).collect()
         } else {Vec::new()};
+        let biting:Vec<_>=biting.into_iter().map(|(line,weight)|(line,self.chance_weight(DrawKind::FishKind,id,weight,i32::try_from(mul_div(rarity_of(&content,line.fish) as i64,1000,(a2_content::ItemRarity::ALL.len()-1) as i64)).expect("relative rarity fits")))).collect();
         let total:u32=biting.iter().map(|(_,weight)|*weight).sum();
         if total==0 {self.waters[water.index()].tally.empty+=1;return;}
         let (mut roll,mut drawn)=(rng.range(self,DrawKind::FishKind,id,0,total),None);

@@ -2,6 +2,7 @@
 #![deny(clippy::float_arithmetic)]
 pub mod rng;
 pub mod chance;
+pub mod renown;
 pub mod state;
 pub mod memory;
 pub mod cognition_metrics;

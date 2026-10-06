@@ -179,6 +179,7 @@ impl World {
             FactType::Chest=>index.is_some_and(|i|i<self.content.chests.len()),
             FactType::Trap=>index.is_some_and(|i|i<self.content.traps.len()),
             FactType::Room=>index.is_some_and(|i|i<self.content.hidden_rooms.len()),
+            FactType::Deed=>index.is_some_and(|i|i<self.content.deeds.len()),
             FactType::Dwelling=>index.is_some_and(|i|i<self.content.dwellings.len()),
             FactType::Player=>index.is_some_and(|i|i<self.players.len()),
             FactType::Skill=>index.is_some_and(|i|i<self.content.skills.len()),

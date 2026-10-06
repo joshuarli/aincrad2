@@ -50,7 +50,7 @@ fn property_string<'a>(reader:&Reader<'_>,node:&'a Node,name:&str)->Result<&'a s
     node.prop(name).and_then(|value|value.as_string()).ok_or_else(||reader.source.error(format!("missing string property {name}")))
 }
 fn typed(reader:&Reader<'_>,name:&str)->Result<FactType> {
-    Ok(match name {"location"=>FactType::Location,"item"=>FactType::Item,"boss"=>FactType::Boss,"player"=>FactType::Player,"skill"=>FactType::Skill,"quest"=>FactType::Quest,"phase"=>FactType::Phase,"aspect"=>FactType::Aspect,"trap"=>FactType::Trap,"hidden-room"=>FactType::Room,"bool"=>FactType::Bool,"minutes"=>FactType::Minutes,"level"=>FactType::Level,"yield"=>FactType::Yield,"col"=>FactType::Col,"pattern"=>FactType::Pattern,"time"=>FactType::Time,"occupation"=>FactType::Occupation,"opinion"=>FactType::Opinion,"power"=>FactType::Power,"proficiency"=>FactType::Proficiency,"monster"=>FactType::Monster,"water"=>FactType::Water,"stock"=>FactType::Stock,"chest"=>FactType::Chest,"dwelling"=>FactType::Dwelling,_=>return Err(reader.source.error(format!("unknown fact type {name}")))})
+    Ok(match name {"location"=>FactType::Location,"item"=>FactType::Item,"boss"=>FactType::Boss,"player"=>FactType::Player,"skill"=>FactType::Skill,"quest"=>FactType::Quest,"phase"=>FactType::Phase,"aspect"=>FactType::Aspect,"trap"=>FactType::Trap,"hidden-room"=>FactType::Room,"deed"=>FactType::Deed,"bool"=>FactType::Bool,"minutes"=>FactType::Minutes,"level"=>FactType::Level,"yield"=>FactType::Yield,"col"=>FactType::Col,"pattern"=>FactType::Pattern,"time"=>FactType::Time,"occupation"=>FactType::Occupation,"opinion"=>FactType::Opinion,"power"=>FactType::Power,"proficiency"=>FactType::Proficiency,"monster"=>FactType::Monster,"water"=>FactType::Water,"stock"=>FactType::Stock,"chest"=>FactType::Chest,"dwelling"=>FactType::Dwelling,_=>return Err(reader.source.error(format!("unknown fact type {name}")))})
 }
 fn registry(reader:&Reader<'_>,category:&str,name:String,refs:&mut Vec<String>)->Result<String> {
     if reader.node().prop("retired").and_then(|value|value.as_bool())==Some(true) {return Ok(name);}
@@ -147,7 +147,7 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
             Some(value)=>value.as_bool().ok_or_else(||source.error("optional must be a boolean"))?,
         };
         match child.name() {
-            "significance"|"template"|"magnitude-curve"|"strain"=>continue,
+            "significance"|"template"|"magnitude-curve"|"strain"|"deed"|"karma"|"luck"=>continue,
             "actor"=>roles.push(ChronicleRoleDef {name:name.ok_or_else(||source.error("actor requires a role name"))?,value_type:ChronicleValueType::Id(ChronicleDomain::Person),optional}),
             "actors"=>{
                 let role=name.ok_or_else(||source.error("actors requires a role name"))?;
@@ -200,11 +200,21 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
 }
 
 
-fn chronicle_consequences(source:&SourceNode)->Result<Vec<ChronicleConsequence>> {
+fn chronicle_consequences(source:&SourceNode,ids:&Ids)->Result<Vec<ChronicleConsequence>> {
     let schema=chronicle_schema(source)?;
-    children(&source.node).iter().filter(|node|node.name()=="strain").map(|node|{
-        let role=string(node,0).ok_or_else(||source.error("strain requires an actor role"))?;
-        let role=schema.roles.iter().position(|known|known.name==role).ok_or_else(||source.error(format!("strain names unknown actor role `{role}`")))?;
+    children(&source.node).iter().filter(|node|matches!(node.name(),"strain"|"deed"|"karma"|"luck")).map(|node|{
+        let role=string(node,0).ok_or_else(||source.error(format!("{} requires an actor role",node.name())))?;
+        let role=schema.roles.iter().position(|known|known.name==role).ok_or_else(||source.error(format!("{} names unknown actor role `{role}`",node.name())))?;
+        let role=u8::try_from(role).expect("actor roles fit");
+        if node.name()=="deed" {
+            let name=string(node,1).ok_or_else(||source.error("deed requires a kind"))?;
+            let id=ids.values.get(&("deed".to_owned(),name.to_owned())).ok_or_else(||source.error("unknown deed kind"))?;
+            return Ok(ChronicleConsequence::Deed {role,kind:DeedKindId(*id)});
+        }
+        if matches!(node.name(),"karma"|"luck") {
+            let amount=node.arg(1).and_then(|value|value.as_integer()).and_then(|value|i16::try_from(value).ok()).ok_or_else(||source.error(format!("{} requires a signed amount",node.name())))?;
+            return Ok(if node.name()=="luck" {ChronicleConsequence::Luck {role,amount}} else {ChronicleConsequence::Karma {role,amount}});
+        }
         let cause=string(node,1).and_then(a2_content::stats::StressCause::parse).ok_or_else(||source.error("strain names an unknown stress cause"))?;
         let amount=match node.prop("amount").and_then(|value|value.as_string()) {
             None=>StrainAmount::Rule,Some("value")=>{
@@ -374,13 +384,16 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "rel-rule"=>pack.rel_rules.push(RelRuleDef{id:RelRuleId(r.own()?),name:name()?,trust:r.opt_n("trust")?,affinity:r.opt_n("affinity")?,respect:r.opt_n("respect")?,familiarity:r.opt_n("familiarity")?,memory:r.b("memory")?}),
             "memory"=>pack.memory_kinds.push(MemoryKindDef{id:MemoryKindId(r.own()?),name:name()?}),
             "commitment"=>pack.commitment_kinds.push(CommitmentKindDef{name:name()?,grace_minutes:r.n("grace-minutes")?}),
+            "fortune-kind"=>pack.fortunes.push(FortuneDef {id:FortuneKindId(r.own()?),name:name()?,describe:r.s("describe")?,good:r.b("good")?,weight:r.n("weight")?,col:r.n("col")?,strain:r.n("strain")?,luck:r.n("luck")?}),
+            "deed"=>pack.deeds.push(DeedDef {id:DeedKindId(r.own()?),name:name()?,describe:r.s("describe")?,witness:match r.s("witness")?.as_str() {"all-present"=>DeedWitness::AllPresent,"actors"=>DeedWitness::Actors,_=>return Err(source.error("unknown deed witness rule"))},unit:match r.s("unit")?.as_str() {"event"=>DeedUnit::Event,"value"=>DeedUnit::Value,_=>return Err(source.error("unknown deed count unit"))},every:r.n("every")?,weight:r.n("weight")?,regard:r.n("regard")?,news:Permille::new(r.n("news")?),decay_per_day:r.n("decay-per-day")?}),
+            "renown"=>pack.renown=RenownDef {karma_limit:r.n("karma-limit")?,karma_settle:r.n("karma-settle")?,board_days:r.n("board-days")?,board_size:r.n("board-size")?,board_confidence:r.n("board-confidence")?,brag_confidence:r.n("brag-confidence")?,proposal_weight:r.n("proposal-weight")?,cost_threshold:r.n("cost-threshold")?,envy:r.n("envy")?,failure_strain:r.n("failure-strain")?,refusal_deed:Some(DeedKindId(r.reference("refusal-deed","deed")?)),fortune_odds:r.n("fortune-odds")?},
             "chance-draw"=>{
                 let kind=DrawKind::parse(&name()?).ok_or_else(||source.error("unknown chance draw"))?;
                 let tag=a2_base::rng::RngTag::parse(&r.s("stream")?).ok_or_else(||source.error("unknown chance stream"))?;
                 let good=GoodDraw::parse(&r.s("good")?).ok_or_else(||source.error("unknown favourable draw direction"))?;
-                pack.chance_rules.push(ChanceRuleDef {kind,tag,good});
+                pack.chance_rules.push(ChanceRuleDef {kind,tag,good,lean:r.n("lean")?});
             },
-            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?,consequences:chronicle_consequences(source)?}),
+            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?,consequences:chronicle_consequences(source,ids)?}),
             "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?,many:text(node,"many")}),
             "storylet"=>{
                 // What is recognised in the chronicle is authored in the story pack; the world pack holds only what a person may offer.
@@ -581,6 +594,14 @@ fn warning(source:&SourceNode,message:impl std::fmt::Display) {
 }
 
 pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
+    if nodes.iter().filter(|node|node.category()=="renown").count()>1 {return Err(crate::Error::new("one renown rule table is required"));}
+    if pack.chance_rules.iter().any(|row|row.lean>if row.kind==DrawKind::FortuneKind {167}else{50}) {return Err(crate::Error::new("chance lean exceeds its ceiling"));}
+    if !pack.deeds.is_empty() {
+        if pack.renown.karma_limit<=0||pack.renown.board_days==0||pack.renown.board_size==0||pack.renown.board_confidence>1000||pack.renown.brag_confidence>1000||pack.renown.fortune_odds>1000 {return Err(crate::Error::new("invalid renown rules"));}
+        if pack.deeds.iter().any(|deed|deed.weight==0||deed.every==0||deed.regard.unsigned_abs()>1000) {return Err(crate::Error::new("deeds require positive weight and bounded regard"));}
+        if pack.fortunes.iter().any(|fortune|fortune.weight==0)||[true,false].iter().any(|good|!pack.fortunes.iter().any(|fortune|fortune.good==*good)) {return Err(crate::Error::new("fortunes require positive weights and both directions"));}
+    }
+
     let fail=|message:&str|nodes.first().map_or_else(||Error::new(format!("content: {message}")),|source|source.error(message));
     if nodes.iter().filter(|source|source.category()=="tuning").count()!=1 {return Err(fail("exactly one tuning block is required"));}
     if nodes.iter().filter(|source|source.category()=="population").count()!=1 {return Err(fail("exactly one population block is required"));}
@@ -674,6 +695,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     // one another as they are written, but for the levels of a declared labyrinth, which
     // follow one another as it lists them wherever each is written.
     let mut labyrinth:Vec<_>=pack.locations.iter().filter(|location|location.kind==LocationKind::Labyrinth && !pack.is_retired(location.id)).collect();
+    for kind in &pack.chronicle_kinds {
+        for line in &kind.consequences {if let ChronicleConsequence::Deed {kind:deed,..}=line {
+            if pack.deeds[deed.index()].unit==DeedUnit::Value&&!kind.schema.fields.iter().any(|field|field.slot==ChronicleFieldSlot::Value&&field.value_type==ChronicleValueType::Number) {return Err(fail("a value-counted deed requires a numeric chronicle value"));}
+        }}
+    }
     for def in &pack.labyrinths {
         let slots:Vec<usize>=labyrinth.iter().enumerate().filter(|(_,location)|def.levels.iter().any(|level|level.location==location.id)).map(|(at,_)|at).collect();
         for (slot,level) in slots.into_iter().zip(&def.levels) {labyrinth[slot]=&pack.locations[level.location.index()];}
@@ -719,7 +745,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     }
     for verb in pack.verbs.iter().filter(|def|!pack.is_retired(def.id)) {if verb.describe.is_empty() || verb.resolver.is_empty() || verb.min_minutes>verb.max_minutes || (verb.kind==VerbKind::Action && verb.min_minutes==0) {return Err(fail("verb description, resolver or duration is invalid"));}}
     for fact in pack.facts.iter().filter(|def|!pack.is_retired(def.id)) {if fact.floor>1000 || fact.cap==0 || fact.cap>256{return Err(fail("fact floors require 0..1000 and caps require 1..256"));}
-        if fact.args.iter().any(|argument|!matches!(argument,FactType::Location|FactType::Item|FactType::Boss|FactType::Player|FactType::Skill|FactType::Quest|FactType::Phase|FactType::Aspect|FactType::Monster|FactType::Water|FactType::Stock|FactType::Chest|FactType::Dwelling|FactType::Trap|FactType::Room)){return Err(fail("fact arguments must be typed entity or schema keys"));}
+        if fact.args.iter().any(|argument|!matches!(argument,FactType::Location|FactType::Item|FactType::Boss|FactType::Player|FactType::Skill|FactType::Quest|FactType::Phase|FactType::Aspect|FactType::Monster|FactType::Water|FactType::Stock|FactType::Chest|FactType::Dwelling|FactType::Trap|FactType::Room|FactType::Deed)){return Err(fail("fact arguments must be typed entity or schema keys"));}
         if fact.args.len()>2 {return Err(fail("facts accept at most two arguments"));}}
     let policy_curve=|name:&str|pack.curves.iter().find(|curve|curve.name==name).ok_or_else(||fail("trait policy curve is missing"));
     let potion=policy_curve("policy-potion-by-boldness")?;let retreat=policy_curve("policy-retreat-by-boldness")?;
@@ -771,15 +797,18 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "method"=>&["for","min-minutes","consider","step"],
         "verb"=>&["kind","resolver","describe","min-minutes","max-minutes","fatigue-per-hour","learns","chronicle"],
         "rel-rule"=>&["trust","affinity","respect","familiarity","memory"],
-        "chance-draw"=>&["stream","good"],
-        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by","strain"],
+        "chance-draw"=>&["stream","good","lean"],
+        "fortune-kind"=>&["describe","good","weight","col","strain","luck"],
+        "deed"=>&["describe","witness","unit","every","weight","regard","news","decay-per-day"],
+        "renown"=>&["karma-limit","karma-settle","board-days","board-size","board-confidence","brag-confidence","proposal-weight","cost-threshold","envy","failure-strain","refusal-deed","fortune-odds"],
+        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by","strain","deed","karma","luck"],
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","rung"],
         "template"=>&["text","many"],"storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor","strain"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor","strain","deed","karma","luck"];
     // A population gives each weapon type its own share; an item is of one type.
     let shares=source.category()=="population";
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
@@ -794,7 +823,8 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
             "args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
-            "strain"|"point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
+            "strain"|"luck" if source.category()=="fortune-kind"=>Some(1),
+            "strain"|"deed"|"karma"|"luck"|"point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
             "modifier"=>Some(0),
             "caused"=>Some(0),
             "trait" if source.category()=="population"=>Some(4),
@@ -803,7 +833,8 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
         let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded","cast"];
-        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by","actor","actors","item","commitment","fact","second","decided-by","stream","good"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by","actor","actors","item","commitment","fact","second","decided-by","stream","good","refusal-deed","witness","unit"];
+        if source.category()=="fortune-kind"&&name=="good" {if child.arg(0).and_then(|value|value.as_bool()).is_none(){return Err(source.error("fortune good requires a boolean"));}continue;}
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         // A scale's quantity is what it measures, in words; elsewhere a quantity is a count.
         if (string_fields.contains(&name) || (name=="quantity" && source.category()=="scale")) && (child.entries().iter().filter(|entry|entry.name().is_none()).count()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}

@@ -42,7 +42,8 @@ spelled!(
         Collapse => "collapse",
         Stranger => "stranger",
         Meeting => "meeting",
-        Gossip => "gossip"
+        Gossip => "gossip",
+        Fortune => "fortune", FortuneKind => "fortune-kind", FortuneChoice => "fortune-choice"
     }
 );
 spelled!(
@@ -50,7 +51,7 @@ spelled!(
     GoodDraw { Success => "success", Failure => "failure", Higher => "higher", Lower => "lower", Choice => "choice" }
 );
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ChanceRuleDef { pub kind: DrawKind, pub tag: RngTag, pub good: GoodDraw }
+pub struct ChanceRuleDef { pub kind: DrawKind, pub tag: RngTag, pub good: GoodDraw, pub lean:u16 }
 impl crate::Content {
     pub fn chance_rule(&self, kind: DrawKind) -> &ChanceRuleDef {
         self.chance_rules.iter().find(|rule| rule.kind == kind).unwrap_or_else(|| panic!("missing chance rule {}", kind.name()))

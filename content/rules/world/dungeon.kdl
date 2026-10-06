@@ -140,6 +140,7 @@ chronicle "trap-spotted" {
     template "{spotters} saw the {trap} at {loc} before anyone stepped in it."
     actors "spotters" max=64
     value "trap" type="trap"
+    luck "spotters" 50
 }
 
 chronicle "trap-disarmed" {
@@ -154,6 +155,7 @@ chronicle "trap-sprung" {
     template "{victim} did not see the {trap} at {loc}, and it took them."
     actor "victim"
     value "trap" type="trap"
+    luck "victim" -100
 }
 
 chronicle "room-found" {

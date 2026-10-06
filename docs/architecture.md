@@ -607,9 +607,10 @@ element size plus nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | 3,072 B inline after domain grouping (previously 3,064 B): body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
+| Core `Player` | 3,248 B inline after renown (3,072 B after domain grouping): body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
 | Episode attribution | `EpisodeAttribution` is 40 B, inside the 88 B `Activity`; the cause `EventId` list is separately counted at capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus the review day |
+| Renown | 176 B inline: signed karma and recovery ceiling (4 B), eight optional fortune receipts of 12 B (96 B), receipt cursor, and three vector handles for objective deed counts, floors where the person read their own posted name, and per-town publication receipts. Deed counts use 4 B per authored kind, allocated on the first deed; named floors use 1 B per encountered floor and publication receipts use 8 B per read town. Deed and luck beliefs use the existing bounded belief storage, each capped at 24. Registry board history is world-owned: 32 B per board plus 20 B per posted name at its authored bound; all capacities are counted |
 | Paid knowledge sales | `KnowledgeSales { week, count }`, 8 B inline, no heap |
 | Recent shock | `ShockStatus { event, time }` is 8 B; its `Option` is 12 B, inline in the mind, no heap |
 | Causal references | Per person, one optional decision event and three optional `(GoalKindId, EventId)` pairs, 44 B on the 64-bit target; held in two world-owned vectors indexed by `PlayerId`, with vector capacity counted |
@@ -629,7 +630,7 @@ element size plus nested owned allocations.
 | Followed lots | `Larder.lots`: a vector of `LotHeld` (a lot and how many of it the pantry holds), 8 B each, at most 12: 96 B of backing plus the 24 B handle inline. The world keeps one 20 B `Lot` for each count it follows (kind, grade, count, the event that tells its making or its catch, and the lot its main ingredient was taken from). Kept for the telling: no rule reads it and no view shows it |
 | Day marks | `Vec<DayMark>`: 8 B each (the day, the level, the states held and the purse), one for each day a person was asked what to do on, with room taken 32 marks at a time: 2,920 B after a year of days, plus the 24 B handle inline |
 | Home and nerve | `Home { dwelling, heir }` is 12 B inline with no heap. `Nerve { stress, leisure }` is 152 B inline, including the existing 144 B `Leisure`, stress and alignment padding. It keeps mourning and withdrawal days and the existing bounded pastime, lifestyle and earning vectors. Collection backing and limits are unchanged. Grouping raises `Player` by 8 B of padding on this target and adds no heap allocation |
-| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Activity` is 96 B with them; both references are counted within the grouped `Player`'s 3,072 B inline size. The expedition itself is world-owned |
+| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Activity` is 96 B with them; both references are counted within the grouped `Player`'s 3,248 B inline size. The expedition itself is world-owned |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
 Measured with pinned `nightly-2026-09-15` (`rustc 1.100.0-nightly`,

@@ -55,13 +55,14 @@ pub fn capture(world: &World) {
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids,
-        standing:crate::state::CommitmentHistory {commitments,messages}, locations, bosses, floors, market, queue, chronicle: _, decision_events, goal_events,
+        standing:crate::state::CommitmentHistory {commitments,messages}, locations, bosses, floors, market, queue, chronicle: _, registries, decision_events, goal_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
         waters, chests, batches, dwellings, weather: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
+        + table(registries, |board| vec_backing(&board.names))
         + table(players, player_backing)
         + table(items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))
         + table(parties, |party| {
@@ -171,7 +172,7 @@ fn player_backing(player: &Player) -> u64 {
         episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {injuries,build}, nerve:crate::life::leisure::Nerve {stress:_,leisure},
         wake_gen: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
-        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
+        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
         making, larder, home, apothecary, medicine: _, days,
     } = player;
@@ -179,6 +180,7 @@ fn player_backing(player: &Player) -> u64 {
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
         + tree_backing(traits) + tree_backing(base_traits) + tree_backing(trait_drift)
         + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
+        + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)
         + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs)
         + table(relations, |relation| vec_backing(&relation.memories))
         + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
@@ -319,7 +321,7 @@ fn content_backing(content: &Content) -> u64 {
         retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
-        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, storylets, templates, names,
+        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
@@ -369,6 +371,8 @@ fn content_backing(content: &Content) -> u64 {
         + table(commitment_kinds, commitment_kind_def_backing)
         + table(chronicle_kinds, chronicle_kind_def_backing)
         + vec_backing(chance_rules)
+        + table(fortunes, |fortune| string_backing(&fortune.name)+string_backing(&fortune.describe))
+        + table(deeds, |deed| string_backing(&deed.name)+string_backing(&deed.describe))
         + table(storylets, storylet_def_backing)
         + table(conditions, condition_def_backing)
         + table(habits, habit_def_backing)
@@ -1214,7 +1218,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3072,232,136,36,144,112,2,6,4,8,20),"a person is 3,072 B, including 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3248,232,136,36,144,112,2,6,4,8,20),"a person is 3,248 B, including 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
     }
 
     #[test]

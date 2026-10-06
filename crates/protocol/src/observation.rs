@@ -216,7 +216,14 @@ contract! {
         pub next_action: Option<Action>,
     }
 
+    #[serde(rename_all="kebab-case")]
+    #[derive(Copy)]
+    pub enum FameRung {Unknown,HeardOfHere,KnownOnFloor,KnownEverywhere}
+    pub struct RegistryEntry {pub person:PlayerId,pub deed:DeedKindId,pub count:i32}
+    pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>}
     pub struct SelfStatus {
+        pub fame_rung:FameRung,
+        pub registry:Option<RegistryStatus>,
         pub id: PlayerId,
         pub name: String,
         pub alive: bool,
@@ -347,6 +354,7 @@ contract! {
     #[serde(rename_all = "kebab-case")]
     pub enum BeliefSource {
         Observed,
+        Registry {location:LocationId},
         Told { source: PlayerId },
         Guide { author: PlayerId, item: ItemId },
     }

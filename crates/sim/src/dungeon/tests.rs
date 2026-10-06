@@ -262,3 +262,10 @@ fn walking_in_and_exploring_are_how_a_dungeon_is_met_through_the_ordinary_verbs(
     assert_eq!((kept.tally.sprung,kept.tally.finds),(1,1));
     world.validate_invariants().unwrap();
 }
+
+#[test]
+fn bad_luck_does_not_hide_a_trap_the_person_already_knows_is_set() {
+    let mut content=dungeon_content(1);content.renown.karma_limit=1000;trap(&mut content,TrapKind::Dart,400);
+    let mut world=afield(&content);world.players[0].renown.karma=-1000;world.learn_dungeon(P,FactName::TrapSet,DART.0);
+    assert_eq!(sprung_of_400(&world,false),0);
+}

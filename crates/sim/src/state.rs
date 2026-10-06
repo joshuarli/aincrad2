@@ -97,6 +97,7 @@ pub struct Player {
     pub base_traits:BTreeMap<TraitId,Permille>, pub trait_drift:BTreeMap<TraitId,a2_base::Signed>, pub pending_drift:BTreeMap<TraitId,i16>,
     pub drift_week:BTreeMap<TraitId,DriftWeek>, pub drift_week_day:u32, pub wealth_loss_active:bool,
     pub knowledge_sales:KnowledgeSales,
+    pub renown:crate::renown::Renown,
     pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     /// Where they have stood and the ways they have seen: kept for good, and no belief.
     pub map:crate::map::Map,

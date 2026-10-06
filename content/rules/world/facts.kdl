@@ -216,3 +216,31 @@ fact "boss-fallen" {
     lie-allowed #false
     track #true
 }
+
+fact "deed" {
+    truth "none"
+    args "player" "deed"
+    value "yield"
+    secrecy 0
+    news 900
+    floor 100
+    cap 24
+    decay-per-day 0
+    price 0
+    lie-allowed #true
+    track #true
+}
+
+fact "luck" {
+    truth "none"
+    args "player"
+    value "opinion"
+    secrecy 0
+    news 550
+    floor 100
+    cap 24
+    decay-per-day 25
+    price 0
+    lie-allowed #true
+    track #true
+}
