@@ -37,11 +37,11 @@ fn calc(lines: &[Line], source: Source<'_>, accounts: &Accounts, links: &dyn Lin
     let mut out = String::from("<ol>");
     for line in lines.iter().filter(|line| line.stage != "event") {
         let label = explain::stage_concept(line.stage).map_or_else(|| escape(line.stage), |concept| word(links, concept, line.stage));
-        write!(out, "<li data-event=\"{}\"><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.event.0, line.stage, calc_line(line, source, accounts, links)).expect("string write");
+        write!(out, "<li><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.stage, calc_line(line, source, accounts, links)).expect("string write");
     }
     out.push_str("</ol><ul class=\"caused\">");
     for line in lines.iter().filter(|line| line.stage == "event") {
-        write!(out, "<li data-event=\"{}\">{}</li>", line.event.0, calc_line(line, source, accounts, links)).expect("string write");
+        write!(out, "<li>{}</li>", calc_line(line, source, accounts, links)).expect("string write");
     }
     out.push_str("</ul>");
     out

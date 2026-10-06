@@ -773,7 +773,7 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
         }
     };
     let family = |mention: Mention| match mention {
-        Mention::Combatant(_) | Mention::Species(_) | Mention::Equipment { .. } | Mention::Outsider(_) => "entity",
+        Mention::Combatant(_) | Mention::Species(_) | Mention::Equipment { .. } | Mention::Consumable(_) | Mention::Outsider(_) => "entity",
         Mention::Status(_) => "status", Mention::Wound(_) => "wound", Mention::Part { .. } => "part", Mention::Ability(_) => "ability", Mention::Gauge(_) => "gauge",
         Mention::Stat(_) => "stat", Mention::Channel(_) => "channel", Mention::Family(_) => "family", Mention::Cue(_) => "cue", Mention::Attribute(_) => "attribute",
         Mention::Capacity(_) => "capacity", Mention::Stance(_) => "stance", Mention::Prosthetic(_) => "prosthetic", Mention::Fact(_) => "fact", Mention::Concept(_) => "concept",

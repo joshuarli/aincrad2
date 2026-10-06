@@ -26,15 +26,13 @@ phrase "left" {
     text "{actor} was out of the fight."
 }
 phrase "caught" {
-    text "{actor} tried to run, and {by} was on {actor.them} before {actor.they} had gone three steps."
-    text "{by} cut off {actor}'s escape."
-    text "{actor} turned to go, and found {by} already in the way."
-    text "{by} would not let {actor} leave."
-    text "{actor} broke for open ground and {by} was faster."
-    text "There was no outrunning {by}: {actor} had to turn and face it again."
-    text "{actor} got four strides. {by} needed three."
-    text "{by} was between {actor} and anywhere else."
-    text "{actor} looked for a way out, and {by} closed it."
+    text "{actor} tried to flee, but {by} caught {actor.them}."
+    text "{actor} made a break for it; {by} caught {actor.them}."
+    text "{by} stopped {actor} from getting away."
+}
+phrase "caught" when="count-at-least=2" {
+    text "{actor} tried to flee again, but {by} caught {actor.them} again."
+    text "{actor} made another break for it; {by} caught {actor.them} again."
 }
 phrase "routed" {
     text "{actor}'s nerve broke."
@@ -185,9 +183,8 @@ phrase "recall-scarred" {
     text "{actor} carried an old loss into it, one that no rest would mend."
 }
 phrase "recall-wound" {
-    text "{actor} had gone into it with {actor.their} {part} still not right from an earlier fight."
-    text "{actor}'s {part} had not mended from the last time when this began."
-    text "The {part} {actor} took into it was already hurt."
+    text "The {wound} in {actor}'s {part} had not healed since an earlier fight."
+    text "{actor} brought the old {wound} in {actor.their} {part} into this fight."
 }
 phrase "recall-survivor" {
     text "{actor} had come through worse than this once, and been marked by it."

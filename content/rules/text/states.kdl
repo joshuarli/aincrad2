@@ -143,39 +143,37 @@ phrase "gauge-changed" when="ability=rally" {
     text "{actor} stood a little straighter; {actor.their} {gauge} went from {from} to {to}."
 }
 phrase "morale-state-changed" {
-    text "{actor}'s nerve shifted."
+    text "{actor}'s morale became {morale}."
 }
 phrase "moved" {
-    text "{actor} moved."
-    text "{actor} shifted ground."
-    text "{actor} changed position."
+    text "{actor} changed position from band {from} to band {to}."
 }
 phrase "moved" when="ability=advance" {
-    text "{actor} came forward."
-    text "{actor} closed the distance."
-    text "{actor} stepped up to meet them."
-    text "{actor} moved up into the line."
+    text "{actor} came forward from band {from} to band {to}."
+    text "{actor} closed the distance, from band {from} to band {to}."
+    text "{actor} stepped up to meet them, from band {from} to band {to}."
+    text "{actor} moved up into the line, from band {from} to band {to}."
 }
 phrase "moved" when="ability=withdraw" {
-    text "{actor} fell back."
-    text "{actor} gave ground."
-    text "{actor} drew off a few paces."
+    text "{actor} fell back from band {from} to band {to}."
+    text "{actor} gave ground, moving from band {from} to band {to}."
+    text "{actor} drew off from band {from} to band {to}."
 }
 phrase "moved" when="ability=disengage" {
-    text "{actor} backed carefully out of reach."
-    text "{actor} worked {actor.their} way clear of the press."
+    text "{actor} backed carefully out of reach, from band {from} to band {to}."
+    text "{actor} worked {actor.their} way clear of the press, from band {from} to band {to}."
 }
 phrase "moved" when="ability=advance species=great-wolf" {
-    text "{actor} padded closer."
-    text "{actor} came on, low to the ground."
-    text "{actor} circled in."
-    text "{actor} slunk forward, hackles up."
+    text "{actor} padded closer, from band {from} to band {to}."
+    text "{actor} came on, low to the ground, from band {from} to band {to}."
+    text "{actor} circled in from band {from} to band {to}."
+    text "{actor} slunk forward, hackles up, from band {from} to band {to}."
 }
 phrase "moved" when="ability=advance species=kobold" {
-    text "{actor} came on."
-    text "{actor} scuttled forward."
-    text "{actor} shouldered up into the line."
-    text "{actor} advanced, hissing."
+    text "{actor} came on from band {from} to band {to}."
+    text "{actor} scuttled forward from band {from} to band {to}."
+    text "{actor} shouldered up into the line, from band {from} to band {to}."
+    text "{actor} advanced, hissing, from band {from} to band {to}."
 }
 phrase "engaged" {
     text "{actor} closed with {target}."
@@ -184,7 +182,7 @@ phrase "disengaged" {
     text "{actor} broke away from {target}."
 }
 phrase "item-used" {
-    text "{actor} used something from {actor.their} pack."
+    text "{actor} used the {consumable}."
 }
 phrase "treated" {
     text "{by} tended {actor}."
