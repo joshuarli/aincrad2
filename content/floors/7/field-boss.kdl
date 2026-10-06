@@ -1,0 +1,206 @@
+// Imported from content cards.
+// Sunscale Crocodile, the field boss of floor 7, whose fall opens the way into its labyrinth. Sunscale Crocodile is a broad river hunter with pale armor plates along its head. A line of old drag marks ends at the black ledge above the cove.
+
+world {
+    pattern "Cove Mouth" {
+    }
+
+    pattern "Sandbar Roll" {
+    }
+
+    pattern "The Sunlit Jaw Lift" {
+    }
+
+    boss "Sunscale Crocodile" {
+        location "Smuggler's Cove"
+        sentinel "Mudjaw Crocodile"
+        reward "Sunscale Cove Maul"
+        recommended-power 5600
+        xp 2000
+        col 22400
+        raid-min-level 31
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Cove Mouth" hp=3080
+        phase 2 below-hp=450 pattern="Sandbar Roll" hp=2520
+    }
+}
+
+battle {
+    cue "sunscale-crocodile-ledge-mouth-bite-first-sign"
+    cue "sunscale-crocodile-ledge-mouth-bite-tell-clear"
+    cue "sunscale-crocodile-tidepool-roll-first-sign"
+    cue "sunscale-crocodile-tidepool-roll-tell-clear"
+    cue "sunscale-crocodile-sandbar-tail-first-sign"
+    cue "sunscale-crocodile-sandbar-tail-tell-clear"
+    cue "sunscale-crocodile-cove-wall-brace-first-sign"
+    cue "sunscale-crocodile-cove-wall-brace-tell-clear"
+    cue "sunscale-crocodile-false-head-lift-tell-clear"
+
+    // The broad head rises above the beach's black ledge before the jaws pierce the guard of a fighter below it.
+    ability "sunscale-crocodile-ledge-mouth-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="sunscale-crocodile-ledge-mouth-bite-first-sign" specificity=1
+        telegraph at=9 cue="sunscale-crocodile-ledge-mouth-bite-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // A head dragged along the tide-pool edge leads into a biting roll that throws the caught fighter away from the rock.
+    ability "sunscale-crocodile-tidepool-roll" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="sunscale-crocodile-tidepool-roll-first-sign" specificity=1
+        telegraph at=23 cue="sunscale-crocodile-tidepool-roll-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Turning its head toward the beach's far side, the crocodile brings its pointed tail across one sandbar approach.
+    ability "sunscale-crocodile-sandbar-tail" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="pierce"
+        telegraph at=0 cue="sunscale-crocodile-sandbar-tail-first-sign" specificity=1
+        telegraph at=11 cue="sunscale-crocodile-sandbar-tail-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Sand stirs beside the jaw before a braced body sweep catches those along the cove wall and can unsettle their feet.
+    ability "sunscale-crocodile-cove-wall-brace" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="sunscale-crocodile-cove-wall-brace-first-sign" specificity=1
+        telegraph at=17 cue="sunscale-crocodile-cove-wall-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The supposed head lift resembles the ledge bite at first; the story then puts the jaw low, sweeping across a nearby fighter.
+    ability "sunscale-crocodile-false-head-lift" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="sunscale-crocodile-ledge-mouth-bite-first-sign" specificity=1
+        telegraph at=9 cue="sunscale-crocodile-false-head-lift-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "sunscale-crocodile-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "sunscale-crocodile-ledge-mouth-bite"
+        grants "sunscale-crocodile-tidepool-roll"
+        grants "sunscale-crocodile-sandbar-tail"
+        grants "sunscale-crocodile-cove-wall-brace"
+        grants "sunscale-crocodile-false-head-lift"
+    }
+
+    equipment "sunscale-crocodile-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "sunscale-crocodile-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    // The pool empties around its jaw before the bite; leave the wet shelf instead of climbing the ledge.
+    species "sunscale-crocodile" body="lizard" doctrine="bold" bulk=3900 tags="beast lizard boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3333
+        scale "blood" 2499
+        scale "shock" 1666
+        scale "poise" 1666
+        natural "sunscale-crocodile-weapon-1"
+        natural "sunscale-crocodile-weapon-2"
+        natural "sunscale-crocodile-hide"
+        ability "advance"
+    }
+
+    // Holds the cove mouth with its jaws above the tide line and lunges at anyone leaving the rock shelf.
+    doctrine "sunscale-crocodile-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sunscale-crocodile-tidepool-roll" target="highest(threat)"
+        rule do="sunscale-crocodile-ledge-mouth-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Turns through the tide pool with its tail low, forcing raiders to choose between sand and water.
+    doctrine "sunscale-crocodile-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sunscale-crocodile-sandbar-tail" target="highest(threat)"
+        rule do="sunscale-crocodile-cove-wall-brace"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Sunscale Crocodile" species="sunscale-crocodile" sentinel="mudjaw-crocodile" {
+        phase below=1000 doctrine="sunscale-crocodile-phase-1"
+        phase below=450 doctrine="sunscale-crocodile-phase-2" adds=1 status="berserk"
+        pattern "Cove Mouth" tag="cove-mouth"
+        pattern "Sandbar Roll" tag="sandbar-roll"
+        pattern "The Sunlit Jaw Lift" tag="the-sunlit-jaw-lift"
+        drop part="head" item="Sunscale Jawplate"
+    }
+}
+
+text {
+    term "cue" "sunscale-crocodile-ledge-mouth-bite-first-sign" "the broad head rising above the black ledge"
+    term "cue" "sunscale-crocodile-ledge-mouth-bite-tell-clear" "ledge mouth bite"
+    term "cue" "sunscale-crocodile-tidepool-roll-first-sign" "the head dragging across the split-rock beach and narrow tide pool"
+    term "cue" "sunscale-crocodile-tidepool-roll-tell-clear" "tidepool roll"
+    term "cue" "sunscale-crocodile-sandbar-tail-first-sign" "the head turning toward the far side of the split-rock beach and narrow tide pool"
+    term "cue" "sunscale-crocodile-sandbar-tail-tell-clear" "sandbar tail"
+    term "cue" "sunscale-crocodile-cove-wall-brace-first-sign" "loose grit lifting beside the head in the split-rock beach and narrow tide pool"
+    term "cue" "sunscale-crocodile-cove-wall-brace-tell-clear" "cove wall brace"
+    term "cue" "sunscale-crocodile-false-head-lift-tell-clear" "false head lift"
+    term "ability" "sunscale-crocodile-ledge-mouth-bite" "ledge mouth bite"
+    term "ability" "sunscale-crocodile-tidepool-roll" "tidepool roll"
+    term "ability" "sunscale-crocodile-sandbar-tail" "sandbar tail"
+    term "ability" "sunscale-crocodile-cove-wall-brace" "cove wall brace"
+    term "ability" "sunscale-crocodile-false-head-lift" "false head lift"
+    term "equipment" "sunscale-crocodile-weapon-1" "jaws"
+    term "equipment" "sunscale-crocodile-weapon-2" "tail"
+    term "species" "sunscale-crocodile" "sunscale crocodile" plural="sunscale crocodiles"
+}

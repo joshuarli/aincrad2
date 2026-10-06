@@ -1,70 +1,95 @@
 // Imported from content cards.
-// Razor-Claw Crab. Razor-Claw Crab belongs to the crab family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+// Razor-Claw Crab. Razor Claw Crab is a long-legged crab with a thin shell and blade-edged claws with a bright groove across each claw tip easy to spot. In Palm Shore, the bait basket cut comes before it gives ground.
 
 world {
     monster "Razor-Claw Crab" {
         level 33
-        col-min 838
-        col-max 1676
-        drop "Crocodile Tooth" chance=650 quantity=1
+        col-min 883
+        col-max 1133
+        drop "Tide Shell" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "false-jaw-puffs"
+    cue "razor-claw-crab-opening-sign"
+    cue "razor-claw-crab-strike-showing"
+    cue "razor-claw-crab-second-shift"
 
-    // believed fireball spit
-    ability "false-aghiera-fireball" tags="melee heavy fire natural" {
+    // Razor Claw Crab cuts sideways at the hand holding a bait basket.
+    ability "razor-claw-crab-bait-basket-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=27 resolve=2 recovery=35
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2850 accuracy=1 channel="fire" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "burning" ticks=45
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="wyrm-throat-swells" specificity=1
-        telegraph at=17 cue="false-jaw-puffs" specificity=3
+        telegraph at=0 cue="razor-claw-crab-opening-sign" specificity=1
+        telegraph at=9 cue="razor-claw-crab-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "razor-claw-crab-claw" slot="jaws" natural=#true {
-        weapon family="mandible" power=5 channel="blunt" penetration=80 hands=0
+    // Razor Claw Crab crosses two tide pools in three quick steps and turns to face the pursuer.
+    ability "razor-claw-crab-three-pool-turn" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=2 channel="slash"
+        telegraph at=0 cue="razor-claw-crab-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "razor-claw-crab-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "false-aghiera-fireball"
+        grants "razor-claw-crab-bait-basket-cut"
+        grants "razor-claw-crab-three-pool-turn"
+    }
+
+    equipment "razor-claw-crab-weapon-2" slot="natural" natural=#true {
+        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "razor-claw-crab-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 8
+            protection "slash" 6
             protection "pierce" 5
-            protection "blunt" 8
+            protection "blunt" 7
             protection "fire" 1
         }
     }
 
-    // Watch false aghiera fireball: its late tell is the safest moment to commit a dodge or counter.
-    species "razor-claw-crab" body="turtle" doctrine="bold" bulk=1500 tags="turtle bruiser" mirrors-monster="Razor-Claw Crab" {
-        attribute "might" 13
-        attribute "agility" 11
-        attribute "endurance" 11
-        attribute "perception" 11
+    // The Razor Claw Crab gives no loud warning; a change in a bright groove across each claw tip is enough to call the bait basket cut.
+    species "razor-claw-crab" body="turtle" doctrine="support" bulk=1400 tags="beast turtle skirmisher" mirrors-monster="Razor-Claw Crab" {
+        attribute "might" 12
+        attribute "agility" 14
+        attribute "endurance" 13
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "razor-claw-crab-claw"
+        natural "razor-claw-crab-weapon-1"
+        natural "razor-claw-crab-weapon-2"
         natural "razor-claw-crab-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "false-jaw-puffs" "the cheeks seeming to tighten for a single projectile"
-    term "ability" "false-aghiera-fireball" "believed fireball spit"
-    term "equipment" "razor-claw-crab-claw" "claw"
-    term "species" "razor-claw-crab" "razor-claw crab" plural="razor-claw crabs"
+    term "cue" "razor-claw-crab-opening-sign" "a bright groove across each claw tip"
+    term "cue" "razor-claw-crab-strike-showing" "bait-basket cut"
+    term "cue" "razor-claw-crab-second-shift" "the razor claw crab shifting toward palm shore"
+    term "ability" "razor-claw-crab-bait-basket-cut" "bait basket cut"
+    term "ability" "razor-claw-crab-three-pool-turn" "three pool turn"
+    term "equipment" "razor-claw-crab-weapon-1" "claws"
+    term "equipment" "razor-claw-crab-weapon-2" "stone fists"
+    term "species" "razor-claw-crab" "razor-claw crab" plural="razor claw crabs"
 }

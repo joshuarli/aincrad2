@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 8 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Frieven Outer Bough Room" {
+    location "Frieven"
+    rung "let-room"
+    rent-weekly 4831
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the outer platform has a view across the ring of water below town."
+    drawback "The platform creaks under a crowded step and rain reaches the bed nearest the window."
+}
+
+dwelling "Frieven Silk Mender Loft" {
+    location "Frieven"
+    rung "let-room"
+    rent-weekly 5636
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "The silk mender keeps a loft above the drying lines and leaves a clear path to the ladder."
+    drawback "Wet silk hangs over the ladder whenever the weather turns."
+}
+
+dwelling "Frieven Fork Window Room" {
+    location "Frieven"
+    rung "let-room"
+    rent-weekly 6441
+    beds 2
+    comfort 3
+    feature "view"
+    feature "bench"
+    furnish-slots 4
+    describe "Two beds fit beside a fork in the town tree, where branches screen the wind."
+    drawback "The wind shakes the shutters and drops small bark chips onto the sill."
+}
+
+dwelling "Frieven Nut Catcher Room" {
+    location "Frieven"
+    rung "let-room"
+    rent-weekly 7247
+    beds 3
+    comfort 4
+    feature "larder"
+    furnish-slots 5
+    describe "A nut catcher rents a room over a basket rack and keeps a larder shelf for travelers."
+    drawback "The baskets are emptied at dusk and rolled across the floor."
+}
+
+dwelling "Sluve Bridge Keeper Room" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 8052
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A bridge keeper rents two beds near the guarded crossing and offers a hot wash after a wet walk."
+    drawback "The guard changes at first light and speaks from the bridge landing."
+}
+
+dwelling "Sluve Resin Carver Loft" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 8857
+    beds 2
+    comfort 3
+    feature "bench"
+    feature "view"
+    furnish-slots 4
+    describe "The carver’s spare loft has a bench and a narrow view of the amber trees."
+    drawback "Resin smoke from the workroom seeps through the floorboards."
+}
+
+dwelling "Sluve Mushroom Shelf Room" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 9663
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A quiet room sits above a shelf where oyster mushrooms are dried in woven trays."
+    drawback "The trays must be turned twice a day and scent the whole stair."
+}
+
+dwelling "Sluve Raised Root Room" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 10468
+    beds 3
+    comfort 4
+    feature "larder"
+    feature "dock"
+    furnish-slots 5
+    describe "A room raised over the flooded ground has a larder and a small landing for a boat."
+    drawback "The landing rises and falls with the water and knocks against its posts."
+}
+
+dwelling "Frieven Three Bough House" {
+    location "Frieven"
+    rung "lease"
+    rent-weekly 29192
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "forge"
+    feature "bench"
+    furnish-slots 6
+    describe "Three joined platforms make a six-bed common house with a kitchen and forge for a company hall."
+    drawback "The forge smoke drifts across the bridges and the floor ropes need regular tightening."
+}
+
+dwelling "Sluve Upper Cask House" {
+    location "Sluve"
+    rung "lease"
+    rent-weekly 34225
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "A broad tree house above the managed roots has a cellar and larder for shared stores."
+    drawback "Every cask must be hauled up a long ladder and the trunk flexes under the load."
+}
+
+dwelling "Frieven Iron Landing House" {
+    location "Frieven"
+    rung "lease"
+    rent-weekly 39258
+    beds 6
+    comfort 3
+    feature "shopfront"
+    feature "view"
+    feature "stable"
+    furnish-slots 6
+    describe "A six-bed house stands at a wide landing with a shopfront and a clear bridge to the town ring."
+    drawback "Town traffic uses the landing as a turning place from dawn onward."
+}
+
+dwelling "Sluve Resin Court House" {
+    location "Sluve"
+    rung "lease"
+    rent-weekly 44291
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "curing-rack"
+    feature "garden"
+    furnish-slots 6
+    describe "A house at the glade edge has a kitchen, curing rack and private yard for a company’s gear."
+    drawback "The yard floor sticks to boots when the resin runs after warm rain."
+}
+

@@ -1,63 +1,73 @@
 // Imported from content cards.
-// Block Warden. Block Warden belongs to the golem family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Block Warden. Block Warden moves through Mason Vault with a row of five pale studs along the pick haft exposed. It uses the high pick feint when a traveler enters reach.
 
 world {
     monster "Block Warden" {
         level 30
-        col-min 524
-        col-max 1572
-        drop "Cliff Vulture Quill" chance=450 quantity=1
+        col-min 560
+        col-max 780
+        drop "Warden Joint Pin" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "cube-rotation-starts"
-    cue "cube-edge-level"
+    cue "block-warden-opening-sign"
+    cue "block-warden-strike-showing"
+    cue "block-warden-second-shift"
 
-    // rotating edge sweep
-    ability "cube-edge-sweep" tags="melee area blunt natural" {
-        intent "damage" "area"
-        phases startup=24 resolve=3 recovery=35
-        cost stamina=16
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1450 accuracy=-4 channel="blunt" {
-            on-hit {
-                effect "push" bands=1
-            }
-        }
-        telegraph at=0 cue="cube-rotation-starts" specificity=1
-        telegraph at=15 cue="cube-edge-level" specificity=3
+    // Block Warden shows the pick high, then jabs toward the inside of a shield.
+    ability "block-warden-high-pick-feint" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="block-warden-opening-sign" specificity=1
+        telegraph at=9 cue="block-warden-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "block-warden-fist" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "cube-edge-sweep"
+    // Block Warden leaves an empty lane beside the wall and strikes the pursuer who takes it.
+    ability "block-warden-wall-lane-jab" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="block-warden-second-shift" specificity=1
+        cooldown 120
     }
 
-    // Watch cube edge sweep: its late tell is the safest moment to commit a dodge or counter.
-    species "block-warden" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Block Warden" {
-        attribute "might" 13
-        attribute "agility" 11
-        attribute "endurance" 13
-        attribute "perception" 11
+    equipment "block-warden-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="war-pick" power=4 channel="pierce" penetration=220 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "block-warden-high-pick-feint"
+        grants "block-warden-wall-lane-jab"
+    }
+
+    // The high pick feint has a small warning: a row of five pale studs along the pick haft turns toward the person standing nearest Mason Vault.
+    species "block-warden" body="humanoid" doctrine="opportunist" bulk=920 tags="humanoid ambusher" mirrors-monster="Block Warden" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "block-warden-fist"
-        natural "fists"
-        carries "mason-bracers"
+        carries "block-warden-weapon-1"
+        carries "redscale-vest"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "cube-rotation-starts" "one carved face beginning a slow rotation"
-    term "cue" "cube-edge-level" "a long stone edge leveling at chest height"
-    term "ability" "cube-edge-sweep" "rotating edge sweep"
-    term "equipment" "block-warden-fist" "stone limb"
+    term "cue" "block-warden-opening-sign" "a row of five pale studs along the pick haft"
+    term "cue" "block-warden-strike-showing" "high-pick feint"
+    term "cue" "block-warden-second-shift" "the block warden shifting toward mason vault"
+    term "ability" "block-warden-high-pick-feint" "high pick feint"
+    term "ability" "block-warden-wall-lane-jab" "wall lane jab"
+    term "equipment" "block-warden-weapon-1" "war pick"
     term "species" "block-warden" "block warden" plural="block wardens"
 }

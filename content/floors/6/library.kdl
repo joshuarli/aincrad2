@@ -203,7 +203,7 @@ chest "mason-vault-socket-chest" {
 }
 
 chest "pentagon-leather-case" {
-    location "Pentagonal Labyrinth"
+    location "Pentagonal Labyrinth Level 2"
     describe "A leather pattern case occupies the triangular gap where two wall linings fail to meet."
     searching-min 620
     book "Leather off the Stone"
@@ -211,7 +211,7 @@ chest "pentagon-leather-case" {
 }
 
 chest "vault-line-box" {
-    location "Pentagonal Labyrinth"
+    location "Pentagonal Labyrinth Level 3"
     describe "The surveyor's line box is concealed inside a long wooden measuring frame hung against the ceiling."
     searching-min 710
     book "The Plumb Line and the Rod"
@@ -227,7 +227,7 @@ chest "gale-cleft-cedar-chest" {
 }
 
 chest "mason-angle-coffer" {
-    location "Pentagonal Labyrinth"
+    location "Pentagonal Labyrinth Level 4"
     describe "The angle pin lies below a row of ordinary pins in a coffer whose bottom is thicker than its sides."
     searching-min 800
     key "Vault Angle Pin"
@@ -235,7 +235,7 @@ chest "mason-angle-coffer" {
 }
 
 chest "the-last-gauge-box" {
-    location "Pentagonal Labyrinth"
+    location "Pentagonal Labyrinth Level 5"
     describe "A narrow box sits in the dead space behind the final measuring pillar before the court approach."
     searching-min 940
     gear "Tail Collar Maul"

@@ -1,62 +1,73 @@
 // Imported from content cards.
-// Dry-Hill Reaver. Dry-Hill Reaver belongs to the raider family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Dry-Hill Reaver. The dry hill reaver is a dust-cloaked hill fighter with a curved bronze blade, with a leather cord tied around the right wrist. It holds to Ash Hills and attacks first with the open blade cut.
 
 world {
     monster "Dry-Hill Reaver" {
         level 24
-        col-min 328
-        col-max 656
-        drop "Guardian Core" chance=650 quantity=1
+        col-min 373
+        col-max 623
+        drop "Reaver Buckle" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "colossus-mask-dips"
-    cue "colossus-shoulders-square"
+    cue "dry-hill-reaver-opening-sign"
+    cue "dry-hill-reaver-strike-showing"
+    cue "dry-hill-reaver-second-shift"
 
-    // empty-mask headbutt
-    ability "fuscus-headbutt" tags="melee heavy blunt natural" {
+    // Dry Hill Reaver offers the blade flat before slashing at the hand that reaches for it.
+    ability "dry-hill-reaver-open-blade-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=22 resolve=2 recovery=33
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2800 accuracy=-1 channel="blunt" {
-            on-hit {
-                effect "apply-status" "dazed" ticks=45
-            }
-        }
-        telegraph at=0 cue="colossus-mask-dips" specificity=2
-        telegraph at=14 cue="colossus-shoulders-square" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="dry-hill-reaver-opening-sign" specificity=1
+        telegraph at=9 cue="dry-hill-reaver-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "dry-hill-reaver-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "fuscus-headbutt"
+    // Dry Hill Reaver turns the weapon aside with its right hand and steps back from a fallen foe.
+    ability "dry-hill-reaver-right-hand-bind" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="dry-hill-reaver-second-shift" specificity=1
+        cooldown 120
     }
 
-    // Watch fuscus headbutt: its late tell is the safest moment to commit a dodge or counter.
-    species "dry-hill-reaver" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Dry-Hill Reaver" {
-        attribute "might" 10
-        attribute "agility" 12
-        attribute "endurance" 10
-        attribute "perception" 11
+    equipment "dry-hill-reaver-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="curved-sword" power=4 channel="slash" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "dry-hill-reaver-open-blade-cut"
+        grants "dry-hill-reaver-right-hand-bind"
+    }
+
+    // Its right-wrist leather cord turns outward with the offered blade; the next stroke cuts the reaching hand.
+    species "dry-hill-reaver" body="humanoid" doctrine="skilled" bulk=920 tags="humanoid skirmisher" mirrors-monster="Dry-Hill Reaver" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "dry-hill-reaver-blade"
-        carries "ossuary-shield"
+        carries "dry-hill-reaver-weapon-1"
+        carries "grave-mail"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "colossus-mask-dips" "the blank stone face dipping toward the chest"
-    term "cue" "colossus-shoulders-square" "both shoulders squaring behind the head"
-    term "ability" "fuscus-headbutt" "empty-mask headbutt"
-    term "equipment" "dry-hill-reaver-blade" "weapon"
-    term "species" "dry-hill-reaver" "dry-hill reaver" plural="dry-hill reavers"
+    term "cue" "dry-hill-reaver-opening-sign" "a leather cord tied around the right wrist"
+    term "cue" "dry-hill-reaver-strike-showing" "open-blade cut"
+    term "cue" "dry-hill-reaver-second-shift" "the dry hill reaver shifting toward ash hills"
+    term "ability" "dry-hill-reaver-open-blade-cut" "open blade cut"
+    term "ability" "dry-hill-reaver-right-hand-bind" "right hand bind"
+    term "equipment" "dry-hill-reaver-weapon-1" "curved sword"
+    term "species" "dry-hill-reaver" "dry-hill reaver" plural="dry hill reavers"
 }

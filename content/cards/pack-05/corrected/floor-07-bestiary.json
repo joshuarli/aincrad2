@@ -1,0 +1,3225 @@
+{
+  "part": "floor-07-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "river-lizardman",
+      "name": "River Lizardman",
+      "plural": "River Lizardmmen",
+      "floor": 7,
+      "zones": [
+        "river-levee",
+        "salt-marsh",
+        "wyrm-labyrinth"
+      ],
+      "level": 29,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "river-lizardman-weapon-1",
+          "name": "sword",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "lizard-scale-coat"
+      ],
+      "hide": null,
+      "moves": [
+        "river-lizardman-levee-post-cut",
+        "river-lizardman-current-side-step"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "From a levee post it tests the closest thigh, then yields to the current if hurt; the dry sand beyond its bank halts pursuit."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lizardman-scale",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 883,
+      "col_max": 1133,
+      "world": {
+        "hp": 1392,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "River Lizardman is a river-scaled fighter with a low reed shield and a narrow blade, marked by a chalk stripe beneath the right eye. On River Levee, it opens with its levee post cut.",
+      "tell": "The chalk mark under its right eye clears the levee post before the lizard-man cuts your thigh.",
+      "verbs": [
+        "waited",
+        "stepped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lizardman-spearman",
+      "name": "Lizardman Spearman",
+      "plural": "Lizardman Spearmmen",
+      "floor": 7,
+      "zones": [
+        "smugglers-cove",
+        "wyrm-labyrinth"
+      ],
+      "level": 31,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lizardman-spearman-weapon-1",
+          "name": "spear",
+          "type": "spear",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "lizard-scale-coat"
+      ],
+      "hide": null,
+      "moves": [
+        "lizardman-spearman-earth-set-thrust",
+        "lizardman-spearman-spear-shaft-turn"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "When the spear socket is damaged it brings the shaft across its chest and guards the wet earth rather than stepping onto dry sand."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lizardman-scale",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 892,
+      "col_max": 1172,
+      "world": {
+        "hp": 1488,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Lizardman Spearman, a tall lizard-man with a reed-wrapped spear and a broad jaw, keeps to Smugglers Cove. Look for a yellow bead tied at the spear socket before its earth set thrust reaches the path.",
+      "tell": "A yellow spear-socket bead settles level as the butt plants into the wet earth.",
+      "verbs": [
+        "set",
+        "drew",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lizardman-shieldbearer",
+      "name": "Lizardman Shieldbearer",
+      "plural": "Lizardman Shieldbearers",
+      "floor": 7,
+      "zones": [
+        "wyrm-labyrinth"
+      ],
+      "level": 34,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lizardman-shieldbearer-weapon-1",
+          "name": "sword",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "lizard-scale-coat",
+        "sunscale-shield"
+      ],
+      "hide": null,
+      "moves": [
+        "lizardman-shieldbearer-left-arm-shield-drive",
+        "lizardman-shieldbearer-opened-flank-cut"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "The notched shield drives first so another lizard-man can cut behind it; commands and pursuit stay inside the damp bank."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": null,
+          "disables": [
+            "lizardman-shieldbearer-left-arm-shield-drive"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "shieldbearer-rivet",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 904,
+      "col_max": 1224,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Lizardman Shieldbearer is an armored river fighter with a square hide shield and a short sword with a small notch cut into the shield's left edge. Anyone who meets it on Wyrm Labyrinth must watch for its left arm shield drive.",
+      "tell": "When a small notch cut into the shield's left edge comes into view, keep a step clear; the left arm shield drive starts from that side.",
+      "verbs": [
+        "drove",
+        "called",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "shore-jackal",
+      "name": "Shore Jackal",
+      "plural": "Shore Jackals",
+      "floor": 7,
+      "zones": [
+        "river-levee",
+        "palm-shore",
+        "wyrm-labyrinth"
+      ],
+      "level": 29,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 980,
+      "attributes": {
+        "might": 11,
+        "agility": 7,
+        "endurance": 11,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shore-jackal-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "shore-jackal-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "shore-jackal-waterline-run",
+        "shore-jackal-tidal-grass-drag"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Wet paw marks close around the slowest traveler from both sides, ending where the tidal margin becomes dry sand."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "red-dune-hide",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 874,
+      "col_max": 1094,
+      "world": {
+        "hp": 1392,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Shore Jackal is a tawny jackal with a narrow head and wet paws; a pale crescent over the nose distinguishes it from other things around River Levee. It answers a close approach with the waterline run.",
+      "tell": "A pale nose crescent drops to the waterline at the start of the jackal's run.",
+      "verbs": [
+        "ran",
+        "gripped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "palm-ape",
+      "name": "Palm Ape",
+      "plural": "Palm Apes",
+      "floor": 7,
+      "zones": [
+        "palm-shore",
+        "wyrm-labyrinth"
+      ],
+      "level": 31,
+      "role": "bruiser",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 14,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 15,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "palm-ape-weapon-1",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "palm-ape-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "palm-ape-branch-drop-club",
+        "palm-ape-sand-double-palm"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Palm fibers shake above the raised club as it meets the hardest blow head on; its attack stops outside the home bank's wet sand."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "palm-ape-sinew",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 862,
+      "col_max": 1042,
+      "world": {
+        "hp": 1488,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Palm Ape is a long-armed ape with salt-stiff fur and a split lower lip and ranges through Palm Shore. Its a green palm fiber wrapped twice around its right wrist is usually seen before the branch drop club begins.",
+      "tell": "The first warning is a change in a green palm fiber wrapped twice around its right wrist; dodge toward Palm Shore before the branch drop club lands.",
+      "verbs": [
+        "dropped",
+        "beat",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "surf-turtle",
+      "name": "Surf Turtle",
+      "plural": "Surf Turtles",
+      "floor": 7,
+      "zones": [
+        "salt-marsh",
+        "wyrm-labyrinth"
+      ],
+      "level": 32,
+      "role": "skirmisher",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 12,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 9,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "surf-turtle-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "surf-turtle-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "surf-turtle-wave-side-bite",
+        "surf-turtle-bank-shell-slide"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 330,
+        "focus": "weakest",
+        "notes": "When a narrow band of barnacles above the front rim is covered, it breaks off to find a clear approach and will not enter dry sand beyond its home bank."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tide-shell",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 871,
+      "col_max": 1081,
+      "world": {
+        "hp": 1536,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Surf Turtle is a sea turtle with a pale shell and broad flippers, carrying a narrow band of barnacles above the front rim into Salt Marsh. A fighter who closes the distance first meets the wave side bite.",
+      "tell": "A veteran watches a narrow band of barnacles above the front rim and leaves room beside Salt Marsh; that is where the wave side bite reaches.",
+      "verbs": [
+        "turned",
+        "slideed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "river-crocodile",
+      "name": "River Crocodile",
+      "plural": "River Crocodiles",
+      "floor": 7,
+      "zones": [
+        "river-levee",
+        "tide-cave",
+        "wyrm-labyrinth"
+      ],
+      "level": 31,
+      "role": "pack-hunter",
+      "body": "lizard",
+      "bulk": 930,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 11,
+        "perception": 13,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "river-crocodile-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "river-crocodile-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "river-crocodile-surface-clamp",
+        "river-crocodile-mud-water-roll"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "A chipped tooth shows only when the pack closes on a weak leg at River Levee; they do not drag the chase onto dry sand."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crocodile-tooth",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 883,
+      "col_max": 1133,
+      "world": {
+        "hp": 1488,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "River Crocodile is a brown river crocodile with a long jaw and mud-dark eyes; a chipped tooth at the left jaw hinge is the surest mark of it on River Levee. Its opening attack is called the surface clamp.",
+      "tell": "Its chipped left-hinge tooth breaks the surface before the crocodile clamps your leg.",
+      "verbs": [
+        "breaked",
+        "rolled",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-dune-monitor",
+      "name": "Red-Dune Monitor",
+      "plural": "Red Dune Monitors",
+      "floor": 7,
+      "zones": [
+        "red-dune-estuary",
+        "smugglers-cove",
+        "wyrm-labyrinth"
+      ],
+      "level": 32,
+      "role": "ambusher",
+      "body": "lizard",
+      "bulk": 930,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 11,
+        "perception": 14,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-dune-monitor-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "red-dune-monitor-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "red-dune-monitor-crest-side-bite",
+        "red-dune-monitor-sandbar-run"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 540,
+        "retreat_below": 240,
+        "focus": "weakest",
+        "notes": "The spotted crest stays in dune shadow until a guard hand lowers, then retreats before leaving its own bank."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "red-dune-hide",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 886,
+      "col_max": 1146,
+      "world": {
+        "hp": 1536,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Red Dune Monitor moves through Red Dune Estuary with a black spot at the tip of the crest exposed. It uses the crest side bite when a traveler enters reach.",
+      "tell": "The crest side bite has a small warning: a black spot at the tip of the crest turns toward the person standing nearest Red Dune Estuary.",
+      "verbs": [
+        "waited",
+        "ran",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mudjaw-crocodile",
+      "name": "Mudjaw Crocodile",
+      "plural": "Mudjaw Crocodiles",
+      "floor": 7,
+      "zones": [
+        "red-dune-estuary",
+        "tide-cave",
+        "smugglers-cove",
+        "wyrm-labyrinth"
+      ],
+      "level": 34,
+      "role": "guardian",
+      "body": "lizard",
+      "bulk": 930,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 11,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "mudjaw-crocodile-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "mudjaw-crocodile-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "mudjaw-crocodile-third-plate-tail-sweep",
+        "mudjaw-crocodile-channel-mouth-bite"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "Its scarred third tail plate sweeps the channel while smaller hunters take the sides; the dry bank edge bounds their pursuit."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": [
+            "mudjaw-crocodile-channel-mouth-bite"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "crocodile-tooth",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 886,
+      "col_max": 1146,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Mudjaw Crocodile is a broad crocodile with a mud-caked jaw and a scarred tail whose a pale scar crossing the third tail plate can be seen in Red Dune Estuary. The third plate tail sweep is its answer to a nearby fighter.",
+      "tell": "A scar over the third tail plate rolls sideways before the mudjaw's low sweep.",
+      "verbs": [
+        "struck",
+        "held",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tide-crab",
+      "name": "Tide Crab",
+      "plural": "Tide Crabs",
+      "floor": 7,
+      "zones": [
+        "salt-marsh",
+        "red-dune-estuary",
+        "wyrm-labyrinth"
+      ],
+      "level": 30,
+      "role": "bruiser",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 12,
+        "agility": 11,
+        "endurance": 13,
+        "perception": 7,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tide-crab-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "tide-crab-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "tide-crab-salt-claw-snap",
+        "tide-crab-pool-side-shove"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Red shell chips flash through repeated claw snaps in the salt pools; it checks its advance at the first dry sand beyond home."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tide-shell",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 865,
+      "col_max": 1055,
+      "world": {
+        "hp": 1440,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The tide crab is a round crab with a salt-white shell and heavy front claws, with a small red shell chip near the right eye. It holds to Salt Marsh and attacks first with the salt claw snap.",
+      "tell": "The red shell chip above its eye tips back with the claws before their downward snap.",
+      "verbs": [
+        "lifted",
+        "pushed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "razor-claw-crab",
+      "name": "Razor-Claw Crab",
+      "plural": "Razor Claw Crabs",
+      "floor": 7,
+      "zones": [
+        "palm-shore",
+        "tide-cave",
+        "wyrm-labyrinth"
+      ],
+      "level": 33,
+      "role": "skirmisher",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 13,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "razor-claw-crab-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "razor-claw-crab-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "razor-claw-crab-bait-basket-cut",
+        "razor-claw-crab-three-pool-turn"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 490,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Grooved claw tips reach for a tired wrist from beside a bait basket; pressure drives it back along the wet bank."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tide-shell",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 883,
+      "col_max": 1133,
+      "world": {
+        "hp": 1584,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Razor Claw Crab is a long-legged crab with a thin shell and blade-edged claws with a bright groove across each claw tip easy to spot. In Palm Shore, the bait basket cut comes before it gives ground.",
+      "tell": "The Razor Claw Crab gives no loud warning; a change in a bright groove across each claw tip is enough to call the bait basket cut.",
+      "verbs": [
+        "cut",
+        "crosseed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "estuary-stone-ape",
+      "name": "Estuary Stone Ape",
+      "plural": "Estuary Stone Apes",
+      "floor": 7,
+      "zones": [
+        "wyrm-labyrinth"
+      ],
+      "level": 35,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "estuary-stone-ape-weapon-1",
+          "name": "staff",
+          "type": "staff",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "lizard-scale-coat"
+      ],
+      "hide": null,
+      "moves": [
+        "estuary-stone-ape-sandbar-block",
+        "estuary-stone-ape-driftwood-drop"
+      ],
+      "behavior": {
+        "doctrine": "vanguard",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "A shell bead beneath the lip faces one challenger in the estuary passage; it will not follow them off the bank onto dry sand."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "palm-ape-sinew",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 889,
+      "col_max": 1159,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Estuary Stone Ape is a heavy ape with a stone bead necklace and river-dark fur, found around Wyrm Labyrinth. Its a white shell bead wedged under its lower lip shows the side from which the sandbar block will start.",
+      "tell": "The white shell bead under its lip bobs upward ahead of the stone ape's first blow.",
+      "verbs": [
+        "stood",
+        "lifted",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tidepool-skate",
+      "name": "Tidepool Skate",
+      "plural": "Tidepool Skates",
+      "floor": 7,
+      "zones": [
+        "wyrm-labyrinth"
+      ],
+      "level": 35,
+      "role": "skirmisher",
+      "body": "fish",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 8,
+        "endurance": 12,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tidepool-skate-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "tidepool-skate-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "tidepool-skate-gill-circle-sting",
+        "tidepool-skate-pool-floor-fin-beat"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 490,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Pale gill circles roll away from a stronger blade into the tide pool, never carrying the chase above the damp bank."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crocodile-tooth",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 880,
+      "col_max": 1120,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Tidepool Skate is a broad ray with a rough back and a narrow tail spine, distinguished by two pale circles near the gill slits. A first encounter in Wyrm Labyrinth usually begins at the gill circle sting.",
+      "tell": "Pale circles beside the gill slits turn toward the passage before the skate stings.",
+      "verbs": [
+        "lay",
+        "beat",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "sunscale-crocodile",
+      "title": "Sunscale Crocodile",
+      "floor": 7,
+      "room": "smugglers-cove",
+      "creature": {
+        "id": "sunscale-crocodile",
+        "name": "Sunscale Crocodile",
+        "plural": "Sunscale Crocodiles",
+        "floor": 7,
+        "zones": [
+          "smugglers-cove"
+        ],
+        "level": 35,
+        "role": "field-boss",
+        "body": "lizard",
+        "bulk": 3900,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "sunscale-crocodile-weapon-1",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          },
+          {
+            "id": "sunscale-crocodile-weapon-2",
+            "name": "tail",
+            "type": "tail",
+            "power": 5,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "sunscale-crocodile-ledge-mouth-bite",
+          "sunscale-crocodile-tidepool-roll",
+          "sunscale-crocodile-sandbar-tail",
+          "sunscale-crocodile-cove-wall-brace",
+          "sunscale-crocodile-false-head-lift"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It keeps the cove mouth between itself and open sand, and does not follow a target past the split rock."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 260
+          }
+        ],
+        "weak_to": [
+          {
+            "channel": "fire",
+            "share": 180
+          }
+        ],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "sunscale-jawplate",
+            "disables": [
+              "sunscale-crocodile-ledge-mouth-bite"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 5600,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Sunscale Crocodile is a broad river hunter with pale armor plates along its head. A line of old drag marks ends at the black ledge above the cove.",
+        "tell": "The pool empties around its jaw before the bite; leave the wet shelf instead of climbing the ledge.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Cove Mouth",
+          "moves": [
+            "sunscale-crocodile-ledge-mouth-bite",
+            "sunscale-crocodile-tidepool-roll"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the cove mouth with its jaws above the tide line and lunges at anyone leaving the rock shelf."
+        },
+        {
+          "below": 450,
+          "pattern": "Sandbar Roll",
+          "moves": [
+            "sunscale-crocodile-sandbar-tail",
+            "sunscale-crocodile-cove-wall-brace"
+          ],
+          "adds": {
+            "monster": "mudjaw-crocodile",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "Turns through the tide pool with its tail low, forcing raiders to choose between sand and water."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Sunlit Jaw Lift",
+        "moves": [
+          "sunscale-crocodile-false-head-lift"
+        ]
+      },
+      "reward": "sunscale-cove-maul",
+      "recommended_party": 8,
+      "recommended_level": 35
+    },
+    {
+      "card": "boss",
+      "id": "aghiera-the-igneous-wyrm",
+      "title": "Aghiera The Igneous Wyrm",
+      "floor": 7,
+      "room": "wyrm-crucible",
+      "creature": {
+        "id": "aghiera-the-igneous-wyrm",
+        "name": "Aghiera The Igneous Wyrm",
+        "plural": "Aghiera The Igneous Wyrms",
+        "floor": 7,
+        "zones": [
+          "wyrm-crucible"
+        ],
+        "level": 37,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 11800,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "aghiera-the-igneous-wyrm-weapon-1",
+            "name": "fire breath",
+            "type": "breath",
+            "power": 8,
+            "channel": "fire",
+            "accuracy": 0,
+            "penetration": 120
+          },
+          {
+            "id": "aghiera-the-igneous-wyrm-weapon-2",
+            "name": "beak",
+            "type": "beak",
+            "power": 5,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 2,
+          "pierce": 2,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "aghiera-the-igneous-wyrm-mound-side-beak",
+          "aghiera-the-igneous-wyrm-channel-wingbeat",
+          "aghiera-the-igneous-wyrm-ash-line-breath",
+          "aghiera-the-igneous-wyrm-center-mound-turn",
+          "aghiera-the-igneous-wyrm-left-wing-rake",
+          "aghiera-the-igneous-wyrm-channel-crossing",
+          "aghiera-the-igneous-wyrm-mound-guard",
+          "aghiera-the-igneous-wyrm-false-full-flight",
+          "aghiera-the-igneous-wyrm-false-channel-dive"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It stays near the central mound and will not step into the cold stone channel along the north wall."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "aghiera-ember-scale",
+            "disables": [
+              "aghiera-the-igneous-wyrm-left-wing-rake"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15540,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Aghiera The Igneous Wyrm is a heavy winged reptile that nests in the warm crucible. Soot has gathered in the folds where its left wing meets the body.",
+        "tell": "A dark line of ash crossing one channel means the wing is opening; the breath comes from a still chest.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Dry Channels",
+          "moves": [
+            "aghiera-the-igneous-wyrm-mound-side-beak",
+            "aghiera-the-igneous-wyrm-channel-wingbeat"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Crosses the four dry channels on foot and pecks at anyone who tries to flank the mound."
+        },
+        {
+          "below": 680,
+          "pattern": "Mound and Wing",
+          "moves": [
+            "aghiera-the-igneous-wyrm-ash-line-breath",
+            "aghiera-the-igneous-wyrm-center-mound-turn"
+          ],
+          "adds": {
+            "monster": "palm-ape",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Spreads both wings across the central mound and beats ash through the channels."
+        },
+        {
+          "below": 350,
+          "pattern": "Crucible Breath",
+          "moves": [
+            "aghiera-the-igneous-wyrm-left-wing-rake",
+            "aghiera-the-igneous-wyrm-channel-crossing",
+            "aghiera-the-igneous-wyrm-mound-guard"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Turns toward the nearest channel and breathes a short line of fire along its stone lip."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Third Channel Flight",
+        "moves": [
+          "aghiera-the-igneous-wyrm-false-full-flight",
+          "aghiera-the-igneous-wyrm-false-channel-dive"
+        ]
+      },
+      "reward": "igneous-greatblade",
+      "recommended_party": 20,
+      "recommended_level": 35
+    },
+    {
+      "card": "move",
+      "id": "river-lizardman-levee-post-cut",
+      "name": "levee post cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "river-lizardman-opening-sign",
+          "looks_like": "a chalk stripe beneath the right eye",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "river-lizardman-strike-showing",
+          "looks_like": "levee-post cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "stepped",
+        "pressed"
+      ],
+      "description": "River Lizardman waits behind a levee post and cuts at the first exposed thigh."
+    },
+    {
+      "card": "move",
+      "id": "river-lizardman-current-side-step",
+      "name": "current side step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "river-lizardman-second-shift",
+          "looks_like": "the river lizardman shifting toward river levee",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped",
+        "waited",
+        "withdrew"
+      ],
+      "description": "River Lizardman steps off the mud bank as a blow lands and lets the current carry it clear."
+    },
+    {
+      "card": "move",
+      "id": "lizardman-spearman-earth-set-thrust",
+      "name": "earth set thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lizardman-spearman-opening-sign",
+          "looks_like": "a yellow bead tied at the spear socket",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "lizardman-spearman-strike-showing",
+          "looks_like": "earth-set thrust",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "drew",
+        "pressed"
+      ],
+      "description": "Wet earth holds the spear butt steady while the lizard-man drives its point forward past the planted shaft."
+    },
+    {
+      "card": "move",
+      "id": "lizardman-spearman-spear-shaft-turn",
+      "name": "spear shaft turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lizardman-spearman-second-shift",
+          "looks_like": "the lizardman spearman shifting toward smugglers cove",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew",
+        "set",
+        "withdrew"
+      ],
+      "description": "Lizardman Spearman draws the spear across its chest and shoulders a rushing shield aside."
+    },
+    {
+      "card": "move",
+      "id": "lizardman-shieldbearer-left-arm-shield-drive",
+      "name": "left arm shield drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lizardman-shieldbearer-opening-sign",
+          "looks_like": "a small notch cut into the shield's left edge",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "lizardman-shieldbearer-strike-showing",
+          "looks_like": "left-arm shield drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove",
+        "called",
+        "pressed"
+      ],
+      "description": "Lizardman Shieldbearer drives the left arm forward to knock a weapon off its line."
+    },
+    {
+      "card": "move",
+      "id": "lizardman-shieldbearer-opened-flank-cut",
+      "name": "opened flank cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lizardman-shieldbearer-second-shift",
+          "looks_like": "the lizardman shieldbearer shifting toward wyrm labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "called",
+        "drove",
+        "withdrew"
+      ],
+      "description": "Lizardman Shieldbearer calls the nearest lizard-man behind its shoulder and cuts at the opened flank."
+    },
+    {
+      "card": "move",
+      "id": "shore-jackal-waterline-run",
+      "name": "waterline run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shore-jackal-opening-sign",
+          "looks_like": "a pale crescent over the nose",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "shore-jackal-strike-showing",
+          "looks_like": "waterline run",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran",
+        "gripped",
+        "pressed"
+      ],
+      "description": "Shore Jackal runs along the waterline to worry the slowest fighter at the back."
+    },
+    {
+      "card": "move",
+      "id": "shore-jackal-tidal-grass-drag",
+      "name": "tidal grass drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shore-jackal-second-shift",
+          "looks_like": "the shore jackal shifting toward river levee",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "ran",
+        "withdrew"
+      ],
+      "description": "Shore Jackal grips the calf and drags sideways toward the tidal grass."
+    },
+    {
+      "card": "move",
+      "id": "palm-ape-branch-drop-club",
+      "name": "branch drop club",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "palm-ape-opening-sign",
+          "looks_like": "a green palm fiber wrapped twice around its right wrist",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "palm-ape-strike-showing",
+          "looks_like": "branch drop-club",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "beat",
+        "pressed"
+      ],
+      "description": "Palm Ape drops from a low palm branch and clubs at the first raised shield."
+    },
+    {
+      "card": "move",
+      "id": "palm-ape-sand-double-palm",
+      "name": "sand double palm",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "palm-ape-second-shift",
+          "looks_like": "the palm ape shifting toward palm shore",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "dropped",
+        "withdrew"
+      ],
+      "description": "Palm Ape beats its chest once and drives both hands into the sand."
+    },
+    {
+      "card": "move",
+      "id": "surf-turtle-wave-side-bite",
+      "name": "wave side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "surf-turtle-opening-sign",
+          "looks_like": "a narrow band of barnacles above the front rim",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "surf-turtle-strike-showing",
+          "looks_like": "wave-side bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "slideed",
+        "pressed"
+      ],
+      "description": "Surf Turtle turns its shell toward a wave and bites at the foot behind it."
+    },
+    {
+      "card": "move",
+      "id": "surf-turtle-bank-shell-slide",
+      "name": "bank shell slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "surf-turtle-second-shift",
+          "looks_like": "the surf turtle shifting toward salt marsh",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slideed",
+        "turned",
+        "withdrew"
+      ],
+      "description": "Surf Turtle slides down a wet bank and catches a fighter between shell and stone."
+    },
+    {
+      "card": "move",
+      "id": "river-crocodile-surface-clamp",
+      "name": "surface clamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "river-crocodile-opening-sign",
+          "looks_like": "a chipped tooth at the left jaw hinge",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "river-crocodile-strike-showing",
+          "looks_like": "surface clamp",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "breaked",
+        "rolled",
+        "pressed"
+      ],
+      "description": "River Crocodile breaks the surface under a leaning fighter and clamps onto the nearest leg."
+    },
+    {
+      "card": "move",
+      "id": "river-crocodile-mud-water-roll",
+      "name": "mud water roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "river-crocodile-second-shift",
+          "looks_like": "the river crocodile shifting toward river levee",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled",
+        "breaked",
+        "withdrew"
+      ],
+      "description": "River Crocodile rolls its body through shallow water to pull the caught fighter off balance."
+    },
+    {
+      "card": "move",
+      "id": "red-dune-monitor-crest-side-bite",
+      "name": "crest side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-dune-monitor-opening-sign",
+          "looks_like": "a black spot at the tip of the crest",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "red-dune-monitor-strike-showing",
+          "looks_like": "crest-side bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "ran",
+        "pressed"
+      ],
+      "description": "Red Dune Monitor waits beside a dune shadow and bites the hand that lowers a shield."
+    },
+    {
+      "card": "move",
+      "id": "red-dune-monitor-sandbar-run",
+      "name": "sandbar run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-dune-monitor-second-shift",
+          "looks_like": "the red dune monitor shifting toward red dune estuary",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran",
+        "waited",
+        "withdrew"
+      ],
+      "description": "Red Dune Monitor runs along the sandbar while the first attacker is recovering."
+    },
+    {
+      "card": "move",
+      "id": "mudjaw-crocodile-third-plate-tail-sweep",
+      "name": "third plate tail sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mudjaw-crocodile-opening-sign",
+          "looks_like": "a pale scar crossing the third tail plate",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "mudjaw-crocodile-strike-showing",
+          "looks_like": "third-plate tail sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "held",
+        "pressed"
+      ],
+      "description": "Mudjaw Crocodile strikes low with its tail to open a gap, then turns its jaws toward the loudest foe."
+    },
+    {
+      "card": "move",
+      "id": "mudjaw-crocodile-channel-mouth-bite",
+      "name": "channel mouth bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mudjaw-crocodile-second-shift",
+          "looks_like": "the mudjaw crocodile shifting toward red dune estuary",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held",
+        "struck",
+        "withdrew"
+      ],
+      "description": "Mudjaw Crocodile holds the channel mouth while two smaller hunters circle the bank."
+    },
+    {
+      "card": "move",
+      "id": "tide-crab-salt-claw-snap",
+      "name": "salt claw snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-crab-opening-sign",
+          "looks_like": "a small red shell chip near the right eye",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "tide-crab-strike-showing",
+          "looks_like": "salt-claw snap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "pushed",
+        "pressed"
+      ],
+      "description": "Tide Crab lifts both claws and snaps down on a bare wrist at the waterline."
+    },
+    {
+      "card": "move",
+      "id": "tide-crab-pool-side-shove",
+      "name": "pool side shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-crab-second-shift",
+          "looks_like": "the tide crab shifting toward salt marsh",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pushed",
+        "lifted",
+        "withdrew"
+      ],
+      "description": "Tide Crab pushes forward through a tide pool, shell first, against both shins."
+    },
+    {
+      "card": "move",
+      "id": "razor-claw-crab-bait-basket-cut",
+      "name": "bait basket cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "razor-claw-crab-opening-sign",
+          "looks_like": "a bright groove across each claw tip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "razor-claw-crab-strike-showing",
+          "looks_like": "bait-basket cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "crosseed",
+        "pressed"
+      ],
+      "description": "Razor Claw Crab cuts sideways at the hand holding a bait basket."
+    },
+    {
+      "card": "move",
+      "id": "razor-claw-crab-three-pool-turn",
+      "name": "three pool turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 900,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "razor-claw-crab-second-shift",
+          "looks_like": "the razor claw crab shifting toward palm shore",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crosseed",
+        "cut",
+        "withdrew"
+      ],
+      "description": "Razor Claw Crab crosses two tide pools in three quick steps and turns to face the pursuer."
+    },
+    {
+      "card": "move",
+      "id": "estuary-stone-ape-sandbar-block",
+      "name": "sandbar block",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "estuary-stone-ape-opening-sign",
+          "looks_like": "a white shell bead wedged under its lower lip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "estuary-stone-ape-strike-showing",
+          "looks_like": "sandbar block",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stood",
+        "lifted",
+        "pressed"
+      ],
+      "description": "Estuary Stone Ape stands on a sandbar and blocks the narrow landing with both arms."
+    },
+    {
+      "card": "move",
+      "id": "estuary-stone-ape-driftwood-drop",
+      "name": "driftwood drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "estuary-stone-ape-second-shift",
+          "looks_like": "the estuary stone ape shifting toward wyrm labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lifted",
+        "stood",
+        "withdrew"
+      ],
+      "description": "Estuary Stone Ape lifts a driftwood trunk across its shoulders and swings it down the bank."
+    },
+    {
+      "card": "move",
+      "id": "tidepool-skate-gill-circle-sting",
+      "name": "gill circle sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tidepool-skate-opening-sign",
+          "looks_like": "two pale circles near the gill slits",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "tidepool-skate-strike-showing",
+          "looks_like": "gill-circle sting",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lay",
+        "beat",
+        "pressed"
+      ],
+      "description": "Tidepool Skate lies under a shallow sheet of water and shocks the first hand that touches it."
+    },
+    {
+      "card": "move",
+      "id": "tidepool-skate-pool-floor-fin-beat",
+      "name": "pool floor fin beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 900,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tidepool-skate-second-shift",
+          "looks_like": "the tidepool skate shifting toward wyrm labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "lay",
+        "withdrew"
+      ],
+      "description": "Tidepool Skate beats its fins against the pool floor to cloud the water around a wounded fish."
+    },
+    {
+      "card": "move",
+      "id": "sunscale-crocodile-ledge-mouth-bite",
+      "name": "ledge mouth bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunscale-crocodile-ledge-mouth-bite-first-sign",
+          "looks_like": "the broad head rising above the black ledge",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "sunscale-crocodile-ledge-mouth-bite-tell-clear",
+          "looks_like": "ledge mouth bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The broad head rises above the beach's black ledge before the jaws pierce the guard of a fighter below it."
+    },
+    {
+      "card": "move",
+      "id": "sunscale-crocodile-tidepool-roll",
+      "name": "tidepool roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunscale-crocodile-tidepool-roll-first-sign",
+          "looks_like": "the head dragging across the split-rock beach and narrow tide pool",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "sunscale-crocodile-tidepool-roll-tell-clear",
+          "looks_like": "tidepool roll",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "A head dragged along the tide-pool edge leads into a biting roll that throws the caught fighter away from the rock."
+    },
+    {
+      "card": "move",
+      "id": "sunscale-crocodile-sandbar-tail",
+      "name": "sandbar tail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunscale-crocodile-sandbar-tail-first-sign",
+          "looks_like": "the head turning toward the far side of the split-rock beach and narrow tide pool",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "sunscale-crocodile-sandbar-tail-tell-clear",
+          "looks_like": "sandbar tail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Turning its head toward the beach's far side, the crocodile brings its pointed tail across one sandbar approach."
+    },
+    {
+      "card": "move",
+      "id": "sunscale-crocodile-cove-wall-brace",
+      "name": "cove wall brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunscale-crocodile-cove-wall-brace-first-sign",
+          "looks_like": "loose grit lifting beside the head in the split-rock beach and narrow tide pool",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "sunscale-crocodile-cove-wall-brace-tell-clear",
+          "looks_like": "cove wall brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Sand stirs beside the jaw before a braced body sweep catches those along the cove wall and can unsettle their feet."
+    },
+    {
+      "card": "move",
+      "id": "sunscale-crocodile-false-head-lift",
+      "name": "false head lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sunscale-crocodile-ledge-mouth-bite-first-sign",
+          "looks_like": "the broad head rising above the black ledge",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "sunscale-crocodile-false-head-lift-tell-clear",
+          "looks_like": "false head lift",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "sunscale-crocodile-ledge-mouth-bite",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The supposed head lift resembles the ledge bite at first; the story then puts the jaw low, sweeping across a nearby fighter."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-mound-side-beak",
+      "name": "mound side beak",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-mound-side-beak-first-sign",
+          "looks_like": "the left wing opening over the central mound",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "aghiera-the-igneous-wyrm-mound-side-beak-tell-clear",
+          "looks_like": "mound side beak",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The wing opens over the warm mound while a pointed beak drives into its approaching challenger."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-channel-wingbeat",
+      "name": "channel wingbeat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-channel-wingbeat-first-sign",
+          "looks_like": "the left wing dragging across the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "aghiera-the-igneous-wyrm-channel-wingbeat-tell-clear",
+          "looks_like": "channel wingbeat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "An edge dragging through a dry channel becomes a heavy wing stroke, pressing its victim backward over the ash."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-ash-line-breath",
+      "name": "ash line breath",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-ash-line-breath-first-sign",
+          "looks_like": "the left wing turning toward the far side of the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "aghiera-the-igneous-wyrm-ash-line-breath-tell-clear",
+          "looks_like": "ash line breath",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The left wing turns away from the mound before a narrow breath of fire follows the line of a dry channel."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-center-mound-turn",
+      "name": "center mound turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-center-mound-turn-first-sign",
+          "looks_like": "loose grit lifting beside the left wing in the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "aghiera-the-igneous-wyrm-center-mound-turn-tell-clear",
+          "looks_like": "center mound turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Ash rises at the wing root as the wyrm wheels around the mound; the pointed edge catches surrounding guards and disturbs their stance."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-left-wing-rake",
+      "name": "left wing rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-left-wing-rake-first-sign",
+          "looks_like": "the left wing drawing back over the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "aghiera-the-igneous-wyrm-left-wing-rake-tell-clear",
+          "looks_like": "left wing rake",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Drawing back its left wing, the wyrm lashes a single fighter with the hard point along the lower edge."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-channel-crossing",
+      "name": "channel crossing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 5,
+      "startup": 27,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 16,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-channel-crossing-first-sign",
+          "looks_like": "the body shifting between the party and the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "aghiera-the-igneous-wyrm-channel-crossing-tell-clear",
+          "looks_like": "channel crossing",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The wyrm shifts its body over a channel crossing, driving a pointed strike into the front fighter and forcing them back."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-mound-guard",
+      "name": "mound guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1300,
+      "accuracy": 5,
+      "startup": 21,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-mound-guard-first-sign",
+          "looks_like": "the lower edge of the left wing moving across the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "aghiera-the-igneous-wyrm-mound-guard-tell-clear",
+          "looks_like": "mound guard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "A lowered wing passes the mound while fire washes the neighboring ground, burning everyone within reach and threatening their footing."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-false-full-flight",
+      "name": "false full flight",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1550,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-ash-line-breath-first-sign",
+          "looks_like": "the left wing turning toward the far side of the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "aghiera-the-igneous-wyrm-false-full-flight-tell-clear",
+          "looks_like": "false full flight",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "aghiera-the-igneous-wyrm-ash-line-breath",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false flight report begins like the channel breath with a turned wing, then describes a piercing stroke from above instead of fire."
+    },
+    {
+      "card": "move",
+      "id": "aghiera-the-igneous-wyrm-false-channel-dive",
+      "name": "false channel dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "aghiera-the-igneous-wyrm-center-mound-turn-first-sign",
+          "looks_like": "loose grit lifting beside the left wing in the four dry channels and warm black mound",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "aghiera-the-igneous-wyrm-false-channel-dive-tell-clear",
+          "looks_like": "false channel dive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "aghiera-the-igneous-wyrm-center-mound-turn",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Ash at the wing root also opens the mistaken dive account, where a still wing precedes a stabbing body turn from across the channel."
+    },
+    {
+      "card": "weapon",
+      "id": "sunscale-cove-maul",
+      "name": "Sunscale Cove Maul",
+      "type": "mace",
+      "floor": 7,
+      "rarity": "rare",
+      "power": 9,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 180,
+      "durability": 282,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 5370,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "sunscale-crocodile"
+        }
+      ],
+      "flavor": "The sunscale jawplate weights a short mace head, with salt dried white in the former tooth sockets."
+    }
+  ]
+}

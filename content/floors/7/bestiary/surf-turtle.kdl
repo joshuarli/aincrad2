@@ -1,73 +1,94 @@
 // Imported from content cards.
-// Surf Turtle. Surf Turtle belongs to the coast family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+// Surf Turtle. Surf Turtle is a sea turtle with a pale shell and broad flippers, carrying a narrow band of barnacles above the front rim into Salt Marsh. A fighter who closes the distance first meets the wave side bite.
 
 world {
     monster "Surf Turtle" {
         level 32
-        col-min 838
-        col-max 1676
-        drop "Shieldbearer Rivet" chance=650 quantity=1
-        drop "Red-Dune Hide" chance=250 quantity=1
+        col-min 871
+        col-max 1081
+        drop "Tide Shell" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "sunscale-eyes-low"
-    cue "sunscale-ripple-line"
+    cue "surf-turtle-opening-sign"
+    cue "surf-turtle-strike-showing"
+    cue "surf-turtle-second-shift"
 
-    // sunscale water lunge
-    ability "sunscale-lunge" tags="melee heavy pointed natural" {
-        intent "damage" "control" "single"
-        phases startup=23 resolve=2 recovery=34
+    // Surf Turtle turns its shell toward a wave and bites at the foot behind it.
+    ability "surf-turtle-wave-side-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2900 accuracy=1 channel="pierce" {
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "apply-status" "pinned" ticks=9
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="sunscale-eyes-low" specificity=1
-        telegraph at=14 cue="sunscale-ripple-line" specificity=3
+        telegraph at=0 cue="surf-turtle-opening-sign" specificity=1
+        telegraph at=9 cue="surf-turtle-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "surf-turtle-strike" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=40 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "sunscale-lunge"
+    // Surf Turtle slides down a wet bank and catches a fighter between shell and stone.
+    ability "surf-turtle-bank-shell-slide" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="surf-turtle-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "surf-turtle-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "surf-turtle-wave-side-bite"
+        grants "surf-turtle-bank-shell-slide"
+    }
+
+    equipment "surf-turtle-weapon-2" slot="natural" natural=#true {
+        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "surf-turtle-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 8
+            protection "slash" 6
             protection "pierce" 5
-            protection "blunt" 8
+            protection "blunt" 7
             protection "fire" 1
         }
     }
 
-    // Watch sunscale lunge: its late tell is the safest moment to commit a dodge or counter.
-    species "surf-turtle" body="turtle" doctrine="guard-when-low" bulk=1500 tags="turtle guardian" mirrors-monster="Surf Turtle" {
-        attribute "might" 13
-        attribute "agility" 11
+    // A veteran watches a narrow band of barnacles above the front rim and leaves room beside Salt Marsh; that is where the wave side bite reaches.
+    species "surf-turtle" body="turtle" doctrine="skilled" bulk=1400 tags="beast turtle skirmisher" mirrors-monster="Surf Turtle" {
+        attribute "might" 12
+        attribute "agility" 15
         attribute "endurance" 13
-        attribute "perception" 11
+        attribute "perception" 9
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
-        natural "surf-turtle-strike"
+        natural "surf-turtle-weapon-1"
+        natural "surf-turtle-weapon-2"
         natural "surf-turtle-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "sunscale-eyes-low" "only the bright eyes remaining above the water"
-    term "cue" "sunscale-ripple-line" "a fast straight ripple forming toward the target"
-    term "ability" "sunscale-lunge" "sunscale water lunge"
-    term "equipment" "surf-turtle-strike" "natural weapon"
+    term "cue" "surf-turtle-opening-sign" "a narrow band of barnacles above the front rim"
+    term "cue" "surf-turtle-strike-showing" "wave-side bite"
+    term "cue" "surf-turtle-second-shift" "the surf turtle shifting toward salt marsh"
+    term "ability" "surf-turtle-wave-side-bite" "wave side bite"
+    term "ability" "surf-turtle-bank-shell-slide" "bank shell slide"
+    term "equipment" "surf-turtle-weapon-1" "claws"
+    term "equipment" "surf-turtle-weapon-2" "stone fists"
     term "species" "surf-turtle" "surf turtle" plural="surf turtles"
 }

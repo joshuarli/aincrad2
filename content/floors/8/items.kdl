@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Venom-Leaf Paste" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 2684
-        sell-price 872
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Bridgewalker Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 3355
-        sell-price 1006
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Sluve Bridge Mark" {
         rarity "uncommon"
@@ -209,6 +193,110 @@ world {
         sell-price 2147
     }
 
+    // Broken spinneret pieces brace the halberd socket; dried silk winds around the seam below its high point.
+    item "Matron Spinneret Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 307
+        buy-price 0
+        sell-price 8600
+    }
+
+    // Frieven wraps the straight sword's grip in dry fibre; its rounded guard sheds the vine loops hanging beside the road.
+    item "Frieven Plain Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 300
+        buy-price 4029
+        sell-price 1343
+    }
+
+    // The short handle holds no sticky resin, so a climber can change from knife to rope without fouling a palm.
+    item "Frieven Plain Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 306
+        buy-price 4194
+        sell-price 1398
+    }
+
+    // A square iron face projects little beyond the haft, giving hanging vines few places to catch on a bridge crossing.
+    item "Frieven Plain Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 311
+        buy-price 4359
+        sell-price 1453
+    }
+
+    // Its small head rides tight against the belt below the bridge rail; the grip is clean wood beneath a thin wrapping.
+    item "Frieven Plain Hand Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 317
+        buy-price 4524
+        sell-price 1508
+    }
+
+    // The broad axe has a long resin-free haft, awkward between trunks but clear to swing where the branch road widens.
+    item "Frieven Plain Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 323
+        buy-price 4689
+        sell-price 1563
+    }
+
+    // A double handspan of wrapped grip balances the straight blade above the bridge planks; neither end is decorated.
+    item "Frieven Plain Greatsword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 328
+        buy-price 4854
+        sell-price 1618
+    }
+
+    // The cutting edge and high point are plain forged iron, with the socket polished free of the canopy's sticky sap.
+    item "Frieven Plain Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 86
+        per-plus 4
+        max-plus 5
+        durability 334
+        buy-price 5019
+        sell-price 1673
+    }
+
     // Regional leather protection made for the hazards of Floor 8.
     item "Canopy Cap" {
         rarity "common"
@@ -259,6 +347,26 @@ world {
         sell-price 6596
     }
 
+    // Frieven leather sleeves are stitched close so a bridge rope slides over the wrist.
+    item "Frieven Plain Armguards" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 336
+        buy-price 13263
+        sell-price 4421
+    }
+
+    // Frieven hide leggings close at the ankle before a branch crossing.
+    item "Frieven Plain Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 342
+        buy-price 13890
+        sell-price 4630
+    }
+
 }
 
 battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy Draught"
@@ -300,6 +408,39 @@ battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy D
     equipment "canopy-kings-axe" slot="main-hand" integrity=338 encumbrance=12 tags="able-to-parry" mirrors-item="Canopy King's Axe" {
         weapon family="greataxe" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
+    }
+
+    equipment "matron-spinneret-halberd" slot="main-hand" integrity=307 encumbrance=9 tags="able-to-parry" mirrors-item="Matron Spinneret Halberd" {
+        weapon family="halberd" power=30 channel="pierce" penetration=180 reach=1 hands=2 block=5
+    }
+
+    equipment "frieven-plain-sword" slot="main-hand" integrity=300 encumbrance=5 tags="able-to-parry" mirrors-item="Frieven Plain Sword" {
+        weapon family="sword" power=27 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "frieven-plain-knife" slot="main-hand" integrity=306 encumbrance=2 tags="able-to-parry" mirrors-item="Frieven Plain Knife" {
+        weapon family="knife" power=27 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "frieven-plain-hammer" slot="main-hand" integrity=311 encumbrance=8 tags="able-to-parry" mirrors-item="Frieven Plain Hammer" {
+        weapon family="hammer" power=27 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "frieven-plain-hand-axe" slot="main-hand" integrity=317 encumbrance=4 tags="able-to-parry" mirrors-item="Frieven Plain Hand Axe" {
+        weapon family="hand-axe" power=27 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "frieven-plain-greataxe" slot="main-hand" integrity=323 encumbrance=10 tags="able-to-parry" mirrors-item="Frieven Plain Greataxe" {
+        weapon family="greataxe" power=29 channel="slash" penetration=130 reach=1 hands=2 block=5
+    }
+
+    equipment "frieven-plain-greatsword" slot="main-hand" integrity=328 encumbrance=10 tags="able-to-parry" mirrors-item="Frieven Plain Greatsword" {
+        weapon family="greatsword" power=29 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "frieven-plain-halberd" slot="main-hand" integrity=334 encumbrance=9 tags="able-to-parry" mirrors-item="Frieven Plain Halberd" {
+        weapon family="halberd" power=28 channel="pierce" penetration=240 reach=1 hands=2 block=5
     }
 
     equipment "canopy-cap" slot="head" integrity=334 encumbrance=3 mirrors-item="Canopy Cap" {
@@ -352,6 +493,24 @@ battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy D
             protection "fire" 1
         }
     }
+
+    equipment "frieven-plain-armguards" slot="arms" integrity=336 encumbrance=4 mirrors-item="Frieven Plain Armguards" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "frieven-plain-leggings" slot="legs" integrity=342 encumbrance=5 mirrors-item="Frieven Plain Leggings" {
+        armor layer=1 {
+            covers "leg" 810
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
 }
 
 text {
@@ -363,9 +522,19 @@ text {
     term "equipment" "ironarm-staff" "Ironarm Staff"
     term "equipment" "crown-halberd" "Crown Halberd"
     term "equipment" "canopy-kings-axe" "Canopy King's Axe"
+    term "equipment" "matron-spinneret-halberd" "Matron Spinneret Halberd"
+    term "equipment" "frieven-plain-sword" "Frieven Plain Sword"
+    term "equipment" "frieven-plain-knife" "Frieven Plain Knife"
+    term "equipment" "frieven-plain-hammer" "Frieven Plain Hammer"
+    term "equipment" "frieven-plain-hand-axe" "Frieven Plain Hand Axe"
+    term "equipment" "frieven-plain-greataxe" "Frieven Plain Greataxe"
+    term "equipment" "frieven-plain-greatsword" "Frieven Plain Greatsword"
+    term "equipment" "frieven-plain-halberd" "Frieven Plain Halberd"
     term "equipment" "canopy-cap" "Canopy Cap"
     term "equipment" "resin-shell-vest" "Resin-Shell Vest"
     term "equipment" "ironarm-bracers" "Ironarm Bracers"
     term "equipment" "bridgewalker-greaves" "Bridgewalker Greaves"
     term "equipment" "barkcloak" "Barkcloak"
+    term "equipment" "frieven-plain-armguards" "Frieven Plain Armguards"
+    term "equipment" "frieven-plain-leggings" "Frieven Plain Leggings"
 }

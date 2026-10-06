@@ -1,71 +1,94 @@
 // Imported from content cards.
-// Ash Scorpion. Ash Scorpion belongs to the vermin family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Ash Scorpion. Ash Scorpion is a soot-brown scorpion with long pincers and a low armored abdomen; a thin orange line at the base of its stinger is the surest mark of it on Dry Wash. Its opening attack is called the urn side pincer.
 
 world {
     monster "Ash Scorpion" {
         level 22
-        col-min 328
-        col-max 656
-        drop "Gargoyle Stone" chance=650 quantity=1
+        col-min 364
+        col-max 584
+        drop "Ash Scorpion Stinger" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "colossus-fist-rises"
-    cue "colossus-elbow-locks"
+    cue "ash-scorpion-opening-sign"
+    cue "ash-scorpion-strike-showing"
+    cue "ash-scorpion-second-shift"
 
-    // colossus fist fall
-    ability "fuscus-fist-fall" tags="melee heavy blunt natural" {
+    // Ash Scorpion waits beside a broken urn, then reaches around a slow swing with one pincer.
+    ability "ash-scorpion-urn-side-pincer" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=30 resolve=3 recovery=44
-        cost stamina=18
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3400 accuracy=-7 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "staggered" ticks=22
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="colossus-fist-rises" specificity=1
-        telegraph at=20 cue="colossus-elbow-locks" specificity=3
+        telegraph at=0 cue="ash-scorpion-opening-sign" specificity=1
+        telegraph at=9 cue="ash-scorpion-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "ash-scorpion-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "fuscus-fist-fall"
+    // Ash Scorpion raises its abdomen high and snaps the stinger down at an unguarded back.
+    ability "ash-scorpion-abdomen-drop" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="ash-scorpion-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "ash-scorpion-weapon-1" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ash-scorpion-urn-side-pincer"
+        grants "ash-scorpion-abdomen-drop"
+    }
+
+    equipment "ash-scorpion-weapon-2" slot="stinger" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "ash-scorpion-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch fuscus fist fall: its late tell is the safest moment to commit a dodge or counter.
-    species "ash-scorpion" body="insect" doctrine="cautious" bulk=500 tags="insect ambusher" mirrors-monster="Ash Scorpion" {
+    // An orange line at the stinger base bends while a pincer reaches around the broken urn.
+    species "ash-scorpion" body="insect" doctrine="opportunist" bulk=480 tags="insect ambusher" mirrors-monster="Ash Scorpion" {
         attribute "might" 10
-        attribute "agility" 12
+        attribute "agility" 7
         attribute "endurance" 10
-        attribute "perception" 11
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        natural "ash-scorpion-fangs"
+        natural "ash-scorpion-weapon-1"
+        natural "ash-scorpion-weapon-2"
         natural "ash-scorpion-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "colossus-fist-rises" "one immense stone fist rising above the shoulder"
-    term "cue" "colossus-elbow-locks" "the elbow locking as the fist hangs overhead"
-    term "ability" "fuscus-fist-fall" "colossus fist fall"
-    term "equipment" "ash-scorpion-fangs" "fangs"
+    term "cue" "ash-scorpion-opening-sign" "a thin orange line at the base of its stinger"
+    term "cue" "ash-scorpion-strike-showing" "urn-side pincer"
+    term "cue" "ash-scorpion-second-shift" "the ash scorpion shifting toward dry wash"
+    term "ability" "ash-scorpion-urn-side-pincer" "urn side pincer"
+    term "ability" "ash-scorpion-abdomen-drop" "abdomen drop"
+    term "equipment" "ash-scorpion-weapon-1" "mandibles"
+    term "equipment" "ash-scorpion-weapon-2" "claws"
     term "species" "ash-scorpion" "ash scorpion" plural="ash scorpions"
 }

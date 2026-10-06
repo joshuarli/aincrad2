@@ -1,0 +1,228 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 9 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "wyvern-burn-salve" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Wyvern Burn Salve" qty=2
+    difficulty 355
+    minutes 75
+    ingredient "Highland Bilberry" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Casks behind Thick Walls"
+}
+
+recipe "ridge-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Ridge Tonic" qty=2
+    difficulty 378
+    minutes 70
+    ingredient "Ridge Kale" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "Casks behind Thick Walls"
+}
+
+recipe "karn-nerve-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Karn Nerve Draught" qty=2
+    difficulty 401
+    minutes 80
+    ingredient "Black Heather Tips" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Casks behind Thick Walls"
+}
+
+recipe "karn-ash-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Karn Ash Antidote" qty=2
+    difficulty 420
+    minutes 65
+    ingredient "Bog Myrtle Tips" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    in-book "Casks behind Thick Walls"
+}
+
+recipe "karn-wool-smoke-pot" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Karn Wool Smoke Pot" qty=2
+    difficulty 385
+    minutes 50
+    ingredient "Bog Myrtle Tips" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    part "pot" 1
+    in-book "Casks behind Thick Walls"
+}
+
+recipe "karn-bilberry-fire-flask" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Bilberry Fire Flask" qty=2
+    difficulty 395
+    minutes 80
+    ingredient "Yellow Cloudberry" 1
+    ingredient "Cooking Oil" 1
+    fuel "metal" 2
+    part "cask" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Sword" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 412
+    fuel "bone" 68
+    part "grip" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-curved-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Curved Sword" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 412
+    fuel "bone" 68
+    part "grip" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Knife" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 412
+    fuel "bone" 68
+    part "grip" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-spear" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Spear" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 412
+    fuel "bone" 68
+    part "haft" 1
+    part "grip" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-hammer" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Hammer" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 412
+    fuel "bone" 68
+    part "haft" 1
+    part "grip" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-staff" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Staff" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 412
+    fuel "bone" 68
+    part "haft" 1
+    part "grip" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-hand-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Hand Axe" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 412
+    fuel "bone" 68
+    part "haft" 1
+    part "grip" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-armguards" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Armguards" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 666
+    fuel "hide" 74
+    part "fittings" 1
+    in-book "Work beside the Hearth"
+}
+
+recipe "make-karn-plain-leggings" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Karn Plain Leggings" qty=1
+    difficulty 400
+    minutes 110
+    fuel "metal" 666
+    fuel "hide" 74
+    part "fittings" 1
+    in-book "Work beside the Hearth"
+}
+
+pages "Casks behind Thick Walls" {
+    teaches "wyvern-burn-salve"
+    teaches "ridge-tonic"
+    teaches "karn-nerve-draught"
+    teaches "karn-ash-antidote"
+    teaches "karn-wool-smoke-pot"
+}
+
+pages "Work beside the Hearth" {
+    teaches "karn-bilberry-fire-flask"
+    teaches "make-karn-plain-sword"
+    teaches "make-karn-plain-curved-sword"
+    teaches "make-karn-plain-knife"
+    teaches "make-karn-plain-spear"
+    teaches "make-karn-plain-hammer"
+    teaches "make-karn-plain-staff"
+    teaches "make-karn-plain-hand-axe"
+    teaches "make-karn-plain-armguards"
+    teaches "make-karn-plain-leggings"
+}
+

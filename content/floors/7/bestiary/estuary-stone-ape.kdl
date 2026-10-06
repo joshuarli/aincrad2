@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Estuary Stone Ape. Estuary Stone Ape is a heavy ape with a stone bead necklace and river-dark fur, found around Wyrm Labyrinth. Its a white shell bead wedged under its lower lip shows the side from which the sandbar block will start.
+
+world {
+    monster "Estuary Stone Ape" {
+        level 35
+        col-min 889
+        col-max 1159
+        drop "Palm Ape Sinew" chance=560 quantity=1
+    }
+}
+
+battle {
+    cue "estuary-stone-ape-opening-sign"
+    cue "estuary-stone-ape-strike-showing"
+    cue "estuary-stone-ape-second-shift"
+
+    // Estuary Stone Ape stands on a sandbar and blocks the narrow landing with both arms.
+    ability "estuary-stone-ape-sandbar-block" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="estuary-stone-ape-opening-sign" specificity=1
+        telegraph at=9 cue="estuary-stone-ape-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Estuary Stone Ape lifts a driftwood trunk across its shoulders and swings it down the bank.
+    ability "estuary-stone-ape-driftwood-drop" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="estuary-stone-ape-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "estuary-stone-ape-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="staff" power=5 channel="blunt" penetration=150 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "estuary-stone-ape-sandbar-block"
+        grants "estuary-stone-ape-driftwood-drop"
+    }
+
+    // The white shell bead under its lip bobs upward ahead of the stone ape's first blow.
+    species "estuary-stone-ape" body="giant" doctrine="vanguard" bulk=2050 tags="beast giant guardian" mirrors-monster="Estuary Stone Ape" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        carries "estuary-stone-ape-weapon-1"
+        carries "lizard-scale-coat"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "estuary-stone-ape-opening-sign" "a white shell bead wedged under its lower lip"
+    term "cue" "estuary-stone-ape-strike-showing" "sandbar block"
+    term "cue" "estuary-stone-ape-second-shift" "the estuary stone ape shifting toward wyrm labyrinth"
+    term "ability" "estuary-stone-ape-sandbar-block" "sandbar block"
+    term "ability" "estuary-stone-ape-driftwood-drop" "driftwood drop"
+    term "equipment" "estuary-stone-ape-weapon-1" "staff"
+    term "species" "estuary-stone-ape" "estuary stone ape" plural="estuary stone apes"
+}

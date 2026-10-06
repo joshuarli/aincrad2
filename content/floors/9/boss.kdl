@@ -1,116 +1,304 @@
 // Imported from content cards.
-// Varang The Black Wyvern, lord of floor 9. The floor lord of The Black Highlands. Its size and body plan make the breakable left-wing a raid objective rather than incidental damage.
+// Varang The Black Wyvern, lord of floor 9. Varang The Black Wyvern is a black-winged keeper of the iron audience court. The hanging chains bear old claw marks where it has turned behind them.
 
 world {
-    pattern "Opening Measure (Varang The Black Wyvern)" {
+    pattern "Chain Court" {
     }
 
-    pattern "Broken Rhythm (Varang The Black Wyvern)" {
+    pattern "Dais and Shadow" {
     }
 
-    pattern "Last Gate (Varang The Black Wyvern)" {
+    pattern "Black Wing Guard" {
     }
 
-    pattern "False Pattern (Varang The Black Wyvern)" {
+    pattern "The Chain-Borne Flight" {
     }
 
     boss "Varang The Black Wyvern" {
         location "Iron Audience"
-        sentinel "Black Hound"
+        sentinel "Basalt Ram"
         reward "Wyvern Blackblade"
-        recommended-power 8600
+        recommended-power 17200
         xp 2000
-        col 34400
+        col 68800
         raid-min-level 41
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Opening Measure (Varang The Black Wyvern)" hp=7603
-        phase 2 below-hp=600 pattern="Broken Rhythm (Varang The Black Wyvern)" hp=5702
-        phase 3 below-hp=300 pattern="Last Gate (Varang The Black Wyvern)" hp=5702
+        phase 1 below-hp=1000 pattern="Chain Court" hp=6048
+        phase 2 below-hp=680 pattern="Dais and Shadow" hp=6237
+        phase 3 below-hp=350 pattern="Black Wing Guard" hp=6615
     }
 }
 
 battle {
-    equipment "varang-the-black-wyvern-weapon" slot="claws" natural=#true {
-        weapon family="claw" power=6 channel="slash" penetration=180 hands=0
+    cue "varang-the-black-wyvern-chain-screen-peck-first-sign"
+    cue "varang-the-black-wyvern-chain-screen-peck-tell-clear"
+    cue "varang-the-black-wyvern-dais-side-wingbeat-first-sign"
+    cue "varang-the-black-wyvern-dais-side-wingbeat-tell-clear"
+    cue "varang-the-black-wyvern-beam-shadow-breath-first-sign"
+    cue "varang-the-black-wyvern-beam-shadow-breath-tell-clear"
+    cue "varang-the-black-wyvern-court-line-charge-first-sign"
+    cue "varang-the-black-wyvern-court-line-charge-tell-clear"
+    cue "varang-the-black-wyvern-left-wing-brace-first-sign"
+    cue "varang-the-black-wyvern-left-wing-brace-tell-clear"
+    cue "varang-the-black-wyvern-chain-pull-turn-first-sign"
+    cue "varang-the-black-wyvern-chain-pull-turn-tell-clear"
+    cue "varang-the-black-wyvern-far-wall-fire-first-sign"
+    cue "varang-the-black-wyvern-far-wall-fire-tell-clear"
+    cue "varang-the-black-wyvern-false-chain-flight-tell-clear"
+    cue "varang-the-black-wyvern-false-dais-drop-tell-clear"
+
+    // A left wing extends beneath the hanging chains, screening a beak thrust toward the audience court's front rank.
+    ability "varang-the-black-wyvern-chain-screen-peck" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="varang-the-black-wyvern-chain-screen-peck-first-sign" specificity=1
+        telegraph at=9 cue="varang-the-black-wyvern-chain-screen-peck-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The dragging wing snaps across the black dais with a heavy pointed edge, sending its victim away from the steps.
+    ability "varang-the-black-wyvern-dais-side-wingbeat" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="varang-the-black-wyvern-dais-side-wingbeat-first-sign" specificity=1
+        telegraph at=23 cue="varang-the-black-wyvern-dais-side-wingbeat-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Turning the left wing toward the far court, the wyvern breathes fire through the strip of shadow beneath a roof beam.
+    ability "varang-the-black-wyvern-beam-shadow-breath" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="fire"
+        telegraph at=0 cue="varang-the-black-wyvern-beam-shadow-breath-first-sign" specificity=1
+        telegraph at=11 cue="varang-the-black-wyvern-beam-shadow-breath-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Court dust rises beside the wing before a charge carries beak and pointed edges into the close line, threatening their balance.
+    ability "varang-the-black-wyvern-court-line-charge" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="varang-the-black-wyvern-court-line-charge-first-sign" specificity=1
+        telegraph at=17 cue="varang-the-black-wyvern-court-line-charge-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The withdrawn left wing braces against the dais side before its hard tip jabs the closest guard.
+    ability "varang-the-black-wyvern-left-wing-brace" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="varang-the-black-wyvern-left-wing-brace-first-sign" specificity=1
+        telegraph at=9 cue="varang-the-black-wyvern-left-wing-brace-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Its body blocks the party's route near the chains; a turning strike drives a fighter backward beneath their hanging ends.
+    ability "varang-the-black-wyvern-chain-pull-turn" tags="melee heavy pointed area natural" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=33
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="varang-the-black-wyvern-chain-pull-turn-first-sign" specificity=1
+        telegraph at=22 cue="varang-the-black-wyvern-chain-pull-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // The lower wing travels across the court while a sheet of fire reaches those beside the far wall and leaves footing uncertain.
+    ability "varang-the-black-wyvern-far-wall-fire" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=29
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=5 channel="fire" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="varang-the-black-wyvern-far-wall-fire-first-sign" specificity=1
+        telegraph at=16 cue="varang-the-black-wyvern-far-wall-fire-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The mistaken chain flight starts with the breath's turned wing, but describes a piercing stroke along a higher court line.
+    ability "varang-the-black-wyvern-false-chain-flight" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=5 channel="pierce"
+        telegraph at=0 cue="varang-the-black-wyvern-beam-shadow-breath-first-sign" specificity=1
+        telegraph at=10 cue="varang-the-black-wyvern-false-chain-flight-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // In the false dais account, dust rises for a charge that never comes; the left wing remains still while a jab swings in from the other side.
+    ability "varang-the-black-wyvern-false-dais-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="pierce"
+        telegraph at=0 cue="varang-the-black-wyvern-court-line-charge-first-sign" specificity=1
+        telegraph at=8 cue="varang-the-black-wyvern-false-dais-drop-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "varang-the-black-wyvern-weapon-1" slot="jaws" natural=#true {
+        weapon family="breath" power=6 channel="fire" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "varang-wing-cleave"
-        grants "varang-jaw-crush"
-        grants "varang-tail-lance"
-        grants "varang-crag-drop"
+        grants "varang-the-black-wyvern-chain-screen-peck"
+        grants "varang-the-black-wyvern-dais-side-wingbeat"
+        grants "varang-the-black-wyvern-beam-shadow-breath"
+        grants "varang-the-black-wyvern-court-line-charge"
+        grants "varang-the-black-wyvern-left-wing-brace"
+        grants "varang-the-black-wyvern-chain-pull-turn"
+        grants "varang-the-black-wyvern-far-wall-fire"
+        grants "varang-the-black-wyvern-false-chain-flight"
+        grants "varang-the-black-wyvern-false-dais-drop"
+    }
+
+    equipment "varang-the-black-wyvern-weapon-2" slot="natural" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "varang-the-black-wyvern-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 9
-            protection "pierce" 7
-            protection "blunt" 9
-            protection "fire" 1
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on varang tail lance rather than trusting old route notes.
-    species "varang-the-black-wyvern" body="bird" doctrine="captain" bulk=12750 tags="bird boss fieldboss" {
-        attribute "might" 19
-        attribute "agility" 15
-        attribute "endurance" 19
-        attribute "perception" 15
+    // A chain moving without a draft means Varang has opened its left wing beneath the beams.
+    species "varang-the-black-wyvern" body="bird" doctrine="cautious" bulk=11800 tags="bird boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 19
+        attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        natural "varang-the-black-wyvern-weapon"
+        scale "vitality" 8750
+        scale "blood" 6562
+        scale "shock" 4375
+        scale "poise" 4375
+        natural "varang-the-black-wyvern-weapon-1"
+        natural "varang-the-black-wyvern-weapon-2"
         natural "varang-the-black-wyvern-hide"
         ability "advance"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Uses the hanging chains to screen its approach, striking only when the center opens.
     doctrine "varang-the-black-wyvern-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="varang-jaw-crush" target="highest(threat)"
-        rule do="varang-wing-cleave"
+        rule do="varang-the-black-wyvern-dais-side-wingbeat" target="highest(threat)"
+        rule do="varang-the-black-wyvern-chain-screen-peck" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Moves behind the dais and forces the raid to cross a narrow line beneath the beams.
     doctrine "varang-the-black-wyvern-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="varang-jaw-crush" target="highest(threat)"
-        rule do="varang-tail-lance" target="highest(threat)"
+        rule do="varang-the-black-wyvern-beam-shadow-breath" target="highest(threat)"
+        rule do="varang-the-black-wyvern-court-line-charge"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Holds its left wing tight and retreats to the far wall after a breath attack.
     doctrine "varang-the-black-wyvern-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="varang-crag-drop" target="highest(threat)"
-        rule do="varang-tail-lance" target="highest(threat)"
+        rule do="varang-the-black-wyvern-chain-pull-turn"
+        rule do="varang-the-black-wyvern-left-wing-brace" target="highest(threat)"
+        rule do="varang-the-black-wyvern-far-wall-fire"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Varang The Black Wyvern" species="varang-the-black-wyvern" sentinel="black-hound" {
+    boss mirrors-boss="Varang The Black Wyvern" species="varang-the-black-wyvern" sentinel="basalt-ram" {
         phase below=1000 doctrine="varang-the-black-wyvern-phase-1"
-        phase below=600 doctrine="varang-the-black-wyvern-phase-2" adds=1 per=5
-        phase below=300 doctrine="varang-the-black-wyvern-phase-3" status="berserk"
-        pattern "Opening Measure (Varang The Black Wyvern)" tag="opening-measure-varang-the-black-wyvern"
-        pattern "Broken Rhythm (Varang The Black Wyvern)" tag="broken-rhythm-varang-the-black-wyvern"
-        pattern "Last Gate (Varang The Black Wyvern)" tag="last-gate-varang-the-black-wyvern"
-        pattern "False Pattern (Varang The Black Wyvern)" tag="false-pattern-varang-the-black-wyvern"
+        phase below=680 doctrine="varang-the-black-wyvern-phase-2" adds=2 status="braced"
+        phase below=350 doctrine="varang-the-black-wyvern-phase-3" status="berserk"
+        pattern "Chain Court" tag="chain-court"
+        pattern "Dais and Shadow" tag="dais-and-shadow"
+        pattern "Black Wing Guard" tag="black-wing-guard"
+        pattern "The Chain-Borne Flight" tag="the-chain-borne-flight"
         drop part="left-wing" item="Varang Wing Spur"
     }
 }
 
 text {
-    term "equipment" "varang-the-black-wyvern-weapon" "boss weapon"
+    term "cue" "varang-the-black-wyvern-chain-screen-peck-first-sign" "the left wing extending beneath the hanging chains"
+    term "cue" "varang-the-black-wyvern-chain-screen-peck-tell-clear" "chain screen peck"
+    term "cue" "varang-the-black-wyvern-dais-side-wingbeat-first-sign" "the left wing dragging across the roofed audience court, hanging chains and black dais"
+    term "cue" "varang-the-black-wyvern-dais-side-wingbeat-tell-clear" "dais side wingbeat"
+    term "cue" "varang-the-black-wyvern-beam-shadow-breath-first-sign" "the left wing turning toward the far side of the roofed audience court, hanging chains and black dais"
+    term "cue" "varang-the-black-wyvern-beam-shadow-breath-tell-clear" "beam shadow breath"
+    term "cue" "varang-the-black-wyvern-court-line-charge-first-sign" "loose grit lifting beside the left wing in the roofed audience court, hanging chains and black dais"
+    term "cue" "varang-the-black-wyvern-court-line-charge-tell-clear" "court line charge"
+    term "cue" "varang-the-black-wyvern-left-wing-brace-first-sign" "the left wing drawing back over the roofed audience court, hanging chains and black dais"
+    term "cue" "varang-the-black-wyvern-left-wing-brace-tell-clear" "left wing brace"
+    term "cue" "varang-the-black-wyvern-chain-pull-turn-first-sign" "the body shifting between the party and the roofed audience court, hanging chains and black dais"
+    term "cue" "varang-the-black-wyvern-chain-pull-turn-tell-clear" "chain pull turn"
+    term "cue" "varang-the-black-wyvern-far-wall-fire-first-sign" "the lower edge of the left wing moving across the roofed audience court, hanging chains and black dais"
+    term "cue" "varang-the-black-wyvern-far-wall-fire-tell-clear" "far wall fire"
+    term "cue" "varang-the-black-wyvern-false-chain-flight-tell-clear" "false chain flight"
+    term "cue" "varang-the-black-wyvern-false-dais-drop-tell-clear" "false dais drop"
+    term "ability" "varang-the-black-wyvern-chain-screen-peck" "chain screen peck"
+    term "ability" "varang-the-black-wyvern-dais-side-wingbeat" "dais side wingbeat"
+    term "ability" "varang-the-black-wyvern-beam-shadow-breath" "beam shadow breath"
+    term "ability" "varang-the-black-wyvern-court-line-charge" "court line charge"
+    term "ability" "varang-the-black-wyvern-left-wing-brace" "left wing brace"
+    term "ability" "varang-the-black-wyvern-chain-pull-turn" "chain pull turn"
+    term "ability" "varang-the-black-wyvern-far-wall-fire" "far wall fire"
+    term "ability" "varang-the-black-wyvern-false-chain-flight" "false chain flight"
+    term "ability" "varang-the-black-wyvern-false-dais-drop" "false dais drop"
+    term "equipment" "varang-the-black-wyvern-weapon-1" "fire breath"
+    term "equipment" "varang-the-black-wyvern-weapon-2" "beak"
     term "species" "varang-the-black-wyvern" "varang the black wyvern" plural="varang the black wyverns"
 }

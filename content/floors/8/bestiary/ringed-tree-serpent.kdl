@@ -1,44 +1,57 @@
 // Imported from content cards.
-// Ringed Tree Serpent. Ringed Tree Serpent belongs to the serpent family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Ringed Tree Serpent. Ringed Tree Serpent moves through Hollow Trunk with two cream rings just behind the eye exposed. It uses the limb sweep bite when a traveler enters reach.
 
 world {
     monster "Ringed Tree Serpent" {
         level 36
-        col-min 1342
-        col-max 2684
-        drop "Resin Shell" chance=650 quantity=1
+        col-min 1399
+        col-max 1689
+        drop "Tree Serpent Scale" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "orun-one-arm-high"
-    cue "orun-feet-lift"
+    cue "ringed-tree-serpent-opening-sign"
+    cue "ringed-tree-serpent-strike-showing"
+    cue "ringed-tree-serpent-second-shift"
 
-    // swinging body kick
-    ability "orun-rope-swing" tags="melee area blunt natural" {
-        intent "damage" "area"
-        phases startup=23 resolve=3 recovery=34
-        cost stamina=15
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1400 accuracy=-3 channel="blunt" {
+    // Ringed Tree Serpent sweeps from one limb to another and bites the smallest target below.
+    ability "ringed-tree-serpent-limb-sweep-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "push" bands=1
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="orun-one-arm-high" specificity=1
-        telegraph at=15 cue="orun-feet-lift" specificity=3
+        telegraph at=0 cue="ringed-tree-serpent-opening-sign" specificity=1
+        telegraph at=9 cue="ringed-tree-serpent-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "ringed-tree-serpent-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "orun-rope-swing"
+    // Ringed Tree Serpent coils around a branch while two companions strike from the far side.
+    ability "ringed-tree-serpent-branch-side-coil" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="ringed-tree-serpent-second-shift" specificity=1
+        cooldown 120
     }
 
-    equipment "ringed-tree-serpent-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "ringed-tree-serpent-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ringed-tree-serpent-limb-sweep-bite"
+        grants "ringed-tree-serpent-branch-side-coil"
+    }
+
+    equipment "ringed-tree-serpent-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -46,33 +59,35 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 4
-            protection "blunt" 4
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch orun rope swing: its late tell is the safest moment to commit a dodge or counter.
+    // The limb sweep bite has a small warning: two cream rings just behind the eye turns toward the person standing nearest Hollow Trunk.
     species "ringed-tree-serpent" body="serpent" doctrine="wolf-pack" bulk=1100 tags="serpent packhunter" mirrors-monster="Ringed Tree Serpent" {
-        attribute "might" 12
-        attribute "agility" 14
+        attribute "might" 13
+        attribute "agility" 8
         attribute "endurance" 12
-        attribute "perception" 12
+        attribute "perception" 8
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
-        natural "ringed-tree-serpent-fangs"
-        natural "ringed-tree-serpent-tail"
+        natural "ringed-tree-serpent-weapon-1"
+        natural "ringed-tree-serpent-weapon-2"
         natural "ringed-tree-serpent-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "orun-one-arm-high" "one long arm reaching far above the fight"
-    term "cue" "orun-feet-lift" "both feet leaving the branch together"
-    term "ability" "orun-rope-swing" "swinging body kick"
-    term "equipment" "ringed-tree-serpent-fangs" "fangs"
-    term "equipment" "ringed-tree-serpent-tail" "tail"
+    term "cue" "ringed-tree-serpent-opening-sign" "two cream rings just behind the eye"
+    term "cue" "ringed-tree-serpent-strike-showing" "limb-sweep bite"
+    term "cue" "ringed-tree-serpent-second-shift" "the ringed tree serpent shifting toward hollow trunk"
+    term "ability" "ringed-tree-serpent-limb-sweep-bite" "limb sweep bite"
+    term "ability" "ringed-tree-serpent-branch-side-coil" "branch side coil"
+    term "equipment" "ringed-tree-serpent-weapon-1" "jaws"
+    term "equipment" "ringed-tree-serpent-weapon-2" "tail"
     term "species" "ringed-tree-serpent" "ringed tree serpent" plural="ringed tree serpents"
 }

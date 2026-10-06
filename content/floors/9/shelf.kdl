@@ -1,0 +1,90 @@
+// Imported from content cards.
+// The shelf of floor 9: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Wyvern Burn Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4296
+        sell-price 1074
+    }
+
+    remedy "Wyvern Burn Salve" {
+        kind "slow-draught"
+        heals 810
+        describe "Highland bilberry gives Wyvern Burn Salve its dark stain. A measured dose restores 810 vitality across 1800 ticks, with no protection from poison or help for broken bones."
+    }
+
+    item "Ridge Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5370
+        sell-price 1342
+    }
+
+    remedy "Ridge Tonic" {
+        kind "tonic"
+        describe "Bog myrtle tips leave a sharp smell in Ridge Tonic. It grants hasted for 600 ticks during the cold ridge passage, without restoring vitality or repairing armor."
+    }
+
+    item "Karn Nerve Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 2280
+        sell-price 570
+    }
+
+    remedy "Karn Nerve Draught" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+        describe "Bog myrtle tips are brewed bitter for Karn Nerve Draught, which ends the shaken state. The cup adds no strength, closes no wound and restores no vitality."
+    }
+
+    item "Karn Ash Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 2500
+        sell-price 625
+    }
+
+    remedy "Karn Ash Antidote" {
+        kind "antidote"
+        describe "Pounded bog myrtle tips make Karn Ash Antidote bitter on the tongue. Poison ends and further doses are resisted for 720 ticks, while bleeding continues untreated."
+    }
+
+    item "Karn Wool Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 2380
+        sell-price 595
+    }
+
+    remedy "Karn Wool Smoke Pot" {
+        kind "smoke-pot"
+        describe "A lidded pot of bog myrtle and wool scraps makes dense smoke in a black-iron doorway and gives a party room to withdraw."
+    }
+
+    item "Karn Bilberry Fire Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 2550
+        sell-price 637
+    }
+
+    remedy "Karn Bilberry Fire Flask" {
+        kind "fire-flask"
+        describe "A small oil flask bursts against dry fort timber and burns briefly; it is poor against wet basalt and wyvern scale."
+    }
+
+}
+
+battle {
+    item "wyvern-burn-salve" ability="drink-slow-draught" mirrors-item="Wyvern Burn Salve"
+    item "ridge-tonic" ability="drink-tonic" mirrors-item="Ridge Tonic"
+    item "karn-nerve-draught" ability="drink-nerve" mirrors-item="Karn Nerve Draught"
+    item "karn-ash-antidote" ability="drink-antidote" mirrors-item="Karn Ash Antidote"
+    item "karn-wool-smoke-pot" ability="throw-smoke" mirrors-item="Karn Wool Smoke Pot"
+    item "karn-bilberry-fire-flask" ability="throw-flask" mirrors-item="Karn Bilberry Fire Flask"
+}

@@ -107,16 +107,16 @@
       "name": "Sunscale Jawplate",
       "floor": 7,
       "rarity": "rare",
-      "describe": "The crocodile's broad jaw plate retains its full bite surface only when the head is left uncrippled through the fight.",
+      "describe": "The jaw plate separates along its seam when the Sunscale's head breaks, ending the snapping reach that guards the cove.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "sunscale-crocodile"
       },
       "harvest": {
         "part": "head",
-        "state": "intact"
+        "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-sunscale-jaw-mace",
         "make-cove-jaw-greataxe"
@@ -2873,7 +2873,7 @@
       "card": "chest",
       "id": "wyrm-passage-cloth-case",
       "floor": 7,
-      "zone": "wyrm-labyrinth",
+      "zone": "wyrm-labyrinth-level-2",
       "describe": "The cloth case lies in a dry wall recess sealed by a board blackened on only its exposed face.",
       "searching_min": 680,
       "loot": {
@@ -2887,7 +2887,7 @@
       "card": "chest",
       "id": "tide-cave-rod-box",
       "floor": 7,
-      "zone": "wyrm-labyrinth",
+      "zone": "wyrm-labyrinth-level-3",
       "describe": "A long rod-pattern box is hidden inside the hollow stern of a stranded boat.",
       "searching_min": 770,
       "loot": {
@@ -2915,7 +2915,7 @@
       "card": "chest",
       "id": "tide-store-swivel-box",
       "floor": 7,
-      "zone": "wyrm-labyrinth",
+      "zone": "wyrm-labyrinth-level-4",
       "describe": "A drawer beneath the store box's rope tray contains the bronze swivel, separated from ordinary corroded eyes.",
       "searching_min": 840,
       "loot": {
@@ -2929,7 +2929,7 @@
       "card": "chest",
       "id": "cove-runner-s-pay-chest",
       "floor": 7,
-      "zone": "wyrm-labyrinth",
+      "zone": "wyrm-labyrinth-level-5",
       "describe": "A courier's pay chest is wedged behind a false back in a wall niche too shallow for a person to hide in.",
       "searching_min": 980,
       "loot": {

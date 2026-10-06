@@ -1,72 +1,90 @@
 // Imported from content cards.
-// Scree Centipede. Scree Centipede belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Scree Centipede. Scree Centipede is a many-legged red centipede that nests beneath shifting rock whose a band of dark plates near the fifth leg pair can be seen in Sun Quarry. The fifth leg bite is its answer to a nearby fighter.
 
 world {
     monster "Scree Centipede" {
         level 26
-        col-min 524
-        col-max 1048
-        drop "Golem Chiselstone" chance=650 quantity=1
+        col-min 569
+        col-max 819
+        drop "Scree Chitin" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "cube-corner-points"
-    cue "cube-rear-face-lifts"
+    cue "scree-centipede-opening-sign"
+    cue "scree-centipede-strike-showing"
+    cue "scree-centipede-second-shift"
 
-    // driving corner thrust
-    ability "cube-corner-thrust" tags="melee heavy pointed natural" {
+    // Scree Centipede threads between two stones and bites at the heel before the rubble settles.
+    ability "scree-centipede-fifth-leg-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=25 resolve=2 recovery=37
-        cost stamina=16
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3000 accuracy=-1 channel="pierce" {
-            on-hit {
-                effect "apply-status" "armor-cracked" ticks=67
-            }
-        }
-        telegraph at=0 cue="cube-corner-points" specificity=2
-        telegraph at=16 cue="cube-rear-face-lifts" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="scree-centipede-opening-sign" specificity=1
+        telegraph at=9 cue="scree-centipede-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
         aimable
     }
 
-    equipment "scree-centipede-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "cube-corner-thrust"
+    // Scree Centipede curls into a ring and rolls down the scree with its legs tucked inward.
+    ability "scree-centipede-scree-ring-roll" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="scree-centipede-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "scree-centipede-weapon-1" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "scree-centipede-fifth-leg-bite"
+        grants "scree-centipede-scree-ring-roll"
+    }
+
+    equipment "scree-centipede-weapon-2" slot="stinger" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "scree-centipede-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch cube corner thrust: its late tell is the safest moment to commit a dodge or counter.
-    species "scree-centipede" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Scree Centipede" {
+    // Dark plates at the fifth leg pair bunch together before the centipede bites between stones.
+    species "scree-centipede" body="insect" doctrine="cautious" bulk=480 tags="insect skirmisher" mirrors-monster="Scree Centipede" {
         attribute "might" 11
-        attribute "agility" 11
-        attribute "endurance" 11
-        attribute "perception" 11
+        attribute "agility" 14
+        attribute "endurance" 10
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "scree-centipede-fangs"
+        natural "scree-centipede-weapon-1"
+        natural "scree-centipede-weapon-2"
         natural "scree-centipede-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "cube-corner-points" "one corner settling toward the target"
-    term "cue" "cube-rear-face-lifts" "the opposite face lifting from the floor"
-    term "ability" "cube-corner-thrust" "driving corner thrust"
-    term "equipment" "scree-centipede-fangs" "fangs"
+    term "cue" "scree-centipede-opening-sign" "a band of dark plates near the fifth leg pair"
+    term "cue" "scree-centipede-strike-showing" "fifth-leg bite"
+    term "cue" "scree-centipede-second-shift" "the scree centipede shifting toward sun quarry"
+    term "ability" "scree-centipede-fifth-leg-bite" "fifth leg bite"
+    term "ability" "scree-centipede-scree-ring-roll" "scree ring roll"
+    term "equipment" "scree-centipede-weapon-1" "mandibles"
+    term "equipment" "scree-centipede-weapon-2" "claws"
     term "species" "scree-centipede" "scree centipede" plural="scree centipedes"
 }

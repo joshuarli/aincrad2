@@ -40,10 +40,10 @@ world {
     }
 
     key "Centurion Crested Helm" {
-        describe "A complete crest channel survives only if the centurion's head remains uncrippled, denying the hunter the usual head-stunning opening."
-        from how="drop" id="The Buried Centurion"
-        harvest part="head" state="intact"
-        chance 200
+        describe "Breaking the centurion's head frees the crest channel from its dented helm; the fragments still carry the long bronze socket."
+        from how="boss-part" id="The Buried Centurion"
+        harvest part="head" state="broken"
+        chance 1000
     }
 
     item "Scorpion Amber Barb" {

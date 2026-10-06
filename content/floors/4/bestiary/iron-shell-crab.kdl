@@ -1,73 +1,94 @@
 // Imported from content cards.
-// Iron-Shell Crab. Iron-Shell Crab belongs to the crab family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Iron-Shell Crab. Iron Shell Crab, a black-shelled crab whose claws ring against stone, keeps to Drowned Orchard. Look for a grey seam of grit around the lower shell rim before its two claw hook reaches the path.
 
 world {
     monster "Iron-Shell Crab" {
         level 21
-        col-min 204
+        col-min 249
         col-max 408
-        drop "Reed Crab Shell" chance=650 quantity=1
-        drop "Iron-Shell Plate" chance=500 quantity=1
+        drop "Iron-Shell Plate" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "shellback-tucks-head"
-    cue "shellback-scrapes-forward"
+    cue "iron-shell-crab-opening-sign"
+    cue "iron-shell-crab-strike-showing"
+    cue "iron-shell-crab-second-shift"
 
-    // shell-first rush
-    ability "shell-rush" tags="melee heavy blunt natural" {
+    // Iron Shell Crab sets both claws wide and hooks at a shield edge.
+    ability "iron-shell-crab-two-claw-hook" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=24 resolve=3 recovery=36
-        cost stamina=15
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2700 accuracy=-6 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
                 effect "push" bands=1
             }
         }
-        telegraph at=0 cue="shellback-tucks-head" specificity=1
-        telegraph at=14 cue="shellback-scrapes-forward" specificity=3
+        telegraph at=0 cue="iron-shell-crab-opening-sign" specificity=1
+        telegraph at=9 cue="iron-shell-crab-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "iron-shell-crab-claw" slot="jaws" natural=#true {
-        weapon family="mandible" power=5 channel="blunt" penetration=80 hands=0
+    // Iron Shell Crab folds its legs beneath the iron plates and bumps forward without showing its joints.
+    ability "iron-shell-crab-low-shell-bump" tags="melee counter edged natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="iron-shell-crab-second-shift" specificity=1
+        cooldown 180
+    }
+
+    equipment "iron-shell-crab-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "shell-rush"
+        grants "iron-shell-crab-two-claw-hook"
+        grants "iron-shell-crab-low-shell-bump"
+    }
+
+    equipment "iron-shell-crab-weapon-2" slot="natural" natural=#true {
+        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "iron-shell-crab-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 7
-            protection "pierce" 4
+            protection "slash" 6
+            protection "pierce" 5
             protection "blunt" 7
             protection "fire" 1
         }
     }
 
-    // Watch shell rush: its late tell is the safest moment to commit a dodge or counter.
-    species "iron-shell-crab" body="turtle" doctrine="guard-when-low" bulk=1500 tags="turtle guardian" mirrors-monster="Iron-Shell Crab" {
-        attribute "might" 12
-        attribute "agility" 10
+    // The Iron Shell Crab does not need a roar: a grey seam of grit around the lower shell rim turns toward you before the two claw hook starts.
+    species "iron-shell-crab" body="turtle" doctrine="guard-when-low" bulk=1400 tags="beast turtle guardian" mirrors-monster="Iron-Shell Crab" {
+        attribute "might" 10
+        attribute "agility" 9
         attribute "endurance" 12
-        attribute "perception" 10
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "iron-shell-crab-claw"
+        natural "iron-shell-crab-weapon-1"
+        natural "iron-shell-crab-weapon-2"
         natural "iron-shell-crab-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "shellback-tucks-head" "the creature tucking its head under the shell rim"
-    term "cue" "shellback-scrapes-forward" "its forefeet scraping for traction"
-    term "ability" "shell-rush" "shell-first rush"
-    term "equipment" "iron-shell-crab-claw" "claw"
-    term "species" "iron-shell-crab" "iron-shell crab" plural="iron-shell crabs"
+    term "cue" "iron-shell-crab-opening-sign" "a grey seam of grit around the lower shell rim"
+    term "cue" "iron-shell-crab-strike-showing" "two-claw hook"
+    term "cue" "iron-shell-crab-second-shift" "the iron shell crab shifting toward drowned orchard"
+    term "ability" "iron-shell-crab-two-claw-hook" "two claw hook"
+    term "ability" "iron-shell-crab-low-shell-bump" "low shell bump"
+    term "equipment" "iron-shell-crab-weapon-1" "claws"
+    term "equipment" "iron-shell-crab-weapon-2" "stone fists"
+    term "species" "iron-shell-crab" "iron-shell crab" plural="iron shell crabs"
 }

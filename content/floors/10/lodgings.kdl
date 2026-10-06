@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 10 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Sazanka Tile Gate Room" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 12368
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room above the tiled gate street has a deep sill and a view of the hill road."
+    drawback "Rain ticks loudly against the tile edge above the window."
+}
+
+dwelling "Sazanka Coverlet Loft Room" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 14430
+    beds 2
+    comfort 3
+    feature "loom"
+    feature "larder"
+    furnish-slots 4
+    describe "A cloth seller lets the loft over folded coverlets, away from the busiest street."
+    drawback "The shopkeeper climbs the stair to count stock before dawn."
+}
+
+dwelling "Sazanka Cedar Bath Room" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 16491
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "Two beds stand beside a cedar-lined bath kept warm through the evening."
+    drawback "The bath scent stays in clothing long after the water is drained."
+}
+
+dwelling "Sazanka Terrace Window Room" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 18553
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room with two narrow windows overlooks the lower stone terraces."
+    drawback "The stair is steep and passing travelers brush the outer wall."
+}
+
+dwelling "Kuroe Bamboo Eaves Room" {
+    location "Kuroe"
+    rung "let-room"
+    rent-weekly 20615
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A village room under the bamboo eaves has a dry place for boots and a low workbench."
+    drawback "Hollow stalks knock against the roof whenever the hill wind turns."
+}
+
+dwelling "Kuroe Persimmon Room" {
+    location "Kuroe"
+    rung "let-room"
+    rent-weekly 22676
+    beds 2
+    comfort 3
+    feature "larder"
+    furnish-slots 4
+    describe "A fruit keeper rents a quiet room above the red-gate persimmon baskets."
+    drawback "The baskets are carried through the room before market opens."
+}
+
+dwelling "Kuroe Fitter Spare Room" {
+    location "Kuroe"
+    rung "let-room"
+    rent-weekly 24738
+    beds 2
+    comfort 3
+    feature "loom"
+    feature "view"
+    furnish-slots 4
+    describe "The armorer’s spare room has a loom and a window onto the rising castle road."
+    drawback "The fitter tests every strap on the stair rail, which keeps the house awake."
+}
+
+dwelling "Kuroe Mugwort Kitchen Room" {
+    location "Kuroe"
+    rung "let-room"
+    rent-weekly 26799
+    beds 3
+    comfort 4
+    feature "kitchen"
+    feature "curing-rack"
+    furnish-slots 5
+    describe "A kitchen room has a small drying rack for mugwort and space for two travelers."
+    drawback "Herbs dry over the stove and leave a bitter smell in the bedding."
+}
+
+dwelling "Sazanka Terrace Edge House" {
+    location "Sazanka"
+    rung "lease"
+    rent-weekly 74731
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "Six beds overlook the terrace stones. Below them, a bench beside the kitchen gives a company room to gather, with a cellar under the stair for stores."
+    drawback "The terrace stair carries every footstep up to the bedrooms."
+}
+
+dwelling "Kuroe Bean Cellar House" {
+    location "Kuroe"
+    rung "lease"
+    rent-weekly 87616
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "A broad village lease has a shared kitchen and cool cellar beneath a timber room."
+    drawback "The cellar floods ankle-deep when rain runs down from the upper road."
+}
+
+dwelling "Sazanka Copper Gate House" {
+    location "Sazanka"
+    rung "lease"
+    rent-weekly 100501
+    beds 6
+    comfort 3
+    feature "forge"
+    feature "shopfront"
+    feature "stable"
+    furnish-slots 6
+    describe "The gate road passes the old smithy's shop shutters; behind them are a forge, stable stalls and beds for six beside the tiled courtyard."
+    drawback "The smithy closes late, and the hammer sounds cross the whole courtyard."
+}
+
+dwelling "Kuroe Fitter Yard House" {
+    location "Kuroe"
+    rung "lease"
+    rent-weekly 113386
+    beds 6
+    comfort 4
+    feature "stable"
+    feature "bath"
+    feature "garden"
+    furnish-slots 6
+    describe "A six-bed house by the castle road has a stable, bath and covered yard for a working party."
+    drawback "The yard is shared with the village fitter and stays crowded during repairs."
+}
+

@@ -40,10 +40,10 @@ world {
     }
 
     key "Sunscale Jawplate" {
-        describe "The crocodile's broad jaw plate retains its full bite surface only when the head is left uncrippled through the fight."
-        from how="drop" id="Sunscale Crocodile"
-        harvest part="head" state="intact"
-        chance 200
+        describe "The jaw plate separates along its seam when the Sunscale's head breaks, ending the snapping reach that guards the cove."
+        from how="boss-part" id="Sunscale Crocodile"
+        harvest part="head" state="broken"
+        chance 1000
     }
 
     item "Mudjaw Tail Ridge" {

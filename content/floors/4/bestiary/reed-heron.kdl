@@ -1,72 +1,89 @@
 // Imported from content cards.
-// Reed Heron. Reed Heron belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Reed Heron. The reed heron is a grey heron with reed-stained legs and a straight black bill, with a single white feather laid along the right wing. It holds to Reed Marsh and attacks first with the shallows bill stab.
 
 world {
     monster "Reed Heron" {
         level 17
-        col-min 204
+        col-min 234
         col-max 408
-        drop "Lake Serpent Fang" chance=650 quantity=1
+        drop "Marsh Serpent Scale" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "hippocampus-tail-braces"
-    cue "forebody-levels"
+    cue "reed-heron-opening-sign"
+    cue "reed-heron-strike-showing"
+    cue "reed-heron-second-shift"
 
-    // basin-crossing charge
-    ability "wythege-platform-charge" tags="melee heavy blunt natural" {
+    // Reed Heron stabs down at a hand reaching into the shallows.
+    ability "reed-heron-shallows-bill-stab" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=29 resolve=3 recovery=42
-        cost stamina=18
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2800 accuracy=-6 channel="blunt" {
-            on-hit {
-                effect "push" bands=1
-                effect "apply-status" "off-balance" ticks=35
-            }
-        }
-        telegraph at=0 cue="hippocampus-tail-braces" specificity=1
-        telegraph at=18 cue="forebody-levels" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="reed-heron-opening-sign" specificity=1
+        telegraph at=9 cue="reed-heron-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "reed-heron-beak" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "wythege-platform-charge"
+    // Reed Heron beats upward through the reeds and leaves its bill behind like a spear.
+    ability "reed-heron-reed-rise-wingbeat" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="reed-heron-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "reed-heron-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "reed-heron-shallows-bill-stab"
+        grants "reed-heron-reed-rise-wingbeat"
+    }
+
+    equipment "reed-heron-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "reed-heron-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 3
-            protection "blunt" 3
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 
-    // Watch wythege platform charge: its late tell is the safest moment to commit a dodge or counter.
+    // A white right-wing feather lifts while the bill lines up with a hand in the shallows.
     species "reed-heron" body="bird" doctrine="cautious" bulk=500 tags="bird skirmisher" mirrors-monster="Reed Heron" {
-        attribute "might" 10
-        attribute "agility" 12
-        attribute "endurance" 10
-        attribute "perception" 11
+        attribute "might" 9
+        attribute "agility" 13
+        attribute "endurance" 9
+        attribute "perception" 8
         attribute "experience" 17
-        attribute "will" 10
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "reed-heron-beak"
+        natural "reed-heron-weapon-1"
+        natural "reed-heron-weapon-2"
         natural "reed-heron-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "hippocampus-tail-braces" "the tail bracing hard against the basin wall"
-    term "cue" "forebody-levels" "the whole forebody leveling over the water"
-    term "ability" "wythege-platform-charge" "basin-crossing charge"
-    term "equipment" "reed-heron-beak" "beak"
+    term "cue" "reed-heron-opening-sign" "a single white feather laid along the right wing"
+    term "cue" "reed-heron-strike-showing" "shallows bill-stab"
+    term "cue" "reed-heron-second-shift" "the reed heron shifting toward reed marsh"
+    term "ability" "reed-heron-shallows-bill-stab" "shallows bill stab"
+    term "ability" "reed-heron-reed-rise-wingbeat" "reed rise wingbeat"
+    term "equipment" "reed-heron-weapon-1" "beak"
+    term "equipment" "reed-heron-weapon-2" "claws"
     term "species" "reed-heron" "reed heron" plural="reed herons"
 }

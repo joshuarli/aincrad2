@@ -34,72 +34,72 @@ location "Volupta" {
     tavern-session 1260 1380
 }
 
-// Raised dry ground above slow brown water and reeds.
+// A raised track follows slow brown water through grass and reed beds. Old flood marks on the posts reach higher than a rider’s head.
 location "River Levee" {
     kind "field"
     safe #false
     level-min 29
     level-max 32
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "River Levee"
 }
 
-// Shallow brackish pools web the grass into narrow islands.
+// Brackish pools divide the grass into islands no wider than a small house. Salt crusts the upper reeds where the last high water stopped.
 location "Salt Marsh" {
     kind "field"
     safe #false
     level-min 30
     level-max 33
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Salt Marsh"
 }
 
-// Hard sand and scattered palms run beside a loud white surf.
+// Hard pale sand runs beside a loud line of white surf, broken by palms bent inland from years of wind. Crab tracks cross the beach before dawn.
 location "Palm Shore" {
     kind "field"
     safe #false
     level-min 31
     level-max 34
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Palm Shore"
 }
 
-// A red sandbar country where river channels shift around low dunes.
+// Red sandbars shift around channels where the river reaches the sea. The water leaves a dry rim on one side of each dune and a wet shelf on the other.
 location "Red-Dune Estuary" {
     kind "field"
     safe #false
     level-min 32
     level-max 35
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Red-Dune Estuary"
 }
 
-// A sea cave dry at its back and flooded around its entrance.
+// The cave mouth floods with the tide while its back chambers remain dry. Shell grit crunches underfoot beyond the last reach of the water.
 location "Tide Cave" {
     kind "field"
     safe #false
     level-min 33
     level-max 35
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 1
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Tide Cave"
 }
 
-// A narrow beach hidden behind a split in the coastal rock.
+// A split in the coastal rock opens onto a beach hidden from the palm shore. Driftwood has been stacked above the highest tide mark beneath a black ledge.
 location "Smuggler's Cove" {
     kind "field"
     safe #false
@@ -113,17 +113,82 @@ location "Smuggler's Cove" {
     encounter-table "Smuggler's Cove"
 }
 
-// A dark basalt tower warmed from within, with ramps like coiled ribs.
+// A warm entry court has four dry gutters cut toward a drain in the middle. Brown water laps at the outer channel but does not cross the sill.
 location "Wyrm Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 35
+    level-min 33
     level-max 35
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
     encounter-table "Wyrm Labyrinth"
+}
+
+// A sloped passage carries sea air inward over a line of damp black stones. Each stone is polished where many feet have slipped.
+location "Wyrm Labyrinth Level 2" {
+    kind "labyrinth"
+    safe #false
+    level-min 33
+    level-max 35
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wyrm Labyrinth Level 2"
+}
+
+// The third level opens into a round room with channels cut toward four wall vents. Salt has crusted the vent mouths white.
+location "Wyrm Labyrinth Level 3" {
+    kind "labyrinth"
+    safe #false
+    level-min 34
+    level-max 36
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wyrm Labyrinth Level 3"
+}
+
+// An inner ramp circles a warm stone pillar, broad enough for two fighters except where a crack divides the outer edge. The stone hums faintly underfoot.
+location "Wyrm Labyrinth Level 4" {
+    kind "labyrinth"
+    safe #false
+    level-min 34
+    level-max 36
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wyrm Labyrinth Level 4"
+}
+
+// The fifth landing overlooks a trough of hot water fed from the tower’s deep wall. White mineral rings climb above the current water mark.
+location "Wyrm Labyrinth Level 5" {
+    kind "labyrinth"
+    safe #false
+    level-min 34
+    level-max 36
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wyrm Labyrinth Level 5"
+}
+
+// The upper hall has four dry channels leading toward the crucible door. Warmth rises through their seams and dries the floor unevenly.
+location "Wyrm Labyrinth Level 6" {
+    kind "labyrinth"
+    safe #false
+    level-min 34
+    level-max 36
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wyrm Labyrinth Level 6"
 }
 
 // A black circular hall cut by four dry channels and a central stone mound.
@@ -202,7 +267,7 @@ edge "floor-7-route-7" {
     encounter-rate 0
 }
 
-edge "floor-7-route-8" {
+edge "floor-7-labyrinth-door" {
     from "Tide Cave"
     to "Wyrm Labyrinth"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-7-route-8" {
     encounter-rate 0
 }
 
-edge "floor-7-route-9" {
+edge "floor-7-level-1-stair" {
+    from "Wyrm Labyrinth"
+    to "Wyrm Labyrinth Level 2"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-7-level-2-stair" {
+    from "Wyrm Labyrinth Level 2"
+    to "Wyrm Labyrinth Level 3"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-7-level-3-stair" {
+    from "Wyrm Labyrinth Level 3"
+    to "Wyrm Labyrinth Level 4"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-7-level-4-stair" {
+    from "Wyrm Labyrinth Level 4"
+    to "Wyrm Labyrinth Level 5"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-7-level-5-stair" {
+    from "Wyrm Labyrinth Level 5"
+    to "Wyrm Labyrinth Level 6"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-7-level-6-stair" {
     from "Wyrm Crucible"
-    to "Wyrm Labyrinth"
+    to "Wyrm Labyrinth Level 6"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,13 @@ vendor "rixio-smith" {
     stock "Tide Mace" price=2894
     stock "Crocodile Pick" price=3020
     stock "Palmwood Staff" price=3146
+    stock "Rixio Plain Sword" price=2517
+    stock "Rixio Plain Knife" price=2619
+    stock "Rixio Plain Hammer" price=2721
+    stock "Rixio Plain Hand Axe" price=2823
+    stock "Rixio Plain Greataxe" price=2925
+    stock "Rixio Plain Greatsword" price=3027
+    stock "Rixio Plain Halberd" price=3129
 }
 
 vendor "rixio-armorer" {
@@ -245,6 +357,8 @@ vendor "rixio-armorer" {
     stock "Tide Bracers" price=10328
     stock "Dune Greaves" price=11348
     stock "Sunscale Shield" price=12368
+    stock "Rixio Plain Armguards" price=8289
+    stock "Rixio Plain Leggings" price=8682
 }
 
 vendor "rixio-general" {
@@ -258,63 +372,140 @@ vendor "rixio-apothecary" {
     smith #false
     stock "Salt-Bite Salve" price=1676
     stock "Riverwind Tonic" price=2095
+    stock "Tide Cave Slow Draught" price=950
+    stock "Rixio Nerve Draught" price=1170
+    stock "Rixio Estuary Net" price=1050
+    stock "Rixio Ginger Venom Phial" price=1220
 }
 
 encounter-table "River Levee" {
-    group "River Lizardman" count=1 weight=2
-    group "River Lizardman" count=2 weight=1
-    group "Lizardman Spearman" count=1 weight=1
-    group "Lizardman Spearman" count=2 weight=1
-    group "Lizardman Shieldbearer" count=1 weight=1
-    group "Lizardman Shieldbearer" count=2 weight=1
+    group "River Lizardman" count=1 weight=17
+    group "River Lizardman" count=2 weight=11
+    group "River Lizardman" count=3 weight=5
+    group "Shore Jackal" count=2 weight=16
+    group "Shore Jackal" count=3 weight=11
+    group "Shore Jackal" count=4 weight=5
+    group "River Crocodile" count=2 weight=16
+    group "River Crocodile" count=3 weight=11
+    group "River Crocodile" count=4 weight=5
 }
 
 encounter-table "Salt Marsh" {
-    group "Shore Jackal" count=1 weight=1
-    group "Shore Jackal" count=2 weight=1
-    group "Shore Jackal" count=3 weight=1
-    group "Palm Ape" count=1 weight=1
-    group "Palm Ape" count=2 weight=1
-    group "Surf Turtle" count=1 weight=1
-    group "Surf Turtle" count=2 weight=1
+    group "River Lizardman" count=1 weight=17
+    group "River Lizardman" count=2 weight=11
+    group "River Lizardman" count=3 weight=5
+    group "Surf Turtle" count=1 weight=16
+    group "Surf Turtle" count=2 weight=11
+    group "Surf Turtle" count=3 weight=5
+    group "Tide Crab" count=1 weight=22
+    group "Tide Crab" count=2 weight=11
 }
 
 encounter-table "Palm Shore" {
-    group "River Lizardman" count=1 weight=2
-    group "River Lizardman" count=2 weight=1
-    group "Lizardman Spearman" count=1 weight=1
-    group "Lizardman Spearman" count=2 weight=1
-    group "Lizardman Shieldbearer" count=1 weight=1
-    group "Lizardman Shieldbearer" count=2 weight=1
+    group "Palm Ape" count=1 weight=22
+    group "Palm Ape" count=2 weight=11
+    group "Razor-Claw Crab" count=1 weight=16
+    group "Razor-Claw Crab" count=2 weight=11
+    group "Razor-Claw Crab" count=3 weight=5
+    group "Shore Jackal" count=2 weight=16
+    group "Shore Jackal" count=3 weight=11
+    group "Shore Jackal" count=4 weight=5
 }
 
 encounter-table "Red-Dune Estuary" {
-    group "Shore Jackal" count=1 weight=1
-    group "Shore Jackal" count=2 weight=1
-    group "Shore Jackal" count=3 weight=1
-    group "Palm Ape" count=1 weight=1
-    group "Palm Ape" count=2 weight=1
-    group "Surf Turtle" count=1 weight=1
-    group "Surf Turtle" count=2 weight=1
+    group "Red-Dune Monitor" count=1 weight=17
+    group "Red-Dune Monitor" count=2 weight=11
+    group "Red-Dune Monitor" count=3 weight=5
+    group "Mudjaw Crocodile" count=1 weight=22
+    group "Mudjaw Crocodile" count=2 weight=11
+    group "Tide Crab" count=1 weight=22
+    group "Tide Crab" count=2 weight=11
 }
 
 encounter-table "Tide Cave" {
-    group "River Crocodile" count=1 weight=2
-    group "River Crocodile" count=2 weight=1
-    group "Red-Dune Monitor" count=1 weight=1
-    group "Red-Dune Monitor" count=2 weight=1
-    group "Mudjaw Crocodile" count=1 weight=1
-    group "Mudjaw Crocodile" count=2 weight=1
+    group "Mudjaw Crocodile" count=1 weight=22
+    group "Mudjaw Crocodile" count=2 weight=11
+    group "Razor-Claw Crab" count=1 weight=16
+    group "Razor-Claw Crab" count=2 weight=11
+    group "Razor-Claw Crab" count=3 weight=5
+    group "River Crocodile" count=2 weight=16
+    group "River Crocodile" count=3 weight=11
+    group "River Crocodile" count=4 weight=5
 }
 
 encounter-table "Smuggler's Cove" {
-    group "Sunscale Crocodile" count=1 weight=1
+    group "Mudjaw Crocodile" count=1 weight=22
+    group "Mudjaw Crocodile" count=2 weight=11
+    group "Lizardman Spearman" count=1 weight=22
+    group "Lizardman Spearman" count=2 weight=11
+    group "Red-Dune Monitor" count=1 weight=16
+    group "Red-Dune Monitor" count=2 weight=11
+    group "Red-Dune Monitor" count=3 weight=5
 }
 
 encounter-table "Wyrm Labyrinth" {
-    group "Tide Crab" count=1 weight=2
-    group "Tide Crab" count=2 weight=1
-    group "Razor-Claw Crab" count=1 weight=1
-    group "Razor-Claw Crab" count=2 weight=1
+    group "River Lizardman" count=1 weight=17
+    group "River Lizardman" count=2 weight=11
+    group "River Lizardman" count=3 weight=5
+    group "Lizardman Spearman" count=1 weight=22
+    group "Lizardman Spearman" count=2 weight=11
+    group "Lizardman Shieldbearer" count=1 weight=22
+    group "Lizardman Shieldbearer" count=2 weight=11
+}
+
+encounter-table "Wyrm Labyrinth Level 2" {
+    group "Shore Jackal" count=2 weight=17
+    group "Shore Jackal" count=3 weight=11
+    group "Shore Jackal" count=4 weight=5
+    group "Palm Ape" count=1 weight=22
+    group "Palm Ape" count=2 weight=11
+    group "Surf Turtle" count=1 weight=16
+    group "Surf Turtle" count=2 weight=11
+    group "Surf Turtle" count=3 weight=5
+}
+
+encounter-table "Wyrm Labyrinth Level 3" {
+    group "River Crocodile" count=2 weight=17
+    group "River Crocodile" count=3 weight=11
+    group "River Crocodile" count=4 weight=5
+    group "Red-Dune Monitor" count=1 weight=16
+    group "Red-Dune Monitor" count=2 weight=11
+    group "Red-Dune Monitor" count=3 weight=5
+    group "Mudjaw Crocodile" count=1 weight=22
+    group "Mudjaw Crocodile" count=2 weight=11
+}
+
+encounter-table "Wyrm Labyrinth Level 4" {
+    group "Tide Crab" count=1 weight=22
+    group "Tide Crab" count=2 weight=11
+    group "Razor-Claw Crab" count=1 weight=16
+    group "Razor-Claw Crab" count=2 weight=11
+    group "Razor-Claw Crab" count=3 weight=5
+    group "Estuary Stone Ape" count=1 weight=22
+    group "Estuary Stone Ape" count=2 weight=11
+}
+
+encounter-table "Wyrm Labyrinth Level 5" {
+    group "River Lizardman" count=1 weight=14
+    group "River Lizardman" count=2 weight=9
+    group "River Lizardman" count=3 weight=4
+    group "Mudjaw Crocodile" count=1 weight=17
+    group "Mudjaw Crocodile" count=2 weight=8
+    group "Estuary Stone Ape" count=1 weight=16
+    group "Estuary Stone Ape" count=2 weight=8
+    group "Tidepool Skate" count=1 weight=11
+    group "Tidepool Skate" count=2 weight=7
+    group "Tidepool Skate" count=3 weight=3
+}
+
+encounter-table "Wyrm Labyrinth Level 6" {
+    group "Lizardman Shieldbearer" count=1 weight=22
+    group "Lizardman Shieldbearer" count=2 weight=11
+    group "Razor-Claw Crab" count=1 weight=16
+    group "Razor-Claw Crab" count=2 weight=11
+    group "Razor-Claw Crab" count=3 weight=5
+    group "Tidepool Skate" count=1 weight=16
+    group "Tidepool Skate" count=2 weight=11
+    group "Tidepool Skate" count=3 weight=5
 }
 

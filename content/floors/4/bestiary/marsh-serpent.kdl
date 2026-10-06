@@ -1,45 +1,57 @@
 // Imported from content cards.
-// Marsh Serpent. Marsh Serpent belongs to the serpent family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Marsh Serpent. Marsh Serpent is a water snake with a pale throat and reed-dark back with three pale bars that break apart whenever it bends. Anyone who meets it on Canal Reach must watch for its pale throat dart.
 
 world {
     monster "Marsh Serpent" {
         level 18
-        col-min 204
+        col-min 243
         col-max 408
-        drop "Iron-Shell Plate" chance=650 quantity=1
-        drop "Marsh Serpent Scale" chance=500 quantity=1
+        drop "Marsh Serpent Scale" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "serpent-neck-s"
-    cue "serpent-mouth-parts"
+    cue "marsh-serpent-opening-sign"
+    cue "marsh-serpent-strike-showing"
+    cue "marsh-serpent-second-shift"
 
-    // coiled water strike
-    ability "watercoil-strike" tags="melee heavy pointed natural" {
+    // Marsh Serpent lifts its forebody above a channel and darts for the leading calf.
+    ability "marsh-serpent-pale-throat-dart" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=30
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "poisoned" ticks=30
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="serpent-neck-s" specificity=1
-        telegraph at=12 cue="serpent-mouth-parts" specificity=3
+        telegraph at=0 cue="marsh-serpent-opening-sign" specificity=1
+        telegraph at=9 cue="marsh-serpent-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "marsh-serpent-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "watercoil-strike"
+    // Marsh Serpent slides under the reed mat until only its eyes remain above the water.
+    ability "marsh-serpent-reed-mat-slip" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="marsh-serpent-second-shift" specificity=1
+        cooldown 120
     }
 
-    equipment "marsh-serpent-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "marsh-serpent-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "marsh-serpent-pale-throat-dart"
+        grants "marsh-serpent-reed-mat-slip"
+    }
+
+    equipment "marsh-serpent-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -49,31 +61,33 @@ battle {
             covers "limb" 700
             protection "slash" 3
             protection "pierce" 3
-            protection "blunt" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch watercoil strike: its late tell is the safest moment to commit a dodge or counter.
-    species "marsh-serpent" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Marsh Serpent" {
+    // When three pale bars that break apart whenever it bends comes into view, keep a step clear; the pale throat dart starts from that side.
+    species "marsh-serpent" body="serpent" doctrine="cautious" bulk=1100 tags="serpent skirmisher" mirrors-monster="Marsh Serpent" {
         attribute "might" 10
-        attribute "agility" 12
-        attribute "endurance" 10
+        attribute "agility" 11
+        attribute "endurance" 9
         attribute "perception" 11
         attribute "experience" 18
-        attribute "will" 10
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "marsh-serpent-fangs"
-        natural "marsh-serpent-tail"
+        natural "marsh-serpent-weapon-1"
+        natural "marsh-serpent-weapon-2"
         natural "marsh-serpent-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "serpent-neck-s" "the serpent's neck folding into a tight S"
-    term "cue" "serpent-mouth-parts" "the jaw parting as the head stops moving"
-    term "ability" "watercoil-strike" "coiled water strike"
-    term "equipment" "marsh-serpent-fangs" "fangs"
-    term "equipment" "marsh-serpent-tail" "tail"
+    term "cue" "marsh-serpent-opening-sign" "three pale bars that break apart whenever it bends"
+    term "cue" "marsh-serpent-strike-showing" "pale-throat dart"
+    term "cue" "marsh-serpent-second-shift" "the marsh serpent shifting toward canal reach"
+    term "ability" "marsh-serpent-pale-throat-dart" "pale throat dart"
+    term "ability" "marsh-serpent-reed-mat-slip" "reed mat slip"
+    term "equipment" "marsh-serpent-weapon-1" "jaws"
+    term "equipment" "marsh-serpent-weapon-2" "tail"
     term "species" "marsh-serpent" "marsh serpent" plural="marsh serpents"
 }

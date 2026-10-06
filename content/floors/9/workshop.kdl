@@ -40,10 +40,10 @@ world {
     }
 
     key "Blackfang Keelbone" {
-        describe "The keel's clean right attachment survives only if that wing remains functional, allowing Blackfang to keep making dangerous airborne turns."
-        from how="drop" id="Blackfang Wyvern"
-        harvest part="right-wing" state="intact"
-        chance 200
+        describe "A keelbone comes free at the broken root of Blackfang's right wing; the wyvern can no longer wheel above that side."
+        from how="boss-part" id="Blackfang Wyvern"
+        harvest part="right-wing" state="broken"
+        chance 1000
     }
 
     item "Iron Jaw Socket Fang" {

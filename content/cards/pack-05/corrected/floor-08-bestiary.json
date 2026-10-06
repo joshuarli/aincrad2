@@ -1,0 +1,3300 @@
+{
+  "part": "floor-08-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "branch-ape",
+      "name": "Branch Ape",
+      "plural": "Branch Apes",
+      "floor": 8,
+      "zones": [
+        "canopy-road",
+        "bridge-grove",
+        "black-crown-tree"
+      ],
+      "level": 33,
+      "role": "fodder",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 14,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "branch-ape-weapon-1",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "branch-ape-fruit-club-run",
+        "branch-ape-bridge-shake-drop"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It holds close to Canopy Road even while pursuing a target, and stops at a bare limb with open water below it."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ape-sinew",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1372,
+      "col_max": 1572,
+      "world": {
+        "hp": 1584,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Branch Ape is a young tree ape with long feet and a pale throat, marked by a loop of vine snagged around its left ankle. On Canopy Road, it opens with its fruit club run.",
+      "tell": "The vine loop on its left ankle pulls straight as the branch ape starts the fruit-club run.",
+      "verbs": [
+        "ran",
+        "leaped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-faced-ape",
+      "name": "Red-Faced Ape",
+      "plural": "Red Faced Apes",
+      "floor": 8,
+      "zones": [
+        "black-crown-tree"
+      ],
+      "level": 35,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 14,
+        "agility": 7,
+        "endurance": 14,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-faced-ape-weapon-1",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "red-faced-ape-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "red-faced-ape-bark-chip-throw",
+        "red-faced-ape-leaf-curtain-retreat"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "A scrape to a fresh strip of bark held in its right fist draws it away from the direct line; it will not cross a bare limb with open water below it."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ape-sinew",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1381,
+      "col_max": 1611,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Red Faced Ape, a broad ape with a rust-red face and grey hands, keeps to Black Crown Tree. Look for a fresh strip of bark held in its right fist before its bark chip throw reaches the path.",
+      "tell": "The Red Faced Ape does not need a roar: a fresh strip of bark held in its right fist turns toward you before the bark chip throw starts.",
+      "verbs": [
+        "threw",
+        "backed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ironarm-ape",
+      "name": "Ironarm Ape",
+      "plural": "Ironarm Apes",
+      "floor": 8,
+      "zones": [
+        "hollow-trunk",
+        "black-crown-tree"
+      ],
+      "level": 38,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 15,
+        "agility": 14,
+        "endurance": 14,
+        "perception": 9,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ironarm-ape-weapon-1",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "ironarm-ape-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "ironarm-ape-right-arm-bridge-hammer",
+        "ironarm-ape-left-arm-cover"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "It circles back toward Hollow Trunk when a target retreats, but gives up at a bare limb with open water below it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": [
+            "ironarm-ape-right-arm-bridge-hammer"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "ironarm-knuckle",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1375,
+      "col_max": 1585,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ironarm Ape is a huge ape with ironwood bracers grown around both forearms with a copper ring sunk into the right bracer. Anyone who meets it on Hollow Trunk must watch for its right arm bridge hammer.",
+      "tell": "When a copper ring sunk into the right bracer comes into view, keep a step clear; the right arm bridge hammer starts from that side.",
+      "verbs": [
+        "hammered",
+        "raised",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "resin-beetle",
+      "name": "Resin Beetle",
+      "plural": "Resin Beetles",
+      "floor": 8,
+      "zones": [
+        "canopy-road",
+        "bridge-grove",
+        "resin-glade",
+        "black-crown-tree"
+      ],
+      "level": 34,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 11,
+        "perception": 10,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "resin-beetle-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "resin-beetle-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "resin-beetle-overhead-resin-catch",
+        "resin-beetle-rope-side-roll"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "It uses a strand of resin stretched between its back plates to hide its approach, then abandons a chase beyond a bare limb with open water below it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "resin-shell",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1378,
+      "col_max": 1598,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Resin Beetle is a heavy beetle with a clear amber shell and sticky feet; a strand of resin stretched between its back plates distinguishes it from other things around Canopy Road. It answers a close approach with the overhead resin catch.",
+      "tell": "A resin strand between back plates stretches as the beetle reaches for an overhead boot.",
+      "verbs": [
+        "clinged",
+        "folded",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "saw-wing-cicada",
+      "name": "Saw-Wing Cicada",
+      "plural": "Saw Wing Cicadas",
+      "floor": 8,
+      "zones": [
+        "resin-glade",
+        "black-crown-tree"
+      ],
+      "level": 35,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "saw-wing-cicada-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "saw-wing-cicada-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "saw-wing-cicada-rasping-wing-cut",
+        "saw-wing-cicada-trunk-bark-beat"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "A pale wing split rasps through attack after attack among resin flakes, though the cicada turns before the bare waterward limb."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "resin-shell",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1387,
+      "col_max": 1637,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Saw Wing Cicada is a large green cicada with saw-toothed wings and ranges through Resin Glade. Its a pale split along the left wing edge is usually seen before the rasping wing cut begins.",
+      "tell": "The pale split in its left wing widens with the rasp before the cicada cuts toward your face.",
+      "verbs": [
+        "opened",
+        "beat",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bridge-mantis",
+      "name": "Bridge Mantis",
+      "plural": "Bridge Mantises",
+      "floor": 8,
+      "zones": [
+        "bridge-grove",
+        "high-nest",
+        "black-crown-tree"
+      ],
+      "level": 38,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 13,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bridge-mantis-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "bridge-mantis-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "bridge-mantis-rail-side-hook",
+        "bridge-mantis-bridge-line-guard"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "When a white knot of silk around the left knee joint is covered, it breaks off to find a clear approach and will not enter a bare limb with open water below it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mantis-blade",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1381,
+      "col_max": 1611,
+      "world": {
+        "hp": 1824,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Bridge Mantis is a long mantis with a dark green body and hooked forelimbs, carrying a white knot of silk around the left knee joint into Bridge Grove. A fighter who closes the distance first meets the rail side hook.",
+      "tell": "A veteran watches a white knot of silk around the left knee joint and leaves room beside Bridge Grove; that is where the rail side hook reaches.",
+      "verbs": [
+        "held",
+        "raised",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "green-tree-serpent",
+      "name": "Green Tree Serpent",
+      "plural": "Green Tree Serpents",
+      "floor": 8,
+      "zones": [
+        "flooded-roots",
+        "resin-glade",
+        "black-crown-tree"
+      ],
+      "level": 34,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 12,
+        "agility": 12,
+        "endurance": 11,
+        "perception": 7,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "green-tree-serpent-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "green-tree-serpent-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "green-tree-serpent-tail-hung-bite",
+        "green-tree-serpent-twig-loop-drop"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Its tan tail ring grips a twig for a short downward bite and a quick withdrawal; a leafless limb over water offers no refuge."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": [
+            "green-tree-serpent-tail-hung-bite"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "tree-serpent-scale",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1396,
+      "col_max": 1676,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Green Tree Serpent is a green snake with leaf-shaped scales and a narrow head; a tan ring around the tail tip is the surest mark of it on Flooded Roots. Its opening attack is called the tail hung bite.",
+      "tell": "A tan ring at its tail tip tightens on the branch before the serpent bites down at a neck.",
+      "verbs": [
+        "hung",
+        "looped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ringed-tree-serpent",
+      "name": "Ringed Tree Serpent",
+      "plural": "Ringed Tree Serpents",
+      "floor": 8,
+      "zones": [
+        "hollow-trunk",
+        "black-crown-tree"
+      ],
+      "level": 36,
+      "role": "pack-hunter",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 8,
+        "endurance": 12,
+        "perception": 8,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ringed-tree-serpent-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "ringed-tree-serpent-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "ringed-tree-serpent-limb-sweep-bite",
+        "ringed-tree-serpent-branch-side-coil"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "The creature keeps two cream rings just behind the eye turned toward its refuge and gives up a pursuit at a bare limb with open water below it."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tree-serpent-scale",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1399,
+      "col_max": 1689,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ringed Tree Serpent moves through Hollow Trunk with two cream rings just behind the eye exposed. It uses the limb sweep bite when a traveler enters reach.",
+      "tell": "The limb sweep bite has a small warning: two cream rings just behind the eye turns toward the person standing nearest Hollow Trunk.",
+      "verbs": [
+        "sweeped",
+        "coiled",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bark-viper",
+      "name": "Bark Viper",
+      "plural": "Bark Vipers",
+      "floor": 8,
+      "zones": [
+        "flooded-roots",
+        "high-nest",
+        "black-crown-tree"
+      ],
+      "level": 37,
+      "role": "guardian",
+      "body": "serpent",
+      "bulk": 1100,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 8,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bark-viper-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "bark-viper-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "bark-viper-knot-hole-snap",
+        "bark-viper-bark-side-slide"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "The dark brow mark disappears behind patterned scales when wounded; it guards the trunk rather than venturing out on bare limbs."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tree-serpent-scale",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1372,
+      "col_max": 1572,
+      "world": {
+        "hp": 1776,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Bark Viper is a short viper whose rough scales resemble split bark whose a dark V mark between the eyes can be seen in Flooded Roots. The knot hole snap is its answer to a nearby fighter.",
+      "tell": "A dark V between the eyes appears in the knot hole just before the viper snaps at your hand.",
+      "verbs": [
+        "waited",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "canopy-hornbill",
+      "name": "Canopy Hornbill",
+      "plural": "Canopy Hornbills",
+      "floor": 8,
+      "zones": [
+        "canopy-road",
+        "hollow-trunk",
+        "black-crown-tree"
+      ],
+      "level": 33,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 620,
+      "attributes": {
+        "might": 12,
+        "agility": 14,
+        "endurance": 11,
+        "perception": 13,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "canopy-hornbill-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "canopy-hornbill-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "canopy-hornbill-casque-seed-throw",
+        "canopy-hornbill-fork-leaf-gust"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 490,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Its ground is Canopy Road; even a close pursuer cannot draw it over a bare limb with open water below it."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "canopy-feather",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1387,
+      "col_max": 1637,
+      "world": {
+        "hp": 1584,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The canopy hornbill is a hornbill with a yellow casque and soot-dark wings, with a red seed husk wedged into its casque. It holds to Canopy Road and attacks first with the casque seed throw.",
+      "tell": "If a red seed husk wedged into its casque rises above the path, step aside before the casque seed throw crosses it.",
+      "verbs": [
+        "threw",
+        "beat",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "root-turtle",
+      "name": "Root Turtle",
+      "plural": "Root Turtles",
+      "floor": 8,
+      "zones": [
+        "flooded-roots",
+        "high-nest",
+        "black-crown-tree"
+      ],
+      "level": 36,
+      "role": "ambusher",
+      "body": "turtle",
+      "bulk": 1400,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 9,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "root-turtle-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "root-turtle-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 5,
+        "blunt": 7,
+        "fire": 1
+      },
+      "moves": [
+        "root-turtle-root-arch-bite",
+        "root-turtle-fern-notch-shove"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 540,
+        "retreat_below": 240,
+        "focus": "weakest",
+        "notes": "A fighter who blocks its way should leave a young fern growing from a notch in the shell untouched; it retreats from the line at a bare limb with open water below it."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "resin-shell",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1375,
+      "col_max": 1585,
+      "world": {
+        "hp": 1728,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Root Turtle is a broad river turtle with root-like ridges across its shell with a young fern growing from a notch in the shell easy to spot. In Flooded Roots, the root arch bite comes before it gives ground.",
+      "tell": "The Root Turtle gives no loud warning; a change in a young fern growing from a notch in the shell is enough to call the root arch bite.",
+      "verbs": [
+        "waited",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "silk-spool-spider",
+      "name": "Silk Spool Spider",
+      "plural": "Silk Spool Spiders",
+      "floor": 8,
+      "zones": [
+        "black-crown-tree"
+      ],
+      "level": 39,
+      "role": "guardian",
+      "body": "spider",
+      "bulk": 620,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 12,
+        "perception": 15,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "silk-spool-spider-weapon-1",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "silk-spool-spider-weapon-2",
+          "name": "vine lash",
+          "type": "lash",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "silk-spool-spider-bridge-mouth-strand",
+        "silk-spool-spider-rope-bow-pull"
+      ],
+      "behavior": {
+        "doctrine": "vanguard",
+        "boldness": 750,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "An amber abdomen bead rocks at the bridge mouth as the foremost visitor meets its strand; it holds to sheltered branches."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "mantis-blade",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1393,
+      "col_max": 1663,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Silk Spool Spider is a grey spider that builds a low web between the nest posts, found around Black Crown Tree. Its a bead of amber resin at the center of its abdomen shows the side from which the bridge mouth strand will start.",
+      "tell": "An amber resin bead rises with the abdomen before the spider snaps its bridge-mouth strand.",
+      "verbs": [
+        "planted",
+        "pulled",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "black-crown-centipede",
+      "name": "Black Crown Centipede",
+      "plural": "Black Crown Centipedes",
+      "floor": 8,
+      "zones": [
+        "black-crown-tree"
+      ],
+      "level": 39,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 13,
+        "agility": 13,
+        "endurance": 12,
+        "perception": 10,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "black-crown-centipede-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "black-crown-centipede-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "black-crown-centipede-knot-hole-feint",
+        "black-crown-centipede-hollow-heel-rake"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 560,
+        "retreat_below": 260,
+        "focus": "threat",
+        "notes": "White head hairs show briefly at a knot hole before it tests a single pursuer; its duel ends short of the bare limb above water."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "canopy-feather",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 1405,
+      "col_max": 1715,
+      "world": {
+        "hp": 1872,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Black Crown Centipede is a dark centipede with hooked feet and a crown of white hairs, distinguished by five white hairs standing above its head plates. A first encounter in Black Crown Tree usually begins at the knot hole feint.",
+      "tell": "The knot hole feint begins as soon as five white hairs standing above its head plates points toward a gap in the party.",
+      "verbs": [
+        "showed",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "silk-matron",
+      "title": "Silk Matron",
+      "floor": 8,
+      "room": "high-nest",
+      "creature": {
+        "id": "silk-matron",
+        "name": "Silk Matron",
+        "plural": "Silk Matrons",
+        "floor": 8,
+        "zones": [
+          "high-nest"
+        ],
+        "level": 39,
+        "role": "field-boss",
+        "body": "spider",
+        "bulk": 3900,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "silk-matron-weapon-1",
+            "name": "claws",
+            "type": "claw",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          },
+          {
+            "id": "silk-matron-weapon-2",
+            "name": "vine lash",
+            "type": "lash",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "silk-matron-nest-thread-pull",
+          "silk-matron-silk-frame-drop",
+          "silk-matron-spinneret-brace",
+          "silk-matron-platform-leg-sweep",
+          "silk-matron-false-high-thread"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It keeps its webbed legs on the woven platform and will not descend the bare ladder while the nest remains intact."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "spinnerets",
+            "drop": "matron-silk-bundle",
+            "disables": [
+              "silk-matron-spinneret-brace"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6240,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Silk Matron is a large grey spider that has bound the high nest to its branches. The web at the platform mouth is thick enough to hold a falling plank.",
+        "tell": "A taut thread above the nest means the abdomen is lifting; cut the line before it draws tight.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Nest Web",
+          "moves": [
+            "silk-matron-nest-thread-pull",
+            "silk-matron-silk-frame-drop"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Keeps the nest center behind a low web and pulls raiders into the woven platform."
+        },
+        {
+          "below": 450,
+          "pattern": "Silk Drop",
+          "moves": [
+            "silk-matron-spinneret-brace",
+            "silk-matron-platform-leg-sweep"
+          ],
+          "adds": {
+            "monster": "bridge-mantis",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "Drops from the upper frame and attacks through the silk strands instead of rebuilding them."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The High Thread Fall",
+        "moves": [
+          "silk-matron-false-high-thread"
+        ]
+      },
+      "reward": "matron-spinneret-halberd",
+      "recommended_party": 8,
+      "recommended_level": 39
+    },
+    {
+      "card": "boss",
+      "id": "orun-the-canopy-king",
+      "title": "Orun The Canopy King",
+      "floor": 8,
+      "room": "crown-heart",
+      "creature": {
+        "id": "orun-the-canopy-king",
+        "name": "Orun The Canopy King",
+        "plural": "Orun The Canopy Kings",
+        "floor": 8,
+        "zones": [
+          "crown-heart"
+        ],
+        "level": 41,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 11800,
+        "attributes": {
+          "might": 17,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "orun-the-canopy-king-weapon-1",
+            "name": "stone fists",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          },
+          {
+            "id": "orun-the-canopy-king-weapon-2",
+            "name": "claws",
+            "type": "claw",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "orun-the-canopy-king-column-side-club",
+          "orun-the-canopy-king-limb-root-shove",
+          "orun-the-canopy-king-living-column-brace",
+          "orun-the-canopy-king-bough-wide-sweep",
+          "orun-the-canopy-king-right-arm-reach",
+          "orun-the-canopy-king-sap-line-stomp",
+          "orun-the-canopy-king-crown-root-turn",
+          "orun-the-canopy-king-false-left-arm-drop",
+          "orun-the-canopy-king-false-column-strike"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It guards the five main limbs and stops short of the open crown where no branch bears its weight."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 260
+          }
+        ],
+        "weak_to": [
+          {
+            "channel": "fire",
+            "share": 180
+          }
+        ],
+        "breakable": [
+          {
+            "part": "left-arm",
+            "drop": "orun-crown-tooth",
+            "disables": [
+              "orun-the-canopy-king-column-side-club"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 17220,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Orun The Canopy King is a long-armed giant that rules the high crown by reach and weight. Sap shines along the central column where its hands brace.",
+        "tell": "When sap runs down the living column, Orun has shifted its hold and the nearest bough is about to move.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Five Limb Crown",
+          "moves": [
+            "orun-the-canopy-king-column-side-club",
+            "orun-the-canopy-king-limb-root-shove"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands at the living column and clubs anyone who steps between two main limbs."
+        },
+        {
+          "below": 680,
+          "pattern": "Living Column",
+          "moves": [
+            "orun-the-canopy-king-living-column-brace",
+            "orun-the-canopy-king-bough-wide-sweep"
+          ],
+          "adds": {
+            "monster": "branch-ape",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Uses the column as a backstop and shakes one branch at a time to split the raid."
+        },
+        {
+          "below": 350,
+          "pattern": "Bough King",
+          "moves": [
+            "orun-the-canopy-king-right-arm-reach",
+            "orun-the-canopy-king-sap-line-stomp",
+            "orun-the-canopy-king-crown-root-turn"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Leaves the center and reaches across the widest bough with its right arm held high."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Left-Handed Fall",
+        "moves": [
+          "orun-the-canopy-king-false-left-arm-drop",
+          "orun-the-canopy-king-false-column-strike"
+        ]
+      },
+      "reward": "canopy-kings-axe",
+      "recommended_party": 20,
+      "recommended_level": 39
+    },
+    {
+      "card": "move",
+      "id": "branch-ape-fruit-club-run",
+      "name": "fruit club run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "branch-ape-opening-sign",
+          "looks_like": "a loop of vine snagged around its left ankle",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "branch-ape-strike-showing",
+          "looks_like": "fruit-club run",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran",
+        "leaped",
+        "pressed"
+      ],
+      "description": "Branch Ape runs along a branch and clubs the nearest shoulder with a hollow fruit."
+    },
+    {
+      "card": "move",
+      "id": "branch-ape-bridge-shake-drop",
+      "name": "bridge shake drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "branch-ape-second-shift",
+          "looks_like": "the branch ape shifting toward canopy road",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leaped",
+        "ran",
+        "withdrew"
+      ],
+      "description": "Branch Ape leaps down onto a rope bridge and shakes it until the planks turn."
+    },
+    {
+      "card": "move",
+      "id": "red-faced-ape-bark-chip-throw",
+      "name": "bark chip throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-faced-ape-opening-sign",
+          "looks_like": "a fresh strip of bark held in its right fist",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "red-faced-ape-strike-showing",
+          "looks_like": "bark-chip throw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "backed",
+        "pressed"
+      ],
+      "description": "Red Faced Ape throws bark chips from behind a trunk before reaching for an isolated wrist."
+    },
+    {
+      "card": "move",
+      "id": "red-faced-ape-leaf-curtain-retreat",
+      "name": "leaf curtain retreat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-faced-ape-second-shift",
+          "looks_like": "the red faced ape shifting toward black crown tree",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "backed",
+        "threw",
+        "withdrew"
+      ],
+      "description": "Red Faced Ape backs onto a broad limb and slips behind a curtain of leaves."
+    },
+    {
+      "card": "move",
+      "id": "ironarm-ape-right-arm-bridge-hammer",
+      "name": "right arm bridge hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ironarm-ape-opening-sign",
+          "looks_like": "a copper ring sunk into the right bracer",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ironarm-ape-strike-showing",
+          "looks_like": "right-arm bridge hammer",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered",
+        "raised",
+        "pressed"
+      ],
+      "description": "Ironarm Ape hammers the bridge rail with its right arm and strikes whoever grabs for balance."
+    },
+    {
+      "card": "move",
+      "id": "ironarm-ape-left-arm-cover",
+      "name": "left arm cover",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ironarm-ape-second-shift",
+          "looks_like": "the ironarm ape shifting toward hollow trunk",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised",
+        "hammered",
+        "withdrew"
+      ],
+      "description": "Ironarm Ape raises its left forearm above a fallen ally and draws the next blow aside."
+    },
+    {
+      "card": "move",
+      "id": "resin-beetle-overhead-resin-catch",
+      "name": "overhead resin catch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "resin-beetle-opening-sign",
+          "looks_like": "a strand of resin stretched between its back plates",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "resin-beetle-strike-showing",
+          "looks_like": "overhead resin catch",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clinged",
+        "folded",
+        "pressed"
+      ],
+      "description": "Resin Beetle clings below a limb and catches the first boot that passes overhead."
+    },
+    {
+      "card": "move",
+      "id": "resin-beetle-rope-side-roll",
+      "name": "rope side roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "resin-beetle-second-shift",
+          "looks_like": "the resin beetle shifting toward canopy road",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "folded",
+        "clinged",
+        "withdrew"
+      ],
+      "description": "Resin Beetle folds legs under the shell and rolls against the bridge rope."
+    },
+    {
+      "card": "move",
+      "id": "saw-wing-cicada-rasping-wing-cut",
+      "name": "rasping wing cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "saw-wing-cicada-opening-sign",
+          "looks_like": "a pale split along the left wing edge",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "saw-wing-cicada-strike-showing",
+          "looks_like": "rasping wing-cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "opened",
+        "beat",
+        "pressed"
+      ],
+      "description": "Saw Wing Cicada opens its wings with a dry rasp and cuts at the nearest face."
+    },
+    {
+      "card": "move",
+      "id": "saw-wing-cicada-trunk-bark-beat",
+      "name": "trunk bark beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "saw-wing-cicada-second-shift",
+          "looks_like": "the saw wing cicada shifting toward resin glade",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "opened",
+        "withdrew"
+      ],
+      "description": "Saw Wing Cicada beats both wings against the trunk to shake loose bark into the path."
+    },
+    {
+      "card": "move",
+      "id": "bridge-mantis-rail-side-hook",
+      "name": "rail side hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bridge-mantis-opening-sign",
+          "looks_like": "a white knot of silk around the left knee joint",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "bridge-mantis-strike-showing",
+          "looks_like": "rail-side hook",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held",
+        "raised",
+        "pressed"
+      ],
+      "description": "Bridge Mantis holds a forelimb over the bridge rail and hooks the first person crossing."
+    },
+    {
+      "card": "move",
+      "id": "bridge-mantis-bridge-line-guard",
+      "name": "bridge line guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bridge-mantis-second-shift",
+          "looks_like": "the bridge mantis shifting toward bridge grove",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised",
+        "held",
+        "withdrew"
+      ],
+      "description": "Bridge Mantis raises its other forelimb above a fallen mantis and turns to meet pursuit."
+    },
+    {
+      "card": "move",
+      "id": "green-tree-serpent-tail-hung-bite",
+      "name": "tail hung bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-tree-serpent-opening-sign",
+          "looks_like": "a tan ring around the tail tip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "green-tree-serpent-strike-showing",
+          "looks_like": "tail-hung bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hung",
+        "looped",
+        "pressed"
+      ],
+      "description": "Green Tree Serpent hangs from a branch and bites downward at an unguarded neck."
+    },
+    {
+      "card": "move",
+      "id": "green-tree-serpent-twig-loop-drop",
+      "name": "twig loop drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "green-tree-serpent-second-shift",
+          "looks_like": "the green tree serpent shifting toward flooded roots",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "looped",
+        "hung",
+        "withdrew"
+      ],
+      "description": "Green Tree Serpent loops its tail around a twig and drops behind the trunk when pressed."
+    },
+    {
+      "card": "move",
+      "id": "ringed-tree-serpent-limb-sweep-bite",
+      "name": "limb sweep bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ringed-tree-serpent-opening-sign",
+          "looks_like": "two cream rings just behind the eye",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ringed-tree-serpent-strike-showing",
+          "looks_like": "limb-sweep bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sweeped",
+        "coiled",
+        "pressed"
+      ],
+      "description": "Ringed Tree Serpent sweeps from one limb to another and bites the smallest target below."
+    },
+    {
+      "card": "move",
+      "id": "ringed-tree-serpent-branch-side-coil",
+      "name": "branch side coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ringed-tree-serpent-second-shift",
+          "looks_like": "the ringed tree serpent shifting toward hollow trunk",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled",
+        "sweeped",
+        "withdrew"
+      ],
+      "description": "Ringed Tree Serpent coils around a branch while two companions strike from the far side."
+    },
+    {
+      "card": "move",
+      "id": "bark-viper-knot-hole-snap",
+      "name": "knot hole snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bark-viper-opening-sign",
+          "looks_like": "a dark V mark between the eyes",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "bark-viper-strike-showing",
+          "looks_like": "knot-hole snap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "turned",
+        "pressed"
+      ],
+      "description": "Bark Viper waits in a knot hole and snaps at the first hand placed inside."
+    },
+    {
+      "card": "move",
+      "id": "bark-viper-bark-side-slide",
+      "name": "bark side slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bark-viper-second-shift",
+          "looks_like": "the bark viper shifting toward flooded roots",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "waited",
+        "withdrew"
+      ],
+      "description": "Bark Viper turns its patterned back toward a blade and slides down the trunk."
+    },
+    {
+      "card": "move",
+      "id": "canopy-hornbill-casque-seed-throw",
+      "name": "casque seed throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "canopy-hornbill-opening-sign",
+          "looks_like": "a red seed husk wedged into its casque",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "canopy-hornbill-strike-showing",
+          "looks_like": "casque seed-throw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "beat",
+        "pressed"
+      ],
+      "description": "Canopy Hornbill throws a hard seed across the branch road at a fighter behind the line."
+    },
+    {
+      "card": "move",
+      "id": "canopy-hornbill-fork-leaf-gust",
+      "name": "fork leaf gust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 900,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "canopy-hornbill-second-shift",
+          "looks_like": "the canopy hornbill shifting toward canopy road",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "threw",
+        "withdrew"
+      ],
+      "description": "Canopy Hornbill beats its wings from a high fork and drives a gust of loose leaves down."
+    },
+    {
+      "card": "move",
+      "id": "root-turtle-root-arch-bite",
+      "name": "root arch bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-turtle-opening-sign",
+          "looks_like": "a young fern growing from a notch in the shell",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "root-turtle-strike-showing",
+          "looks_like": "root-arch bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "turned",
+        "pressed"
+      ],
+      "description": "Root Turtle waits beneath a root arch and bites the hand reaching for a vine."
+    },
+    {
+      "card": "move",
+      "id": "root-turtle-fern-notch-shove",
+      "name": "fern notch shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "root-turtle-second-shift",
+          "looks_like": "the root turtle shifting toward flooded roots",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "waited",
+        "withdrew"
+      ],
+      "description": "Root Turtle turns its shell to block the water path, then shoves toward the bank."
+    },
+    {
+      "card": "move",
+      "id": "silk-spool-spider-bridge-mouth-strand",
+      "name": "bridge mouth strand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silk-spool-spider-opening-sign",
+          "looks_like": "a bead of amber resin at the center of its abdomen",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "silk-spool-spider-strike-showing",
+          "looks_like": "bridge-mouth strand",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted",
+        "pulled",
+        "pressed"
+      ],
+      "description": "Silk Spool Spider plants its legs at the bridge mouth and snaps a strand across the front rank."
+    },
+    {
+      "card": "move",
+      "id": "silk-spool-spider-rope-bow-pull",
+      "name": "rope bow pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silk-spool-spider-second-shift",
+          "looks_like": "the silk spool spider shifting toward black crown tree",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pulled",
+        "planted",
+        "withdrew"
+      ],
+      "description": "Silk Spool Spider pulls the strand tight until the crossing rope bows toward the water."
+    },
+    {
+      "card": "move",
+      "id": "black-crown-centipede-knot-hole-feint",
+      "name": "knot hole feint",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-crown-centipede-opening-sign",
+          "looks_like": "five white hairs standing above its head plates",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "black-crown-centipede-strike-showing",
+          "looks_like": "knot-hole feint",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showed",
+        "turned",
+        "pressed"
+      ],
+      "description": "Black Crown Centipede shows its front legs beside a knot hole and slips under the first swing."
+    },
+    {
+      "card": "move",
+      "id": "black-crown-centipede-hollow-heel-rake",
+      "name": "hollow heel rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-crown-centipede-second-shift",
+          "looks_like": "the black crown centipede shifting toward black crown tree",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "showed",
+        "withdrew"
+      ],
+      "description": "Black Crown Centipede turns in the hollow trunk and rakes the heel that followed too quickly."
+    },
+    {
+      "card": "move",
+      "id": "silk-matron-nest-thread-pull",
+      "name": "nest thread pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silk-matron-nest-thread-pull-first-sign",
+          "looks_like": "the abdomen lifting above the nest frame",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "silk-matron-nest-thread-pull-tell-clear",
+          "looks_like": "nest thread pull",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The nest thread pull begins as Silk Matron sets its spinnerets against the nearest stone edge and drives forward within the woven platform, hanging silk and high branch ladder."
+    },
+    {
+      "card": "move",
+      "id": "silk-matron-silk-frame-drop",
+      "name": "silk frame drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silk-matron-silk-frame-drop-first-sign",
+          "looks_like": "the spinnerets dragging across the woven platform, hanging silk and high branch ladder",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "silk-matron-silk-frame-drop-tell-clear",
+          "looks_like": "silk frame drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the woven platform, hanging silk and high branch ladder, Silk Matron uses the silk frame drop and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "silk-matron-spinneret-brace",
+      "name": "spinneret brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silk-matron-spinneret-brace-first-sign",
+          "looks_like": "the spinnerets turning toward the far side of the woven platform, hanging silk and high branch ladder",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "silk-matron-spinneret-brace-tell-clear",
+          "looks_like": "spinneret brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Turning the spinnerets toward the ladder side, the spider braces and brings a sharp leg through the closest opening."
+    },
+    {
+      "card": "move",
+      "id": "silk-matron-platform-leg-sweep",
+      "name": "platform leg sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silk-matron-platform-leg-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the spinnerets in the woven platform, hanging silk and high branch ladder",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "silk-matron-platform-leg-sweep-tell-clear",
+          "looks_like": "platform leg sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Dust falls from the silk beside its abdomen before a wide leg stroke cuts across the platform and can trip the nearby line."
+    },
+    {
+      "card": "move",
+      "id": "silk-matron-false-high-thread",
+      "name": "false high thread",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "silk-matron-nest-thread-pull-first-sign",
+          "looks_like": "the abdomen lifting above the nest frame",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "silk-matron-false-high-thread-tell-clear",
+          "looks_like": "false high thread",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "silk-matron-nest-thread-pull",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The rumored high thread starts with the same lifted abdomen but lowers into a close slash across the nest instead of pulling forward."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-column-side-club",
+      "name": "column side club",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-column-side-club-first-sign",
+          "looks_like": "the left arm rising beside the living column",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "orun-the-canopy-king-column-side-club-tell-clear",
+          "looks_like": "column side club",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The column side club begins as Orun The Canopy King sets its left arm against the nearest stone edge and drives forward within the five converging limbs and sap-filled central column."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-limb-root-shove",
+      "name": "limb root shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-limb-root-shove-first-sign",
+          "looks_like": "the left arm dragging across the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "orun-the-canopy-king-limb-root-shove-tell-clear",
+          "looks_like": "limb root shove",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the five converging limbs and sap-filled central column, Orun The Canopy King uses the limb root shove and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-living-column-brace",
+      "name": "living column brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-living-column-brace-first-sign",
+          "looks_like": "the left arm turning toward the far side of the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "orun-the-canopy-king-living-column-brace-tell-clear",
+          "looks_like": "living column brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Its left arm turns toward the far bough, then a braced fist strikes beside the living column."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-bough-wide-sweep",
+      "name": "bough wide sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-bough-wide-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the left arm in the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "orun-the-canopy-king-bough-wide-sweep-tell-clear",
+          "looks_like": "bough wide sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Grit lifts at the ape's arm as a long bough-wide swing batters the neighboring fighters and can spoil their balance."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-right-arm-reach",
+      "name": "right arm reach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-right-arm-reach-first-sign",
+          "looks_like": "the left arm drawing back over the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "orun-the-canopy-king-right-arm-reach-tell-clear",
+          "looks_like": "right arm reach",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The left arm draws back from the column while the right reaches into a nearby guard with a low body blow."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-sap-line-stomp",
+      "name": "sap line stomp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 5,
+      "startup": 27,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 16,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-sap-line-stomp-first-sign",
+          "looks_like": "the body shifting between the party and the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "orun-the-canopy-king-sap-line-stomp-tell-clear",
+          "looks_like": "sap line stomp",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Orun The Canopy King uses the sap line stomp to cover the route; it steps between the raid and the center of the room in the five converging limbs and sap-filled central column."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-crown-root-turn",
+      "name": "crown root turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 5,
+      "startup": 21,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-crown-root-turn-first-sign",
+          "looks_like": "the lower edge of the left arm moving across the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "orun-the-canopy-king-crown-root-turn-tell-clear",
+          "looks_like": "crown root turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The lower arm sweeps around the crown of joined roots, striking the close line and making boots liable to skid."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-false-left-arm-drop",
+      "name": "false left arm drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1550,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-living-column-brace-first-sign",
+          "looks_like": "the left arm turning toward the far side of the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "orun-the-canopy-king-false-left-arm-drop-tell-clear",
+          "looks_like": "false left arm drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "orun-the-canopy-king-living-column-brace",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "A reported dropped arm opens with the same column brace, then turns the blow along the upper branches from an unexpected side."
+    },
+    {
+      "card": "move",
+      "id": "orun-the-canopy-king-false-column-strike",
+      "name": "false column strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "orun-the-canopy-king-bough-wide-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the left arm in the five converging limbs and sap-filled central column",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "orun-the-canopy-king-false-column-strike-tell-clear",
+          "looks_like": "false column strike",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "orun-the-canopy-king-bough-wide-sweep",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false column stroke begins with lifting grit, but leaves the visible arm still while a second body movement carries the blow."
+    },
+    {
+      "card": "weapon",
+      "id": "matron-spinneret-halberd",
+      "name": "Matron Spinneret Halberd",
+      "type": "halberd",
+      "floor": 8,
+      "rarity": "rare",
+      "power": 10,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 180,
+      "durability": 307,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 8600,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "silk-matron"
+        }
+      ],
+      "flavor": "Broken spinneret pieces brace the halberd socket; dried silk winds around the seam below its high point."
+    }
+  ]
+}

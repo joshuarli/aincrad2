@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Wyvern Burn Salve" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 4296
-        sell-price 1396
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Ridge Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 5370
-        sell-price 1611
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Queen's Road Seal" {
         rarity "uncommon"
@@ -209,6 +193,110 @@ world {
         sell-price 3436
     }
 
+    // A piece of Blackfang's shattered right wing forms the pick's narrow keel, dark beneath its sharpened iron cap.
+    item "Blackfang Wing Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 327
+        buy-price 0
+        sell-price 13760
+    }
+
+    // Karn's unadorned sword has a blunt round guard that slides past a wool sleeve beside the ridge wall.
+    item "Karn Plain Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 320
+        buy-price 6444
+        sell-price 2148
+    }
+
+    // For the cold ridge road, Karn sells a plain curved sword; the forward curve keeps a cut close when the road bends around a wall.
+    item "Karn Plain Curved Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 326
+        buy-price 6711
+        sell-price 2237
+    }
+
+    // The handle is short under a thick wool glove, allowing the free hand to cling to a cold stone step.
+    item "Karn Plain Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 331
+        buy-price 6978
+        sell-price 2326
+    }
+
+    // For the cold ridge road, Karn sells a plain spear; the ash shaft is long enough to hold a creature back from a narrow landing.
+    item "Karn Plain Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 337
+        buy-price 7245
+        sell-price 2415
+    }
+
+    // Square iron sits directly over the shaft without a projecting hook, leaving fewer edges to strike the sheltering wall.
+    item "Karn Plain Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 343
+        buy-price 7512
+        sell-price 2504
+    }
+
+    // The wooden staff carries dark hand marks and a rounded end for bracing on the highland's uneven paving.
+    item "Karn Plain Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 7779
+        sell-price 2593
+    }
+
+    // A compact axe fits beneath a ridge coat, with a low haft that clears both a belt and the lee wall.
+    item "Karn Plain Hand Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 94
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 8046
+        sell-price 2682
+    }
+
     // Regional mail protection made for the hazards of Floor 9.
     item "Black-Iron Coif" {
         rarity "common"
@@ -259,6 +347,26 @@ world {
         sell-price 10554
     }
 
+    // Karn arm guards cover the glove seam where sleet finds a gap.
+    item "Karn Plain Armguards" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 366
+        buy-price 21219
+        sell-price 7073
+    }
+
+    // Karn hide leggings turn basalt grit from the knee without hiding the boot edge.
+    item "Karn Plain Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 372
+        buy-price 22227
+        sell-price 7409
+    }
+
 }
 
 battle {    item "highland-draught-nine" ability="drink-draught" mirrors-item="Blackland Draught"
@@ -300,6 +408,42 @@ battle {    item "highland-draught-nine" ability="drink-draught" mirrors-item="B
     equipment "wyvern-blackblade" slot="main-hand" integrity=360 encumbrance=10 tags="able-to-parry" mirrors-item="Wyvern Blackblade" {
         weapon family="greatsword" power=35 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "blackfang-wing-pick" slot="main-hand" integrity=327 encumbrance=7 tags="able-to-parry" mirrors-item="Blackfang Wing Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "karn-plain-sword" slot="main-hand" integrity=320 encumbrance=5 tags="able-to-parry" mirrors-item="Karn Plain Sword" {
+        weapon family="sword" power=29 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "karn-plain-curved-sword" slot="main-hand" integrity=326 encumbrance=5 tags="able-to-parry" mirrors-item="Karn Plain Curved Sword" {
+        weapon family="curved-sword" power=28 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "karn-plain-knife" slot="main-hand" integrity=331 encumbrance=2 tags="able-to-parry" mirrors-item="Karn Plain Knife" {
+        weapon family="knife" power=29 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "karn-plain-spear" slot="main-hand" integrity=337 encumbrance=7 tags="able-to-parry" mirrors-item="Karn Plain Spear" {
+        weapon family="spear" power=29 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "karn-plain-hammer" slot="main-hand" integrity=343 encumbrance=8 tags="able-to-parry" mirrors-item="Karn Plain Hammer" {
+        weapon family="hammer" power=29 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "karn-plain-staff" slot="main-hand" integrity=348 encumbrance=6 tags="able-to-parry" mirrors-item="Karn Plain Staff" {
+        weapon family="staff" power=29 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "karn-plain-hand-axe" slot="main-hand" integrity=354 encumbrance=4 tags="able-to-parry" mirrors-item="Karn Plain Hand Axe" {
+        weapon family="hand-axe" power=29 channel="slash" penetration=120 reach=0 hands=1 block=4
     }
 
     equipment "black-iron-coif" slot="head" integrity=362 encumbrance=3 mirrors-item="Black-Iron Coif" {
@@ -352,6 +496,24 @@ battle {    item "highland-draught-nine" ability="drink-draught" mirrors-item="B
             protection "fire" 1
         }
     }
+
+    equipment "karn-plain-armguards" slot="arms" integrity=366 encumbrance=4 mirrors-item="Karn Plain Armguards" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "karn-plain-leggings" slot="legs" integrity=372 encumbrance=5 mirrors-item="Karn Plain Leggings" {
+        armor layer=1 {
+            covers "leg" 810
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
 }
 
 text {
@@ -363,9 +525,19 @@ text {
     term "equipment" "basalt-axe" "Basalt Axe"
     term "equipment" "ridge-spear" "Ridge Spear"
     term "equipment" "wyvern-blackblade" "Wyvern Blackblade"
+    term "equipment" "blackfang-wing-pick" "Blackfang Wing Pick"
+    term "equipment" "karn-plain-sword" "Karn Plain Sword"
+    term "equipment" "karn-plain-curved-sword" "Karn Plain Curved Sword"
+    term "equipment" "karn-plain-knife" "Karn Plain Knife"
+    term "equipment" "karn-plain-spear" "Karn Plain Spear"
+    term "equipment" "karn-plain-hammer" "Karn Plain Hammer"
+    term "equipment" "karn-plain-staff" "Karn Plain Staff"
+    term "equipment" "karn-plain-hand-axe" "Karn Plain Hand Axe"
     term "equipment" "black-iron-coif" "Black-Iron Coif"
     term "equipment" "dark-elf-cuirass" "Dark Elf Cuirass"
     term "equipment" "ridge-vambraces" "Ridge Vambraces"
     term "equipment" "houndskin-greaves" "Houndskin Greaves"
     term "equipment" "queens-road-cloak" "Queen's Road Cloak"
+    term "equipment" "karn-plain-armguards" "Karn Plain Armguards"
+    term "equipment" "karn-plain-leggings" "Karn Plain Leggings"
 }

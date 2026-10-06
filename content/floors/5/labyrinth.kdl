@@ -1,0 +1,100 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 5 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Colossus Labyrinth" {
+    entrance "floor-5-labyrinth-door"
+    level "Colossus Labyrinth" stair="floor-5-level-1-stair" difficulty=320 barred-by="The Buried Centurion" {
+        describe "A broad entry court has a broken column laid across its center, its capital sunk into powder. The air carries the dry rasp of stone on stone."
+        holds "The column’s hollow capital opens from below and marks a safe place to search the first stair without crossing the loose paving."
+    }
+    level "Colossus Labyrinth Level 2" stair="floor-5-level-2-stair" difficulty=360 {
+        describe "A burial gallery narrows between bronze plaques, all rubbed blank at hand height. Dust gathers in a straight line beneath the eastern wall."
+        holds "The line of undisturbed dust shows where a shallow door swings inward; the next stair lies behind it."
+    }
+    level "Colossus Labyrinth Level 3" stair="floor-5-level-3-stair" difficulty=400 {
+        describe "A low cistern court holds a dry basin and a ring of old water marks. The stones under the rim give a hollow note when struck."
+        holds "One basin block shifts under a heel and reveals a short recess where the level’s only clear map is scratched into plaster."
+    }
+    level "Colossus Labyrinth Level 4" stair="floor-5-level-4-stair" difficulty=440 {
+        describe "The fourth court has a giant carved chair facing a wall with no inscription. Its feet have left deep grooves in the grit."
+        holds "The grooves turn behind the chair and end at a stair cut below the seat, too low for a standing guard to see."
+    }
+    level "Colossus Labyrinth Level 5" stair="floor-5-level-5-stair" difficulty=480 {
+        describe "A line of narrow tomb doors crosses the fifth hall, with pale bone dust pressed into each threshold. One door is warmer than the rest."
+        holds "Warm air at the third door marks a dry pocket behind the wall and the safest place to gather before the upper stair."
+    }
+    level "Colossus Labyrinth Level 6" stair="floor-5-level-6-stair" difficulty=520 {
+        describe "The last chamber is built around a white stone column split from crown to base. Its crack whistles when a party passes."
+        holds "The west face of the split column hides the stair to the vacant court; the echo from the east face leads to a dead passage."
+    }
+}
+
+ground "Ash Hills" {
+    is "open"
+    is "loose-footing"
+    note "The hills have no high shade, and fine ash works loose beneath a heel whenever wind comes over the crest."
+}
+
+ground "Broken Forum" {
+    is "narrow"
+    is "loose-footing"
+    note "Broken paving stones shift beneath heavy steps, while the close column lanes keep retreat from opening into a straight run."
+}
+
+ground "Dry Wash" {
+    is "open"
+    is "loose-footing"
+    note "The dry channel carries dust in gusts and loose stones down its shallow slopes, so footing changes between one stride and the next."
+}
+
+ground "Grave Field" {
+    is "open"
+    is "overlooked"
+    note "The ridge has little shelter and the markers are low enough to hide a crawling approach until it reaches a boot."
+}
+
+ground "Lower Catacombs" {
+    is "dark"
+    is "narrow"
+    note "Close doors make a retreat turn awkward, and the buried passages keep their cool even when the upper stone is hot."
+}
+
+ground "Sealed Ossuary" {
+    is "dark"
+    is "narrow"
+    note "Dust hangs in the sealed air, and the one door admits a single shield at a time."
+}
+
+ground "Colossus Labyrinth" {
+    is "loose-footing"
+    is "open"
+}
+
+ground "Colossus Labyrinth Level 2" {
+    is "narrow"
+    is "loose-footing"
+}
+
+ground "Colossus Labyrinth Level 3" {
+    is "open"
+    is "loose-footing"
+}
+
+ground "Colossus Labyrinth Level 4" {
+    is "open"
+    is "overlooked"
+}
+
+ground "Colossus Labyrinth Level 5" {
+    is "dark"
+    is "narrow"
+}
+
+ground "Colossus Labyrinth Level 6" {
+    is "dark"
+    is "loose-footing"
+}
+

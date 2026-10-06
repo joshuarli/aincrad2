@@ -294,7 +294,7 @@ mod tests {
     use a2_content::{Ground, RemedyKind};
 
     fn packs() -> (Vec<crate::cards::PackPart>, Vec<crate::frontier::Part>) {
-        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01 and 04 are an arsenal pack") };
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };
         (parts, frontier)
     }
 
@@ -385,4 +385,37 @@ mod tests {
         assert!(again.files.iter().any(|file| file.path == "floors/1/lodgings.kdl") && !again.files.iter().any(|file| file.path == "floors/1/labyrinth.kdl"));
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
+    #[test]
+    fn upper_floors_build_with_gated_climbs_boss_keys_and_guild_halls() {
+        let dir = tree("upper-frontier");
+        builds(&dir, "1 2 3 4 5 6 7 8 9 10");
+        let world = a2_cardinal::compile(&dir).unwrap();
+        let (_, frontier) = packs();
+        let cards = crate::frontier::by_floor(&frontier);
+        for number in 4..=10 {
+            let authored = &cards[&number];
+            let floor = world.floors.iter().find(|floor| floor.number == number).unwrap();
+            let labyrinth = world.labyrinth(number).unwrap();
+            assert_eq!(labyrinth.levels.len(), 6);
+            let field = labyrinth.levels[0].barred_by.expect("the field boss bars the entrance");
+            assert_ne!(floor.boss, Some(field));
+            assert_eq!(world.bars(field), Some(labyrinth.entrance));
+            assert!(labyrinth.levels[1..].iter().all(|level| level.barred_by.is_none()));
+            let key = world.keys.iter().find(|key| key.from == a2_content::Origin::BossPart(field)).expect("the field boss yields its key");
+            assert_eq!(key.chance.get(), 1000);
+            assert_eq!(key.harvest.as_ref().unwrap().state, a2_content::HarvestState::Broken);
+            for level in &authored.levels {
+                let location = world.locations.iter().find(|place| place.name == level.name).unwrap();
+                for chest in &level.chests {
+                    assert_eq!(world.chests.iter().find(|found| found.name == *chest).unwrap().location, location.id);
+                }
+            }
+            let dwellings: Vec<_> = world.dwellings.iter().filter(|dwelling| authored.dwellings.iter().any(|card| card.name == dwelling.name)).collect();
+            assert_eq!(dwellings.len(), 12);
+            assert_eq!(dwellings.iter().map(|dwelling| u32::from(dwelling.beds)).sum::<u32>(), 42);
+            assert!(authored.dwellings.iter().any(|card| card.beds == 6 && card.features.iter().any(|feature| feature == "kitchen") && card.features.iter().any(|feature| matches!(feature.as_str(), "forge" | "cellar"))));
+        }
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
 }

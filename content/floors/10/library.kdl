@@ -204,7 +204,7 @@ chest "ronin-shrine-guard-box" {
 }
 
 chest "snake-castle-linen-case" {
-    location "Thousand Snake Castle"
+    location "Thousand Snake Castle Level 2"
     describe "A linen case is concealed in the broad lower rail of a folding room screen."
     searching-min 850
     book "The Unscorched Fold"
@@ -212,7 +212,7 @@ chest "snake-castle-linen-case" {
 }
 
 chest "shrine-bamboo-chest" {
-    location "Thousand Snake Castle"
+    location "Thousand Snake Castle Level 3"
     describe "The bamboo worker's chest rests above a ceiling beam, hidden by spare lengths laid across it."
     searching-min 920
     book "Bamboo without a Raised Joint"
@@ -228,7 +228,7 @@ chest "hidden-forge-clean-drawer" {
 }
 
 chest "shrine-copper-store" {
-    location "Thousand Snake Castle"
+    location "Thousand Snake Castle Level 4"
     describe "One sound copper washer lies under a tray of bent ones inside the shrine store's false-bottomed box."
     searching-min 980
     key "Shrine Copper Washer"
@@ -236,7 +236,7 @@ chest "shrine-copper-store" {
 }
 
 chest "the-banner-road-pay-box" {
-    location "Thousand Snake Castle"
+    location "Thousand Snake Castle Level 5"
     describe "The pay box is hidden inside the solid-looking base of a corridor banner stand before the final hall."
     searching-min 1070
     gear "Root Tusk Katana"

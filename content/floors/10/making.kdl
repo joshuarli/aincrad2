@@ -1,0 +1,258 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 10 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "viper-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Viper Antidote" qty=2
+    difficulty 395
+    minutes 65
+    ingredient "Young Bamboo Shoots" 2
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    in-book "Grain in the Cup"
+}
+
+recipe "steady-hand-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Steady-Hand Tonic" qty=2
+    difficulty 418
+    minutes 70
+    ingredient "Sazanka White Miso" 1
+    ingredient "Tea Leaf" 1
+    fuel "wood" 1
+    in-book "Grain in the Cup"
+}
+
+recipe "banner-hall-slow-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Banner Hall Slow Draught" qty=2
+    difficulty 441
+    minutes 75
+    ingredient "Red Gate Persimmon" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+    in-book "Grain in the Cup"
+}
+
+recipe "sazanka-bamboo-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sazanka Bamboo Bandage" qty=2
+    difficulty 460
+    minutes 55
+    ingredient "Road Mugwort" 1
+    fuel "fibre" 6
+    in-book "The Unscorched Fold"
+}
+
+recipe "sazanka-bamboo-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sazanka Bamboo Net" qty=1
+    difficulty 415
+    minutes 90
+    ingredient "Young Bamboo Shoots" 1
+    fuel "fibre" 8
+    fuel "metal" 2
+    in-book "The Unscorched Fold"
+}
+
+recipe "sazanka-mugwort-venom-phial" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sazanka Mugwort Venom Phial" qty=2
+    difficulty 445
+    minutes 60
+    ingredient "Road Mugwort" 1
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+    part "pot" 1
+    in-book "Grain in the Cup"
+}
+
+recipe "make-sazanka-plain-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Sword" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-curved-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Curved Sword" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Knife" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-hammer" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Hammer" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-staff" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Staff" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-hand-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Hand Axe" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-greataxe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Greataxe" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-greatsword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Greatsword" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-war-pick" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain War Pick" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 618
+    fuel "bone" 102
+    part "haft" 1
+    part "grip" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-armguards" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Armguards" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 1008
+    fuel "hide" 112
+    part "fittings" 1
+    in-book "The Hill Workshop"
+}
+
+recipe "make-sazanka-plain-leggings" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sazanka Plain Leggings" qty=1
+    difficulty 440
+    minutes 110
+    fuel "metal" 1008
+    fuel "hide" 112
+    part "fittings" 1
+    in-book "The Hill Workshop"
+}
+
+pages "Grain in the Cup" {
+    teaches "viper-antidote"
+    teaches "steady-hand-tonic"
+    teaches "banner-hall-slow-draught"
+    teaches "sazanka-mugwort-venom-phial"
+}
+
+pages "The Hill Workshop" {
+    teaches "make-sazanka-plain-sword"
+    teaches "make-sazanka-plain-curved-sword"
+    teaches "make-sazanka-plain-knife"
+    teaches "make-sazanka-plain-hammer"
+    teaches "make-sazanka-plain-staff"
+    teaches "make-sazanka-plain-hand-axe"
+    teaches "make-sazanka-plain-greataxe"
+    teaches "make-sazanka-plain-greatsword"
+    teaches "make-sazanka-plain-war-pick"
+    teaches "make-sazanka-plain-armguards"
+    teaches "make-sazanka-plain-leggings"
+}
+
+pages "The Unscorched Fold" {
+    teaches "sazanka-bamboo-bandage"
+    teaches "sazanka-bamboo-net"
+}
+

@@ -1,69 +1,91 @@
 // Imported from content cards.
-// Stone Tick. Stone Tick belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Stone Tick. Stone Tick is a flat grey tick with a hard rim and six short hooked legs with a blue-black spot near its mouthparts easy to spot. In Mason Vault, the greave edge pierce comes before it gives ground.
 
 world {
     monster "Stone Tick" {
         level 28
-        col-min 524
-        col-max 1048
-        drop "Golem Chiselstone" chance=650 quantity=1
+        col-min 554
+        col-max 754
+        drop "Scree Chitin" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "false-seam-opens"
+    cue "stone-tick-opening-sign"
+    cue "stone-tick-strike-showing"
+    cue "stone-tick-second-shift"
 
-    // believed splitting face
-    ability "false-cube-split" tags="melee area edged natural" {
-        intent "damage" "area"
-        phases startup=24 resolve=3 recovery=34
-        cost stamina=15
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1500 accuracy=-3 channel="slash" {
-            on-hit {
-                effect "apply-status" "bleeding" ticks=30
-            }
-        }
-        telegraph at=0 cue="cube-rotation-starts" specificity=1
-        telegraph at=15 cue="false-seam-opens" specificity=3
+    // Stone Tick crawls beneath a greave and pierces the leather at the ankle.
+    ability "stone-tick-greave-edge-pierce" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="stone-tick-opening-sign" specificity=1
+        telegraph at=9 cue="stone-tick-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "stone-tick-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "false-cube-split"
+    // Stone Tick drops from the ceiling stone onto a second fighter while the first turns.
+    ability "stone-tick-ceiling-drop" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=2 channel="blunt"
+        telegraph at=0 cue="stone-tick-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "stone-tick-weapon-1" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stone-tick-greave-edge-pierce"
+        grants "stone-tick-ceiling-drop"
+    }
+
+    equipment "stone-tick-weapon-2" slot="stinger" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "stone-tick-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch false cube split: its late tell is the safest moment to commit a dodge or counter.
-    species "stone-tick" body="insect" doctrine="cautious" bulk=500 tags="insect ambusher" mirrors-monster="Stone Tick" {
+    // The Stone Tick gives no loud warning; a change in a blue-black spot near its mouthparts is enough to call the greave edge pierce.
+    species "stone-tick" body="insect" doctrine="support" bulk=360 tags="insect skirmisher" mirrors-monster="Stone Tick" {
         attribute "might" 11
-        attribute "agility" 13
+        attribute "agility" 10
         attribute "endurance" 11
-        attribute "perception" 12
+        attribute "perception" 8
         attribute "experience" 20
         attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
-        natural "stone-tick-fangs"
+        natural "stone-tick-weapon-1"
+        natural "stone-tick-weapon-2"
         natural "stone-tick-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "false-seam-opens" "a false seam seeming to open across the face"
-    term "ability" "false-cube-split" "believed splitting face"
-    term "equipment" "stone-tick-fangs" "fangs"
+    term "cue" "stone-tick-opening-sign" "a blue-black spot near its mouthparts"
+    term "cue" "stone-tick-strike-showing" "greave-edge pierce"
+    term "cue" "stone-tick-second-shift" "the stone tick shifting toward mason vault"
+    term "ability" "stone-tick-greave-edge-pierce" "greave edge pierce"
+    term "ability" "stone-tick-ceiling-drop" "ceiling drop"
+    term "equipment" "stone-tick-weapon-1" "mandibles"
+    term "equipment" "stone-tick-weapon-2" "claws"
     term "species" "stone-tick" "stone tick" plural="stone ticks"
 }

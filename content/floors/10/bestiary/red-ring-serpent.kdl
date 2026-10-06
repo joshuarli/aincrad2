@@ -1,43 +1,57 @@
 // Imported from content cards.
-// Red-Ring Serpent. Red-Ring Serpent belongs to the serpent family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Red-Ring Serpent. Red Ring Serpent moves through Serpent Road with a black ring broken by one cream scale exposed. It uses the small target strike when a traveler enters reach.
 
 world {
     monster "Red-Ring Serpent" {
         level 44
-        col-min 3436
-        col-max 6872
-        drop "Castle Rivet" chance=650 quantity=1
+        col-min 3484
+        col-max 3744
+        drop "Bamboo Viper Venom" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "kagachi-knee-dips"
+    cue "red-ring-serpent-opening-sign"
+    cue "red-ring-serpent-strike-showing"
+    cue "red-ring-serpent-second-shift"
 
-    // lord's rising draw
-    ability "kagachi-rising-draw" tags="melee heavy edged natural" {
+    // Red Ring Serpent strikes at the smallest target while another serpent blocks the stair behind.
+    ability "red-ring-serpent-small-target-strike" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=18 resolve=2 recovery=31
-        cost stamina=15
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2900 accuracy=5 channel="slash" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=31
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="kagachi-hand-on-hilt" specificity=1
-        telegraph at=11 cue="kagachi-knee-dips" specificity=3
+        telegraph at=0 cue="red-ring-serpent-opening-sign" specificity=1
+        telegraph at=9 cue="red-ring-serpent-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "red-ring-serpent-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "kagachi-rising-draw"
+    // Red Ring Serpent wraps one loop around a stone post and sweeps the tail through the file.
+    ability "red-ring-serpent-post-loop-sweep" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="red-ring-serpent-second-shift" specificity=1
+        cooldown 120
     }
 
-    equipment "red-ring-serpent-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "red-ring-serpent-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "red-ring-serpent-small-target-strike"
+        grants "red-ring-serpent-post-loop-sweep"
+    }
+
+    equipment "red-ring-serpent-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -45,32 +59,35 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch kagachi rising draw: its late tell is the safest moment to commit a dodge or counter.
+    // The small target strike has a small warning: a black ring broken by one cream scale turns toward the person standing nearest Serpent Road.
     species "red-ring-serpent" body="serpent" doctrine="wolf-pack" bulk=1100 tags="serpent packhunter" mirrors-monster="Red-Ring Serpent" {
-        attribute "might" 13
-        attribute "agility" 15
+        attribute "might" 14
+        attribute "agility" 12
         attribute "endurance" 13
-        attribute "perception" 13
+        attribute "perception" 14
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
-        natural "red-ring-serpent-fangs"
-        natural "red-ring-serpent-tail"
+        natural "red-ring-serpent-weapon-1"
+        natural "red-ring-serpent-weapon-2"
         natural "red-ring-serpent-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "kagachi-knee-dips" "the front knee dipping as the scabbard turns"
-    term "ability" "kagachi-rising-draw" "lord's rising draw"
-    term "equipment" "red-ring-serpent-fangs" "fangs"
-    term "equipment" "red-ring-serpent-tail" "tail"
-    term "species" "red-ring-serpent" "red-ring serpent" plural="red-ring serpents"
+    term "cue" "red-ring-serpent-opening-sign" "a black ring broken by one cream scale"
+    term "cue" "red-ring-serpent-strike-showing" "small-target strike"
+    term "cue" "red-ring-serpent-second-shift" "the red ring serpent shifting toward serpent road"
+    term "ability" "red-ring-serpent-small-target-strike" "small target strike"
+    term "ability" "red-ring-serpent-post-loop-sweep" "post loop sweep"
+    term "equipment" "red-ring-serpent-weapon-1" "jaws"
+    term "equipment" "red-ring-serpent-weapon-2" "tail"
+    term "species" "red-ring-serpent" "red-ring serpent" plural="red ring serpents"
 }

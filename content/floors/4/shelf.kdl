@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The shelf of floor 4: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Marsh Antivenom" {
+        rarity "common"
+        kind "consumable"
+        buy-price 408
+        sell-price 102
+    }
+
+    remedy "Marsh Antivenom" {
+        kind "antidote"
+        describe "Marsh Antivenom clears the poison already in the body, then keeps another dose off for 900 ticks. Its canal watercress base does nothing for a cut or a burn."
+    }
+
+    item "Boatman's Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 510
+        sell-price 127
+    }
+
+    remedy "Boatman's Tonic" {
+        kind "tonic"
+        describe "Canal watercress is steeped into a small belt flask for Boatmans Tonic. The dose gives hasted for 600 ticks; damaged armor and lost vitality remain as they were."
+    }
+
+    item "Floodgate Slow Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 310
+        sell-price 77
+    }
+
+    remedy "Floodgate Slow Draught" {
+        kind "slow-draught"
+        heals 460
+        describe "A long simmer turns drowned orchard pear into Floodgate Slow Draught, which returns 460 vitality over 1800 ticks. It will not stop bleeding or mend armor."
+    }
+
+    item "Rovia Reed Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 530
+        sell-price 132
+    }
+
+    remedy "Rovia Reed Bandage" {
+        kind "bandage"
+        condition "dressed"
+        describe "Keep Rovia Reed Bandage dry until needed, then bind it over a bleeding cut; canal watercress keeps the cloth from sticking. It does not restore vitality or set bone."
+    }
+
+    item "Rovia Flood Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 410
+        sell-price 102
+    }
+
+    remedy "Rovia Flood Net" {
+        kind "net"
+        describe "a weighted cord net sized for a reed crab; its broad mesh also holds a fish-man by the legs."
+    }
+
+    item "Rovia Reed Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 580
+        sell-price 145
+    }
+
+    remedy "Rovia Reed Smoke Pot" {
+        kind "smoke-pot"
+        describe "A clay pot packed with dry canal mint makes a low smoke screen on a towpath, long enough to reach a boat or bridge."
+    }
+
+}
+
+battle {
+    item "marsh-antivenom" ability="drink-antidote" mirrors-item="Marsh Antivenom"
+    item "boatmans-tonic" ability="drink-tonic" mirrors-item="Boatman's Tonic"
+    item "floodgate-slow-draught" ability="drink-slow-draught" mirrors-item="Floodgate Slow Draught"
+    item "rovia-reed-bandage" ability="bind-wound" mirrors-item="Rovia Reed Bandage"
+    item "rovia-flood-net" ability="throw-net" mirrors-item="Rovia Flood Net"
+    item "rovia-reed-smoke-pot" ability="throw-smoke" mirrors-item="Rovia Reed Smoke Pot"
+}

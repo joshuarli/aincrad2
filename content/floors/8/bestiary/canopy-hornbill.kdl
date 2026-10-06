@@ -1,71 +1,90 @@
 // Imported from content cards.
-// Canopy Hornbill. Canopy Hornbill belongs to the canopy family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Canopy Hornbill. The canopy hornbill is a hornbill with a yellow casque and soot-dark wings, with a red seed husk wedged into its casque. It holds to Canopy Road and attacks first with the casque seed throw.
 
 world {
     monster "Canopy Hornbill" {
         level 33
-        col-min 1342
-        col-max 2684
-        drop "Mantis Blade" chance=650 quantity=1
+        col-min 1387
+        col-max 1637
+        drop "Canopy Feather" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "orun-lips-draw"
-    cue "orun-head-sideways"
+    cue "canopy-hornbill-opening-sign"
+    cue "canopy-hornbill-strike-showing"
+    cue "canopy-hornbill-second-shift"
 
-    // canopy king bite
-    ability "orun-bite-crush" tags="melee heavy pointed natural" {
+    // Canopy Hornbill throws a hard seed across the branch road at a fighter behind the line.
+    ability "canopy-hornbill-casque-seed-throw" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=22 resolve=2 recovery=34
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2900 channel="pierce" {
-            on-hit {
-                effect "apply-status" "bleeding" ticks=38
-            }
-        }
-        telegraph at=0 cue="orun-lips-draw" specificity=2
-        telegraph at=14 cue="orun-head-sideways" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="canopy-hornbill-opening-sign" specificity=1
+        telegraph at=9 cue="canopy-hornbill-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "canopy-hornbill-beak" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "orun-bite-crush"
+    // Canopy Hornbill beats its wings from a high fork and drives a gust of loose leaves down.
+    ability "canopy-hornbill-fork-leaf-gust" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=2 channel="slash"
+        telegraph at=0 cue="canopy-hornbill-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "canopy-hornbill-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "canopy-hornbill-casque-seed-throw"
+        grants "canopy-hornbill-fork-leaf-gust"
+    }
+
+    equipment "canopy-hornbill-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "canopy-hornbill-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 4
-            protection "blunt" 4
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 
-    // Watch orun bite crush: its late tell is the safest moment to commit a dodge or counter.
-    species "canopy-hornbill" body="bird" doctrine="cautious" bulk=500 tags="bird skirmisher" mirrors-monster="Canopy Hornbill" {
+    // If a red seed husk wedged into its casque rises above the path, step aside before the casque seed throw crosses it.
+    species "canopy-hornbill" body="bird" doctrine="support" bulk=620 tags="bird skirmisher" mirrors-monster="Canopy Hornbill" {
         attribute "might" 12
         attribute "agility" 14
-        attribute "endurance" 12
+        attribute "endurance" 11
         attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "canopy-hornbill-beak"
+        natural "canopy-hornbill-weapon-1"
+        natural "canopy-hornbill-weapon-2"
         natural "canopy-hornbill-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "orun-lips-draw" "the ape's lips drawing back from its teeth"
-    term "cue" "orun-head-sideways" "the head turning sideways for a crushing bite"
-    term "ability" "orun-bite-crush" "canopy king bite"
-    term "equipment" "canopy-hornbill-beak" "beak"
+    term "cue" "canopy-hornbill-opening-sign" "a red seed husk wedged into its casque"
+    term "cue" "canopy-hornbill-strike-showing" "casque seed-throw"
+    term "cue" "canopy-hornbill-second-shift" "the canopy hornbill shifting toward canopy road"
+    term "ability" "canopy-hornbill-casque-seed-throw" "casque seed throw"
+    term "ability" "canopy-hornbill-fork-leaf-gust" "fork leaf gust"
+    term "equipment" "canopy-hornbill-weapon-1" "beak"
+    term "equipment" "canopy-hornbill-weapon-2" "claws"
     term "species" "canopy-hornbill" "canopy hornbill" plural="canopy hornbills"
 }

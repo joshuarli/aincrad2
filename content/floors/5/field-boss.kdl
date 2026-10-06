@@ -1,0 +1,208 @@
+// Imported from content cards.
+// The Buried Centurion, the field boss of floor 5, whose fall opens the way into its labyrinth. The Buried Centurion is a giant burial guard whose crest still bears the mark of the old forum. Clay dust falls from its neck when it ducks beneath the ossuary lintel.
+
+world {
+    pattern "Ossuary March" {
+    }
+
+    pattern "Crest Under Stone" {
+    }
+
+    pattern "The White Niche Charge" {
+    }
+
+    boss "The Buried Centurion" {
+        location "Sealed Ossuary"
+        sentinel "Ash Scorpion"
+        reward "Centurion Crest Hammer"
+        recommended-power 4320
+        xp 2000
+        col 17280
+        raid-min-level 23
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Ossuary March" hp=2376
+        phase 2 below-hp=450 pattern="Crest Under Stone" hp=1944
+    }
+}
+
+battle {
+    cue "the-buried-centurion-lintel-head-drive-first-sign"
+    cue "the-buried-centurion-lintel-head-drive-tell-clear"
+    cue "the-buried-centurion-niche-side-maul-first-sign"
+    cue "the-buried-centurion-niche-side-maul-tell-clear"
+    cue "the-buried-centurion-heel-set-first-sign"
+    cue "the-buried-centurion-heel-set-tell-clear"
+    cue "the-buried-centurion-ossuary-sweep-first-sign"
+    cue "the-buried-centurion-ossuary-sweep-tell-clear"
+    cue "the-buried-centurion-false-crest-lift-tell-clear"
+
+    // A crested head ducks beneath the low lintel, then the centurion drives bodily into the fighter in the doorway.
+    ability "the-buried-centurion-lintel-head-drive" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-buried-centurion-lintel-head-drive-first-sign" specificity=1
+        telegraph at=9 cue="the-buried-centurion-lintel-head-drive-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // From the sealed bone niches and low stone doorway, The Buried Centurion uses the niche side maul and drags its weight along the full width of the room.
+    ability "the-buried-centurion-niche-side-maul" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="the-buried-centurion-niche-side-maul-first-sign" specificity=1
+        telegraph at=23 cue="the-buried-centurion-niche-side-maul-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // The helm turns toward the farther niche as one heel plants; a short body blow follows from the newly braced stance.
+    ability "the-buried-centurion-heel-set" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-buried-centurion-heel-set-first-sign" specificity=1
+        telegraph at=11 cue="the-buried-centurion-heel-set-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dust lifts around the helmet before a broad maul stroke batters the ossuary line and can knock feet out of place.
+    ability "the-buried-centurion-ossuary-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="the-buried-centurion-ossuary-sweep-first-sign" specificity=1
+        telegraph at=17 cue="the-buried-centurion-ossuary-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The false account also begins with the crest ducking under stone, but claims a low head blow comes across the doorway afterward.
+    ability "the-buried-centurion-false-crest-lift" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="blunt"
+        telegraph at=0 cue="the-buried-centurion-lintel-head-drive-first-sign" specificity=1
+        telegraph at=9 cue="the-buried-centurion-false-crest-lift-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "the-buried-centurion-weapon-1" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-buried-centurion-lintel-head-drive"
+        grants "the-buried-centurion-niche-side-maul"
+        grants "the-buried-centurion-heel-set"
+        grants "the-buried-centurion-ossuary-sweep"
+        grants "the-buried-centurion-false-crest-lift"
+    }
+
+    equipment "the-buried-centurion-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "the-buried-centurion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // A dry scrape from the crest means it is lowering its head; a raised shoulder is a different strike.
+    species "the-buried-centurion" body="giant" doctrine="bold" bulk=3900 tags="giant boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3333
+        scale "blood" 2499
+        scale "shock" 1666
+        scale "poise" 1666
+        natural "the-buried-centurion-weapon-1"
+        natural "the-buried-centurion-weapon-2"
+        natural "the-buried-centurion-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Advances between the bone niches and swings its stone mace into whoever holds the doorway.
+    doctrine "the-buried-centurion-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-buried-centurion-niche-side-maul" target="highest(threat)"
+        rule do="the-buried-centurion-lintel-head-drive" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Ducks beneath the lintel, then drives forward from the wall-side shadow without checking its flank.
+    doctrine "the-buried-centurion-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-buried-centurion-heel-set" target="highest(threat)"
+        rule do="the-buried-centurion-ossuary-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Buried Centurion" species="the-buried-centurion" sentinel="ash-scorpion" {
+        phase below=1000 doctrine="the-buried-centurion-phase-1"
+        phase below=450 doctrine="the-buried-centurion-phase-2" adds=1 status="berserk"
+        pattern "Ossuary March" tag="ossuary-march"
+        pattern "Crest Under Stone" tag="crest-under-stone"
+        pattern "The White Niche Charge" tag="the-white-niche-charge"
+        drop part="head" item="Centurion Crested Helm"
+    }
+}
+
+text {
+    term "cue" "the-buried-centurion-lintel-head-drive-first-sign" "the crested head dipping under the lintel"
+    term "cue" "the-buried-centurion-lintel-head-drive-tell-clear" "lintel head drive"
+    term "cue" "the-buried-centurion-niche-side-maul-first-sign" "the head dragging across the sealed bone niches and low stone doorway"
+    term "cue" "the-buried-centurion-niche-side-maul-tell-clear" "niche side maul"
+    term "cue" "the-buried-centurion-heel-set-first-sign" "the head turning toward the far side of the sealed bone niches and low stone doorway"
+    term "cue" "the-buried-centurion-heel-set-tell-clear" "heel set"
+    term "cue" "the-buried-centurion-ossuary-sweep-first-sign" "loose grit lifting beside the head in the sealed bone niches and low stone doorway"
+    term "cue" "the-buried-centurion-ossuary-sweep-tell-clear" "ossuary sweep"
+    term "cue" "the-buried-centurion-false-crest-lift-tell-clear" "false crest lift"
+    term "ability" "the-buried-centurion-lintel-head-drive" "lintel head drive"
+    term "ability" "the-buried-centurion-niche-side-maul" "niche side maul"
+    term "ability" "the-buried-centurion-heel-set" "heel set"
+    term "ability" "the-buried-centurion-ossuary-sweep" "ossuary sweep"
+    term "ability" "the-buried-centurion-false-crest-lift" "false crest lift"
+    term "equipment" "the-buried-centurion-weapon-1" "stone fists"
+    term "equipment" "the-buried-centurion-weapon-2" "claws"
+    term "species" "the-buried-centurion" "the buried centurion" plural="the buried centurions"
+}

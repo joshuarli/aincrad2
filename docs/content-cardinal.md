@@ -261,11 +261,34 @@ Packs as received are kept under `content/cards/`:
 - `pack-02`: a life pack: its shared rules, larder and cast and its first floor
   (469 cards). Imported, but for the cast, whose files are kept by hand.
 - `pack-03`: a second answer to the request pack 02 answered, whole (1,695 cards).
-  Its floors 2 to 10 are imported, corrected (`corrected/`, 1,243 cards), and sit in
-  the tree unbuilt; its shared parts and its floor 1 are another version of pack 02's
+  Its floors 2 to 10 are imported, corrected (`corrected/`, 1,243 cards); floors 2
+  and 3 are built and floors 4 to 10 remain unbuilt. Its shared parts and its floor 1 are another version of pack 02's
   and are kept as received, not imported. `pack-02` and `pack-03/corrected` are one
   life pack in two directories, checked and imported together: it checks clean, with
-  twenty-four allowances.
+  thirty-three allowances.
+
+
+- `pack-04`: the frontier rewrite of floors 1 to 3 (238 cards). Floors 2 and 3
+  are imported whole; floor 1 takes its additional lodgings, with its deeper
+  labyrinth and field boss kept for an explicit `--deepen 1` import.
+- `pack-05`: the frontier rewrite of floors 4 to 10 (716 cards, 21 parts).
+  Originals are in `parts/`, accepted corrections in `corrected/`; its README
+  records the corrections and matching changes to pack 03. These floors are
+  imported and compile together, but remain unbuilt until calibration.
+
+The arsenal and both frontier rewrites are one import. Omitting a rewrite would
+restore those floors to the arsenal's original draft:
+
+```
+a2-cards check-cards content/cards/pack-01 content/cards/pack-04/corrected content/cards/pack-05/corrected --world content --battle content
+a2-cards import-cards content/cards/pack-01 content/cards/pack-04/corrected content/cards/pack-05/corrected --into content
+```
+
+The checker accepts a complete set of parts for each represented floor, so the
+upper-floor answer can also be checked in separate runs. It checks the tenth
+floor's nine new shop weapons, katana use only by tenth-floor creatures, the
+floor-specific old remedy kinds, wandering groups of at most four, named boss
+phases and a six-bed lease with a kitchen and forge or cellar on every upper floor.
 
 ## 2. Examples by category
 

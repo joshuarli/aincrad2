@@ -1,62 +1,79 @@
 // Imported from content cards.
-// Fishman Captain. Fishman Captain belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Fishman Captain. Fishman Captain moves through Sunken Chapel with a red knot tied around the left wrist exposed. It uses the shell rim ram when a traveler enters reach.
 
 world {
     monster "Fishman Captain" {
         level 22
-        col-min 204
-        col-max 612
-        drop "Marsh Serpent Scale" chance=450 quantity=1
+        col-min 249
+        col-max 408
+        drop "Marsh Oil" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "hippocampus-tail-coils"
-    cue "water-draws-back"
+    cue "fishman-captain-opening-sign"
+    cue "fishman-captain-strike-showing"
+    cue "fishman-captain-second-shift"
 
-    // broad tail wave
-    ability "wythege-tail-wave" tags="melee area blunt natural" {
+    // Fishman Captain raises the shell buckler and rams its rim into the closest shield.
+    ability "fishman-captain-shell-rim-ram" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="blunt"
+        telegraph at=0 cue="fishman-captain-opening-sign" specificity=1
+        telegraph at=9 cue="fishman-captain-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Fishman Captain catches a blade on the buckler and pulls the arm down with the left hand.
+    ability "fishman-captain-left-hand-catch" tags="melee area edged natural" {
         intent "damage" "area"
-        phases startup=22 resolve=3 recovery=34
+        phases startup=21 resolve=2 recovery=28
         cost stamina=15
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1400 accuracy=-3 channel="blunt" {
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
             on-hit {
                 effect "push" bands=1
             }
         }
-        telegraph at=0 cue="hippocampus-tail-coils" specificity=1
-        telegraph at=14 cue="water-draws-back" specificity=3
+        telegraph at=0 cue="fishman-captain-second-shift" specificity=1
         interrupt by="stagger"
-        cooldown 300
+        cooldown 260
     }
 
-    equipment "fishman-captain-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "wythege-tail-wave"
+    equipment "fishman-captain-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="hand-axe" power=4 channel="slash" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fishman-captain-shell-rim-ram"
+        grants "fishman-captain-left-hand-catch"
     }
 
-    // Watch wythege tail wave: its late tell is the safest moment to commit a dodge or counter.
-    species "fishman-captain" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Fishman Captain" {
+    // The shell rim ram has a small warning: a red knot tied around the left wrist turns toward the person standing nearest Sunken Chapel.
+    species "fishman-captain" body="humanoid" doctrine="kobold-guard" bulk=920 tags="humanoid guardian" mirrors-monster="Fishman Captain" {
         attribute "might" 12
         attribute "agility" 10
-        attribute "endurance" 12
+        attribute "endurance" 8
         attribute "perception" 10
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "fishman-captain-blade"
-        carries "canal-mail-sleeves"
+        carries "fishman-captain-weapon-1"
+        carries "shell-lamellar"
+        carries "floodgate-buckler"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "hippocampus-tail-coils" "the scaled tail coiling against the basin floor"
-    term "cue" "water-draws-back" "water drawing away from the sweeping side"
-    term "ability" "wythege-tail-wave" "broad tail wave"
-    term "equipment" "fishman-captain-blade" "weapon"
-    term "species" "fishman-captain" "fishman captain" plural="fishman captains"
+    term "cue" "fishman-captain-opening-sign" "a red knot tied around the left wrist"
+    term "cue" "fishman-captain-strike-showing" "shell-rim ram"
+    term "cue" "fishman-captain-second-shift" "the fishman captain shifting toward sunken chapel"
+    term "ability" "fishman-captain-shell-rim-ram" "shell rim ram"
+    term "ability" "fishman-captain-left-hand-catch" "left hand catch"
+    term "equipment" "fishman-captain-weapon-1" "hand axe"
+    term "species" "fishman-captain" "fishman captain" plural="fishmen captains"
 }

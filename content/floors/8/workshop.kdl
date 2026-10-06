@@ -40,10 +40,10 @@ world {
     }
 
     key "Matron Silk Bundle" {
-        describe "The matron's close-laid silk can be drawn as one bundle only while her spinning parts remain whole and able to cast more web."
-        from how="drop" id="Silk Matron"
-        harvest part="spinnerets" state="intact"
-        chance 200
+        describe "Breaking the matron's spinnerets releases a wound bundle of silk and stops her from laying fresh thread across the platforms."
+        from how="boss-part" id="Silk Matron"
+        harvest part="spinnerets" state="broken"
+        chance 1000
     }
 
     item "Ironarm Joint Crown" {

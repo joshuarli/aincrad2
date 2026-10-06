@@ -1,61 +1,74 @@
 // Imported from content cards.
-// Green-Scale Snakefolk. Green-Scale Snakefolk belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Green-Scale Snakefolk. Green Scale Snakefolk is a snake-folk scout with a green scale coat and a short hooked knife, marked by a pale scale crescent over the left cheek. On Bamboo Hills, it opens with its screen side cut.
 
 world {
     monster "Green-Scale Snakefolk" {
         level 41
-        col-min 3436
-        col-max 6872
-        drop "Green-Scale Plate" chance=650 quantity=1
+        col-min 3499
+        col-max 3809
+        drop "Green-Scale Plate" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "snakefolk-tail-side"
-    cue "snakefolk-point-still"
+    cue "green-scale-snakefolk-opening-sign"
+    cue "green-scale-snakefolk-strike-showing"
+    cue "green-scale-snakefolk-second-shift"
 
-    // tail trip into thrust
-    ability "snakefolk-tail-trip" tags="melee skill blunt natural" {
+    // Green Scale Snakefolk stays behind a bamboo screen and cuts at the ankle of a fighter who passes.
+    ability "green-scale-snakefolk-screen-side-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=15 resolve=2 recovery=23
-        cost stamina=11
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=1450 accuracy=4 channel="blunt" {
-            on-hit {
-                effect "apply-status" "off-balance" ticks=37
-            }
-        }
-        telegraph at=0 cue="snakefolk-tail-side" specificity=1
-        telegraph at=9 cue="snakefolk-point-still" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="green-scale-snakefolk-opening-sign" specificity=1
+        telegraph at=9 cue="green-scale-snakefolk-strike-showing" specificity=3
         interrupt by="stagger"
+        aimable
     }
 
-    equipment "green-scale-snakefolk-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "snakefolk-tail-trip"
+    // Green Scale Snakefolk draws the hook along a retaining wall to turn the next strike aside.
+    ability "green-scale-snakefolk-wall-hook-turn" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=2 channel="slash"
+        telegraph at=0 cue="green-scale-snakefolk-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 280
     }
 
-    // Watch snakefolk tail trip: its late tell is the safest moment to commit a dodge or counter.
-    species "green-scale-snakefolk" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Green-Scale Snakefolk" {
-        attribute "might" 13
-        attribute "agility" 15
-        attribute "endurance" 13
-        attribute "perception" 14
+    equipment "green-scale-snakefolk-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="knife" power=4 channel="pierce" penetration=220 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "green-scale-snakefolk-screen-side-cut"
+        grants "green-scale-snakefolk-wall-hook-turn"
+    }
+
+    // A pale left-cheek crescent emerges below the bamboo screen before the snakefolk cuts at a passing ankle.
+    species "green-scale-snakefolk" body="humanoid" doctrine="support" bulk=920 tags="humanoid skirmisher" mirrors-monster="Green-Scale Snakefolk" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "green-scale-snakefolk-blade"
-        carries "sazanka-headguard"
+        carries "green-scale-snakefolk-weapon-1"
+        carries "serpent-scale-do"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "snakefolk-tail-side" "the tail sliding silently to one side"
-    term "cue" "snakefolk-point-still" "the weapon point holding still as the hips turn"
-    term "ability" "snakefolk-tail-trip" "tail trip into thrust"
-    term "equipment" "green-scale-snakefolk-blade" "weapon"
-    term "species" "green-scale-snakefolk" "green-scale snakefolk" plural="green-scale snakefolk"
+    term "cue" "green-scale-snakefolk-opening-sign" "a pale scale crescent over the left cheek"
+    term "cue" "green-scale-snakefolk-strike-showing" "screen-side cut"
+    term "cue" "green-scale-snakefolk-second-shift" "the green scale snakefolk shifting toward bamboo hills"
+    term "ability" "green-scale-snakefolk-screen-side-cut" "screen side cut"
+    term "ability" "green-scale-snakefolk-wall-hook-turn" "wall hook turn"
+    term "equipment" "green-scale-snakefolk-weapon-1" "knife"
+    term "species" "green-scale-snakefolk" "green-scale snakefolk" plural="green scale snakefolks"
 }

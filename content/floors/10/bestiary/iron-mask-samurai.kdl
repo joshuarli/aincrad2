@@ -1,63 +1,74 @@
 // Imported from content cards.
-// Iron-Mask Samurai. Iron-Mask Samurai belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Iron-Mask Samurai. Iron Mask Samurai is a masked castle warrior in dark iron scales and a two-handed blade, carrying a red cord passed through the mask's left cheek into Red Gate Pass. A fighter who closes the distance first meets the mask bow cut.
 
 world {
     monster "Iron-Mask Samurai" {
         level 47
-        col-min 3436
-        col-max 10308
-        drop "White-Coil Fang" chance=450 quantity=1
-        drop "Razorback Tusk" chance=250 quantity=1
+        col-min 3487
+        col-max 3757
+        drop "Samurai Mask Shard" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "constrictor-wide-loop"
-    cue "constrictor-loop-closes"
+    cue "iron-mask-samurai-opening-sign"
+    cue "iron-mask-samurai-strike-showing"
+    cue "iron-mask-samurai-second-shift"
 
-    // full body bind
-    ability "constrictor-body-bind" tags="melee heavy blunt natural" {
+    // Iron Mask Samurai bows once, then cuts a clear line from shoulder to hip.
+    ability "iron-mask-samurai-mask-bow-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=23 resolve=3 recovery=35
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2600 accuracy=-2 channel="blunt" {
-            on-hit {
-                effect "apply-status" "constricted" ticks=84
-            }
-        }
-        telegraph at=0 cue="constrictor-wide-loop" specificity=1
-        telegraph at=14 cue="constrictor-loop-closes" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="iron-mask-samurai-opening-sign" specificity=1
+        telegraph at=9 cue="iron-mask-samurai-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "iron-mask-samurai-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+    // Iron Mask Samurai lowers the blade beside a fallen foe and waits for the next challenger.
+    ability "iron-mask-samurai-fallen-foe-pause" tags="melee counter edged natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="iron-mask-samurai-second-shift" specificity=1
+        cooldown 180
+    }
+
+    equipment "iron-mask-samurai-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="katana" power=4 channel="slash" penetration=150 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-49
-        grants "constrictor-body-bind"
+        grants "iron-mask-samurai-mask-bow-cut"
+        grants "iron-mask-samurai-fallen-foe-pause"
     }
 
-    // Watch constrictor body bind: its late tell is the safest moment to commit a dodge or counter.
-    species "iron-mask-samurai" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Iron-Mask Samurai" {
-        attribute "might" 15
-        attribute "agility" 13
-        attribute "endurance" 15
-        attribute "perception" 13
+    // A veteran watches a red cord passed through the mask's left cheek and leaves room beside Red Gate Pass; that is where the mask bow cut reaches.
+    species "iron-mask-samurai" body="humanoid" doctrine="honorable" bulk=920 tags="humanoid guardian" mirrors-monster="Iron-Mask Samurai" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 15
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "iron-mask-samurai-blade"
-        carries "sazanka-headguard"
+        carries "iron-mask-samurai-weapon-1"
+        carries "serpent-scale-do"
+        carries "white-coil-cloak"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "constrictor-wide-loop" "the serpent laying a wide loop on the floor"
-    term "cue" "constrictor-loop-closes" "both sides of the loop sliding inward"
-    term "ability" "constrictor-body-bind" "full body bind"
-    term "equipment" "iron-mask-samurai-blade" "weapon"
-    term "species" "iron-mask-samurai" "iron-mask samurai" plural="iron-mask samurai"
+    term "cue" "iron-mask-samurai-opening-sign" "a red cord passed through the mask's left cheek"
+    term "cue" "iron-mask-samurai-strike-showing" "mask-bow cut"
+    term "cue" "iron-mask-samurai-second-shift" "the iron mask samurai shifting toward red gate pass"
+    term "ability" "iron-mask-samurai-mask-bow-cut" "mask bow cut"
+    term "ability" "iron-mask-samurai-fallen-foe-pause" "fallen foe pause"
+    term "equipment" "iron-mask-samurai-weapon-1" "katana"
+    term "species" "iron-mask-samurai" "iron-mask samurai" plural="iron mask samurais"
 }

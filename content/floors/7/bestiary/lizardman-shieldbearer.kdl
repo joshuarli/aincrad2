@@ -1,63 +1,79 @@
 // Imported from content cards.
-// Lizardman Shieldbearer. Lizardman Shieldbearer belongs to the lizardman family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+// Lizardman Shieldbearer. Lizardman Shieldbearer is an armored river fighter with a square hide shield and a short sword with a small notch cut into the shield's left edge. Anyone who meets it on Wyrm Labyrinth must watch for its left arm shield drive.
 
 world {
     monster "Lizardman Shieldbearer" {
         level 34
-        col-min 838
-        col-max 2514
-        drop "Lizardman Scale" chance=450 quantity=1
-        drop "Palm Ape Sinew" chance=500 quantity=1
+        col-min 904
+        col-max 1224
+        drop "Shieldbearer Rivet" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "ape-hands-rise"
-    cue "ape-elbows-flare"
+    cue "lizardman-shieldbearer-opening-sign"
+    cue "lizardman-shieldbearer-strike-showing"
+    cue "lizardman-shieldbearer-second-shift"
 
-    // two-hand palm smash
-    ability "ape-palm-smash" tags="melee heavy blunt natural" {
+    // Lizardman Shieldbearer drives the left arm forward to knock a weapon off its line.
+    ability "lizardman-shieldbearer-left-arm-shield-drive" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=23 resolve=3 recovery=34
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2700 accuracy=-2 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="lizardman-shieldbearer-opening-sign" specificity=1
+        telegraph at=9 cue="lizardman-shieldbearer-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Lizardman Shieldbearer calls the nearest lizard-man behind its shoulder and cuts at the opened flank.
+    ability "lizardman-shieldbearer-opened-flank-cut" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
             on-hit {
-                effect "apply-status" "staggered" ticks=11
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="ape-hands-rise" specificity=1
-        telegraph at=14 cue="ape-elbows-flare" specificity=3
+        telegraph at=0 cue="lizardman-shieldbearer-second-shift" specificity=1
         interrupt by="stagger"
-        cooldown 400
+        cooldown 260
     }
 
-    equipment "lizardman-shieldbearer-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "ape-palm-smash"
+    equipment "lizardman-shieldbearer-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="sword" power=4 channel="slash" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lizardman-shieldbearer-left-arm-shield-drive"
+        grants "lizardman-shieldbearer-opened-flank-cut"
     }
 
-    // Watch ape palm smash: its late tell is the safest moment to commit a dodge or counter.
-    species "lizardman-shieldbearer" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Lizardman Shieldbearer" {
-        attribute "might" 13
-        attribute "agility" 11
-        attribute "endurance" 13
-        attribute "perception" 11
+    // When a small notch cut into the shield's left edge comes into view, keep a step clear; the left arm shield drive starts from that side.
+    species "lizardman-shieldbearer" body="humanoid" doctrine="captain" bulk=920 tags="humanoid guardian" mirrors-monster="Lizardman Shieldbearer" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "lizardman-shieldbearer-blade"
-        carries "tide-bracers"
+        carries "lizardman-shieldbearer-weapon-1"
+        carries "lizard-scale-coat"
+        carries "sunscale-shield"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "ape-hands-rise" "both hands rising beside the ape's head"
-    term "cue" "ape-elbows-flare" "the elbows flaring wide before the descent"
-    term "ability" "ape-palm-smash" "two-hand palm smash"
-    term "equipment" "lizardman-shieldbearer-blade" "weapon"
+    term "cue" "lizardman-shieldbearer-opening-sign" "a small notch cut into the shield's left edge"
+    term "cue" "lizardman-shieldbearer-strike-showing" "left-arm shield drive"
+    term "cue" "lizardman-shieldbearer-second-shift" "the lizardman shieldbearer shifting toward wyrm labyrinth"
+    term "ability" "lizardman-shieldbearer-left-arm-shield-drive" "left arm shield drive"
+    term "ability" "lizardman-shieldbearer-opened-flank-cut" "opened flank cut"
+    term "equipment" "lizardman-shieldbearer-weapon-1" "sword"
     term "species" "lizardman-shieldbearer" "lizardman shieldbearer" plural="lizardman shieldbearers"
 }

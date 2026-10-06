@@ -1,75 +1,83 @@
 // Imported from content cards.
-// Catacomb Guardian. Catacomb Guardian belongs to the stone family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Catacomb Guardian. Catacomb Guardian is a broad stone keeper in a burial mantle cut too short at the wrists, carrying a bronze chain sunk into the right forearm into Lower Catacombs. A fighter who closes the distance first meets the doorway maul.
 
 world {
     monster "Catacomb Guardian" {
         level 26
-        col-min 328
-        col-max 984
-        drop "Old Bronze Clasp" chance=450 quantity=1
-        drop "Reaver Buckle" chance=250 quantity=1
+        col-min 379
+        col-max 649
+        drop "Guardian Core" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "reaver-blade-reversed"
-    cue "reaver-knee-turns"
+    cue "catacomb-guardian-opening-sign"
+    cue "catacomb-guardian-strike-showing"
+    cue "catacomb-guardian-second-shift"
 
-    // low ruin cut
-    ability "reaver-low-cut" tags="melee skill edged natural" {
+    // Catacomb Guardian brings a square-headed maul down beside the front rank to hold the doorway.
+    ability "catacomb-guardian-doorway-maul" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=15 resolve=2 recovery=24
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
         effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "hamstrung" ticks=30
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="reaver-blade-reversed" specificity=2
-        telegraph at=9 cue="reaver-knee-turns" specificity=3
+        telegraph at=0 cue="catacomb-guardian-opening-sign" specificity=1
+        telegraph at=9 cue="catacomb-guardian-strike-showing" specificity=3
         interrupt by="stagger"
         aimable
     }
 
-    equipment "catacomb-guardian-fist" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "reaver-low-cut"
-    }
-
-    equipment "catacomb-guardian-hide" slot="hide" natural=#true {
-        armor layer=1 {
-            covers "vital" 900
-            covers "limb" 700
-            protection "slash" 7
-            protection "pierce" 4
-            protection "blunt" 7
-            protection "fire" 1
+    // Catacomb Guardian raises its free arm when an ally falls and draws the next blow onto itself.
+    ability "catacomb-guardian-chain-arm-guard" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
         }
+        telegraph at=0 cue="catacomb-guardian-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
     }
 
-    // Watch reaver low cut: its late tell is the safest moment to commit a dodge or counter.
-    species "catacomb-guardian" body="giant" doctrine="captain" bulk=2600 tags="giant elite" mirrors-monster="Catacomb Guardian" {
+    equipment "catacomb-guardian-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="hammer" power=5 channel="blunt" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "catacomb-guardian-doorway-maul"
+        grants "catacomb-guardian-chain-arm-guard"
+    }
+
+    // A veteran watches a bronze chain sunk into the right forearm and leaves room beside Lower Catacombs; that is where the doorway maul reaches.
+    species "catacomb-guardian" body="giant" doctrine="captain" bulk=2050 tags="giant guardian" mirrors-monster="Catacomb Guardian" {
         attribute "might" 12
         attribute "agility" 10
-        attribute "endurance" 12
+        attribute "endurance" 8
         attribute "perception" 10
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "catacomb-guardian-fist"
-        natural "catacomb-guardian-hide"
-        natural "fists"
+        carries "catacomb-guardian-weapon-1"
+        carries "grave-mail"
+        carries "ossuary-shield"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "reaver-blade-reversed" "the blade dropping into a reverse low grip"
-    term "cue" "reaver-knee-turns" "the lead knee turning toward the target's legs"
-    term "ability" "reaver-low-cut" "low ruin cut"
-    term "equipment" "catacomb-guardian-fist" "stone limb"
+    term "cue" "catacomb-guardian-opening-sign" "a bronze chain sunk into the right forearm"
+    term "cue" "catacomb-guardian-strike-showing" "doorway maul"
+    term "cue" "catacomb-guardian-second-shift" "the catacomb guardian shifting toward lower catacombs"
+    term "ability" "catacomb-guardian-doorway-maul" "doorway maul"
+    term "ability" "catacomb-guardian-chain-arm-guard" "chain arm guard"
+    term "equipment" "catacomb-guardian-weapon-1" "hammer"
     term "species" "catacomb-guardian" "catacomb guardian" plural="catacomb guardians"
 }

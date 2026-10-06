@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 6 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Stachion Numbered Court Room" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 1886
+    beds 2
+    comfort 3
+    feature "bench"
+    feature "view"
+    furnish-slots 4
+    describe "A room over a quiet numbered court has a stone bench and a view of the quarry road."
+    drawback "The city bell repeats the street number before each shift change."
+}
+
+dwelling "Stachion Shaded Gauge Loft" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 2201
+    beds 2
+    comfort 3
+    feature "shopfront"
+    furnish-slots 4
+    describe "A gauge maker lets the loft above his shop, away from the sunlit side of the square."
+    drawback "The metal measures hanging overhead click together whenever the door opens."
+}
+
+dwelling "Stachion Cold Wall Room" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 2515
+    beds 2
+    comfort 3
+    feature "cellar"
+    furnish-slots 4
+    describe "The room is built against a shaded retaining wall and stays cool after the quarry closes."
+    drawback "The stone draws heat from bedding through the cold half of the night."
+}
+
+dwelling "Stachion Cistern Bath Room" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 2830
+    beds 3
+    comfort 4
+    feature "bath"
+    furnish-slots 5
+    describe "A pair of beds share a tiled bath fed from the city cistern."
+    drawback "The cistern keeper closes the water at noon for repairs."
+}
+
+dwelling "Gosukai Offcut Loft" {
+    location "Gosukai"
+    rung "let-room"
+    rent-weekly 3145
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A quarry family rents a loft above its pile of clean stone offcuts."
+    drawback "The cart ramp below carries blocks from dawn until the last light."
+}
+
+dwelling "Gosukai Apricot Stair Room" {
+    location "Gosukai"
+    rung "let-room"
+    rent-weekly 3459
+    beds 2
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    furnish-slots 4
+    describe "A stair room over the preserve kitchen smells of apricot and wood smoke."
+    drawback "The stair is steep and the preserve pans take every warm corner."
+}
+
+dwelling "Gosukai Spinach Court Room" {
+    location "Gosukai"
+    rung "let-room"
+    rent-weekly 3774
+    beds 2
+    comfort 3
+    feature "garden"
+    feature "view"
+    furnish-slots 4
+    describe "A low room opens on a court where mountain spinach grows in the runoff from a spring."
+    drawback "Water crosses the paving during a hard rain and soaks the threshold."
+}
+
+dwelling "Gosukai Ravine Window Room" {
+    location "Gosukai"
+    rung "let-room"
+    rent-weekly 4088
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A deep window looks into the worked amphitheater and catches the evening shade."
+    drawback "The quarry crews call across the ravine until the late shift ends."
+}
+
+dwelling "Stachion True Edge House" {
+    location "Stachion"
+    rung "lease"
+    rent-weekly 11403
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "forge"
+    feature "bench"
+    furnish-slots 6
+    describe "A long stone house has a kitchen, a forge and a clear court where a company can repair its gear."
+    drawback "The forge smoke settles between the square walls on still mornings."
+}
+
+dwelling "Gosukai Seep Cellar Lease" {
+    location "Gosukai"
+    rung "lease"
+    rent-weekly 13369
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "A six-bed house around a spring seep has a cellar for water jars and a broad shared kitchen."
+    drawback "The seep raises damp through the floor after several days of rain."
+}
+
+dwelling "Stachion Square Gauge House" {
+    location "Stachion"
+    rung "lease"
+    rent-weekly 15335
+    beds 6
+    comfort 3
+    feature "shopfront"
+    feature "bath"
+    feature "view"
+    furnish-slots 6
+    describe "A mason’s house facing the numbered square has a shopfront and a bath behind the workroom."
+    drawback "Customers knock on the front shutter long after the shop closes."
+}
+
+dwelling "Gosukai Stone Amphitheater House" {
+    location "Gosukai"
+    rung "lease"
+    rent-weekly 17301
+    beds 6
+    comfort 4
+    feature "stable"
+    feature "kitchen"
+    feature "cellar"
+    furnish-slots 6
+    describe "A thick-walled house cut into the quarry settlement has a stable and a kitchen for a working party."
+    drawback "A stable door opens onto the narrowest part of the village stair."
+}
+

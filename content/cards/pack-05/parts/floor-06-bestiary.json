@@ -1,0 +1,3251 @@
+{
+  "part": "floor-06-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "quarry-lizard",
+      "name": "Quarry Lizard",
+      "plural": "Quarry Lizards",
+      "floor": 6,
+      "zones": [
+        "sun-quarry",
+        "red-canyon",
+        "pentagonal-labyrinth"
+      ],
+      "level": 25,
+      "role": "skirmisher",
+      "body": "lizard",
+      "bulk": 930,
+      "attributes": {
+        "might": 11,
+        "agility": 11,
+        "endurance": 10,
+        "perception": 11,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quarry-lizard-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "quarry-lizard-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "quarry-lizard-bench-shadow-bite",
+        "quarry-lizard-wall-line-run"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "It holds close to Sun Quarry even while pursuing a target, and stops at the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "quarry-scale",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 563,
+      "col_max": 793,
+      "world": {
+        "hp": 1200,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Quarry Lizard is a grey quarry lizard with pale eyes and blunt stone-colored scales, marked by a white dust line along the jaw hinge. On Sun Quarry, it opens with its bench shadow bite.",
+      "tell": "Watch a white dust line along the jaw hinge; a shift there gives away the bench shadow bite before the strike reaches you.",
+      "verbs": [
+        "lay",
+        "ran",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "redscale-lizard",
+      "name": "Redscale Lizard",
+      "plural": "Redscale Lizards",
+      "floor": 6,
+      "zones": [
+        "split-ravine",
+        "cliff-road",
+        "pentagonal-labyrinth"
+      ],
+      "level": 27,
+      "role": "bruiser",
+      "body": "lizard",
+      "bulk": 930,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 13,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "redscale-lizard-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "redscale-lizard-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "redscale-lizard-red-plate-tail-sweep",
+        "redscale-lizard-shelf-edge-lash"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "A scrape to three red plates raised above the hips draws it away from the direct line; it will not cross the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": [
+            "redscale-lizard-shelf-edge-lash"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "redscale-plate",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 569,
+      "col_max": 819,
+      "world": {
+        "hp": 1296,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Redscale Lizard, a copper-backed lizard with a thick tail and black claws, keeps to Split Ravine. Look for three red plates raised above the hips before its red plate tail sweep reaches the path.",
+      "tell": "The Redscale Lizard does not need a roar: three red plates raised above the hips turns toward you before the red plate tail sweep starts.",
+      "verbs": [
+        "swinged",
+        "planted",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stoneback-gecko",
+      "name": "Stoneback Gecko",
+      "plural": "Stoneback Geckos",
+      "floor": 6,
+      "zones": [
+        "red-canyon",
+        "gale-cleft",
+        "pentagonal-labyrinth"
+      ],
+      "level": 29,
+      "role": "guardian",
+      "body": "lizard",
+      "bulk": 930,
+      "attributes": {
+        "might": 11,
+        "agility": 10,
+        "endurance": 11,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stoneback-gecko-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "stoneback-gecko-weapon-2",
+          "name": "tail",
+          "type": "tail",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "stoneback-gecko-low-belly-snap",
+        "stoneback-gecko-ridge-back-turn"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "It circles back toward Red Canyon when a target retreats, but gives up at the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "quarry-scale",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 569,
+      "col_max": 819,
+      "world": {
+        "hp": 1392,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Stoneback Gecko is a broad gecko with pebble-like scales and a low belly with a pale ridge of scales running from skull to hip. Anyone who meets it on Red Canyon must watch for its low belly snap.",
+      "tell": "When a pale ridge of scales running from skull to hip comes into view, keep a step clear; the low belly snap starts from that side.",
+      "verbs": [
+        "kept",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cliff-vulture",
+      "name": "Cliff Vulture",
+      "plural": "Cliff Vultures",
+      "floor": 6,
+      "zones": [
+        "red-canyon",
+        "cliff-road",
+        "pentagonal-labyrinth"
+      ],
+      "level": 26,
+      "role": "fodder",
+      "body": "bird",
+      "bulk": 620,
+      "attributes": {
+        "might": 11,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 11,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cliff-vulture-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "cliff-vulture-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cliff-vulture-crown-dive",
+        "cliff-vulture-ledge-grit-beat"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It uses a dark quill bent outward from the left wing to hide its approach, then abandons a chase beyond the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "cliff-vulture-quill",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 563,
+      "col_max": 793,
+      "world": {
+        "hp": 1248,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Cliff Vulture is a cliff bird with a bare red crown and long pale wings; a dark quill bent outward from the left wing distinguishes it from other things around Red Canyon. It answers a close approach with the crown dive.",
+      "tell": "Look at a dark quill bent outward from the left wing, not the eyes; the crown dive begins when it turns toward the nearest path.",
+      "verbs": [
+        "dived",
+        "landed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "razor-kite",
+      "name": "Razor Kite",
+      "plural": "Razor Kites",
+      "floor": 6,
+      "zones": [
+        "split-ravine",
+        "cliff-road",
+        "pentagonal-labyrinth"
+      ],
+      "level": 28,
+      "role": "pack-hunter",
+      "body": "bird",
+      "bulk": 620,
+      "attributes": {
+        "might": 11,
+        "agility": 10,
+        "endurance": 11,
+        "perception": 8,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "razor-kite-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "razor-kite-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "razor-kite-right-wing-rake",
+        "razor-kite-crosswind-cut"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "It guards the route nearest Split Ravine; no prize draws it across the flat sunlit shelf beyond its own ledge for long."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": [
+            "razor-kite-right-wing-rake"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "cliff-vulture-quill",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 554,
+      "col_max": 754,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Razor Kite is a narrow kite with a black hooked beak and a pale forked tail and ranges through Split Ravine. Its a missing feather near the right wing tip is usually seen before the right wing rake begins.",
+      "tell": "The first warning is a change in a missing feather near the right wing tip; dodge toward Split Ravine before the right wing rake lands.",
+      "verbs": [
+        "dropped",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quarry-golem",
+      "name": "Quarry Golem",
+      "plural": "Quarry Golems",
+      "floor": 6,
+      "zones": [
+        "mason-vault",
+        "pentagonal-labyrinth"
+      ],
+      "level": 27,
+      "role": "fodder",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 12,
+        "perception": 10,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quarry-golem-weapon-1",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "quarry-golem-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "quarry-golem-bench-hammer",
+        "quarry-golem-scree-foot-sweep"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "When a square socket in the center of its chest is covered, it breaks off to find a clear approach and will not enter the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "golem-chiselstone",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 560,
+      "col_max": 780,
+      "world": {
+        "hp": 1296,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Quarry Golem is a block-built quarry guard dusted with fresh white chips, carrying a square socket in the center of its chest into Mason Vault. A fighter who closes the distance first meets the bench hammer.",
+      "tell": "A veteran watches a square socket in the center of its chest and leaves room beside Mason Vault; that is where the bench hammer reaches.",
+      "verbs": [
+        "strideed",
+        "draged",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chisel-golem",
+      "name": "Chisel Golem",
+      "plural": "Chisel Golems",
+      "floor": 6,
+      "zones": [
+        "sun-quarry",
+        "gale-cleft",
+        "pentagonal-labyrinth"
+      ],
+      "level": 30,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 10,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "chisel-golem-weapon-1",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "chisel-golem-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 1
+      },
+      "moves": [
+        "chisel-golem-joint-pin-clip",
+        "chisel-golem-path-closing-kneel"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "It leaves a narrow trace near Sun Quarry and returns to it if pressed; it does not cross the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "golem-chiselstone",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 560,
+      "col_max": 780,
+      "world": {
+        "hp": 1440,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Chisel Golem is a tall unfinished statue with a chisel groove down its cheek; a bright metal pin through the left shoulder joint is the surest mark of it on Sun Quarry. Its opening attack is called the joint pin clip.",
+      "tell": "Do not wait for the weapon or jaw: a bright metal pin through the left shoulder joint shifts first, then the joint pin clip follows.",
+      "verbs": [
+        "turned",
+        "set",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "block-warden",
+      "name": "Block Warden",
+      "plural": "Block Wardens",
+      "floor": 6,
+      "zones": [
+        "mason-vault",
+        "gale-cleft",
+        "pentagonal-labyrinth"
+      ],
+      "level": 30,
+      "role": "ambusher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "block-warden-weapon-1",
+          "name": "war pick",
+          "type": "war-pick",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "redscale-vest"
+      ],
+      "hide": null,
+      "moves": [
+        "block-warden-high-pick-feint",
+        "block-warden-wall-lane-jab"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 540,
+        "retreat_below": 240,
+        "focus": "weakest",
+        "notes": "The creature keeps a row of five pale studs along the pick haft turned toward its refuge and gives up a pursuit at the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "warden-joint-pin",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 560,
+      "col_max": 780,
+      "world": {
+        "hp": 1440,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Block Warden moves through Mason Vault with a row of five pale studs along the pick haft exposed. It uses the high pick feint when a traveler enters reach.",
+      "tell": "The high pick feint has a small warning: a row of five pale studs along the pick haft turns toward the person standing nearest Mason Vault.",
+      "verbs": [
+        "showed",
+        "left",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "scree-centipede",
+      "name": "Scree Centipede",
+      "plural": "Scree Centipedes",
+      "floor": 6,
+      "zones": [
+        "sun-quarry",
+        "pentagonal-labyrinth"
+      ],
+      "level": 26,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 10,
+        "perception": 13,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "scree-centipede-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "scree-centipede-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "scree-centipede-fifth-leg-bite",
+        "scree-centipede-scree-ring-roll"
+      ],
+      "behavior": {
+        "doctrine": "cautious",
+        "boldness": 430,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "It will follow a wounded target only as far as the flat sunlit shelf beyond its own ledge, then turns back toward Sun Quarry."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "scree-chitin",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 569,
+      "col_max": 819,
+      "world": {
+        "hp": 1248,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Scree Centipede is a many-legged red centipede that nests beneath shifting rock whose a band of dark plates near the fifth leg pair can be seen in Sun Quarry. The fifth leg bite is its answer to a nearby fighter.",
+      "tell": "Keep Sun Quarry behind you and watch a band of dark plates near the fifth leg pair; its movement is the last safe cue for the fifth leg bite.",
+      "verbs": [
+        "threaded",
+        "curled",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "canyon-bat",
+      "name": "Canyon Bat",
+      "plural": "Canyon Bats",
+      "floor": 6,
+      "zones": [
+        "split-ravine",
+        "pentagonal-labyrinth"
+      ],
+      "level": 25,
+      "role": "bruiser",
+      "body": "bat",
+      "bulk": 330,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 10,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "canyon-bat-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "canyon-bat-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "canyon-bat-sound-bite",
+        "canyon-bat-shade-strip-wing-clap"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Its ground is Split Ravine; even a close pursuer cannot draw it over the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "quarry-scale",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 554,
+      "col_max": 754,
+      "world": {
+        "hp": 1200,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The canyon bat is a broad-winged bat with a blunt muzzle and torn ear edges, with a white patch on the left ear membrane. It holds to Split Ravine and attacks first with the sound bite.",
+      "tell": "If a white patch on the left ear membrane rises above the path, step aside before the sound bite crosses it.",
+      "verbs": [
+        "clapped",
+        "dived",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stone-tick",
+      "name": "Stone Tick",
+      "plural": "Stone Ticks",
+      "floor": 6,
+      "zones": [
+        "mason-vault",
+        "pentagonal-labyrinth"
+      ],
+      "level": 28,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 360,
+      "attributes": {
+        "might": 11,
+        "agility": 10,
+        "endurance": 11,
+        "perception": 8,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stone-tick-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "stone-tick-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "stone-tick-greave-edge-pierce",
+        "stone-tick-ceiling-drop"
+      ],
+      "behavior": {
+        "doctrine": "support",
+        "boldness": 490,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "A fighter who blocks its way should leave a blue-black spot near its mouthparts untouched; it retreats from the line at the flat sunlit shelf beyond its own ledge."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "scree-chitin",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 554,
+      "col_max": 754,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Stone Tick is a flat grey tick with a hard rim and six short hooked legs with a blue-black spot near its mouthparts easy to spot. In Mason Vault, the greave edge pierce comes before it gives ground.",
+      "tell": "The Stone Tick gives no loud warning; a change in a blue-black spot near its mouthparts is enough to call the greave edge pierce.",
+      "verbs": [
+        "crawled",
+        "dropped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "quarry-seam-mason",
+      "name": "Quarry Seam Mason",
+      "plural": "Quarry Seam Masons",
+      "floor": 6,
+      "zones": [
+        "pentagonal-labyrinth"
+      ],
+      "level": 31,
+      "role": "fodder",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "quarry-seam-mason-weapon-1",
+          "name": "hammer",
+          "type": "hammer",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "redscale-vest"
+      ],
+      "hide": null,
+      "moves": [
+        "quarry-seam-mason-floor-groove-mallet",
+        "quarry-seam-mason-low-head-check"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It leaves a scrape beside Pentagonal Labyrinth after each fight and does not pass the flat sunlit shelf beyond its own ledge when the path is clear."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "warden-joint-pin",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 575,
+      "col_max": 845,
+      "world": {
+        "hp": 1488,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Quarry Seam Mason is a masked stone cutter carrying a square mallet and a wedge, found around Pentagonal Labyrinth. Its a chalk line across its left sleeve shows the side from which the floor groove mallet will start.",
+      "tell": "When the Quarry Seam Mason turns its a chalk line across its left sleeve toward the line, do not answer with a long swing.",
+      "verbs": [
+        "planted",
+        "held",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "red-scree-salamander",
+      "name": "Red Scree Salamander",
+      "plural": "Red Scree Salamanders",
+      "floor": 6,
+      "zones": [
+        "pentagonal-labyrinth"
+      ],
+      "level": 31,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 980,
+      "attributes": {
+        "might": 12,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 9,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "red-scree-salamander-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "red-scree-salamander-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "red-scree-salamander-crack-tongue-flick",
+        "red-scree-salamander-shelf-slit-retreat"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 330,
+        "focus": "weakest",
+        "notes": "It uses the edge of Pentagonal Labyrinth as cover and breaks pursuit once the flat sunlit shelf beyond its own ledge lies between it and the path."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "redscale-plate",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 584,
+      "col_max": 884,
+      "world": {
+        "hp": 1488,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Red Scree Salamander is a pale salamander that lives under the warm red shelves, distinguished by a row of dark spots visible only when its ribs widen. A first encounter in Pentagonal Labyrinth usually begins at the crack tongue flick.",
+      "tell": "The crack tongue flick begins as soon as a row of dark spots visible only when its ribs widen points toward a gap in the party.",
+      "verbs": [
+        "slideed",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "great-stoneback",
+      "title": "Great Stoneback",
+      "floor": 6,
+      "room": "gale-cleft",
+      "creature": {
+        "id": "great-stoneback",
+        "name": "Great Stoneback",
+        "plural": "Great Stonebacks",
+        "floor": 6,
+        "zones": [
+          "gale-cleft"
+        ],
+        "level": 31,
+        "role": "field-boss",
+        "body": "lizard",
+        "bulk": 3900,
+        "attributes": {
+          "might": 16,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "great-stoneback-weapon-1",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          },
+          {
+            "id": "great-stoneback-weapon-2",
+            "name": "tail",
+            "type": "tail",
+            "power": 5,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 5,
+          "fire": 1
+        },
+        "moves": [
+          "great-stoneback-slab-head-drive",
+          "great-stoneback-scree-side-tail",
+          "great-stoneback-cleft-brace",
+          "great-stoneback-gust-turn-sweep",
+          "great-stoneback-false-crown-lift"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It keeps its head beneath the slab and gives up a chase where the cleft opens onto the bare shelf."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 260
+          }
+        ],
+        "weak_to": [
+          {
+            "channel": "fire",
+            "share": 180
+          }
+        ],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "stoneback-crown-scale",
+            "disables": [
+              "great-stoneback-slab-head-drive"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 4960,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Great Stoneback is an old canyon lizard with scales thickened by grit and sun. The hanging slab above its head carries a fresh pale scrape.",
+        "tell": "The wind dies in the cleft before it drives; keep a foot against the wall when the dust stops moving.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Cleft Headwall",
+          "moves": [
+            "great-stoneback-slab-head-drive",
+            "great-stoneback-scree-side-tail"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Keeps its head low beneath the hanging slab and drives straight through the narrow cleft."
+        },
+        {
+          "below": 450,
+          "pattern": "Stoneback Lunge",
+          "moves": [
+            "great-stoneback-cleft-brace",
+            "great-stoneback-gust-turn-sweep"
+          ],
+          "adds": {
+            "monster": "stoneback-gecko",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "Rears against the gust and turns its shoulders to sweep the whole passage clear."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Crowned Retreat",
+        "moves": [
+          "great-stoneback-false-crown-lift"
+        ]
+      },
+      "reward": "golem-splitter",
+      "recommended_party": 8,
+      "recommended_level": 31
+    },
+    {
+      "card": "boss",
+      "id": "the-irrational-cube",
+      "title": "The Irrational Cube",
+      "floor": 6,
+      "room": "cube-court",
+      "creature": {
+        "id": "the-irrational-cube",
+        "name": "The Irrational Cube",
+        "plural": "The Irrational Cubes",
+        "floor": 6,
+        "zones": [
+          "cube-court"
+        ],
+        "level": 33,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 11800,
+        "attributes": {
+          "might": 17,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-irrational-cube-weapon-1",
+            "name": "stone fists",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          },
+          {
+            "id": "the-irrational-cube-weapon-2",
+            "name": "claws",
+            "type": "claw",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "the-irrational-cube-center-groove-step",
+          "the-irrational-cube-flat-face-hammer",
+          "the-irrational-cube-corner-shift",
+          "the-irrational-cube-five-line-sweep",
+          "the-irrational-cube-left-face-brace",
+          "the-irrational-cube-open-side-strike",
+          "the-irrational-cube-right-angle-drop",
+          "the-irrational-cube-false-fifth-face-turn",
+          "the-irrational-cube-false-corner-retreat"
+        ],
+        "behavior": {
+          "doctrine": "skilled",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "weakest",
+          "notes": "It follows the five scored grooves and stops at the plain border where the court floor is uncut."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 260
+          }
+        ],
+        "weak_to": [
+          {
+            "channel": "fire",
+            "share": 180
+          }
+        ],
+        "breakable": [
+          {
+            "part": "left-arm",
+            "drop": "irrational-cornerstone",
+            "disables": [
+              "the-irrational-cube-left-face-brace"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 13860,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The Irrational Cube is a stone guardian assembled from faces of different grain. Each turn exposes a new corner but leaves one side of the chamber open.",
+        "tell": "Count the floor lines rather than the faces; the open corner closes when grit begins to move.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Five Straight Lines",
+          "moves": [
+            "the-irrational-cube-center-groove-step",
+            "the-irrational-cube-flat-face-hammer"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Turns one flat face toward the party and strikes along the grooves cut into the court."
+        },
+        {
+          "below": 680,
+          "pattern": "The Missing Corner",
+          "moves": [
+            "the-irrational-cube-corner-shift",
+            "the-irrational-cube-five-line-sweep"
+          ],
+          "adds": {
+            "monster": "block-warden",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Moves its weight to the empty corner and leaves the center of the chamber clear for a short count."
+        },
+        {
+          "below": 350,
+          "pattern": "Right Face Forward",
+          "moves": [
+            "the-irrational-cube-left-face-brace",
+            "the-irrational-cube-open-side-strike",
+            "the-irrational-cube-right-angle-drop"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Closes the open side of its shape and strikes from the face that had been turned away."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Fifth Side Falls",
+        "moves": [
+          "the-irrational-cube-false-fifth-face-turn",
+          "the-irrational-cube-false-corner-retreat"
+        ]
+      },
+      "reward": "right-angle-blade",
+      "recommended_party": 20,
+      "recommended_level": 31
+    },
+    {
+      "card": "move",
+      "id": "quarry-lizard-bench-shadow-bite",
+      "name": "bench shadow bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quarry-lizard-opening-sign",
+          "looks_like": "a white dust line along the jaw hinge",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "quarry-lizard-strike-showing",
+          "looks_like": "bench-shadow bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lay",
+        "ran",
+        "pressed"
+      ],
+      "description": "Quarry Lizard lies flat against a quarry bench and bites the boot crossing its shadow."
+    },
+    {
+      "card": "move",
+      "id": "quarry-lizard-wall-line-run",
+      "name": "wall line run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quarry-lizard-second-shift",
+          "looks_like": "the quarry lizard shifting toward sun quarry",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran",
+        "lay",
+        "withdrew"
+      ],
+      "description": "Quarry Lizard runs along the bench edge with its body pressed to the wall."
+    },
+    {
+      "card": "move",
+      "id": "redscale-lizard-red-plate-tail-sweep",
+      "name": "red plate tail sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redscale-lizard-opening-sign",
+          "looks_like": "three red plates raised above the hips",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "redscale-lizard-strike-showing",
+          "looks_like": "red-plate tail-sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swinged",
+        "planted",
+        "pressed"
+      ],
+      "description": "Redscale Lizard swings its tail through the scree before driving its head into the opening."
+    },
+    {
+      "card": "move",
+      "id": "redscale-lizard-shelf-edge-lash",
+      "name": "shelf edge lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "redscale-lizard-second-shift",
+          "looks_like": "the redscale lizard shifting toward split ravine",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted",
+        "swinged",
+        "withdrew"
+      ],
+      "description": "Redscale Lizard plants both forefeet and lashes the tail at a pursuer on the lower shelf."
+    },
+    {
+      "card": "move",
+      "id": "stoneback-gecko-low-belly-snap",
+      "name": "low belly snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stoneback-gecko-opening-sign",
+          "looks_like": "a pale ridge of scales running from skull to hip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "stoneback-gecko-strike-showing",
+          "looks_like": "low-belly snap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kept",
+        "turned",
+        "pressed"
+      ],
+      "description": "Stoneback Gecko keeps its belly over the stone and snaps at a weapon hand that reaches down."
+    },
+    {
+      "card": "move",
+      "id": "stoneback-gecko-ridge-back-turn",
+      "name": "ridge back turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stoneback-gecko-second-shift",
+          "looks_like": "the stoneback gecko shifting toward red canyon",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "kept",
+        "withdrew"
+      ],
+      "description": "Stoneback Gecko turns its armored back toward a blow and pushes the attacker toward the wall."
+    },
+    {
+      "card": "move",
+      "id": "cliff-vulture-crown-dive",
+      "name": "crown dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cliff-vulture-opening-sign",
+          "looks_like": "a dark quill bent outward from the left wing",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "cliff-vulture-strike-showing",
+          "looks_like": "crown dive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived",
+        "landed",
+        "pressed"
+      ],
+      "description": "Cliff Vulture dives past the face and pecks at the hand guarding the eyes."
+    },
+    {
+      "card": "move",
+      "id": "cliff-vulture-ledge-grit-beat",
+      "name": "ledge grit beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cliff-vulture-second-shift",
+          "looks_like": "the cliff vulture shifting toward red canyon",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "landed",
+        "dived",
+        "withdrew"
+      ],
+      "description": "Cliff Vulture lands on a ledge and beats both wings to throw grit into the ravine."
+    },
+    {
+      "card": "move",
+      "id": "razor-kite-right-wing-rake",
+      "name": "right wing rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "razor-kite-opening-sign",
+          "looks_like": "a missing feather near the right wing tip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "razor-kite-strike-showing",
+          "looks_like": "right-wing rake",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "turned",
+        "pressed"
+      ],
+      "description": "Razor Kite drops behind the last traveler and rakes with its right wing edge."
+    },
+    {
+      "card": "move",
+      "id": "razor-kite-crosswind-cut",
+      "name": "crosswind cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "razor-kite-second-shift",
+          "looks_like": "the razor kite shifting toward split ravine",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "dropped",
+        "withdrew"
+      ],
+      "description": "Razor Kite turns in the crosswind and cuts low across two quarry steps."
+    },
+    {
+      "card": "move",
+      "id": "quarry-golem-bench-hammer",
+      "name": "bench hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quarry-golem-opening-sign",
+          "looks_like": "a square socket in the center of its chest",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "quarry-golem-strike-showing",
+          "looks_like": "bench hammer",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "strideed",
+        "draged",
+        "pressed"
+      ],
+      "description": "Quarry Golem strides into a sunlit bench and hammers the ground beside the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "quarry-golem-scree-foot-sweep",
+      "name": "scree foot sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quarry-golem-second-shift",
+          "looks_like": "the quarry golem shifting toward mason vault",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "draged",
+        "strideed",
+        "withdrew"
+      ],
+      "description": "Quarry Golem drags one stone foot through scree and sweeps the ridge into a low wave."
+    },
+    {
+      "card": "move",
+      "id": "chisel-golem-joint-pin-clip",
+      "name": "joint pin clip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chisel-golem-opening-sign",
+          "looks_like": "a bright metal pin through the left shoulder joint",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "chisel-golem-strike-showing",
+          "looks_like": "joint-pin clip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "set",
+        "pressed"
+      ],
+      "description": "Chisel Golem turns its chisel arm at a narrow gap and clips the first shield in line."
+    },
+    {
+      "card": "move",
+      "id": "chisel-golem-path-closing-kneel",
+      "name": "path closing kneel",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chisel-golem-second-shift",
+          "looks_like": "the chisel golem shifting toward sun quarry",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "turned",
+        "withdrew"
+      ],
+      "description": "Chisel Golem sets one knee down and uses its broad back to close the path."
+    },
+    {
+      "card": "move",
+      "id": "block-warden-high-pick-feint",
+      "name": "high pick feint",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "block-warden-opening-sign",
+          "looks_like": "a row of five pale studs along the pick haft",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "block-warden-strike-showing",
+          "looks_like": "high-pick feint",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showed",
+        "left",
+        "pressed"
+      ],
+      "description": "Block Warden shows the pick high, then jabs toward the inside of a shield."
+    },
+    {
+      "card": "move",
+      "id": "block-warden-wall-lane-jab",
+      "name": "wall lane jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "block-warden-second-shift",
+          "looks_like": "the block warden shifting toward mason vault",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "left",
+        "showed",
+        "withdrew"
+      ],
+      "description": "Block Warden leaves an empty lane beside the wall and strikes the pursuer who takes it."
+    },
+    {
+      "card": "move",
+      "id": "scree-centipede-fifth-leg-bite",
+      "name": "fifth leg bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "scree-centipede-opening-sign",
+          "looks_like": "a band of dark plates near the fifth leg pair",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "scree-centipede-strike-showing",
+          "looks_like": "fifth-leg bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threaded",
+        "curled",
+        "pressed"
+      ],
+      "description": "Scree Centipede threads between two stones and bites at the heel before the rubble settles."
+    },
+    {
+      "card": "move",
+      "id": "scree-centipede-scree-ring-roll",
+      "name": "scree ring roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "scree-centipede-second-shift",
+          "looks_like": "the scree centipede shifting toward sun quarry",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "curled",
+        "threaded",
+        "withdrew"
+      ],
+      "description": "Scree Centipede curls into a ring and rolls down the scree with its legs tucked inward."
+    },
+    {
+      "card": "move",
+      "id": "canyon-bat-sound-bite",
+      "name": "sound bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "canyon-bat-opening-sign",
+          "looks_like": "a white patch on the left ear membrane",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "canyon-bat-strike-showing",
+          "looks_like": "sound-bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clapped",
+        "dived",
+        "pressed"
+      ],
+      "description": "Canyon Bat claps its wings once and bites toward the sound of a drawn blade."
+    },
+    {
+      "card": "move",
+      "id": "canyon-bat-shade-strip-wing-clap",
+      "name": "shade strip wing clap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "canyon-bat-second-shift",
+          "looks_like": "the canyon bat shifting toward split ravine",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived",
+        "clapped",
+        "withdrew"
+      ],
+      "description": "Canyon Bat dives through a narrow shade strip and knocks a helmet sideways."
+    },
+    {
+      "card": "move",
+      "id": "stone-tick-greave-edge-pierce",
+      "name": "greave edge pierce",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-tick-opening-sign",
+          "looks_like": "a blue-black spot near its mouthparts",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "stone-tick-strike-showing",
+          "looks_like": "greave-edge pierce",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crawled",
+        "dropped",
+        "pressed"
+      ],
+      "description": "Stone Tick crawls beneath a greave and pierces the leather at the ankle."
+    },
+    {
+      "card": "move",
+      "id": "stone-tick-ceiling-drop",
+      "name": "ceiling drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-tick-second-shift",
+          "looks_like": "the stone tick shifting toward mason vault",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "crawled",
+        "withdrew"
+      ],
+      "description": "Stone Tick drops from the ceiling stone onto a second fighter while the first turns."
+    },
+    {
+      "card": "move",
+      "id": "quarry-seam-mason-floor-groove-mallet",
+      "name": "floor groove mallet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quarry-seam-mason-opening-sign",
+          "looks_like": "a chalk line across its left sleeve",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "quarry-seam-mason-strike-showing",
+          "looks_like": "floor-groove mallet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted",
+        "held",
+        "pressed"
+      ],
+      "description": "Quarry Seam Mason plants a wedge in a floor groove and swings the mallet at the knee beside it."
+    },
+    {
+      "card": "move",
+      "id": "quarry-seam-mason-low-head-check",
+      "name": "low head check",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "quarry-seam-mason-second-shift",
+          "looks_like": "the quarry seam mason shifting toward pentagonal labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held",
+        "planted",
+        "withdrew"
+      ],
+      "description": "Quarry Seam Mason holds the mallet head low across the passage and waits for a step forward."
+    },
+    {
+      "card": "move",
+      "id": "red-scree-salamander-crack-tongue-flick",
+      "name": "crack tongue flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-scree-salamander-opening-sign",
+          "looks_like": "a row of dark spots visible only when its ribs widen",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "red-scree-salamander-strike-showing",
+          "looks_like": "crack tongue-flick",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slideed",
+        "turned",
+        "pressed"
+      ],
+      "description": "Red Scree Salamander slides along a crack and flicks its tongue at a hand braced on the wall."
+    },
+    {
+      "card": "move",
+      "id": "red-scree-salamander-shelf-slit-retreat",
+      "name": "shelf slit retreat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "red-scree-salamander-second-shift",
+          "looks_like": "the red scree salamander shifting toward pentagonal labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "slideed",
+        "withdrew"
+      ],
+      "description": "Red Scree Salamander turns on one foreleg and darts back through the slit it entered."
+    },
+    {
+      "card": "move",
+      "id": "great-stoneback-slab-head-drive",
+      "name": "slab head drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-stoneback-slab-head-drive-first-sign",
+          "looks_like": "the head bracing below the hanging slab",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "great-stoneback-slab-head-drive-tell-clear",
+          "looks_like": "slab head drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The slab head drive begins as Great Stoneback sets its head against the nearest stone edge and drives forward within the low cleft, loose scree and wind-cut stone."
+    },
+    {
+      "card": "move",
+      "id": "great-stoneback-scree-side-tail",
+      "name": "scree side tail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-stoneback-scree-side-tail-first-sign",
+          "looks_like": "the head dragging across the low cleft, loose scree and wind-cut stone",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "great-stoneback-scree-side-tail-tell-clear",
+          "looks_like": "scree side tail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the low cleft, loose scree and wind-cut stone, Great Stoneback uses the scree side tail and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "great-stoneback-cleft-brace",
+      "name": "cleft brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-stoneback-cleft-brace-first-sign",
+          "looks_like": "the head turning toward the far side of the low cleft, loose scree and wind-cut stone",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "great-stoneback-cleft-brace-tell-clear",
+          "looks_like": "cleft brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The cleft brace starts after Great Stoneback turns its head toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "great-stoneback-gust-turn-sweep",
+      "name": "gust turn sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-stoneback-gust-turn-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the head in the low cleft, loose scree and wind-cut stone",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "great-stoneback-gust-turn-sweep-tell-clear",
+          "looks_like": "gust turn sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the low cleft, loose scree and wind-cut stone when Great Stoneback strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "great-stoneback-false-crown-lift",
+      "name": "false crown lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "great-stoneback-slab-head-drive-first-sign",
+          "looks_like": "the head bracing below the hanging slab",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "great-stoneback-false-crown-lift-tell-clear",
+          "looks_like": "false crown lift",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "great-stoneback-slab-head-drive",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false crown lift begins on the same head line as the slab head drive. After the late cue, Great Stoneback drops its head low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-center-groove-step",
+      "name": "center groove step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-center-groove-step-first-sign",
+          "looks_like": "the left face turning toward the center groove",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "the-irrational-cube-center-groove-step-tell-clear",
+          "looks_like": "center groove step",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The center groove step begins as The Irrational Cube sets its left arm against the nearest stone edge and drives forward within the scored pentagonal floor and bare chamber walls."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-flat-face-hammer",
+      "name": "flat face hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-flat-face-hammer-first-sign",
+          "looks_like": "the left arm dragging across the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "the-irrational-cube-flat-face-hammer-tell-clear",
+          "looks_like": "flat face hammer",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the scored pentagonal floor and bare chamber walls, The Irrational Cube uses the flat face hammer and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-corner-shift",
+      "name": "corner shift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-corner-shift-first-sign",
+          "looks_like": "the left arm turning toward the far side of the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "the-irrational-cube-corner-shift-tell-clear",
+          "looks_like": "corner shift",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The corner shift starts after The Irrational Cube turns its left arm toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-five-line-sweep",
+      "name": "five line sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-five-line-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the left arm in the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "the-irrational-cube-five-line-sweep-tell-clear",
+          "looks_like": "five line sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the scored pentagonal floor and bare chamber walls when The Irrational Cube strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-left-face-brace",
+      "name": "left face brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-left-face-brace-first-sign",
+          "looks_like": "the left arm drawing back over the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "the-irrational-cube-left-face-brace-tell-clear",
+          "looks_like": "left face brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The Irrational Cube begins the left face brace as it drops its left arm low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-open-side-strike",
+      "name": "open side strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 5,
+      "startup": 27,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 16,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-open-side-strike-first-sign",
+          "looks_like": "the body shifting between the party and the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "the-irrational-cube-open-side-strike-tell-clear",
+          "looks_like": "open side strike",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The Irrational Cube uses the open side strike to cover the route; it steps between the raid and the center of the room in the scored pentagonal floor and bare chamber walls."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-right-angle-drop",
+      "name": "right angle drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 5,
+      "startup": 21,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-right-angle-drop-first-sign",
+          "looks_like": "the lower edge of the left arm moving across the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-irrational-cube-right-angle-drop-tell-clear",
+          "looks_like": "right angle drop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Across the scored pentagonal floor and bare chamber walls, The Irrational Cube sweeps low with its left arm across the available path; the attack reaches anyone beside it."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-false-fifth-face-turn",
+      "name": "false fifth face turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1550,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-corner-shift-first-sign",
+          "looks_like": "the left arm turning toward the far side of the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-irrational-cube-false-fifth-face-turn-tell-clear",
+          "looks_like": "false fifth face turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-irrational-cube-corner-shift",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false fifth face turn begins on the same left arm line as the corner shift. After the late cue, The Irrational Cube turns its left arm from the high side of the room and sends the strike along a new line."
+    },
+    {
+      "card": "move",
+      "id": "the-irrational-cube-false-corner-retreat",
+      "name": "false corner retreat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-irrational-cube-five-line-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the left arm in the scored pentagonal floor and bare chamber walls",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "the-irrational-cube-false-corner-retreat-tell-clear",
+          "looks_like": "false corner retreat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-irrational-cube-five-line-sweep",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false corner retreat begins on the same left arm line as the five line sweep. After the late cue, The Irrational Cube leaves its left arm still, then whips its weight from the other side."
+    },
+    {
+      "card": "weapon",
+      "id": "golem-splitter",
+      "name": "Golem Splitter",
+      "type": "greataxe",
+      "floor": 6,
+      "rarity": "rare",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 180,
+      "durability": 262,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 3360,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "great-stoneback"
+        }
+      ],
+      "flavor": "A great axe made from the head broken from Great Stoneback; its weight keeps a blow steady on the quarry shelf."
+    }
+  ]
+}

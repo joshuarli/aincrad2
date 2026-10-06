@@ -1,0 +1,162 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 4 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Rovia Rope Loft" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 736
+    beds 2
+    comfort 3
+    feature "loom"
+    feature "view"
+    furnish-slots 4
+    describe "A rope maker lets the upper loft after the coils are hung, and the canal breeze keeps the bedding dry."
+    drawback "The work starts before dawn, with wet hemp dragged across the stair."
+}
+
+dwelling "Rovia Bridge End Room" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 859
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A narrow room over a bridge stair has a clear view of every boat entering the east quay."
+    drawback "Stone footfalls carry through the floor whenever a barge is unloaded."
+}
+
+dwelling "Rovia Warm Kitchen Room" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 982
+    beds 2
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    furnish-slots 4
+    describe "The cook keeps two beds above the kitchen and sets aside rice when a late boat comes in."
+    drawback "Steam gathers under the low ceiling and the rice pot rattles before sunrise."
+}
+
+dwelling "Rovia Lockside Room" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 1105
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A lock keeper rents the dry room behind the gear shed, close to the smith and the towpath."
+    drawback "The lock bell sounds at every change in water level."
+}
+
+dwelling "Usco Reed Basket Loft" {
+    location "Usco"
+    rung "let-room"
+    rent-weekly 1228
+    beds 2
+    comfort 3
+    feature "loom"
+    feature "curing-rack"
+    furnish-slots 4
+    describe "The cutter’s loft smells of clean reed and has enough floor space to mend a net beside the beds."
+    drawback "Loose reed ends catch on sleeves and the roof ticks in hard rain."
+}
+
+dwelling "Usco Pile End Room" {
+    location "Usco"
+    rung "let-room"
+    rent-weekly 1351
+    beds 2
+    comfort 3
+    feature "dock"
+    furnish-slots 4
+    describe "A room on the village’s outer pile has a small landing where boots can be rinsed before coming inside."
+    drawback "The posts flex under a crowded step and the lake taps beneath the boards."
+}
+
+dwelling "Usco Pear Store Room" {
+    location "Usco"
+    rung "let-room"
+    rent-weekly 1474
+    beds 2
+    comfort 3
+    feature "larder"
+    feature "cellar"
+    furnish-slots 4
+    describe "The pear keeper offers a cool room above the fruit racks, with a larder shelf kept for lodgers."
+    drawback "The harvest carts block the pile walk for several hours each morning."
+}
+
+dwelling "Usco Shallow Water Room" {
+    location "Usco"
+    rung "let-room"
+    rent-weekly 1597
+    beds 3
+    comfort 4
+    feature "view"
+    feature "bath"
+    furnish-slots 5
+    describe "A broad window looks over the shallows where the fishers set their baskets."
+    drawback "Mosquitoes gather at the open window whenever the rain stops."
+}
+
+dwelling "Rovia Three Moorings House" {
+    location "Rovia"
+    rung "lease"
+    rent-weekly 4454
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "forge"
+    feature "bench"
+    furnish-slots 6
+    describe "Three connected rooms above the quay give a company space for a table, bunks and a shared gear bench."
+    drawback "The quay is loud from first rope cast to last boat tied."
+}
+
+dwelling "Usco Pear Cellar Lease" {
+    location "Usco"
+    rung "lease"
+    rent-weekly 5222
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "A timber house on four stout piles has a cool cellar and a kitchen large enough to feed a crew."
+    drawback "Every load comes up one narrow stair, and the floor stays damp in the wet season."
+}
+
+dwelling "Rovia Old Lock House" {
+    location "Rovia"
+    rung "lease"
+    rent-weekly 5990
+    beds 6
+    comfort 3
+    feature "shopfront"
+    feature "bath"
+    furnish-slots 6
+    describe "The old lock keeper’s house has a shopfront and a bath room facing the towpath."
+    drawback "The sluice crew can ask for the front room at any hour."
+}
+
+dwelling "Usco Cutters Common House" {
+    location "Usco"
+    rung "lease"
+    rent-weekly 6758
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "dock"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A long house beside the reed racks has a kitchen and covered dock for boats and shared stores."
+    drawback "Drying reeds fill the yard and the smell follows the wind into the bedrooms."
+}
+

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// The shelf of floor 7: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Salt-Bite Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1676
+        sell-price 419
+    }
+
+    remedy "Salt-Bite Salve" {
+        kind "antidote"
+        describe "River cucumber is pounded smooth for Salt Bite Salve at the Rixio apothecary. It draws out poison and protects against another dose for 900 ticks; a bleeding cut still needs binding."
+    }
+
+    item "Riverwind Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 2095
+        sell-price 523
+    }
+
+    remedy "Riverwind Tonic" {
+        kind "tonic"
+        describe "Rixio brewers steep river cucumber into Riverwind Tonic; the drink gives hasted for 600 ticks. It does not cure poison or close cuts."
+    }
+
+    item "Tide Cave Slow Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 950
+        sell-price 237
+    }
+
+    remedy "Tide Cave Slow Draught" {
+        kind "slow-draught"
+        heals 670
+        describe "Shore coconut makes Tide Cave Slow Draught pale and thick. It returns 670 vitality over 1800 ticks but provides no shield against poison and cannot set a bone."
+    }
+
+    item "Rixio Nerve Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1170
+        sell-price 292
+    }
+
+    remedy "Rixio Nerve Draught" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+        describe "River cucumber is reduced for Rixio Nerve Draught and taken when a shore fighter has shaken hands. The draught replaces no vitality and leaves poisoning untreated."
+    }
+
+    item "Rixio Estuary Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1050
+        sell-price 262
+    }
+
+    remedy "Rixio Estuary Net" {
+        kind "net"
+        describe "A fine rope net weighted with shell slugs catches a tide crab before it disappears beneath a wave."
+    }
+
+    item "Rixio Ginger Venom Phial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1220
+        sell-price 305
+    }
+
+    remedy "Rixio Ginger Venom Phial" {
+        kind "venom-phial"
+        describe "A narrow vinegar phial coats a blade with shore ginger and bitter leaf; it is meant for crocodile hide and does not heal a cut."
+    }
+
+}
+
+battle {
+    item "salt-bite-salve" ability="drink-antidote" mirrors-item="Salt-Bite Salve"
+    item "riverwind-tonic" ability="drink-tonic" mirrors-item="Riverwind Tonic"
+    item "tide-cave-slow-draught" ability="drink-slow-draught" mirrors-item="Tide Cave Slow Draught"
+    item "rixio-nerve-draught" ability="drink-nerve" mirrors-item="Rixio Nerve Draught"
+    item "rixio-estuary-net" ability="throw-net" mirrors-item="Rixio Estuary Net"
+    item "rixio-ginger-venom-phial" ability="coat-blade" mirrors-item="Rixio Ginger Venom Phial"
+}

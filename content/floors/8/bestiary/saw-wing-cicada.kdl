@@ -1,72 +1,95 @@
 // Imported from content cards.
-// Saw-Wing Cicada. Saw-Wing Cicada belongs to the insect family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Saw-Wing Cicada. Saw Wing Cicada is a large green cicada with saw-toothed wings and ranges through Resin Glade. Its a pale split along the left wing edge is usually seen before the rasping wing cut begins.
 
 world {
     monster "Saw-Wing Cicada" {
         level 35
-        col-min 1342
-        col-max 2684
-        drop "Ironarm Knuckle" chance=650 quantity=1
-        drop "Tree Serpent Scale" chance=250 quantity=1
+        col-min 1387
+        col-max 1637
+        drop "Resin Shell" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "serpent-loops-branch"
-    cue "serpent-head-hangs"
+    cue "saw-wing-cicada-opening-sign"
+    cue "saw-wing-cicada-strike-showing"
+    cue "saw-wing-cicada-second-shift"
 
-    // branch-drop bite
-    ability "serpent-branch-drop" tags="melee heavy pointed natural" {
+    // Saw Wing Cicada opens its wings with a dry rasp and cuts at the nearest face.
+    ability "saw-wing-cicada-rasping-wing-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=19 resolve=2 recovery=28
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2500 accuracy=3 channel="pierce" {
-            on-hit {
-                effect "apply-status" "poisoned" ticks=44
-            }
-        }
-        telegraph at=0 cue="serpent-loops-branch" specificity=1
-        telegraph at=11 cue="serpent-head-hangs" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="saw-wing-cicada-opening-sign" specificity=1
+        telegraph at=9 cue="saw-wing-cicada-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "saw-wing-cicada-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-47
-        grants "serpent-branch-drop"
+    // Saw Wing Cicada beats both wings against the trunk to shake loose bark into the path.
+    ability "saw-wing-cicada-trunk-bark-beat" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="saw-wing-cicada-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "saw-wing-cicada-weapon-1" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "saw-wing-cicada-rasping-wing-cut"
+        grants "saw-wing-cicada-trunk-bark-beat"
+    }
+
+    equipment "saw-wing-cicada-weapon-2" slot="stinger" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "saw-wing-cicada-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
+            protection "slash" 5
             protection "pierce" 4
-            protection "blunt" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch serpent branch drop: its late tell is the safest moment to commit a dodge or counter.
-    species "saw-wing-cicada" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Saw-Wing Cicada" {
+    // The pale split in its left wing widens with the rasp before the cicada cuts toward your face.
+    species "saw-wing-cicada" body="insect" doctrine="bold" bulk=480 tags="insect bruiser" mirrors-monster="Saw-Wing Cicada" {
         attribute "might" 12
-        attribute "agility" 12
+        attribute "agility" 9
         attribute "endurance" 12
-        attribute "perception" 12
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
-        natural "saw-wing-cicada-sting"
+        natural "saw-wing-cicada-weapon-1"
+        natural "saw-wing-cicada-weapon-2"
         natural "saw-wing-cicada-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "serpent-loops-branch" "the serpent looping twice around the branch above"
-    term "cue" "serpent-head-hangs" "the head hanging motionless beneath the coil"
-    term "ability" "serpent-branch-drop" "branch-drop bite"
-    term "equipment" "saw-wing-cicada-sting" "stinger"
-    term "species" "saw-wing-cicada" "saw-wing cicada" plural="saw-wing cicadas"
+    term "cue" "saw-wing-cicada-opening-sign" "a pale split along the left wing edge"
+    term "cue" "saw-wing-cicada-strike-showing" "rasping wing-cut"
+    term "cue" "saw-wing-cicada-second-shift" "the saw wing cicada shifting toward resin glade"
+    term "ability" "saw-wing-cicada-rasping-wing-cut" "rasping wing cut"
+    term "ability" "saw-wing-cicada-trunk-bark-beat" "trunk bark beat"
+    term "equipment" "saw-wing-cicada-weapon-1" "mandibles"
+    term "equipment" "saw-wing-cicada-weapon-2" "claws"
+    term "species" "saw-wing-cicada" "saw-wing cicada" plural="saw wing cicadas"
 }

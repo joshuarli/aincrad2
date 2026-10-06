@@ -34,72 +34,72 @@ location "Gosukai" {
     tavern-session 1260 1380
 }
 
-// White quarry benches glare in the day and offer little cover.
+// White quarry benches descend in broad steps with no shade between them. The cut faces shine hard enough to hide a moving lizard against the glare.
 location "Sun Quarry" {
     kind "field"
     safe #false
     level-min 25
     level-max 28
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Sun Quarry"
 }
 
-// Two narrow shelves face each other across a deep crack.
+// Two stone shelves face each other across a crack that swallows sound before it reaches the bottom. A rope rail runs only along the lower shelf.
 location "Split Ravine" {
     kind "field"
     safe #false
     level-min 26
     level-max 29
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Split Ravine"
 }
 
-// Wind has cut red stone into ribs, spires and short blind gullies.
+// Red stone ribs divide the canyon into short gullies, each ending at a blind wall or a sharp turn. Dry brush collects in the lee of the tallest spires.
 location "Red Canyon" {
     kind "field"
     safe #false
     level-min 27
     level-max 30
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Red Canyon"
 }
 
-// A cart road clings to a sheer wall under nesting ledges.
+// A cart road clings to the sheer wall below a row of nesting ledges. Its outer wheel track has crumbled away in several places.
 location "Cliff Road" {
     kind "field"
     safe #false
     level-min 28
     level-max 31
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Cliff Road"
 }
 
-// A cool underground store of half-finished statues and quarried blocks.
+// Half-finished statues stand in a cool underground store, each with a tool groove left open in its joints. Dust gathers in clean lines below the ceiling slots.
 location "Mason Vault" {
     kind "field"
     safe #false
     level-min 29
     level-max 31
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 1
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Mason Vault"
 }
 
-// A wind-cut crack behind a hanging slab, audible before it is visible.
+// A wind-cut crack opens behind a hanging slab, though the gust inside can be heard before the dark seam is found. Pale grit runs uphill over its floor.
 location "Gale Cleft" {
     kind "field"
     safe #false
@@ -113,17 +113,82 @@ location "Gale Cleft" {
     encounter-table "Gale Cleft"
 }
 
-// A five-sided tower assembled from interlocking stone chambers.
+// The first room is a block store with shallow sockets cut into its walls. A few sockets still hold chalk lines from the masons.
 location "Pentagonal Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 31
+    level-min 29
     level-max 31
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
     encounter-table "Pentagonal Labyrinth"
+}
+
+// A narrow gallery joins two faces of the tower, with a crack down the middle that catches every footstep. Dust sifts from the ceiling joints.
+location "Pentagonal Labyrinth Level 2" {
+    kind "labyrinth"
+    safe #false
+    level-min 29
+    level-max 31
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pentagonal Labyrinth Level 2"
+}
+
+// A pentagonal room has five shallow channels meeting at its center. Grit gathers at each corner but not along the channels.
+location "Pentagonal Labyrinth Level 3" {
+    kind "labyrinth"
+    safe #false
+    level-min 30
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pentagonal Labyrinth Level 3"
+}
+
+// A vertical shaft cuts through the fourth level, its steps winding around a square pillar. Cold air rises from a seam below the landing.
+location "Pentagonal Labyrinth Level 4" {
+    kind "labyrinth"
+    safe #false
+    level-min 30
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pentagonal Labyrinth Level 4"
+}
+
+// The fifth room stores unfinished stone limbs in separate alcoves. A chisel mark on the floor continues beneath one arm.
+location "Pentagonal Labyrinth Level 5" {
+    kind "labyrinth"
+    safe #false
+    level-min 30
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pentagonal Labyrinth Level 5"
+}
+
+// A bare five-sided chamber is scored by straight grooves that meet at a capped socket. Small stones tremble there when the tower shifts.
+location "Pentagonal Labyrinth Level 6" {
+    kind "labyrinth"
+    safe #false
+    level-min 30
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Pentagonal Labyrinth Level 6"
 }
 
 // A bare pentagonal chamber scored by straight grooves in the floor.
@@ -202,7 +267,7 @@ edge "floor-6-route-7" {
     encounter-rate 0
 }
 
-edge "floor-6-route-8" {
+edge "floor-6-labyrinth-door" {
     from "Mason Vault"
     to "Pentagonal Labyrinth"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-6-route-8" {
     encounter-rate 0
 }
 
-edge "floor-6-route-9" {
+edge "floor-6-level-1-stair" {
+    from "Pentagonal Labyrinth"
+    to "Pentagonal Labyrinth Level 2"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-6-level-2-stair" {
+    from "Pentagonal Labyrinth Level 2"
+    to "Pentagonal Labyrinth Level 3"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-6-level-3-stair" {
+    from "Pentagonal Labyrinth Level 3"
+    to "Pentagonal Labyrinth Level 4"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-6-level-4-stair" {
+    from "Pentagonal Labyrinth Level 4"
+    to "Pentagonal Labyrinth Level 5"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-6-level-5-stair" {
+    from "Pentagonal Labyrinth Level 5"
+    to "Pentagonal Labyrinth Level 6"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-6-level-6-stair" {
     from "Cube Court"
-    to "Pentagonal Labyrinth"
+    to "Pentagonal Labyrinth Level 6"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,13 @@ vendor "stachion-smith" {
     stock "Cliff Pike" price=1809
     stock "Mason Staff" price=1887
     stock "Block Halberd" price=1966
+    stock "Stachion Plain Sword" price=1575
+    stock "Stachion Plain Rapier" price=1638
+    stock "Stachion Plain Knife" price=1701
+    stock "Stachion Plain Mace" price=1764
+    stock "Stachion Plain Hand Axe" price=1827
+    stock "Stachion Plain Greataxe" price=1890
+    stock "Stachion Plain Greatsword" price=1953
 }
 
 vendor "stachion-armorer" {
@@ -245,6 +357,8 @@ vendor "stachion-armorer" {
     stock "Mason Bracers" price=6455
     stock "Cliffwalker Greaves" price=7093
     stock "Block-Ward Shield" price=7730
+    stock "Stachion Plain Armguards" price=5181
+    stock "Stachion Plain Leggings" price=5424
 }
 
 vendor "stachion-general" {
@@ -258,64 +372,143 @@ vendor "stachion-apothecary" {
     smith #false
     stock "Dust Eye Wash" price=1048
     stock "Surefoot Tonic" price=1310
+    stock "Pentagon Slow Draught" price=630
+    stock "Stachion Linen Bandage" price=850
+    stock "Stachion Scree Net" price=730
+    stock "Stachion Cumin Fire Flask" price=900
 }
 
 encounter-table "Sun Quarry" {
-    group "Quarry Lizard" count=1 weight=2
-    group "Quarry Lizard" count=2 weight=1
-    group "Redscale Lizard" count=1 weight=1
-    group "Redscale Lizard" count=2 weight=1
-    group "Stoneback Gecko" count=1 weight=1
-    group "Stoneback Gecko" count=2 weight=1
+    group "Quarry Lizard" count=1 weight=17
+    group "Quarry Lizard" count=2 weight=11
+    group "Quarry Lizard" count=3 weight=5
+    group "Chisel Golem" count=1 weight=22
+    group "Chisel Golem" count=2 weight=11
+    group "Scree Centipede" count=1 weight=16
+    group "Scree Centipede" count=2 weight=11
+    group "Scree Centipede" count=3 weight=5
 }
 
 encounter-table "Split Ravine" {
-    group "Cliff Vulture" count=1 weight=2
-    group "Cliff Vulture" count=2 weight=1
-    group "Razor Kite" count=1 weight=1
-    group "Razor Kite" count=2 weight=1
+    group "Redscale Lizard" count=1 weight=22
+    group "Redscale Lizard" count=2 weight=11
+    group "Razor Kite" count=2 weight=16
+    group "Razor Kite" count=3 weight=11
+    group "Razor Kite" count=4 weight=5
+    group "Canyon Bat" count=1 weight=22
+    group "Canyon Bat" count=2 weight=11
 }
 
 encounter-table "Red Canyon" {
-    group "Quarry Lizard" count=1 weight=2
-    group "Quarry Lizard" count=2 weight=1
-    group "Redscale Lizard" count=1 weight=1
-    group "Redscale Lizard" count=2 weight=1
-    group "Stoneback Gecko" count=1 weight=1
-    group "Stoneback Gecko" count=2 weight=1
+    group "Quarry Lizard" count=1 weight=17
+    group "Quarry Lizard" count=2 weight=11
+    group "Quarry Lizard" count=3 weight=5
+    group "Stoneback Gecko" count=1 weight=22
+    group "Stoneback Gecko" count=2 weight=11
+    group "Cliff Vulture" count=2 weight=16
+    group "Cliff Vulture" count=3 weight=11
+    group "Cliff Vulture" count=4 weight=5
 }
 
 encounter-table "Cliff Road" {
-    group "Cliff Vulture" count=1 weight=2
-    group "Cliff Vulture" count=2 weight=1
-    group "Razor Kite" count=1 weight=1
-    group "Razor Kite" count=2 weight=1
-    group "Scree Centipede" count=1 weight=1
-    group "Scree Centipede" count=2 weight=1
-    group "Scree Centipede" count=3 weight=1
+    group "Cliff Vulture" count=2 weight=17
+    group "Cliff Vulture" count=3 weight=11
+    group "Cliff Vulture" count=4 weight=5
+    group "Razor Kite" count=2 weight=16
+    group "Razor Kite" count=3 weight=11
+    group "Razor Kite" count=4 weight=5
+    group "Redscale Lizard" count=1 weight=22
+    group "Redscale Lizard" count=2 weight=11
 }
 
 encounter-table "Mason Vault" {
-    group "Quarry Golem" count=1 weight=2
-    group "Quarry Golem" count=2 weight=1
-    group "Chisel Golem" count=1 weight=1
-    group "Chisel Golem" count=2 weight=1
-    group "Block Warden" count=1 weight=1
-    group "Block Warden" count=2 weight=1
+    group "Quarry Golem" count=2 weight=17
+    group "Quarry Golem" count=3 weight=11
+    group "Quarry Golem" count=4 weight=5
+    group "Block Warden" count=1 weight=16
+    group "Block Warden" count=2 weight=11
+    group "Block Warden" count=3 weight=5
+    group "Stone Tick" count=1 weight=16
+    group "Stone Tick" count=2 weight=11
+    group "Stone Tick" count=3 weight=5
 }
 
 encounter-table "Gale Cleft" {
-    group "Great Stoneback" count=1 weight=1
+    group "Stoneback Gecko" count=1 weight=22
+    group "Stoneback Gecko" count=2 weight=11
+    group "Chisel Golem" count=1 weight=22
+    group "Chisel Golem" count=2 weight=11
+    group "Block Warden" count=1 weight=16
+    group "Block Warden" count=2 weight=11
+    group "Block Warden" count=3 weight=5
 }
 
 encounter-table "Pentagonal Labyrinth" {
-    group "Scree Centipede" count=1 weight=1
-    group "Scree Centipede" count=2 weight=1
-    group "Scree Centipede" count=3 weight=1
-    group "Canyon Bat" count=1 weight=1
-    group "Canyon Bat" count=2 weight=1
-    group "Canyon Bat" count=3 weight=1
-    group "Stone Tick" count=1 weight=1
-    group "Stone Tick" count=2 weight=1
+    group "Quarry Lizard" count=1 weight=17
+    group "Quarry Lizard" count=2 weight=11
+    group "Quarry Lizard" count=3 weight=5
+    group "Redscale Lizard" count=1 weight=22
+    group "Redscale Lizard" count=2 weight=11
+    group "Stoneback Gecko" count=1 weight=22
+    group "Stoneback Gecko" count=2 weight=11
+}
+
+encounter-table "Pentagonal Labyrinth Level 2" {
+    group "Cliff Vulture" count=2 weight=17
+    group "Cliff Vulture" count=3 weight=11
+    group "Cliff Vulture" count=4 weight=5
+    group "Razor Kite" count=2 weight=16
+    group "Razor Kite" count=3 weight=11
+    group "Razor Kite" count=4 weight=5
+    group "Quarry Golem" count=2 weight=16
+    group "Quarry Golem" count=3 weight=11
+    group "Quarry Golem" count=4 weight=5
+}
+
+encounter-table "Pentagonal Labyrinth Level 3" {
+    group "Chisel Golem" count=1 weight=22
+    group "Chisel Golem" count=2 weight=11
+    group "Block Warden" count=1 weight=16
+    group "Block Warden" count=2 weight=11
+    group "Block Warden" count=3 weight=5
+    group "Scree Centipede" count=1 weight=16
+    group "Scree Centipede" count=2 weight=11
+    group "Scree Centipede" count=3 weight=5
+}
+
+encounter-table "Pentagonal Labyrinth Level 4" {
+    group "Canyon Bat" count=1 weight=22
+    group "Canyon Bat" count=2 weight=11
+    group "Stone Tick" count=1 weight=16
+    group "Stone Tick" count=2 weight=11
+    group "Stone Tick" count=3 weight=5
+    group "Quarry Seam Mason" count=2 weight=16
+    group "Quarry Seam Mason" count=3 weight=11
+    group "Quarry Seam Mason" count=4 weight=5
+}
+
+encounter-table "Pentagonal Labyrinth Level 5" {
+    group "Block Warden" count=1 weight=14
+    group "Block Warden" count=2 weight=9
+    group "Block Warden" count=3 weight=4
+    group "Scree Centipede" count=1 weight=13
+    group "Scree Centipede" count=2 weight=8
+    group "Scree Centipede" count=3 weight=4
+    group "Quarry Seam Mason" count=2 weight=12
+    group "Quarry Seam Mason" count=3 weight=8
+    group "Quarry Seam Mason" count=4 weight=4
+    group "Red Scree Salamander" count=1 weight=11
+    group "Red Scree Salamander" count=2 weight=7
+    group "Red Scree Salamander" count=3 weight=3
+}
+
+encounter-table "Pentagonal Labyrinth Level 6" {
+    group "Stoneback Gecko" count=1 weight=22
+    group "Stoneback Gecko" count=2 weight=11
+    group "Chisel Golem" count=1 weight=22
+    group "Chisel Golem" count=2 weight=11
+    group "Red Scree Salamander" count=1 weight=16
+    group "Red Scree Salamander" count=2 weight=11
+    group "Red Scree Salamander" count=3 weight=5
 }
 

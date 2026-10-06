@@ -1,39 +1,58 @@
 // Imported from content cards.
-// Canal Leech. Canal Leech belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Canal Leech. Canal Leech is a thick water leech with a ringed mouth and a blunt tail with a dark red band just behind its mouth easy to spot. In Caldera Lake, the ring mouth latch comes before it gives ground.
 
 world {
     monster "Canal Leech" {
         level 20
-        col-min 204
+        col-min 237
         col-max 408
-        drop "Lake Serpent Fang" chance=650 quantity=1
+        drop "Marsh Oil" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "false-head-dips"
+    cue "canal-leech-opening-sign"
+    cue "canal-leech-strike-showing"
+    cue "canal-leech-second-shift"
 
-    // believed submerging dive
-    ability "false-wythege-dive" tags="melee heavy pointed natural" {
-        intent "damage" "control" "single"
-        phases startup=24 resolve=2 recovery=34
-        cost stamina=15
+    // Canal Leech fastens its mouth to a calf and twists until the leg turns inward.
+    ability "canal-leech-ring-mouth-latch" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2900 accuracy=-1 channel="pierce" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "pinned" ticks=8
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="hippocampus-tail-coils" specificity=1
-        telegraph at=15 cue="false-head-dips" specificity=3
+        telegraph at=0 cue="canal-leech-opening-sign" specificity=1
+        telegraph at=9 cue="canal-leech-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "canal-leech-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "false-wythege-dive"
+    // Canal Leech lashes its tail across the water to upset whoever comes to pull it free.
+    ability "canal-leech-water-tail-lash" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="canal-leech-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "canal-leech-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "canal-leech-ring-mouth-latch"
+        grants "canal-leech-water-tail-lash"
+    }
+
+    equipment "canal-leech-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "canal-leech-hide" slot="hide" natural=#true {
@@ -42,28 +61,33 @@ battle {
             covers "limb" 700
             protection "slash" 3
             protection "pierce" 3
-            protection "blunt" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch false wythege dive: its late tell is the safest moment to commit a dodge or counter.
-    species "canal-leech" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Canal Leech" {
+    // The Canal Leech gives no loud warning; a change in a dark red band just behind its mouth is enough to call the ring mouth latch.
+    species "canal-leech" body="serpent" doctrine="wolf-pack" bulk=1100 tags="serpent packhunter" mirrors-monster="Canal Leech" {
         attribute "might" 10
-        attribute "agility" 12
-        attribute "endurance" 10
-        attribute "perception" 11
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 9
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
-        natural "canal-leech-jaws"
+        natural "canal-leech-weapon-1"
+        natural "canal-leech-weapon-2"
         natural "canal-leech-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "false-head-dips" "the head dipping below the waterline"
-    term "ability" "false-wythege-dive" "believed submerging dive"
-    term "equipment" "canal-leech-jaws" "jaws"
+    term "cue" "canal-leech-opening-sign" "a dark red band just behind its mouth"
+    term "cue" "canal-leech-strike-showing" "ring-mouth latch"
+    term "cue" "canal-leech-second-shift" "the canal leech shifting toward caldera lake"
+    term "ability" "canal-leech-ring-mouth-latch" "ring mouth latch"
+    term "ability" "canal-leech-water-tail-lash" "water tail lash"
+    term "equipment" "canal-leech-weapon-1" "jaws"
+    term "equipment" "canal-leech-weapon-2" "tail"
     term "species" "canal-leech" "canal leech" plural="canal leeches"
 }

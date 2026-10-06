@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 5 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Karluin Forum Stair Room" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 1179
+    beds 2
+    comfort 3
+    feature "view"
+    feature "bench"
+    furnish-slots 4
+    describe "A clerk rents a quiet room above the old forum steps, with a view over the market wall."
+    drawback "The market bells begin before the sun reaches the east arch."
+}
+
+dwelling "Karluin Cool Archive Loft" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 1376
+    beds 2
+    comfort 3
+    feature "larder"
+    furnish-slots 4
+    describe "The archive keeper lets a cool loft above shelves of copied stone rubbings."
+    drawback "The shutters stay closed against dust and leave the room dim at noon."
+}
+
+dwelling "Karluin Bronze Yard Room" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 1572
+    beds 2
+    comfort 3
+    feature "bench"
+    feature "forge"
+    furnish-slots 4
+    describe "A bronze worker’s spare room sits over a fenced yard where broken clasps are sorted."
+    drawback "Hammer taps begin as soon as the morning shade reaches the yard."
+}
+
+dwelling "Karluin West Wall Room" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 1769
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A two-bed room under the surviving wall has a deep sill and a view of the ash hills."
+    drawback "Wind drives grey dust under the sill during a dry spell."
+}
+
+dwelling "Shiyaya Date Rack Loft" {
+    location "Shiyaya"
+    rung "let-room"
+    rent-weekly 1966
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "The loft sits above a rack of drying dates and stays cool behind a thick stone gable."
+    drawback "The dates are turned before daylight, and the ladder creaks under each trip."
+}
+
+dwelling "Shiyaya Caper Window Room" {
+    location "Shiyaya"
+    rung "let-room"
+    rent-weekly 2162
+    beds 2
+    comfort 3
+    feature "garden"
+    feature "view"
+    furnish-slots 4
+    describe "A small window opens over the caper beds on the village’s upper terrace."
+    drawback "The caper gatherers pass below with baskets at first light."
+}
+
+dwelling "Shiyaya Oven Side Room" {
+    location "Shiyaya"
+    rung "let-room"
+    rent-weekly 2359
+    beds 2
+    comfort 3
+    feature "kitchen"
+    furnish-slots 4
+    describe "The baker rents two beds beside the bread oven and leaves a warm loaf after the evening firing."
+    drawback "Flour dust lies on the stairs and the oven wall stays hot until midnight."
+}
+
+dwelling "Shiyaya Stonecutters Room" {
+    location "Shiyaya"
+    rung "let-room"
+    rent-weekly 2555
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A stonecutter’s back room has a sturdy bench and a door straight onto the old road."
+    drawback "Offcuts are stacked outside the door and narrow the way in."
+}
+
+dwelling "Karluin Broken Arch House" {
+    location "Karluin"
+    rung "lease"
+    rent-weekly 7126
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A broad house under the surviving arch has a common kitchen, a cellar and space for a guild table."
+    drawback "The arch sheds grit after every strong wind, and the front room needs sweeping twice a day."
+}
+
+dwelling "Shiyaya Date Cellar Lease" {
+    location "Shiyaya"
+    rung "lease"
+    rent-weekly 8355
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "larder"
+    feature "garden"
+    furnish-slots 6
+    describe "A five-room house beside the date presses gives six beds, a larder and a sheltered yard."
+    drawback "The press runs for long hours during harvest and the yard smells sweet and sour."
+}
+
+dwelling "Karluin Bronze Court House" {
+    location "Karluin"
+    rung "lease"
+    rent-weekly 9584
+    beds 6
+    comfort 3
+    feature "bath"
+    feature "shopfront"
+    feature "view"
+    furnish-slots 6
+    describe "A former merchants’ house faces the forum and keeps a bath and shopfront on the ground floor."
+    drawback "The market road is crowded until the last stall is folded away."
+}
+
+dwelling "Shiyaya Mason Yard House" {
+    location "Shiyaya"
+    rung "lease"
+    rent-weekly 10813
+    beds 6
+    comfort 4
+    feature "forge"
+    feature "cellar"
+    feature "stable"
+    furnish-slots 6
+    describe "A stone house with a forge and lockable yard suits a company that carries tools and spare gear."
+    drawback "The forge draws all the cool air out of the rooms and wakes the nearest neighbors."
+}
+

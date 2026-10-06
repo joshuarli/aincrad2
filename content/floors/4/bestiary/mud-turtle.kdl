@@ -1,73 +1,94 @@
 // Imported from content cards.
-// Mud Turtle. Mud Turtle belongs to the marsh family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Mud Turtle. Mud Turtle is a squat turtle with a soft brown shell and a hooked beak whose a patch of duckweed that never leaves the top of its shell can be seen in Reed Marsh. The branch side bite is its answer to a nearby fighter.
 
 world {
     monster "Mud Turtle" {
         level 19
-        col-min 204
+        col-min 234
         col-max 408
-        drop "Lake Serpent Fang" chance=650 quantity=1
+        drop "Reed Crab Shell" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "hippocampus-head-tucks"
-    cue "horn-lines-forward"
+    cue "mud-turtle-opening-sign"
+    cue "mud-turtle-strike-showing"
+    cue "mud-turtle-second-shift"
 
-    // straight horn lunge
-    ability "wythege-lance" tags="melee heavy pointed natural" {
+    // Mud Turtle waits beneath a fallen pear branch and bites the boot that steps over it.
+    ability "mud-turtle-branch-side-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=25 resolve=2 recovery=37
-        cost stamina=16
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3100 channel="pierce" {
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "apply-status" "bleeding" ticks=48
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="hippocampus-head-tucks" specificity=2
-        telegraph at=16 cue="horn-lines-forward" specificity=3
+        telegraph at=0 cue="mud-turtle-opening-sign" specificity=1
+        telegraph at=9 cue="mud-turtle-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
         aimable
     }
 
-    equipment "mud-turtle-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "wythege-lance"
+    // Mud Turtle tucks its head away and rolls its shell into the narrowest channel.
+    ability "mud-turtle-channel-roll" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="mud-turtle-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "mud-turtle-weapon-1" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "mud-turtle-branch-side-bite"
+        grants "mud-turtle-channel-roll"
+    }
+
+    equipment "mud-turtle-weapon-2" slot="natural" natural=#true {
+        weapon family="slam" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "mud-turtle-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 7
-            protection "pierce" 4
+            protection "slash" 6
+            protection "pierce" 5
             protection "blunt" 7
             protection "fire" 1
         }
     }
 
-    // Watch wythege lance: its late tell is the safest moment to commit a dodge or counter.
-    species "mud-turtle" body="turtle" doctrine="bold" bulk=1500 tags="turtle bruiser" mirrors-monster="Mud Turtle" {
-        attribute "might" 12
-        attribute "agility" 10
-        attribute "endurance" 10
-        attribute "perception" 10
+    // Duckweed on the shell shifts under the pear branch before the hidden head bites a boot.
+    species "mud-turtle" body="turtle" doctrine="opportunist" bulk=1400 tags="beast turtle ambusher" mirrors-monster="Mud Turtle" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 11
+        attribute "perception" 8
         attribute "experience" 19
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
-        natural "mud-turtle-jaws"
+        natural "mud-turtle-weapon-1"
+        natural "mud-turtle-weapon-2"
         natural "mud-turtle-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "hippocampus-head-tucks" "the long head tucking behind one shoulder"
-    term "cue" "horn-lines-forward" "the brow horn settling level with the target"
-    term "ability" "wythege-lance" "straight horn lunge"
-    term "equipment" "mud-turtle-jaws" "jaws"
+    term "cue" "mud-turtle-opening-sign" "a patch of duckweed that never leaves the top of its shell"
+    term "cue" "mud-turtle-strike-showing" "branch-side bite"
+    term "cue" "mud-turtle-second-shift" "the mud turtle shifting toward reed marsh"
+    term "ability" "mud-turtle-branch-side-bite" "branch side bite"
+    term "ability" "mud-turtle-channel-roll" "channel roll"
+    term "equipment" "mud-turtle-weapon-1" "claws"
+    term "equipment" "mud-turtle-weapon-2" "stone fists"
     term "species" "mud-turtle" "mud turtle" plural="mud turtles"
 }

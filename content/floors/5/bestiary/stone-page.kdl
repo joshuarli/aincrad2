@@ -1,64 +1,73 @@
 // Imported from content cards.
-// Stone Page. Stone Page belongs to the stone family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Stone Page. Stone Page is a small carved attendant with a slate apron and a stone tablet; a single row of square cut marks along its apron distinguishes it from other things around Broken Forum. It answers a close approach with the tablet edge throw.
 
 world {
     monster "Stone Page" {
         level 22
-        col-min 328
-        col-max 656
-        drop "Old Bronze Clasp" chance=650 quantity=1
-        drop "Guardian Core" chance=250 quantity=1
+        col-min 358
+        col-max 558
+        drop "Old Bronze Clasp" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "stone-arm-wide"
-    cue "stone-torso-turns"
+    cue "stone-page-opening-sign"
+    cue "stone-page-strike-showing"
+    cue "stone-page-second-shift"
 
-    // stone backhand
-    ability "guardian-backhand" tags="melee area blunt natural" {
-        intent "damage" "area"
-        phases startup=18 resolve=3 recovery=28
-        cost stamina=13
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1300 accuracy=-3 channel="blunt" {
-            on-hit {
-                effect "drain" gauge="poise" amount=140
-            }
-        }
-        telegraph at=0 cue="stone-arm-wide" specificity=1
-        telegraph at=11 cue="stone-torso-turns" specificity=3
+    // Stone Page throws a flat tablet edge past the front rank at an exposed wrist.
+    ability "stone-page-tablet-edge-throw" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="stone-page-opening-sign" specificity=1
+        telegraph at=9 cue="stone-page-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "stone-page-fist" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "guardian-backhand"
+    // Stone Page steps back and strikes the floor with both palms to rattle loose grit.
+    ability "stone-page-floor-rattle-palms" tags="melee counter blunt natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="stone-page-second-shift" specificity=1
+        cooldown 180
     }
 
-    // Watch guardian backhand: its late tell is the safest moment to commit a dodge or counter.
-    species "stone-page" body="humanoid" doctrine="bold" bulk=950 tags="humanoid bruiser" mirrors-monster="Stone Page" {
+    equipment "stone-page-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="staff" power=4 channel="blunt" penetration=150 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stone-page-tablet-edge-throw"
+        grants "stone-page-floor-rattle-palms"
+    }
+
+    // Square marks across the apron straighten as the page draws back its tablet to throw.
+    species "stone-page" body="humanoid" doctrine="honorable" bulk=920 tags="humanoid guardian" mirrors-monster="Stone Page" {
         attribute "might" 12
         attribute "agility" 10
-        attribute "endurance" 10
+        attribute "endurance" 8
         attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "stone-page-fist"
-        natural "fists"
-        carries "reaver-greaves"
+        carries "stone-page-weapon-1"
+        carries "grave-mail"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "stone-arm-wide" "a stone arm drawing level with the shoulder"
-    term "cue" "stone-torso-turns" "the carved torso beginning a slow turn"
-    term "ability" "guardian-backhand" "stone backhand"
-    term "equipment" "stone-page-fist" "stone limb"
+    term "cue" "stone-page-opening-sign" "a single row of square cut marks along its apron"
+    term "cue" "stone-page-strike-showing" "tablet-edge throw"
+    term "cue" "stone-page-second-shift" "the stone page shifting toward broken forum"
+    term "ability" "stone-page-tablet-edge-throw" "tablet edge throw"
+    term "ability" "stone-page-floor-rattle-palms" "floor rattle palms"
+    term "equipment" "stone-page-weapon-1" "staff"
     term "species" "stone-page" "stone page" plural="stone pages"
 }

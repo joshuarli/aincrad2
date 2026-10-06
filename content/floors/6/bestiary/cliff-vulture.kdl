@@ -1,72 +1,87 @@
 // Imported from content cards.
-// Cliff Vulture. Cliff Vulture belongs to the bird family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Cliff Vulture. Cliff Vulture is a cliff bird with a bare red crown and long pale wings; a dark quill bent outward from the left wing distinguishes it from other things around Red Canyon. It answers a close approach with the crown dive.
 
 world {
     monster "Cliff Vulture" {
         level 26
-        col-min 524
-        col-max 1048
-        drop "Redscale Plate" chance=650 quantity=1
-        drop "Golem Chiselstone" chance=250 quantity=1
+        col-min 563
+        col-max 793
+        drop "Cliff Vulture Quill" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "golem-chisel-back"
-    cue "golem-chisel-level"
+    cue "cliff-vulture-opening-sign"
+    cue "cliff-vulture-strike-showing"
+    cue "cliff-vulture-second-shift"
 
-    // chisel-arm blow
-    ability "golem-chisel-blow" tags="melee heavy pointed natural" {
+    // Cliff Vulture dives past the face and pecks at the hand guarding the eyes.
+    ability "cliff-vulture-crown-dive" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=24 resolve=2 recovery=36
-        cost stamina=15
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2800 accuracy=-3 channel="pierce" {
-            on-hit {
-                effect "apply-status" "armor-cracked" ticks=56
-            }
-        }
-        telegraph at=0 cue="golem-chisel-back" specificity=1
-        telegraph at=15 cue="golem-chisel-level" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="cliff-vulture-opening-sign" specificity=1
+        telegraph at=9 cue="cliff-vulture-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "cliff-vulture-beak" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "golem-chisel-blow"
+    // Cliff Vulture lands on a ledge and beats both wings to throw grit into the ravine.
+    ability "cliff-vulture-ledge-grit-beat" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="cliff-vulture-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "cliff-vulture-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cliff-vulture-crown-dive"
+        grants "cliff-vulture-ledge-grit-beat"
     }
 
     equipment "cliff-vulture-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 
-    // Watch golem chisel blow: its late tell is the safest moment to commit a dodge or counter.
-    species "cliff-vulture" body="bird" doctrine="cautious" bulk=500 tags="bird ambusher" mirrors-monster="Cliff Vulture" {
+    // The bent left quill folds tight against the body at the start of a crownward dive.
+    species "cliff-vulture" body="bird" doctrine="mob" bulk=620 tags="bird fodder" mirrors-monster="Cliff Vulture" {
         attribute "might" 11
-        attribute "agility" 13
-        attribute "endurance" 11
-        attribute "perception" 12
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 11
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "cliff-vulture-beak"
+        natural "cliff-vulture-weapon-1"
         natural "cliff-vulture-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "golem-chisel-back" "the chisel arm drawing back square to the shoulder"
-    term "cue" "golem-chisel-level" "the stone point leveling dead ahead"
-    term "ability" "golem-chisel-blow" "chisel-arm blow"
-    term "equipment" "cliff-vulture-beak" "beak"
+    term "cue" "cliff-vulture-opening-sign" "a dark quill bent outward from the left wing"
+    term "cue" "cliff-vulture-strike-showing" "crown dive"
+    term "cue" "cliff-vulture-second-shift" "the cliff vulture shifting toward red canyon"
+    term "ability" "cliff-vulture-crown-dive" "crown dive"
+    term "ability" "cliff-vulture-ledge-grit-beat" "ledge grit beat"
+    term "equipment" "cliff-vulture-weapon-1" "beak"
     term "species" "cliff-vulture" "cliff vulture" plural="cliff vultures"
 }

@@ -204,7 +204,7 @@ chest "tide-cave-guard-chest" {
 }
 
 chest "wyrm-passage-cloth-case" {
-    location "Wyrm Labyrinth"
+    location "Wyrm Labyrinth Level 2"
     describe "The cloth case lies in a dry wall recess sealed by a board blackened on only its exposed face."
     searching-min 680
     book "Sailcloth on the Brow"
@@ -212,7 +212,7 @@ chest "wyrm-passage-cloth-case" {
 }
 
 chest "tide-cave-rod-box" {
-    location "Wyrm Labyrinth"
+    location "Wyrm Labyrinth Level 3"
     describe "A long rod-pattern box is hidden inside the hollow stern of a stranded boat."
     searching-min 770
     book "Palmwood under Strain"
@@ -228,7 +228,7 @@ chest "smugglers-tarred-chest" {
 }
 
 chest "tide-store-swivel-box" {
-    location "Wyrm Labyrinth"
+    location "Wyrm Labyrinth Level 4"
     describe "A drawer beneath the store box's rope tray contains the bronze swivel, separated from ordinary corroded eyes."
     searching-min 840
     key "Tide Bronze Swivel"
@@ -236,7 +236,7 @@ chest "tide-store-swivel-box" {
 }
 
 chest "cove-runner-s-pay-chest" {
-    location "Wyrm Labyrinth"
+    location "Wyrm Labyrinth Level 5"
     describe "A courier's pay chest is wedged behind a false back in a wall niche too shallow for a person to hide in."
     searching-min 980
     gear "Tail Ridge Halberd"

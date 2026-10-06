@@ -1,0 +1,900 @@
+{
+  "part": "floor-05-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "colossus-labyrinth",
+      "name": "Colossus Labyrinth",
+      "floor": 5,
+      "labyrinth": "colossus-labyrinth",
+      "order": 1,
+      "level_min": 25,
+      "level_max": 27,
+      "stair_difficulty": 320,
+      "barred_by": "the-buried-centurion",
+      "describe": "A broad entry court has a broken column laid across its center, its capital sunk into powder. The air carries the dry rasp of stone on stone.",
+      "ground": [
+        "loose-footing",
+        "open"
+      ],
+      "encounters": [
+        {
+          "monster": "dust-skeleton",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "grave-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "ossuary-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "lower-catacomb-tool-chest"
+      ],
+      "holds": "The column’s hollow capital opens from below and marks a safe place to search the first stair without crossing the loose paving."
+    },
+    {
+      "card": "level",
+      "id": "colossus-labyrinth-level-2",
+      "name": "Colossus Labyrinth Level 2",
+      "floor": 5,
+      "labyrinth": "colossus-labyrinth",
+      "order": 2,
+      "level_min": 25,
+      "level_max": 27,
+      "stair_difficulty": 360,
+      "barred_by": null,
+      "describe": "A burial gallery narrows between bronze plaques, all rubbed blank at hand height. Dust gathers in a straight line beneath the eastern wall.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "stone-page",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "ruin-gargoyle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "catacomb-guardian",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "labyrinth-linen-case"
+      ],
+      "holds": "The line of undisturbed dust shows where a shallow door swings inward; the next stair lies behind it."
+    },
+    {
+      "card": "level",
+      "id": "colossus-labyrinth-level-3",
+      "name": "Colossus Labyrinth Level 3",
+      "floor": 5,
+      "labyrinth": "colossus-labyrinth",
+      "order": 3,
+      "level_min": 26,
+      "level_max": 28,
+      "stair_difficulty": 400,
+      "barred_by": null,
+      "describe": "A low cistern court holds a dry basin and a ring of old water marks. The stones under the rim give a hollow note when struck.",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "ash-scorpion",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "tomb-beetle",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "ruin-jackal",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "cistern-sounder-s-box"
+      ],
+      "holds": "One basin block shifts under a heel and reveals a short recess where the level’s only clear map is scratched into plaster."
+    },
+    {
+      "card": "level",
+      "id": "colossus-labyrinth-level-4",
+      "name": "Colossus Labyrinth Level 4",
+      "floor": 5,
+      "labyrinth": "colossus-labyrinth",
+      "order": 4,
+      "level_min": 26,
+      "level_max": 28,
+      "stair_difficulty": 440,
+      "barred_by": null,
+      "describe": "The fourth court has a giant carved chair facing a wall with no inscription. Its feet have left deep grooves in the grit.",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "dry-hill-reaver",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "reaver-champion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "ossuary-lintel-keeper",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "catacomb-eye-chest"
+      ],
+      "holds": "The grooves turn behind the chair and end at a stair cut below the seat, too low for a standing guard to see."
+    },
+    {
+      "card": "level",
+      "id": "colossus-labyrinth-level-5",
+      "name": "Colossus Labyrinth Level 5",
+      "floor": 5,
+      "labyrinth": "colossus-labyrinth",
+      "order": 5,
+      "level_min": 26,
+      "level_max": 28,
+      "stair_difficulty": 480,
+      "barred_by": null,
+      "describe": "A line of narrow tomb doors crosses the fifth hall, with pale bone dust pressed into each threshold. One door is warmer than the rest.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "reaver-champion",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "ossuary-lintel-keeper",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "grave-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-buried-pay-box"
+      ],
+      "holds": "Warm air at the third door marks a dry pocket behind the wall and the safest place to gather before the upper stair."
+    },
+    {
+      "card": "level",
+      "id": "colossus-labyrinth-level-6",
+      "name": "Colossus Labyrinth Level 6",
+      "floor": 5,
+      "labyrinth": "colossus-labyrinth",
+      "order": 6,
+      "level_min": 26,
+      "level_max": 28,
+      "stair_difficulty": 520,
+      "barred_by": null,
+      "describe": "The last chamber is built around a white stone column split from crown to base. Its crack whistles when a party passes.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "catacomb-guardian",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "dry-hill-reaver",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "grave-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The west face of the split column hides the stair to the vacant court; the echo from the east face leads to a dead passage."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ash-hills",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The hills have no high shade, and fine ash works loose beneath a heel whenever wind comes over the crest."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "broken-forum",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "Broken paving stones shift beneath heavy steps, while the close column lanes keep retreat from opening into a straight run."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "dry-wash",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The dry channel carries dust in gusts and loose stones down its shallow slopes, so footing changes between one stride and the next."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "grave-field",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The ridge has little shelter and the markers are low enough to hide a crawling approach until it reaches a boot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lower-catacombs",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "Close doors make a retreat turn awkward, and the buried passages keep their cool even when the upper stone is hot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "sealed-ossuary",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "Dust hangs in the sealed air, and the one door admits a single shield at a time."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 5,
+      "of": [
+        {
+          "creature": "dust-skeleton",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "grave-soldier",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "ossuary-hound",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "stone-page",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "ruin-gargoyle",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "catacomb-guardian",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "ash-scorpion",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "tomb-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "ruin-jackal",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "dry-hill-reaver",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "reaver-champion",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "ossuary-lintel-keeper",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "grave-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "the-buried-centurion",
+          "kinds": [
+            "giant"
+          ]
+        },
+        {
+          "creature": "fuscus-the-vacant-colossus",
+          "kinds": [
+            "giant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "shock-salts",
+      "name": "Shock Salts",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "nerve-draught",
+      "describe": "Grave marjoram lends its smell to Shock Salts, a brief dose for hands left shaken in the ruins. Neither lost vitality nor poison is treated.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 656,
+      "sold_by": [
+        "karluin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 195,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "grave-marjoram",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "stoneguard-tonic",
+      "name": "Stoneguard Tonic",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The grave-marjoram cup called Stoneguard Tonic gives hasted for 600 ticks along Karluin's broken approaches. A sword wound receives no healing from it.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 820,
+      "sold_by": [
+        "karluin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 218,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "wall-capers",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "catacomb-slow-draught",
+      "name": "Catacomb Slow Draught",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Wash dates are simmered for Catacomb Slow Draught, returning 530 vitality across 1800 ticks on the climb. Venom and bleeding need a different remedy.",
+      "heals": 530,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 430,
+      "sold_by": [
+        "karluin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 241,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "wash-dates",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "karluin-caper-antidote",
+      "name": "Karluin Caper Antidote",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The grave-marjoram dose in Karluin Caper Antidote clears poisoning and holds off another dose for 720 ticks. It offers no help with setting bone.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 720,
+      "price": 650,
+      "sold_by": [
+        "karluin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 260,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "dry-shallot",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "karluin-ash-smoke-pot",
+      "name": "Karluin Ash Smoke Pot",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A lidded clay pot of grave marjoram throws smoke across a narrow door, giving a party room to change places.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 420,
+      "price": 530,
+      "sold_by": [
+        "karluin-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 225,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "grave-marjoram",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "karluin-fig-fire-flask",
+      "name": "Karluin Fig Fire Flask",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A small oil flask with a clay stopper breaks against a stone page or dry bone pile and burns for a brief interval.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 700,
+      "sold_by": [
+        "karluin-apothecary"
+      ],
+      "making": {
+        "craft": "smithing",
+        "station": "forge",
+        "difficulty": 235,
+        "minutes": 80,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "ruin-fig",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "cask",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "karluin-forum-stair-room",
+      "name": "Karluin Forum Stair Room",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 1179,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view",
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A clerk rents a quiet room above the old forum steps, with a view over the market wall.",
+      "drawback": "The market bells begin before the sun reaches the east arch."
+    },
+    {
+      "card": "dwelling",
+      "id": "karluin-cool-archive-loft",
+      "name": "Karluin Cool Archive Loft",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 1376,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "The archive keeper lets a cool loft above shelves of copied stone rubbings.",
+      "drawback": "The shutters stay closed against dust and leave the room dim at noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "karluin-bronze-yard-room",
+      "name": "Karluin Bronze Yard Room",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 1572,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "forge"
+      ],
+      "furnish_slots": 4,
+      "describe": "A bronze worker’s spare room sits over a fenced yard where broken clasps are sorted.",
+      "drawback": "Hammer taps begin as soon as the morning shade reaches the yard."
+    },
+    {
+      "card": "dwelling",
+      "id": "karluin-west-wall-room",
+      "name": "Karluin West Wall Room",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 1769,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A two-bed room under the surviving wall has a deep sill and a view of the ash hills.",
+      "drawback": "Wind drives grey dust under the sill during a dry spell."
+    },
+    {
+      "card": "dwelling",
+      "id": "shiyaya-date-rack-loft",
+      "name": "Shiyaya Date Rack Loft",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "let-room",
+      "rent_weekly": 1966,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "The loft sits above a rack of drying dates and stays cool behind a thick stone gable.",
+      "drawback": "The dates are turned before daylight, and the ladder creaks under each trip."
+    },
+    {
+      "card": "dwelling",
+      "id": "shiyaya-caper-window-room",
+      "name": "Shiyaya Caper Window Room",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "let-room",
+      "rent_weekly": 2162,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "garden",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A small window opens over the caper beds on the village’s upper terrace.",
+      "drawback": "The caper gatherers pass below with baskets at first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "shiyaya-oven-side-room",
+      "name": "Shiyaya Oven Side Room",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "let-room",
+      "rent_weekly": 2359,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 4,
+      "describe": "The baker rents two beds beside the bread oven and leaves a warm loaf after the evening firing.",
+      "drawback": "Flour dust lies on the stairs and the oven wall stays hot until midnight."
+    },
+    {
+      "card": "dwelling",
+      "id": "shiyaya-stonecutters-room",
+      "name": "Shiyaya Stonecutters Room",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "let-room",
+      "rent_weekly": 2555,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A stonecutter’s back room has a sturdy bench and a door straight onto the old road.",
+      "drawback": "Offcuts are stacked outside the door and narrow the way in."
+    },
+    {
+      "card": "dwelling",
+      "id": "karluin-broken-arch-house",
+      "name": "Karluin Broken Arch House",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "lease",
+      "rent_weekly": 7126,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A broad house under the surviving arch has a common kitchen, a cellar and space for a guild table.",
+      "drawback": "The arch sheds grit after every strong wind, and the front room needs sweeping twice a day."
+    },
+    {
+      "card": "dwelling",
+      "id": "shiyaya-date-cellar-lease",
+      "name": "Shiyaya Date Cellar Lease",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "lease",
+      "rent_weekly": 8355,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "larder",
+        "garden"
+      ],
+      "furnish_slots": 6,
+      "describe": "A five-room house beside the date presses gives six beds, a larder and a sheltered yard.",
+      "drawback": "The press runs for long hours during harvest and the yard smells sweet and sour."
+    },
+    {
+      "card": "dwelling",
+      "id": "karluin-bronze-court-house",
+      "name": "Karluin Bronze Court House",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "lease",
+      "rent_weekly": 9584,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "bath",
+        "shopfront",
+        "view"
+      ],
+      "furnish_slots": 6,
+      "describe": "A former merchants’ house faces the forum and keeps a bath and shopfront on the ground floor.",
+      "drawback": "The market road is crowded until the last stall is folded away."
+    },
+    {
+      "card": "dwelling",
+      "id": "shiyaya-mason-yard-house",
+      "name": "Shiyaya Mason Yard House",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "lease",
+      "rent_weekly": 10813,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "forge",
+        "cellar",
+        "stable"
+      ],
+      "furnish_slots": 6,
+      "describe": "A stone house with a forge and lockable yard suits a company that carries tools and spare gear.",
+      "drawback": "The forge draws all the cool air out of the rooms and wakes the nearest neighbors."
+    }
+  ]
+}

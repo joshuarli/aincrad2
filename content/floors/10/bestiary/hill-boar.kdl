@@ -1,71 +1,98 @@
 // Imported from content cards.
-// Hill Boar. Hill Boar belongs to the boar family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Hill Boar. The hill boar is a dark hill boar with a short mane and pale tusks, with a clump of bamboo leaves caught behind one ear. It holds to Bamboo Hills and attacks first with the terrace tusk charge.
 
 world {
     monster "Hill Boar" {
         level 42
-        col-min 3436
-        col-max 6872
-        drop "Samurai Mask Shard" chance=650 quantity=1
+        col-min 3463
+        col-max 3653
+        drop "Razorback Tusk" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "kagachi-blade-short"
-    cue "kagachi-hilt-forward"
+    cue "hill-boar-opening-sign"
+    cue "hill-boar-strike-showing"
+    cue "hill-boar-second-shift"
 
-    // armored hilt crush
-    ability "kagachi-hilt-crush" tags="melee heavy blunt natural" {
+    // Hill Boar roots through the terrace edge and charges the first boot it uncovers.
+    ability "hill-boar-terrace-tusk-charge" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=30
-        cost stamina=13
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2600 accuracy=2 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "dazed" ticks=40
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="kagachi-blade-short" specificity=2
-        telegraph at=12 cue="kagachi-hilt-forward" specificity=3
+        telegraph at=0 cue="hill-boar-opening-sign" specificity=1
+        telegraph at=9 cue="hill-boar-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "hill-boar-horn" slot="tusks" natural=#true {
-        weapon family="tusk" power=4 channel="pierce" penetration=100 hands=0
+    // Hill Boar swings its head between two retaining stones and throws grit into the stair.
+    ability "hill-boar-stone-gap-head-swing" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="hill-boar-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "hill-boar-weapon-1" slot="tusks" natural=#true {
+        weapon family="tusk" power=6 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "kagachi-hilt-crush"
+        grants "hill-boar-terrace-tusk-charge"
+        grants "hill-boar-stone-gap-head-swing"
+    }
+
+    equipment "hill-boar-weapon-2" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "hill-boar-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
         }
     }
 
-    // Watch kagachi hilt crush: its late tell is the safest moment to commit a dodge or counter.
-    species "hill-boar" body="tusker" doctrine="bold" bulk=1100 tags="tusker bruiser" mirrors-monster="Hill Boar" {
-        attribute "might" 15
-        attribute "agility" 13
+    // If a clump of bamboo leaves caught behind one ear rises above the path, step aside before the terrace tusk charge crosses it.
+    species "hill-boar" body="tusker" doctrine="bold" bulk=1450 tags="beast tusker bruiser" mirrors-monster="Hill Boar" {
+        attribute "might" 16
+        attribute "agility" 9
         attribute "endurance" 13
-        attribute "perception" 13
+        attribute "perception" 7
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "hill-boar-horn"
+        natural "hill-boar-weapon-1"
+        natural "hill-boar-weapon-2"
         natural "hill-boar-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "kagachi-blade-short" "the katana shortening across the chest"
-    term "cue" "kagachi-hilt-forward" "the hilt turning straight toward the face"
-    term "ability" "kagachi-hilt-crush" "armored hilt crush"
-    term "equipment" "hill-boar-horn" "tusks"
+    term "cue" "hill-boar-opening-sign" "a clump of bamboo leaves caught behind one ear"
+    term "cue" "hill-boar-strike-showing" "terrace tusk-charge"
+    term "cue" "hill-boar-second-shift" "the hill boar shifting toward bamboo hills"
+    term "ability" "hill-boar-terrace-tusk-charge" "terrace tusk charge"
+    term "ability" "hill-boar-stone-gap-head-swing" "stone gap head swing"
+    term "equipment" "hill-boar-weapon-1" "tusks"
+    term "equipment" "hill-boar-weapon-2" "jaws"
     term "species" "hill-boar" "hill boar" plural="hill boars"
 }

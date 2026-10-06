@@ -1,0 +1,495 @@
+{
+  "part": "floor-09-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "black-moor",
+      "floor": 9,
+      "name": "Black Moor",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 37,
+      "level_max": 40,
+      "description": "Dark grass and basalt boulders stretch beneath a low grey sky. Rain gathers on the stones but the wind carries it sideways from the ridge.",
+      "connects": [
+        {
+          "to": "basalt-steps",
+          "minutes": 30
+        },
+        {
+          "to": "karn",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "blackrock-crawler",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "basalt-ram",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "basalt-steps",
+      "floor": 9,
+      "name": "Basalt Steps",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 38,
+      "level_max": 41,
+      "description": "Natural terraces climb toward the inner ridges in long shelves. Their edges are sharp where winter has split the basalt.",
+      "connects": [
+        {
+          "to": "black-moor",
+          "minutes": 30
+        },
+        {
+          "to": "hound-fields",
+          "minutes": 30
+        },
+        {
+          "to": "veld",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "iron-jaw-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "dark-elf-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "crag-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "hound-fields",
+      "floor": 9,
+      "name": "Hound Fields",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 39,
+      "level_max": 42,
+      "description": "Open grazing ground lies between low dry walls and the castle patrol tracks. Hounds have worn several paths through the grass to the same gate.",
+      "connects": [
+        {
+          "to": "basalt-steps",
+          "minutes": 30
+        },
+        {
+          "to": "queens-way",
+          "minutes": 20
+        },
+        {
+          "to": "wyvern-crags",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-hound",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "castle-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "ridge-vulture",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "wyvern-crags",
+      "floor": 9,
+      "name": "Wyvern Crags",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 40,
+      "level_max": 43,
+      "description": "Knife-edged ridges rise above the road, pocked with nesting holes and white droppings. The highest rock disappears whenever a cloud settles over it.",
+      "connects": [
+        {
+          "to": "hound-fields",
+          "minutes": 30
+        },
+        {
+          "to": "old-watch-fort",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crag-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "ash-wing-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "ridge-vulture",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "old-watch-fort",
+      "floor": 9,
+      "name": "Old Watch Fort",
+      "kind": "dungeon",
+      "safe": false,
+      "hidden": false,
+      "level_min": 41,
+      "level_max": 43,
+      "description": "The ruined outwork has cramped stairs and half-fallen towers joined by short halls. A cold draft moves through arrow slits clogged with feathers.",
+      "connects": [
+        {
+          "to": "black-keep",
+          "minutes": 40
+        },
+        {
+          "to": "wyvern-crags",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dark-elf-soldier",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "dark-elf-lancer",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "dark-elf-knight",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "queens-way",
+      "floor": 9,
+      "name": "Queen's Way",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 42,
+      "level_max": 43,
+      "description": "A concealed paved road runs behind a fall of black stone, still clear of weeds and loose rock. Old hoof marks remain in the frost near its upper gate.",
+      "connects": [
+        {
+          "to": "hound-fields",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "iron-jaw-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "ash-wing-wyvern",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "basalt-ram",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "karn-plain-sword",
+      "name": "Karn Plain Sword",
+      "type": "sword",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 320,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 6444,
+      "sell_price": 2148,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "Karn's unadorned sword has a blunt round guard that slides past a wool sleeve beside the ridge wall."
+    },
+    {
+      "card": "weapon",
+      "id": "karn-plain-curved-sword",
+      "name": "Karn Plain Curved Sword",
+      "type": "curved-sword",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 326,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 6711,
+      "sell_price": 2237,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "For the cold ridge road, Karn sells a plain curved sword; the forward curve keeps a cut close when the road bends around a wall."
+    },
+    {
+      "card": "weapon",
+      "id": "karn-plain-knife",
+      "name": "Karn Plain Knife",
+      "type": "knife",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 331,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 6978,
+      "sell_price": 2326,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "The handle is short under a thick wool glove, allowing the free hand to cling to a cold stone step."
+    },
+    {
+      "card": "weapon",
+      "id": "karn-plain-spear",
+      "name": "Karn Plain Spear",
+      "type": "spear",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 230,
+      "durability": 337,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 7245,
+      "sell_price": 2415,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "For the cold ridge road, Karn sells a plain spear; the ash shaft is long enough to hold a creature back from a narrow landing."
+    },
+    {
+      "card": "weapon",
+      "id": "karn-plain-hammer",
+      "name": "Karn Plain Hammer",
+      "type": "hammer",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 343,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 7512,
+      "sell_price": 2504,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "Square iron sits directly over the shaft without a projecting hook, leaving fewer edges to strike the sheltering wall."
+    },
+    {
+      "card": "weapon",
+      "id": "karn-plain-staff",
+      "name": "Karn Plain Staff",
+      "type": "staff",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 60,
+      "durability": 348,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 7779,
+      "sell_price": 2593,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "The wooden staff carries dark hand marks and a rounded end for bracing on the highland's uneven paving."
+    },
+    {
+      "card": "weapon",
+      "id": "karn-plain-hand-axe",
+      "name": "Karn Plain Hand Axe",
+      "type": "hand-axe",
+      "floor": 9,
+      "rarity": "common",
+      "power": 10,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 354,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 8046,
+      "sell_price": 2682,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-smith"
+        }
+      ],
+      "flavor": "A compact axe fits beneath a ridge coat, with a low haft that clears both a belt and the lee wall."
+    },
+    {
+      "card": "armor",
+      "id": "karn-plain-armguards",
+      "name": "Karn Plain Armguards",
+      "floor": 9,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 366,
+      "buy_price": 21219,
+      "sell_price": 7073,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-armorer"
+        }
+      ],
+      "flavor": "Karn arm guards cover the glove seam where sleet finds a gap."
+    },
+    {
+      "card": "armor",
+      "id": "karn-plain-leggings",
+      "name": "Karn Plain Leggings",
+      "floor": 9,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 372,
+      "buy_price": 22227,
+      "sell_price": 7409,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "karn-armorer"
+        }
+      ],
+      "flavor": "Karn hide leggings turn basalt grit from the knee without hiding the boot edge."
+    }
+  ]
+}

@@ -1,72 +1,87 @@
 // Imported from content cards.
-// Castle Hound. Castle Hound belongs to the hound family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Castle Hound. Castle Hound is a rangy fortress hound with a clipped tail and red leather collar with a small brass bell wired to its collar. Anyone who meets it on Hound Fields must watch for its doorway call.
 
 world {
     monster "Castle Hound" {
         level 42
-        col-min 2148
-        col-max 6444
-        drop "Black Hound Hide" chance=450 quantity=1
-        drop "Wyvern Membrane" chance=500 quantity=1
+        col-min 2184
+        col-max 2404
+        drop "Black Hound Hide" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "wyvern-tail-stiff"
-    cue "wyvern-hips-snap"
+    cue "castle-hound-opening-sign"
+    cue "castle-hound-strike-showing"
+    cue "castle-hound-second-shift"
 
-    // wyvern tail cut
-    ability "wyvern-tail-cut" tags="melee area edged natural" {
-        intent "damage" "area"
-        phases startup=19 resolve=3 recovery=29
-        cost stamina=13
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1350 accuracy=-2 channel="slash" {
-            on-hit {
-                effect "apply-status" "bleeding" ticks=32
-            }
-        }
-        telegraph at=0 cue="wyvern-tail-stiff" specificity=2
-        telegraph at=12 cue="wyvern-hips-snap" specificity=3
+    // Castle Hound plants itself between a doorway and the pack, then snaps at the nearest knee.
+    ability "castle-hound-doorway-call" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="castle-hound-opening-sign" specificity=1
+        telegraph at=9 cue="castle-hound-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "castle-hound-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "wyvern-tail-cut"
+    // Castle Hound raises its head to call the next hound and wheels toward whoever answered.
+    ability "castle-hound-bell-collar-turn" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="castle-hound-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "castle-hound-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "castle-hound-doorway-call"
+        grants "castle-hound-bell-collar-turn"
     }
 
     equipment "castle-hound-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // Watch wyvern tail cut: its late tell is the safest moment to commit a dodge or counter.
-    species "castle-hound" body="quadruped" doctrine="captain" bulk=900 tags="quadruped elite" mirrors-monster="Castle Hound" {
+    // The brass collar bell falls forward when the castle hound settles into its doorway stand.
+    species "castle-hound" body="quadruped" doctrine="captain" bulk=980 tags="beast quadruped guardian" mirrors-monster="Castle Hound" {
         attribute "might" 14
-        attribute "agility" 12
-        attribute "endurance" 14
-        attribute "perception" 12
+        attribute "agility" 6
+        attribute "endurance" 13
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 14
+        attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        natural "castle-hound-jaws"
+        natural "castle-hound-weapon-1"
         natural "castle-hound-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "wyvern-tail-stiff" "the tail straightening behind the flying body"
-    term "cue" "wyvern-hips-snap" "the hips snapping sideways in the air"
-    term "ability" "wyvern-tail-cut" "wyvern tail cut"
-    term "equipment" "castle-hound-jaws" "jaws"
+    term "cue" "castle-hound-opening-sign" "a small brass bell wired to its collar"
+    term "cue" "castle-hound-strike-showing" "doorway call"
+    term "cue" "castle-hound-second-shift" "the castle hound shifting toward hound fields"
+    term "ability" "castle-hound-doorway-call" "doorway call"
+    term "ability" "castle-hound-bell-collar-turn" "bell collar turn"
+    term "equipment" "castle-hound-weapon-1" "jaws"
     term "species" "castle-hound" "castle hound" plural="castle hounds"
 }

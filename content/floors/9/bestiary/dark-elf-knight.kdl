@@ -1,62 +1,79 @@
 // Imported from content cards.
-// Dark Elf Knight. Dark Elf Knight belongs to the elf family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Dark Elf Knight. Dark Elf Knight moves through Old Watch Fort with a gold thread at the right shoulder seam exposed. It uses the right arm stair cut when a traveler enters reach.
 
 world {
     monster "Dark Elf Knight" {
         level 42
-        col-min 2148
-        col-max 6444
-        drop "Wyvern Membrane" chance=450 quantity=1
+        col-min 2193
+        col-max 2443
+        drop "Dark Elf Rivet" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "varang-neck-s"
-    cue "varang-jaws-wide"
+    cue "dark-elf-knight-opening-sign"
+    cue "dark-elf-knight-strike-showing"
+    cue "dark-elf-knight-second-shift"
 
-    // black jaw crush
-    ability "varang-jaw-crush" tags="melee heavy pointed natural" {
-        intent "damage" "control" "single"
-        phases startup=24 resolve=2 recovery=36
-        cost stamina=15
+    // Dark Elf Knight strikes with the right arm while the left holds the stair line.
+    ability "dark-elf-knight-right-arm-stair-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3100 channel="pierce" {
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="dark-elf-knight-opening-sign" specificity=1
+        telegraph at=9 cue="dark-elf-knight-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dark Elf Knight orders a nearby soldier into the gap and turns to the loudest attacker.
+    ability "dark-elf-knight-red-sash-command" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
             on-hit {
-                effect "apply-status" "pinned" ticks=10
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="varang-neck-s" specificity=1
-        telegraph at=15 cue="varang-jaws-wide" specificity=3
+        telegraph at=0 cue="dark-elf-knight-second-shift" specificity=1
         interrupt by="stagger"
-        cooldown 400
+        cooldown 260
     }
 
-    equipment "dark-elf-knight-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "varang-jaw-crush"
+    equipment "dark-elf-knight-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="greatsword" power=4 channel="slash" penetration=150 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "dark-elf-knight-right-arm-stair-cut"
+        grants "dark-elf-knight-red-sash-command"
     }
 
-    // Watch varang jaw crush: its late tell is the safest moment to commit a dodge or counter.
-    species "dark-elf-knight" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Dark Elf Knight" {
-        attribute "might" 14
-        attribute "agility" 12
-        attribute "endurance" 14
-        attribute "perception" 12
+    // The right arm stair cut has a small warning: a gold thread at the right shoulder seam turns toward the person standing nearest Old Watch Fort.
+    species "dark-elf-knight" body="humanoid" doctrine="captain" bulk=920 tags="elf humanoid guardian" mirrors-monster="Dark Elf Knight" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 14
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "dark-elf-knight-blade"
-        carries "ridge-vambraces"
+        carries "dark-elf-knight-weapon-1"
+        carries "dark-elf-cuirass"
+        carries "queens-road-cloak"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "varang-neck-s" "the long neck folding into an S"
-    term "cue" "varang-jaws-wide" "the jaws opening to their widest hinge"
-    term "ability" "varang-jaw-crush" "black jaw crush"
-    term "equipment" "dark-elf-knight-blade" "weapon"
+    term "cue" "dark-elf-knight-opening-sign" "a gold thread at the right shoulder seam"
+    term "cue" "dark-elf-knight-strike-showing" "right-arm stair cut"
+    term "cue" "dark-elf-knight-second-shift" "the dark elf knight shifting toward old watch fort"
+    term "ability" "dark-elf-knight-right-arm-stair-cut" "right arm stair cut"
+    term "ability" "dark-elf-knight-red-sash-command" "red sash command"
+    term "equipment" "dark-elf-knight-weapon-1" "greatsword"
     term "species" "dark-elf-knight" "dark elf knight" plural="dark elf knights"
 }

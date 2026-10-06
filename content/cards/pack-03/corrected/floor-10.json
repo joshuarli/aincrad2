@@ -107,16 +107,16 @@
       "name": "White-Coil Crest",
       "floor": 10,
       "rarity": "rare",
-      "describe": "The general's pale crest retains its narrow fixing tongue if the head stays uncrippled, leaving no safe head-stun shortcut.",
+      "describe": "The pale crest falls from the general's broken headguard, its fixing tongue bent outward by the blow that ends his measured advance.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "white-coil-general"
       },
       "harvest": {
         "part": "head",
-        "state": "intact"
+        "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-white-coil-guard-spear",
         "make-linen-coil-katana"
@@ -2868,7 +2868,7 @@
       "card": "chest",
       "id": "snake-castle-linen-case",
       "floor": 10,
-      "zone": "thousand-snake-castle",
+      "zone": "thousand-snake-castle-level-2",
       "describe": "A linen case is concealed in the broad lower rail of a folding room screen.",
       "searching_min": 850,
       "loot": {
@@ -2882,7 +2882,7 @@
       "card": "chest",
       "id": "shrine-bamboo-chest",
       "floor": 10,
-      "zone": "thousand-snake-castle",
+      "zone": "thousand-snake-castle-level-3",
       "describe": "The bamboo worker's chest rests above a ceiling beam, hidden by spare lengths laid across it.",
       "searching_min": 920,
       "loot": {
@@ -2910,7 +2910,7 @@
       "card": "chest",
       "id": "shrine-copper-store",
       "floor": 10,
-      "zone": "thousand-snake-castle",
+      "zone": "thousand-snake-castle-level-4",
       "describe": "One sound copper washer lies under a tray of bent ones inside the shrine store's false-bottomed box.",
       "searching_min": 980,
       "loot": {
@@ -2924,7 +2924,7 @@
       "card": "chest",
       "id": "the-banner-road-pay-box",
       "floor": 10,
-      "zone": "thousand-snake-castle",
+      "zone": "thousand-snake-castle-level-5",
       "describe": "The pay box is hidden inside the solid-looking base of a corridor banner stand before the final hall.",
       "searching_min": 1070,
       "loot": {

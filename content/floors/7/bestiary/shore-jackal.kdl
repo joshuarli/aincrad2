@@ -1,72 +1,82 @@
 // Imported from content cards.
-// Shore Jackal. Shore Jackal belongs to the coast family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+// Shore Jackal. Shore Jackal is a tawny jackal with a narrow head and wet paws; a pale crescent over the nose distinguishes it from other things around River Levee. It answers a close approach with the waterline run.
 
 world {
     monster "Shore Jackal" {
         level 29
-        col-min 838
-        col-max 1676
-        drop "Shieldbearer Rivet" chance=650 quantity=1
-        drop "Crocodile Tooth" chance=250 quantity=1
+        col-min 874
+        col-max 1094
+        drop "Red-Dune Hide" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "crab-claws-cross"
-    cue "crab-claws-open"
+    cue "shore-jackal-opening-sign"
+    cue "shore-jackal-strike-showing"
+    cue "shore-jackal-second-shift"
 
-    // crossing claw shear
-    ability "tide-claw-shear" tags="melee heavy edged natural" {
+    // Shore Jackal runs along the waterline to worry the slowest fighter at the back.
+    ability "shore-jackal-waterline-run" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=31
-        cost stamina=13
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2500 channel="slash" {
-            on-hit {
-                effect "apply-status" "bleeding" ticks=44
-            }
-        }
-        telegraph at=0 cue="crab-claws-cross" specificity=2
-        telegraph at=12 cue="crab-claws-open" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="shore-jackal-opening-sign" specificity=1
+        telegraph at=9 cue="shore-jackal-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "shore-jackal-strike" slot="jaws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=40 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "tide-claw-shear"
+    // Shore Jackal grips the calf and drags sideways toward the tidal grass.
+    ability "shore-jackal-tidal-grass-drag" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="shore-jackal-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "shore-jackal-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "shore-jackal-waterline-run"
+        grants "shore-jackal-tidal-grass-drag"
     }
 
     equipment "shore-jackal-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // Watch tide claw shear: its late tell is the safest moment to commit a dodge or counter.
-    species "shore-jackal" body="quadruped" doctrine="wolf-pack" bulk=900 tags="quadruped packhunter" mirrors-monster="Shore Jackal" {
+    // A pale nose crescent drops to the waterline at the start of the jackal's run.
+    species "shore-jackal" body="quadruped" doctrine="wolf-pack" bulk=980 tags="beast quadruped packhunter" mirrors-monster="Shore Jackal" {
         attribute "might" 11
-        attribute "agility" 13
+        attribute "agility" 7
         attribute "endurance" 11
-        attribute "perception" 11
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "shore-jackal-strike"
+        natural "shore-jackal-weapon-1"
         natural "shore-jackal-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "crab-claws-cross" "both claws crossing before the shell"
-    term "cue" "crab-claws-open" "both claw mouths opening at once"
-    term "ability" "tide-claw-shear" "crossing claw shear"
-    term "equipment" "shore-jackal-strike" "natural weapon"
+    term "cue" "shore-jackal-opening-sign" "a pale crescent over the nose"
+    term "cue" "shore-jackal-strike-showing" "waterline run"
+    term "cue" "shore-jackal-second-shift" "the shore jackal shifting toward river levee"
+    term "ability" "shore-jackal-waterline-run" "waterline run"
+    term "ability" "shore-jackal-tidal-grass-drag" "tidal grass drag"
+    term "equipment" "shore-jackal-weapon-1" "jaws"
     term "species" "shore-jackal" "shore jackal" plural="shore jackals"
 }

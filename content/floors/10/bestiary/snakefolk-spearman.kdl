@@ -1,54 +1,61 @@
 // Imported from content cards.
-// Snakefolk Spearman. Snakefolk Spearman belongs to the snakefolk family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Snakefolk Spearman. Snakefolk Spearman, a lean snake-folk guard with a lacquered spear and a white cord belt, keeps to Stone Terraces. Look for a white knot fixed below the spearhead before its belt line thrust reaches the path.
 
 world {
     monster "Snakefolk Spearman" {
         level 43
-        col-min 3436
-        col-max 6872
-        drop "Green-Scale Plate" chance=650 quantity=1
-        drop "White-Coil Fang" chance=500 quantity=1
+        col-min 3490
+        col-max 3770
+        drop "White-Coil Fang" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "white-tail-coils"
-    cue "white-point-draws"
+    cue "snakefolk-spearman-opening-sign"
+    cue "snakefolk-spearman-strike-showing"
+    cue "snakefolk-spearman-second-shift"
 
-    // white coil lunge
-    ability "white-coil-lunge" tags="melee heavy pointed natural" {
-        intent "damage" "control" "single"
-        phases startup=20 resolve=2 recovery=31
-        cost stamina=13
+    // Snakefolk Spearman shows the spear point at eye level, then thrusts at the belt line.
+    ability "snakefolk-spearman-belt-line-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2800 accuracy=3 channel="pierce" {
-            on-hit {
-                effect "apply-status" "pinned" ticks=9
-            }
-        }
-        telegraph at=0 cue="white-tail-coils" specificity=1
-        telegraph at=12 cue="white-point-draws" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="snakefolk-spearman-opening-sign" specificity=1
+        telegraph at=9 cue="snakefolk-spearman-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
         aimable
     }
 
-    equipment "snakefolk-spearman-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "white-coil-lunge"
+    // Snakefolk Spearman lets a rushing blade pass along the shaft before stepping behind the pillar.
+    ability "snakefolk-spearman-pillar-side-slip" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="snakefolk-spearman-second-shift" specificity=1
+        cooldown 120
     }
 
-    // Watch white coil lunge: its late tell is the safest moment to commit a dodge or counter.
-    species "snakefolk-spearman" body="humanoid" doctrine="guard-when-low" bulk=950 tags="humanoid guardian" mirrors-monster="Snakefolk Spearman" {
-        attribute "might" 15
-        attribute "agility" 13
-        attribute "endurance" 15
-        attribute "perception" 13
+    equipment "snakefolk-spearman-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="spear" power=4 channel="pierce" penetration=220 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "snakefolk-spearman-belt-line-thrust"
+        grants "snakefolk-spearman-pillar-side-slip"
+    }
+
+    // The white knot under the spearhead drops from eye height before the beltward thrust.
+    species "snakefolk-spearman" body="humanoid" doctrine="duelist" bulk=920 tags="humanoid ambusher" mirrors-monster="Snakefolk Spearman" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "snakefolk-spearman-blade"
+        carries "snakefolk-spearman-weapon-1"
         carries "serpent-scale-do"
         ability "advance"
         ability "guard"
@@ -56,9 +63,11 @@ battle {
 }
 
 text {
-    term "cue" "white-tail-coils" "the white-scaled tail winding twice beneath the torso"
-    term "cue" "white-point-draws" "the spear point drawing back close to the ribs"
-    term "ability" "white-coil-lunge" "white coil lunge"
-    term "equipment" "snakefolk-spearman-blade" "weapon"
-    term "species" "snakefolk-spearman" "snakefolk spearman" plural="snakefolk spearmen"
+    term "cue" "snakefolk-spearman-opening-sign" "a white knot fixed below the spearhead"
+    term "cue" "snakefolk-spearman-strike-showing" "belt-line thrust"
+    term "cue" "snakefolk-spearman-second-shift" "the snakefolk spearman shifting toward stone terraces"
+    term "ability" "snakefolk-spearman-belt-line-thrust" "belt line thrust"
+    term "ability" "snakefolk-spearman-pillar-side-slip" "pillar side slip"
+    term "equipment" "snakefolk-spearman-weapon-1" "spear"
+    term "species" "snakefolk-spearman" "snakefolk spearman" plural="snakefolk spearmmen"
 }

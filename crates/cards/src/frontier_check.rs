@@ -13,7 +13,7 @@ use crate::life::{Dwelling, Tenure};
 
 /// What the request asks of each part: how many cards of which kinds. A trophy is a
 /// weapon or a piece of armor.
-const ASKED: [(&str, &[(&str, usize)]); 8] = [
+const ASKED: [(&str, &[(&str, usize)]); 29] = [
     ("floor-01-bestiary", &[("boss", 1), ("monster", 2), ("move", 9), ("weapon armor", 1)]),
     ("floor-01-places", &[("level", 8), ("creature-kinds", 1), ("dwelling", 12)]),
     ("floor-02-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
@@ -22,6 +22,27 @@ const ASKED: [(&str, &[(&str, usize)]); 8] = [
     ("floor-03-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
     ("floor-03-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
     ("floor-03-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
+    ("floor-04-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
+    ("floor-04-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
+    ("floor-04-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
+    ("floor-05-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
+    ("floor-05-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
+    ("floor-05-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
+    ("floor-06-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
+    ("floor-06-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
+    ("floor-06-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
+    ("floor-07-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
+    ("floor-07-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
+    ("floor-07-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
+    ("floor-08-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
+    ("floor-08-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
+    ("floor-08-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
+    ("floor-09-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
+    ("floor-09-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
+    ("floor-09-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
+    ("floor-10-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
+    ("floor-10-country", &[("zone", 6), ("weapon", 9), ("armor", 2)]),
+    ("floor-10-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
 ];
 
 const HELD: [&str; 13] = ["sword", "curved-sword", "rapier", "knife", "spear", "mace", "hammer", "staff", "hand-axe", "greataxe", "greatsword", "halberd", "war-pick"];
@@ -95,6 +116,27 @@ fn bounds(floor: u8) -> Option<Bounds> {
         3 => Bounds { top: 19, new_level: (18, 20), field_boss_level: (19, 19), lord_level: (20, 21), col: (128, 256), lord_party: (18, 24), shop_power: 4, shop_price: (384, 480), trophy_power: 5, trophy_sell: (640, 1000), weapon_durability: (185, 230),
             armor_protection: (4, 6), armor_durability: (195, 215), armor_price: (1265, 1500), trophy_protection: (6, 8), shelf_price: (130, 420), slow_heals: 390, making_common: (80, 230), making_uncommon: (280, 430), let_rent: (384, 1152), lease_rent: (2304, 6144),
             first_stair: (260, 410), deep_band: (17, 20), new_from: 1, levels: 6, beds: 42, beds_in: &[("zumfut", 14), ("dessel", 14)] },
+        4 => Bounds { top: 23, new_level: (22, 24), field_boss_level: (23, 23), lord_level: (24, 25), col: (204, 408), lord_party: (18, 24), shop_power: 5, shop_price: (614, 768), trophy_power: 6, trophy_sell: (1020, 1600), weapon_durability: (205, 250),
+            armor_protection: (4, 6), armor_durability: (220, 240), armor_price: (2023, 2410), trophy_protection: (7, 9), shelf_price: (210, 670), slow_heals: 460, making_common: (120, 270), making_uncommon: (320, 470), let_rent: (614, 1843), lease_rent: (3686, 9830),
+            first_stair: (290, 440), deep_band: (21, 24), new_from: 1, levels: 6, beds: 42, beds_in: &[("rovia", 14), ("usco", 14)] },
+        5 => Bounds { top: 27, new_level: (26, 28), field_boss_level: (27, 27), lord_level: (28, 29), col: (328, 656), lord_party: (18, 24), shop_power: 6, shop_price: (983, 1229), trophy_power: 7, trophy_sell: (1640, 2560), weapon_durability: (230, 270),
+            armor_protection: (4, 6), armor_durability: (250, 270), armor_price: (3237, 3850), trophy_protection: (7, 9), shelf_price: (330, 1080), slow_heals: 530, making_common: (160, 310), making_uncommon: (360, 510), let_rent: (983, 2949), lease_rent: (5898, 15728),
+            first_stair: (320, 470), deep_band: (25, 28), new_from: 1, levels: 6, beds: 42, beds_in: &[("karluin", 14), ("shiyaya", 14)] },
+        6 => Bounds { top: 31, new_level: (30, 32), field_boss_level: (31, 31), lord_level: (32, 33), col: (524, 1048), lord_party: (18, 24), shop_power: 7, shop_price: (1573, 1966), trophy_power: 8, trophy_sell: (2620, 4100), weapon_durability: (250, 295),
+            armor_protection: (4, 6), armor_durability: (275, 295), armor_price: (5180, 6160), trophy_protection: (7, 9), shelf_price: (530, 1720), slow_heals: 600, making_common: (200, 350), making_uncommon: (400, 550), let_rent: (1572, 4718), lease_rent: (9437, 25165),
+            first_stair: (350, 500), deep_band: (29, 32), new_from: 1, levels: 6, beds: 42, beds_in: &[("stachion", 14), ("gosukai", 14)] },
+        7 => Bounds { top: 35, new_level: (34, 36), field_boss_level: (35, 35), lord_level: (36, 37), col: (838, 1676), lord_party: (18, 24), shop_power: 8, shop_price: (2517, 3146), trophy_power: 9, trophy_sell: (4190, 6550), weapon_durability: (270, 315),
+            armor_protection: (4, 6), armor_durability: (305, 325), armor_price: (8288, 9860), trophy_protection: (8, 10), shelf_price: (850, 2750), slow_heals: 670, making_common: (240, 390), making_uncommon: (440, 590), let_rent: (2516, 7549), lease_rent: (15099, 40265),
+            first_stair: (380, 530), deep_band: (33, 36), new_from: 1, levels: 6, beds: 42, beds_in: &[("volupta", 14), ("rixio", 14)] },
+        8 => Bounds { top: 39, new_level: (38, 40), field_boss_level: (39, 39), lord_level: (40, 41), col: (1342, 2684), lord_party: (18, 24), shop_power: 9, shop_price: (4027, 5033), trophy_power: 10, trophy_sell: (6710, 10490), weapon_durability: (295, 340),
+            armor_protection: (4, 6), armor_durability: (330, 350), armor_price: (13261, 15780), trophy_protection: (8, 10), shelf_price: (1360, 4400), slow_heals: 740, making_common: (280, 430), making_uncommon: (480, 630), let_rent: (4026, 12079), lease_rent: (24159, 64424),
+            first_stair: (410, 560), deep_band: (37, 40), new_from: 1, levels: 6, beds: 42, beds_in: &[("frieven", 14), ("sluve", 14)] },
+        9 => Bounds { top: 43, new_level: (42, 44), field_boss_level: (43, 43), lord_level: (44, 45), col: (2148, 4296), lord_party: (18, 24), shop_power: 10, shop_price: (6442, 8053), trophy_power: 11, trophy_sell: (10740, 16780), weapon_durability: (315, 360),
+            armor_protection: (4, 6), armor_durability: (360, 380), armor_price: (21217, 25250), trophy_protection: (8, 10), shelf_price: (2180, 7050), slow_heals: 810, making_common: (320, 470), making_uncommon: (520, 670), let_rent: (6442, 19327), lease_rent: (38654, 103079),
+            first_stair: (440, 590), deep_band: (41, 44), new_from: 1, levels: 6, beds: 42, beds_in: &[("karn", 14), ("veld", 14)] },
+        10 => Bounds { top: 48, new_level: (47, 49), field_boss_level: (48, 48), lord_level: (49, 50), col: (3436, 6872), lord_party: (18, 24), shop_power: 11, shop_price: (10308, 12885), trophy_power: 12, trophy_sell: (17180, 26840), weapon_durability: (340, 380),
+            armor_protection: (4, 6), armor_durability: (390, 410), armor_price: (33947, 40400), trophy_protection: (8, 10), shelf_price: (3490, 11270), slow_heals: 880, making_common: (360, 510), making_uncommon: (560, 710), let_rent: (10307, 30923), lease_rent: (61847, 164926),
+            first_stair: (470, 620), deep_band: (46, 49), new_from: 1, levels: 6, beds: 42, beds_in: &[("sazanka", 14), ("kuroe", 14)] },
         _ => return None,
     })
 }
@@ -162,7 +204,7 @@ impl<'a> Check<'a> {
         if self.world.dwellings.iter().any(|def| hyphenated(&def.name) == id && !self.own.iter().any(|(facet, category, name)| facet == "world" && category == "dwelling" && *name == def.name)) { return Some("dwelling"); }
         self.arsenal.iter().flat_map(|part| &part.cards).find_map(|card| match card {
             Arsenal::Zone(card) if card.id == id => Some("zone"), Arsenal::Monster(card) if card.id == id => Some("creature"), Arsenal::Boss(card) if card.id == id => Some("boss"),
-            Arsenal::Weapon(card) if card.id == id => Some("weapon"), Arsenal::Armor(card) if card.id == id => Some("armor"), Arsenal::Item(card) if card.id == id => Some("item"),
+            Arsenal::Weapon(card) if card.id == id => Some("weapon"), Arsenal::Armor(card) if card.id == id => Some("armor"), Arsenal::Item(card) if card.id == id || hyphenated(&card.name) == id => Some("item"),
             Arsenal::Vendor(card) if card.id == id => Some("vendor"), Arsenal::Quest(card) if card.id == id => Some("quest"), Arsenal::Move(card) if card.id == id => Some("move"), _ => None,
         })
     }
@@ -209,7 +251,7 @@ pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &
     ids(&check, parts);
     let floors = by_floor(parts);
     for (number, floor) in &floors {
-        let Some(bounds) = bounds(*number) else { check.problems.borrow_mut().push(format!("floor-{number:02}: the request is for floors 1 to 3")); continue; };
+        let Some(bounds) = bounds(*number) else { check.problems.borrow_mut().push(format!("floor-{number:02}: the request is for floors 1 to 10")); continue; };
         let before = check.before(*number);
         bestiary(&check, *number, floor, &before, &bounds);
         country(&check, *number, floor, &before, &bounds);
@@ -241,7 +283,7 @@ fn asked(check: &Check, parts: &[Part]) {
     }
     let order: Vec<&str> = parts.iter().filter_map(|part| ASKED.iter().position(|(name, _)| *name == part.part)).map(|at| ASKED[at].0).collect();
     if order.windows(2).any(|pair| ASKED.iter().position(|(name, _)| *name == pair[0]) > ASKED.iter().position(|(name, _)| *name == pair[1])) { check.problems.borrow_mut().push("the parts are not in the order the request gives them".to_owned()); }
-    for (name, _) in ASKED { if !parts.iter().any(|part| part.part == name) { check.problems.borrow_mut().push(format!("{name}: the part is missing")); } }
+    for (name, _) in ASKED { if part_of(name).is_some_and(|(number, _)| parts.iter().any(|part| part_of(&part.part).is_some_and(|(floor, _)| floor == number))) && !parts.iter().any(|part| part.part == name) { check.problems.borrow_mut().push(format!("{name}: the part is missing")); } }
 }
 
 /// Every id is lower-case words joined by hyphens and is one thing in the document. One
@@ -364,7 +406,7 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
     let kobold = card.id.contains("kobold");
     for weapon in &card.natural_weapons {
         let kind = weapon.weapon_type.as_str();
-        if !(HELD.contains(&kind) || NATURAL.contains(&kind) || (kobold && KOBOLD.contains(&kind))) { wrong(format!("weapon type `{kind}` is not one of the request's")); }
+        if !(HELD.contains(&kind) || (number == 10 && kind == "katana") || NATURAL.contains(&kind) || (kobold && KOBOLD.contains(&kind))) { wrong(format!("weapon type `{kind}` is not one of the request's")); }
         else if !check.tree.has(Kind::WeaponType, kind) { wrong(format!("the battle pack has no weapon type `{kind}`")); }
         if !weapon.id.starts_with(&format!("{}-", card.id)) { wrong(format!("its weapon `{}` does not begin with the creature's name", weapon.id)); }
         if !within(weapon.power, (1, 10)) || !within(weapon.accuracy, (-10, 10)) || weapon.penetration > 400 { wrong(format!("its weapon {} is off its scales: power 1..10, accuracy -10..10, penetration 0..400", weapon.id)); }
@@ -456,6 +498,7 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
         if card.phases.iter().filter(|phase| phase.adds.is_some()).count() != 1 { wrong("exactly one phase has reinforcements".to_owned()); }
         let mut patterns = BTreeSet::new();
         for phase in &card.phases {
+            if ["Opening Measure", "Broken Rhythm", "Last Gate"].contains(&phase.pattern.as_str()) { wrong(format!("phase \"{}\" keeps a generic draft name", phase.pattern)); }
             if phase.pattern.trim().is_empty() || !patterns.insert(phase.pattern.as_str()) { wrong(format!("the pattern \"{}\" is empty or named twice", phase.pattern)); }
             if phase.behavior.trim().is_empty() || phase.moves.is_empty() { wrong(format!("phase \"{}\" says how its fighting changes and has moves", phase.pattern)); }
             for id in &phase.moves { if !card.creature.moves.contains(id) { wrong(format!("phase \"{}\" uses `{id}`, which the creature does not have", phase.pattern)); } }
@@ -540,7 +583,8 @@ fn meetings(check: &Check, part: &str, kind: &str, id: &str, floor: &Floor, list
     if list.iter().map(|each| u32::from(each.weight)).sum::<u32>() != 100 { wrong("its encounter weights do not add to 100".to_owned()); }
     if !within(per_hour, (1, 4)) { wrong(format!("encounters_per_hour {per_hour} is outside 1..4")); }
     for each in list {
-        if each.count_min == 0 || each.count_min > each.count_max || each.count_max > 6 { wrong(format!("the group of {} is {}..{}; within 1..6", each.monster, each.count_min, each.count_max)); }
+        let most = if part_of(part).is_some_and(|(number, _)| number >= 4) { 4 } else { 6 };
+        if each.count_min == 0 || each.count_min > each.count_max || each.count_max > most { wrong(format!("the group of {} is {}..{}; within 1..{most}", each.monster, each.count_min, each.count_max)); }
         if floor.bosses.iter().any(|boss| boss.id == each.monster) { wrong(format!("meets the boss {}; a boss is in no wandering group", each.monster)); }
         else if !floor.monsters.iter().any(|known| known.id == each.monster) && !check.authored.creatures.iter().any(|known| known.id == each.monster && !known.boss) { wrong(format!("meets `{}`, which is no creature of the floor", each.monster)); }
     }
@@ -556,7 +600,7 @@ fn country(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &B
             Some(known) => {
                 if known.name != card.name || known.kind != card.kind || known.hidden != card.hidden { wrong("its name, kind and whether it is hidden are as they were".to_owned()); }
                 // A card of the arsenal pack names a way from one of its ends; the tree has every way of a place.
-                let place = |at: usize| hyphenated(&check.world.locations[at].name);
+                let place = |at: usize| { let name = &check.world.locations[at].name; before.zones.iter().find(|zone| zone.name == *name).map_or_else(|| hyphenated(name), |zone| zone.id.clone()) };
                 let had: BTreeSet<(String, u16)> = check.world.edges.iter().filter_map(|edge| if place(edge.from.index()) == card.id { Some((place(edge.to.index()), edge.minutes)) } else if place(edge.to.index()) == card.id { Some((place(edge.from.index()), edge.minutes)) } else { None }).collect();
                 let has: BTreeSet<(String, u16)> = card.connects.iter().map(|way| (way.to.clone(), way.minutes)).collect();
                 if had != has { wrong(format!("its ways out are {:?}; the ways it has are {:?}", has, had)); }
@@ -701,19 +745,28 @@ fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
             other => { wrong(format!("`{other}` is no kind of remedy the request lists")); true }
         };
         if !fits { wrong(format!("does not set the fields a {} sets, and only those, on their scales", card.kind)); }
+        let old_kind = match (number, card.id.as_str()) {
+            (4, "marsh-antivenom") | (7, "salt-bite-salve") | (8, "venom-leaf-paste") | (10, "viper-antidote") => Some("antidote"),
+            (5, "shock-salts") => Some("nerve-draught"), (9, "wyvern-burn-salve") => Some("slow-draught"),
+            (4, "boatmans-tonic") | (5, "stoneguard-tonic") | (6, "dust-eye-wash" | "surefoot-tonic") | (7, "riverwind-tonic") | (8, "bridgewalker-tonic") | (9, "ridge-tonic") | (10, "steady-hand-tonic") => Some("tonic"),
+            _ => None,
+        };
+        if old_kind.is_some_and(|kind| card.kind != kind) { wrong(format!("its old shelf kind is {}; found {}", old_kind.unwrap(), card.kind)); }
+        if number == 6 && ((card.id == "dust-eye-wash" && treats != Some("smoke-blind")) || (card.id == "surefoot-tonic" && treats.is_some())) { wrong("the eye wash treats smoke-blind and the surefoot tonic treats nothing".to_owned()); }
         if card.name.trim().is_empty() || card.describe.trim().is_empty() { wrong("has a name and a describe".to_owned()); }
         if !within(card.price, bounds.shelf_price) { wrong(format!("price {} is outside {}..{}", card.price, bounds.shelf_price.0, bounds.shelf_price.1)); }
         if let Some((_, _, price)) = before.stock.iter().find(|(_, sells, _)| *sells == card.id) && *price != card.price { wrong(format!("costs {}; it is rewritten at its price, {price}", card.price)); }
         if !sold(&card.sold_by) { wrong(format!("is sold by the floor's apothecary, {}, and nobody else", before.apothecary)); }
         making(check, &part, "remedy", &card.id, number, &card.rarity, &card.making, bounds);
     }
-    // The two the floor had become an antidote and a tonic; the other two are of other kinds, and not both the same.
+    // The old shelf keeps its designated kinds; new remedies fill two different gaps.
     let rewritten: Vec<&str> = floor.remedies.iter().filter(|card| before.items.contains(&card.id.as_str())).map(|card| card.kind.as_str()).collect();
     let fresh: Vec<&str> = floor.remedies.iter().filter(|card| !before.items.contains(&card.id.as_str())).map(|card| card.kind.as_str()).collect();
     if !floor.remedies.is_empty() {
         let mut kinds = rewritten.clone(); kinds.sort();
-        if kinds != ["antidote", "tonic"] { check.problems.borrow_mut().push(format!("{part}: the floor's two remedies that did nothing are written again as an antidote and a tonic; found {rewritten:?}")); }
-        if fresh.len() != 2 || fresh[0] == fresh[1] || fresh.iter().any(|kind| matches!(*kind, "antidote" | "tonic")) { check.problems.borrow_mut().push(format!("{part}: the two new remedies are of two other kinds; found {fresh:?}")); }
+        let expected = match number { 5 => ["nerve-draught", "tonic"], 6 => ["tonic", "tonic"], 9 => ["slow-draught", "tonic"], _ => ["antidote", "tonic"] };
+        if kinds != expected { check.problems.borrow_mut().push(format!("{part}: the floor's two remedies that did nothing must be {expected:?}; found {rewritten:?}")); }
+        if fresh.len() != 2 || fresh[0] == fresh[1] || fresh.iter().any(|kind| rewritten.contains(kind)) { check.problems.borrow_mut().push(format!("{part}: the two new remedies are of two other kinds; found {fresh:?}")); }
     }
     for card in &floor.tools {
         let wrong = |what: String| check.problems.borrow_mut().push(format!("{part} / field-tool {}: {what}", card.id));
@@ -749,6 +802,7 @@ fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds) {
     let beds = |zone: Option<&str>| floor.dwellings.iter().filter(|card| zone.is_none_or(|zone| card.zone == zone)).map(|card| card.beds).sum::<u32>();
     if beds(None) != bounds.beds { check.problems.borrow_mut().push(format!("{part}: its dwellings have {} beds; the request asks for exactly {}", beds(None), bounds.beds)); }
     for (zone, least) in bounds.beds_in { if beds(Some(zone)) < *least { check.problems.borrow_mut().push(format!("{part}: {} of the new beds are in {zone}; at least {least}", beds(Some(zone)))); } }
+    if number >= 4 && !floor.dwellings.iter().any(|card| card.rung == Tenure::Lease && card.beds == 6 && card.features.iter().any(|feature| feature == "kitchen") && card.features.iter().any(|feature| matches!(feature.as_str(), "forge" | "cellar"))) { check.problems.borrow_mut().push(format!("{part}: no six-bed lease has a kitchen and a forge or cellar for a guild hall")); }
 }
 
 /// What is already imported still finds what it names: a key its creature and the part
@@ -849,6 +903,20 @@ mod tests {
     fn checked(parts: &[Part]) -> Checked { let have = shipped(); check(parts, &have.arsenal, &have.tree, &have.authored, &have.world, &have.own) }
 
     #[test]
+    fn upper_floor_scales_keep_their_own_prices_and_level_bands() {
+        for (floor, top, price, band) in [
+            (4, 23, (614, 768), (21, 24)), (5, 27, (983, 1229), (25, 28)),
+            (6, 31, (1573, 1966), (29, 32)), (7, 35, (2517, 3146), (33, 36)),
+            (8, 39, (4027, 5033), (37, 40)), (9, 43, (6442, 8053), (41, 44)),
+            (10, 48, (10308, 12885), (46, 49)),
+        ] {
+            let bounds = bounds(floor).unwrap_or_else(|| panic!("floor {floor} has bounds"));
+            assert_eq!((bounds.top, bounds.shop_price, bounds.deep_band), (top, price, band));
+            assert_eq!(bounds.beds, 42);
+        }
+    }
+
+    #[test]
     fn the_pack_as_imported_passes_and_the_pack_as_received_names_what_was_mended() {
         let passed = checked(&pack("corrected"));
         assert_eq!(passed.problems, Vec::<String>::new());
@@ -916,4 +984,42 @@ mod tests {
         other.describe = copied;
         assert!(checked(&parts).problems.iter().any(|problem| problem.contains("its describe is a near-copy of the describe of dwelling the-blue-vein-room")));
     }
+    #[test]
+    fn upper_floor_cards_keep_their_shelf_gates_and_missing_weapon_counts() {
+        let crate::pack::Pack::Arsenal(arsenal, original) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("arsenal and upper frontier") };
+        let reading = crate::import::Reading::whole(&root().join("content")).unwrap();
+        let world = a2_cardinal::compile(reading.path()).unwrap();
+        let tree = Inventory::of(&world, &a2_cardinal::battle::compile_battle_unlocked(reading.path()).unwrap().0);
+        let own = crate::import::brought(reading.path(), crate::import::owns).unwrap();
+        let authored = tree.clone().without(&own);
+        let problems = |parts: &[Part]| check(parts, &arsenal, &tree, &authored, &world, &own).problems;
+        assert_eq!((original.len(), original.iter().map(|part| part.cards.len()).sum::<usize>()), (21, 716));
+        assert!(problems(&original).is_empty(), "{:#?}", problems(&original));
+        let mut parts = original.clone();
+        for card in parts.iter_mut().flat_map(|part| &mut part.cards) {
+            match card {
+                Card::Zone(card) if card.floor == 4 => card.encounters[0].count_max = 5,
+                Card::Boss(card) if card.floor == 4 => card.phases[0].pattern = "Opening Measure".to_owned(),
+                Card::Dwelling(card) if card.floor == 4 => card.features.retain(|feature| feature != "kitchen"),
+                Card::Remedy(card) if card.id == "dust-eye-wash" => card.treats = None,
+                Card::Remedy(card) if card.id == "karn-nerve-draught" => card.id = "blackland-draught".to_owned(),
+                Card::Monster(card) if card.floor == 9 => card.natural_weapons[0].weapon_type = "katana".to_owned(),
+                _ => {}
+            }
+        }
+        parts.iter_mut().find(|part| part.part == "floor-10-country").unwrap().cards.retain(|card| !matches!(card, Card::Weapon(card) if card.weapon_type == "war-pick"));
+        let found = problems(&parts);
+        for expected in ["within 1..4", "keeps a generic draft name", "no six-bed lease", "eye wash treats smoke-blind", "weapon type `katana` is not one of the request's", "has 8 weapon cards; the request asks for 9", "remedy blackland-draught: the id is already a item's"] {
+            assert!(found.iter().any(|problem| problem.contains(expected)), "wanted {expected} among {found:#?}");
+        }
+        // A received run may cover the lower or upper stage by itself; each floor still owes all three parts.
+        for band in [4..=6, 7..=10] {
+            let selected: Vec<Part> = original.iter().filter(|part| part_of(&part.part).is_some_and(|(floor, _)| band.contains(&floor))).cloned().collect();
+            assert!(problems(&selected).is_empty(), "{:#?}", problems(&selected));
+        }
+        let mut incomplete = original;
+        incomplete.retain(|part| part.part != "floor-07-places");
+        assert!(problems(&incomplete).iter().any(|problem| problem == "floor-07-places: the part is missing"));
+    }
+
 }

@@ -1,44 +1,62 @@
 // Imported from content cards.
-// Castle Constrictor. Castle Constrictor belongs to the serpent family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Castle Constrictor. Castle Constrictor is a broad castle snake with dull green scales and a scarred jaw whose a diagonal scar across the first three body rings can be seen in Thousand Snake Castle. The gallery coil is its answer to a nearby fighter.
 
 world {
     monster "Castle Constrictor" {
         level 46
-        col-min 3436
-        col-max 6872
-        drop "Castle Rivet" chance=650 quantity=1
+        col-min 3490
+        col-max 3770
+        drop "White-Coil Fang" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "kagachi-blade-back"
-    cue "kagachi-hips-open"
+    cue "castle-constrictor-opening-sign"
+    cue "castle-constrictor-strike-showing"
+    cue "castle-constrictor-second-shift"
 
-    // banner-line cleave
-    ability "kagachi-banner-cleave" tags="melee area edged natural" {
-        intent "damage" "area"
-        phases startup=22 resolve=3 recovery=34
-        cost stamina=15
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1450 accuracy=-2 channel="slash" {
+    // Castle Constrictor pushes down a gallery and catches a shield bearer in its coils.
+    ability "castle-constrictor-gallery-coil" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="kagachi-blade-back" specificity=1
-        telegraph at=14 cue="kagachi-hips-open" specificity=3
+        telegraph at=0 cue="castle-constrictor-opening-sign" specificity=1
+        telegraph at=9 cue="castle-constrictor-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "castle-constrictor-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "kagachi-banner-cleave"
+    // Castle Constrictor keeps its head low and forces the line backward with its whole body.
+    ability "castle-constrictor-body-line-press" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="castle-constrictor-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
     }
 
-    equipment "castle-constrictor-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "castle-constrictor-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "castle-constrictor-gallery-coil"
+        grants "castle-constrictor-body-line-press"
+    }
+
+    equipment "castle-constrictor-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -46,33 +64,35 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch kagachi banner cleave: its late tell is the safest moment to commit a dodge or counter.
+    // Keep Thousand Snake Castle behind you and watch a diagonal scar across the first three body rings; its movement is the last safe cue for the gallery coil.
     species "castle-constrictor" body="serpent" doctrine="bold" bulk=1100 tags="serpent bruiser" mirrors-monster="Castle Constrictor" {
-        attribute "might" 15
-        attribute "agility" 13
+        attribute "might" 14
+        attribute "agility" 10
         attribute "endurance" 13
-        attribute "perception" 13
+        attribute "perception" 7
         attribute "experience" 20
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        natural "castle-constrictor-fangs"
-        natural "castle-constrictor-tail"
+        natural "castle-constrictor-weapon-1"
+        natural "castle-constrictor-weapon-2"
         natural "castle-constrictor-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "kagachi-blade-back" "the katana held far behind the right shoulder"
-    term "cue" "kagachi-hips-open" "the hips opening into a broad horizontal line"
-    term "ability" "kagachi-banner-cleave" "banner-line cleave"
-    term "equipment" "castle-constrictor-fangs" "fangs"
-    term "equipment" "castle-constrictor-tail" "tail"
+    term "cue" "castle-constrictor-opening-sign" "a diagonal scar across the first three body rings"
+    term "cue" "castle-constrictor-strike-showing" "gallery coil"
+    term "cue" "castle-constrictor-second-shift" "the castle constrictor shifting toward thousand snake castle"
+    term "ability" "castle-constrictor-gallery-coil" "gallery coil"
+    term "ability" "castle-constrictor-body-line-press" "body line press"
+    term "equipment" "castle-constrictor-weapon-1" "jaws"
+    term "equipment" "castle-constrictor-weapon-2" "tail"
     term "species" "castle-constrictor" "castle constrictor" plural="castle constrictors"
 }

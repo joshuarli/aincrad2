@@ -1,63 +1,78 @@
 // Imported from content cards.
-// Reed Fishman. Reed Fishman belongs to the fishman family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Reed Fishman. Reed Fishman is a small fish-man with dull green scales and a short boat hook and ranges through Canal Reach. Its round gill slits that open wide in the warm rain is usually seen before the towpath hook begins.
 
 world {
     monster "Reed Fishman" {
         level 18
-        col-min 204
+        col-min 240
         col-max 408
-        drop "Marsh Serpent Scale" chance=650 quantity=1
-        drop "Fishman Cord" chance=250 quantity=1
+        drop "Fishman Cord" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "fishman-pole-low"
-    cue "fishman-hips-turn"
+    cue "reed-fishman-opening-sign"
+    cue "reed-fishman-strike-showing"
+    cue "reed-fishman-second-shift"
 
-    // polearm water sweep
-    ability "fishman-pole-sweep" tags="melee area blunt natural" {
+    // Reed Fishman plants the hook across a towpath and jabs at whoever tries to pass.
+    ability "reed-fishman-towpath-hook" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="reed-fishman-opening-sign" specificity=1
+        telegraph at=9 cue="reed-fishman-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Reed Fishman steps into the water with its blade low and rises beside the last fighter.
+    ability "reed-fishman-waterline-rise" tags="melee area edged natural" {
         intent "damage" "area"
-        phases startup=16 resolve=3 recovery=25
-        cost stamina=12
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1250 accuracy=-2 channel="blunt" {
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=29
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="fishman-pole-low" specificity=1
-        telegraph at=10 cue="fishman-hips-turn" specificity=3
+        telegraph at=0 cue="reed-fishman-second-shift" specificity=1
         interrupt by="stagger"
-        cooldown 300
+        cooldown 260
     }
 
-    equipment "reed-fishman-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+    equipment "reed-fishman-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="spear" power=4 channel="pierce" penetration=220 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
-        grants "fishman-pole-sweep"
+        grants "reed-fishman-towpath-hook"
+        grants "reed-fishman-waterline-rise"
     }
 
-    // Watch fishman pole sweep: its late tell is the safest moment to commit a dodge or counter.
-    species "reed-fishman" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Reed Fishman" {
-        attribute "might" 10
-        attribute "agility" 12
-        attribute "endurance" 10
-        attribute "perception" 11
+    // The first warning is a change in round gill slits that open wide in the warm rain; dodge toward Canal Reach before the towpath hook lands.
+    species "reed-fishman" body="humanoid" doctrine="vanguard" bulk=920 tags="humanoid guardian" mirrors-monster="Reed Fishman" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 18
-        attribute "will" 10
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "reed-fishman-blade"
-        carries "floodgate-buckler"
+        carries "reed-fishman-weapon-1"
+        carries "shell-lamellar"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "fishman-pole-low" "the polearm lowering parallel to the water"
-    term "cue" "fishman-hips-turn" "the hips beginning a broad turn"
-    term "ability" "fishman-pole-sweep" "polearm water sweep"
-    term "equipment" "reed-fishman-blade" "weapon"
+    term "cue" "reed-fishman-opening-sign" "round gill slits that open wide in the warm rain"
+    term "cue" "reed-fishman-strike-showing" "towpath hook"
+    term "cue" "reed-fishman-second-shift" "the reed fishman shifting toward canal reach"
+    term "ability" "reed-fishman-towpath-hook" "towpath hook"
+    term "ability" "reed-fishman-waterline-rise" "waterline rise"
+    term "equipment" "reed-fishman-weapon-1" "spear"
     term "species" "reed-fishman" "reed fishman" plural="reed fishmen"
 }

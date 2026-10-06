@@ -1,73 +1,89 @@
 // Imported from content cards.
-// Razor Kite. Razor Kite belongs to the bird family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Razor Kite. Razor Kite is a narrow kite with a black hooked beak and a pale forked tail and ranges through Split Ravine. Its a missing feather near the right wing tip is usually seen before the right wing rake begins.
 
 world {
     monster "Razor Kite" {
         level 28
-        col-min 524
-        col-max 1048
-        drop "Redscale Plate" chance=650 quantity=1
-        drop "Warden Joint Pin" chance=250 quantity=1
+        col-min 554
+        col-max 754
+        drop "Cliff Vulture Quill" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "warden-block-forward"
-    cue "warden-knee-bends"
+    cue "razor-kite-opening-sign"
+    cue "razor-kite-strike-showing"
+    cue "razor-kite-second-shift"
 
-    // block shield push
-    ability "warden-block-push" tags="melee heavy blunt natural" {
+    // Razor Kite drops behind the last traveler and rakes with its right wing edge.
+    ability "razor-kite-right-wing-rake" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=21 resolve=2 recovery=31
-        cost stamina=13
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2500 channel="blunt" {
-            on-hit {
-                effect "push" bands=1
-                effect "apply-status" "off-balance" ticks=27
-            }
-        }
-        telegraph at=0 cue="warden-block-forward" specificity=2
-        telegraph at=13 cue="warden-knee-bends" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="razor-kite-opening-sign" specificity=1
+        telegraph at=9 cue="razor-kite-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "razor-kite-beak" slot="jaws" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "warden-block-push"
+    // Razor Kite turns in the crosswind and cuts low across two quarry steps.
+    ability "razor-kite-crosswind-cut" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="razor-kite-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "razor-kite-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "razor-kite-right-wing-rake"
+        grants "razor-kite-crosswind-cut"
+    }
+
+    equipment "razor-kite-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "razor-kite-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 
-    // Watch warden block push: its late tell is the safest moment to commit a dodge or counter.
-    species "razor-kite" body="bird" doctrine="cautious" bulk=500 tags="bird skirmisher" mirrors-monster="Razor Kite" {
+    // A gap near its right wingtip turns edge-on as the kite drops behind the last traveler.
+    species "razor-kite" body="bird" doctrine="wolf-pack" bulk=620 tags="bird packhunter" mirrors-monster="Razor Kite" {
         attribute "might" 11
-        attribute "agility" 13
+        attribute "agility" 10
         attribute "endurance" 11
-        attribute "perception" 12
+        attribute "perception" 8
         attribute "experience" 20
         attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
-        natural "razor-kite-beak"
+        natural "razor-kite-weapon-1"
+        natural "razor-kite-weapon-2"
         natural "razor-kite-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "warden-block-forward" "the square forearm block turning flat toward the target"
-    term "cue" "warden-knee-bends" "one stone knee bending for the drive"
-    term "ability" "warden-block-push" "block shield push"
-    term "equipment" "razor-kite-beak" "beak"
+    term "cue" "razor-kite-opening-sign" "a missing feather near the right wing tip"
+    term "cue" "razor-kite-strike-showing" "right-wing rake"
+    term "cue" "razor-kite-second-shift" "the razor kite shifting toward split ravine"
+    term "ability" "razor-kite-right-wing-rake" "right wing rake"
+    term "ability" "razor-kite-crosswind-cut" "crosswind cut"
+    term "equipment" "razor-kite-weapon-1" "beak"
+    term "equipment" "razor-kite-weapon-2" "claws"
     term "species" "razor-kite" "razor kite" plural="razor kites"
 }

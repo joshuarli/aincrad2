@@ -1,44 +1,57 @@
 // Imported from content cards.
-// Bark Viper. Bark Viper belongs to the serpent family of Floor 8. Its movement and equipment fit the floor rather than appearing outside it.
+// Bark Viper. Bark Viper is a short viper whose rough scales resemble split bark whose a dark V mark between the eyes can be seen in Flooded Roots. The knot hole snap is its answer to a nearby fighter.
 
 world {
     monster "Bark Viper" {
         level 37
-        col-min 1342
-        col-max 2684
-        drop "Resin Shell" chance=650 quantity=1
+        col-min 1372
+        col-max 1572
+        drop "Tree Serpent Scale" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "orun-fists-together"
-    cue "orun-knees-drop"
+    cue "bark-viper-opening-sign"
+    cue "bark-viper-strike-showing"
+    cue "bark-viper-second-shift"
 
-    // branch-shaking groundbeat
-    ability "orun-groundbeat" tags="melee area blunt natural" {
-        intent "damage" "area"
-        phases startup=26 resolve=3 recovery=38
-        cost stamina=16
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1300 accuracy=-5 channel="blunt" {
+    // Bark Viper waits in a knot hole and snaps at the first hand placed inside.
+    ability "bark-viper-knot-hole-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=58
+                effect "apply-status" "poisoned" ticks=22
             }
         }
-        telegraph at=0 cue="orun-fists-together" specificity=2
-        telegraph at=17 cue="orun-knees-drop" specificity=3
+        telegraph at=0 cue="bark-viper-opening-sign" specificity=1
+        telegraph at=9 cue="bark-viper-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "bark-viper-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "orun-groundbeat"
+    // Bark Viper turns its patterned back toward a blade and slides down the trunk.
+    ability "bark-viper-bark-side-slide" tags="melee counter pointed natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="bark-viper-second-shift" specificity=1
+        cooldown 180
     }
 
-    equipment "bark-viper-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "bark-viper-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bark-viper-knot-hole-snap"
+        grants "bark-viper-bark-side-slide"
+    }
+
+    equipment "bark-viper-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -46,33 +59,35 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 4
-            protection "blunt" 4
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch orun groundbeat: its late tell is the safest moment to commit a dodge or counter.
-    species "bark-viper" body="serpent" doctrine="cautious" bulk=1100 tags="serpent ambusher" mirrors-monster="Bark Viper" {
-        attribute "might" 12
-        attribute "agility" 14
+    // A dark V between the eyes appears in the knot hole just before the viper snaps at your hand.
+    species "bark-viper" body="serpent" doctrine="guard-when-low" bulk=1100 tags="serpent guardian" mirrors-monster="Bark Viper" {
+        attribute "might" 13
+        attribute "agility" 12
         attribute "endurance" 12
-        attribute "perception" 13
+        attribute "perception" 8
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "bark-viper-fangs"
-        natural "bark-viper-tail"
+        natural "bark-viper-weapon-1"
+        natural "bark-viper-weapon-2"
         natural "bark-viper-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "orun-fists-together" "both fists drawing together above the head"
-    term "cue" "orun-knees-drop" "the great ape dropping onto bent knees"
-    term "ability" "orun-groundbeat" "branch-shaking groundbeat"
-    term "equipment" "bark-viper-fangs" "fangs"
-    term "equipment" "bark-viper-tail" "tail"
+    term "cue" "bark-viper-opening-sign" "a dark V mark between the eyes"
+    term "cue" "bark-viper-strike-showing" "knot-hole snap"
+    term "cue" "bark-viper-second-shift" "the bark viper shifting toward flooded roots"
+    term "ability" "bark-viper-knot-hole-snap" "knot hole snap"
+    term "ability" "bark-viper-bark-side-slide" "bark side slide"
+    term "equipment" "bark-viper-weapon-1" "jaws"
+    term "equipment" "bark-viper-weapon-2" "tail"
     term "species" "bark-viper" "bark viper" plural="bark vipers"
 }

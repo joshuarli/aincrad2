@@ -1,72 +1,87 @@
 // Imported from content cards.
-// Iron-Jaw Hound. Iron-Jaw Hound belongs to the hound family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Iron-Jaw Hound. Iron Jaw Hound, a heavy hound with iron-dark teeth and a short neck, keeps to Basalt Steps. Look for a pale scar from nose to right ear before its shield rim clamp reaches the path.
 
 world {
     monster "Iron-Jaw Hound" {
         level 39
-        col-min 2148
-        col-max 4296
-        drop "Black Hound Hide" chance=650 quantity=1
-        drop "Iron-Jaw Fang" chance=500 quantity=1
+        col-min 2190
+        col-max 2430
+        drop "Iron-Jaw Fang" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "wyvern-banks-high"
-    cue "wyvern-talons-forward"
+    cue "iron-jaw-hound-opening-sign"
+    cue "iron-jaw-hound-strike-showing"
+    cue "iron-jaw-hound-second-shift"
 
-    // cliff dive
-    ability "wyvern-cliff-dive" tags="melee heavy pointed natural" {
+    // Iron Jaw Hound sets its jaw on a shield rim and drives forward with both hind legs.
+    ability "iron-jaw-hound-shield-rim-clamp" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=23 resolve=2 recovery=34
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2800 channel="pierce" {
-            on-hit {
-                effect "apply-status" "staggered" ticks=10
-            }
-        }
-        telegraph at=0 cue="wyvern-banks-high" specificity=1
-        telegraph at=14 cue="wyvern-talons-forward" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="iron-jaw-hound-opening-sign" specificity=1
+        telegraph at=9 cue="iron-jaw-hound-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "iron-jaw-hound-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "wyvern-cliff-dive"
+    // Iron Jaw Hound closes on the wrist above a dropped shield and will not release.
+    ability "iron-jaw-hound-right-ear-bite" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="iron-jaw-hound-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "iron-jaw-hound-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "iron-jaw-hound-shield-rim-clamp"
+        grants "iron-jaw-hound-right-ear-bite"
     }
 
     equipment "iron-jaw-hound-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // Watch wyvern cliff dive: its late tell is the safest moment to commit a dodge or counter.
-    species "iron-jaw-hound" body="quadruped" doctrine="bold" bulk=900 tags="quadruped bruiser" mirrors-monster="Iron-Jaw Hound" {
-        attribute "might" 14
+    // The Iron Jaw Hound does not need a roar: a pale scar from nose to right ear turns toward you before the shield rim clamp starts.
+    species "iron-jaw-hound" body="quadruped" doctrine="bold" bulk=980 tags="beast quadruped bruiser" mirrors-monster="Iron-Jaw Hound" {
+        attribute "might" 13
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 12
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        natural "iron-jaw-hound-jaws"
+        natural "iron-jaw-hound-weapon-1"
         natural "iron-jaw-hound-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "wyvern-banks-high" "the wyvern banking sharply above the ridge"
-    term "cue" "wyvern-talons-forward" "both talons extending ahead of the breast"
-    term "ability" "wyvern-cliff-dive" "cliff dive"
-    term "equipment" "iron-jaw-hound-jaws" "jaws"
-    term "species" "iron-jaw-hound" "iron-jaw hound" plural="iron-jaw hounds"
+    term "cue" "iron-jaw-hound-opening-sign" "a pale scar from nose to right ear"
+    term "cue" "iron-jaw-hound-strike-showing" "shield-rim clamp"
+    term "cue" "iron-jaw-hound-second-shift" "the iron jaw hound shifting toward basalt steps"
+    term "ability" "iron-jaw-hound-shield-rim-clamp" "shield rim clamp"
+    term "ability" "iron-jaw-hound-right-ear-bite" "right ear bite"
+    term "equipment" "iron-jaw-hound-weapon-1" "jaws"
+    term "species" "iron-jaw-hound" "iron-jaw hound" plural="iron jaw hounds"
 }

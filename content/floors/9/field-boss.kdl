@@ -1,0 +1,205 @@
+// Imported from content cards.
+// Blackfang Wyvern, the field boss of floor 9, whose fall opens the way into its labyrinth. Blackfang Wyvern is a ridge hunter with a hard beak and one torn wing edge. Frost gathered on the queen road is scratched away in a straight line below its perch.
+
+world {
+    pattern "Paved Road Dive" {
+    }
+
+    pattern "Keel and Claw" {
+    }
+
+    pattern "The Right Wing Pass" {
+    }
+
+    boss "Blackfang Wyvern" {
+        location "Queen's Way"
+        sentinel "Crag Wyvern"
+        reward "Blackfang Wing Pick"
+        recommended-power 6880
+        xp 2000
+        col 27520
+        raid-min-level 39
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Paved Road Dive" hp=3784
+        phase 2 below-hp=450 pattern="Keel and Claw" hp=3096
+    }
+}
+
+battle {
+    cue "blackfang-wyvern-roadward-beak-drop-first-sign"
+    cue "blackfang-wyvern-roadward-beak-drop-tell-clear"
+    cue "blackfang-wyvern-wall-side-wing-rake-first-sign"
+    cue "blackfang-wyvern-wall-side-wing-rake-tell-clear"
+    cue "blackfang-wyvern-frost-mark-turn-first-sign"
+    cue "blackfang-wyvern-frost-mark-turn-tell-clear"
+    cue "blackfang-wyvern-paved-road-charge-first-sign"
+    cue "blackfang-wyvern-paved-road-charge-tell-clear"
+    cue "blackfang-wyvern-false-right-wing-pass-tell-clear"
+
+    // The roadward beak drop begins as Blackfang Wyvern sets its right wing against the nearest stone edge and drives forward within the hidden queen road, frost marks and black stone fall.
+    ability "blackfang-wyvern-roadward-beak-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="blackfang-wyvern-roadward-beak-drop-first-sign" specificity=1
+        telegraph at=9 cue="blackfang-wyvern-roadward-beak-drop-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dragging a wing edge along the wall, the wyvern rakes a guard with its points and drives them toward the fallen stones.
+    ability "blackfang-wyvern-wall-side-wing-rake" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="blackfang-wyvern-wall-side-wing-rake-first-sign" specificity=1
+        telegraph at=23 cue="blackfang-wyvern-wall-side-wing-rake-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // The wing turns toward the road's far frost marks as the beak stabs along a changed line.
+    ability "blackfang-wyvern-frost-mark-turn" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="pierce"
+        telegraph at=0 cue="blackfang-wyvern-frost-mark-turn-first-sign" specificity=1
+        telegraph at=11 cue="blackfang-wyvern-frost-mark-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Grit jumps beneath the wing before the wyvern charges the paved stretch; its pointed body edges catch the nearby line and disturb their footing.
+    ability "blackfang-wyvern-paved-road-charge" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="blackfang-wyvern-paved-road-charge-first-sign" specificity=1
+        telegraph at=17 cue="blackfang-wyvern-paved-road-charge-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The false wing pass uses the same wallward fold, then drops low into a pointed sweep across one fighter instead of the beak drop.
+    ability "blackfang-wyvern-false-right-wing-pass" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="blackfang-wyvern-roadward-beak-drop-first-sign" specificity=1
+        telegraph at=9 cue="blackfang-wyvern-false-right-wing-pass-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "blackfang-wyvern-weapon-1" slot="jaws" natural=#true {
+        weapon family="beak" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "blackfang-wyvern-roadward-beak-drop"
+        grants "blackfang-wyvern-wall-side-wing-rake"
+        grants "blackfang-wyvern-frost-mark-turn"
+        grants "blackfang-wyvern-paved-road-charge"
+        grants "blackfang-wyvern-false-right-wing-pass"
+    }
+
+    equipment "blackfang-wyvern-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "blackfang-wyvern-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A folded right wing against the wall precedes the beak pass; a spread wing means the road is blocked.
+    species "blackfang-wyvern" body="bird" doctrine="bold" bulk=3900 tags="bird boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3333
+        scale "blood" 2499
+        scale "shock" 1666
+        scale "poise" 1666
+        natural "blackfang-wyvern-weapon-1"
+        natural "blackfang-wyvern-weapon-2"
+        natural "blackfang-wyvern-hide"
+        ability "advance"
+    }
+
+    // Drops onto the clear road and strikes the foremost raider before taking the wall-side perch.
+    doctrine "blackfang-wyvern-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="blackfang-wyvern-wall-side-wing-rake" target="highest(threat)"
+        rule do="blackfang-wyvern-roadward-beak-drop" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Keeps its right wing close and attacks with beak and claws from the hidden road bend.
+    doctrine "blackfang-wyvern-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="blackfang-wyvern-frost-mark-turn" target="highest(threat)"
+        rule do="blackfang-wyvern-paved-road-charge"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Blackfang Wyvern" species="blackfang-wyvern" sentinel="crag-wyvern" {
+        phase below=1000 doctrine="blackfang-wyvern-phase-1"
+        phase below=450 doctrine="blackfang-wyvern-phase-2" adds=1 status="berserk"
+        pattern "Paved Road Dive" tag="paved-road-dive"
+        pattern "Keel and Claw" tag="keel-and-claw"
+        pattern "The Right Wing Pass" tag="the-right-wing-pass"
+        drop part="right-wing" item="Blackfang Keelbone"
+    }
+}
+
+text {
+    term "cue" "blackfang-wyvern-roadward-beak-drop-first-sign" "the right wing folding against the basalt wall"
+    term "cue" "blackfang-wyvern-roadward-beak-drop-tell-clear" "roadward beak drop"
+    term "cue" "blackfang-wyvern-wall-side-wing-rake-first-sign" "the right wing dragging across the hidden queen road, frost marks and black stone fall"
+    term "cue" "blackfang-wyvern-wall-side-wing-rake-tell-clear" "wall side wing rake"
+    term "cue" "blackfang-wyvern-frost-mark-turn-first-sign" "the right wing turning toward the far side of the hidden queen road, frost marks and black stone fall"
+    term "cue" "blackfang-wyvern-frost-mark-turn-tell-clear" "frost mark turn"
+    term "cue" "blackfang-wyvern-paved-road-charge-first-sign" "loose grit lifting beside the right wing in the hidden queen road, frost marks and black stone fall"
+    term "cue" "blackfang-wyvern-paved-road-charge-tell-clear" "paved road charge"
+    term "cue" "blackfang-wyvern-false-right-wing-pass-tell-clear" "false right wing pass"
+    term "ability" "blackfang-wyvern-roadward-beak-drop" "roadward beak drop"
+    term "ability" "blackfang-wyvern-wall-side-wing-rake" "wall side wing rake"
+    term "ability" "blackfang-wyvern-frost-mark-turn" "frost mark turn"
+    term "ability" "blackfang-wyvern-paved-road-charge" "paved road charge"
+    term "ability" "blackfang-wyvern-false-right-wing-pass" "false right wing pass"
+    term "equipment" "blackfang-wyvern-weapon-1" "beak"
+    term "equipment" "blackfang-wyvern-weapon-2" "claws"
+    term "species" "blackfang-wyvern" "blackfang wyvern" plural="blackfang wyverns"
+}

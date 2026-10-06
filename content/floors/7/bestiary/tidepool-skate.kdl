@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Tidepool Skate. Tidepool Skate is a broad ray with a rough back and a narrow tail spine, distinguished by two pale circles near the gill slits. A first encounter in Wyrm Labyrinth usually begins at the gill circle sting.
+
+world {
+    monster "Tidepool Skate" {
+        level 35
+        col-min 880
+        col-max 1120
+        drop "Crocodile Tooth" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "tidepool-skate-opening-sign"
+    cue "tidepool-skate-strike-showing"
+    cue "tidepool-skate-second-shift"
+
+    // Tidepool Skate lies under a shallow sheet of water and shocks the first hand that touches it.
+    ability "tidepool-skate-gill-circle-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="tidepool-skate-opening-sign" specificity=1
+        telegraph at=9 cue="tidepool-skate-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Tidepool Skate beats its fins against the pool floor to cloud the water around a wounded fish.
+    ability "tidepool-skate-pool-floor-fin-beat" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=25
+        cost stamina=13
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 accuracy=2 channel="slash"
+        telegraph at=0 cue="tidepool-skate-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "tidepool-skate-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "tidepool-skate-gill-circle-sting"
+        grants "tidepool-skate-pool-floor-fin-beat"
+    }
+
+    equipment "tidepool-skate-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "tidepool-skate-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Pale circles beside the gill slits turn toward the passage before the skate stings.
+    species "tidepool-skate" body="fish" doctrine="support" bulk=700 tags="beast fish skirmisher" mirrors-monster="Tidepool Skate" {
+        attribute "might" 12
+        attribute "agility" 8
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tidepool-skate-weapon-1"
+        natural "tidepool-skate-weapon-2"
+        natural "tidepool-skate-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tidepool-skate-opening-sign" "two pale circles near the gill slits"
+    term "cue" "tidepool-skate-strike-showing" "gill-circle sting"
+    term "cue" "tidepool-skate-second-shift" "the tidepool skate shifting toward wyrm labyrinth"
+    term "ability" "tidepool-skate-gill-circle-sting" "gill circle sting"
+    term "ability" "tidepool-skate-pool-floor-fin-beat" "pool floor fin beat"
+    term "equipment" "tidepool-skate-weapon-1" "jaws"
+    term "equipment" "tidepool-skate-weapon-2" "tail"
+    term "species" "tidepool-skate" "tidepool skate" plural="tidepool skates"
+}

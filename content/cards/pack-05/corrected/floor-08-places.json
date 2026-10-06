@@ -1,0 +1,895 @@
+{
+  "part": "floor-08-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "black-crown-tree",
+      "name": "Black Crown Tree",
+      "floor": 8,
+      "labyrinth": "black-crown-tree",
+      "order": 1,
+      "level_min": 37,
+      "level_max": 39,
+      "stair_difficulty": 410,
+      "barred_by": "silk-matron",
+      "describe": "The first hollow chamber rises around a living root whose bark has been worn smooth by palms. Rain falls through a hole far above.",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "encounters": [
+        {
+          "monster": "branch-ape",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 34
+        },
+        {
+          "monster": "red-faced-ape",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "ironarm-ape",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "hollow-trunk-iron-box"
+      ],
+      "holds": "The root forks around a hidden stair, but the right fork is slick with resin and should be crossed only from its broad side."
+    },
+    {
+      "card": "level",
+      "id": "black-crown-tree-level-2",
+      "name": "Black Crown Tree Level 2",
+      "floor": 8,
+      "labyrinth": "black-crown-tree",
+      "order": 2,
+      "level_min": 37,
+      "level_max": 39,
+      "stair_difficulty": 450,
+      "barred_by": null,
+      "describe": "A hanging bridge joins two branches across a dark drop. Its middle plank has been replaced with pale wood that bends more than the others.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "resin-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "saw-wing-cicada",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "bridge-mantis",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "black-crown-cloth-case"
+      ],
+      "holds": "The pale plank covers a rope loop attached to the next stair; finding it prevents a search along the exposed outer rail."
+    },
+    {
+      "card": "level",
+      "id": "black-crown-tree-level-3",
+      "name": "Black Crown Tree Level 3",
+      "floor": 8,
+      "labyrinth": "black-crown-tree",
+      "order": 3,
+      "level_min": 38,
+      "level_max": 40,
+      "stair_difficulty": 490,
+      "barred_by": null,
+      "describe": "The third room is a flooded bowl at the meeting of three roots. A dead leaf turns slowly in a quiet eddy under the ceiling.",
+      "ground": [
+        "deep-water",
+        "wooded"
+      ],
+      "encounters": [
+        {
+          "monster": "green-tree-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "ringed-tree-serpent",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        },
+        {
+          "monster": "bark-viper",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "trunk-wedge-chest"
+      ],
+      "holds": "The eddy stops above a dry knot-hole where a party can stand without drawing the creatures beneath the water."
+    },
+    {
+      "card": "level",
+      "id": "black-crown-tree-level-4",
+      "name": "Black Crown Tree Level 4",
+      "floor": 8,
+      "labyrinth": "black-crown-tree",
+      "order": 4,
+      "level_min": 38,
+      "level_max": 40,
+      "stair_difficulty": 530,
+      "barred_by": null,
+      "describe": "A trunk shelf runs around a central hollow, with nests built into the upper curve. The wood gives a low hollow knock when struck.",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "canopy-hornbill",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "root-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "silk-spool-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "trunk-keeper-s-store"
+      ],
+      "holds": "A section of bark below the lowest nest lifts away and reveals a stair cut between living and dead wood."
+    },
+    {
+      "card": "level",
+      "id": "black-crown-tree-level-5",
+      "name": "Black Crown Tree Level 5",
+      "floor": 8,
+      "labyrinth": "black-crown-tree",
+      "order": 5,
+      "level_min": 38,
+      "level_max": 40,
+      "stair_difficulty": 570,
+      "barred_by": null,
+      "describe": "The fifth level climbs through a charred trunk cavity, where old resin has hardened into clear steps. Small wings click behind the bark.",
+      "ground": [
+        "dark",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "resin-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "silk-spool-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "black-crown-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "the-inner-bough-box"
+      ],
+      "holds": "The clear resin steps hold weight if crossed one at a time; the darker shelf beside them breaks into the hollow below."
+    },
+    {
+      "card": "level",
+      "id": "black-crown-tree-level-6",
+      "name": "Black Crown Tree Level 6",
+      "floor": 8,
+      "labyrinth": "black-crown-tree",
+      "order": 6,
+      "level_min": 38,
+      "level_max": 40,
+      "stair_difficulty": 610,
+      "barred_by": null,
+      "describe": "At the crown, five limbs meet around a live column with sap moving beneath its skin. The boughs tremble though no wind reaches them.",
+      "ground": [
+        "heights",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "bridge-mantis",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "root-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "black-crown-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair to the crown heart follows the limb with the newest cut marks, not the broadest path across the chamber."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "canopy-road",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "note": "The limb is broad but exposed, and rain runs off its bark in narrow streams that leave the center slick."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bridge-grove",
+      "ground": [
+        "narrow",
+        "heights",
+        "wooded"
+      ],
+      "note": "The bridge rails are low and flexible; a fall clears the branch line before a fighter can regain footing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "flooded-roots",
+      "ground": [
+        "deep-water",
+        "wooded",
+        "narrow"
+      ],
+      "note": "Root arches hide the channel edges, and the water is too deep to stand in where the current passes between trunks."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "resin-glade",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "Sticky resin catches a sole beside each tree, while warm rain keeps the glade floor soft around the roots."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "hollow-trunk",
+      "ground": [
+        "dark",
+        "narrow",
+        "heights"
+      ],
+      "note": "The inner shelves are uneven and steep, with enough height beneath each one for a fall to end in flooded roots."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "high-nest",
+      "ground": [
+        "heights",
+        "wooded"
+      ],
+      "note": "The platform moves underfoot in the high wind, and its only approach is a narrow ladder of living branches."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 8,
+      "of": [
+        {
+          "creature": "branch-ape",
+          "kinds": [
+            "giant",
+            "beast"
+          ]
+        },
+        {
+          "creature": "red-faced-ape",
+          "kinds": [
+            "giant",
+            "beast"
+          ]
+        },
+        {
+          "creature": "ironarm-ape",
+          "kinds": [
+            "giant",
+            "beast"
+          ]
+        },
+        {
+          "creature": "resin-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "saw-wing-cicada",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "bridge-mantis",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "green-tree-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "ringed-tree-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "bark-viper",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "canopy-hornbill",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "root-turtle",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "silk-spool-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "black-crown-centipede",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "silk-matron",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "orun-the-canopy-king",
+          "kinds": [
+            "giant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "venom-leaf-paste",
+      "name": "Venom-Leaf Paste",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Flood fern tips are crushed into Venom Leaf Paste until their sharp taste fills the pad. It ends poisoning and wards off a fresh dose for 900 ticks, but a broken bone remains broken.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 900,
+      "price": 2684,
+      "sold_by": [
+        "frieven-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 315,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "flood-fern-tips",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "bridgewalker-tonic",
+      "name": "Bridgewalker Tonic",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "The warmth from Bridgewalker Tonic lasts 600 ticks and gives hasted. It is a tonic, not a draught for lost vitality.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 3355,
+      "sold_by": [
+        "frieven-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 338,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "tree-lemongrass",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "crown-tree-slow-draught",
+      "name": "Crown Tree Slow Draught",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Crown Tree Slow Draught is a rose apple and sugar draught taken in measured swallows; it restores 740 vitality over 1800 ticks. It does not close a wound or clear poison.",
+      "heals": 740,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 1460,
+      "sold_by": [
+        "frieven-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 361,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "rose-apple",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "frieven-resin-bandage",
+      "name": "Frieven Resin Bandage",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "A strip of woven cloth and flood fern tips makes Frieven Resin Bandage, a field bandage for bleeding. It cannot close a deep gash or mend a broken part.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 1680,
+      "sold_by": [
+        "frieven-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "tree-lemongrass",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "frieven-bridge-net",
+      "name": "Frieven Bridge Net",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A compact net with resin-sealed knots catches a cicada or mantis on a bridge before it can climb above the rail.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 1560,
+      "sold_by": [
+        "frieven-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 335,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "flood-fern-tips",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "frieven-fern-smoke-pot",
+      "name": "Frieven Fern Smoke Pot",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A bark cup of dried flood fern makes a short curtain between two tree trunks, useful for leaving a large branch.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 420,
+      "price": 1730,
+      "sold_by": [
+        "frieven-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 345,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "tree-lemongrass",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "frieven-outer-bough-room",
+      "name": "Frieven Outer Bough Room",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "let-room",
+      "rent_weekly": 4831,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the outer platform has a view across the ring of water below town.",
+      "drawback": "The platform creaks under a crowded step and rain reaches the bed nearest the window."
+    },
+    {
+      "card": "dwelling",
+      "id": "frieven-silk-mender-loft",
+      "name": "Frieven Silk Mender Loft",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "let-room",
+      "rent_weekly": 5636,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "The silk mender keeps a loft above the drying lines and leaves a clear path to the ladder.",
+      "drawback": "Wet silk hangs over the ladder whenever the weather turns."
+    },
+    {
+      "card": "dwelling",
+      "id": "frieven-fork-window-room",
+      "name": "Frieven Fork Window Room",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "let-room",
+      "rent_weekly": 6441,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view",
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "Two beds fit beside a fork in the town tree, where branches screen the wind.",
+      "drawback": "The wind shakes the shutters and drops small bark chips onto the sill."
+    },
+    {
+      "card": "dwelling",
+      "id": "frieven-nut-catcher-room",
+      "name": "Frieven Nut Catcher Room",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "let-room",
+      "rent_weekly": 7247,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "A nut catcher rents a room over a basket rack and keeps a larder shelf for travelers.",
+      "drawback": "The baskets are emptied at dusk and rolled across the floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "sluve-bridge-keeper-room",
+      "name": "Sluve Bridge Keeper Room",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 8052,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A bridge keeper rents two beds near the guarded crossing and offers a hot wash after a wet walk.",
+      "drawback": "The guard changes at first light and speaks from the bridge landing."
+    },
+    {
+      "card": "dwelling",
+      "id": "sluve-resin-carver-loft",
+      "name": "Sluve Resin Carver Loft",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 8857,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The carver’s spare loft has a bench and a narrow view of the amber trees.",
+      "drawback": "Resin smoke from the workroom seeps through the floorboards."
+    },
+    {
+      "card": "dwelling",
+      "id": "sluve-mushroom-shelf-room",
+      "name": "Sluve Mushroom Shelf Room",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 9663,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A quiet room sits above a shelf where oyster mushrooms are dried in woven trays.",
+      "drawback": "The trays must be turned twice a day and scent the whole stair."
+    },
+    {
+      "card": "dwelling",
+      "id": "sluve-raised-root-room",
+      "name": "Sluve Raised Root Room",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 10468,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "larder",
+        "dock"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room raised over the flooded ground has a larder and a small landing for a boat.",
+      "drawback": "The landing rises and falls with the water and knocks against its posts."
+    },
+    {
+      "card": "dwelling",
+      "id": "frieven-three-bough-house",
+      "name": "Frieven Three Bough House",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "lease",
+      "rent_weekly": 29192,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "forge",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "Three joined platforms make a six-bed common house with a kitchen and forge for a company hall.",
+      "drawback": "The forge smoke drifts across the bridges and the floor ropes need regular tightening."
+    },
+    {
+      "card": "dwelling",
+      "id": "sluve-upper-cask-house",
+      "name": "Sluve Upper Cask House",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "lease",
+      "rent_weekly": 34225,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "A broad tree house above the managed roots has a cellar and larder for shared stores.",
+      "drawback": "Every cask must be hauled up a long ladder and the trunk flexes under the load."
+    },
+    {
+      "card": "dwelling",
+      "id": "frieven-iron-landing-house",
+      "name": "Frieven Iron Landing House",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "lease",
+      "rent_weekly": 39258,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "shopfront",
+        "view",
+        "stable"
+      ],
+      "furnish_slots": 6,
+      "describe": "A six-bed house stands at a wide landing with a shopfront and a clear bridge to the town ring.",
+      "drawback": "Town traffic uses the landing as a turning place from dawn onward."
+    },
+    {
+      "card": "dwelling",
+      "id": "sluve-resin-court-house",
+      "name": "Sluve Resin Court House",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "lease",
+      "rent_weekly": 44291,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "curing-rack",
+        "garden"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house at the glade edge has a kitchen, curing rack and private yard for a company’s gear.",
+      "drawback": "The yard floor sticks to boots when the resin runs after warm rain."
+    }
+  ]
+}

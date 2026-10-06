@@ -1,116 +1,304 @@
 // Imported from content cards.
-// Wythege The Hippocampus, lord of floor 4. The floor lord of The Waterways. Its size and body plan make the breakable tail a raid objective rather than incidental damage.
+// Wythege The Hippocampus, lord of floor 4. Wythege The Hippocampus is a long basin serpent with a mane of water-dark fins. Its tail cuts the shallow ring around each raised platform.
 
 world {
-    pattern "Opening Measure" {
+    pattern "Platforms in Reach" {
     }
 
-    pattern "Broken Rhythm" {
+    pattern "Sluice Wake" {
     }
 
-    pattern "Last Gate" {
+    pattern "Tail at the Rim" {
     }
 
-    pattern "False Pattern" {
+    pattern "The High Neck Crossing" {
     }
 
     boss "Wythege The Hippocampus" {
         location "Hippocampus Basin"
-        sentinel "Reed Crab"
+        sentinel "Fishman Netter"
         reward "Hippocampus Glaive"
-        recommended-power 3680
+        recommended-power 9200
         xp 2000
-        col 14720
+        col 36800
         raid-min-level 21
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Opening Measure" hp=4147
-        phase 2 below-hp=600 pattern="Broken Rhythm" hp=3110
-        phase 3 below-hp=300 pattern="Last Gate" hp=3110
+        phase 1 below-hp=1000 pattern="Platforms in Reach" hp=3360
+        phase 2 below-hp=680 pattern="Sluice Wake" hp=3465
+        phase 3 below-hp=350 pattern="Tail at the Rim" hp=3675
     }
 }
 
 battle {
-    equipment "wythege-the-hippocampus-weapon" slot="tail" natural=#true {
-        weapon family="tail" power=6 channel="blunt" penetration=180 hands=0
+    cue "wythege-the-hippocampus-west-platform-feint-first-sign"
+    cue "wythege-the-hippocampus-west-platform-feint-tell-clear"
+    cue "wythege-the-hippocampus-basin-coil-first-sign"
+    cue "wythege-the-hippocampus-basin-coil-tell-clear"
+    cue "wythege-the-hippocampus-sluice-wake-first-sign"
+    cue "wythege-the-hippocampus-sluice-wake-tell-clear"
+    cue "wythege-the-hippocampus-deep-water-circle-first-sign"
+    cue "wythege-the-hippocampus-deep-water-circle-tell-clear"
+    cue "wythege-the-hippocampus-tail-lip-sweep-first-sign"
+    cue "wythege-the-hippocampus-tail-lip-sweep-tell-clear"
+    cue "wythege-the-hippocampus-platform-bite-first-sign"
+    cue "wythege-the-hippocampus-platform-bite-tell-clear"
+    cue "wythege-the-hippocampus-tail-guard-first-sign"
+    cue "wythege-the-hippocampus-tail-guard-tell-clear"
+    cue "wythege-the-hippocampus-false-head-lift-tell-clear"
+    cue "wythege-the-hippocampus-false-current-turn-tell-clear"
+
+    // The west platform feint begins as Wythege The Hippocampus sets its tail against the nearest stone edge and drives forward within the four raised platforms and waist-deep basin.
+    ability "wythege-the-hippocampus-west-platform-feint" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="wythege-the-hippocampus-west-platform-feint-first-sign" specificity=1
+        telegraph at=9 cue="wythege-the-hippocampus-west-platform-feint-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The tail coils through the basin with enough force to drive the struck fighter away from the platform.
+    ability "wythege-the-hippocampus-basin-coil" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="wythege-the-hippocampus-basin-coil-first-sign" specificity=1
+        telegraph at=23 cue="wythege-the-hippocampus-basin-coil-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // Turning toward the far sluice, the hippocampus brings its fin spine through the wake at knee height.
+    ability "wythege-the-hippocampus-sluice-wake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="pierce"
+        telegraph at=0 cue="wythege-the-hippocampus-sluice-wake-first-sign" specificity=1
+        telegraph at=11 cue="wythege-the-hippocampus-sluice-wake-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Silt rises around a circling tail; the fin's point crosses every nearby stance in the basin and can unseat a planted foot.
+    ability "wythege-the-hippocampus-deep-water-circle" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="wythege-the-hippocampus-deep-water-circle-first-sign" specificity=1
+        telegraph at=17 cue="wythege-the-hippocampus-deep-water-circle-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A drawn-back tail whips its pointed lip across the fighter leaning out from the platform.
+    ability "wythege-the-hippocampus-tail-lip-sweep" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="wythege-the-hippocampus-tail-lip-sweep-first-sign" specificity=1
+        telegraph at=9 cue="wythege-the-hippocampus-tail-lip-sweep-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The body blocks the basin crossing while the jaws bite over a raised platform, driving the victim backward.
+    ability "wythege-the-hippocampus-platform-bite" tags="melee heavy pointed area natural" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=33
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="wythege-the-hippocampus-platform-bite-first-sign" specificity=1
+        telegraph at=22 cue="wythege-the-hippocampus-platform-bite-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // The lowered fin guards the route between platforms with a wide pricking stroke that can leave nearby fighters stumbling.
+    ability "wythege-the-hippocampus-tail-guard" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=29
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="wythege-the-hippocampus-tail-guard-first-sign" specificity=1
+        telegraph at=16 cue="wythege-the-hippocampus-tail-guard-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Scouts describe the same turn toward the sluice followed by a lifted head and a bite from the room's higher side.
+    ability "wythege-the-hippocampus-false-head-lift" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=5 channel="pierce"
+        telegraph at=0 cue="wythege-the-hippocampus-sluice-wake-first-sign" specificity=1
+        telegraph at=10 cue="wythege-the-hippocampus-false-head-lift-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // In the mistaken current story the silt lifts as usual, but the tail hangs still until a stabbing coil arrives from the opposite side.
+    ability "wythege-the-hippocampus-false-current-turn" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="pierce"
+        telegraph at=0 cue="wythege-the-hippocampus-deep-water-circle-first-sign" specificity=1
+        telegraph at=8 cue="wythege-the-hippocampus-false-current-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "wythege-the-hippocampus-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "wythege-water-rear"
-        grants "wythege-tail-wave"
-        grants "wythege-lance"
-        grants "wythege-platform-charge"
+        grants "wythege-the-hippocampus-west-platform-feint"
+        grants "wythege-the-hippocampus-basin-coil"
+        grants "wythege-the-hippocampus-sluice-wake"
+        grants "wythege-the-hippocampus-deep-water-circle"
+        grants "wythege-the-hippocampus-tail-lip-sweep"
+        grants "wythege-the-hippocampus-platform-bite"
+        grants "wythege-the-hippocampus-tail-guard"
+        grants "wythege-the-hippocampus-false-head-lift"
+        grants "wythege-the-hippocampus-false-current-turn"
+    }
+
+    equipment "wythege-the-hippocampus-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "wythege-the-hippocampus-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 7
-            protection "pierce" 5
-            protection "blunt" 7
-            protection "fire" 1
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
         }
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on wythege lance rather than trusting old route notes.
-    species "wythege-the-hippocampus" body="serpent" doctrine="captain" bulk=11500 tags="serpent boss fieldboss" {
-        attribute "might" 17
-        attribute "agility" 13
-        attribute "endurance" 17
+    // When the water pulls from the west platform, watch the tail instead of the lifted neck.
+    species "wythege-the-hippocampus" body="serpent" doctrine="captain" bulk=11800 tags="serpent boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
+        attribute "endurance" 18
         attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 17
+        attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        natural "wythege-the-hippocampus-weapon"
+        scale "vitality" 8750
+        scale "blood" 6562
+        scale "shock" 4375
+        scale "poise" 4375
+        natural "wythege-the-hippocampus-weapon-1"
+        natural "wythege-the-hippocampus-weapon-2"
         natural "wythege-the-hippocampus-hide"
         ability "advance"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Moves between the raised platforms and bites whichever raider leaves the front rank.
     doctrine "wythege-the-hippocampus-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="wythege-water-rear" target="highest(threat)"
-        rule do="wythege-tail-wave"
+        rule do="wythege-the-hippocampus-basin-coil" target="highest(threat)"
+        rule do="wythege-the-hippocampus-west-platform-feint" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Calls a surge through the basin and keeps its neck high until the water settles.
     doctrine "wythege-the-hippocampus-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="wythege-lance" target="highest(threat)"
-        rule do="wythege-tail-wave"
+        rule do="wythege-the-hippocampus-sluice-wake" target="highest(threat)"
+        rule do="wythege-the-hippocampus-deep-water-circle"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Circles the basin lip with its tail between the party and the nearest platform.
     doctrine "wythege-the-hippocampus-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="wythege-lance" target="highest(threat)"
-        rule do="wythege-platform-charge" target="highest(threat)"
+        rule do="wythege-the-hippocampus-platform-bite"
+        rule do="wythege-the-hippocampus-tail-lip-sweep" target="highest(threat)"
+        rule do="wythege-the-hippocampus-tail-guard"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Wythege The Hippocampus" species="wythege-the-hippocampus" sentinel="reed-crab" {
+    boss mirrors-boss="Wythege The Hippocampus" species="wythege-the-hippocampus" sentinel="fishman-netter" {
         phase below=1000 doctrine="wythege-the-hippocampus-phase-1"
-        phase below=600 doctrine="wythege-the-hippocampus-phase-2" adds=1 per=5
-        phase below=300 doctrine="wythege-the-hippocampus-phase-3" status="berserk"
-        pattern "Opening Measure" tag="opening-measure"
-        pattern "Broken Rhythm" tag="broken-rhythm"
-        pattern "Last Gate" tag="last-gate"
-        pattern "False Pattern" tag="false-pattern"
+        phase below=680 doctrine="wythege-the-hippocampus-phase-2" adds=2 status="braced"
+        phase below=350 doctrine="wythege-the-hippocampus-phase-3" status="berserk"
+        pattern "Platforms in Reach" tag="platforms-in-reach"
+        pattern "Sluice Wake" tag="sluice-wake"
+        pattern "Tail at the Rim" tag="tail-at-the-rim"
+        pattern "The High Neck Crossing" tag="the-high-neck-crossing"
         drop part="tail" item="Wythege Fin Spine"
     }
 }
 
 text {
-    term "equipment" "wythege-the-hippocampus-weapon" "boss weapon"
-    term "species" "wythege-the-hippocampus" "wythege the hippocampus" plural="wythege the hippocampuss"
+    term "cue" "wythege-the-hippocampus-west-platform-feint-first-sign" "the neck lifting above the west platform"
+    term "cue" "wythege-the-hippocampus-west-platform-feint-tell-clear" "west platform feint"
+    term "cue" "wythege-the-hippocampus-basin-coil-first-sign" "the tail dragging across the four raised platforms and waist-deep basin"
+    term "cue" "wythege-the-hippocampus-basin-coil-tell-clear" "basin coil"
+    term "cue" "wythege-the-hippocampus-sluice-wake-first-sign" "the tail turning toward the far side of the four raised platforms and waist-deep basin"
+    term "cue" "wythege-the-hippocampus-sluice-wake-tell-clear" "sluice wake"
+    term "cue" "wythege-the-hippocampus-deep-water-circle-first-sign" "loose grit lifting beside the tail in the four raised platforms and waist-deep basin"
+    term "cue" "wythege-the-hippocampus-deep-water-circle-tell-clear" "deep water circle"
+    term "cue" "wythege-the-hippocampus-tail-lip-sweep-first-sign" "the tail drawing back over the four raised platforms and waist-deep basin"
+    term "cue" "wythege-the-hippocampus-tail-lip-sweep-tell-clear" "tail lip sweep"
+    term "cue" "wythege-the-hippocampus-platform-bite-first-sign" "the body shifting between the party and the four raised platforms and waist-deep basin"
+    term "cue" "wythege-the-hippocampus-platform-bite-tell-clear" "platform bite"
+    term "cue" "wythege-the-hippocampus-tail-guard-first-sign" "the lower edge of the tail moving across the four raised platforms and waist-deep basin"
+    term "cue" "wythege-the-hippocampus-tail-guard-tell-clear" "tail guard"
+    term "cue" "wythege-the-hippocampus-false-head-lift-tell-clear" "false head lift"
+    term "cue" "wythege-the-hippocampus-false-current-turn-tell-clear" "false current turn"
+    term "ability" "wythege-the-hippocampus-west-platform-feint" "west platform feint"
+    term "ability" "wythege-the-hippocampus-basin-coil" "basin coil"
+    term "ability" "wythege-the-hippocampus-sluice-wake" "sluice wake"
+    term "ability" "wythege-the-hippocampus-deep-water-circle" "deep water circle"
+    term "ability" "wythege-the-hippocampus-tail-lip-sweep" "tail lip sweep"
+    term "ability" "wythege-the-hippocampus-platform-bite" "platform bite"
+    term "ability" "wythege-the-hippocampus-tail-guard" "tail guard"
+    term "ability" "wythege-the-hippocampus-false-head-lift" "false head lift"
+    term "ability" "wythege-the-hippocampus-false-current-turn" "false current turn"
+    term "equipment" "wythege-the-hippocampus-weapon-1" "jaws"
+    term "equipment" "wythege-the-hippocampus-weapon-2" "tail"
+    term "species" "wythege-the-hippocampus" "wythege the hippocampus" plural="wythege the hippocampuses"
 }

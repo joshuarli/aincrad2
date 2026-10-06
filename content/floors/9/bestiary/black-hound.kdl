@@ -1,71 +1,82 @@
 // Imported from content cards.
-// Black Hound. Black Hound belongs to the hound family of Floor 9. Its movement and equipment fit the floor rather than appearing outside it.
+// Black Hound. Black Hound is a black-coated highland hound with a broad muzzle, marked by a white patch shaped like a broken tooth on its chest. On Black Moor, it opens with its wall run bite.
 
 world {
     monster "Black Hound" {
         level 37
-        col-min 2148
-        col-max 4296
-        drop "Black Hound Hide" chance=650 quantity=1
+        col-min 2181
+        col-max 2391
+        drop "Black Hound Hide" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "hound-shoulders-low"
-    cue "hound-eyes-shift"
+    cue "black-hound-opening-sign"
+    cue "black-hound-strike-showing"
+    cue "black-hound-second-shift"
 
-    // second-beat pack pounce
-    ability "hound-chain-pounce" tags="melee heavy edged natural" {
+    // Black Hound runs low along a basalt wall and bites the last leg in line.
+    ability "black-hound-wall-run-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=19 resolve=2 recovery=28
-        cost stamina=12
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2500 accuracy=3 channel="slash" {
-            on-hit {
-                effect "apply-status" "off-balance" ticks=23
-            }
-        }
-        telegraph at=0 cue="hound-shoulders-low" specificity=1
-        telegraph at=11 cue="hound-eyes-shift" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="black-hound-opening-sign" specificity=1
+        telegraph at=9 cue="black-hound-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "black-hound-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "hound-chain-pounce"
+    // Black Hound holds the bite until a second hound catches the other side.
+    ability "black-hound-two-hound-wrench" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="black-hound-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "black-hound-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "black-hound-wall-run-bite"
+        grants "black-hound-two-hound-wrench"
     }
 
     equipment "black-hound-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // Watch hound chain pounce: its late tell is the safest moment to commit a dodge or counter.
-    species "black-hound" body="quadruped" doctrine="wolf-pack" bulk=900 tags="quadruped packhunter" mirrors-monster="Black Hound" {
-        attribute "might" 12
-        attribute "agility" 14
+    // The tooth-shaped white chest patch nearly brushes basalt when the hound begins its wall-side run.
+    species "black-hound" body="quadruped" doctrine="wolf-pack" bulk=980 tags="beast quadruped packhunter" mirrors-monster="Black Hound" {
+        attribute "might" 13
+        attribute "agility" 13
         attribute "endurance" 12
-        attribute "perception" 12
+        attribute "perception" 9
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "black-hound-jaws"
+        natural "black-hound-weapon-1"
         natural "black-hound-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "hound-shoulders-low" "the hound's shoulders dropping almost to the ground"
-    term "cue" "hound-eyes-shift" "its eyes flicking past the target toward another hound"
-    term "ability" "hound-chain-pounce" "second-beat pack pounce"
-    term "equipment" "black-hound-jaws" "jaws"
+    term "cue" "black-hound-opening-sign" "a white patch shaped like a broken tooth on its chest"
+    term "cue" "black-hound-strike-showing" "wall-run bite"
+    term "cue" "black-hound-second-shift" "the black hound shifting toward black moor"
+    term "ability" "black-hound-wall-run-bite" "wall run bite"
+    term "ability" "black-hound-two-hound-wrench" "two hound wrench"
+    term "equipment" "black-hound-weapon-1" "jaws"
     term "species" "black-hound" "black hound" plural="black hounds"
 }

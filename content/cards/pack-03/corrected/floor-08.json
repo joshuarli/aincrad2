@@ -107,16 +107,16 @@
       "name": "Matron Silk Bundle",
       "floor": 8,
       "rarity": "rare",
-      "describe": "The matron's close-laid silk can be drawn as one bundle only while her spinning parts remain whole and able to cast more web.",
+      "describe": "Breaking the matron's spinnerets releases a wound bundle of silk and stops her from laying fresh thread across the platforms.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "silk-matron"
       },
       "harvest": {
         "part": "spinnerets",
-        "state": "intact"
+        "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-matron-bound-halberd",
         "make-high-nest-silk-greatsword"
@@ -2864,7 +2864,7 @@
       "card": "chest",
       "id": "black-crown-cloth-case",
       "floor": 8,
-      "zone": "black-crown-tree",
+      "zone": "black-crown-tree-level-2",
       "describe": "The cloth case is tucked above a narrow interior doorway where a searcher's lamp does not naturally point.",
       "searching_min": 730,
       "loot": {
@@ -2878,7 +2878,7 @@
       "card": "chest",
       "id": "trunk-wedge-chest",
       "floor": 8,
-      "zone": "black-crown-tree",
+      "zone": "black-crown-tree-level-3",
       "describe": "A long wedge chest is hidden inside a split support timber, its lid grain aligned with the outer split.",
       "searching_min": 820,
       "loot": {
@@ -2906,7 +2906,7 @@
       "card": "chest",
       "id": "trunk-keeper-s-store",
       "floor": 8,
-      "zone": "black-crown-tree",
+      "zone": "black-crown-tree-level-4",
       "describe": "The keeper's store has a rope tray with a shallow false base concealing a single sound bronze loop.",
       "searching_min": 890,
       "loot": {
@@ -2920,7 +2920,7 @@
       "card": "chest",
       "id": "the-inner-bough-box",
       "floor": 8,
-      "zone": "black-crown-tree",
+      "zone": "black-crown-tree-level-5",
       "describe": "The finished weapon box is wedged inside a hollow side bough that looks solid from the main climbing route.",
       "searching_min": 1010,
       "loot": {

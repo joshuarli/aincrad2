@@ -1,0 +1,495 @@
+{
+  "part": "floor-04-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "canal-reach",
+      "floor": 4,
+      "name": "Canal Reach",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 20,
+      "description": "An old canal runs ruler-straight between its stone quays, with no landing between the towpaths. Boat chains knock softly under the bridges, and glare hides shapes just below the surface.",
+      "connects": [
+        {
+          "to": "caldera-lake",
+          "minutes": 30
+        },
+        {
+          "to": "rovia",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "reed-fishman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "fishman-netter",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "marsh-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "caldera-lake",
+      "floor": 4,
+      "name": "Caldera Lake",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 21,
+      "description": "Clear water fills a wide basin whose center goes black before the far shore. The first morning boats return with wet oarlocks and nothing from the deeper lines.",
+      "connects": [
+        {
+          "to": "canal-reach",
+          "minutes": 30
+        },
+        {
+          "to": "reed-marsh",
+          "minutes": 30
+        },
+        {
+          "to": "usco",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lake-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "reed-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "canal-leech",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "reed-marsh",
+      "floor": 4,
+      "name": "Reed Marsh",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 22,
+      "description": "Reeds stand above the boat roof along channels too tight for two craft to pass. Their dry heads click together even when the water below is still.",
+      "connects": [
+        {
+          "to": "caldera-lake",
+          "minutes": 30
+        },
+        {
+          "to": "drowned-orchard",
+          "minutes": 30
+        },
+        {
+          "to": "sunken-chapel",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "marsh-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 34
+        },
+        {
+          "monster": "mud-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "reed-heron",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "drowned-orchard",
+      "floor": 4,
+      "name": "Drowned Orchard",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 20,
+      "level_max": 23,
+      "description": "Old pear trees rise from green water in straight planted rows, their lowest limbs black with flood marks. Fallen fruit turns slowly against the trunks.",
+      "connects": [
+        {
+          "to": "crab-pot-grotto",
+          "minutes": 30
+        },
+        {
+          "to": "reed-marsh",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "iron-shell-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "mud-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "canal-leech",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "crab-pot-grotto",
+      "floor": 4,
+      "name": "Crab-Pot Grotto",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 21,
+      "level_max": 23,
+      "description": "A limestone inlet narrows into chambers where the tide leaves separate pools between dry shelves. Shells click in cracks above the waterline.",
+      "connects": [
+        {
+          "to": "drowned-orchard",
+          "minutes": 30
+        },
+        {
+          "to": "floodgate-labyrinth",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "reed-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "iron-shell-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "fishman-netter",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "sunken-chapel",
+      "floor": 4,
+      "name": "Sunken Chapel",
+      "kind": "hidden",
+      "safe": false,
+      "hidden": true,
+      "level_min": 22,
+      "level_max": 23,
+      "description": "A roofless chapel lies below the reeds, reached by a submerged arch and a stair of green stone. Water drips from the altar into a shallow basin that echoes through the empty nave.",
+      "connects": [
+        {
+          "to": "reed-marsh",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fishman-captain",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "lake-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "mud-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 1,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-plain-sword",
+      "name": "Rovia Plain Sword",
+      "type": "sword",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 210,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 615,
+      "sell_price": 205,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A round iron guard clears the towline, and the straight blade can be wiped dry without picking reeds from a fuller."
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-plain-knife",
+      "name": "Rovia Plain Knife",
+      "type": "knife",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 140,
+      "durability": 216,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 639,
+      "sell_price": 213,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "The grip is short enough to keep one wet hand on a ladder while the other draws the knife."
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-plain-hammer",
+      "name": "Rovia Plain Hammer",
+      "type": "hammer",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 221,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 663,
+      "sell_price": 221,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "Its square striking face is plain iron, with no hook to snag an oar rope during a quay fight."
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-plain-staff",
+      "name": "Rovia Plain Staff",
+      "type": "staff",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "blunt",
+      "accuracy": 1,
+      "penetration": 60,
+      "durability": 227,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 687,
+      "sell_price": 229,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "Dark marks on the wood show where boatmen rest their hands when bracing the staff on uneven towpath stones."
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-plain-greataxe",
+      "name": "Rovia Plain Greataxe",
+      "type": "greataxe",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 233,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 711,
+      "sell_price": 237,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "The broad axe edge swings clear of reeds, but its long haft cannot turn inside a moored skiff."
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-plain-greatsword",
+      "name": "Rovia Plain Greatsword",
+      "type": "greatsword",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 150,
+      "durability": 238,
+      "encumbrance": 10,
+      "upgrade_cap": 5,
+      "buy_price": 735,
+      "sell_price": 245,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "Two-handed grips are wrapped with coarse cord; the long straight edge occupies most of a narrow landing."
+    },
+    {
+      "card": "weapon",
+      "id": "rovia-plain-halberd",
+      "name": "Rovia Plain Halberd",
+      "type": "halberd",
+      "floor": 4,
+      "rarity": "common",
+      "power": 5,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 240,
+      "durability": 244,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 759,
+      "sell_price": 253,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-smith"
+        }
+      ],
+      "flavor": "A spear point sits above a modest axe blade, made to lead a file along Rovia's crowded quay."
+    },
+    {
+      "card": "armor",
+      "id": "rovia-plain-armguards",
+      "name": "Rovia Plain Armguards",
+      "floor": 4,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 226,
+      "buy_price": 2025,
+      "sell_price": 675,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-armorer"
+        }
+      ],
+      "flavor": "Rovia bracers close with soft ties beneath a coat cuff; the plain leather leaves the hand free for a rope."
+    },
+    {
+      "card": "armor",
+      "id": "rovia-plain-leggings",
+      "name": "Rovia Plain Leggings",
+      "floor": 4,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 4,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 810,
+      "encumbrance": 5,
+      "durability": 232,
+      "buy_price": 2121,
+      "sell_price": 707,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "rovia-armorer"
+        }
+      ],
+      "flavor": "Rovia hide leggings shed canal grit at the knee and stay loose above a wet boot."
+    }
+  ]
+}

@@ -1,71 +1,94 @@
 // Imported from content cards.
-// Canyon Bat. Canyon Bat belongs to the crawler family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Canyon Bat. The canyon bat is a broad-winged bat with a blunt muzzle and torn ear edges, with a white patch on the left ear membrane. It holds to Split Ravine and attacks first with the sound bite.
 
 world {
     monster "Canyon Bat" {
         level 25
-        col-min 524
-        col-max 1048
-        drop "Golem Chiselstone" chance=650 quantity=1
+        col-min 554
+        col-max 754
+        drop "Quarry Scale" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "cube-rises-flat"
-    cue "cube-gap-opens"
+    cue "canyon-bat-opening-sign"
+    cue "canyon-bat-strike-showing"
+    cue "canyon-bat-second-shift"
 
-    // whole-body floor slam
-    ability "cube-floor-slam" tags="melee area blunt natural" {
-        intent "damage" "area"
-        phases startup=28 resolve=3 recovery=41
-        cost stamina=17
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1350 accuracy=-5 channel="blunt" {
-            on-hit {
-                effect "apply-status" "off-balance" ticks=55
-            }
-        }
-        telegraph at=0 cue="cube-rises-flat" specificity=1
-        telegraph at=18 cue="cube-gap-opens" specificity=3
+    // Canyon Bat claps its wings once and bites toward the sound of a drawn blade.
+    ability "canyon-bat-sound-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="canyon-bat-opening-sign" specificity=1
+        telegraph at=9 cue="canyon-bat-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "canyon-bat-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "cube-floor-slam"
+    // Canyon Bat dives through a narrow shade strip and knocks a helmet sideways.
+    ability "canyon-bat-shade-strip-wing-clap" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="canyon-bat-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "canyon-bat-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "canyon-bat-sound-bite"
+        grants "canyon-bat-shade-strip-wing-clap"
+    }
+
+    equipment "canyon-bat-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "canyon-bat-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
         }
     }
 
-    // Watch cube floor slam: its late tell is the safest moment to commit a dodge or counter.
-    species "canyon-bat" body="bat" doctrine="bold" bulk=500 tags="bat swarm" mirrors-monster="Canyon Bat" {
+    // The white left-ear patch faces the blade's sound a moment before the bat darts at it.
+    species "canyon-bat" body="bat" doctrine="bold" bulk=330 tags="bat bruiser" mirrors-monster="Canyon Bat" {
         attribute "might" 11
-        attribute "agility" 11
-        attribute "endurance" 11
-        attribute "perception" 11
+        attribute "agility" 14
+        attribute "endurance" 10
+        attribute "perception" 8
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
-        natural "canyon-bat-fangs"
+        natural "canyon-bat-weapon-1"
+        natural "canyon-bat-weapon-2"
         natural "canyon-bat-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "cube-rises-flat" "the cube rising unusually flat from the floor"
-    term "cue" "cube-gap-opens" "a dark gap opening beneath the whole lower face"
-    term "ability" "cube-floor-slam" "whole-body floor slam"
-    term "equipment" "canyon-bat-fangs" "fangs"
+    term "cue" "canyon-bat-opening-sign" "a white patch on the left ear membrane"
+    term "cue" "canyon-bat-strike-showing" "sound-bite"
+    term "cue" "canyon-bat-second-shift" "the canyon bat shifting toward split ravine"
+    term "ability" "canyon-bat-sound-bite" "sound bite"
+    term "ability" "canyon-bat-shade-strip-wing-clap" "shade strip wing clap"
+    term "equipment" "canyon-bat-weapon-1" "jaws"
+    term "equipment" "canyon-bat-weapon-2" "claws"
     term "species" "canyon-bat" "canyon bat" plural="canyon bats"
 }

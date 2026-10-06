@@ -150,12 +150,13 @@ it is never ten uncalibrated floors at once:
   front, a middle and a great many people who settled, and the cleared floors are
   where most of them live.
 
-**Content.** The fighting base of floors 2 to 10 is in the tree and is correct and
-dull, and their life is beside it. Floors 1 to 3 are rewritten and have their
-labyrinths as levels; floors 4 to 10 are asked for the same
-([content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md)). No floor has a
-room, a market or a manual yet: [FRONTIER.md](FRONTIER.md) §11 lists what is still
-to be asked for, milestone by milestone.
+**Content.** Floors 2 to 10 have their life and rewritten creatures, field bosses,
+six labyrinth levels, ground, shop gear, remedies, field tools and additional beds.
+Card pack 05 answers [content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md)
+for the seven upper floors. Floors 1 to 3 are built; floors 4 to 10 remain unbuilt
+until their stage is calibrated. Floors 1 to 3 have rooms and traps; markets,
+manuals and the remaining frontier content are still to come.
+[FRONTIER.md](FRONTIER.md) §11 lists what remains, milestone by milestone.
 
 **Exit.** The plan's own: all hard gates pass, restated for a run of some two hundred
 days and three hundred people; a world clears the tenth floor in most seeds; guild

@@ -1,0 +1,102 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 7 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Wyrm Labyrinth" {
+    entrance "floor-7-labyrinth-door"
+    level "Wyrm Labyrinth" stair="floor-7-level-1-stair" difficulty=380 barred-by="Sunscale Crocodile" {
+        describe "A warm entry court has four dry gutters cut toward a drain in the middle. Brown water laps at the outer channel but does not cross the sill."
+        holds "The drain lip is hollow on its southern side and conceals the stair that bypasses the flooded gutter."
+    }
+    level "Wyrm Labyrinth Level 2" stair="floor-7-level-2-stair" difficulty=420 {
+        describe "A sloped passage carries sea air inward over a line of damp black stones. Each stone is polished where many feet have slipped."
+        holds "A palm-sized shell wedged at the top of the slope marks the safe edge of the second stair."
+    }
+    level "Wyrm Labyrinth Level 3" stair="floor-7-level-3-stair" difficulty=460 {
+        describe "The third level opens into a round room with channels cut toward four wall vents. Salt has crusted the vent mouths white."
+        holds "A dry channel under the east wall ends at a stair hatch; standing water covers its outline from above."
+    }
+    level "Wyrm Labyrinth Level 4" stair="floor-7-level-4-stair" difficulty=500 {
+        describe "An inner ramp circles a warm stone pillar, broad enough for two fighters except where a crack divides the outer edge. The stone hums faintly underfoot."
+        holds "The fourth stair lies behind the pillar’s lee, where falling grit does not reach the cracked outer track."
+    }
+    level "Wyrm Labyrinth Level 5" stair="floor-7-level-5-stair" difficulty=540 {
+        describe "The fifth landing overlooks a trough of hot water fed from the tower’s deep wall. White mineral rings climb above the current water mark."
+        holds "A raised plug at the north end cuts the trough and leaves the only dry route to the next level open."
+    }
+    level "Wyrm Labyrinth Level 6" stair="floor-7-level-6-stair" difficulty=580 {
+        describe "The upper hall has four dry channels leading toward the crucible door. Warmth rises through their seams and dries the floor unevenly."
+        holds "The channel that stays cool is the one that leads to the boss room; the warm three turn back toward the stair."
+    }
+}
+
+ground "River Levee" {
+    is "open"
+    is "loose-footing"
+    note "The levee crest is firm until rain cuts its sides, and wet clay makes a quick change of direction slow."
+}
+
+ground "Salt Marsh" {
+    is "deep-water"
+    is "loose-footing"
+    is "narrow"
+    note "Soft mud lies below a thin salt crust, and pools conceal low attackers until they are already within reach."
+}
+
+ground "Palm Shore" {
+    is "open"
+    is "overlooked"
+    note "The open strand offers little cover, while the broken surf hides feet and low shells until a wave draws back."
+}
+
+ground "Red-Dune Estuary" {
+    is "open"
+    is "loose-footing"
+    note "Sand moves beneath the heel and the warm estuary wind turns every exposed ridge into a line of drifting grit."
+}
+
+ground "Tide Cave" {
+    is "dark"
+    is "narrow"
+    is "deep-water"
+    note "A low ceiling and incoming tide divide the cave into a wet bottleneck and dry pockets with little room to pass."
+}
+
+ground "Smuggler's Cove" {
+    is "narrow"
+    is "overlooked"
+    note "The concealed cove has one approach between rock walls, and surf drives cold spray across its otherwise warm sand."
+}
+
+ground "Wyrm Labyrinth" {
+    is "open"
+    is "loose-footing"
+}
+
+ground "Wyrm Labyrinth Level 2" {
+    is "deep-water"
+    is "narrow"
+}
+
+ground "Wyrm Labyrinth Level 3" {
+    is "open"
+    is "overlooked"
+}
+
+ground "Wyrm Labyrinth Level 4" {
+    is "loose-footing"
+    is "open"
+}
+
+ground "Wyrm Labyrinth Level 5" {
+    is "dark"
+    is "deep-water"
+}
+
+ground "Wyrm Labyrinth Level 6" {
+    is "narrow"
+    is "overlooked"
+}
+

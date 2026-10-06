@@ -65,22 +65,6 @@ world {
         describe "Routine healing for this floor's hunting routes."
     }
 
-    // Carried for the floor's common disabling injuries.
-    item "Shock Salts" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 656
-        sell-price 213
-    }
-
-    // A short combat tonic used before difficult pulls.
-    item "Stoneguard Tonic" {
-        rarity "uncommon"
-        kind "material"
-        buy-price 820
-        sell-price 246
-    }
-
     // Quest proof tied to the floor's guarded routes.
     item "Ossuary Tablet" {
         rarity "uncommon"
@@ -209,6 +193,110 @@ world {
         sell-price 524
     }
 
+    // The centurion's shattered head gives this hammer its crest of bronze; the old tomb dust remains under the rivets.
+    item "Centurion Crest Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 70
+        per-plus 4
+        max-plus 5
+        durability 242
+        buy-price 0
+        sell-price 2100
+    }
+
+    // Karluin's short crossguard lies flat beside a tomb wall; the undecorated blade is easy to draw in a dust-filled passage.
+    item "Karluin Plain Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 235
+        buy-price 984
+        sell-price 328
+    }
+
+    // A small cup shelters the fingers from bone splinters while the narrow point reaches through layered burial coats.
+    item "Karluin Plain Rapier" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 240
+        buy-price 1023
+        sell-price 341
+    }
+
+    // The ash grip has a thumb hollow worn smooth at the smith's bench, useful when a catacomb lantern fills the other hand.
+    item "Karluin Plain Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 245
+        buy-price 1062
+        sell-price 354
+    }
+
+    // A low square head clears an ossuary lintel without the snagging corners of a hooked maul.
+    item "Karluin Plain Hammer" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 250
+        buy-price 1101
+        sell-price 367
+    }
+
+    // There is no bronze on the dark wooden shaft to ring against the catacomb wall as it braces a descent.
+    item "Karluin Plain Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 255
+        buy-price 1140
+        sell-price 380
+    }
+
+    // A stubby haft fits below the belt, leaving Karluin's grave-walkers room to stoop beneath stone doors.
+    item "Karluin Plain Hand Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 260
+        buy-price 1179
+        sell-price 393
+    }
+
+    // The blade bears the smith's file strokes instead of bronze trim; its wide swing needs the open broken court.
+    item "Karluin Plain Greataxe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 62
+        per-plus 4
+        max-plus 5
+        durability 265
+        buy-price 1218
+        sell-price 406
+    }
+
     // Regional cloth protection made for the hazards of Floor 5.
     item "Dust Veil" {
         rarity "common"
@@ -259,6 +347,26 @@ world {
         sell-price 1610
     }
 
+    // Karluin arm guards use a dust flap over the wrist seam; the plain leather keeps ash from the glove.
+    item "Karluin Plain Armguards" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 256
+        buy-price 3237
+        sell-price 1079
+    }
+
+    // Karluin hide greaves overlap the boot tops so broken paving cannot catch a strap.
+    item "Karluin Plain Leggings" {
+        rarity "common"
+        kind "armor"
+        defense 15
+        durability 262
+        buy-price 3390
+        sell-price 1130
+    }
+
 }
 
 battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draught"
@@ -300,6 +408,41 @@ battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draug
     equipment "vacant-edge" slot="main-hand" integrity=272 encumbrance=10 tags="able-to-parry" mirrors-item="Vacant Edge" {
         weapon family="greatsword" power=27 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "centurion-crest-hammer" slot="main-hand" integrity=242 encumbrance=8 tags="able-to-parry" mirrors-item="Centurion Crest Hammer" {
+        weapon family="hammer" power=23 channel="blunt" penetration=180 reach=0 hands=1 block=7
+    }
+
+    equipment "karluin-plain-sword" slot="main-hand" integrity=235 encumbrance=5 tags="able-to-parry" mirrors-item="Karluin Plain Sword" {
+        weapon family="sword" power=21 channel="slash" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "karluin-plain-rapier" slot="main-hand" integrity=240 encumbrance=4 tags="able-to-parry" mirrors-item="Karluin Plain Rapier" {
+        weapon family="rapier" power=19 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=6
+    }
+
+    equipment "karluin-plain-knife" slot="main-hand" integrity=245 encumbrance=2 tags="able-to-parry" mirrors-item="Karluin Plain Knife" {
+        weapon family="knife" power=21 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "karluin-plain-hammer" slot="main-hand" integrity=250 encumbrance=8 tags="able-to-parry" mirrors-item="Karluin Plain Hammer" {
+        weapon family="hammer" power=21 channel="blunt" penetration=110 reach=0 hands=1 block=7
+    }
+
+    equipment "karluin-plain-staff" slot="main-hand" integrity=255 encumbrance=6 tags="able-to-parry" mirrors-item="Karluin Plain Staff" {
+        weapon family="staff" power=21 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "karluin-plain-hand-axe" slot="main-hand" integrity=260 encumbrance=4 tags="able-to-parry" mirrors-item="Karluin Plain Hand Axe" {
+        weapon family="hand-axe" power=21 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "karluin-plain-greataxe" slot="main-hand" integrity=265 encumbrance=10 tags="able-to-parry" mirrors-item="Karluin Plain Greataxe" {
+        weapon family="greataxe" power=23 channel="slash" penetration=130 reach=1 hands=2 block=5
     }
 
     equipment "dust-veil" slot="head" integrity=250 encumbrance=3 mirrors-item="Dust Veil" {
@@ -352,6 +495,24 @@ battle {    item "dust-draught" ability="drink-draught" mirrors-item="Dust Draug
             protection "fire" 1
         }
     }
+
+    equipment "karluin-plain-armguards" slot="arms" integrity=256 encumbrance=4 mirrors-item="Karluin Plain Armguards" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "karluin-plain-leggings" slot="legs" integrity=262 encumbrance=5 mirrors-item="Karluin Plain Leggings" {
+        armor layer=1 {
+            covers "leg" 810
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
 }
 
 text {
@@ -363,9 +524,19 @@ text {
     term "equipment" "ash-halberd" "Ash Halberd"
     term "equipment" "ossuary-hammer" "Ossuary Hammer"
     term "equipment" "vacant-edge" "Vacant Edge"
+    term "equipment" "centurion-crest-hammer" "Centurion Crest Hammer"
+    term "equipment" "karluin-plain-sword" "Karluin Plain Sword"
+    term "equipment" "karluin-plain-rapier" "Karluin Plain Rapier"
+    term "equipment" "karluin-plain-knife" "Karluin Plain Knife"
+    term "equipment" "karluin-plain-hammer" "Karluin Plain Hammer"
+    term "equipment" "karluin-plain-staff" "Karluin Plain Staff"
+    term "equipment" "karluin-plain-hand-axe" "Karluin Plain Hand Axe"
+    term "equipment" "karluin-plain-greataxe" "Karluin Plain Greataxe"
     term "equipment" "dust-veil" "Dust Veil"
     term "equipment" "grave-mail" "Grave Mail"
     term "equipment" "stoneguard-vambraces" "Stoneguard Vambraces"
     term "equipment" "reaver-greaves" "Reaver Greaves"
     term "equipment" "ossuary-shield" "Ossuary Shield"
+    term "equipment" "karluin-plain-armguards" "Karluin Plain Armguards"
+    term "equipment" "karluin-plain-leggings" "Karluin Plain Leggings"
 }

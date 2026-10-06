@@ -1,63 +1,98 @@
 // Imported from content cards.
-// Razorback Boar. Razorback Boar belongs to the boar family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Razorback Boar. Razorback Boar is a huge boar with a raised ridge of hair and one chipped tusk with a white streak across the forehead plate easy to spot. In Red Gate Pass, the forehead drive comes before it gives ground.
 
 world {
     monster "Razorback Boar" {
         level 45
-        col-min 3436
-        col-max 6872
-        drop "Samurai Mask Shard" chance=650 quantity=1
+        col-min 3478
+        col-max 3718
+        drop "Razorback Tusk" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "false-kagachi-feet-cross"
+    cue "razorback-boar-opening-sign"
+    cue "razorback-boar-strike-showing"
+    cue "razorback-boar-second-shift"
 
-    // believed serpent step
-    ability "false-kagachi-serpent-step" tags="melee movement pointed natural" {
-        intent "defense"
-        phases startup=14 resolve=1 recovery=18
-        cost stamina=8
-        effect "apply-status" "hasted" ticks=60 who="actor"
-        telegraph at=0 cue="kagachi-blade-back" specificity=1
-        telegraph at=9 cue="false-kagachi-feet-cross" specificity=3
+    // Razorback Boar lowers its head and drives the forehead through a line of shields.
+    ability "razorback-boar-forehead-drive" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="razorback-boar-opening-sign" specificity=1
+        telegraph at=9 cue="razorback-boar-strike-showing" specificity=3
         interrupt by="stagger"
+        aimable
     }
 
-    equipment "razorback-boar-horn" slot="tusks" natural=#true {
-        weapon family="tusk" power=4 channel="pierce" penetration=100 hands=0
+    // Razorback Boar snorts dust over the steps before charging whoever coughs first.
+    ability "razorback-boar-stair-dust-charge" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="razorback-boar-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "razorback-boar-weapon-1" slot="tusks" natural=#true {
+        weapon family="tusk" power=6 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "false-kagachi-serpent-step"
+        grants "razorback-boar-forehead-drive"
+        grants "razorback-boar-stair-dust-charge"
+    }
+
+    equipment "razorback-boar-weapon-2" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "razorback-boar-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
         }
     }
 
-    // Watch false kagachi serpent step: its late tell is the safest moment to commit a dodge or counter.
-    species "razorback-boar" body="tusker" doctrine="bold" bulk=1100 tags="tusker bruiser" mirrors-monster="Razorback Boar" {
-        attribute "might" 15
-        attribute "agility" 13
+    // The Razorback Boar gives no loud warning; a change in a white streak across the forehead plate is enough to call the forehead drive.
+    species "razorback-boar" body="tusker" doctrine="mob" bulk=1450 tags="beast tusker fodder" mirrors-monster="Razorback Boar" {
+        attribute "might" 16
+        attribute "agility" 11
         attribute "endurance" 13
-        attribute "perception" 13
+        attribute "perception" 12
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        natural "razorback-boar-horn"
+        natural "razorback-boar-weapon-1"
+        natural "razorback-boar-weapon-2"
         natural "razorback-boar-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "false-kagachi-feet-cross" "the feet seeming to cross for a vanishing sidestep"
-    term "ability" "false-kagachi-serpent-step" "believed serpent step"
-    term "equipment" "razorback-boar-horn" "tusks"
+    term "cue" "razorback-boar-opening-sign" "a white streak across the forehead plate"
+    term "cue" "razorback-boar-strike-showing" "forehead drive"
+    term "cue" "razorback-boar-second-shift" "the razorback boar shifting toward red gate pass"
+    term "ability" "razorback-boar-forehead-drive" "forehead drive"
+    term "ability" "razorback-boar-stair-dust-charge" "stair dust charge"
+    term "equipment" "razorback-boar-weapon-1" "tusks"
+    term "equipment" "razorback-boar-weapon-2" "jaws"
     term "species" "razorback-boar" "razorback boar" plural="razorback boars"
 }

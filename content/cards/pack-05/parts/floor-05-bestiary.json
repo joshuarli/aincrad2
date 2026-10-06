@@ -1,0 +1,3174 @@
+{
+  "part": "floor-05-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "dust-skeleton",
+      "name": "Dust Skeleton",
+      "plural": "Dust Skeletons",
+      "floor": 5,
+      "zones": [
+        "ash-hills",
+        "broken-forum",
+        "grave-field",
+        "colossus-labyrinth"
+      ],
+      "level": 21,
+      "role": "bruiser",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dust-skeleton-weapon-1",
+          "name": "sword",
+          "type": "sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "grave-mail"
+      ],
+      "hide": null,
+      "moves": [
+        "dust-skeleton-ash-eyed-chop",
+        "dust-skeleton-heel-bone-hook"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 950,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "It holds close to Ash Hills even while pursuing a target, and stops at a clear bronze chime at a tomb door."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "grave-bone",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 367,
+      "col_max": 597,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Dust Skeleton is a dry-boned guard still wearing a cracked leather belt, marked by fine ash lodged in the empty eye sockets. On Ash Hills, it opens with its ash eyed chop.",
+      "tell": "Watch fine ash lodged in the empty eye sockets; a shift there gives away the ash eyed chop before the strike reaches you.",
+      "verbs": [
+        "raised",
+        "walked",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "grave-soldier",
+      "name": "Grave Soldier",
+      "plural": "Grave Soldiers",
+      "floor": 5,
+      "zones": [
+        "lower-catacombs",
+        "colossus-labyrinth"
+      ],
+      "level": 23,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "grave-soldier-weapon-1",
+          "name": "spear",
+          "type": "spear",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 1,
+          "penetration": 220
+        }
+      ],
+      "wears": [
+        "grave-mail",
+        "ossuary-shield"
+      ],
+      "hide": null,
+      "moves": [
+        "grave-soldier-corridor-spear",
+        "grave-soldier-wall-braced-shove"
+      ],
+      "behavior": {
+        "doctrine": "guard-when-low",
+        "boldness": 620,
+        "retreat_below": 180,
+        "focus": "threat",
+        "notes": "A scrape to a square bronze clasp stamped with three shallow lines draws it away from the direct line; it will not cross a clear bronze chime at a tomb door."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "old-bronze-clasp",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 367,
+      "col_max": 597,
+      "world": {
+        "hp": 1104,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Grave Soldier, a tomb guard with bronze scales sewn over a linen coat, keeps to Lower Catacombs. Look for a square bronze clasp stamped with three shallow lines before its corridor spear reaches the path.",
+      "tell": "The Grave Soldier does not need a roar: a square bronze clasp stamped with three shallow lines turns toward you before the corridor spear starts.",
+      "verbs": [
+        "set",
+        "locked",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ossuary-hound",
+      "name": "Ossuary Hound",
+      "plural": "Ossuary Hounds",
+      "floor": 5,
+      "zones": [
+        "dry-wash",
+        "grave-field",
+        "colossus-labyrinth"
+      ],
+      "level": 22,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 980,
+      "attributes": {
+        "might": 10,
+        "agility": 8,
+        "endurance": 10,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ossuary-hound-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "ossuary-hound-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "ossuary-hound-marker-run-bite",
+        "ossuary-hound-notched-ear-shake"
+      ],
+      "behavior": {
+        "doctrine": "wolf-pack",
+        "boldness": 810,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "It circles back toward Dry Wash when a target retreats, but gives up at a clear bronze chime at a tomb door."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "grave-bone",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 367,
+      "col_max": 597,
+      "world": {
+        "hp": 1056,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ossuary Hound is a lean hound whose ribs show through pale grave dust with one black ear with a clean round notch. Anyone who meets it on Dry Wash must watch for its marker run bite.",
+      "tell": "When one black ear with a clean round notch comes into view, keep a step clear; the marker run bite starts from that side.",
+      "verbs": [
+        "ran",
+        "gripped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stone-page",
+      "name": "Stone Page",
+      "plural": "Stone Pages",
+      "floor": 5,
+      "zones": [
+        "broken-forum",
+        "sealed-ossuary",
+        "colossus-labyrinth"
+      ],
+      "level": 22,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stone-page-weapon-1",
+          "name": "staff",
+          "type": "staff",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "grave-mail"
+      ],
+      "hide": null,
+      "moves": [
+        "stone-page-tablet-edge-throw",
+        "stone-page-floor-rattle-palms"
+      ],
+      "behavior": {
+        "doctrine": "honorable",
+        "boldness": 530,
+        "retreat_below": 220,
+        "focus": "nearest",
+        "notes": "It uses a single row of square cut marks along its apron to hide its approach, then abandons a chase beyond a clear bronze chime at a tomb door."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "old-bronze-clasp",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 358,
+      "col_max": 558,
+      "world": {
+        "hp": 1056,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Stone Page is a small carved attendant with a slate apron and a stone tablet; a single row of square cut marks along its apron distinguishes it from other things around Broken Forum. It answers a close approach with the tablet edge throw.",
+      "tell": "Look at a single row of square cut marks along its apron, not the eyes; the tablet edge throw begins when it turns toward the nearest path.",
+      "verbs": [
+        "threw",
+        "stepped",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ruin-gargoyle",
+      "name": "Ruin Gargoyle",
+      "plural": "Ruin Gargoyles",
+      "floor": 5,
+      "zones": [
+        "broken-forum",
+        "colossus-labyrinth"
+      ],
+      "level": 24,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 620,
+      "attributes": {
+        "might": 11,
+        "agility": 10,
+        "endurance": 10,
+        "perception": 11,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ruin-gargoyle-weapon-1",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "ruin-gargoyle-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ruin-gargoyle-cornice-peck",
+        "ruin-gargoyle-stone-wing-cover"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 560,
+        "retreat_below": 260,
+        "focus": "threat",
+        "notes": "It guards the route nearest Broken Forum; no prize draws it across a clear bronze chime at a tomb door for long."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "gargoyle-stone",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 367,
+      "col_max": 597,
+      "world": {
+        "hp": 1152,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ruin Gargoyle is a winged stone watcher with a hooked beak and chipped toes and ranges through Broken Forum. Its one pale patch where rain has polished the left shoulder is usually seen before the cornice peck begins.",
+      "tell": "The first warning is a change in one pale patch where rain has polished the left shoulder; dodge toward Broken Forum before the cornice peck lands.",
+      "verbs": [
+        "dropped",
+        "folded",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "catacomb-guardian",
+      "name": "Catacomb Guardian",
+      "plural": "Catacomb Guardians",
+      "floor": 5,
+      "zones": [
+        "lower-catacombs",
+        "colossus-labyrinth"
+      ],
+      "level": 26,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 2050,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "catacomb-guardian-weapon-1",
+          "name": "hammer",
+          "type": "hammer",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "grave-mail",
+        "ossuary-shield"
+      ],
+      "hide": null,
+      "moves": [
+        "catacomb-guardian-doorway-maul",
+        "catacomb-guardian-chain-arm-guard"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "When a bronze chain sunk into the right forearm is covered, it breaks off to find a clear approach and will not enter a clear bronze chime at a tomb door."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "guardian-core",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 379,
+      "col_max": 649,
+      "world": {
+        "hp": 1248,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Catacomb Guardian is a broad stone keeper in a burial mantle cut too short at the wrists, carrying a bronze chain sunk into the right forearm into Lower Catacombs. A fighter who closes the distance first meets the doorway maul.",
+      "tell": "A veteran watches a bronze chain sunk into the right forearm and leaves room beside Lower Catacombs; that is where the doorway maul reaches.",
+      "verbs": [
+        "bringed",
+        "raised",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ash-scorpion",
+      "name": "Ash Scorpion",
+      "plural": "Ash Scorpions",
+      "floor": 5,
+      "zones": [
+        "dry-wash",
+        "sealed-ossuary",
+        "colossus-labyrinth"
+      ],
+      "level": 22,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 10,
+        "agility": 7,
+        "endurance": 10,
+        "perception": 10,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ash-scorpion-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "ash-scorpion-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "ash-scorpion-urn-side-pincer",
+        "ash-scorpion-abdomen-drop"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 540,
+        "retreat_below": 240,
+        "focus": "weakest",
+        "notes": "It leaves a narrow trace near Dry Wash and returns to it if pressed; it does not cross a clear bronze chime at a tomb door."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": [
+            "ash-scorpion-abdomen-drop"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "ash-scorpion-stinger",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 364,
+      "col_max": 584,
+      "world": {
+        "hp": 1056,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ash Scorpion is a soot-brown scorpion with long pincers and a low armored abdomen; a thin orange line at the base of its stinger is the surest mark of it on Dry Wash. Its opening attack is called the urn side pincer.",
+      "tell": "Do not wait for the weapon or jaw: a thin orange line at the base of its stinger shifts first, then the urn side pincer follows.",
+      "verbs": [
+        "waited",
+        "raised",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tomb-beetle",
+      "name": "Tomb Beetle",
+      "plural": "Tomb Beetles",
+      "floor": 5,
+      "zones": [
+        "lower-catacombs",
+        "colossus-labyrinth"
+      ],
+      "level": 21,
+      "role": "fodder",
+      "body": "insect",
+      "bulk": 480,
+      "attributes": {
+        "might": 10,
+        "agility": 11,
+        "endurance": 10,
+        "perception": 9,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "tomb-beetle-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "tomb-beetle-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "tomb-beetle-column-jaw-bite",
+        "tomb-beetle-shell-lip-roll"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 850,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "The creature keeps a dent in the shell shaped like a thumbprint turned toward its refuge and gives up a pursuit at a clear bronze chime at a tomb door."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "grave-bone",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 361,
+      "col_max": 571,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Tomb Beetle moves through Lower Catacombs with a dent in the shell shaped like a thumbprint exposed. It uses the column jaw bite when a traveler enters reach.",
+      "tell": "The column jaw bite has a small warning: a dent in the shell shaped like a thumbprint turns toward the person standing nearest Lower Catacombs.",
+      "verbs": [
+        "pushed",
+        "rolled",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ruin-jackal",
+      "name": "Ruin Jackal",
+      "plural": "Ruin Jackals",
+      "floor": 5,
+      "zones": [
+        "ash-hills",
+        "colossus-labyrinth"
+      ],
+      "level": 23,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 980,
+      "attributes": {
+        "might": 10,
+        "agility": 13,
+        "endurance": 10,
+        "perception": 9,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ruin-jackal-weapon-1",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 250
+        },
+        {
+          "id": "ruin-jackal-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "ruin-jackal-column-edge-snap",
+        "ruin-jackal-heel-turn-feint"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 560,
+        "retreat_below": 260,
+        "focus": "threat",
+        "notes": "It will follow a wounded target only as far as a clear bronze chime at a tomb door, then turns back toward Ash Hills."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "reaver-buckle",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 361,
+      "col_max": 571,
+      "world": {
+        "hp": 1104,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ruin Jackal is a narrow jackal with a pale muzzle and a dark stripe down its spine whose a black stripe that ends at the left shoulder can be seen in Ash Hills. The column edge snap is its answer to a nearby fighter.",
+      "tell": "Keep Ash Hills behind you and watch a black stripe that ends at the left shoulder; its movement is the last safe cue for the column edge snap.",
+      "verbs": [
+        "showed",
+        "passeed",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "dry-hill-reaver",
+      "name": "Dry Hill Reaver",
+      "plural": "Dry Hill Reavers",
+      "floor": 5,
+      "zones": [
+        "ash-hills",
+        "dry-wash",
+        "colossus-labyrinth"
+      ],
+      "level": 24,
+      "role": "skirmisher",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "dry-hill-reaver-weapon-1",
+          "name": "curved sword",
+          "type": "curved-sword",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "grave-mail"
+      ],
+      "hide": null,
+      "moves": [
+        "dry-hill-reaver-open-blade-cut",
+        "dry-hill-reaver-right-hand-bind"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 330,
+        "focus": "weakest",
+        "notes": "Its ground is Ash Hills; even a close pursuer cannot draw it over a clear bronze chime at a tomb door."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": [
+            "dry-hill-reaver-open-blade-cut"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "reaver-buckle",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 373,
+      "col_max": 623,
+      "world": {
+        "hp": 1152,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The dry hill reaver is a dust-cloaked hill fighter with a curved bronze blade, with a leather cord tied around the right wrist. It holds to Ash Hills and attacks first with the open blade cut.",
+      "tell": "If a leather cord tied around the right wrist rises above the path, step aside before the open blade cut crosses it.",
+      "verbs": [
+        "offered",
+        "turned",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "reaver-champion",
+      "name": "Reaver Champion",
+      "plural": "Reaver Champions",
+      "floor": 5,
+      "zones": [
+        "grave-field",
+        "sealed-ossuary",
+        "colossus-labyrinth"
+      ],
+      "level": 26,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 920,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "reaver-champion-weapon-1",
+          "name": "great axe",
+          "type": "greataxe",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [
+        "grave-mail",
+        "ossuary-shield"
+      ],
+      "hide": null,
+      "moves": [
+        "reaver-champion-tomb-mouth-axe",
+        "reaver-champion-marker-set-guard"
+      ],
+      "behavior": {
+        "doctrine": "captain",
+        "boldness": 780,
+        "retreat_below": 100,
+        "focus": "threat",
+        "notes": "A fighter who blocks its way should leave a white scratch through the center of its bronze face strip untouched; it retreats from the line at a clear bronze chime at a tomb door."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "old-bronze-clasp",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 373,
+      "col_max": 623,
+      "world": {
+        "hp": 1248,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Reaver Champion is a tall raider wearing a bronze face strip and a patched mail shirt with a white scratch through the center of its bronze face strip easy to spot. In Grave Field, the tomb mouth axe comes before it gives ground.",
+      "tell": "The Reaver Champion gives no loud warning; a change in a white scratch through the center of its bronze face strip is enough to call the tomb mouth axe.",
+      "verbs": [
+        "set",
+        "planted",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ossuary-lintel-keeper",
+      "name": "Ossuary Lintel Keeper",
+      "plural": "Ossuary Lintel Keepers",
+      "floor": 5,
+      "zones": [
+        "colossus-labyrinth"
+      ],
+      "level": 27,
+      "role": "skirmisher",
+      "body": "plant",
+      "bulk": 1750,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 10,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ossuary-lintel-keeper-weapon-1",
+          "name": "vine lash",
+          "type": "lash",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "ossuary-lintel-keeper-weapon-2",
+          "name": "stone fists",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 1
+      },
+      "moves": [
+        "ossuary-lintel-keeper-lintel-root-lash",
+        "ossuary-lintel-keeper-stone-brow-shelter"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 330,
+        "focus": "weakest",
+        "notes": "It leaves a scrape beside Colossus Labyrinth after each fight and does not pass a clear bronze chime at a tomb door when the path is clear."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "guardian-core",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 391,
+      "col_max": 656,
+      "world": {
+        "hp": 1296,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Ossuary Lintel Keeper is a root-bound idol grown around a lintel block, found around Colossus Labyrinth. Its three dry root loops hanging like fingers below its stone brow shows the side from which the lintel root lash will start.",
+      "tell": "When the Ossuary Lintel Keeper turns its three dry root loops hanging like fingers below its stone brow toward the line, do not answer with a long swing.",
+      "verbs": [
+        "drew",
+        "sank",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "grave-moth",
+      "name": "Grave Moth",
+      "plural": "Grave Moths",
+      "floor": 5,
+      "zones": [
+        "colossus-labyrinth"
+      ],
+      "level": 27,
+      "role": "guardian",
+      "body": "insect",
+      "bulk": 360,
+      "attributes": {
+        "might": 11,
+        "agility": 16,
+        "endurance": 10,
+        "perception": 8,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "grave-moth-weapon-1",
+          "name": "mandibles",
+          "type": "mandible",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        },
+        {
+          "id": "grave-moth-weapon-2",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "moves": [
+        "grave-moth-bone-dust-beat",
+        "grave-moth-sealed-door-wing-snap"
+      ],
+      "behavior": {
+        "doctrine": "kobold-guard",
+        "boldness": 680,
+        "retreat_below": 160,
+        "focus": "threat",
+        "notes": "It uses the edge of Colossus Labyrinth as cover and breaks pursuit once a clear bronze chime at a tomb door lies between it and the path."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [
+        {
+          "channel": "slash",
+          "share": 260
+        }
+      ],
+      "weak_to": [
+        {
+          "channel": "fire",
+          "share": 180
+        }
+      ],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "gargoyle-stone",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 358,
+      "col_max": 558,
+      "world": {
+        "hp": 1296,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Grave Moth is a broad pale moth that nests in the dust above sealed tombs, distinguished by powder the color of old bone along both wings. A first encounter in Colossus Labyrinth usually begins at the bone dust beat.",
+      "tell": "The bone dust beat begins as soon as powder the color of old bone along both wings points toward a gap in the party.",
+      "verbs": [
+        "beat",
+        "held",
+        "withdrew"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-buried-centurion",
+      "title": "The Buried Centurion",
+      "floor": 5,
+      "room": "sealed-ossuary",
+      "creature": {
+        "id": "the-buried-centurion",
+        "name": "The Buried Centurion",
+        "plural": "The Buried Centurions",
+        "floor": 5,
+        "zones": [
+          "sealed-ossuary"
+        ],
+        "level": 27,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 3900,
+        "attributes": {
+          "might": 17,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-buried-centurion-weapon-1",
+            "name": "stone fists",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          },
+          {
+            "id": "the-buried-centurion-weapon-2",
+            "name": "claws",
+            "type": "claw",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "the-buried-centurion-lintel-head-drive",
+          "the-buried-centurion-niche-side-maul",
+          "the-buried-centurion-heel-set",
+          "the-buried-centurion-ossuary-sweep",
+          "the-buried-centurion-false-crest-lift"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "The low doorway confines its charge, and the centurion will not pass the line of sealed bone niches."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 260
+          }
+        ],
+        "weak_to": [
+          {
+            "channel": "fire",
+            "share": 180
+          }
+        ],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "centurion-crested-helm",
+            "disables": [
+              "the-buried-centurion-lintel-head-drive"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 4320,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The Buried Centurion is a giant burial guard whose crest still bears the mark of the old forum. Clay dust falls from its neck when it ducks beneath the ossuary lintel.",
+        "tell": "A dry scrape from the crest means it is lowering its head; a raised shoulder is a different strike.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Ossuary March",
+          "moves": [
+            "the-buried-centurion-lintel-head-drive",
+            "the-buried-centurion-niche-side-maul"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Advances between the bone niches and swings its stone mace into whoever holds the doorway."
+        },
+        {
+          "below": 450,
+          "pattern": "Crest Under Stone",
+          "moves": [
+            "the-buried-centurion-heel-set",
+            "the-buried-centurion-ossuary-sweep"
+          ],
+          "adds": {
+            "monster": "ash-scorpion",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "Ducks beneath the lintel, then drives forward from the wall-side shadow without checking its flank."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The White Niche Charge",
+        "moves": [
+          "the-buried-centurion-false-crest-lift"
+        ]
+      },
+      "reward": "ossuary-hammer",
+      "recommended_party": 8,
+      "recommended_level": 27
+    },
+    {
+      "card": "boss",
+      "id": "fuscus-the-vacant-colossus",
+      "title": "Fuscus The Vacant Colossus",
+      "floor": 5,
+      "room": "vacant-court",
+      "creature": {
+        "id": "fuscus-the-vacant-colossus",
+        "name": "Fuscus The Vacant Colossus",
+        "plural": "Fuscus The Vacant Colossuses",
+        "floor": 5,
+        "zones": [
+          "vacant-court"
+        ],
+        "level": 29,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 11800,
+        "attributes": {
+          "might": 17,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "fuscus-the-vacant-colossus-weapon-1",
+            "name": "stone fists",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          },
+          {
+            "id": "fuscus-the-vacant-colossus-weapon-2",
+            "name": "claws",
+            "type": "claw",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "fuscus-the-vacant-colossus-throneward-arm-sweep",
+          "fuscus-the-vacant-colossus-groove-step-maul",
+          "fuscus-the-vacant-colossus-dais-brace",
+          "fuscus-the-vacant-colossus-floor-line-shock",
+          "fuscus-the-vacant-colossus-right-side-advance",
+          "fuscus-the-vacant-colossus-empty-seat-reach",
+          "fuscus-the-vacant-colossus-stone-palm-fall",
+          "fuscus-the-vacant-colossus-false-throne-turn",
+          "fuscus-the-vacant-colossus-false-arm-feint"
+        ],
+        "behavior": {
+          "doctrine": "guard-when-low",
+          "boldness": 940,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It guards the throne side while the court is empty and will not cross the long groove that runs beneath the dais."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [
+          {
+            "channel": "slash",
+            "share": 260
+          }
+        ],
+        "weak_to": [
+          {
+            "channel": "fire",
+            "share": 180
+          }
+        ],
+        "breakable": [
+          {
+            "part": "left-arm",
+            "drop": "fuscus-empty-mask",
+            "disables": [
+              "fuscus-the-vacant-colossus-empty-seat-reach"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 12180,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "Fuscus The Vacant Colossus is a stone court guardian shaped to stand beside an empty throne. Its left arm is set slightly forward, as if the court had once given it a shield.",
+        "tell": "Watch the floor grooves: Fuscus shifts its weight onto the open corner before striking along a line.",
+        "verbs": [
+          "set",
+          "turned",
+          "withdrew"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Empty Seat",
+          "moves": [
+            "fuscus-the-vacant-colossus-throneward-arm-sweep",
+            "fuscus-the-vacant-colossus-groove-step-maul"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the throne side of the court and strikes only when raiders cross the floor grooves."
+        },
+        {
+          "below": 680,
+          "pattern": "Stone Measure",
+          "moves": [
+            "fuscus-the-vacant-colossus-dais-brace",
+            "fuscus-the-vacant-colossus-floor-line-shock"
+          ],
+          "adds": {
+            "monster": "reaver-champion",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Braces its back against the dais and uses the grooves to funnel a party into one lane."
+        },
+        {
+          "below": 350,
+          "pattern": "The Vacant Reach",
+          "moves": [
+            "fuscus-the-vacant-colossus-right-side-advance",
+            "fuscus-the-vacant-colossus-empty-seat-reach",
+            "fuscus-the-vacant-colossus-stone-palm-fall"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Leaves the throne behind and advances with its right side turned toward the broken arm."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Throneward Sweep",
+        "moves": [
+          "fuscus-the-vacant-colossus-false-throne-turn",
+          "fuscus-the-vacant-colossus-false-arm-feint"
+        ]
+      },
+      "reward": "vacant-edge",
+      "recommended_party": 20,
+      "recommended_level": 27
+    },
+    {
+      "card": "move",
+      "id": "dust-skeleton-ash-eyed-chop",
+      "name": "ash eyed chop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dust-skeleton-opening-sign",
+          "looks_like": "fine ash lodged in the empty eye sockets",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "dust-skeleton-strike-showing",
+          "looks_like": "ash-eyed chop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised",
+        "walked",
+        "pressed"
+      ],
+      "description": "Dust Skeleton raises a chipped short sword and chops down without checking the return."
+    },
+    {
+      "card": "move",
+      "id": "dust-skeleton-heel-bone-hook",
+      "name": "heel bone hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dust-skeleton-second-shift",
+          "looks_like": "the dust skeleton shifting toward ash hills",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "walked",
+        "raised",
+        "withdrew"
+      ],
+      "description": "Dust Skeleton walks through a shield blow and hooks a heel with its loose shin bone."
+    },
+    {
+      "card": "move",
+      "id": "grave-soldier-corridor-spear",
+      "name": "corridor spear",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-soldier-opening-sign",
+          "looks_like": "a square bronze clasp stamped with three shallow lines",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "grave-soldier-strike-showing",
+          "looks_like": "corridor spear",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "locked",
+        "pressed"
+      ],
+      "description": "Grave Soldier sets a short spear across the corridor and stabs at a shoulder."
+    },
+    {
+      "card": "move",
+      "id": "grave-soldier-wall-braced-shove",
+      "name": "wall braced shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-soldier-second-shift",
+          "looks_like": "the grave soldier shifting toward lower catacombs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "locked",
+        "set",
+        "withdrew"
+      ],
+      "description": "Grave Soldier locks a round shield against the wall and pushes outward from the hips."
+    },
+    {
+      "card": "move",
+      "id": "ossuary-hound-marker-run-bite",
+      "name": "marker run bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ossuary-hound-opening-sign",
+          "looks_like": "one black ear with a clean round notch",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ossuary-hound-strike-showing",
+          "looks_like": "marker-run bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran",
+        "gripped",
+        "pressed"
+      ],
+      "description": "Ossuary Hound runs low for the weakest ankle while two more circle behind."
+    },
+    {
+      "card": "move",
+      "id": "ossuary-hound-notched-ear-shake",
+      "name": "notched ear shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ossuary-hound-second-shift",
+          "looks_like": "the ossuary hound shifting toward dry wash",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "ran",
+        "withdrew"
+      ],
+      "description": "Ossuary Hound grips a boot and shakes its head against the nearest marker stone."
+    },
+    {
+      "card": "move",
+      "id": "stone-page-tablet-edge-throw",
+      "name": "tablet edge throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-page-opening-sign",
+          "looks_like": "a single row of square cut marks along its apron",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "stone-page-strike-showing",
+          "looks_like": "tablet-edge throw",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw",
+        "stepped",
+        "pressed"
+      ],
+      "description": "Stone Page throws a flat tablet edge past the front rank at an exposed wrist."
+    },
+    {
+      "card": "move",
+      "id": "stone-page-floor-rattle-palms",
+      "name": "floor rattle palms",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-page-second-shift",
+          "looks_like": "the stone page shifting toward broken forum",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped",
+        "threw",
+        "withdrew"
+      ],
+      "description": "Stone Page steps back and strikes the floor with both palms to rattle loose grit."
+    },
+    {
+      "card": "move",
+      "id": "ruin-gargoyle-cornice-peck",
+      "name": "cornice peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ruin-gargoyle-opening-sign",
+          "looks_like": "one pale patch where rain has polished the left shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ruin-gargoyle-strike-showing",
+          "looks_like": "cornice peck",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "folded",
+        "pressed"
+      ],
+      "description": "Ruin Gargoyle drops from a broken cornice and pecks at the back of a helm."
+    },
+    {
+      "card": "move",
+      "id": "ruin-gargoyle-stone-wing-cover",
+      "name": "stone wing cover",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ruin-gargoyle-second-shift",
+          "looks_like": "the ruin gargoyle shifting toward broken forum",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "folded",
+        "dropped",
+        "withdrew"
+      ],
+      "description": "Ruin Gargoyle folds its wings across the chest and lets a sword glance from stone."
+    },
+    {
+      "card": "move",
+      "id": "catacomb-guardian-doorway-maul",
+      "name": "doorway maul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "catacomb-guardian-opening-sign",
+          "looks_like": "a bronze chain sunk into the right forearm",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "catacomb-guardian-strike-showing",
+          "looks_like": "doorway maul",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bringed",
+        "raised",
+        "pressed"
+      ],
+      "description": "Catacomb Guardian brings a square-headed maul down beside the front rank to hold the doorway."
+    },
+    {
+      "card": "move",
+      "id": "catacomb-guardian-chain-arm-guard",
+      "name": "chain arm guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "catacomb-guardian-second-shift",
+          "looks_like": "the catacomb guardian shifting toward lower catacombs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised",
+        "bringed",
+        "withdrew"
+      ],
+      "description": "Catacomb Guardian raises its free arm when an ally falls and draws the next blow onto itself."
+    },
+    {
+      "card": "move",
+      "id": "ash-scorpion-urn-side-pincer",
+      "name": "urn side pincer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 280
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-scorpion-opening-sign",
+          "looks_like": "a thin orange line at the base of its stinger",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ash-scorpion-strike-showing",
+          "looks_like": "urn-side pincer",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "waited",
+        "raised",
+        "pressed"
+      ],
+      "description": "Ash Scorpion waits beside a broken urn, then reaches around a slow swing with one pincer."
+    },
+    {
+      "card": "move",
+      "id": "ash-scorpion-abdomen-drop",
+      "name": "abdomen drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-scorpion-second-shift",
+          "looks_like": "the ash scorpion shifting toward dry wash",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raised",
+        "waited",
+        "withdrew"
+      ],
+      "description": "Ash Scorpion raises its abdomen high and snaps the stinger down at an unguarded back."
+    },
+    {
+      "card": "move",
+      "id": "tomb-beetle-column-jaw-bite",
+      "name": "column jaw bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tomb-beetle-opening-sign",
+          "looks_like": "a dent in the shell shaped like a thumbprint",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "tomb-beetle-strike-showing",
+          "looks_like": "column-jaw bite",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pushed",
+        "rolled",
+        "pressed"
+      ],
+      "description": "Tomb Beetle pushes beneath a fallen column and bites at any leg caught above it."
+    },
+    {
+      "card": "move",
+      "id": "tomb-beetle-shell-lip-roll",
+      "name": "shell lip roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tomb-beetle-second-shift",
+          "looks_like": "the tomb beetle shifting toward lower catacombs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled",
+        "pushed",
+        "withdrew"
+      ],
+      "description": "Tomb Beetle rolls from its back and drives the shell lip through loose bone chips."
+    },
+    {
+      "card": "move",
+      "id": "ruin-jackal-column-edge-snap",
+      "name": "column edge snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ruin-jackal-opening-sign",
+          "looks_like": "a black stripe that ends at the left shoulder",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ruin-jackal-strike-showing",
+          "looks_like": "column-edge snap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showed",
+        "passeed",
+        "pressed"
+      ],
+      "description": "Ruin Jackal shows its teeth from the edge of a column and darts at an overextended hand."
+    },
+    {
+      "card": "move",
+      "id": "ruin-jackal-heel-turn-feint",
+      "name": "heel turn feint",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ruin-jackal-second-shift",
+          "looks_like": "the ruin jackal shifting toward ash hills",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "passeed",
+        "showed",
+        "withdrew"
+      ],
+      "description": "Ruin Jackal passes close without biting, then turns on the heel that follows it."
+    },
+    {
+      "card": "move",
+      "id": "dry-hill-reaver-open-blade-cut",
+      "name": "open blade cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dry-hill-reaver-opening-sign",
+          "looks_like": "a leather cord tied around the right wrist",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "dry-hill-reaver-strike-showing",
+          "looks_like": "open-blade cut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "offered",
+        "turned",
+        "pressed"
+      ],
+      "description": "Dry Hill Reaver offers the blade flat before slashing at the hand that reaches for it."
+    },
+    {
+      "card": "move",
+      "id": "dry-hill-reaver-right-hand-bind",
+      "name": "right hand bind",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dry-hill-reaver-second-shift",
+          "looks_like": "the dry hill reaver shifting toward ash hills",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "turned",
+        "offered",
+        "withdrew"
+      ],
+      "description": "Dry Hill Reaver turns the weapon aside with its right hand and steps back from a fallen foe."
+    },
+    {
+      "card": "move",
+      "id": "reaver-champion-tomb-mouth-axe",
+      "name": "tomb mouth axe",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reaver-champion-opening-sign",
+          "looks_like": "a white scratch through the center of its bronze face strip",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "reaver-champion-strike-showing",
+          "looks_like": "tomb-mouth axe",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "set",
+        "planted",
+        "pressed"
+      ],
+      "description": "Reaver Champion sets a long axe across the tomb mouth and makes the first fighter come to it."
+    },
+    {
+      "card": "move",
+      "id": "reaver-champion-marker-set-guard",
+      "name": "marker set guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "reaver-champion-second-shift",
+          "looks_like": "the reaver champion shifting toward grave field",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "planted",
+        "set",
+        "withdrew"
+      ],
+      "description": "Reaver Champion plants the axe head by a marker and lifts a shield over the next reaver."
+    },
+    {
+      "card": "move",
+      "id": "ossuary-lintel-keeper-lintel-root-lash",
+      "name": "lintel root lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ossuary-lintel-keeper-opening-sign",
+          "looks_like": "three dry root loops hanging like fingers below its stone brow",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "ossuary-lintel-keeper-strike-showing",
+          "looks_like": "lintel root lash",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew",
+        "sank",
+        "pressed"
+      ],
+      "description": "Ossuary Lintel Keeper draws a root from the masonry and lashes the ankles of whoever crosses."
+    },
+    {
+      "card": "move",
+      "id": "ossuary-lintel-keeper-stone-brow-shelter",
+      "name": "stone brow shelter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "mobility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ossuary-lintel-keeper-second-shift",
+          "looks_like": "the ossuary lintel keeper shifting toward colossus labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sank",
+        "drew",
+        "withdrew"
+      ],
+      "description": "Ossuary Lintel Keeper sinks its lower roots into a seam and lifts the lintel edge as a shield."
+    },
+    {
+      "card": "move",
+      "id": "grave-moth-bone-dust-beat",
+      "name": "bone dust beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-moth-opening-sign",
+          "looks_like": "powder the color of old bone along both wings",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "grave-moth-strike-showing",
+          "looks_like": "bone-dust beat",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "held",
+        "pressed"
+      ],
+      "description": "Grave Moth beats a low cloud of dust across the front rank and claws at a shut eye."
+    },
+    {
+      "card": "move",
+      "id": "grave-moth-sealed-door-wing-snap",
+      "name": "sealed door wing snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1100,
+      "accuracy": 2,
+      "startup": 21,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-moth-second-shift",
+          "looks_like": "the grave moth shifting toward colossus labyrinth",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "held",
+        "beat",
+        "withdrew"
+      ],
+      "description": "Grave Moth holds still against a door until a fighter turns, then snaps its wings closed."
+    },
+    {
+      "card": "move",
+      "id": "the-buried-centurion-lintel-head-drive",
+      "name": "lintel head drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-buried-centurion-lintel-head-drive-first-sign",
+          "looks_like": "the crested head dipping under the lintel",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "the-buried-centurion-lintel-head-drive-tell-clear",
+          "looks_like": "lintel head drive",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The lintel head drive begins as The Buried Centurion sets its head against the nearest stone edge and drives forward within the sealed bone niches and low stone doorway."
+    },
+    {
+      "card": "move",
+      "id": "the-buried-centurion-niche-side-maul",
+      "name": "niche side maul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-buried-centurion-niche-side-maul-first-sign",
+          "looks_like": "the head dragging across the sealed bone niches and low stone doorway",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "the-buried-centurion-niche-side-maul-tell-clear",
+          "looks_like": "niche side maul",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the sealed bone niches and low stone doorway, The Buried Centurion uses the niche side maul and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "the-buried-centurion-heel-set",
+      "name": "heel set",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-buried-centurion-heel-set-first-sign",
+          "looks_like": "the head turning toward the far side of the sealed bone niches and low stone doorway",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "the-buried-centurion-heel-set-tell-clear",
+          "looks_like": "heel set",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The heel set starts after The Buried Centurion turns its head toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "the-buried-centurion-ossuary-sweep",
+      "name": "ossuary sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-buried-centurion-ossuary-sweep-first-sign",
+          "looks_like": "loose grit lifting beside the head in the sealed bone niches and low stone doorway",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "the-buried-centurion-ossuary-sweep-tell-clear",
+          "looks_like": "ossuary sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the sealed bone niches and low stone doorway when The Buried Centurion strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "the-buried-centurion-false-crest-lift",
+      "name": "false crest lift",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-buried-centurion-lintel-head-drive-first-sign",
+          "looks_like": "the crested head dipping under the lintel",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "the-buried-centurion-false-crest-lift-tell-clear",
+          "looks_like": "false crest lift",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-buried-centurion-lintel-head-drive",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false crest lift begins on the same head line as the lintel head drive. After the late cue, The Buried Centurion drops its head low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-throneward-arm-sweep",
+      "name": "throneward arm sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-throneward-arm-sweep-first-sign",
+          "looks_like": "the left arm drawing level with the empty throne",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "fuscus-the-vacant-colossus-throneward-arm-sweep-tell-clear",
+          "looks_like": "throneward arm sweep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The throneward arm sweep begins as Fuscus The Vacant Colossus sets its left arm against the nearest stone edge and drives forward within the sunken court, floor grooves and vacant throne."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-groove-step-maul",
+      "name": "groove step maul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 5,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-groove-step-maul-first-sign",
+          "looks_like": "the left arm dragging across the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 23,
+          "cue": "fuscus-the-vacant-colossus-groove-step-maul-tell-clear",
+          "looks_like": "groove step maul",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "From the sunken court, floor grooves and vacant throne, Fuscus The Vacant Colossus uses the groove step maul and drags its weight along the full width of the room."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-dais-brace",
+      "name": "dais brace",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 5,
+      "startup": 16,
+      "active": 2,
+      "recovery": 25,
+      "stamina": 15,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-dais-brace-first-sign",
+          "looks_like": "the left arm turning toward the far side of the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "fuscus-the-vacant-colossus-dais-brace-tell-clear",
+          "looks_like": "dais brace",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The dais brace starts after Fuscus The Vacant Colossus turns its left arm toward the narrowest way out."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-floor-line-shock",
+      "name": "floor line shock",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 5,
+      "startup": 22,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-floor-line-shock-first-sign",
+          "looks_like": "loose grit lifting beside the left arm in the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 17,
+          "cue": "fuscus-the-vacant-colossus-floor-line-shock-tell-clear",
+          "looks_like": "floor line shock",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "No stone stays still in the sunken court, floor grooves and vacant throne when Fuscus The Vacant Colossus strikes the floor and sends grit into the raised places."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-right-side-advance",
+      "name": "right side advance",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-right-side-advance-first-sign",
+          "looks_like": "the left arm drawing back over the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "fuscus-the-vacant-colossus-right-side-advance-tell-clear",
+          "looks_like": "right side advance",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Fuscus The Vacant Colossus begins the right side advance as it drops its left arm low and sweeps across the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-empty-seat-reach",
+      "name": "empty seat reach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 5,
+      "startup": 27,
+      "active": 2,
+      "recovery": 33,
+      "stamina": 16,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-empty-seat-reach-first-sign",
+          "looks_like": "the body shifting between the party and the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 22,
+          "cue": "fuscus-the-vacant-colossus-empty-seat-reach-tell-clear",
+          "looks_like": "empty seat reach",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Fuscus The Vacant Colossus uses the empty seat reach to cover the route; it steps between the raid and the center of the room in the sunken court, floor grooves and vacant throne."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-stone-palm-fall",
+      "name": "stone palm fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 5,
+      "startup": 21,
+      "active": 2,
+      "recovery": 29,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-stone-palm-fall-first-sign",
+          "looks_like": "the lower edge of the left arm moving across the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "fuscus-the-vacant-colossus-stone-palm-fall-tell-clear",
+          "looks_like": "stone palm fall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "Across the sunken court, floor grooves and vacant throne, Fuscus The Vacant Colossus sweeps low with its left arm across the available path; the attack reaches anyone beside it."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-false-throne-turn",
+      "name": "false throne turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1550,
+      "accuracy": 5,
+      "startup": 15,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 14,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-dais-brace-first-sign",
+          "looks_like": "the left arm turning toward the far side of the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fuscus-the-vacant-colossus-false-throne-turn-tell-clear",
+          "looks_like": "false throne turn",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "fuscus-the-vacant-colossus-dais-brace",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false throne turn begins on the same left arm line as the dais brace. After the late cue, Fuscus The Vacant Colossus turns its left arm from the high side of the room and sends the strike along a new line."
+    },
+    {
+      "card": "move",
+      "id": "fuscus-the-vacant-colossus-false-arm-feint",
+      "name": "false arm feint",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 5,
+      "startup": 13,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fuscus-the-vacant-colossus-floor-line-shock-first-sign",
+          "looks_like": "loose grit lifting beside the left arm in the sunken court, floor grooves and vacant throne",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "fuscus-the-vacant-colossus-false-arm-feint-tell-clear",
+          "looks_like": "false arm feint",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "fuscus-the-vacant-colossus-floor-line-shock",
+      "verbs": [
+        "advanced",
+        "struck",
+        "turned"
+      ],
+      "description": "The false arm feint begins on the same left arm line as the floor line shock. After the late cue, Fuscus The Vacant Colossus leaves its left arm still, then whips its weight from the other side."
+    },
+    {
+      "card": "weapon",
+      "id": "ossuary-hammer",
+      "name": "Ossuary Hammer",
+      "type": "hammer",
+      "floor": 5,
+      "rarity": "rare",
+      "power": 7,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 180,
+      "durability": 242,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 2100,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-buried-centurion"
+        }
+      ],
+      "flavor": "A hammer made from the head broken from The Buried Centurion; its weight keeps a blow steady on the old court."
+    }
+  ]
+}

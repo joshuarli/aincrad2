@@ -1,61 +1,78 @@
 // Imported from content cards.
-// Dust Skeleton. Dust Skeleton belongs to the dead family of Floor 5. Its movement and equipment fit the floor rather than appearing outside it.
+// Dust Skeleton. Dust Skeleton is a dry-boned guard still wearing a cracked leather belt, marked by fine ash lodged in the empty eye sockets. On Ash Hills, it opens with its ash eyed chop.
 
 world {
     monster "Dust Skeleton" {
         level 21
-        col-min 328
-        col-max 656
-        drop "Grave Bone" chance=650 quantity=1
+        col-min 367
+        col-max 597
+        drop "Grave Bone" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "dead-blade-high"
-    cue "ribs-turn-side"
+    cue "dust-skeleton-opening-sign"
+    cue "dust-skeleton-strike-showing"
+    cue "dust-skeleton-second-shift"
 
-    // rattling feint
-    ability "skeleton-rattle-feint" tags="melee skill edged natural" {
+    // Dust Skeleton raises a chipped short sword and chops down without checking the return.
+    ability "dust-skeleton-ash-eyed-chop" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=14 resolve=2 recovery=22
-        cost stamina=10
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=1400 accuracy=3 channel="slash" {
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="dust-skeleton-opening-sign" specificity=1
+        telegraph at=9 cue="dust-skeleton-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Dust Skeleton walks through a shield blow and hooks a heel with its loose shin bone.
+    ability "dust-skeleton-heel-bone-hook" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=15
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="dead-blade-high" specificity=1
-        telegraph at=8 cue="ribs-turn-side" specificity=3
+        telegraph at=0 cue="dust-skeleton-second-shift" specificity=1
         interrupt by="stagger"
+        cooldown 260
     }
 
-    equipment "dust-skeleton-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=40 hands=1 block=6
+    equipment "dust-skeleton-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="sword" power=4 channel="slash" penetration=150 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "skeleton-rattle-feint"
+        grants "dust-skeleton-ash-eyed-chop"
+        grants "dust-skeleton-heel-bone-hook"
     }
 
-    // Watch skeleton rattle feint: its late tell is the safest moment to commit a dodge or counter.
-    species "dust-skeleton" body="humanoid" doctrine="bold" bulk=950 tags="humanoid fodder" mirrors-monster="Dust Skeleton" {
-        attribute "might" 10
+    // Ash spills from the empty sockets when the chipped sword starts its unchecked chop.
+    species "dust-skeleton" body="humanoid" doctrine="bold" bulk=920 tags="humanoid bruiser" mirrors-monster="Dust Skeleton" {
+        attribute "might" 12
         attribute "agility" 10
-        attribute "endurance" 10
+        attribute "endurance" 8
         attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 10
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "dust-skeleton-blade"
-        carries "dust-veil"
+        carries "dust-skeleton-weapon-1"
+        carries "grave-mail"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "dead-blade-high" "a dry blade lifting over one shoulder"
-    term "cue" "ribs-turn-side" "the ribcage turning sideways instead of stepping"
-    term "ability" "skeleton-rattle-feint" "rattling feint"
-    term "equipment" "dust-skeleton-blade" "grave weapon"
+    term "cue" "dust-skeleton-opening-sign" "fine ash lodged in the empty eye sockets"
+    term "cue" "dust-skeleton-strike-showing" "ash-eyed chop"
+    term "cue" "dust-skeleton-second-shift" "the dust skeleton shifting toward ash hills"
+    term "ability" "dust-skeleton-ash-eyed-chop" "ash eyed chop"
+    term "ability" "dust-skeleton-heel-bone-hook" "heel bone hook"
+    term "equipment" "dust-skeleton-weapon-1" "sword"
     term "species" "dust-skeleton" "dust skeleton" plural="dust skeletons"
 }

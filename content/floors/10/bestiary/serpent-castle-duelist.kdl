@@ -1,63 +1,73 @@
 // Imported from content cards.
-// Serpent Castle Duelist. Serpent Castle Duelist belongs to the warrior family of Floor 10. Its movement and equipment fit the floor rather than appearing outside it.
+// Serpent Castle Duelist. Serpent Castle Duelist is a castle swordsman with a long narrow blade and wrapped wrists and ranges through Ronin Shrine. Its a black cord around the right hand is usually seen before the right hand point cut begins.
 
 world {
     monster "Serpent Castle Duelist" {
         level 45
-        col-min 3436
-        col-max 6872
-        drop "White-Coil Fang" chance=650 quantity=1
-        drop "Bamboo Viper Venom" chance=250 quantity=1
+        col-min 3502
+        col-max 3822
+        drop "Samurai Mask Shard" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "samurai-blade-high"
-    cue "samurai-shoulder-drops"
+    cue "serpent-castle-duelist-opening-sign"
+    cue "serpent-castle-duelist-strike-showing"
+    cue "serpent-castle-duelist-second-shift"
 
-    // armored shoulder cut
-    ability "samurai-shoulder-cut" tags="melee heavy edged natural" {
+    // Serpent Castle Duelist keeps its blade point on the enemy hand and cuts only when the fingers open.
+    ability "serpent-castle-duelist-right-hand-point-cut" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=21 resolve=2 recovery=33
+        phases startup=14 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2800 channel="slash" {
-            on-hit {
-                effect "drain" gauge="poise" amount=150
-            }
-        }
-        telegraph at=0 cue="samurai-blade-high" specificity=1
-        telegraph at=13 cue="samurai-shoulder-drops" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce"
+        telegraph at=0 cue="serpent-castle-duelist-opening-sign" specificity=1
+        telegraph at=9 cue="serpent-castle-duelist-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "serpent-castle-duelist-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
+    // Serpent Castle Duelist steps sideways behind a pillar before the second stroke can reach.
+    ability "serpent-castle-duelist-pillar-step-retreat" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="serpent-castle-duelist-second-shift" specificity=1
+        cooldown 120
+    }
+
+    equipment "serpent-castle-duelist-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="rapier" power=4 channel="pierce" penetration=220 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
-        grants "samurai-shoulder-cut"
+        grants "serpent-castle-duelist-right-hand-point-cut"
+        grants "serpent-castle-duelist-pillar-step-retreat"
     }
 
-    // Watch samurai shoulder cut: its late tell is the safest moment to commit a dodge or counter.
-    species "serpent-castle-duelist" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Serpent Castle Duelist" {
-        attribute "might" 13
-        attribute "agility" 15
-        attribute "endurance" 13
-        attribute "perception" 14
+    // The black hand cord tightens as its blade waits for your fingers to open.
+    species "serpent-castle-duelist" body="humanoid" doctrine="cautious" bulk=920 tags="humanoid skirmisher" mirrors-monster="Serpent Castle Duelist" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 13
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "serpent-castle-duelist-blade"
-        carries "white-coil-cloak"
+        carries "serpent-castle-duelist-weapon-1"
+        carries "serpent-scale-do"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "samurai-blade-high" "the katana lifting beside the helmet"
-    term "cue" "samurai-shoulder-drops" "the lead shoulder dropping beneath the edge"
-    term "ability" "samurai-shoulder-cut" "armored shoulder cut"
-    term "equipment" "serpent-castle-duelist-blade" "weapon"
+    term "cue" "serpent-castle-duelist-opening-sign" "a black cord around the right hand"
+    term "cue" "serpent-castle-duelist-strike-showing" "right-hand point-cut"
+    term "cue" "serpent-castle-duelist-second-shift" "the serpent castle duelist shifting toward ronin shrine"
+    term "ability" "serpent-castle-duelist-right-hand-point-cut" "right hand point cut"
+    term "ability" "serpent-castle-duelist-pillar-step-retreat" "pillar step retreat"
+    term "equipment" "serpent-castle-duelist-weapon-1" "rapier"
     term "species" "serpent-castle-duelist" "serpent castle duelist" plural="serpent castle duelists"
 }

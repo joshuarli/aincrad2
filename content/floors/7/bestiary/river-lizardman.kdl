@@ -1,62 +1,73 @@
 // Imported from content cards.
-// River Lizardman. River Lizardman belongs to the lizardman family of Floor 7. Its movement and equipment fit the floor rather than appearing outside it.
+// River Lizardman. River Lizardman is a river-scaled fighter with a low reed shield and a narrow blade, marked by a chalk stripe beneath the right eye. On River Levee, it opens with its levee post cut.
 
 world {
     monster "River Lizardman" {
         level 29
-        col-min 838
-        col-max 1676
-        drop "Lizardman Scale" chance=650 quantity=1
+        col-min 883
+        col-max 1133
+        drop "Lizardman Scale" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "lizardman-tail-plants"
-    cue "lizardman-shoulder-turns"
+    cue "river-lizardman-opening-sign"
+    cue "river-lizardman-strike-showing"
+    cue "river-lizardman-second-shift"
 
-    // tail-assisted shield check
-    ability "lizardman-tail-check" tags="melee heavy blunt natural" {
+    // River Lizardman waits behind a levee post and cuts at the first exposed thigh.
+    ability "river-lizardman-levee-post-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=30
-        cost stamina=13
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=2500 accuracy=1 channel="blunt" {
-            on-hit {
-                effect "push" bands=1
-            }
-        }
-        telegraph at=0 cue="lizardman-tail-plants" specificity=2
-        telegraph at=12 cue="lizardman-shoulder-turns" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="slash"
+        telegraph at=0 cue="river-lizardman-opening-sign" specificity=1
+        telegraph at=9 cue="river-lizardman-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "river-lizardman-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "lizardman-tail-check"
+    // River Lizardman steps off the mud bank as a blow lands and lets the current carry it clear.
+    ability "river-lizardman-current-side-step" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="river-lizardman-second-shift" specificity=1
+        cooldown 120
     }
 
-    // Watch lizardman tail check: its late tell is the safest moment to commit a dodge or counter.
-    species "river-lizardman" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="River Lizardman" {
-        attribute "might" 11
-        attribute "agility" 13
-        attribute "endurance" 11
-        attribute "perception" 12
+    equipment "river-lizardman-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="sword" power=4 channel="slash" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "river-lizardman-levee-post-cut"
+        grants "river-lizardman-current-side-step"
+    }
+
+    // The chalk mark under its right eye clears the levee post before the lizard-man cuts your thigh.
+    species "river-lizardman" body="humanoid" doctrine="cautious" bulk=920 tags="humanoid skirmisher" mirrors-monster="River Lizardman" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "river-lizardman-blade"
-        carries "riverguard-helm"
+        carries "river-lizardman-weapon-1"
+        carries "lizard-scale-coat"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "lizardman-tail-plants" "the tail planting against the ground behind"
-    term "cue" "lizardman-shoulder-turns" "the shield shoulder turning fully forward"
-    term "ability" "lizardman-tail-check" "tail-assisted shield check"
-    term "equipment" "river-lizardman-blade" "weapon"
-    term "species" "river-lizardman" "river lizardman" plural="river lizardmen"
+    term "cue" "river-lizardman-opening-sign" "a chalk stripe beneath the right eye"
+    term "cue" "river-lizardman-strike-showing" "levee-post cut"
+    term "cue" "river-lizardman-second-shift" "the river lizardman shifting toward river levee"
+    term "ability" "river-lizardman-levee-post-cut" "levee post cut"
+    term "ability" "river-lizardman-current-side-step" "current side step"
+    term "equipment" "river-lizardman-weapon-1" "sword"
+    term "species" "river-lizardman" "river lizardman" plural="river lizardmmen"
 }

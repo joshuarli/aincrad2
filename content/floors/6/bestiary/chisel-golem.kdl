@@ -1,63 +1,82 @@
 // Imported from content cards.
-// Chisel Golem. Chisel Golem belongs to the golem family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Chisel Golem. Chisel Golem is a tall unfinished statue with a chisel groove down its cheek; a bright metal pin through the left shoulder joint is the surest mark of it on Sun Quarry. Its opening attack is called the joint pin clip.
 
 world {
     monster "Chisel Golem" {
         level 30
-        col-min 524
-        col-max 1572
-        drop "Cliff Vulture Quill" chance=450 quantity=1
+        col-min 560
+        col-max 780
+        drop "Golem Chiselstone" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "cube-tilts-corner"
-    cue "cube-shadow-squares"
+    cue "chisel-golem-opening-sign"
+    cue "chisel-golem-strike-showing"
+    cue "chisel-golem-second-shift"
 
-    // falling cube face
-    ability "cube-face-drop" tags="melee heavy blunt natural" {
+    // Chisel Golem turns its chisel arm at a narrow gap and clips the first shield in line.
+    ability "chisel-golem-joint-pin-clip" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=30 resolve=3 recovery=44
-        cost stamina=18
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "damage" scale=3400 accuracy=-6 channel="blunt" {
+        effect "damage" scale=1500 accuracy=3 channel="slash" {
             on-hit {
-                effect "apply-status" "staggered" ticks=22
+                effect "push" bands=1
             }
         }
-        telegraph at=0 cue="cube-tilts-corner" specificity=1
-        telegraph at=20 cue="cube-shadow-squares" specificity=3
+        telegraph at=0 cue="chisel-golem-opening-sign" specificity=1
+        telegraph at=9 cue="chisel-golem-strike-showing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "chisel-golem-fist" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "cube-face-drop"
+    // Chisel Golem sets one knee down and uses its broad back to close the path.
+    ability "chisel-golem-path-closing-kneel" tags="melee counter blunt natural" {
+        intent "defense"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=5
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="chisel-golem-second-shift" specificity=1
+        cooldown 180
+    }
+
+    equipment "chisel-golem-weapon-1" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "chisel-golem-joint-pin-clip"
+        grants "chisel-golem-path-closing-kneel"
+    }
+
+    equipment "chisel-golem-weapon-2" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "chisel-golem-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 8
-            protection "pierce" 5
-            protection "blunt" 8
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
             protection "fire" 1
         }
     }
 
-    // Watch cube face drop: its late tell is the safest moment to commit a dodge or counter.
-    species "chisel-golem" body="giant" doctrine="captain" bulk=2600 tags="giant elite" mirrors-monster="Chisel Golem" {
-        attribute "might" 13
-        attribute "agility" 11
+    // The bright left-shoulder pin rotates before the chisel arm clips the first shield.
+    species "chisel-golem" body="giant" doctrine="guard-when-low" bulk=2050 tags="giant guardian" mirrors-monster="Chisel Golem" {
+        attribute "might" 14
+        attribute "agility" 8
         attribute "endurance" 13
-        attribute "perception" 11
+        attribute "perception" 10
         attribute "experience" 20
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        natural "chisel-golem-fist"
+        natural "chisel-golem-weapon-1"
+        natural "chisel-golem-weapon-2"
         natural "chisel-golem-hide"
         natural "fists"
         ability "advance"
@@ -66,9 +85,12 @@ battle {
 }
 
 text {
-    term "cue" "cube-tilts-corner" "the stone cube tilting onto one lower corner"
-    term "cue" "cube-shadow-squares" "its square shadow widening over the target"
-    term "ability" "cube-face-drop" "falling cube face"
-    term "equipment" "chisel-golem-fist" "stone limb"
+    term "cue" "chisel-golem-opening-sign" "a bright metal pin through the left shoulder joint"
+    term "cue" "chisel-golem-strike-showing" "joint-pin clip"
+    term "cue" "chisel-golem-second-shift" "the chisel golem shifting toward sun quarry"
+    term "ability" "chisel-golem-joint-pin-clip" "joint pin clip"
+    term "ability" "chisel-golem-path-closing-kneel" "path closing kneel"
+    term "equipment" "chisel-golem-weapon-1" "stone fists"
+    term "equipment" "chisel-golem-weapon-2" "claws"
     term "species" "chisel-golem" "chisel golem" plural="chisel golems"
 }

@@ -1,45 +1,58 @@
 // Imported from content cards.
-// Redscale Lizard. Redscale Lizard belongs to the lizard family of Floor 6. Its movement and equipment fit the floor rather than appearing outside it.
+// Redscale Lizard. Redscale Lizard, a copper-backed lizard with a thick tail and black claws, keeps to Split Ravine. Look for three red plates raised above the hips before its red plate tail sweep reaches the path.
 
 world {
     monster "Redscale Lizard" {
         level 27
-        col-min 524
-        col-max 1048
-        drop "Quarry Scale" chance=650 quantity=1
-        drop "Redscale Plate" chance=500 quantity=1
+        col-min 569
+        col-max 819
+        drop "Redscale Plate" chance=560 quantity=1
     }
 }
 
 battle {
-    cue "gecko-lowers-side"
-    cue "gecko-tail-wraps"
+    cue "redscale-lizard-opening-sign"
+    cue "redscale-lizard-strike-showing"
+    cue "redscale-lizard-second-shift"
 
-    // stoneback roll
-    ability "gecko-body-roll" tags="melee area blunt natural" {
+    // Redscale Lizard swings its tail through the scree before driving its head into the opening.
+    ability "redscale-lizard-red-plate-tail-sweep" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="blunt"
+        telegraph at=0 cue="redscale-lizard-opening-sign" specificity=1
+        telegraph at=9 cue="redscale-lizard-strike-showing" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Redscale Lizard plants both forefeet and lashes the tail at a pursuer on the lower shelf.
+    ability "redscale-lizard-shelf-edge-lash" tags="melee area edged natural" {
         intent "damage" "area"
-        phases startup=20 resolve=3 recovery=30
-        cost stamina=13
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
         selector "enemy" shape="row(front)"
-        effect "damage" scale=1300 accuracy=-4 channel="blunt" {
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
             on-hit {
                 effect "push" bands=1
             }
         }
-        telegraph at=0 cue="gecko-lowers-side" specificity=2
-        telegraph at=12 cue="gecko-tail-wraps" specificity=3
+        telegraph at=0 cue="redscale-lizard-second-shift" specificity=1
         interrupt by="stagger"
-        cooldown 300
+        cooldown 260
     }
 
-    equipment "redscale-lizard-jaws" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=70 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "gecko-body-roll"
+    equipment "redscale-lizard-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "redscale-lizard-red-plate-tail-sweep"
+        grants "redscale-lizard-shelf-edge-lash"
     }
 
-    equipment "redscale-lizard-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "redscale-lizard-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -47,33 +60,36 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 4
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
         }
     }
 
-    // Watch gecko body roll: its late tell is the safest moment to commit a dodge or counter.
-    species "redscale-lizard" body="lizard" doctrine="bold" bulk=1100 tags="lizard bruiser" mirrors-monster="Redscale Lizard" {
-        attribute "might" 13
-        attribute "agility" 11
-        attribute "endurance" 11
-        attribute "perception" 11
+    // The Redscale Lizard does not need a roar: three red plates raised above the hips turns toward you before the red plate tail sweep starts.
+    species "redscale-lizard" body="lizard" doctrine="bold" bulk=930 tags="beast lizard bruiser" mirrors-monster="Redscale Lizard" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 11
+        attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
-        natural "redscale-lizard-jaws"
-        natural "redscale-lizard-tail"
+        natural "redscale-lizard-weapon-1"
+        natural "redscale-lizard-weapon-2"
         natural "redscale-lizard-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "gecko-lowers-side" "the gecko lowering one armored side to the stone"
-    term "cue" "gecko-tail-wraps" "the tail wrapping tight around the body"
-    term "ability" "gecko-body-roll" "stoneback roll"
-    term "equipment" "redscale-lizard-jaws" "jaws"
-    term "equipment" "redscale-lizard-tail" "tail"
+    term "cue" "redscale-lizard-opening-sign" "three red plates raised above the hips"
+    term "cue" "redscale-lizard-strike-showing" "red-plate tail-sweep"
+    term "cue" "redscale-lizard-second-shift" "the redscale lizard shifting toward split ravine"
+    term "ability" "redscale-lizard-red-plate-tail-sweep" "red plate tail sweep"
+    term "ability" "redscale-lizard-shelf-edge-lash" "shelf edge lash"
+    term "equipment" "redscale-lizard-weapon-1" "jaws"
+    term "equipment" "redscale-lizard-weapon-2" "tail"
     term "species" "redscale-lizard" "redscale lizard" plural="redscale lizards"
 }

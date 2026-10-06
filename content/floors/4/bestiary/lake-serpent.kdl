@@ -1,41 +1,62 @@
 // Imported from content cards.
-// Lake Serpent. Lake Serpent belongs to the serpent family of Floor 4. Its movement and equipment fit the floor rather than appearing outside it.
+// Lake Serpent. Lake Serpent is a long lake snake with a blue-black neck and a jaw scar; a white crescent scar beneath its jaw distinguishes it from other things around Caldera Lake. It answers a close approach with the neck thrust.
 
 world {
     monster "Lake Serpent" {
         level 22
-        col-min 204
-        col-max 612
-        drop "Iron-Shell Plate" chance=450 quantity=1
-        drop "Lake Serpent Fang" chance=250 quantity=1
+        col-min 240
+        col-max 408
+        drop "Lake Serpent Fang" chance=260 quantity=1
     }
 }
 
 battle {
-    cue "fishman-net-wide"
-    cue "fishman-weights-swing"
+    cue "lake-serpent-opening-sign"
+    cue "lake-serpent-strike-showing"
+    cue "lake-serpent-second-shift"
 
-    // net and drag
-    ability "net-drag" tags="melee utility pointed natural" {
-        intent "control" "single"
-        phases startup=16 resolve=2 recovery=24
-        cost stamina=10
+    // Lake Serpent holds its neck high and drives a straight bite toward the nearest shoulder.
+    ability "lake-serpent-neck-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
         selector "enemy"
-        effect "apply-status" "netted" ticks=65
-        effect "apply-status" "off-balance" ticks=27
-        telegraph at=0 cue="fishman-net-wide" specificity=2
-        telegraph at=10 cue="fishman-weights-swing" specificity=3
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=22
+            }
+        }
+        telegraph at=0 cue="lake-serpent-opening-sign" specificity=1
+        telegraph at=9 cue="lake-serpent-strike-showing" specificity=3
         interrupt by="stagger"
+        aimable
     }
 
-    equipment "lake-serpent-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "net-drag"
+    // Lake Serpent whips its long body across a platform to turn two pursuers at once.
+    ability "lake-serpent-platform-body-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=28
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="lake-serpent-second-shift" specificity=1
+        interrupt by="stagger"
+        cooldown 260
     }
 
-    equipment "lake-serpent-tail" slot="tail" natural=#true {
-        weapon family="tail" power=3 channel="blunt" penetration=20 hands=0
+    equipment "lake-serpent-weapon-1" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lake-serpent-neck-thrust"
+        grants "lake-serpent-platform-body-sweep"
+    }
+
+    equipment "lake-serpent-weapon-2" slot="tail" natural=#true {
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -45,31 +66,33 @@ battle {
             covers "limb" 700
             protection "slash" 3
             protection "pierce" 3
-            protection "blunt" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch net drag: its late tell is the safest moment to commit a dodge or counter.
-    species "lake-serpent" body="serpent" doctrine="captain" bulk=1100 tags="serpent elite" mirrors-monster="Lake Serpent" {
-        attribute "might" 12
-        attribute "agility" 10
-        attribute "endurance" 12
+    // A white crescent under the jaw tips back just before the high neck drives forward.
+    species "lake-serpent" body="serpent" doctrine="captain" bulk=1100 tags="serpent guardian" mirrors-monster="Lake Serpent" {
+        attribute "might" 10
+        attribute "agility" 7
+        attribute "endurance" 10
         attribute "perception" 10
         attribute "experience" 20
-        attribute "will" 12
+        attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        natural "lake-serpent-fangs"
-        natural "lake-serpent-tail"
+        natural "lake-serpent-weapon-1"
+        natural "lake-serpent-weapon-2"
         natural "lake-serpent-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "fishman-net-wide" "a weighted net spreading between both hands"
-    term "cue" "fishman-weights-swing" "the edge weights starting their forward swing"
-    term "ability" "net-drag" "net and drag"
-    term "equipment" "lake-serpent-fangs" "fangs"
-    term "equipment" "lake-serpent-tail" "tail"
+    term "cue" "lake-serpent-opening-sign" "a white crescent scar beneath its jaw"
+    term "cue" "lake-serpent-strike-showing" "neck-thrust"
+    term "cue" "lake-serpent-second-shift" "the lake serpent shifting toward caldera lake"
+    term "ability" "lake-serpent-neck-thrust" "neck thrust"
+    term "ability" "lake-serpent-platform-body-sweep" "platform body sweep"
+    term "equipment" "lake-serpent-weapon-1" "jaws"
+    term "equipment" "lake-serpent-weapon-2" "tail"
     term "species" "lake-serpent" "lake serpent" plural="lake serpents"
 }

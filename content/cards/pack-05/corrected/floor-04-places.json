@@ -1,0 +1,900 @@
+{
+  "part": "floor-04-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "floodgate-labyrinth",
+      "name": "Floodgate Labyrinth",
+      "floor": 4,
+      "labyrinth": "floodgate-labyrinth",
+      "order": 1,
+      "level_min": 21,
+      "level_max": 23,
+      "stair_difficulty": 290,
+      "barred_by": "great-shellback",
+      "describe": "A gate room opens onto a dry landing above the canal, its stone teeth set into the floor. Water moves on the other side of the closed sluice.",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "encounters": [
+        {
+          "monster": "reed-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "reed-fishman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "marsh-serpent",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "grotto-tool-locker"
+      ],
+      "holds": "A shallow notch behind the west gate lets a scout see whether the next chamber is flooded before the stair is searched."
+    },
+    {
+      "card": "level",
+      "id": "floodgate-labyrinth-level-2",
+      "name": "Floodgate Labyrinth Level 2",
+      "floor": 4,
+      "labyrinth": "floodgate-labyrinth",
+      "order": 2,
+      "level_min": 21,
+      "level_max": 23,
+      "stair_difficulty": 330,
+      "barred_by": null,
+      "describe": "The second hall holds two channels divided by a waist-high wall, with iron rings dark from wet hands. A drip keeps time against the lowest ring.",
+      "ground": [
+        "loose-footing",
+        "deep-water"
+      ],
+      "encounters": [
+        {
+          "monster": "iron-shell-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "fishman-netter",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "fishman-spearman",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "floodgate-oilcloth-case"
+      ],
+      "holds": "The upper ring carries a clean rope mark; it points to a narrow stair hidden behind the dry side of the sluice wall."
+    },
+    {
+      "card": "level",
+      "id": "floodgate-labyrinth-level-3",
+      "name": "Floodgate Labyrinth Level 3",
+      "floor": 4,
+      "labyrinth": "floodgate-labyrinth",
+      "order": 3,
+      "level_min": 22,
+      "level_max": 24,
+      "stair_difficulty": 370,
+      "barred_by": null,
+      "describe": "A low chamber is crossed by a stone footbridge, and reeds push through a crack above the waterline. Their heads brush the ceiling when the air stirs.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "lake-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "fishman-captain",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "reed-heron",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "grotto-boatwright-box"
+      ],
+      "holds": "A loose flagstone beside the bridge covers a dry pocket large enough for a party to wait out the current."
+    },
+    {
+      "card": "level",
+      "id": "floodgate-labyrinth-level-4",
+      "name": "Floodgate Labyrinth Level 4",
+      "floor": 4,
+      "labyrinth": "floodgate-labyrinth",
+      "order": 4,
+      "level_min": 22,
+      "level_max": 24,
+      "stair_difficulty": 410,
+      "barred_by": null,
+      "describe": "The fourth landing circles a round filter well whose stone lip is polished on its north side. Water draws through the holes with a steady hiss.",
+      "ground": [
+        "deep-water",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "reed-fishman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "mud-turtle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        },
+        {
+          "monster": "sluice-gear-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "floodgate-hinge-coffer"
+      ],
+      "holds": "An unlit niche beneath the filter lip hides a side stair; the wet footprints stop just short of it."
+    },
+    {
+      "card": "level",
+      "id": "floodgate-labyrinth-level-5",
+      "name": "Floodgate Labyrinth Level 5",
+      "floor": 4,
+      "labyrinth": "floodgate-labyrinth",
+      "order": 5,
+      "level_min": 22,
+      "level_max": 24,
+      "stair_difficulty": 450,
+      "barred_by": null,
+      "describe": "A pair of flood doors divide the fifth level, leaving only a narrow gap above the floor. The timber smells of tar and lake water.",
+      "ground": [
+        "loose-footing",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "fishman-netter",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 28
+        },
+        {
+          "monster": "fishman-spearman",
+          "count_min": 2,
+          "count_max": 4,
+          "weight": 26
+        },
+        {
+          "monster": "sluice-gear-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 24
+        },
+        {
+          "monster": "stone-drip-eel",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 22
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "grotto-cutler-chest"
+      ],
+      "holds": "A dry ledge above the east door is the only place on this level where a net can be mended without standing in current."
+    },
+    {
+      "card": "level",
+      "id": "floodgate-labyrinth-level-6",
+      "name": "Floodgate Labyrinth Level 6",
+      "floor": 4,
+      "labyrinth": "floodgate-labyrinth",
+      "order": 6,
+      "level_min": 22,
+      "level_max": 24,
+      "stair_difficulty": 490,
+      "barred_by": null,
+      "describe": "The final stair winds around four raised platforms with water running between them. A chain groans below the landing whenever the sluice shifts.",
+      "ground": [
+        "heights",
+        "deep-water"
+      ],
+      "encounters": [
+        {
+          "monster": "lake-serpent",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 34
+        },
+        {
+          "monster": "fishman-captain",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 33
+        },
+        {
+          "monster": "stone-drip-eel",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 33
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair to the basin is behind the platform marked by a fresh shell scrape, not the one with the deepest water."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "canal-reach",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "A towrope stretched across the water leaves little room to turn, and the warm air keeps the canal surface bright until rain dims it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "caldera-lake",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "A broad lake gives no cover from either shore, while cool depth below a swimmer turns a shove into a long separation."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "reed-marsh",
+      "ground": [
+        "wooded",
+        "deep-water",
+        "narrow"
+      ],
+      "note": "Reed walls block sight at shoulder height, and mud holds the day’s humidity without letting a boot find firm ground."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "drowned-orchard",
+      "ground": [
+        "wooded",
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "Root knots hide beneath the shallow water, and warm rain leaves the orchard floor soft around each tree."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "crab-pot-grotto",
+      "ground": [
+        "dark",
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The inlet’s low roof traps damp air and makes every narrow shelf slick where tide pools lap against the rock."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "sunken-chapel",
+      "ground": [
+        "dark",
+        "deep-water",
+        "narrow"
+      ],
+      "note": "The arch stays under warm water, and the chapel floor alternates between slick flagstones and hidden knee-deep holes."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 4,
+      "of": [
+        {
+          "creature": "reed-crab",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "iron-shell-crab",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "marsh-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "lake-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "reed-fishman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "fishman-netter",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "fishman-spearman",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "fishman-captain",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "mud-turtle",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "reed-heron",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "canal-leech",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "sluice-gear-crab",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "stone-drip-eel",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "great-shellback",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "wythege-the-hippocampus",
+          "kinds": [
+            "serpent"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "marsh-antivenom",
+      "name": "Marsh Antivenom",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Marsh Antivenom clears the poison already in the body, then keeps another dose off for 900 ticks. Its canal watercress base does nothing for a cut or a burn.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 900,
+      "price": 408,
+      "sold_by": [
+        "rovia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 155,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "canal-watercress",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "boatmans-tonic",
+      "name": "Boatman's Tonic",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Canal watercress is steeped into a small belt flask for Boatmans Tonic. The dose gives hasted for 600 ticks; damaged armor and lost vitality remain as they were.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": null,
+      "gives": "hasted",
+      "lasts_ticks": 600,
+      "price": 510,
+      "sold_by": [
+        "rovia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 178,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "canal-soy-sauce",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": "tea-leaf",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "floodgate-slow-draught",
+      "name": "Floodgate Slow Draught",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "A long simmer turns drowned orchard pear into Floodgate Slow Draught, which returns 460 vitality over 1800 ticks. It will not stop bleeding or mend armor.",
+      "heals": 460,
+      "over_ticks": 1800,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 310,
+      "sold_by": [
+        "rovia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 201,
+        "minutes": 75,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "drowned-orchard-pear",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "rovia-reed-bandage",
+      "name": "Rovia Reed Bandage",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Keep Rovia Reed Bandage dry until needed, then bind it over a bleeding cut; canal watercress keeps the cloth from sticking. It does not restore vitality or set bone.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 530,
+      "sold_by": [
+        "rovia-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 220,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "canal-watercress",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "rovia-flood-net",
+      "name": "Rovia Flood Net",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "a weighted cord net sized for a reed crab; its broad mesh also holds a fish-man by the legs.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 410,
+      "sold_by": [
+        "rovia-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 175,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [
+          {
+            "id": "canal-watercress",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "rovia-reed-smoke-pot",
+      "name": "Rovia Reed Smoke Pot",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot packed with dry canal mint makes a low smoke screen on a towpath, long enough to reach a boat or bridge.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 420,
+      "price": 580,
+      "sold_by": [
+        "rovia-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 185,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "reed-hearts",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "rovia-rope-loft",
+      "name": "Rovia Rope Loft",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 736,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A rope maker lets the upper loft after the coils are hung, and the canal breeze keeps the bedding dry.",
+      "drawback": "The work starts before dawn, with wet hemp dragged across the stair."
+    },
+    {
+      "card": "dwelling",
+      "id": "rovia-bridge-end-room",
+      "name": "Rovia Bridge End Room",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 859,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A narrow room over a bridge stair has a clear view of every boat entering the east quay.",
+      "drawback": "Stone footfalls carry through the floor whenever a barge is unloaded."
+    },
+    {
+      "card": "dwelling",
+      "id": "rovia-warm-kitchen-room",
+      "name": "Rovia Warm Kitchen Room",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 982,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "The cook keeps two beds above the kitchen and sets aside rice when a late boat comes in.",
+      "drawback": "Steam gathers under the low ceiling and the rice pot rattles before sunrise."
+    },
+    {
+      "card": "dwelling",
+      "id": "rovia-lockside-room",
+      "name": "Rovia Lockside Room",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 1105,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A lock keeper rents the dry room behind the gear shed, close to the smith and the towpath.",
+      "drawback": "The lock bell sounds at every change in water level."
+    },
+    {
+      "card": "dwelling",
+      "id": "usco-reed-basket-loft",
+      "name": "Usco Reed Basket Loft",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "let-room",
+      "rent_weekly": 1228,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom",
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "The cutter’s loft smells of clean reed and has enough floor space to mend a net beside the beds.",
+      "drawback": "Loose reed ends catch on sleeves and the roof ticks in hard rain."
+    },
+    {
+      "card": "dwelling",
+      "id": "usco-pile-end-room",
+      "name": "Usco Pile End Room",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "let-room",
+      "rent_weekly": 1351,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "dock"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the village’s outer pile has a small landing where boots can be rinsed before coming inside.",
+      "drawback": "The posts flex under a crowded step and the lake taps beneath the boards."
+    },
+    {
+      "card": "dwelling",
+      "id": "usco-pear-store-room",
+      "name": "Usco Pear Store Room",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "let-room",
+      "rent_weekly": 1474,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "larder",
+        "cellar"
+      ],
+      "furnish_slots": 4,
+      "describe": "The pear keeper offers a cool room above the fruit racks, with a larder shelf kept for lodgers.",
+      "drawback": "The harvest carts block the pile walk for several hours each morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "usco-shallow-water-room",
+      "name": "Usco Shallow Water Room",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "let-room",
+      "rent_weekly": 1597,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view",
+        "bath"
+      ],
+      "furnish_slots": 5,
+      "describe": "A broad window looks over the shallows where the fishers set their baskets.",
+      "drawback": "Mosquitoes gather at the open window whenever the rain stops."
+    },
+    {
+      "card": "dwelling",
+      "id": "rovia-three-moorings-house",
+      "name": "Rovia Three Moorings House",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "lease",
+      "rent_weekly": 4454,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "forge",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "Three connected rooms above the quay give a company space for a table, bunks and a shared gear bench.",
+      "drawback": "The quay is loud from first rope cast to last boat tied."
+    },
+    {
+      "card": "dwelling",
+      "id": "usco-pear-cellar-lease",
+      "name": "Usco Pear Cellar Lease",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "lease",
+      "rent_weekly": 5222,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "A timber house on four stout piles has a cool cellar and a kitchen large enough to feed a crew.",
+      "drawback": "Every load comes up one narrow stair, and the floor stays damp in the wet season."
+    },
+    {
+      "card": "dwelling",
+      "id": "rovia-old-lock-house",
+      "name": "Rovia Old Lock House",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "lease",
+      "rent_weekly": 5990,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "shopfront",
+        "bath"
+      ],
+      "furnish_slots": 6,
+      "describe": "The old lock keeper’s house has a shopfront and a bath room facing the towpath.",
+      "drawback": "The sluice crew can ask for the front room at any hour."
+    },
+    {
+      "card": "dwelling",
+      "id": "usco-cutters-common-house",
+      "name": "Usco Cutters Common House",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "lease",
+      "rent_weekly": 6758,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "dock",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long house beside the reed racks has a kitchen and covered dock for boats and shared stores.",
+      "drawback": "Drying reeds fill the yard and the smell follows the wind into the bedrooms."
+    }
+  ]
+}

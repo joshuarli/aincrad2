@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The shelf of floor 6: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Dust Eye Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1048
+        sell-price 262
+    }
+
+    remedy "Dust Eye Wash" {
+        kind "tonic"
+        describe "Mountain spinach steeps into Dust Eye Wash, giving braced for 600 ticks while clearing smoke blind from quarry grit. The wash repairs no wound."
+    }
+
+    item "Surefoot Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1310
+        sell-price 327
+    }
+
+    remedy "Surefoot Tonic" {
+        kind "tonic"
+        describe "A measured cup of Surefoot Tonic brings hasted for 600 ticks. The mountain spinach infusion does not replace food or lost vitality."
+    }
+
+    item "Pentagon Slow Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 630
+        sell-price 157
+    }
+
+    remedy "Pentagon Slow Draught" {
+        kind "slow-draught"
+        heals 600
+        describe "Stachion apothecaries bottle Pentagon Slow Draught after the cliff apricot thickens; it restores 600 vitality over 1800 ticks, not all at once. It cannot stop bleeding."
+    }
+
+    item "Stachion Linen Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 850
+        sell-price 212
+    }
+
+    remedy "Stachion Linen Bandage" {
+        kind "bandage"
+        condition "dressed"
+        describe "The soft pad in Stachion Linen Bandage carries mountain spinach against a cut and ends bleeding. It is no use for bruises, broken bones or lost vitality."
+    }
+
+    item "Stachion Scree Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 730
+        sell-price 182
+    }
+
+    remedy "Stachion Scree Net" {
+        kind "net"
+        describe "A short square net weighted for a stone tick or centipede holds hooked legs long enough to cross a quarry shelf."
+    }
+
+    item "Stachion Cumin Fire Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 900
+        sell-price 225
+    }
+
+    remedy "Stachion Cumin Fire Flask" {
+        kind "fire-flask"
+        describe "A sealed oil flask lights the resin and dry brush carried into the vault, but will not crack a golem core."
+    }
+
+}
+
+battle {
+    item "dust-eye-wash" ability="drink-tonic" mirrors-item="Dust Eye Wash"
+    item "surefoot-tonic" ability="drink-tonic" mirrors-item="Surefoot Tonic"
+    item "pentagon-slow-draught" ability="drink-slow-draught" mirrors-item="Pentagon Slow Draught"
+    item "stachion-linen-bandage" ability="bind-wound" mirrors-item="Stachion Linen Bandage"
+    item "stachion-scree-net" ability="throw-net" mirrors-item="Stachion Scree Net"
+    item "stachion-cumin-fire-flask" ability="throw-flask" mirrors-item="Stachion Cumin Fire Flask"
+}

@@ -1,116 +1,304 @@
 // Imported from content cards.
-// Aghiera The Igneous Wyrm, lord of floor 7. The floor lord of The Warm Coast. Its size and body plan make the breakable left-wing a raid objective rather than incidental damage.
+// Aghiera The Igneous Wyrm, lord of floor 7. Aghiera The Igneous Wyrm is a heavy winged reptile that nests in the warm crucible. Soot has gathered in the folds where its left wing meets the body.
 
 world {
-    pattern "Opening Measure (Aghiera The Igneous Wyrm)" {
+    pattern "Dry Channels" {
     }
 
-    pattern "Broken Rhythm (Aghiera The Igneous Wyrm)" {
+    pattern "Mound and Wing" {
     }
 
-    pattern "Last Gate (Aghiera The Igneous Wyrm)" {
+    pattern "Crucible Breath" {
     }
 
-    pattern "False Pattern (Aghiera The Igneous Wyrm)" {
+    pattern "The Third Channel Flight" {
     }
 
     boss "Aghiera The Igneous Wyrm" {
         location "Wyrm Crucible"
-        sentinel "River Lizardman"
+        sentinel "Palm Ape"
         reward "Igneous Greatblade"
-        recommended-power 7000
+        recommended-power 14000
         xp 2000
-        col 28000
+        col 56000
         raid-min-level 33
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Opening Measure (Aghiera The Igneous Wyrm)" hp=6220
-        phase 2 below-hp=600 pattern="Broken Rhythm (Aghiera The Igneous Wyrm)" hp=4665
-        phase 3 below-hp=300 pattern="Last Gate (Aghiera The Igneous Wyrm)" hp=4665
+        phase 1 below-hp=1000 pattern="Dry Channels" hp=4972
+        phase 2 below-hp=680 pattern="Mound and Wing" hp=5128
+        phase 3 below-hp=350 pattern="Crucible Breath" hp=5439
     }
 }
 
 battle {
-    equipment "aghiera-the-igneous-wyrm-weapon" slot="jaws" natural=#true {
-        weapon family="breath" power=6 channel="fire" penetration=180 hands=0
+    cue "aghiera-the-igneous-wyrm-mound-side-beak-first-sign"
+    cue "aghiera-the-igneous-wyrm-mound-side-beak-tell-clear"
+    cue "aghiera-the-igneous-wyrm-channel-wingbeat-first-sign"
+    cue "aghiera-the-igneous-wyrm-channel-wingbeat-tell-clear"
+    cue "aghiera-the-igneous-wyrm-ash-line-breath-first-sign"
+    cue "aghiera-the-igneous-wyrm-ash-line-breath-tell-clear"
+    cue "aghiera-the-igneous-wyrm-center-mound-turn-first-sign"
+    cue "aghiera-the-igneous-wyrm-center-mound-turn-tell-clear"
+    cue "aghiera-the-igneous-wyrm-left-wing-rake-first-sign"
+    cue "aghiera-the-igneous-wyrm-left-wing-rake-tell-clear"
+    cue "aghiera-the-igneous-wyrm-channel-crossing-first-sign"
+    cue "aghiera-the-igneous-wyrm-channel-crossing-tell-clear"
+    cue "aghiera-the-igneous-wyrm-mound-guard-first-sign"
+    cue "aghiera-the-igneous-wyrm-mound-guard-tell-clear"
+    cue "aghiera-the-igneous-wyrm-false-full-flight-tell-clear"
+    cue "aghiera-the-igneous-wyrm-false-channel-dive-tell-clear"
+
+    // The wing opens over the warm mound while a pointed beak drives into its approaching challenger.
+    ability "aghiera-the-igneous-wyrm-mound-side-beak" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-mound-side-beak-first-sign" specificity=1
+        telegraph at=9 cue="aghiera-the-igneous-wyrm-mound-side-beak-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // An edge dragging through a dry channel becomes a heavy wing stroke, pressing its victim backward over the ash.
+    ability "aghiera-the-igneous-wyrm-channel-wingbeat" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-channel-wingbeat-first-sign" specificity=1
+        telegraph at=23 cue="aghiera-the-igneous-wyrm-channel-wingbeat-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+        aimable
+    }
+
+    // The left wing turns away from the mound before a narrow breath of fire follows the line of a dry channel.
+    ability "aghiera-the-igneous-wyrm-ash-line-breath" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=25
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=5 channel="fire"
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-ash-line-breath-first-sign" specificity=1
+        telegraph at=11 cue="aghiera-the-igneous-wyrm-ash-line-breath-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Ash rises at the wing root as the wyrm wheels around the mound; the pointed edge catches surrounding guards and disturbs their stance.
+    ability "aghiera-the-igneous-wyrm-center-mound-turn" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-center-mound-turn-first-sign" specificity=1
+        telegraph at=17 cue="aghiera-the-igneous-wyrm-center-mound-turn-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Drawing back its left wing, the wyrm lashes a single fighter with the hard point along the lower edge.
+    ability "aghiera-the-igneous-wyrm-left-wing-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce"
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-left-wing-rake-first-sign" specificity=1
+        telegraph at=9 cue="aghiera-the-igneous-wyrm-left-wing-rake-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The wyrm shifts its body over a channel crossing, driving a pointed strike into the front fighter and forcing them back.
+    ability "aghiera-the-igneous-wyrm-channel-crossing" tags="melee heavy pointed area natural" {
+        intent "damage" "area"
+        phases startup=27 resolve=2 recovery=33
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-channel-crossing-first-sign" specificity=1
+        telegraph at=22 cue="aghiera-the-igneous-wyrm-channel-crossing-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // A lowered wing passes the mound while fire washes the neighboring ground, burning everyone within reach and threatening their footing.
+    ability "aghiera-the-igneous-wyrm-mound-guard" tags="melee area fire natural" {
+        intent "damage" "area"
+        phases startup=21 resolve=2 recovery=29
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=5 channel="fire" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=21
+            }
+        }
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-mound-guard-first-sign" specificity=1
+        telegraph at=16 cue="aghiera-the-igneous-wyrm-mound-guard-tell-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The false flight report begins like the channel breath with a turned wing, then describes a piercing stroke from above instead of fire.
+    ability "aghiera-the-igneous-wyrm-false-full-flight" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=5 channel="pierce"
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-ash-line-breath-first-sign" specificity=1
+        telegraph at=10 cue="aghiera-the-igneous-wyrm-false-full-flight-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Ash at the wing root also opens the mistaken dive account, where a still wing precedes a stabbing body turn from across the channel.
+    ability "aghiera-the-igneous-wyrm-false-channel-dive" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="pierce"
+        telegraph at=0 cue="aghiera-the-igneous-wyrm-center-mound-turn-first-sign" specificity=1
+        telegraph at=8 cue="aghiera-the-igneous-wyrm-false-channel-dive-tell-clear" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "aghiera-the-igneous-wyrm-weapon-1" slot="jaws" natural=#true {
+        weapon family="breath" power=6 channel="fire" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "aghiera-wing-buffet"
-        grants "aghiera-flame-line"
-        grants "aghiera-flame-fan"
-        grants "aghiera-tail-hammer"
+        grants "aghiera-the-igneous-wyrm-mound-side-beak"
+        grants "aghiera-the-igneous-wyrm-channel-wingbeat"
+        grants "aghiera-the-igneous-wyrm-ash-line-breath"
+        grants "aghiera-the-igneous-wyrm-center-mound-turn"
+        grants "aghiera-the-igneous-wyrm-left-wing-rake"
+        grants "aghiera-the-igneous-wyrm-channel-crossing"
+        grants "aghiera-the-igneous-wyrm-mound-guard"
+        grants "aghiera-the-igneous-wyrm-false-full-flight"
+        grants "aghiera-the-igneous-wyrm-false-channel-dive"
+    }
+
+    equipment "aghiera-the-igneous-wyrm-weapon-2" slot="natural" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "aghiera-the-igneous-wyrm-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 8
-            protection "pierce" 6
-            protection "blunt" 8
-            protection "fire" 2
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
         }
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on aghiera flame fan rather than trusting old route notes.
-    species "aghiera-the-igneous-wyrm" body="bird" doctrine="captain" bulk=12250 tags="bird boss fieldboss" {
-        attribute "might" 18
-        attribute "agility" 14
+    // A dark line of ash crossing one channel means the wing is opening; the breath comes from a still chest.
+    species "aghiera-the-igneous-wyrm" body="bird" doctrine="bold" bulk=11800 tags="bird boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 12
         attribute "endurance" 18
-        attribute "perception" 14
+        attribute "perception" 13
         attribute "experience" 20
-        attribute "will" 18
+        attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        natural "aghiera-the-igneous-wyrm-weapon"
+        scale "vitality" 8750
+        scale "blood" 6562
+        scale "shock" 4375
+        scale "poise" 4375
+        natural "aghiera-the-igneous-wyrm-weapon-1"
+        natural "aghiera-the-igneous-wyrm-weapon-2"
         natural "aghiera-the-igneous-wyrm-hide"
         ability "advance"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Crosses the four dry channels on foot and pecks at anyone who tries to flank the mound.
     doctrine "aghiera-the-igneous-wyrm-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="aghiera-flame-line" target="highest(threat)"
-        rule do="aghiera-wing-buffet"
+        rule do="aghiera-the-igneous-wyrm-channel-wingbeat" target="highest(threat)"
+        rule do="aghiera-the-igneous-wyrm-mound-side-beak" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Spreads both wings across the central mound and beats ash through the channels.
     doctrine "aghiera-the-igneous-wyrm-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="aghiera-flame-line" target="highest(threat)"
-        rule do="aghiera-flame-fan"
+        rule do="aghiera-the-igneous-wyrm-ash-line-breath" target="highest(threat)"
+        rule do="aghiera-the-igneous-wyrm-center-mound-turn"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Turns toward the nearest channel and breathes a short line of fire along its stone lip.
     doctrine "aghiera-the-igneous-wyrm-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="aghiera-tail-hammer" target="highest(threat)"
-        rule do="aghiera-flame-fan"
+        rule do="aghiera-the-igneous-wyrm-channel-crossing"
+        rule do="aghiera-the-igneous-wyrm-left-wing-rake" target="highest(threat)"
+        rule do="aghiera-the-igneous-wyrm-mound-guard"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Aghiera The Igneous Wyrm" species="aghiera-the-igneous-wyrm" sentinel="river-lizardman" {
+    boss mirrors-boss="Aghiera The Igneous Wyrm" species="aghiera-the-igneous-wyrm" sentinel="palm-ape" {
         phase below=1000 doctrine="aghiera-the-igneous-wyrm-phase-1"
-        phase below=600 doctrine="aghiera-the-igneous-wyrm-phase-2" adds=1 per=5
-        phase below=300 doctrine="aghiera-the-igneous-wyrm-phase-3" status="berserk"
-        pattern "Opening Measure (Aghiera The Igneous Wyrm)" tag="opening-measure-aghiera-the-igneous-wyrm"
-        pattern "Broken Rhythm (Aghiera The Igneous Wyrm)" tag="broken-rhythm-aghiera-the-igneous-wyrm"
-        pattern "Last Gate (Aghiera The Igneous Wyrm)" tag="last-gate-aghiera-the-igneous-wyrm"
-        pattern "False Pattern (Aghiera The Igneous Wyrm)" tag="false-pattern-aghiera-the-igneous-wyrm"
+        phase below=680 doctrine="aghiera-the-igneous-wyrm-phase-2" adds=2 status="braced"
+        phase below=350 doctrine="aghiera-the-igneous-wyrm-phase-3" status="berserk"
+        pattern "Dry Channels" tag="dry-channels"
+        pattern "Mound and Wing" tag="mound-and-wing"
+        pattern "Crucible Breath" tag="crucible-breath"
+        pattern "The Third Channel Flight" tag="the-third-channel-flight"
         drop part="left-wing" item="Aghiera Ember Scale"
     }
 }
 
 text {
-    term "equipment" "aghiera-the-igneous-wyrm-weapon" "boss weapon"
+    term "cue" "aghiera-the-igneous-wyrm-mound-side-beak-first-sign" "the left wing opening over the central mound"
+    term "cue" "aghiera-the-igneous-wyrm-mound-side-beak-tell-clear" "mound side beak"
+    term "cue" "aghiera-the-igneous-wyrm-channel-wingbeat-first-sign" "the left wing dragging across the four dry channels and warm black mound"
+    term "cue" "aghiera-the-igneous-wyrm-channel-wingbeat-tell-clear" "channel wingbeat"
+    term "cue" "aghiera-the-igneous-wyrm-ash-line-breath-first-sign" "the left wing turning toward the far side of the four dry channels and warm black mound"
+    term "cue" "aghiera-the-igneous-wyrm-ash-line-breath-tell-clear" "ash line breath"
+    term "cue" "aghiera-the-igneous-wyrm-center-mound-turn-first-sign" "loose grit lifting beside the left wing in the four dry channels and warm black mound"
+    term "cue" "aghiera-the-igneous-wyrm-center-mound-turn-tell-clear" "center mound turn"
+    term "cue" "aghiera-the-igneous-wyrm-left-wing-rake-first-sign" "the left wing drawing back over the four dry channels and warm black mound"
+    term "cue" "aghiera-the-igneous-wyrm-left-wing-rake-tell-clear" "left wing rake"
+    term "cue" "aghiera-the-igneous-wyrm-channel-crossing-first-sign" "the body shifting between the party and the four dry channels and warm black mound"
+    term "cue" "aghiera-the-igneous-wyrm-channel-crossing-tell-clear" "channel crossing"
+    term "cue" "aghiera-the-igneous-wyrm-mound-guard-first-sign" "the lower edge of the left wing moving across the four dry channels and warm black mound"
+    term "cue" "aghiera-the-igneous-wyrm-mound-guard-tell-clear" "mound guard"
+    term "cue" "aghiera-the-igneous-wyrm-false-full-flight-tell-clear" "false full flight"
+    term "cue" "aghiera-the-igneous-wyrm-false-channel-dive-tell-clear" "false channel dive"
+    term "ability" "aghiera-the-igneous-wyrm-mound-side-beak" "mound side beak"
+    term "ability" "aghiera-the-igneous-wyrm-channel-wingbeat" "channel wingbeat"
+    term "ability" "aghiera-the-igneous-wyrm-ash-line-breath" "ash line breath"
+    term "ability" "aghiera-the-igneous-wyrm-center-mound-turn" "center mound turn"
+    term "ability" "aghiera-the-igneous-wyrm-left-wing-rake" "left wing rake"
+    term "ability" "aghiera-the-igneous-wyrm-channel-crossing" "channel crossing"
+    term "ability" "aghiera-the-igneous-wyrm-mound-guard" "mound guard"
+    term "ability" "aghiera-the-igneous-wyrm-false-full-flight" "false full flight"
+    term "ability" "aghiera-the-igneous-wyrm-false-channel-dive" "false channel dive"
+    term "equipment" "aghiera-the-igneous-wyrm-weapon-1" "fire breath"
+    term "equipment" "aghiera-the-igneous-wyrm-weapon-2" "beak"
     term "species" "aghiera-the-igneous-wyrm" "aghiera the igneous wyrm" plural="aghiera the igneous wyrms"
 }

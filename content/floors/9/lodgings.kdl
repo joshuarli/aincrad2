@@ -1,0 +1,161 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 9 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Karn Hearth End Room" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 7730
+    beds 2
+    comfort 3
+    feature "kitchen"
+    furnish-slots 4
+    describe "A room beside the old ridge hearth stays warmer than the stone street outside."
+    drawback "The householder banks the fire early and the warmth fades before morning."
+}
+
+dwelling "Karn Wool Window Room" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 9019
+    beds 2
+    comfort 3
+    feature "loom"
+    feature "view"
+    furnish-slots 4
+    describe "A weaver lets a room above folded wool with a view of the sheltered wall."
+    drawback "The shutters stay closed against sleet and wool dust gathers at the sill."
+}
+
+dwelling "Karn Old Road Room" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 10307
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A clerk’s spare room faces the old road and has a desk deep enough for maps."
+    drawback "Hounds pass the road at changing hours and their collar bells carry up the wall."
+}
+
+dwelling "Karn Deep Bath Room" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 11596
+    beds 3
+    comfort 4
+    feature "bath"
+    furnish-slots 5
+    describe "Two beds share a stone bath kept warm from a covered hearth."
+    drawback "The bathing hour is short when the town stores fuel for winter."
+}
+
+dwelling "Veld Coal Stair Room" {
+    location "Veld"
+    rung "let-room"
+    rent-weekly 12884
+    beds 2
+    comfort 3
+    feature "cellar"
+    furnish-slots 4
+    describe "A small room above the coal stair has a sheltered door and a dry place for boots."
+    drawback "Coal dust works into the bedding despite the lidded bin."
+}
+
+dwelling "Veld Bilberry Room" {
+    location "Veld"
+    rung "let-room"
+    rent-weekly 14173
+    beds 2
+    comfort 3
+    feature "larder"
+    furnish-slots 4
+    describe "The bilberry keeper rents a clean room with a shelf for fruit baskets."
+    drawback "The harvest occupies the stair landing for several weeks."
+}
+
+dwelling "Veld Pantry Window Room" {
+    location "Veld"
+    rung "let-room"
+    rent-weekly 15461
+    beds 2
+    comfort 3
+    feature "larder"
+    feature "view"
+    furnish-slots 4
+    describe "A pantry room looks across the fortified village lane toward the pasture wall."
+    drawback "The window faces the gate and admits every horn call from the road."
+}
+
+dwelling "Veld Warm Loft Room" {
+    location "Veld"
+    rung "let-room"
+    rent-weekly 16750
+    beds 3
+    comfort 4
+    feature "loom"
+    feature "bench"
+    furnish-slots 5
+    describe "A weaver’s upper room is lined with wool and has a small bench under the rafters."
+    drawback "The roof loses heat quickly after the loom fire is banked."
+}
+
+dwelling "Karn Sheltered Wall House" {
+    location "Karn"
+    rung "lease"
+    rent-weekly 46707
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "The ridge forms a sheltered back to six beds; a kitchen opens onto the company bench, above the cellar where provisions can be kept."
+    drawback "The outer wall sweats in a thaw and the cellar door sticks in frost."
+}
+
+dwelling "Veld Oat Cellar House" {
+    location "Veld"
+    rung "lease"
+    rent-weekly 54760
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "A long village house has a cellar and larder beneath a dry common room."
+    drawback "The oat sacks leave little space to turn at the foot of the stairs."
+}
+
+dwelling "Karn Rivet Square House" {
+    location "Karn"
+    rung "lease"
+    rent-weekly 62813
+    beds 6
+    comfort 3
+    feature "forge"
+    feature "shopfront"
+    feature "stable"
+    furnish-slots 6
+    describe "Shop shutters open from the former smithy onto Karn's covered square. A working forge stands behind the frontage, with stable space and six beds farther in."
+    drawback "The forge rings through the neighboring rooms while armor is being fitted."
+}
+
+dwelling "Veld South Pasture House" {
+    location "Veld"
+    rung "lease"
+    rent-weekly 70866
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "stable"
+    feature "garden"
+    furnish-slots 6
+    describe "At Veld's pasture gate, six beds stand over a kitchen; the stable shares the yard with a patch of garden for the household."
+    drawback "The gate opens before sunrise and the stable animals stamp through the wall."
+}
+

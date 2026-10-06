@@ -233,3 +233,18 @@ has one way into the world. Both still stand for floors 4 to 10.
   An arsenal import that replaces a floor is refused while that floor's life names
   something the new floor lacks, because the tree would no longer build with every
   floor listed.
+
+## The upper-floor frontier rewrite
+
+Pack 05 now rewrites floors 4 to 10. These corrected life parts keep the same
+materials, dishes, recipes, gear and consumers, with seven field-boss keys
+changed from creature drops to certain broken boss parts and four chests per
+floor moved to their higher labyrinth levels. The first-level chest stays at
+the original labyrinth location. Six field-boss keys previously required intact
+parts; their harvest state and descriptions now match the broken-part contract.
+The raw parts are untouched. [Pack 05's README](../pack-05/README.md) records
+the accepted content corrections and the complete arsenal import.
+
+The current life check reports 14 parts, 1,716 cards, no problems and 33 existing
+allowances. No allowances were added for the upper-floor rewrite. Floors 1 to 3
+are built; floors 4 to 10 remain unbuilt until their stage is calibrated.
