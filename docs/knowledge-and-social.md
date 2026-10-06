@@ -92,7 +92,7 @@ Seventeen kinds. Adding a kind is a content change plus, if it has truth, one
 - `monster-technique` is "I know how these fight": learned by watching a kind's telegraphed attacks and
   carried into the next fight with that kind as a briefing. It is shop talk, so its news value is the
   lowest and its cap small; at a higher news value it crowded word of raid meetings out of memory
-  ([BATTLE.md §9](../BATTLE.md#9-the-world-boundary)).
+  ([BATTLE.md §9](BATTLE.md#9-the-world-boundary)).
 
 ## 3. Beliefs
 
@@ -136,8 +136,8 @@ factor is `confidence-tell` (700). A belief below its kind's floor is not stored
 ### Beliefs and combat facts
 
 A fight has its own, smaller store of what a combatant knows ([BATTLE.md
-§4.10](../BATTLE.md#410-perception-and-knowledge)); the bridge is the only translator
-([§9](../BATTLE.md#9-the-world-boundary)). **Going in**, a belief `monster-technique(kind) = true` becomes a
+§4.10](BATTLE.md#410-perception-and-knowledge)); the bridge is the only translator
+([§9](BATTLE.md#9-the-world-boundary)). **Going in**, a belief `monster-technique(kind) = true` becomes a
 `signature` fact for each telegraphed technique of that kind's species, at the belief's confidence (permille
 to 0..255) and with the belief's provenance (observed, briefed, rumor); a wrong or stale belief goes in
 like a right one. **Coming out**, what a living fighter ends sure of comes back as an observed belief at the
@@ -354,7 +354,7 @@ point of view:
 **"Saved"** is defined by the battle engine's rule-level social events: a rescue it records
 becomes the chronicle kind `saved` and the rule above, with the `saved` drift for the one
 rescued. Abandonment, friendly fire and mercy come the same way
-([BATTLE.md §9](../BATTLE.md#9-the-world-boundary)). `treated-me` and `made-my-limb` come from the
+([BATTLE.md §9](BATTLE.md#9-the-world-boundary)). `treated-me` and `made-my-limb` come from the
 verbs that see to a body, and `loot-envy` from whoever did most of the killing watching the
 prize go by turn to another. Each moves trust, and trust is what the holder's `reputation`
 belief about the other person records: whenever a rule writes a memory, the holder's
@@ -548,7 +548,7 @@ in a raid), the number of `hunts` together and a `loot_cursor` for round-robin l
 - **Loot**: item drops round-robin by `loot_cursor`, except that someone who did most of the
   killing keeps a claim on a thing of its own (a weapon, armor, a guide) and, if the turn falls
   to another, remembers (`loot-envy`); col is split evenly, the remainder to the first
-  winner. Fights are the battle engine's ([BATTLE.md §9](../BATTLE.md#9-the-world-boundary)).
+  winner. Fights are the battle engine's ([BATTLE.md §9](BATTLE.md#9-the-world-boundary)).
 - **Rest**: a party in a safe town rests at the inn together; dissolving at that
   point is common and cheap.
 
@@ -590,7 +590,7 @@ member weighs leaving against `obligation-base` on top of their own wish to see 
 boss dead; a raid that waits or goes elsewhere holds nobody. The raid dissolves after
 the attempt, or when fewer than `raid-min-size` members remain. Who showed up, who didn't, and
 who died are all chronicled. The attempt itself is the battle engine's
-([BATTLE.md §9](../BATTLE.md#bosses)).
+([BATTLE.md §9](BATTLE.md#bosses)).
 
 An agent already signed up reuses that meeting rather than creating a competing
 one. A trusted known meeting suppresses a new announcement when the agent has

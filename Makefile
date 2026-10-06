@@ -9,7 +9,7 @@ MAKEFLAGS += --no-print-directory
 SEED ?= 1
 
 .PHONY: help setup check lint lint-floats lint-banned test \
-        content battle-content battle-check battle-dashboard determinism run probe mvp ci clean clean-runs
+        content battle-content battle-check battle-dashboard determinism run probe ci clean clean-runs
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -70,20 +70,17 @@ determinism: ## Determinism seeds and battle scenarios: two separate runs must p
 	cargo xtask determinism
 
 # ── running ───────────────────────────────────────────────────────────────────
-run: ## worldlab run (SEED=n)
-	cargo run --quiet --release -p a2-worldlab -- run --seed $(SEED) --content content
-
-mvp: ## Simulate the built floors and write their offline HTML history (SEED=n)
+run: ## Simulate the built floors and write their offline HTML history (SEED=n)
 	cargo build --profile iteration -p a2-worldlab
 	@mkdir -p runs
-	@set -eu; mvp_dir=$$(mktemp -d runs/mvp.XXXXXX); \
-		rmdir "$$mvp_dir"; \
-		mvp_source=$$(mktemp -d runs/mvp-source.XXXXXX); \
-		cp target/iteration/worldlab "$$mvp_source/worldlab"; \
-		"$$mvp_source/worldlab" mvp --seed $(SEED) --content content -o "$$mvp_dir"; \
-		mv "$$mvp_source/worldlab" "$$mvp_dir/worldlab"; \
-		rmdir "$$mvp_source"; \
-		printf 'Open %s/history.html in your browser.\n' "$$mvp_dir"
+	@set -eu; run_dir=$$(mktemp -d runs/run.XXXXXX); \
+		rmdir "$$run_dir"; \
+		run_source=$$(mktemp -d runs/run-source.XXXXXX); \
+		cp target/iteration/worldlab "$$run_source/worldlab"; \
+		"$$run_source/worldlab" world --seed $(SEED) --content content -o "$$run_dir"; \
+		mv "$$run_source/worldlab" "$$run_dir/worldlab"; \
+		rmdir "$$run_source"; \
+		printf 'Open %s/history.html in your browser.\n' "$$run_dir"
 
 # ── CI ────────────────────────────────────────────────────────────────────────
 ci: check test determinism battle-check ## Everything a change must pass: the determinism bans, tests, determinism, the battle suites

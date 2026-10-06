@@ -44,8 +44,8 @@ consequences for trust and biographies; a commitment records the storylet it cam
 
 Offers are evaluated **from the actor's point of view**, so they cannot leak truth, and they are
 **the same for every player**: heuristic agents consider them as candidate acts
-([agents.md §10](mvp/agents.md#10-social-policy-opportunistic-acts)); external players receive the
-matching ones as `opportunities` in the observation ([protocol.md](mvp/protocol.md)). Every proposal or
+([agents.md §10](agents.md#10-social-policy-opportunistic-acts)); external players receive the
+matching ones as `opportunities` in the observation ([protocol.md](protocol.md)). Every proposal or
 tell made through a storylet carries its `StoryletId`, so a client can realize it with the storylet's
 `present` template.
 
@@ -104,7 +104,7 @@ template "smith-asks-material" {
 
 All have weight 500 and a cooldown of 1440 minutes (one day). A heuristic agent scores an offer
 as `weight` plus its considerations and adds the best ones that reach `offer-threshold` (200), at
-most two a turn ([agents.md §10](mvp/agents.md#10-social-policy-opportunistic-acts)).
+most two a turn ([agents.md §10](agents.md#10-social-policy-opportunistic-acts)).
 
 | Storylet | Actor requires | Counterparty (from) | Act |
 |---|---|---|---|

@@ -59,7 +59,7 @@ Reproduce counts with:
 cargo run --profile iteration -p a2-worldlab --features allocation-audit -- bench --players 100 --day-cap 60 -o experiments/allocation-bench.json
 ```
 
-See [worldlab measurement contracts](mvp/worldlab.md#allocation-and-phase-measurements)
+See [worldlab measurement contracts](worldlab.md#allocation-and-phase-measurements)
 for phase scopes, profiler commands and the 1,000-player command.
 
 ### Earlier controlled measurements

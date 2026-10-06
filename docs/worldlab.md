@@ -5,9 +5,9 @@ compares rule sets across many seeds. `cargo run -q -p a2-worldlab -- --help`
 lists every command and flag; this document says what each does.
 
 `make test` runs the suite in the optimized `iteration-test` profile (debug
-assertions and overflow checks on; separate build artifacts from `make mvp`).
+assertions and overflow checks on; separate build artifacts from `make run`).
 Release timing and `cargo xtask determinism` are separate steps; Makefile
-targets are in [STRUCTURE.md](../STRUCTURE.md#6-makefile).
+targets are in [STRUCTURE.md](STRUCTURE.md#6-makefile).
 
 A simulation run is serial. The native tools use scoped standard-library workers
 for independent work: `batch` runs its seeds and its replay and duplicate-run checks
@@ -63,7 +63,7 @@ A world keeps the fights worth keeping, and every attempt on the boss. A kept
 fight is the fight's `Setup`, the choices made in it and the digest of its final
 state: resolving the setup again under the run's battle pack reproduces the log
 and trace, and that is how every reader gets them. What is kept and how many is
-in [BATTLE.md](../BATTLE.md#kept-fights); the boss attempt is in
+in [BATTLE.md](BATTLE.md#kept-fights); the boss attempt is in
 [floor1.md §11](floor1.md#11-the-boss). Kept fights carry explicit chronicle
 event IDs (not array offsets), and a boss attempt's chronicle events (the
 attempt, each surprise, the retreat or clear, the last attack) are among them.
@@ -79,7 +79,7 @@ beside the chronicle.
 `worldlab --help` lists every command and flag (`-h` also works after a command;
 an unknown command or option is an error). Commands:
 
-- Simulate: `run` (prints the final world hash), `mvp` (run, then write
+- Simulate: `run` (prints the final world hash), `world` (run, then write
   `history.html`), `batch`, `play` (the text client, which reads an observation out
   in words or, with `--json`, prints it as the protocol carries it;
   [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
@@ -87,13 +87,13 @@ an unknown command or option is an error). Commands:
   `chronicle`, `item`, `fact`, `rel`, `stories`, `why`, `trace`.
 - Compare: `compare`, `bench`.
 
-**Run options** (`run`, `mvp`, `batch`, `play`): `--seed` (default 1),
+**Run options** (`run`, `world`, `batch`, `play`): `--seed` (default 1),
 `--content` (the content tree root), `--battle-content` and `--battle-text` (the
 battle rules and narration directories; all three default to `content`),
 `--players`, `--overlay` (repeatable; [content-cardinal.md
 §8](content-cardinal.md#8-overlays-ab-experiments)), `--day-cap` (default 365)
 and `-o`/`--output`. `run` and `play` save a run directory only when given `-o`;
-`mvp` and `batch` require it. The output directory must not exist yet. The
+`world` and `batch` require it. The output directory must not exist yet. The
 battle pack must cover the world pack, or the command stops.
 
 **Arguments.** A player is an id or a unique name. `item` and `why` take numeric
@@ -115,7 +115,7 @@ floor), `inputs.log` (the external players' turns; empty for an all-heuristic
 run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, `story-log.bin` (observe-storylet matches),
 `observations.json` (emergence patterns detected, with evidence) and
-`peak-state-bytes.txt`. `history` adds `history.html`; `make mvp` also keeps the
+`peak-state-bytes.txt`. `history` adds `history.html`; `make run` also keeps the
 executable that made the run. Binary files are postcard (packs and snapshots
 behind a format header, `inputs.log` as length-prefixed frames).
 
@@ -128,7 +128,7 @@ A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
 
 `meta.format` is `RUN_FORMAT` (`7`); the other formats are in
-[STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts). A directory with another
+[STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. So is one with a listed floor whose snapshot is missing, is not at the
 listed minute and hash, is not the world at that floor's completion or holds
@@ -253,8 +253,8 @@ sample every time.
 
 Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab --
 --help`); the commands, suites and tuning loop are in
-[BATTLE.md §10](../BATTLE.md#10-how-it-is-checked) and
-[battle/STATUS.md](../battle/STATUS.md).
+[BATTLE.md §10](BATTLE.md#10-how-it-is-checked) and
+[battle/STATUS.md](battle/STATUS.md).
 
 ## 3. `why`
 
@@ -367,7 +367,7 @@ uses `--day-cap` (default `60`). It appends complete metric rows to
 cap, final hash and instrumentation flags. Existing CSV results remain on disk;
 new measurements use JSON. The speed gate is < 5 s per 100-player run from an
 uninstrumented release build; the 1,000-player row is informational. Performance work is in
-[PERF.md](../PERF.md).
+[PERF.md](PERF.md).
 
 ### Allocation and phase measurements
 
@@ -415,7 +415,7 @@ scoped runtime counter. Stack capture is deliberately outside the allocator crat
 
 ## 8. Evaluation
 
-The MVP's go/no-go ([README.md](README.md#success-criteria)) is decided from
+The MVP's go/no-go ([README.md](worldlab.md#success-criteria)) is decided from
 `evaluation.json` (written by `batch`) and a human review.
 
 ### Hard gates
@@ -446,8 +446,8 @@ players and a 365-day cap, and any other batch reports `diagnostic` with the cou
 `hidden-location-three-hops` are diagnostics and block nothing. The spread of
 first-clear days is reported without a minimum (10 days is shown as met or not).
 
-The emergence checklist of [README.md](README.md#success-criteria) is made of
-**observe storylets** ([STORYLETS.md](../STORYLETS.md)), so it is computed, not
+The emergence checklist of [README.md](worldlab.md#success-criteria) is made of
+**observe storylets** ([STORYLETS.md](STORYLETS.md)), so it is computed, not
 eyeballed, and the same patterns become story beats in biographies.
 
 ### Biography review
@@ -484,11 +484,73 @@ chronicle gate, the memory gate or the invariants fail, when a release build is
 too slow, or when the emergence gate applies and fails; otherwise
 `pending-hard-and-human-gates`. The automated gates never say go on their own.
 
+### Success criteria
+
+A run is judged by `worldlab batch` over three seeds, which writes
+`evaluation.json` (hard gates, emergence, the qualitative review's status and the
+go/no-go) beside the batch's `metrics.json` and `metrics.csv`. The decision is
+recorded in [DECISIONS.md](DECISIONS.md). [worldlab.md](worldlab.md#8-evaluation)
+describes the evaluation.
+
+#### Hard gates (must pass)
+
+| Gate | Threshold | How it is evaluated |
+|---|---|---|
+| Determinism | Same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes. The batch evaluation also re-simulates every run in-process and compares the hash |
+| Replay | A run with an external player replays from its input log to the same hash | The evaluation replays every saved run from its snapshots and input log to its saved hash, and reports `external_replay` as pending until a scripted external run (`experiments/external_replay.py`) is verified |
+| Speed | 100-player run to first clear (or 365 days) in **< 5 s** | Elapsed time of each run; the gate reads `pending-release-build` unless worldlab is a release build |
+| Memory | Peak simulation state **< 128 KB per player** (excluding chronicle) | The sampled allocation bound ([architecture.md](architecture.md#11-memory-budget-per-player)); `audit-memory` gives the instrumented peak |
+| Chronicle | **< 2 KB per player per sim-day** average | `chronicle_bytes_per_player_day`, from the serialized Tier 2 events |
+| Invariants | Property tests pass; no run's final world fails validation: col conserved except at documented sources and sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state | `cargo test`, and `validate_invariants` on every run |
+
+#### Required emergence (across three seeds; each item in at least 2 of them, none hardcoded)
+
+- A town-stayer group (alive after day 3 and never past the West Field, the first
+  field) of at least 5 players, whose mean boldness is below the population's.
+- A broken commitment followed by the wronged player later refusing a proposal from
+  the breaker, with the broken commitment in the refusal's causal chain.
+- A recurring party (the same 3 members, at least 5 hunts together).
+
+The floor must clear through normal simulation in at least 7 of the 10 seeds by the
+365-day cap. The 30 to 60 day range remains a balance target.
+
+The patterns are detected by `a2_analysis::stories` from recorded events and their
+causal references. The evaluation computes the required occurrences as
+`floor(14 * seeds / 20)` (2 for three seeds, 7 for ten) and reports pass or fail when the batch has
+at least three seeds of 100 players with a 365-day cap; any smaller batch reports
+`diagnostic`.
+
+#### Emergence diagnostics (reported, without required occurrence rates)
+
+These systems and their evidence detectors are kept, and counted in every batch:
+
+- A smith who upgrades at least five other players' weapons.
+- An information or guide seller with at least five distinct customers.
+- A career change caused by a witnessed death (reason codes show it).
+- Hidden-location knowledge spreading through three hops.
+
+First-clear day variation is also reported (the range, with a 10 day target)
+without a minimum spread. These diagnostics do not block acceptance; the hard and
+qualitative gates still apply.
+
+#### Qualitative gate
+
+For three seeds, sample 5 survivors and 5 dead per seed (30 biographies), read them,
+and grade each from 0 to 2 on: distinct, coherent, shaped by relationships, shaped
+by knowledge, shaped by material conditions, persistent across time. Pass: median
+total at least 8 of 12, and fewer than 10% of biographies scoring 4 or less.
+`worldlab batch` extracts the sample and writes `biography-grades.csv` and
+`qualitative-review.json`; the status stays pending until a reader grades. Failing
+this gate sends the next work to cognition, not to more content.
+
+Paid LLM play trials and a blind lineup mixing LLM-played lives with simulated lives
+are optional experiments, not verification requirements.
+
 ## 9. One-run world history
 
-`make mvp SEED=1` builds the iteration-profile worldlab executable, archives it,
+`make run SEED=1` builds the iteration-profile worldlab executable, archives it,
 runs one simulation through its ending or the 365-day limit, writes a fresh
-`runs/mvp.*/` directory with the run (§2) and `history.html`, and prints the path.
+`runs/run.*/` directory with the run (§2) and `history.html`, and prints the path.
 Open the HTML directly in a browser: its styles are embedded and it needs no
 server, network or paid model call. The iteration profile keeps this loop quick; it
 does not certify the release performance gate.

@@ -9,9 +9,9 @@ resting, keeping house. It also puts a recognisable cast among them.
 > **Scope change.** Food, drink, leisure, housing, a rebuilt materials and crafting
 > system, a point-bought character sheet and a canon cast become part of the MVP.
 > That supersedes "Hunger, cooking, tailoring, housing" in the out-of-scope list of
-> [mvp/README.md](mvp/README.md), the "More professions" and "rented rooms" items of
+> [ROADMAP.md](ROADMAP.md), the "More professions" and "rented rooms" items of
 > Phase 2 in [ROADMAP.md](ROADMAP.md), the materials and smithing sections of
-> [mvp/floor1.md](mvp/floor1.md), and the wording "no metabolism" in principle 2 of
+> [floor1.md](floor1.md), and the wording "no metabolism" in principle 2 of
 > [VISION.md](VISION.md). VISION and the MVP README were edited when the first
 > milestone landed; floor1.md's materials and smithing sections are rewritten when
 > making (E3) lands, so that the document never describes what is not built.

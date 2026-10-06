@@ -1013,7 +1013,7 @@ is lost. The history report's fight sheet is the narrator's three tiers with eac
 calculation from the Trace, and the report holds no combat rules.
 
 Player state gains persistent injuries, stress and a proficiency per weapon family; each
-has a size note in the memory budget (`docs/mvp/architecture.md`).
+has a size note in the memory budget (`docs/architecture.md`).
 
 ### A fight played by hand
 

@@ -7,12 +7,12 @@ Where the project is, what comes next in what order, and what waits beyond that.
 One floor, a hundred simulated players, headless. Every player holds beliefs that can
 be wrong, pursues goals through plans, makes and breaks commitments, has relationships
 with memory, takes a career. Every fight is a real fight in the battle engine, told
-from its log. A run is read through the HTML history `make mvp` writes.
+from its log. A run is read through the HTML history `make run` writes.
 
 | What | Where it is described |
 |---|---|
 | The thesis and the principles | [VISION.md](VISION.md) |
-| The world, the agents, knowledge, the first floor | [mvp/](mvp/README.md) |
+| The world, the agents, knowledge, the first floor | [architecture.md](architecture.md), [agents.md](agents.md), [knowledge-and-social.md](knowledge-and-social.md), [floor1.md](floor1.md) |
 | The battle system and where it stands | [BATTLE.md](BATTLE.md), [battle/STATUS.md](battle/STATUS.md) |
 | How the repository is put together | [STRUCTURE.md](STRUCTURE.md) |
 | Why things are the way they are | [DECISIONS.md](DECISIONS.md) |
@@ -79,7 +79,7 @@ more points; words in place of bare numbers everywhere a person reads.
 **Content.** The campaign needed far more content than existed. It was asked for and
 came back as card pack 02 (`content/cards/pack-02/`): the vocabulary of people, what
 belongs to no floor, the cast, and the whole life of the first floor, checked and
-imported the way the first pack was ([mvp/content-cardinal.md](mvp/content-cardinal.md)).
+imported the way the first pack was ([content-cardinal.md](content-cardinal.md)).
 The life of floors 2 to 10 was asked for by the same request and never written. It
 is asked for again, with everything the frontier needs, by the request that
 now stands in its place ([content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md)).
@@ -304,7 +304,7 @@ the metrics).
   wall.
 - **DSL v2.** If the corpus of KDL methods, considerations and storylets shows
   that data definitions are straining, design a real language from that
-  evidence ([content-cardinal.md §9](mvp/content-cardinal.md#9-when-to-design-a-real-dsl)).
+  evidence ([content-cardinal.md §9](content-cardinal.md#9-when-to-design-a-real-dsl)).
   Recognition is planned already, as patterns in KDL ([STORY.md](STORY.md)); what
   waits here is cognition's logic (offers, methods, considerations) and a syntax of
   its own, each only on evidence.

@@ -43,7 +43,7 @@ type. Everything in this document is the *heuristic* controller. Fights are
 resolved by the battle engine, not by a decision: an agent chooses where to
 hunt, for how long and with whom, and its `Policy` carries the potion and
 retreat thresholds the fight uses (§2). How an encounter becomes a fight is in
-[BATTLE.md §9](../BATTLE.md#9-the-world-boundary).
+[BATTLE.md §9](BATTLE.md#9-the-world-boundary).
 
 ## 2. Traits
 
@@ -516,7 +516,7 @@ the decision.
 
 ## 10. Social policy (opportunistic acts)
 
-Step 9 evaluates **offer storylets** ([STORYLETS.md](../STORYLETS.md)): authored
+Step 9 evaluates **offer storylets** ([STORYLETS.md](STORYLETS.md)): authored
 social situations matched against the agent's own view, each casting its roles
 from beliefs and perception and producing a `propose`, `tell` or `announce-raid` act. Every
 matching offer is a candidate act scored by its storylet weight plus its considerations; the best
@@ -549,7 +549,7 @@ outside the speaker's own party, ordered by the speaker's familiarity (absent
 edge means zero) and then player ID. They do not inspect recipients' minds or
 maintain an introduction ledger.
 
-The pack has eleven offer storylets, listed in [STORYLETS.md §2](../STORYLETS.md#2-anatomy). Adding a
+The pack has eleven offer storylets, listed in [STORYLETS.md §2](STORYLETS.md#2-anatomy). Adding a
 social initiative is authoring when it reuses a registered offer kind, and an engine change when it needs a new
 act shape.
 

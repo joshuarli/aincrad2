@@ -166,7 +166,7 @@ cache is derived and excluded from encoding. Battle pack 7 adds the world condit
 status mirrors. Run format 7 carries the same fight reward receipts in `fights.bin`.
 
 Content IDs are dense indexes from deterministic source order for one pack, recorded
-in the lock files and regenerated on build ([content-cardinal.md](mvp/content-cardinal.md)).
+in the lock files and regenerated on build ([content-cardinal.md](content-cardinal.md)).
 Reordering, adding or removing definitions can renumber IDs and change the
 fingerprint; runs and snapshots require the exact original pack fingerprints.
 
@@ -200,7 +200,7 @@ fingerprint; runs and snapshots require the exact original pack fingerprints.
 ## 6. Makefile
 
 `make help` lists every target. There is no CI service: `make ci` (`check`, `test`,
-`determinism` and `battle-check`) is the gate a change must pass. `make mvp SEED=n`
+`determinism` and `battle-check`) is the gate a change must pass. `make run SEED=n`
 writes one world's offline HTML history under `runs/`; `make probe` is a fast
 three-seed day-60 diagnostic that does not replace the full batch.
 
@@ -208,7 +208,7 @@ three-seed day-60 diagnostic that does not replace the full batch.
 
 `rust-toolchain.toml` pins a dated nightly; `rustup` installs it on first use.
 Profiles live in the workspace `Cargo.toml`: `dev` and `release` keep overflow checks
-on; `iteration` (optimized, no LTO, incremental) serves `make mvp` and `make probe`;
+on; `iteration` (optimized, no LTO, incremental) serves `make run` and `make probe`;
 `iteration-test` adds debug assertions for `make test`. Release builds are for final
 verification and timing.
 

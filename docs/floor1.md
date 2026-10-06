@@ -3,7 +3,7 @@
 The MVP world is the first floor of Aincrad during the first weeks of the death
 game. Everything here is **content** (`content/floors/1/` and `content/rules/`);
 the engine knows none of these names. The numbers are what the content says now and
-are tuned with `worldlab batch` against the targets in §12 ([TUNING.md](../TUNING.md)).
+are tuned with `worldlab batch` against the targets in §12 ([TUNING.md](TUNING.md)).
 
 ## 1. Two layers of actors
 
@@ -82,7 +82,7 @@ creates logistics, money sinks and co-location. Automatic tavern gossip is disab
 | Level range on Floor 1 | 1–12 realistic; a frontliner reaches ~10 in 40–70 won fights |
 
 Hit points are how much of someone is left between fights. A fight is decided by
-the battle rules ([BATTLE.md](../BATTLE.md)): a level is a point of the battle
+the battle rules ([BATTLE.md](BATTLE.md)): a level is a point of the battle
 attribute `experience`, and weapon, armor, Combat and Searching proficiency enter
 through the bridge (§5). No fight is decided by attack and defense as single
 numbers, the boss included (§11). An item's authored attack and per-plus survive as
@@ -120,7 +120,7 @@ encounter table) and `fight-boss` episodes, resolved when the episode completes.
 Every encounter, and every attempt on the boss (§11), is a real fight in the battle
 engine. How an encounter becomes a fight, what comes back out of it, kept fights,
 fights played by hand and the boss attempt are described once, in
-[BATTLE.md §9](../BATTLE.md#9-the-world-boundary); this section says what they mean
+[BATTLE.md §9](BATTLE.md#9-the-world-boundary); this section says what they mean
 on Floor 1.
 
 The boss episode uses the `fight-boss` verb's maximum duration (180 minutes),
@@ -410,7 +410,7 @@ of 1200 (`recommended-power`), which is what the `boss-strength` fact tells.
 | 2 | 50% | stops pressing, holds the middle of the room behind his guard (`lord-wary`), and one sentinel arrives for every three who came against him | Sentinels |
 | 3 | 25% | throws the axe away and draws the long blade (`lord-enraged`: harder, faster, guard thrown away): Gengetsu, the whirling Tsumujiguruma, the lifting Ukifune | **Nodachi** |
 
-Everything about him is in [boss.kdl](../../content/floors/1/boss.kdl): the world's
+Everything about him is in [boss.kdl](../content/floors/1/boss.kdl): the world's
 side (patterns, `below-hp` thresholds, sentinel, reward, `recommended-power`) and
 the battle side (body, techniques, doctrines, statuses, and the `boss mirrors-boss`
 entry mapping phases to doctrines, statuses and sentinels, patterns to technique
@@ -434,7 +434,7 @@ briefing is worse than none.
 ### An attempt
 
 An attempt is a fight like any other (§5), resolved by the battle engine through the
-same bridge ([BATTLE.md §9](../BATTLE.md#bosses)), with these additions.
+same bridge ([BATTLE.md §9](BATTLE.md#bosses)), with these additions.
 
 1. **What they go in believing.** A raid fights on the plan agreed when it formed:
    for each phase, the `boss-pattern` belief held most surely among those who
@@ -492,7 +492,7 @@ leaves the group rather than follow it into the boss room.
 The boss is measured against the least the floor lets through the door as a raid:
 two adventurers of the eighth level with the sword the floor's smiths sell, in the
 cloaks they started in, one draught each
-([boss.kdl scenarios](../../tests/battle/scenarios/boss.kdl), `battlelab check
+([boss.kdl scenarios](../tests/battle/scenarios/boss.kdl), `battlelab check
 --only boss-clears`). Told the truth they clear him in 61% of fights; told the
 Talwar story, 19%; told nothing, 9%; one of them alone, never. In a world batch
 over seeds 1 to 10 (365-day cap), 9 worlds clear, the median clear is on day 21
@@ -532,4 +532,4 @@ deaths are 11 to 26 per world (median 17, inside the band), town-stayers run 21 
 stalls. The other rows have not been re-measured.
 
 Calibration is by batch over overlays, never by hand-tuning to one seed
-([TUNING.md](../TUNING.md)); fight difficulty is tuned in the battle pack.
+([TUNING.md](TUNING.md)); fight difficulty is tuned in the battle pack.

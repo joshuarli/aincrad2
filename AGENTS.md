@@ -1,6 +1,6 @@
 # Working in aincrad2
 
-Read `docs/VISION.md` and `docs/mvp/README.md` before changing anything
+Read `docs/VISION.md` and `docs/ROADMAP.md` before changing anything
 non-trivial. The design docs are the spec; if code and docs disagree, fix one
 of them in the same change and say which.
 
@@ -57,7 +57,7 @@ of them in the same change and say which.
 - Every new verb ships with: content definition, resolver, resolver unit tests,
   chronicle template(s).
 - Every new chronicle kind ships with a text template and a significance weight.
-- New per-agent state needs a size note in `docs/mvp/architecture.md`
+- New per-agent state needs a size note in `docs/architecture.md`
   (memory budget table).
 - Prefer data in content over constants in code. A tuning number in Rust is a
   bug unless it is a structural limit.

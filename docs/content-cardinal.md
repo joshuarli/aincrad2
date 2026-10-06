@@ -4,7 +4,7 @@
 canon). It turns human-authored KDL into validated, direct-indexed content packs,
 each with a fingerprint. The simulation never parses text at runtime.
 
-Design stance ([D8](../DECISIONS.md), [D54](../DECISIONS.md)):
+Design stance ([D8](DECISIONS.md), [D54](DECISIONS.md)):
 
 - Content is **data**, in KDL v2. No custom language yet. Cardinal reads it with its
   own reader (`crates/cardinal/src/kdl.rs`), which accepts the subset of KDL the
@@ -111,8 +111,8 @@ Floors not listed may sit in the tree: nothing under `floors/<n>/` is read unles
 `a2_cardinal::export_facet(tree, "battle", dir)` writes one pack's part of the tree
 as a plain directory, for tests and tools that want to change one pack alone.
 
-The grammar of battle content is in [BATTLE.md](../BATTLE.md) (Appendix E) and
-[the authoring guide](../battle/AUTHORING.md); the narration pack's part is there too.
+The grammar of battle content is in [BATTLE.md](BATTLE.md) (Appendix E) and
+[the authoring guide](battle/AUTHORING.md); the narration pack's part is there too.
 
 ### Commands
 
@@ -358,7 +358,7 @@ scale "skill-proficiency" {
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities,
 statuses, doctrines and species are the battle pack's (compiled by
-`a2-cardinal build-battle`; grammar in [BATTLE.md](../BATTLE.md)), and the words fights are
+`a2-cardinal build-battle`; grammar in [BATTLE.md](BATTLE.md)), and the words fights are
 told in are the narration pack's. The world pack names monsters, weapons, armor and
 draughts; the battle pack says what each of them is in a fight, by declaring which
 world entry it mirrors, in the same file:
@@ -445,7 +445,7 @@ instant (any number per turn, with `min-minutes`, `max-minutes` and
 | `reply(proposal, accept / refuse)` | creates or declines a commitment |
 | `withdraw(commitment)` | early exit from an obligation |
 | `leave-party` | |
-| `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](../BATTLE.md#a-fight-played-by-hand)) |
+| `battle-move(option, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md §9](BATTLE.md#a-fight-played-by-hand)) |
 
 Fourteen actions and seventeen acts, one resolver each (the registry lists the same
 31). `attend` (used in methods) is a step macro over `travel` + `wait`, not a verb
@@ -589,7 +589,7 @@ names and the registry names used. A table's index is its ID.
 - The battle pack (`A2BP`, `BATTLE_PACK_FORMAT`), the narration pack (`A2BN`,
   `NARRATION_FORMAT`) and the scenario pack (`SCENARIO_FORMAT`) are framed the same
   way. The current values are `PACK_FORMAT` 11, `BATTLE_PACK_FORMAT` 8,
-  `NARRATION_FORMAT` 6 and `SCENARIO_FORMAT` 3; [STRUCTURE.md](../STRUCTURE.md#4-the-contracts)
+  `NARRATION_FORMAT` 6 and `SCENARIO_FORMAT` 3; [STRUCTURE.md](STRUCTURE.md#4-the-contracts)
   owns the table of formats and versions.
 - Native tools compile in-process from KDL, or load a compiled pack file.
 - The fingerprint is recorded in every run's `meta.json` and checked on load. Old
@@ -623,7 +623,7 @@ patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
   confused. IDs are not renumbered by a patch.
 - `worldlab batch --overlay experiments/cautious-frontier.kdl --seeds 1..10` against the
   baseline, then `worldlab compare`, is the standard way to test a rule change
-  ([TUNING.md](../TUNING.md), `experiments/README.md`).
+  ([TUNING.md](TUNING.md), `experiments/README.md`).
 
 ## 9. When to design a real DSL
 

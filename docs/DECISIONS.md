@@ -205,7 +205,7 @@ raid (superseded as mechanism by D37 and D46: every fight is a battle-engine fig
 Permanent death, surprise and rewards were unchanged. Fixes to raid planning (the
 final-grace deadline, shared signup projection, recruiting from live announcements, failed
 formation as an unmet plan prerequisite) and to knowledge-sale chronicle values landed.
-`make mvp` writes the offline, curated HTML history, and `make test` runs the suite with
+`make run` writes the offline, curated HTML history, and `make test` runs the suite with
 optimization, debug assertions and overflow checks.
 
 ### D26 — Smaller raids and a reduced emergence acceptance scope

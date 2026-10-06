@@ -11,7 +11,7 @@ cargo run -p a2-worldlab -- compare batches/base batches/variant
 ```
 
 Each batch stores complete run directories (layout in
-[architecture.md](../docs/mvp/architecture.md#10-storage-tiers)), `metrics.csv`,
+[architecture.md](../docs/architecture.md#10-storage-tiers)), `metrics.csv`,
 `metrics.json`, `evaluation.json` and the biography sample. Run names are created
 exclusively to protect earlier experiments; choose a new output directory for each
 result.
@@ -37,8 +37,8 @@ an event category is not evidence that an uninstrumented metric is zero.
 
 `evaluation.json` and the pass thresholds (hard gates, emergence, the biography
 review, the ten-seed arithmetic) are specified in
-[mvp/README.md](../docs/mvp/README.md#success-criteria); the memory bound in
-[architecture.md](../docs/mvp/architecture.md#11-memory-budget-per-player). The
+[ROADMAP.md](../docs/worldlab.md#success-criteria); the memory bound in
+[architecture.md](../docs/architecture.md#11-memory-budget-per-player). The
 review samples come from `worldlab sample <run> --alive 5 --dead 5 --why` on ten
 seeds. The blind lineup with an externally played life is an optional experiment.
 

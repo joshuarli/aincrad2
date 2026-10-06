@@ -12,9 +12,9 @@ relationships with a shape, and towns whose prices move.
 > **Scope change.** Guilds and organisations above the party, floors 2 to 10 in the
 > built world, slotted weapon and support skills, and moving prices become part of
 > the plan. That supersedes D15 in [DECISIONS.md](DECISIONS.md), the guild line of
-> the out-of-scope list in [mvp/README.md](mvp/README.md), "Guilds as institutions"
+> the out-of-scope list in [ROADMAP.md](ROADMAP.md), "Guilds as institutions"
 > under *Society* in [ROADMAP.md](ROADMAP.md), and the one-floor end condition of
-> [mvp/floor1.md](mvp/floor1.md) §11. Crime, player-killing, theft, marriage and a
+> [floor1.md](floor1.md) §11. Crime, player-killing, theft, marriage and a
 > world-wide auction house stay where they are.
 >
 > **Ten, not three.** This plan was first written for three floors, with ten as the
@@ -149,7 +149,7 @@ for it is written
 in §11.
 
 One limit is known in advance and is why this plan's first milestone is what it is.
-Floor 1 clears on day 18 to 49 across ten seeds (median about 22; [mvp/floor1.md](mvp/floor1.md)
+Floor 1 clears on day 18 to 49 across ten seeds (median about 22; [floor1.md](floor1.md)
 §11 records 16 to 46 from an earlier batch), and the run ends there. Several of
 enrichment's gates need longer than that: dependence on drink takes thirty-odd
 evenings, rent is weekly, an eviction needs two missed weeks, a lifestyle trait
@@ -162,7 +162,7 @@ for that reason.
 
 Everything in B to F is content on top of these five. Sizes are estimates at the
 structural bound; each gets its row in the memory budget of
-[mvp/architecture.md](mvp/architecture.md) when it is built.
+[architecture.md](architecture.md) when it is built.
 
 ### 3.1 The group
 
@@ -492,7 +492,7 @@ And, to tell *longer* from *slower*:
 
 ### 4.7 Budgets for a longer run
 
-The gates in [mvp/README.md](mvp/README.md) were written for one floor of three
+The gates in [ROADMAP.md](ROADMAP.md) were written for one floor of three
 weeks. What a run costs today, and what ten floors would cost if nothing else were
 decided:
 
@@ -1379,7 +1379,7 @@ recipe asks for.
 | Verbs and acts | new: `found-company`, `charter-guild`, `leave-group`, `set-group-policy`, `appoint`, `pay-from-purse`, `pool`, `consult`, `brief`, `set-loadout`, `post-order`, `set-price`; `fight-boss` gains an aim; `store` (enrichment's) takes a group. Proposal kinds new: `membership`, `alliance`, `merger`. Gone: nothing but what enrichment already removes. Each new one with content definition, resolver, tests, chronicle template. |
 | Facts | new kinds `group-policy`, `group-member`, `group-reputation` (an opinion), `tie`, `stock-price`, `room`, `level-trap`. `boss-pattern` learned at the confidence of the reading. `route` gains a truth that can change, and fades for a floor its holder has left. Caps restated (§4.7). |
 | RNG | new tags `GroupNames`, `Trap`, `Market` (reserved; restocking draws nothing as planned), appended. Fights in rooms use `BattleSeed` as every fight does. |
-| Run and evaluation | the highest floor as a run parameter, and batches that stop at it; `EndReason::FloorCleared` ends a run only for that floor; the day cap, the stall rule and the speed, memory, chronicle and report gates of §4.7; the population (decision 4); the emergence gates of [mvp/README.md](mvp/README.md) re-stated for the floors listed and the people in them. |
+| Run and evaluation | the highest floor as a run parameter, and batches that stop at it; `EndReason::FloorCleared` ends a run only for that floor; the day cap, the stall rule and the speed, memory, chronicle and report gates of §4.7; the population (decision 4); the emergence gates of [ROADMAP.md](ROADMAP.md) re-stated for the floors listed and the people in them. |
 | Card tooling | fifteen new kinds and six changed ones in the checker and the importer; a pack that holds a floor's rewrite beside its life; `pack-prompt` printing the life inventory. |
 | Docs | VISION principle 1 (floors 2 to 10 are built); mvp/README scope and gates; floor1.md §§2, 6, 11, 12 and a new document a floor as each is listed; agents.md §3; knowledge-and-social.md §§2, 7, 10; BATTLE.md §4.12, §9 and STATUS; architecture.md budget table; worldlab.md metrics; ROADMAP; DECISIONS. |
 

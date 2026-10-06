@@ -41,7 +41,7 @@ Usage: worldlab <COMMAND>
 
 Commands:
   run [RUN OPTIONS]
-  mvp [RUN OPTIONS]
+  world [RUN OPTIONS]
   history <RUN> [-o, --output <OUTPUT>]
   verify <RUN>
   summary <RUN>
@@ -63,7 +63,7 @@ Commands:
   play --as <PLAYER> [--json] [RUN OPTIONS]
   help
 
-RUN OPTIONS (run, mvp, batch and play):
+RUN OPTIONS (run, world, batch and play):
   --seed <SEED>                  [default: 1]
   --content <CONTENT>            [default: content]
   --battle-content <DIR>         The battle rules directory fights are resolved under [default: content]
@@ -82,7 +82,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","mvp","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -104,7 +104,7 @@ impl Default for RunOptions {
 
 enum Cmd {
     Run { options:RunOptions },
-    Mvp { options:RunOptions },
+    Told { options:RunOptions },
     History { run:PathBuf, output:Option<PathBuf> },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
@@ -168,7 +168,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut why,mut deep,mut json)=(false,false,false);
     while let Some(arg)=parser.next()? {
-        let runs=matches!(name.as_str(),"run"|"mvp"|"batch"|"play");
+        let runs=matches!(name.as_str(),"run"|"world"|"batch"|"play");
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
@@ -203,7 +203,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     }
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
-        "mvp"=>{positionals(values,[])?;Cmd::Mvp {options}}
+        "world"=>{positionals(values,[])?;Cmd::Told {options}}
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output}}
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
@@ -255,7 +255,7 @@ fn main() -> ExitCode {
 fn execute(cmd:Cmd)->Result<()> {
     match cmd {
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
-        Cmd::Mvp { options } => { let path=run_mvp(&options)?;println!("{}",path.display()); }
+        Cmd::Told { options } => { let path=run_world(&options)?;println!("{}",path.display()); }
         Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
         #[cfg(feature="memory-audit")]
         Cmd::AuditMemory { run } => audit_memory(&run)?,
@@ -425,8 +425,8 @@ fn allocation_metrics(metrics:&mut Metrics,counts:&a2_allocation_audit::RunCount
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
     fs::write(path,a2_worldlab::report::render(saved)).map_err(Into::into)
 }
-fn run_mvp(options:&RunOptions)->Result<PathBuf> {
-    let root=options.output.as_ref().ok_or("mvp requires -o RUN_DIR to preserve the run behind its history")?;
+fn run_world(options:&RunOptions)->Result<PathBuf> {
+    let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
     let _=run(options)?;
     let path=root.join("history.html");write_history(&storage::load(root)?,&path)?;Ok(path)
 }
@@ -1014,10 +1014,10 @@ mod tests {
         assert!(batch("1,1",&options).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
-    fn mvp_writes_history_from_one_completed_saved_simulation() {
+    fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
         let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone())};
-        let path=run_mvp(&options).unwrap();let saved=storage::load(&root).unwrap();
+        let path=run_world(&options).unwrap();let saved=storage::load(&root).unwrap();
         assert_eq!(path,root.join("history.html"));
         assert_eq!(fs::read_to_string(path).unwrap(),a2_worldlab::report::render(&saved));
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));

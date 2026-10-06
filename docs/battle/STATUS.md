@@ -49,7 +49,7 @@ works is in [../BATTLE.md](../BATTLE.md); how to add to it is in [AUTHORING.md](
   `a2-cardinal` lints every battle pack and checks that every world monster, weapon,
   armor and potion has one battle counterpart.
 - **Tools** (`battlelab`): `run`, `sweep`, `narrate`, `coverage`, `explain`, `html`,
-  `trace-diff`, `bench`, `tournament`, `check`. The history report (`make mvp`) shows fights
+  `trace-diff`, `bench`, `tournament`, `check`. The history report (`make run`) shows fights
   in stacked dialogs with an explanation of every term built from the packs.
 
 ## Numbers that hold
@@ -312,7 +312,7 @@ rate advantage wins 85% of duels. The authored numbers are in `content/rules/bat
 
 ## What to look at first
 
-1. `make mvp SEED=1`, then the history it writes: click anything underlined; open a fight
+1. `make run SEED=1`, then the history it writes: click anything underlined; open a fight
    from someone's life.
 2. `make battle-dashboard`: who beats whom, and the technique budget.
 3. `cargo run -q --release -p a2-battlelab -- narrate floor1-hill-wolf-party --seed 3

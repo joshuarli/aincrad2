@@ -67,7 +67,7 @@ authored level cost of 1,000, the share and resulting solo XP happen to be
 numerically equal; changing the level cost changes those XP rewards. Fact decay is a confidence change per day.
 
 Cardinal rejects invalid references, curve shapes and inconsistent content
-(the checks are listed in [content-cardinal.md](mvp/content-cardinal.md) §6).
+(the checks are listed in [content-cardinal.md](content-cardinal.md) §6).
 A positive hourly hunt-fatigue cost must be no greater than the smaller of
 `emergency-fatigue` and `fatigue-penalty-at`, allowing at least one hour from
 full recovery; `fatigue-penalty-at` is the planning limit of a safe hunt. When
@@ -84,7 +84,7 @@ about him, clear him in 35 to 75% of fights (61% now), far less often on the sta
 story (19%), and one alone never (`battlelab check --only boss-clears`). Exact
 numbers belong in [bestiary](../content/floors/1/bestiary/),
 [boss.kdl](../content/floors/1/boss.kdl) and the battle pack, not a duplicate
-defaults table here. [floor1.md §12](mvp/floor1.md#12-population-and-calibration-targets)
+defaults table here. [floor1.md §12](floor1.md#12-population-and-calibration-targets)
 lists the targets for a whole world. Diagnostic survivorship does not establish
 clear-rate or acceptance success; the reduced emergence requirements and all hard
 checks still apply.

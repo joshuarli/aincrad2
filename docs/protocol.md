@@ -18,12 +18,12 @@ hashes identically to the original.
 The simulation asks a controller for a `Turn` when the player reaches a
 decision point, giving it an `Observation`. That is the entire contract. There is
 no human-only or AI-only verb, rule or information channel
-([D6](../DECISIONS.md), [AGENTS.md](../../AGENTS.md) invariant 5).
+([D6](DECISIONS.md), [AGENTS.md](../AGENTS.md) invariant 5).
 
 The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn`,
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
-[STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
+[STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
 constant in the crate (`9`); every observation carries it as `protocol`.
 
 No model-driven controller exists. Anything that can turn an `Observation`
@@ -176,7 +176,7 @@ lie if Haru doesn't believe the Hollow's danger is 9.
   asserts that value, which is a lie if it differs from the teller's belief.
   Lies are only accepted for fact kinds with `lie-allowed`.
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
-  ([STORYLETS.md](../STORYLETS.md)). It identifies the authored offer behind
+  ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
   the message and consumes its cooldown after successful application. `apply`
   checks that the offer exactly matches the sender's view and submitted act,
   else `invalid-params`.
@@ -231,7 +231,7 @@ A fight is resolved inside the episode that meets it; for anyone who leaves
 fighting to habit that is all there is to say. A player whose policy says
 `fights: by-hand` is asked at each of their decisions in a fight. How the fight
 stops, is asked about and resumes is in
-[BATTLE.md, "A fight played by hand"](../BATTLE.md#a-fight-played-by-hand). What the
+[BATTLE.md, "A fight played by hand"](BATTLE.md#a-fight-played-by-hand). What the
 protocol carries:
 
 1. **The question** is an ordinary pending decision. The player's observation

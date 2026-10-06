@@ -14,20 +14,20 @@ One floor, a hundred simulated players, headless. One KDL tree compiles into a
 world, a battle and a narration pack. The simulation is deterministic and covers
 cognition, knowledge, social commitments, the economy and the boss; every fight is a
 real fight in the battle engine, told from its log. A run is read through the offline
-HTML history `make mvp` writes, and ends at the first clear, everyone dying, or the
+HTML history `make run` writes, and ends at the first clear, everyone dying, or the
 day cap. The project is native tools only for now: the browser build, the MCP server
 and the generated TypeScript/JSON Schema contracts were removed during prototyping
 ([D53](docs/DECISIONS.md)). Automatic tavern gossip is deferred.
 
 Implementation is not an MVP verdict: the human 100-biography review and the
-scripted external replay remain pending ([success criteria](docs/mvp/README.md#success-criteria)).
+scripted external replay remain pending ([success criteria](docs/worldlab.md#success-criteria)).
 Next come performance, enrichment, then ten floors ([docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ```
 make setup     # once (installs the pinned Rust toolchain)
 make help      # everything else
 make ci        # the gate a change must pass: check, test, determinism, battle suites
-make mvp       # simulate one world and write runs/mvp.*/history.html (SEED=n)
+make run       # simulate one world and write runs/run.*/history.html (SEED=n)
 ```
 
 ## Headless tools
@@ -61,13 +61,13 @@ Run output paths must be new directories.
 | [docs/BATTLE.md](docs/BATTLE.md) | The battle system: model, narration, persistence, the world boundary, checks |
 | [docs/battle/STATUS.md](docs/battle/STATUS.md), [AUTHORING.md](docs/battle/AUTHORING.md) | Where the battle system stands; how to author battle content |
 | [docs/content/ENRICHMENT-PROMPT.md](docs/content/ENRICHMENT-PROMPT.md) | The request for the enrichment content |
-| [docs/mvp/README.md](docs/mvp/README.md) | MVP scope, fixed parameters, success criteria |
-| [docs/mvp/architecture.md](docs/mvp/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage, memory budget |
-| [docs/mvp/agents.md](docs/mvp/agents.md) | Agent cognition: traits, goals, careers, methods, intentions, replanning |
-| [docs/mvp/knowledge-and-social.md](docs/mvp/knowledge-and-social.md) | Facts and beliefs, gossip, relationships, commitments, parties |
-| [docs/mvp/floor1.md](docs/mvp/floor1.md) | The Floor 1 world: places, bodies, economy, the boss, calibration |
-| [docs/mvp/content-cardinal.md](docs/mvp/content-cardinal.md) | Cardinal: the content tree, KDL, verbs, the compiler |
-| [docs/mvp/protocol.md](docs/mvp/protocol.md) | Controllers, lockstep, the text client |
-| [docs/mvp/worldlab.md](docs/mvp/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | MVP scope, fixed parameters, success criteria |
+| [docs/architecture.md](docs/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage, memory budget |
+| [docs/agents.md](docs/agents.md) | Agent cognition: traits, goals, careers, methods, intentions, replanning |
+| [docs/knowledge-and-social.md](docs/knowledge-and-social.md) | Facts and beliefs, gossip, relationships, commitments, parties |
+| [docs/floor1.md](docs/floor1.md) | The Floor 1 world: places, bodies, economy, the boss, calibration |
+| [docs/content-cardinal.md](docs/content-cardinal.md) | Cardinal: the content tree, KDL, verbs, the compiler |
+| [docs/protocol.md](docs/protocol.md) | Controllers, lockstep, the text client |
+| [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation |
 | [experiments/README.md](experiments/README.md) | Content overlays and the batch report scripts |
 | [AGENTS.md](AGENTS.md) | Engineering invariants for anyone (human or AI) writing code here |

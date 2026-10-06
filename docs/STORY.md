@@ -17,7 +17,7 @@ functions that recognise story shapes with patterns written in content.
 > detector table of §2, the observe lines of §3 and §4, the last paragraphs of §7),
 > the part of D8 that keeps all content logic in named Rust functions, the part of
 > D17 that makes observe storylets names of detectors, the third bullet of
-> [mvp/content-cardinal.md](mvp/content-cardinal.md) §9, and "DSL v2" under *Depth
+> [content-cardinal.md](content-cardinal.md) §9, and "DSL v2" under *Depth
 > and scale* in [ROADMAP.md](ROADMAP.md) as far as recognition goes. Offer storylets,
 > methods, considerations and selectors are untouched: they stay named Rust functions.
 > Nothing is superseded until a milestone lands.
@@ -60,7 +60,7 @@ the code:
 - **`World.stories` is not the story log.** It holds one entry per offer storylet
   used, beside the `storylet-offer` event that says the same, and
   `World.storylet_cooldowns` holds offer cooldowns. Both are in the world hash.
-  The cooldowns are read by the simulation and stay. `mvp/architecture.md` called
+  The cooldowns are read by the simulation and stay. `architecture.md` called
   `World.stories` observe matches; it is corrected with this document.
 
 What it is for. The one causal line a biography has today, "Refused Ren's proposal,
@@ -1041,7 +1041,7 @@ metric, and that is S0's gate.
    `intention-change`; an `intention-change` cites the `goal-adopted` of the goal
    it serves; a goal cites its origin. That is one event reference on each act, and
    one remembered event id per person and per goal (a size note for
-   `mvp/architecture.md`). It makes "drank because of a death" a three-link chain
+   `architecture.md`). It makes "drank because of a death" a three-link chain
    the simulation actually recorded, and it gives a group's event the decision of
    the member whose act it was.
 5. **Causes are kept apart from terms.** The three-heaviest cut applies to scoring

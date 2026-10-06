@@ -7,7 +7,7 @@ the path in its heading inside a copy of the content tree and builds all three p
 If an example stops compiling, the test fails; fix the guide with the grammar.
 
 The grammar itself is in `docs/BATTLE.md` (Appendix E for content, D for scenarios);
-the tree's layout is in `docs/mvp/content-cardinal.md` §1. This guide is the shortest
+the tree's layout is in `docs/content-cardinal.md` §1. This guide is the shortest
 path from "I want a thing" to "it is in a fight and the fight is told well".
 
 ## Where a thing goes
@@ -365,5 +365,5 @@ Ten floors are not written by hand in this grammar. Print the request for conten
 with `a2-cards pack-prompt --world content --battle content --template
 docs/content/pack-prompt.template.md --examples tests/cards/sample`, check what comes back
 with `a2-cards check-cards`, and write it into the tree with `a2-cards
-import-cards`; see `docs/mvp/content-cardinal.md` §1, "Content cards". What an import writes is ordinary
+import-cards`; see `docs/content-cardinal.md` §1, "Content cards". What an import writes is ordinary
 source in the shapes above, and is yours to tune from then on.
