@@ -1069,7 +1069,12 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     assert_eq!((row(&text,"Toward one end"),row(&text,"Toward the other")),(Some("I Wary · II Cautious · III Timid · IV Fearful · V Craven".into()),Some("I Bold · II Brave · III Daring · IV Fearless · V Audacious".into())));
     assert!(row(&text,"Moved by").is_some()&&row(&text,"Costs").is_none()&&row(&text,"Held by").is_none(),"an axis drifts and has no price: {text}");
     let (eyebrow,text)=entry(Term::Trait(hardy.id));
-    assert!(eyebrow=="Gift"&&text.contains(&hardy.describe)&&text.contains("Held at a level from I to V."),"{text}");
+    assert!(eyebrow=="Gift"&&text.contains(&hardy.describe),"{text}");
+    // What is true of every gift, and of every axis, is said once under the family's own word and not in each entry.
+    let (_,gift)=entry(Term::Word(Word::Gift));let (_,temperament)=entry(Term::Word(Word::Temperament));
+    assert!(gift.contains("Held at a level from I to V.")&&gift.contains("never changes")&&!text.contains("Held at a level"),"{gift}");
+    assert!(temperament.contains("drifts with what happens to them")&&!entry(Term::Trait(bold.id)).1.contains("drifts with what happens"),"{temperament}");
+    assert!(who.contains(&format!("data-term=\"{}\"",key(Term::Word(Word::Gift))))&&who.contains(&format!("data-term=\"{}\"",key(Term::Word(Word::Temperament)))),"the family labels open their words");
     assert_eq!(row(&text,"Levels").unwrap(),"Hardy at every level, I to V");
     assert_eq!(row(&text,"Costs").unwrap(),"2 points at level I, 6 at II, 12 at III, 20 at IV, 30 at V");
     assert_eq!((row(&text,"Opposite").unwrap(),row(&text,"Gives back")),("Tires easily: nobody holds both".to_owned(),None));

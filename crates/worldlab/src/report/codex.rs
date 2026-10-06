@@ -63,12 +63,21 @@ pub(super) enum Word {
     Durability,Upgrade,Vendor,Drops,SafeHaven,DangerousGround,LevelBand,Phase,AdvisedPower,
     LastBlow,DamageDealt,DamageTaken,Outcome,Kills,Side,
     Draughts,DrinkBelow,LeaveBelow,OldWounds,Commission,FloorBoss,Party,
+    Temperament,Gift,Flaw,Fear,Aptitude,Knack,Appetite,Keeping,Lifestyle,
 }
 impl Word {
-    pub(super) const ALL:[Word;32]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
+    pub(super) const ALL:[Word;41]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
         Word::Durability,Word::Upgrade,Word::Vendor,Word::Drops,Word::SafeHaven,Word::DangerousGround,Word::LevelBand,Word::Phase,Word::AdvisedPower,
         Word::LastBlow,Word::DamageDealt,Word::DamageTaken,Word::Outcome,Word::Kills,Word::Side,
-        Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party];
+        Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party,
+        Word::Temperament,Word::Gift,Word::Flaw,Word::Fear,Word::Aptitude,Word::Knack,Word::Appetite,Word::Keeping,Word::Lifestyle];
+    /// The word for a family of trait: what is true of every trait of the family is said there, once.
+    pub(super) fn of_family(family:TraitFamily)->Word {
+        match family {
+            TraitFamily::Temperament=>Word::Temperament,TraitFamily::Gift=>Word::Gift,TraitFamily::Flaw=>Word::Flaw,TraitFamily::Fear=>Word::Fear,TraitFamily::Aptitude=>Word::Aptitude,
+            TraitFamily::Knack=>Word::Knack,TraitFamily::Appetite=>Word::Appetite,TraitFamily::Keeping=>Word::Keeping,TraitFamily::Lifestyle=>Word::Lifestyle,
+        }
+    }
 }
 
 /// `HitTaken` as "hit taken": the engine's closed vocabularies are named in code.
@@ -741,13 +750,13 @@ impl<'a> Ctx<'a> {
                 let eyebrow=character::family_words(def.family).0;
                 if def.family==TraitFamily::Temperament {
                     let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==id).map(move |(_,amount)|format!("{} {}",readable(&rule.name),signed_percent(i64::from(*amount))))).collect::<Vec<_>>().join(" · ");
-                    let summary=Prose::new(&def.describe).say(format!(" Everyone stands somewhere on it, and is called by the word for how far they lean toward either end; in the middle there is no word. It is set when the player arrives and drifts with what happens to them, never more than {} of the whole from where it began; a week's drift past {} is a turn worth telling in a life.",percent(i64::from(content.tuning.trait_drift_limit)),percent(i64::from(content.tuning.trait_drift_significance))));
+                    // What is true of every axis alike is said once, under the word for them all.
+                    let summary=Prose::new(&def.describe);
                     return Explained::new(eyebrow,def.title.clone(),summary).fact("Toward one end",ladder(&def.low)).fact("Toward the other",ladder(&def.levels))
                         .fact("Levels",self.the(Term::Scale(self.scale(ScaleName::TemperamentLevel).def.id)).say(": how far from the middle each level begins"))
                         .fact("Moved by",Prose::new(moved));
                 }
-                let summary=Prose::new(&def.describe).say(format!(" Held at a level from {} to {}. {}",scales::numeral(1),scales::numeral(5),
-                    if def.family==TraitFamily::Lifestyle {"It is earned by how a person lives and fades when they stop."} else {"It is part of the sheet a person arrives with and never changes."}));
+                let summary=Prose::new(&def.describe);
                 let about=match &def.about {
                     TraitAbout::Nothing=>None,
                     TraitAbout::Weapon(kind)=>Some(("For",self.the(Term::WeaponType(*kind)))),
@@ -924,6 +933,26 @@ impl<'a> Ctx<'a> {
             Word::Commission=>Prose::new("An agreement between two players for work on a piece of equipment: the customer hands over the piece and materials, the smith attempts the upgrade, returns it and is paid."),
             Word::FloorBoss=>Prose::new(format!("The enemy whose defeat clears the floor and ends the run. Players at level {} or above gather a raid of at least {} to try it.",tuning.raid_min_level,tuning.raid_min_size)),
             Word::Party=>Prose::new("Players who travel and fight together and share what a fight earns."),
+            Word::Temperament=>Prose::new(format!("Where a person leans by nature. Everyone stands somewhere on each axis, and is called by the word for how far they lean toward either end; in the middle there is no word. It is set when the player arrives and drifts with what happens to them, never more than {} of the whole from where it began; a week's drift past {} is a turn worth telling in a life.",percent(i64::from(tuning.trait_drift_limit)),percent(i64::from(tuning.trait_drift_significance)))),
+            Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle=>{
+                let what=match word {
+                    Word::Gift=>"An advantage a person arrived with.",
+                    Word::Flaw=>"A weakness a person arrived with.",
+                    Word::Fear=>"Something a person cannot face calmly.",
+                    Word::Aptitude=>"A feel for one kind of weapon or one skill, which is learned the faster for it.",
+                    Word::Knack=>"A feel for one technique of the fight. Nobody has more than one.",
+                    Word::Appetite=>"How a person takes to food.",
+                    Word::Keeping=>"How much a person needs around them to be at ease.",
+                    _=>"What living has made of someone.",
+                };
+                let levels=format!("Held at a level from {} to {}.",scales::numeral(1),scales::numeral(5));
+                let held=match word {
+                    Word::Lifestyle=>"It is earned by how a person lives and fades when they stop; it costs nothing and is no part of the sheet they arrived with.".to_owned(),
+                    Word::Flaw|Word::Fear=>format!("It is part of the sheet a person arrives with and never changes. It gives points back to that sheet, more at each level, up to {} of the budget.",percent(i64::from(saved.content.population.refund_cap))),
+                    _=>"It is part of the sheet a person arrives with and never changes. It is bought from that sheet's budget of points, at a price that climbs with each level.".to_owned(),
+                };
+                Prose::new(format!("{what} {levels} {held}"))
+            },
         }
     }
 }
@@ -980,7 +1009,8 @@ fn word_name(word:Word)->&'static str {
         Word::Vendor=>"vendor",Word::Drops=>"drops",Word::SafeHaven=>"safe haven",Word::DangerousGround=>"dangerous ground",Word::LevelBand=>"level band",Word::Phase=>"phase",
         Word::AdvisedPower=>"advised power",Word::LastBlow=>"last blow",
         Word::DamageDealt=>"damage dealt",Word::DamageTaken=>"damage taken",Word::Outcome=>"outcome",Word::Kills=>"kills",Word::Side=>"side",Word::Draughts=>"draughts",
-        Word::DrinkBelow=>"drinking threshold",Word::LeaveBelow=>"retreat threshold",Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",
+        Word::DrinkBelow=>"drinking threshold",Word::LeaveBelow=>"retreat threshold",Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",Word::Temperament=>"temperament",
+        Word::Gift=>"gift",Word::Flaw=>"flaw",Word::Fear=>"fear",Word::Aptitude=>"aptitude",Word::Knack=>"knack",Word::Appetite=>"appetite",Word::Keeping=>"keeping",Word::Lifestyle=>"lifestyle",
     }
 }
 /// What the engine itself does with a gauge it knows by role, whatever the pack calls it.

@@ -362,9 +362,9 @@ impl<'a> Ctx<'a> {
         let mut who=Facts::default().add("Outside",escape(&character::first_line(content,sheet.background,sheet.age)))
             .add("Background",format!("{} · age {} · comfort food: {}",self.mention(Term::Background(sheet.background)),sheet.age,escape(&content.comfort_foods[sheet.comfort_food.index()])));
         let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|self.mention_as(Term::Trait(*axis),word))).collect();
-        if !leanings.is_empty() {who=who.add(character::family_words(a2_content::TraitFamily::Temperament).1,leanings.join(" · "));}
+        if !leanings.is_empty() {who=who.add(self.mention_as(Word::Temperament,character::family_words(a2_content::TraitFamily::Temperament).1),leanings.join(" · "));}
         for (family,held) in character::by_family(content,&sheet.traits) {
-            who=who.add(character::family_words(family).1,held.iter().map(|(kind,level)|format!("{} {}",self.mention_as(Term::Trait(*kind),character::word(&content.traits[kind.index()],*level)),scales::numeral(*level))).collect::<Vec<_>>().join(" · "));
+            who=who.add(self.mention_as(Word::of_family(family),character::family_words(family).1),held.iter().map(|(kind,level)|format!("{} {}",self.mention_as(Term::Trait(*kind),character::word(&content.traits[kind.index()],*level)),scales::numeral(*level))).collect::<Vec<_>>().join(" · "));
         }
         let life_line=self.life_line(player);
         let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Who they are</h3>{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"),who.html("wide"));
