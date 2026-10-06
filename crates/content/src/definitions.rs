@@ -16,10 +16,13 @@ macro_rules! definition {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum LocationKind { Town, Village, Field, Labyrinth, Boss }
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ItemKind { Material, Weapon, Armor, Consumable, Page, Guide, Prosthetic }
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ItemRarity { Poor, Common, Uncommon, Rare, Epic, Legendary }
+spelled!(
+    /// What an item is. A key, an ingredient, a food, a drink, a tool, a book and a
+    /// furnishing each have a table of their own, keyed by the item, that says the rest.
+    ItemKind { Material => "material", Weapon => "weapon", Armor => "armor", Consumable => "consumable", Page => "page", Guide => "guide", Prosthetic => "prosthetic",
+        Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing" }
+);
+spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon", Rare => "rare", Epic => "epic", Legendary => "legendary" });
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -118,10 +121,11 @@ definition!(
     /// names the other end of a temperament axis and is empty on everything else. `weight`
     /// is the points a level costs for each unit of [`LEVEL_COST`], negative for what
     /// gives points back.
-    TraitDef { id:TraitId, name:String, title:String, family:TraitFamily, low:Vec<String>, levels:Vec<String>, weight:i8, describe:String, modifiers:Vec<ModifierDef>, opposite:Option<TraitId>, about:TraitAbout });
+    /// `earned_by` says what a person must have done to come by a lifestyle trait.
+    TraitDef { id:TraitId, name:String, title:String, family:TraitFamily, low:Vec<String>, levels:Vec<String>, weight:i8, describe:String, modifiers:Vec<ModifierDef>, opposite:Option<TraitId>, about:TraitAbout, earned_by:Option<String> });
 impl TraitDef {
     /// A temperament axis known by its name alone, as decision code knows it.
-    pub fn axis(id:TraitId,name:&str)->Self { Self {id,name:name.into(),title:name.into(),family:TraitFamily::Temperament,low:Vec::new(),levels:Vec::new(),weight:0,describe:String::new(),modifiers:Vec::new(),opposite:None,about:TraitAbout::Nothing} }
+    pub fn axis(id:TraitId,name:&str)->Self { Self {id,name:name.into(),title:name.into(),family:TraitFamily::Temperament,low:Vec::new(),levels:Vec::new(),weight:0,describe:String::new(),modifiers:Vec::new(),opposite:None,about:TraitAbout::Nothing,earned_by:None} }
     /// The points holding this trait at `level` costs in all; negative for a flaw. Level 0 is not holding it.
     pub fn cost(&self,level:u8)->i32 { if level==0 {0} else {i32::from(self.weight)*LEVEL_COST[usize::from(level)-1]} }
     /// What someone at `level` of this trait is called; `end` chooses the side of a temperament axis.
@@ -198,6 +202,130 @@ impl crate::Content {
         (if lean<0 {TemperamentEnd::Low} else {TemperamentEnd::High},level)
     }
 }
+// ── The life of a floor: what is gathered, made, eaten, drunk and lived in ───
+// Every holdable thing here is an ordinary item, and the table for its kind is keyed by
+// that item. Nothing reads these tables but the compiler that fills them.
+
+spelled!(
+    /// What bulk materials are counted as. A drop feeds one stock and a recipe's fuel is
+    /// paid from one, whatever the drop was called.
+    Stock { Hide => "hide", Metal => "metal", Wood => "wood", Fibre => "fibre", Bone => "bone" }
+);
+spelled!(
+    /// What one craft makes for another to build on.
+    Part { Haft => "haft", Grip => "grip", Fittings => "fittings", Cask => "cask", Pot => "pot" }
+);
+spelled!(Station { Forge => "forge", Bench => "bench", Loom => "loom", CuringRack => "curing-rack", Kitchen => "kitchen", Campfire => "campfire", Still => "still", Cellar => "cellar" });
+spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait" });
+impl FoodGroup {
+    /// Whether a dish may take its savour from this group: the six that do something to
+    /// whoever eats them.
+    pub const fn is_savour(self)->bool { matches!(self,FoodGroup::Fish|FoodGroup::RedMeat|FoodGroup::Greens|FoodGroup::Sweet|FoodGroup::Grain|FoodGroup::Dairy) }
+}
+spelled!(Weather { Clear => "clear", Overcast => "overcast", Rain => "rain", Fog => "fog", Snow => "snow", Wind => "wind", Heat => "heat" });
+spelled!(
+    /// What a fight left of a body part, which a harvest asks about.
+    HarvestState { Intact => "intact", Broken => "broken", Severed => "severed" }
+);
+spelled!(DwellingFeature { Bath => "bath", Kitchen => "kitchen", Larder => "larder", Cellar => "cellar", Forge => "forge", Bench => "bench", Loom => "loom", Still => "still", CuringRack => "curing-rack", Garden => "garden", Shopfront => "shopfront", Dock => "dock", View => "view", Stable => "stable" });
+spelled!(FurnishingKind { Bed => "bed", Bedding => "bedding", Table => "table", Chairs => "chairs", Lamp => "lamp", Rug => "rug", Shelf => "shelf", Stove => "stove", Tub => "tub", Curtains => "curtains", Chest => "chest", MantelPiece => "mantel-piece" });
+spelled!(DwellingRung { LetRoom => "let-room", Lease => "lease", Deed => "deed" });
+spelled!(DrinkKind { Soft => "soft", Stimulant => "stimulant", Ale => "ale", Cider => "cider", Wine => "wine", Mead => "mead", Spirit => "spirit", Draught => "draught" });
+spelled!(ToolKind { Rod => "rod" });
+spelled!(Company { Alone => "alone", Together => "together", Either => "either" });
+spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest" });
+
+/// What a pastime cannot be had without: a feature of the home it is had in, or one of
+/// four things found outside one.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum PastimeNeed { Feature(DwellingFeature), Water, Tavern, Vista, Partner }
+impl PastimeNeed {
+    pub const fn name(self)->&'static str { match self {PastimeNeed::Feature(feature)=>feature.name(),PastimeNeed::Water=>"water",PastimeNeed::Tavern=>"tavern",PastimeNeed::Vista=>"vista",PastimeNeed::Partner=>"partner"} }
+    pub fn parse(name:&str)->Option<Self> { match name {"water"=>Some(PastimeNeed::Water),"tavern"=>Some(PastimeNeed::Tavern),"vista"=>Some(PastimeNeed::Vista),"partner"=>Some(PastimeNeed::Partner),feature=>DwellingFeature::parse(feature).map(PastimeNeed::Feature)} }
+}
+/// What an hour of a pastime leaves behind besides ease: practice at a skill, or a step
+/// along a habit.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum PastimeGift { Skill(SkillId), Habit(HabitId) }
+
+/// The one way a thing comes into the world, with what it comes from. Only a shop may
+/// name nothing: a staple is on every grocer's shelf.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), Fish(WaterId), Find(LocationId), BossPart(BossId), Quest(ErrandId), Chest(ChestId) }
+impl Origin {
+    pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest} }
+}
+/// What a recipe is for: a thing to hold, or a part another recipe asks for.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Made { Item(ItemKindId), Part(Part) }
+/// Something a recipe is cooked or mixed from: this thing and no other, or anything of
+/// a food group.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum IngredientNeed { Item(ItemKindId), AnyOf(FoodGroup) }
+
+definition!(
+    /// A bulk drop: the stock it feeds and how much of it one is worth.
+    MaterialDef { item:ItemKindId, stock:Stock, worth:u16 });
+definition!(
+    /// The body part a key is taken from, named as its creature's body names it, and the
+    /// state the fight must have left it in.
+    HarvestDef { part:String, state:HarvestState });
+definition!(
+    /// A thing asked for by name, with no substitute. `chance` is of getting one once its
+    /// harvest condition is met.
+    KeyDef { item:ItemKindId, describe:String, from:Origin, harvest:Option<HarvestDef>, chance:Permille });
+definition!(
+    /// `raw_risk` is the condition eating it uncooked may bring on.
+    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin, raw_risk:Option<ConditionId>, describe:String });
+definition!(
+    /// A fish is an ingredient of the fish group that comes from the waters whose catch
+    /// tables list it. A named one is the single legend of its water.
+    FishDef { item:ItemKindId, named:bool, strength:Option<u16>, lore:Option<String>, describe:String });
+definition!(
+    /// One line of a water's catch table. `weight` is its share of the table in permille,
+    /// `hours` the hours of the day it bites between (the first may be the later, across
+    /// midnight), and `bait` an ingredient it will not take a hook without.
+    CatchDef { fish:ItemKindId, weight:u16, min_proficiency:u16, hours:Option<(u8,u8)>, weather:Option<Weather>, bait:Option<ItemKindId> });
+definition!(WaterDef { id:WaterId, name:String, location:LocationId, hidden:bool, describe:String, stock_per_day:u16, named_fish:Option<ItemKindId>, catches:Vec<CatchDef> });
+definition!(
+    /// The one way anything is made: gear, a part, a furnishing, a tool, a dish, a drink.
+    /// `tier` is the rarity of what it makes. `servings` is what a dish feeds, absent on
+    /// what is not served out; `batch_days` is how long a drink or cured thing stands
+    /// before it is ready, 0 for what is made at once; `ages` says it gains by being left.
+    RecipeDef { id:RecipeId, name:String, craft:SkillId, station:Station, tier:ItemRarity, makes:Made, quantity:u16, difficulty:u16, minutes:u16,
+    fuel:Vec<(Stock,u16)>, parts:Vec<(Part,u16)>, keys:Vec<(ItemKindId,u16)>, ingredients:Vec<(IngredientNeed,u16)>, servings:Option<u8>, batch_days:u8, ages:bool, needs_cask:bool });
+definition!(
+    /// `price` is what a tavern that serves it charges; `home_food` the dish of home it is
+    /// an attempt at. The recipe whose `makes` is this item is how it is cooked.
+    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, describe:String });
+definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16>, describe:String });
+definition!(
+    /// `opens` are the fish nothing weaker than this can hold.
+    ToolDef { item:ItemKindId, kind:ToolKind, grade_shift:u8, opens:Vec<ItemKindId>, describe:String });
+definition!(FurnishingDef { item:ItemKindId, kind:FurnishingKind, comfort:u8, describe:String });
+definition!(
+    /// The only record of which recipes a book teaches: a recipe does not say its book.
+    /// `craft` is absent on a book of facts, `copies` on one of which any number exist.
+    BookDef { item:ItemKindId, craft:Option<SkillId>, describe:String, teaches:Vec<RecipeId>, facts:Vec<String>, min_proficiency:u16, from:Origin, copies:Option<u8>, price:Option<u16> });
+definition!(ChestDef { id:ChestId, name:String, location:LocationId, describe:String, searching_min:u16, book:Option<ItemKindId>, key:Option<ItemKindId>, gear:Option<ItemKindId>, col:u32 });
+definition!(DwellingDef { id:DwellingId, name:String, location:LocationId, rung:DwellingRung, rent_weekly:Option<u32>, price:Option<u32>, beds:u8, comfort:u8, features:Vec<DwellingFeature>, furnish_slots:u8, describe:String, drawback:String });
+definition!(VistaDef { id:VistaId, name:String, location:LocationId, describe:String, best_at:String });
+definition!(
+    /// What a town or village has for those who live in it. `market_day` is a day of the
+    /// week, 0..=6; `grocer_lacks` are the staples its grocer never has.
+    TownDef { location:LocationId, tavern:String, describe:String, house_dish:ItemKindId, house_drink:ItemKindId, bathhouse_fee:Option<u16>, brewhouse:bool, kitchen_fee:u16, market_day:Option<u8>, grocer_lacks:Vec<ItemKindId> });
+definition!(
+    /// A floor's climate and what it is short of. `weather` shares a day's draw in
+    /// permille; `tempering_keys` are the keys tempering may ask for there.
+    FloorLifeDef { floor:u8, weather:Vec<(Weather,u16)>, weather_note:String, scarce:Option<Stock>, tempering_keys:Vec<ItemKindId> });
+definition!(
+    /// `served` is the dish or drink every tavern has that day.
+    FeastDayDef { id:FeastDayId, name:String, title:String, day_of_year:u16, describe:String, served:ItemKindId });
+definition!(ErrandDef { id:ErrandId, name:String, title:String, giver:LocationId, summary:String, needs:Vec<(ItemKindId,u16)>, reward_book:Option<ItemKindId>, reward_ingredient:Option<ItemKindId>, reward_key:Option<ItemKindId>, reward_col:u32 });
+definition!(
+    /// A way to spend an hour that eases stress. `liked_by` is how much more, in permille
+    /// for each level, whoever holds the trait enjoys it.
+    PastimeDef { id:PastimeId, name:String, title:String, describe:String, needs:Option<PastimeNeed>, fee:u16, eases_per_hour:u16, leaves:Option<ConditionId>, company:Company, liked_by:Vec<(TraitId,u16)>, also_gives:Option<PastimeGift> });
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

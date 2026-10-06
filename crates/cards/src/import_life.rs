@@ -83,13 +83,15 @@ fn scale(card: &Scale, notes: &mut Vec<String>, out: &mut String) {
 /// the world pack defines; a habit is one of the cards being imported, since the habits
 /// of the world are these cards and nothing else.
 fn unheld(stat: &str, life: &Life<'_>) -> Option<String> {
-    match Stat::parse(stat, |_| None, |_| None, |_| None) {
+    match Stat::parse(stat, |_| None, |_| None, |_| None, |_| None) {
         Ok(_) => None,
         Err(StatError::Skill(skill)) => (!life.have.skills.contains(&skill)).then(|| format!("the world has no {skill} skill yet")),
         Err(StatError::Habit(habit)) => (!life.cards().any(|card| matches!(card, Card::Habit(card) if card.id == habit))).then(|| format!("the world has no {habit} habit yet")),
         Err(StatError::Cause(cause)) => Some(format!("the world has no {cause} stress cause yet")),
         Err(StatError::WeaponType(kind)) => Some(format!("the world has no {kind} weapon type yet")),
         Err(StatError::Stat(stat)) => Some(format!("the world has no {stat} stat yet")),
+        // No pastime is imported yet, so what is enjoyed can only be a food group here.
+        Err(StatError::Enjoyed(_)) => Some(format!("the world has no {stat} stat yet")),
     }
 }
 
@@ -217,14 +219,13 @@ mod tests {
         assert_eq!(rungs("stress"), [20, 40, 60, 80, 95]);
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);
         assert_eq!(rungs("fatigue"), [150, 350, 550, 750, 900]);
-        // Each of the three rules is said once, and so is every kind left for later.
+        // Each of the two rules is said once, and so is every kind left for later.
         for note in ["scale stress: its rungs are written on 0 to 1000 and stress is carried on 0 to 100; each rung is written at (at + 50) / 10: 150 to 20, 350 to 40, 550 to 60, 750 to 80, 900 to 95",
             "scale belief-age: the age of a belief is read in whole days; each rung is written at at / 100: 100 to 1, 300 to 3, 500 to 5, 700 to 7, 900 to 9",
-            "condition jittery: speed:carpentry (scale -20) is left out: the world has no carpentry skill yet",
             "trait cards (91) are checked and not imported; the game has nothing to hold them yet", "cast-member cards (35) are checked and not imported; the game has nothing to hold them yet"] {
             assert_eq!(imported.notes.iter().filter(|known| *known == note).count(), 1, "`{note}` among {:#?}", imported.notes);
         }
-        assert_eq!(imported.notes.len(), 3 + Kind::ALL.len() - SHEETS.len());
+        assert_eq!(imported.notes.len(), 2 + Kind::ALL.len() - SHEETS.len());
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 

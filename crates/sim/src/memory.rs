@@ -303,6 +303,8 @@ fn content_backing(content: &Content) -> u64 {
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods,
+        materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
+        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -339,6 +341,25 @@ fn content_backing(content: &Content) -> u64 {
         + table(weapon_types, weapon_type_def_backing)
         + table(backgrounds, background_def_backing)
         + table(comfort_foods, string_backing)
+        + table(materials, material_def_backing)
+        + table(keys, key_def_backing)
+        + table(ingredients, ingredient_def_backing)
+        + table(fish, fish_def_backing)
+        + table(waters, water_def_backing)
+        + table(recipes, recipe_def_backing)
+        + table(dishes, dish_def_backing)
+        + table(drinks, drink_def_backing)
+        + table(tools, tool_def_backing)
+        + table(furnishings, furnishing_def_backing)
+        + table(books, book_def_backing)
+        + table(chests, chest_def_backing)
+        + table(dwellings, dwelling_def_backing)
+        + table(vistas, vista_def_backing)
+        + table(towns, town_def_backing)
+        + table(floor_lives, floor_life_def_backing)
+        + table(feast_days, feast_day_def_backing)
+        + table(errands, errand_def_backing)
+        + table(pastimes, pastime_def_backing)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -467,6 +488,115 @@ fn background_def_backing(value: &a2_content::BackgroundDef) -> u64 {
     string_backing(name) + string_backing(title) + vec_backing(grants) + vec_backing(comfort_foods) + string_backing(first_line)
 }
 
+fn material_def_backing(value: &a2_content::MaterialDef) -> u64 {
+    let a2_content::MaterialDef {item: _, stock: _, worth: _} = value;
+    0
+}
+
+fn key_def_backing(value: &a2_content::KeyDef) -> u64 {
+    let a2_content::KeyDef {item: _, describe, from: _, harvest, chance: _} = value;
+    string_backing(describe) + harvest.as_ref().map_or(0, |a2_content::HarvestDef {part, state: _}| string_backing(part))
+}
+
+fn ingredient_def_backing(value: &a2_content::IngredientDef) -> u64 {
+    let a2_content::IngredientDef {item: _, group: _, from: _, raw_risk: _, describe} = value;
+    string_backing(describe)
+}
+
+fn fish_def_backing(value: &a2_content::FishDef) -> u64 {
+    let a2_content::FishDef {item: _, named: _, strength: _, lore, describe} = value;
+    optional_string_backing(lore) + string_backing(describe)
+}
+
+fn water_def_backing(value: &a2_content::WaterDef) -> u64 {
+    let a2_content::WaterDef {id: _, name, location: _, hidden: _, describe, stock_per_day: _, named_fish: _, catches} = value;
+    // A catch line holds nothing of its own on the heap.
+    string_backing(name) + string_backing(describe) + vec_backing(catches)
+}
+
+fn recipe_def_backing(value: &a2_content::RecipeDef) -> u64 {
+    let a2_content::RecipeDef {
+        id: _, name, craft: _, station: _, tier: _, makes: _, quantity: _, difficulty: _, minutes: _,
+        fuel, parts, keys, ingredients, servings: _, batch_days: _, ages: _, needs_cask: _,
+    } = value;
+    string_backing(name) + vec_backing(fuel) + vec_backing(parts) + vec_backing(keys) + vec_backing(ingredients)
+}
+
+fn dish_def_backing(value: &a2_content::DishDef) -> u64 {
+    let a2_content::DishDef {item: _, savour: _, price: _, home_food: _, describe} = value;
+    string_backing(describe)
+}
+
+fn drink_def_backing(value: &a2_content::DrinkDef) -> u64 {
+    let a2_content::DrinkDef {item: _, kind: _, strength: _, heals: _, describe} = value;
+    string_backing(describe)
+}
+
+fn tool_def_backing(value: &a2_content::ToolDef) -> u64 {
+    let a2_content::ToolDef {item: _, kind: _, grade_shift: _, opens, describe} = value;
+    vec_backing(opens) + string_backing(describe)
+}
+
+fn furnishing_def_backing(value: &a2_content::FurnishingDef) -> u64 {
+    let a2_content::FurnishingDef {item: _, kind: _, comfort: _, describe} = value;
+    string_backing(describe)
+}
+
+fn book_def_backing(value: &a2_content::BookDef) -> u64 {
+    let a2_content::BookDef {item: _, craft: _, describe, teaches, facts, min_proficiency: _, from: _, copies: _, price: _} = value;
+    string_backing(describe) + vec_backing(teaches) + table(facts, string_backing)
+}
+
+fn chest_def_backing(value: &a2_content::ChestDef) -> u64 {
+    let a2_content::ChestDef {id: _, name, location: _, describe, searching_min: _, book: _, key: _, gear: _, col: _} = value;
+    string_backing(name) + string_backing(describe)
+}
+
+fn dwelling_def_backing(value: &a2_content::DwellingDef) -> u64 {
+    let a2_content::DwellingDef {
+        id: _, name, location: _, rung: _, rent_weekly: _, price: _, beds: _, comfort: _, features,
+        furnish_slots: _, describe, drawback,
+    } = value;
+    string_backing(name) + vec_backing(features) + string_backing(describe) + string_backing(drawback)
+}
+
+fn vista_def_backing(value: &a2_content::VistaDef) -> u64 {
+    let a2_content::VistaDef {id: _, name, location: _, describe, best_at} = value;
+    string_backing(name) + string_backing(describe) + string_backing(best_at)
+}
+
+fn town_def_backing(value: &a2_content::TownDef) -> u64 {
+    let a2_content::TownDef {
+        location: _, tavern, describe, house_dish: _, house_drink: _, bathhouse_fee: _, brewhouse: _,
+        kitchen_fee: _, market_day: _, grocer_lacks,
+    } = value;
+    string_backing(tavern) + string_backing(describe) + vec_backing(grocer_lacks)
+}
+
+fn floor_life_def_backing(value: &a2_content::FloorLifeDef) -> u64 {
+    let a2_content::FloorLifeDef {floor: _, weather, weather_note, scarce: _, tempering_keys} = value;
+    vec_backing(weather) + string_backing(weather_note) + vec_backing(tempering_keys)
+}
+
+fn feast_day_def_backing(value: &a2_content::FeastDayDef) -> u64 {
+    let a2_content::FeastDayDef {id: _, name, title, day_of_year: _, describe, served: _} = value;
+    string_backing(name) + string_backing(title) + string_backing(describe)
+}
+
+fn errand_def_backing(value: &a2_content::ErrandDef) -> u64 {
+    let a2_content::ErrandDef {
+        id: _, name, title, giver: _, summary, needs, reward_book: _, reward_ingredient: _, reward_key: _, reward_col: _,
+    } = value;
+    string_backing(name) + string_backing(title) + string_backing(summary) + vec_backing(needs)
+}
+
+fn pastime_def_backing(value: &a2_content::PastimeDef) -> u64 {
+    let a2_content::PastimeDef {
+        id: _, name, title, describe, needs: _, fee: _, eases_per_hour: _, leaves: _, company: _, liked_by, also_gives: _,
+    } = value;
+    string_backing(name) + string_backing(title) + string_backing(describe) + vec_backing(liked_by)
+}
+
 fn upgrade_def_backing(value: &a2_content::UpgradeDef) -> u64 {
     let a2_content::UpgradeDef {
         plus: _, needs, base_success: _,
@@ -525,9 +655,9 @@ fn fact_kind_def_backing(value: &a2_content::FactKindDef) -> u64 {
 
 fn trait_def_backing(value: &a2_content::TraitDef) -> u64 {
     let a2_content::TraitDef {
-        id: _, name, title, family: _, low, levels, weight: _, describe, modifiers, opposite: _, about,
+        id: _, name, title, family: _, low, levels, weight: _, describe, modifiers, opposite: _, about, earned_by,
     } = value;
-    string_backing(name) + string_backing(title) + table(low, string_backing) + table(levels, string_backing) + string_backing(describe) + vec_backing(modifiers)
+    string_backing(name) + string_backing(title) + table(low, string_backing) + table(levels, string_backing) + string_backing(describe) + vec_backing(modifiers) + optional_string_backing(earned_by)
         + match about {
             a2_content::TraitAbout::Technique(what) | a2_content::TraitAbout::Feared(what) => string_backing(what),
             a2_content::TraitAbout::Nothing | a2_content::TraitAbout::Weapon(_) | a2_content::TraitAbout::Skill(_) => 0,
@@ -946,6 +1076,25 @@ mod tests {
             +content.weapon_types.capacity()*size_of::<a2_content::WeaponTypeDef>()+(content.backgrounds.capacity()-1)*size_of::<a2_content::BackgroundDef>()+(content.comfort_foods.capacity()-1)*size_of::<String>()
             +content.backgrounds[1].grants.capacity()*size_of::<(TraitId,u8)>()+content.backgrounds[1].comfort_foods.capacity()*size_of::<ComfortFoodId>()
             +content.population.weapon_types.capacity()*size_of::<(WeaponTypeId,u16)>()+content.population.buys.capacity()*size_of::<(a2_content::Purchase,u16)>()+strings;
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+    }
+
+    #[test]
+    fn the_tables_of_a_floors_life_count_toward_the_pack_with_what_each_holds() {
+        use a2_base::ids::{ItemKindId,LocationId,RecipeId,WaterId};
+        use a2_content::{BookDef,CatchDef,IngredientNeed,Made,Origin,RecipeDef,Stock,WaterDef};
+        let mut world=world();let before=state_allocation_bound(&world);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.waters.push(WaterDef {id:WaterId(0),name:String::with_capacity(3),location:LocationId(0),hidden:false,describe:String::with_capacity(5),stock_per_day:1,named_fish:None,catches:Vec::with_capacity(4)});
+        content.recipes.push(RecipeDef {id:RecipeId(0),name:String::with_capacity(7),craft:SkillId(0),station:a2_content::Station::Forge,tier:a2_content::ItemRarity::Common,makes:Made::Item(ItemKindId(0)),quantity:1,difficulty:0,minutes:1,
+            fuel:Vec::with_capacity(2),parts:Vec::with_capacity(3),keys:Vec::with_capacity(5),ingredients:Vec::with_capacity(6),servings:None,batch_days:0,ages:false,needs_cask:false});
+        content.books.push(BookDef {item:ItemKindId(0),craft:None,describe:String::with_capacity(11),teaches:Vec::with_capacity(7),facts:vec![String::with_capacity(13)],min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
+        let (water,recipe,book)=(&content.waters[0],&content.recipes[0],&content.books[0]);
+        let strings=water.name.capacity()+water.describe.capacity()+recipe.name.capacity()+book.describe.capacity()+book.facts[0].capacity();
+        assert!(strings>=3+5+7+11+13);
+        let expected=content.waters.capacity()*size_of::<WaterDef>()+water.catches.capacity()*size_of::<CatchDef>()
+            +content.recipes.capacity()*size_of::<RecipeDef>()+recipe.fuel.capacity()*size_of::<(Stock,u16)>()+recipe.parts.capacity()*size_of::<(a2_content::Part,u16)>()+recipe.keys.capacity()*size_of::<(ItemKindId,u16)>()+recipe.ingredients.capacity()*size_of::<(IngredientNeed,u16)>()
+            +content.books.capacity()*size_of::<BookDef>()+book.teaches.capacity()*size_of::<RecipeId>()+book.facts.capacity()*size_of::<String>()+strings;
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
     }
 

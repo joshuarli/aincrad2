@@ -9,6 +9,7 @@ use a2_content::*;
 pub mod battle;
 mod error;
 mod kdl;
+mod life;
 mod source;
 mod tables;
 
@@ -17,7 +18,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::export_facet;
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -86,7 +87,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             let target_children=target.node.ensure_children();
             for change in changes {
                 let key=change.name();
-                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food") || (key=="weapon-type" && category=="population");
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food") || (key=="weapon-type" && category=="population") || life::repeated(category,key);
                 let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector")) && (key!="modifier" || (field.prop("stat")==change.prop("stat") && field.prop("kind")==change.prop("kind")))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
@@ -98,8 +99,8 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"commitment"|"template") {return Err(source.error(format!("unknown category {}",source.category())));}
-            if (CATEGORIES.contains(&source.category()) || matches!(source.category(),"template"|"commitment")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"upgrade"|"commitment"|"template") {return Err(source.error(format!("unknown category {}",source.category())));}
+            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || matches!(source.category(),"template"|"commitment")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
     }
@@ -190,9 +191,9 @@ mod tests {
     use super::*;
     use std::sync::atomic::{AtomicU32, Ordering};
     static NEXT:AtomicU32=AtomicU32::new(0);
-    struct Fixture { root:PathBuf, dir:PathBuf }
+    pub(crate) struct Fixture { pub(crate) root:PathBuf, pub(crate) dir:PathBuf }
     impl Fixture {
-        fn new()->Self {
+        pub(crate) fn new()->Self {
             let root=std::env::temp_dir().join(format!("a2-cardinal-{}-{}",std::process::id(),NEXT.fetch_add(1,Ordering::Relaxed)));
             let dir=root.join("floor1");std::fs::create_dir_all(&dir).unwrap();
             // The world's part of the shipped tree, as a directory of that pack alone.
@@ -608,7 +609,7 @@ mod tests {
         let (lithe,stiff)=(held("test-lithe"),held("test-stiff"));
         let searching=pack.skills.iter().find(|skill|skill.name=="searching").unwrap().id;
         let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
-        assert_eq!(*lithe,TraitDef {id:lithe.id,name:"test-lithe".into(),title:"Lithe".into(),family:TraitFamily::Gift,low:Vec::new(),levels:["Lithe","Limber","Supple","Fluid","Boneless"].map(String::from).to_vec(),weight:2,describe:"Bends.".into(),opposite:Some(stiff.id),about:TraitAbout::Nothing,
+        assert_eq!(*lithe,TraitDef {id:lithe.id,name:"test-lithe".into(),title:"Lithe".into(),family:TraitFamily::Gift,low:Vec::new(),levels:["Lithe","Limber","Supple","Fluid","Boneless"].map(String::from).to_vec(),weight:2,describe:"Bends.".into(),opposite:Some(stiff.id),about:TraitAbout::Nothing,earned_by:None,
             modifiers:vec![modifier(Stat::Fight(FightAttribute::Agility),ModifierKind::Flat,1,true),modifier(Stat::FamilyGain(whip.id),ModifierKind::Scale,-20,false),modifier(Stat::ProficiencyGain(searching),ModifierKind::Scale,15,true)]});
         assert_eq!((stiff.family,stiff.weight,stiff.opposite,stiff.levels.len(),stiff.modifiers[0]),(TraitFamily::Flaw,-2,Some(lithe.id),1,modifier(Stat::Carry,ModifierKind::Flat,-1,true)));
         assert_eq!((&held("test-whip-aptitude").about,&held("test-snap").about,&held("test-dread").about),(&TraitAbout::Weapon(whip.id),&TraitAbout::Technique("snap".into()),&TraitAbout::Feared("the dark under stairs".into())));
@@ -658,6 +659,7 @@ mod tests {
             ("traits.kdl",hardy,"    weight -2\n    levels \"Hardy\"","a gift has a positive weight"),
             ("traits.kdl",hardy,"    weight 2\n    low \"Soft\"\n    levels \"Hardy\"","only a temperament axis has a low end"),
             ("traits.kdl",hardy,"    weight 2\n    levels \"Hardy\" \"Hardier\"","one name for every level or five names"),
+            ("traits.kdl",hardy,"    weight 2\n    levels \"Hardy\"\n    earned-by \"A winter outdoors.\"","only a lifestyle is earned"),
             ("traits.kdl",hardy,"    weight 2\n    levels \"Hardy\"\n    about-weapon \"sword\"","about-weapon and about-skill are an aptitude's"),
             ("traits.kdl","opposite \"tires-easily\"","opposite \"slow-learner\"","its opposite slow-learner does not name it back"),
             ("traits.kdl","about-weapon \"sword\"","about-weapon \"sword\"\n    opposite \"hardy\"","only gifts, flaws, appetites and keepings have opposites"),
@@ -724,7 +726,7 @@ mod tests {
             ("stat=\"will\" kind=\"flat\" amount=1","stat=\"will\" kind=\"share\" amount=1","unknown modifier kind share"),
             ("stat=\"fatigue-rate\" kind=\"scale\" amount=-17","stat=\"luck\" kind=\"scale\" amount=-17","modifier names an unknown stat luck"),
             ("stat=\"stress-gain:fear\" kind=\"scale\" amount=41","stat=\"stress-gain:boredom\" kind=\"scale\" amount=41","modifier names an unknown stress cause boredom"),
-            ("stat=\"speed:searching\" kind=\"scale\" amount=21","stat=\"speed:carpentry\" kind=\"scale\" amount=21","modifier names an unknown skill carpentry"),
+            ("stat=\"speed:searching\" kind=\"scale\" amount=21","stat=\"speed:whittling\" kind=\"scale\" amount=21","modifier names an unknown skill whittling"),
             ("stat=\"habit-gain:test-tea\"","stat=\"habit-gain:test-coffee\"","modifier names an unknown habit test-coffee"),
             ("slot \"mood\"\n    describe \"Warm for now.\"","slot \"snack\"\n    describe \"Warm for now.\"","unknown condition slot snack"),
             ("then \"test-cold\"","then \"test-colder\"","unknown person condition test-colder"),

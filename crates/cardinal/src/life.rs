@@ -1,0 +1,332 @@
+//! The tables of a floor's life: what is gathered, made, eaten, drunk and lived in.
+//! Each category's fields are declared once, as a shape, and every declaration is held
+//! to its shape before it is read.
+
+use super::*;
+use a2_base::fixed::Permille;
+use a2_base::ids::*;
+
+/// The categories whose declarations get dense ids of their own.
+pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
+/// The categories that say more about something that already has an id: an item, a
+/// location, or a floor by its number. Each is declared once for the thing it names.
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life"];
+
+pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
+/// Whether a field of one of these categories may be written more than once, in which
+/// case an overlay patches the line with the same first value and adds any other.
+pub(super) fn repeated(category:&str,field:&str)->bool {shape(category).is_some_and(|fields|fields.iter().any(|known|known.name==field && known.count==Count::Many))}
+
+#[derive(Clone,Copy,PartialEq,Eq)]
+enum Is {Text,Whole,Flag}
+impl Is {
+    fn fits(self,value:&kdl::Value)->bool {match self {Is::Text=>value.as_string().is_some(),Is::Whole=>value.as_integer().is_some(),Is::Flag=>value.as_bool().is_some()}}
+    fn word(self)->&'static str {match self {Is::Text=>"string",Is::Whole=>"integer",Is::Flag=>"boolean"}}
+}
+#[derive(Clone,Copy,PartialEq,Eq)]
+enum Count {Once,Maybe,Many}
+/// One field of a declaration: its values in order, its properties with whether each
+/// must be written, and how often the field itself may be.
+struct Field {name:&'static str,args:&'static [Is],props:&'static [(&'static str,Is,bool)],count:Count}
+const fn req(name:&'static str,args:&'static [Is])->Field {Field {name,args,props:&[],count:Count::Once}}
+const fn opt(name:&'static str,args:&'static [Is])->Field {Field {name,args,props:&[],count:Count::Maybe}}
+const fn many(name:&'static str,args:&'static [Is])->Field {Field {name,args,props:&[],count:Count::Many}}
+impl Field {
+    const fn with(self,props:&'static [(&'static str,Is,bool)])->Field {Field {name:self.name,args:self.args,props,count:self.count}}
+}
+const T:&[Is]=&[Is::Text];
+const W:&[Is]=&[Is::Whole];
+const F:&[Is]=&[Is::Flag];
+const TW:&[Is]=&[Is::Text,Is::Whole];
+const FROM:Field=req("from",&[]).with(&[("how",Is::Text,true),("id",Is::Text,false)]);
+const QTY:&[(&str,Is,bool)]=&[("qty",Is::Whole,true)];
+
+const MATERIAL:&[Field]=&[req("stock",T),req("worth",W)];
+const KEY:&[Field]=&[req("describe",T),FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
+const INGREDIENT:&[Field]=&[req("group",T),FROM,opt("raw-risk",T),req("describe",T)];
+const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),req("describe",T)];
+const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
+    many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
+const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),req("difficulty",W),req("minutes",W),
+    many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
+const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),req("describe",T)];
+const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W),req("describe",T)];
+const TOOL:&[Field]=&[req("kind",T),req("grade-shift",W),many("opens",T),req("describe",T)];
+const FURNISHING:&[Field]=&[req("kind",T),req("comfort",W),req("describe",T)];
+const BOOK:&[Field]=&[opt("craft",T),req("describe",T),many("teaches",T),many("fact",T),req("min-proficiency",W),FROM,opt("copies",W),opt("price",W)];
+const CHEST:&[Field]=&[req("location",T),req("describe",T),req("searching-min",W),opt("book",T),opt("key",T),opt("gear",T),req("col",W)];
+const DWELLING:&[Field]=&[req("location",T),req("rung",T),opt("rent-weekly",W),opt("price",W),req("beds",W),req("comfort",W),many("feature",T),req("furnish-slots",W),req("describe",T),req("drawback",T)];
+const VISTA:&[Field]=&[req("location",T),req("describe",T),req("best-at",T)];
+const TOWN:&[Field]=&[req("tavern",T),req("describe",T),req("house-dish",T),req("house-drink",T),opt("bathhouse-fee",W),opt("brewhouse",F),req("kitchen-fee",W),opt("market-day",W),many("grocer-lacks",T)];
+const FLOOR_LIFE:&[Field]=&[many("weather",TW),req("weather-note",T),opt("scarce",T),many("tempering-key",T)];
+const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T),req("served",T)];
+const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("needs",TW),opt("reward-book",T),opt("reward-ingredient",T),opt("reward-key",T),opt("reward-col",W)];
+const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fee",W),req("eases-per-hour",W),opt("leaves",T),req("company",T),many("liked-by",T).with(&[("amount",Is::Whole,true)]),opt("also-gives-skill",T),opt("also-gives-habit",T)];
+
+fn shape(category:&str)->Option<&'static [Field]> {
+    Some(match category {
+        "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
+        "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,
+        _=>return None,
+    })
+}
+
+/// Holds a declaration to its category's shape, so that reading it afterwards can take
+/// every value it finds to be of the right kind.
+fn check(source:&SourceNode,fields:&[Field])->Result<()> {
+    if source.node.entries().len()!=1 || source.node.entries()[0].name().is_some() {return Err(source.error(format!("{} takes one name and no properties",source.category())));}
+    source.name()?;
+    let mut seen=BTreeSet::new();
+    for child in children(&source.node) {
+        let Some(field)=fields.iter().find(|field|field.name==child.name()) else {return Err(source.error(format!("unknown field {}",child.name())));};
+        if !seen.insert(field.name) && field.count!=Count::Many {return Err(source.error(format!("duplicate field {}",field.name)));}
+        let values:Vec<_>=child.entries().iter().filter(|entry|entry.name().is_none()).collect();
+        if values.len()!=field.args.len() || !values.iter().zip(field.args).all(|(entry,is)|is.fits(entry.value())) {
+            let wanted=if field.args.is_empty() {"no values, only properties".to_owned()} else {field.args.iter().map(|is|format!("one {}",is.word())).collect::<Vec<_>>().join(" and ")};
+            return Err(source.error(format!("{} takes {wanted}",field.name)));
+        }
+        let mut written=BTreeSet::new();
+        for entry in child.entries() {
+            let Some(property)=entry.name() else {continue;};
+            let Some((_,is,_))=field.props.iter().find(|(name,..)|*name==property) else {return Err(source.error(format!("unknown property {property} on {}",field.name)));};
+            if !is.fits(entry.value()) {return Err(source.error(format!("invalid property type {property}")));}
+            if !written.insert(property) {return Err(source.error(format!("duplicate property {property} on {}",field.name)));}
+        }
+        if let Some((property,..))=field.props.iter().find(|(name,_,required)|*required && !written.contains(name)) {return Err(source.error(format!("{} requires {property}=",field.name)));}
+        if child.children().is_some() {return Err(source.error(format!("unexpected nested block in {}",field.name)));}
+    }
+    if let Some(field)=fields.iter().find(|field|field.count==Count::Once && !seen.contains(field.name)) {
+        return Err(source.error(match field.args {[Is::Text]=>format!("missing string {}",field.name),[Is::Whole]=>format!("missing integer {}",field.name),_=>format!("missing field {}",field.name)}));
+    }
+    Ok(())
+}
+
+const CHECKED:&str="a declaration is held to its shape before it is read";
+fn value(node:&Node,index:usize)->&str {string(node,index).expect(CHECKED)}
+
+/// A declaration that has passed `check`.
+struct Decl<'a> {source:&'a SourceNode,ids:&'a Ids}
+impl Decl<'_> {
+    fn one(&self,name:&str)->Option<&Node> {field(&self.source.node,name)}
+    fn all<'n>(&'n self,name:&'n str)->impl Iterator<Item=&'n Node> {children(&self.source.node).iter().filter(move |child|child.name()==name)}
+    fn text(&self,name:&str)->String {text(&self.source.node,name).expect(CHECKED)}
+    fn opt_text(&self,name:&str)->Option<String> {text(&self.source.node,name)}
+    fn flag(&self,name:&str)->bool {self.one(name).is_some_and(|node|node.arg(0).and_then(|value|value.as_bool()).expect(CHECKED))}
+    fn fit<T:TryFrom<i128>>(&self,name:&str,found:i128)->Result<T> {T::try_from(found).map_err(|_|self.source.error(format!("{name} is outside its valid range")))}
+    fn whole<T:TryFrom<i128>>(&self,name:&str)->Result<T> {self.fit(name,number(&self.source.node,name).expect(CHECKED))}
+    fn opt_whole<T:TryFrom<i128>>(&self,name:&str)->Result<Option<T>> {number(&self.source.node,name).map(|found|self.fit(name,found)).transpose()}
+    fn at<T:TryFrom<i128>>(&self,node:&Node,index:usize)->Result<T> {self.fit(node.name(),integer(node,index).expect(CHECKED))}
+    fn prop<T:TryFrom<i128>>(&self,node:&Node,name:&str)->Result<Option<T>> {node.prop(name).map(|found|self.fit(name,found.as_integer().expect(CHECKED))).transpose()}
+    fn need<T:TryFrom<i128>>(&self,node:&Node,name:&str)->Result<T> {Ok(self.prop(node,name)?.expect(CHECKED))}
+    fn id(&self,category:&str,name:&str)->Result<u16> {self.ids.values.get(&(category.to_owned(),name.to_owned())).copied().ok_or_else(||self.source.error(format!("unknown {category} {name}")))}
+    fn own(&self)->Result<u16> {self.id(self.source.category(),self.source.name()?)}
+    fn item(&self,name:&str)->Result<ItemKindId> {self.id("item",name).map(ItemKindId)}
+    fn opt_item(&self,field:&str)->Result<Option<ItemKindId>> {self.opt_text(field).map(|name|self.item(&name)).transpose()}
+    fn items(&self,field:&str)->Result<Vec<ItemKindId>> {self.all(field).map(|node|self.item(value(node,0))).collect()}
+    fn location(&self,field:&str)->Result<LocationId> {self.id("location",&self.text(field)).map(LocationId)}
+    fn condition(&self,name:&str)->Result<ConditionId> {self.id("condition",name).map(ConditionId).map_err(|_|self.source.error(format!("unknown person condition {name}")))}
+    /// A value of one of the closed lists, by its authored spelling.
+    fn listed<T>(&self,what:&str,name:&str,parse:impl Fn(&str)->Option<T>)->Result<T> {parse(name).ok_or_else(||self.source.error(format!("unknown {what} {name}")))}
+    /// The lines of a repeated field that name a thing and say how many of it.
+    fn counted<T>(&self,field:&str,resolve:impl Fn(&str)->Result<T>)->Result<Vec<(T,u16)>> {self.all(field).map(|node|Ok((resolve(value(node,0))?,self.at(node,1)?))).collect()}
+    fn permille(&self,name:&str)->Result<Permille> {let found:u16=self.whole(name)?;if found>1000 {return Err(self.source.error(format!("{name} must be 0..1000")));}Ok(Permille::new(i32::from(found)))}
+    /// Where a thing comes from. What `how` says decides what kind of thing `id` names.
+    fn from(&self)->Result<Origin> {
+        let node=self.one("from").expect(CHECKED);
+        let how=self.listed("source",node.prop("how").and_then(|value|value.as_string()).expect(CHECKED),OriginHow::parse)?;
+        let id=node.prop("id").map(|value|value.as_string().expect(CHECKED));
+        let named=|category:&str|self.id(category,id.ok_or_else(||self.source.error(format!("from how={:?} names its {category} in id=",how.name())))?);
+        Ok(match how {
+            OriginHow::Drop=>Origin::Drop(MonsterId(named("monster")?)),
+            OriginHow::Forage=>Origin::Forage(LocationId(named("location")?)),
+            OriginHow::Shop=>Origin::Shop(id.map(|name|self.id("vendor",name).map(VendorId)).transpose()?),
+            OriginHow::Fish=>Origin::Fish(WaterId(named("water")?)),
+            OriginHow::Find=>Origin::Find(LocationId(named("location")?)),
+            OriginHow::BossPart=>Origin::BossPart(BossId(named("boss")?)),
+            OriginHow::Quest=>Origin::Quest(ErrandId(named("errand")?)),
+            OriginHow::Chest=>Origin::Chest(ChestId(named("chest")?)),
+        })
+    }
+}
+
+/// Reads one declaration into its table. Names resolve whatever the order of the
+/// files, because every id is assigned before anything is read; what a name must be the
+/// name of is checked afterwards, by `validate`, when every table is full.
+pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()> {
+    check(source,shape(source.category()).ok_or_else(||source.error("unsupported category"))?)?;
+    let d=Decl {source,ids};let name=source.name()?.to_owned();
+    match source.category() {
+        "material"=>pack.materials.push(MaterialDef {item:d.item(&name)?,stock:d.listed("stock",&d.text("stock"),Stock::parse)?,worth:d.whole("worth")?}),
+        "key"=>{
+            let harvest=d.one("harvest").map(|node|{
+                let read=|property:&str|node.prop(property).and_then(|value|value.as_string()).expect(CHECKED);
+                Ok::<_,Error>(HarvestDef {part:read("part").to_owned(),state:d.listed("harvest state",read("state"),HarvestState::parse)?})
+            }).transpose()?;
+            pack.keys.push(KeyDef {item:d.item(&name)?,describe:d.text("describe"),from:d.from()?,harvest,chance:d.permille("chance")?});
+        }
+        "ingredient"=>pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?,raw_risk:d.opt_text("raw-risk").map(|risk|d.condition(&risk)).transpose()?,describe:d.text("describe")}),
+        "fish"=>pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore"),describe:d.text("describe")}),
+        "water"=>{
+            let catches=d.all("catch").map(|node|{
+                let hours=match (d.prop::<u8>(node,"from-hour")?,d.prop::<u8>(node,"to-hour")?) {
+                    (Some(from),Some(to)) if from<24 && to<24=>Some((from,to)),(None,None)=>None,
+                    _=>return Err(source.error("a catch gives from-hour and to-hour together, each 0..23")),
+                };
+                let named=|property:&str|node.prop(property).map(|value|value.as_string().expect(CHECKED));
+                Ok(CatchDef {fish:d.item(value(node,0))?,weight:d.need(node,"weight")?,min_proficiency:d.need(node,"min-proficiency")?,hours,
+                    weather:named("weather").map(|kind|d.listed("weather",kind,Weather::parse)).transpose()?,bait:named("bait").map(|bait|d.item(bait)).transpose()?})
+            }).collect::<Result<_>>()?;
+            pack.waters.push(WaterDef {id:WaterId(d.own()?),name,location:d.location("location")?,hidden:d.flag("hidden"),describe:d.text("describe"),stock_per_day:d.whole("stock-per-day")?,named_fish:d.opt_item("named-fish")?,catches});
+        }
+        "recipe"=>{
+            let made=|field:&str|d.one(field).map(|node|Ok::<_,Error>((value(node,0),d.need::<u16>(node,"qty")?))).transpose();
+            let (makes,quantity)=match (made("makes")?,made("makes-part")?) {
+                (Some((item,quantity)),None)=>(Made::Item(d.item(item)?),quantity),
+                (None,Some((part,quantity)))=>(Made::Part(d.listed("part",part,Part::parse)?),quantity),
+                _=>return Err(source.error("a recipe makes one thing: exactly one of makes and makes-part")),
+            };
+            // Things asked for by name and by food group are kept in the order they are written.
+            let ingredients=children(&source.node).iter().filter(|node|matches!(node.name(),"ingredient"|"ingredient-of")).map(|node|{
+                let need=if node.name()=="ingredient" {IngredientNeed::Item(d.item(value(node,0))?)} else {IngredientNeed::AnyOf(d.listed("food group",value(node,0),FoodGroup::parse)?)};
+                Ok((need,d.at(node,1)?))
+            }).collect::<Result<_>>()?;
+            if let Some(book)=d.opt_text("in-book") {d.item(&book)?;}
+            pack.recipes.push(RecipeDef {id:RecipeId(d.own()?),name,craft:SkillId(d.id("skill",&d.text("craft"))?),station:d.listed("station",&d.text("station"),Station::parse)?,tier:d.listed("item rarity",&d.text("tier"),ItemRarity::parse)?,
+                makes,quantity,difficulty:d.whole("difficulty")?,minutes:d.whole("minutes")?,fuel:d.counted("fuel",|stock|d.listed("stock",stock,Stock::parse))?,parts:d.counted("part",|part|d.listed("part",part,Part::parse))?,
+                keys:d.counted("key",|key|d.item(key))?,ingredients,servings:d.opt_whole("servings")?,batch_days:d.opt_whole("batch-days")?.unwrap_or(0),ages:d.flag("ages"),needs_cask:d.flag("needs-cask")});
+        }
+        "dish"=>{
+            let home_food=d.opt_text("home-food").map(|dish|{
+                if dish.is_empty() {return Err(source.error("home-food names a dish"));}
+                let at=match pack.comfort_foods.iter().position(|known|*known==dish) {Some(at)=>at,None=>{pack.comfort_foods.push(dish);pack.comfort_foods.len()-1}};
+                u16::try_from(at).map(ComfortFoodId).map_err(|_|source.error("comfort food capacity exhausted"))
+            }).transpose()?;
+            pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,describe:d.text("describe")});
+        }
+        "drink"=>pack.drinks.push(DrinkDef {item:d.item(&name)?,kind:d.listed("drink kind",&d.text("kind"),DrinkKind::parse)?,strength:d.whole("strength")?,heals:d.opt_whole("heals")?,describe:d.text("describe")}),
+        "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?,describe:d.text("describe")}),
+        "furnishing"=>pack.furnishings.push(FurnishingDef {item:d.item(&name)?,kind:d.listed("furnishing kind",&d.text("kind"),FurnishingKind::parse)?,comfort:d.whole("comfort")?,describe:d.text("describe")}),
+        "book"=>pack.books.push(BookDef {item:d.item(&name)?,craft:d.opt_text("craft").map(|craft|d.id("skill",&craft).map(SkillId)).transpose()?,describe:d.text("describe"),
+            teaches:d.all("teaches").map(|node|d.id("recipe",value(node,0)).map(RecipeId)).collect::<Result<_>>()?,facts:d.all("fact").map(|node|value(node,0).to_owned()).collect(),
+            min_proficiency:d.whole("min-proficiency")?,from:d.from()?,copies:d.opt_whole("copies")?,price:d.opt_whole("price")?}),
+        "chest"=>pack.chests.push(ChestDef {id:ChestId(d.own()?),name,location:d.location("location")?,describe:d.text("describe"),searching_min:d.whole("searching-min")?,book:d.opt_item("book")?,key:d.opt_item("key")?,gear:d.opt_item("gear")?,col:d.whole("col")?}),
+        "dwelling"=>pack.dwellings.push(DwellingDef {id:DwellingId(d.own()?),name,location:d.location("location")?,rung:d.listed("dwelling rung",&d.text("rung"),DwellingRung::parse)?,rent_weekly:d.opt_whole("rent-weekly")?,price:d.opt_whole("price")?,
+            beds:d.whole("beds")?,comfort:d.whole("comfort")?,features:d.all("feature").map(|node|d.listed("dwelling feature",value(node,0),DwellingFeature::parse)).collect::<Result<_>>()?,furnish_slots:d.whole("furnish-slots")?,describe:d.text("describe"),drawback:d.text("drawback")}),
+        "vista"=>pack.vistas.push(VistaDef {id:VistaId(d.own()?),name,location:d.location("location")?,describe:d.text("describe"),best_at:d.text("best-at")}),
+        "town"=>{
+            let market_day:Option<u8>=d.opt_whole("market-day")?;
+            if market_day.is_some_and(|day|day>6) {return Err(source.error("market-day is a day of the week, 0..6"));}
+            pack.towns.push(TownDef {location:LocationId(d.id("location",&name)?),tavern:d.text("tavern"),describe:d.text("describe"),house_dish:d.item(&d.text("house-dish"))?,house_drink:d.item(&d.text("house-drink"))?,
+                bathhouse_fee:d.opt_whole("bathhouse-fee")?,brewhouse:d.flag("brewhouse"),kitchen_fee:d.whole("kitchen-fee")?,market_day,grocer_lacks:d.items("grocer-lacks")?});
+        }
+        "floor-life"=>{
+            let floor=name.parse::<u8>().ok().filter(|floor|floor.to_string()==name).ok_or_else(||source.error("a floor-life is named by its floor's number"))?;
+            pack.floor_lives.push(FloorLifeDef {floor,weather:d.counted("weather",|kind|d.listed("weather",kind,Weather::parse))?,weather_note:d.text("weather-note"),
+                scarce:d.opt_text("scarce").map(|stock|d.listed("stock",&stock,Stock::parse)).transpose()?,tempering_keys:d.items("tempering-key")?});
+        }
+        "feast-day"=>pack.feast_days.push(FeastDayDef {id:FeastDayId(d.own()?),name,title:d.text("title"),day_of_year:d.whole("day-of-year")?,describe:d.text("describe"),served:d.item(&d.text("served"))?}),
+        "errand"=>pack.errands.push(ErrandDef {id:ErrandId(d.own()?),name,title:d.text("title"),giver:d.location("giver")?,summary:d.text("summary"),needs:d.counted("needs",|item|d.item(item))?,
+            reward_book:d.opt_item("reward-book")?,reward_ingredient:d.opt_item("reward-ingredient")?,reward_key:d.opt_item("reward-key")?,reward_col:d.opt_whole("reward-col")?.unwrap_or(0)}),
+        "pastime"=>{
+            let also_gives=match (d.opt_text("also-gives-skill"),d.opt_text("also-gives-habit")) {
+                (Some(skill),None)=>Some(PastimeGift::Skill(SkillId(d.id("skill",&skill)?))),
+                (None,Some(habit))=>Some(PastimeGift::Habit(HabitId(d.id("habit",&habit)?))),
+                (None,None)=>None,
+                (Some(_),Some(_))=>return Err(source.error("a pastime gives one thing more: also-gives-skill or also-gives-habit, not both")),
+            };
+            pack.pastimes.push(PastimeDef {id:PastimeId(d.own()?),name,title:d.text("title"),describe:d.text("describe"),needs:d.opt_text("needs").map(|need|d.listed("pastime need",&need,PastimeNeed::parse)).transpose()?,
+                fee:d.whole("fee")?,eases_per_hour:d.whole("eases-per-hour")?,leaves:d.opt_text("leaves").map(|left|d.condition(&left)).transpose()?,company:d.listed("company",&d.text("company"),Company::parse)?,
+                liked_by:d.all("liked-by").map(|node|Ok((TraitId(d.id("trait",value(node,0))?),d.need(node,"amount")?))).collect::<Result<_>>()?,also_gives});
+        }
+        _=>return Err(source.error("unsupported category")),
+    }
+    Ok(())
+}
+
+/// Puts each table that has ids of its own in id order, which is how it is indexed.
+pub(super) fn finish(pack:&mut Content) {
+    macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
+    sort!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
+}
+
+/// What the tables say of each other, once all of them are full: every item is of the
+/// kind its table is for, every name is the name of the right kind of thing, and the
+/// shares of a catch table and of a floor's weather come to the whole.
+pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
+    macro_rules! dense {($($field:ident),*)=>{$(if pack.$field.iter().enumerate().any(|(index,def)|def.id.index()!=index) {return Err(Error::new(concat!("content: ",stringify!($field)," IDs must form a dense table")));})*};}
+    dense!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
+    macro_rules! held {($($field:ident),*)=>{($(pack.$field.iter().map(|def|def.item).collect::<BTreeSet<ItemKindId>>(),)*)};}
+    let (materials,keys,ingredients,fish,dishes,drinks,books)=held!(materials,keys,ingredients,fish,dishes,drinks,books);
+    let item=|id:ItemKindId|&pack.items[id.index()];
+    let called=|id:ItemKindId|item(id).name.as_str();
+    for source in nodes.iter().filter(|source|owns(source.category())) {
+        let name=source.name()?;
+        let refuse=|message:String|Err(source.error(format!("{} {name}: {message}",source.category())));
+        // The item a declaration is keyed by, where it is keyed by one, and the kinds of item its table is for.
+        let own=pack.items.iter().find(|def|def.name==name);
+        let fits=|kinds:&[ItemKind]|own.is_some_and(|def|kinds.contains(&def.kind));
+        let kinds:&[ItemKind]=match source.category() {
+            "material"=>&[ItemKind::Material],"key"=>&[ItemKind::Key],"ingredient"|"fish"=>&[ItemKind::Ingredient],"dish"=>&[ItemKind::Food],"tool"=>&[ItemKind::Tool],"furnishing"=>&[ItemKind::Furnishing],"book"=>&[ItemKind::Book],
+            // A draught heals as a consumable does, so the consumable that is one may say so.
+            "drink" if own.is_some_and(|def|pack.drinks.iter().any(|drink|drink.item==def.id && drink.kind==DrinkKind::Draught))=>&[ItemKind::Drink,ItemKind::Consumable],
+            "drink"=>&[ItemKind::Drink],
+            _=>&[],
+        };
+        if !kinds.is_empty() && !fits(kinds) {return refuse(format!("its item is of kind {}, and this table is for {}",own.map_or("nothing",|def|def.kind.name()),kinds.iter().map(|kind|kind.name()).collect::<Vec<_>>().join(" or ")));}
+        match source.category() {
+            "water"=>{
+                let water=pack.waters.iter().find(|def|def.name==name).expect("compiled water");
+                if let Some(named)=water.named_fish && !pack.fish.iter().any(|def|def.item==named && def.named) {return refuse(format!("its named-fish {} is not a fish that is named",called(named)));}
+                for line in &water.catches {
+                    if !fish.contains(&line.fish) {return refuse(format!("it catches {}, which is not a fish",called(line.fish)));}
+                    if let Some(bait)=line.bait && !pack.ingredients.iter().any(|def|def.item==bait && def.group==FoodGroup::Bait) {return refuse(format!("{} is not an ingredient of the bait group",called(bait)));}
+                }
+                if water.catches.iter().map(|line|u32::from(line.weight)).sum::<u32>()!=1000 {return refuse("its catch weights add to 1000".into());}
+            }
+            "recipe"=>{
+                let recipe=pack.recipes.iter().find(|def|def.name==name).expect("compiled recipe");
+                if let Some((key,_))=recipe.keys.iter().find(|(key,_)|!keys.contains(key)) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
+                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if !ingredients.contains(asked) && !fish.contains(asked) && !keys.contains(asked)=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish or a key",called(asked)));}
+                // A book is what says a recipe is in it; a recipe that names its book has to agree.
+                if let Some(book)=text(&source.node,"in-book") && !pack.books.iter().any(|def|called(def.item)==book && def.teaches.contains(&recipe.id)) {return refuse(format!("it is in-book {book}, which is not a book that teaches it"));}
+            }
+            "tool"=>{
+                let tool=pack.tools.iter().find(|def|called(def.item)==name).expect("compiled tool");
+                if let Some(opened)=tool.opens.iter().find(|opened|!fish.contains(opened)) {return refuse(format!("it opens {}, which is not a fish",called(*opened)));}
+            }
+            "chest"=>{
+                let chest=pack.chests.iter().find(|def|def.name==name).expect("compiled chest");
+                if let Some(book)=chest.book && !books.contains(&book) {return refuse(format!("its book {} is not a book",called(book)));}
+                if let Some(key)=chest.key && !keys.contains(&key) {return refuse(format!("its key {} is not a key",called(key)));}
+                if let Some(gear)=chest.gear && !matches!(item(gear).kind,ItemKind::Weapon|ItemKind::Armor) {return refuse(format!("its gear {} is not a weapon or armor",called(gear)));}
+            }
+            "town"=>{
+                let town=pack.towns.iter().find(|def|pack.locations[def.location.index()].name==name).expect("compiled town");
+                if !dishes.contains(&town.house_dish) {return refuse(format!("its house-dish {} is not a dish",called(town.house_dish)));}
+                if !drinks.contains(&town.house_drink) {return refuse(format!("its house-drink {} is not a drink",called(town.house_drink)));}
+                if let Some(staple)=town.grocer_lacks.iter().find(|staple|!ingredients.contains(staple)) {return refuse(format!("its grocer lacks {}, which is not an ingredient",called(*staple)));}
+            }
+            "floor-life"=>{
+                let life=pack.floor_lives.iter().find(|def|def.floor.to_string()==name).expect("compiled floor-life");
+                if life.weather.iter().map(|(_,weight)|u32::from(*weight)).sum::<u32>()!=1000 {return refuse("its weather weights add to 1000".into());}
+                if let Some(key)=life.tempering_keys.iter().find(|key|!keys.contains(key)) {return refuse(format!("its tempering-key {} is not a key",called(*key)));}
+            }
+            "feast-day"=>{
+                let served=pack.feast_days.iter().find(|def|def.name==name).expect("compiled feast-day").served;
+                if !dishes.contains(&served) && !drinks.contains(&served) {return refuse(format!("it serves {}, which is not a dish or a drink",called(served)));}
+            }
+            "errand"=>{
+                let errand=pack.errands.iter().find(|def|def.name==name).expect("compiled errand");
+                if let Some((asked,_))=errand.needs.iter().find(|(asked,_)|!materials.contains(asked) && !ingredients.contains(asked) && !fish.contains(asked) && !keys.contains(asked)) {return refuse(format!("it needs {}, which is not a material, an ingredient, a fish or a key",called(*asked)));}
+                if let Some(book)=errand.reward_book && !books.contains(&book) {return refuse(format!("its reward-book {} is not a book",called(book)));}
+                if let Some(given)=errand.reward_ingredient && !ingredients.contains(&given) && !fish.contains(&given) {return refuse(format!("its reward-ingredient {} is not an ingredient",called(given)));}
+                if let Some(key)=errand.reward_key && !keys.contains(&key) {return refuse(format!("its reward-key {} is not a key",called(key)));}
+            }
+            _=>{}
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

@@ -340,6 +340,11 @@ scale "armor-protection" 13
 skill "combat" 0
 skill "smithing" 1
 skill "searching" 2
+skill "tailoring" 3
+skill "carpentry" 4
+skill "cooking" 5
+skill "mixing" 6
+skill "fishing" 7
 rel-rule "commitment-kept" 0
 rel-rule "commitment-broken" 1
 rel-rule "saved" 2

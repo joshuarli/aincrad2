@@ -226,9 +226,14 @@ names!(GoalName {
 });
 
 names!(SkillName {
+    Carpentry => "carpentry",
     Combat => "combat",
+    Cooking => "cooking",
+    Fishing => "fishing",
+    Mixing => "mixing",
     Searching => "searching",
     Smithing => "smithing",
+    Tailoring => "tailoring",
 });
 
 names!(ScaleName {

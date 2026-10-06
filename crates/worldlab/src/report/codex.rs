@@ -885,6 +885,7 @@ fn stat_words(stat:Stat)->(&'static str,&'static str,&'static str) {
         Stat::XpGain=>("gains experience","faster","slower"),Stat::ProficiencyGain(_)=>("learns a skill","faster","slower"),Stat::FamilyGain(_)=>("learns a kind of weapon","faster","slower"),
         Stat::Carry=>("carries","more","less"),Stat::BeliefCapacity=>("remembers","more","less"),Stat::Haggle=>("bargains","better","worse"),
         Stat::Reach(_)=>("searches","better","worse"),Stat::Yield(_)=>("finds","more","less"),
+        Stat::Enjoys(_)=>("enjoys a pastime","more","less"),Stat::EnjoysFood(_)=>("enjoys a kind of food","more","less"),Stat::AlcoholTolerance=>("holds drink","better","worse"),
     }
 }
 fn stress_cause_name(cause:StressCause)->&'static str {

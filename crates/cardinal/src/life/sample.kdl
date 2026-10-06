@@ -1,0 +1,271 @@
+item "Test Pelt" {
+    kind "material"
+    rarity "common"
+    buy-price 4
+    sell-price 2
+}
+item "Test Fang" {
+    kind "key"
+    rarity "rare"
+    buy-price 0
+    sell-price 90
+}
+item "Test Barley" {
+    kind "ingredient"
+    rarity "common"
+    buy-price 4
+    sell-price 1
+}
+item "Test Grubs" {
+    kind "ingredient"
+    rarity "common"
+    buy-price 2
+    sell-price 1
+}
+item "Test Perch" {
+    kind "ingredient"
+    rarity "common"
+    buy-price 9
+    sell-price 4
+}
+item "Test King" {
+    kind "ingredient"
+    rarity "epic"
+    buy-price 0
+    sell-price 900
+}
+item "Test Stew" {
+    kind "food"
+    rarity "uncommon"
+    buy-price 32
+    sell-price 8
+}
+item "Test Ale" {
+    kind "drink"
+    rarity "common"
+    buy-price 12
+    sell-price 3
+}
+item "Test Rod" {
+    kind "tool"
+    rarity "rare"
+    buy-price 0
+    sell-price 300
+}
+item "Test Bed" {
+    kind "furnishing"
+    rarity "common"
+    buy-price 0
+    sell-price 40
+}
+item "Test Primer" {
+    kind "book"
+    rarity "uncommon"
+    buy-price 0
+    sell-price 60
+}
+material "Test Pelt" {
+    stock "hide"
+    worth 2
+}
+key "Test Fang" {
+    describe "A fang."
+    from how="drop" id="Hill Wolf"
+    harvest part="head" state="intact"
+    chance 80
+}
+ingredient "Test Barley" {
+    group "grain"
+    from how="shop"
+    describe "Barley."
+}
+ingredient "Test Grubs" {
+    group "bait"
+    from how="forage" id="West Field"
+    raw-risk "food-poisoned"
+    describe "Grubs."
+}
+fish "Test Perch" {
+    describe "A perch."
+}
+fish "Test King" {
+    named #true
+    strength 600
+    lore "They say."
+    describe "The king."
+}
+water "Test Mere" {
+    location "West Field"
+    hidden #true
+    describe "A mere."
+    stock-per-day 160
+    named-fish "Test King"
+    catch "Test Perch" weight=980 min-proficiency=0
+    catch "Test King" weight=20 min-proficiency=800 from-hour=20 to-hour=4 weather="fog" bait="Test Grubs"
+}
+recipe "test-make-haft" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes-part "haft" qty=2
+    difficulty 30
+    minutes 40
+    fuel "wood" 4
+}
+recipe "test-cook-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Test Stew" qty=1
+    difficulty 220
+    minutes 90
+    ingredient "Test Perch" 2
+    ingredient-of "greens" 1
+    ingredient "Test Barley" 1
+    servings 6
+    in-book "Test Primer"
+}
+recipe "test-brew-ale" {
+    craft "mixing"
+    station "cellar"
+    tier "common"
+    makes "Test Ale" qty=4
+    difficulty 100
+    minutes 60
+    ingredient "Test Barley" 6
+    batch-days 4
+    ages #true
+    needs-cask #true
+}
+recipe "test-make-rod" {
+    craft "carpentry"
+    station "bench"
+    tier "rare"
+    makes "Test Rod" qty=1
+    difficulty 450
+    minutes 240
+    fuel "wood" 30
+    fuel "fibre" 8
+    part "fittings" 1
+    key "Test Fang" 1
+}
+dish "Test Stew" {
+    savour "fish"
+    price 32
+    home-food "test chowder"
+    describe "A stew."
+}
+drink "Test Ale" {
+    kind "ale"
+    strength 250
+    describe "An ale."
+}
+drink "Herbal Draught" {
+    kind "draught"
+    strength 0
+    heals 150
+    describe "A draught."
+}
+tool "Test Rod" {
+    kind "rod"
+    grade-shift 1
+    opens "Test King"
+    describe "A rod."
+}
+furnishing "Test Bed" {
+    kind "bed"
+    comfort 1
+    describe "A bed."
+}
+book "Test Primer" {
+    craft "cooking"
+    describe "A primer."
+    teaches "test-cook-stew"
+    teaches "test-make-rod"
+    fact "Perch rise at dusk."
+    min-proficiency 250
+    from how="chest" id="test-cache"
+    copies 2
+}
+chest "test-cache" {
+    location "Hidden Hollow"
+    describe "Under a stone."
+    searching-min 380
+    book "Test Primer"
+    key "Test Fang"
+    gear "Anneal Blade"
+    col 250
+}
+dwelling "Test Loft" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 420
+    beds 2
+    comfort 3
+    feature "bath"
+    feature "larder"
+    furnish-slots 4
+    describe "A loft."
+    drawback "Cows."
+}
+vista "Test Stone" {
+    location "East Hills"
+    describe "A stone."
+    best-at "fog"
+}
+town "Tolbana" {
+    tavern "The Test Arms"
+    describe "A room."
+    house-dish "Test Stew"
+    house-drink "Test Ale"
+    bathhouse-fee 15
+    brewhouse #true
+    kitchen-fee 6
+    market-day 5
+    grocer-lacks "Test Barley"
+}
+floor-life "1" {
+    weather "clear" 600
+    weather "rain" 400
+    weather-note "Mild."
+    scarce "fibre"
+    tempering-key "Test Fang"
+}
+feast-day "test-midwinter" {
+    title "Midwinter"
+    day-of-year 45
+    describe "The shortest day."
+    served "Test Stew"
+}
+errand "test-hides" {
+    title "Hides"
+    giver "Horunka"
+    summary "Bring hides."
+    needs "Test Pelt" 10
+    needs "Test Perch" 2
+    reward-book "Test Primer"
+    reward-ingredient "Test Barley"
+    reward-key "Test Fang"
+    reward-col 40
+}
+trait "test-angler" {
+    family "lifestyle"
+    title "Angler"
+    describe "Fishes."
+    levels "Angler"
+    modifier stat="enjoys:test-angling" kind="scale" amount=60 per-level=#true
+    modifier stat="enjoys:fish" kind="scale" amount=20
+    modifier stat="alcohol-tolerance" kind="flat" amount=1
+    earned-by "Twenty hours with a line in the water."
+}
+pastime "test-angling" {
+    title "Angling"
+    describe "An hour."
+    needs "water"
+    fee 0
+    eases-per-hour 8
+    leaves "in-good-spirits"
+    company "either"
+    liked-by "hardy" amount=20
+    also-gives-skill "fishing"
+}
