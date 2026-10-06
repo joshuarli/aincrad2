@@ -24,16 +24,36 @@ item "Kobold Iron" 4
 item "Recruit's Practice Blade" 5
 item "Anneal Blade" 6
 item "Tolbana Iron Sword" 7
-item "Novice's Traveling Cloak" 8
-item "Kobold Hide Vest" 9
-item "Coat of Midnight" 10
-item "Herbal Draught" 11
-item "Blank Page" 12
-item "Guide" 13
-item "Iron Hand" 14
-item "Braced Arm" 15
-item "Peg Leg" 16
-item "Lord's Tail Spine" 17
+item "Recruit's Practice Sabre" 8
+item "Tolbana Iron Sabre" 9
+item "Recruit's Practice Rapier" 10
+item "Tolbana Iron Rapier" 11
+item "Recruit's Practice Spear" 12
+item "Tolbana Iron Spear" 13
+item "Recruit's Practice Mace" 14
+item "Tolbana Iron Mace" 15
+item "Recruit's Practice Knife" 16
+item "Tolbana Iron Knife" 17
+item "Recruit's Practice Hatchet" 18
+item "Tolbana Iron Hatchet" 19
+item "Recruit's Practice Greatsword" 20
+item "Tolbana Iron Greatsword" 21
+item "Recruit's Practice Greataxe" 22
+item "Tolbana Iron Greataxe" 23
+item "Recruit's Practice Staff" 24
+item "Tolbana Ironshod Staff" 25
+item "Recruit's Practice Halberd" 26
+item "Tolbana Iron Halberd" 27
+item "Novice's Traveling Cloak" 28
+item "Kobold Hide Vest" 29
+item "Coat of Midnight" 30
+item "Herbal Draught" 31
+item "Blank Page" 32
+item "Guide" 33
+item "Iron Hand" 34
+item "Braced Arm" 35
+item "Peg Leg" 36
+item "Lord's Tail Spine" 37
 quest "Secret Medicine of the Forest" 0
 location "Town of Beginnings" 0
 location "West Field" 1

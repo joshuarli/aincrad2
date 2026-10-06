@@ -599,7 +599,7 @@ mod tests {
         use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat};
         let fixture=Fixture::new();
         fixture.declare("traits.kdl",TEST_SHEET);
-        fixture.replace("population.kdl","    weapon-type \"sword\" share=30\n","    weapon-type \"sword\" share=30\n    weapon-type \"test-whip\" share=7\n    background \"test-tamer\" share=9\n");
+        fixture.replace("population.kdl","    weapon-type \"sword\" share=30 weapon=\"Recruit's Practice Blade\"\n","    weapon-type \"sword\" share=30 weapon=\"Recruit's Practice Blade\"\n    weapon-type \"test-whip\" share=7 weapon=\"Anneal Blade\"\n    background \"test-tamer\" share=9\n");
         fixture.replace("items.kdl","item \"Anneal Blade\" {\n        rarity \"rare\"\n        kind \"weapon\"\n        weapon-type \"sword\"","item \"Anneal Blade\" {\n        rarity \"rare\"\n        kind \"weapon\"\n        weapon-type \"test-whip\"");
         let pack=compile(&fixture.dir).unwrap();
         let held=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap();
@@ -617,7 +617,9 @@ mod tests {
         assert_eq!(*tamer,BackgroundDef {id:tamer.id,name:"test-tamer".into(),title:"Tamer".into(),age_min:30,age_max:41,cost:3,grants:vec![(held("test-whip-aptitude").id,2),(held("test-snap").id,1)],comfort_foods:vec![ComfortFoodId(u16::try_from(pack.comfort_foods.len()-1).unwrap()),curry],first_line:"a {age}-year-old tamer".into()});
         assert_eq!((pack.comfort_foods.last().unwrap().as_str(),curry),("test stew",ComfortFoodId(0)),"a dish is in the pool once, where it was first named");
         assert!(pack.population.weapon_types.contains(&(whip.id,7))&&pack.population.backgrounds.contains(&(tamer.id,9)));
-        assert_eq!(pack.items.iter().find(|item|item.name=="Anneal Blade").unwrap().weapon_type,Some(whip.id));
+        let anneal=pack.items.iter().find(|item|item.name=="Anneal Blade").unwrap();
+        assert_eq!(anneal.weapon_type,Some(whip.id));
+        assert!(pack.population.starting_weapons.contains(&(whip.id,anneal.id)));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         let lock=std::fs::read_to_string(fixture.root.join("ids.lock")).unwrap();
         for line in [format!("weapon-type \"test-whip\" {}",whip.id.0),format!("background \"test-tamer\" {}",tamer.id.0),format!("trait \"test-lithe\" {}",lithe.id.0)] {assert!(lock.lines().any(|known|known==line),"{line}");}
@@ -638,10 +640,16 @@ mod tests {
         assert!(pack.runtime.trait_kind(TraitName::Longing).is_some());
         assert_eq!(pack.scales[pack.runtime.scale(ScaleName::TemperamentLevel).unwrap().index()].rungs.iter().map(|rung|rung.at).collect::<Vec<_>>(),[50,150,250,350,450]);
         let sword=pack.weapon_types.iter().find(|kind|kind.name=="sword").unwrap().id;
-        assert_eq!(pack.items.iter().filter(|item|item.kind==ItemKind::Weapon).map(|item|item.weapon_type).collect::<Vec<_>>(),[Some(sword);3]);
+        assert!(pack.items.iter().all(|item|(item.kind==ItemKind::Weapon)==item.weapon_type.is_some()),"every weapon is of a type and nothing else is");
+        assert_eq!(pack.items.iter().filter(|item|item.weapon_type==Some(sword)).map(|item|item.name.as_str()).collect::<Vec<_>>(),["Recruit's Practice Blade","Anneal Blade","Tolbana Iron Sword"]);
         let population=&pack.population;
         assert_eq!((population.sheet_budget,population.refund_cap,population.flaw_chance,population.flaw_level_two),(20,333,450,300));
         assert_eq!((population.backgrounds.len(),population.weapon_types.len(),population.buys.len()),(16,11,6));
+        // Each type handed out comes with a practice weapon of that type, which the starting town sells.
+        assert_eq!(population.starting_weapons.iter().map(|(kind,_)|*kind).collect::<Vec<_>>(),population.weapon_types.iter().map(|(kind,_)|*kind).collect::<Vec<_>>());
+        let starting_town=pack.vendors.iter().find(|vendor|vendor.location==population.start).unwrap();
+        for (kind,weapon) in &population.starting_weapons {assert_eq!(pack.items[weapon.index()].weapon_type,Some(*kind));assert!(starting_town.stock.iter().any(|stock|stock.item==*weapon));}
+        assert_eq!(pack.tuning.weapon_type_margin,250);
         assert_eq!((pack.tuning.carry_kinds_per_point,pack.tuning.belief_capacity_step,pack.tuning.haggle_step,pack.tuning.persuasion_weight),(2,8,20,50));
         // Every background can be afforded with a weapon aptitude beside it, and what it grants is written.
         assert!(pack.backgrounds.iter().all(|def|u16::from(def.cost)<u16::from(population.sheet_budget)));
@@ -672,7 +680,9 @@ mod tests {
             ("population.kdl","weapon-type \"halberd\" share=4","weapon-type \"halberd\" share=0","a weapon-type line needs a positive share"),
             ("population.kdl","buy \"gift\" share=40","buy \"flaw\" share=40","points cannot buy a flaw"),
             ("population.kdl","buy \"gift\" share=40","buy \"luck\" share=40","buy names a trait family or raise, not luck"),
-            ("population.kdl","weapon-type \"halberd\" share=4","weapon-type \"halberd\" share=4\n    weapon-type \"halberd\" share=4","weapon-type halberd is given a share twice"),
+            ("population.kdl","weapon-type \"halberd\" share=4 weapon=\"Recruit's Practice Halberd\"","weapon-type \"halberd\" share=4 weapon=\"Recruit's Practice Halberd\"\n    weapon-type \"halberd\" share=4 weapon=\"Recruit's Practice Halberd\"","weapon-type halberd is given a share twice"),
+            ("population.kdl"," weapon=\"Recruit's Practice Halberd\"","","missing string property weapon"),
+            ("population.kdl","weapon=\"Recruit's Practice Halberd\"","weapon=\"Recruit's Practice Staff\"","weapon-type halberd is handed Recruit's Practice Staff, which is not a weapon of that type"),
             ("backgrounds.kdl","ages 15 18","ages 18 15","ages run from the younger to the older"),
             ("backgrounds.kdl","grant \"field-sense\" level=1","grant \"field-sense\" level=6","it grants field-sense at a level from 1 to 5"),
             ("backgrounds.kdl","grant \"field-sense\" level=1","grant \"knack-dodge\" level=1\n    grant \"knack-parry\" level=1","it grants more than one knack"),
@@ -681,6 +691,7 @@ mod tests {
             ("levels.kdl","    rung 450 \"V\"\n","","temperament-level has five rungs"),
             ("items.kdl","        kind \"material\"\n        buy-price 20","        kind \"material\"\n        weapon-type \"sword\"\n        buy-price 20","only a weapon has a weapon-type"),
             ("items.kdl","        weapon-type \"sword\"\n        attack 20","        weapon-type \"sword\"\n        weapon-type \"spear\"\n        attack 20","duplicate field weapon-type"),
+            ("items.kdl","        weapon-type \"sword\"\n        attack 20","        attack 20","a weapon needs a weapon-type"),
         ] {
             let fixture=Fixture::new();fixture.replace(file,from,to);
             let error=compile(&fixture.dir).unwrap_err().to_string();

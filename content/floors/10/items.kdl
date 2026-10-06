@@ -104,6 +104,7 @@ world {
     item "Sazanka Rapier" {
         rarity "common"
         kind "weapon"
+        weapon-type "rapier"
         attack 102
         per-plus 4
         max-plus 9
@@ -116,6 +117,7 @@ world {
     item "Kuroe Spear" {
         rarity "common"
         kind "weapon"
+        weapon-type "spear"
         attack 102
         per-plus 4
         max-plus 9
@@ -128,6 +130,7 @@ world {
     item "Serpent-Guard Mace" {
         rarity "common"
         kind "weapon"
+        weapon-type "mace"
         attack 102
         per-plus 4
         max-plus 9
@@ -140,6 +143,7 @@ world {
     item "Red-Gate Halberd" {
         rarity "common"
         kind "weapon"
+        weapon-type "halberd"
         attack 102
         per-plus 4
         max-plus 9
@@ -152,6 +156,7 @@ world {
     item "Hidden Forge Katana" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "katana"
         attack 110
         per-plus 4
         max-plus 9
@@ -164,6 +169,7 @@ world {
     item "Iron-Mask Katana" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "katana"
         attack 110
         per-plus 4
         max-plus 9
@@ -176,6 +182,7 @@ world {
     item "White-Coil Nodachi" {
         rarity "rare"
         kind "weapon"
+        weapon-type "greatsword"
         attack 110
         per-plus 4
         max-plus 9
@@ -188,6 +195,7 @@ world {
     item "Kagachi Katana" {
         rarity "epic"
         kind "weapon"
+        weapon-type "katana"
         attack 110
         per-plus 4
         max-plus 9

@@ -104,6 +104,7 @@ world {
     item "Frieven Fleuret" {
         rarity "common"
         kind "weapon"
+        weapon-type "rapier"
         attack 86
         per-plus 4
         max-plus 8
@@ -116,6 +117,7 @@ world {
     item "Branch Sabre" {
         rarity "common"
         kind "weapon"
+        weapon-type "curved-sword"
         attack 86
         per-plus 4
         max-plus 8
@@ -128,6 +130,7 @@ world {
     item "Resin Mace" {
         rarity "common"
         kind "weapon"
+        weapon-type "mace"
         attack 86
         per-plus 4
         max-plus 8
@@ -140,6 +143,7 @@ world {
     item "Mantis Pick" {
         rarity "common"
         kind "weapon"
+        weapon-type "war-pick"
         attack 86
         per-plus 4
         max-plus 8
@@ -152,6 +156,7 @@ world {
     item "Canopy Spear" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "spear"
         attack 94
         per-plus 4
         max-plus 8
@@ -164,6 +169,7 @@ world {
     item "Ironarm Staff" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "staff"
         attack 94
         per-plus 4
         max-plus 8
@@ -176,6 +182,7 @@ world {
     item "Crown Halberd" {
         rarity "rare"
         kind "weapon"
+        weapon-type "halberd"
         attack 94
         per-plus 4
         max-plus 8
@@ -188,6 +195,7 @@ world {
     item "Canopy King's Axe" {
         rarity "epic"
         kind "weapon"
+        weapon-type "greataxe"
         attack 102
         per-plus 4
         max-plus 8

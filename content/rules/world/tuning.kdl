@@ -105,6 +105,9 @@ tuning {
     belief-capacity-step 8
     haggle-step 20
     persuasion-weight 50
+    // How much more attack, permille, a weapon of another type must have before a person
+    // takes it over one of their own type: a tier up is worth changing for, a plus is not.
+    weapon-type-margin 250
     // Encounter XP by signed effective enemy-level difference; permille share of the level cost.
     xp-danger -3 0
     xp-danger -2 50

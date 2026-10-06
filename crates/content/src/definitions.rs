@@ -52,7 +52,9 @@ definition!(#[derive(Default)] TuningDef {
     significance_rarity_bonus:u16, significance_participant_weight:u16, significance_reversal_bonus:u16,
     narrow_survival_hp_threshold:u16, wealth_loss_threshold:u16, trait_drift_significance:u16, knowledge_sales_week_target:u16,
     player_upgrade_success_base:u16, player_upgrade_skill_divisor:u16, smithing_success_gain_multiplier:u16, conflicting_evidence_divisor:u16, misinformation_trust_divisor:u16, encounter_group_danger_after:u16, encounter_group_danger_cap:u16,
-    carry_kinds_per_point:u16, belief_capacity_step:u16, haggle_step:u16, persuasion_weight:u16
+    carry_kinds_per_point:u16, belief_capacity_step:u16, haggle_step:u16, persuasion_weight:u16,
+    // How much more attack, permille, a weapon of another type must have before a person takes it over one of their own.
+    weapon_type_margin:u16
 });
 /// What a point of a sheet's budget may go on: a trait of a family not yet held, at its
 /// first level, or one more level of a trait already held.
@@ -62,17 +64,19 @@ definition!(
     /// `trait_ranges` are the temperament axes, each drawn from its triangle. The rest is
     /// how a sheet is dealt: the points everyone is built from, the permille of them flaws
     /// may give back, the chance of a flaw and of its second level, and the shares by which
-    /// a background, a weapon aptitude and each purchase are drawn.
+    /// a background, a weapon aptitude and each purchase are drawn. `starting_weapons` is
+    /// the practice weapon a person of each handed-out weapon type arrives with; `weapon`
+    /// is what anyone else arrives with.
     PopulationDef { count:u16, start:LocationId, start_minute:u32,
     wallet:u32, weapon:ItemKindId, potion:ItemKindId, potion_count:u16, combat_skill:SkillId,
     friend_count:u16, friend_min:u16, friend_max:u16, trait_ranges:Vec<(TraitId,u16,u16,u16)>,
     sheet_budget:u8, refund_cap:u16, flaw_chance:u16, flaw_level_two:u16,
-    backgrounds:Vec<(BackgroundId,u16)>, weapon_types:Vec<(WeaponTypeId,u16)>, buys:Vec<(Purchase,u16)> });
+    backgrounds:Vec<(BackgroundId,u16)>, weapon_types:Vec<(WeaponTypeId,u16)>, starting_weapons:Vec<(WeaponTypeId,ItemKindId)>, buys:Vec<(Purchase,u16)> });
 impl Default for PopulationDef {
     fn default() -> Self { Self { count:0,start:LocationId(0),start_minute:0,wallet:0,
         weapon:ItemKindId(0),potion:ItemKindId(0),potion_count:0,combat_skill:SkillId(0),friend_count:0,
         friend_min:0,friend_max:0,trait_ranges:Vec::new(),sheet_budget:0,refund_cap:0,flaw_chance:0,flaw_level_two:0,
-        backgrounds:Vec::new(),weapon_types:Vec::new(),buys:Vec::new() } }
+        backgrounds:Vec::new(),weapon_types:Vec::new(),starting_weapons:Vec::new(),buys:Vec::new() } }
 }
 definition!(LocationDef { id:LocationId, name:String, kind:LocationKind, safe:bool,
     level_min:u16, level_max:u16, hidden:bool, difficulty:u16, inn_price:u16,

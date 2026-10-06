@@ -693,6 +693,8 @@ pub struct Inventory {
     pub vendors: Vec<String>,
     pub quests: Vec<String>,
     pub skills: Vec<String>,
+    /// The world's weapon types, which every world weapon says it is one of.
+    pub weapon_types: Vec<String>,
 }
 
 /// `Frenzy Boar` and `frenzy-boar` are the same thing.
@@ -772,6 +774,7 @@ impl Inventory {
             zones, creatures, plans, goods, part_drops,
             vendors: world.vendors.iter().map(|vendor| hyphenated(&vendor.name)).collect(), quests: world.quests.iter().map(|quest| hyphenated(&quest.name)).collect(),
             skills: world.skills.iter().map(|skill| skill.name.clone()).collect(),
+            weapon_types: world.weapon_types.iter().map(|kind| kind.name.clone()).collect(),
         }
     }
 

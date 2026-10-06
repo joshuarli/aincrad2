@@ -104,6 +104,7 @@ world {
     item "Karluin Pick" {
         rarity "common"
         kind "weapon"
+        weapon-type "war-pick"
         attack 62
         per-plus 4
         max-plus 6
@@ -116,6 +117,7 @@ world {
     item "Grave Mace" {
         rarity "common"
         kind "weapon"
+        weapon-type "mace"
         attack 62
         per-plus 4
         max-plus 6
@@ -128,6 +130,7 @@ world {
     item "Reaver Sabre" {
         rarity "common"
         kind "weapon"
+        weapon-type "curved-sword"
         attack 62
         per-plus 4
         max-plus 6
@@ -140,6 +143,7 @@ world {
     item "Bronze-Leaf Spear" {
         rarity "common"
         kind "weapon"
+        weapon-type "spear"
         attack 62
         per-plus 4
         max-plus 6
@@ -152,6 +156,7 @@ world {
     item "Catacomb Greatsword" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "greatsword"
         attack 70
         per-plus 4
         max-plus 6
@@ -164,6 +169,7 @@ world {
     item "Ash Halberd" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "halberd"
         attack 70
         per-plus 4
         max-plus 6
@@ -176,6 +182,7 @@ world {
     item "Ossuary Hammer" {
         rarity "rare"
         kind "weapon"
+        weapon-type "hammer"
         attack 70
         per-plus 4
         max-plus 6
@@ -188,6 +195,7 @@ world {
     item "Vacant Edge" {
         rarity "epic"
         kind "weapon"
+        weapon-type "greatsword"
         attack 78
         per-plus 4
         max-plus 6

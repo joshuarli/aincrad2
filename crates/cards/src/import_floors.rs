@@ -312,7 +312,7 @@ impl<'a> Writer<'a, '_> {
         }
         for weapon in &floor.weapons {
             // The world's attack number follows the tier as the first floor's does: 22 at tier 1, 8 more a tier.
-            let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind \"weapon\"\n        attack {}\n        per-plus 4\n        max-plus {}\n        durability {}\n        buy-price {}\n        sell-price {}\n    }}\n", weapon.flavor, weapon.name, rarity(weapon.rarity), 14 + 8 * u32::from(weapon.power), weapon.upgrade_cap, weapon.durability, weapon.buy_price.unwrap_or(0), weapon.sell_price);
+            let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind \"weapon\"\n        weapon-type {:?}\n        attack {}\n        per-plus 4\n        max-plus {}\n        durability {}\n        buy-price {}\n        sell-price {}\n    }}\n", weapon.flavor, weapon.name, rarity(weapon.rarity), weapon.weapon_type, 14 + 8 * u32::from(weapon.power), weapon.upgrade_cap, weapon.durability, weapon.buy_price.unwrap_or(0), weapon.sell_price);
             let kind = self.types.iter().copied().find(|kind| kind.id == weapon.weapon_type);
             let moves: Vec<&MoveCard> = kind.map(|kind| kind.moves.iter().filter_map(|id| self.importer.moves.iter().copied().find(|known| known.id == *id)).collect()).unwrap_or_default();
             // In a fight a tier is two points of power, around what the plain weapon of its type has.
