@@ -666,14 +666,12 @@ world {
     item "Watercress Draught" {
         rarity "common"
         kind "consumable"
-        heal 506
         buy-price 205
         sell-price 51
     }
 
-    drink "Watercress Draught" {
-        kind "draught"
-        strength 0
+    remedy "Watercress Draught" {
+        kind "quick-draught"
         heals 506
         describe "The cress infusion is poured through a reed sieve and served before its peppery scent escapes."
     }
@@ -693,14 +691,12 @@ world {
     item "Strong Watercress Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 1012
         buy-price 410
         sell-price 102
     }
 
-    drink "Strong Watercress Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Watercress Draught" {
+        kind "quick-draught"
         heals 1012
         describe "Extra cress and a little mint sharpen a reduced draught whose steam catches in the nose."
     }

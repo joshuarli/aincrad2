@@ -665,14 +665,12 @@ world {
     item "Road Mugwort Draught" {
         rarity "common"
         kind "consumable"
-        heal 5767
         buy-price 3436
         sell-price 859
     }
 
-    drink "Road Mugwort Draught" {
-        kind "draught"
-        strength 0
+    remedy "Road Mugwort Draught" {
+        kind "quick-draught"
         heals 5767
         describe "The silver leaf backs are washed carefully before the mugwort is steeped with the draught herbs."
     }
@@ -692,14 +690,12 @@ world {
     item "Strong Road Mugwort Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 11534
         buy-price 6872
         sell-price 1718
     }
 
-    drink "Strong Road Mugwort Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Road Mugwort Draught" {
+        kind "quick-draught"
         heals 11534
         describe "A reduced mugwort cup is strained through fresh cloth so its strong taste does not come with stray leaf hairs."
     }

@@ -667,14 +667,12 @@ world {
     item "Canyon Thyme Draught" {
         rarity "common"
         kind "consumable"
-        heal 1139
         buy-price 524
         sell-price 131
     }
 
-    drink "Canyon Thyme Draught" {
-        kind "draught"
-        strength 0
+    remedy "Canyon Thyme Draught" {
+        kind "quick-draught"
         heals 1139
         describe "A tied cloth keeps the tiny thyme leaves out of a draught that would otherwise be difficult to strain."
     }
@@ -694,14 +692,12 @@ world {
     item "Strong Canyon Thyme Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 2278
         buy-price 1049
         sell-price 262
     }
 
-    drink "Strong Canyon Thyme Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Canyon Thyme Draught" {
+        kind "quick-draught"
         heals 2278
         describe "The reduced mixture is thick enough to leave separate drops on the lip of its pouring spoon."
     }

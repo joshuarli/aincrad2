@@ -666,14 +666,12 @@ world {
     item "Canopy Leaf Draught" {
         rarity "common"
         kind "consumable"
-        heal 2563
         buy-price 1342
         sell-price 335
     }
 
-    drink "Canopy Leaf Draught" {
-        kind "draught"
-        strength 0
+    remedy "Canopy Leaf Draught" {
+        kind "quick-draught"
         heals 2563
         describe "Boiled fern liquid is discarded before the cleaned tips join the draught herbs and lemongrass."
     }
@@ -694,14 +692,12 @@ world {
     item "Strong Canopy Leaf Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 5126
         buy-price 2684
         sell-price 671
     }
 
-    drink "Strong Canopy Leaf Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Canopy Leaf Draught" {
+        kind "quick-draught"
         heals 5126
         describe "The stronger infusion is reduced in a covered pot to keep the canopy's constant drip out of it."
     }

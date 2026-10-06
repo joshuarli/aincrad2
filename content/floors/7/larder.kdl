@@ -667,14 +667,12 @@ world {
     item "Glasswort Herb Draught" {
         rarity "common"
         kind "consumable"
-        heal 1709
         buy-price 839
         sell-price 209
     }
 
-    drink "Glasswort Herb Draught" {
-        kind "draught"
-        strength 0
+    remedy "Glasswort Herb Draught" {
+        kind "quick-draught"
         heals 1709
         describe "A small lime wedge cuts the salty herb taste left by the marsh greens."
     }
@@ -695,14 +693,12 @@ world {
     item "Strong Glasswort Herb Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 3418
         buy-price 1678
         sell-price 419
     }
 
-    drink "Strong Glasswort Herb Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Glasswort Herb Draught" {
+        kind "quick-draught"
         heals 3418
         describe "Concentrated herbs are balanced with a sliver of ginger, but the strong draught remains deliberately unsweetened."
     }

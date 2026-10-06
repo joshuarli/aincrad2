@@ -666,14 +666,12 @@ world {
     item "Heather Leaf Draught" {
         rarity "common"
         kind "consumable"
-        heal 3844
         buy-price 2147
         sell-price 536
     }
 
-    drink "Heather Leaf Draught" {
-        kind "draught"
-        strength 0
+    remedy "Heather Leaf Draught" {
+        kind "quick-draught"
         heals 3844
         describe "Only the soft heather ends enter the draught; woody stems are sorted out on a white cloth first."
     }
@@ -693,14 +691,12 @@ world {
     item "Strong Heather Leaf Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 7688
         buy-price 4295
         sell-price 1073
     }
 
-    drink "Strong Heather Leaf Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Heather Leaf Draught" {
+        kind "quick-draught"
         heals 7688
         describe "The concentrated herb cup is served warm because its bitterness is sharper after a cold walk."
     }

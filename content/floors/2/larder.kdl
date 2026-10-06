@@ -665,14 +665,12 @@ world {
     item "Cress Draught" {
         rarity "common"
         kind "consumable"
-        heal 225
         buy-price 80
         sell-price 20
     }
 
-    drink "Cress Draught" {
-        kind "draught"
-        strength 0
+    remedy "Cress Draught" {
+        kind "quick-draught"
         heals 225
         describe "The peppery first sip gives way to the older herbs steeped beneath the cress."
     }
@@ -692,14 +690,12 @@ world {
     item "Strong Cress Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 450
         buy-price 160
         sell-price 40
     }
 
-    drink "Strong Cress Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Cress Draught" {
+        kind "quick-draught"
         heals 450
         describe "This thicker reduction leaves a green line on the cup that water alone will not rinse away."
     }

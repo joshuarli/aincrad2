@@ -678,14 +678,12 @@ world {
     item "Marjoram Draught" {
         rarity "common"
         kind "consumable"
-        heal 759
         buy-price 328
         sell-price 82
     }
 
-    drink "Marjoram Draught" {
-        kind "draught"
-        strength 0
+    remedy "Marjoram Draught" {
+        kind "quick-draught"
         heals 759
         describe "Dust is washed from the marjoram before its leaves join the draught herbs in a covered pot."
     }
@@ -705,14 +703,12 @@ world {
     item "Strong Marjoram Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 1518
         buy-price 655
         sell-price 163
     }
 
-    drink "Strong Marjoram Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Marjoram Draught" {
+        kind "quick-draught"
         heals 1518
         describe "The concentrated cup leaves a warm herb smell on the cloth used to wipe its rim."
     }

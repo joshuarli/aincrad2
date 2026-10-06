@@ -668,14 +668,12 @@ world {
     item "Rain Nettle Draught" {
         rarity "common"
         kind "consumable"
-        heal 338
         buy-price 128
         sell-price 32
     }
 
-    drink "Rain Nettle Draught" {
-        kind "draught"
-        strength 0
+    remedy "Rain Nettle Draught" {
+        kind "quick-draught"
         heals 338
         describe "Nettle leaves are lifted out before the medicinal herbs finish steeping, avoiding a gritty green sediment."
     }
@@ -695,14 +693,12 @@ world {
     item "Strong Rain Nettle Draught" {
         rarity "uncommon"
         kind "consumable"
-        heal 676
         buy-price 256
         sell-price 64
     }
 
-    drink "Strong Rain Nettle Draught" {
-        kind "draught"
-        strength 0
+    remedy "Strong Rain Nettle Draught" {
+        kind "quick-draught"
         heals 676
         describe "The stronger cup has the colour of dark moss and is measured by spoonfuls rather than poured freely."
     }

@@ -442,10 +442,15 @@ mod tests {
         let cards = |kind: Kind| count(&parts, kind);
         assert_eq!((world.materials.len(), world.keys.len(), world.ingredients.len()), (cards(Kind::Material), cards(Kind::Key), cards(Kind::Ingredient)));
         assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
-        assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish), cards(Kind::Drink)));
-        assert_eq!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
+        // A draught is carded as a drink and lands on the remedy shelf, not the drinks table.
+        let draughts = parts.iter().flat_map(|part| &part.cards).filter(|card| matches!(card, Card::Drink(drink) if drink.kind == crate::life::DrinkKind::Draught)).count();
+        assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish), cards(Kind::Drink) - draughts));
+        // The tree also holds recipes written by hand and not carded (the remedies and field tools), so the cards' are among the world's and not all of them.
+        assert!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count() >= cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
         assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
-        assert_eq!((world.books.len(), world.chests.len()), (cards(Kind::Book), cards(Kind::Chest)));
+        // The two books of the remedy shelf are written by hand.
+        assert!(world.books.len() >= cards(Kind::Book));
+        assert_eq!(world.chests.len(), cards(Kind::Chest));
         assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling), cards(Kind::Vista), cards(Kind::Town)));
         assert_eq!((world.floor_lives.len(), world.errands.len()), (cards(Kind::FloorLife), cards(Kind::Errand)));
         assert_eq!(world.floor_lives.iter().map(|life| life.floor).collect::<std::collections::BTreeSet<_>>(), floors);
