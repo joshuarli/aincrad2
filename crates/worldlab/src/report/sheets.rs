@@ -424,6 +424,7 @@ impl<'a> Ctx<'a> {
         }
         let life_line=self.life_line(player);
         let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Who they are</h3>{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"),who.html("wide"));
+        body.push_str(&self.work(id));
         let life=self.biographies.lines(id);
         if !life.is_empty() {
             body.push_str("<h3>Life story</h3><ol class=\"story\">");

@@ -634,10 +634,22 @@ A player sheet holds key facts (for the living, health, fatigue and stress as th
 scales' words), slotted skills each with its rank and word, the conditions carried
 (title, grade as a numeral where the condition is graded, hours left), habits with
 how far each has hold, the three people known best with warmth, trust and respect
-toward each, injuries carried, the kinds of fact they hold beliefs in, the life
+toward each, injuries carried, the kinds of fact they hold beliefs in, who they
+are, a work block and a living block (below), the life
 story as a dated timeline, the equipment they have on (weapon, armor, a made part
 if worn; what else they own is not equipment) and their pack when not empty. Significant battle beats in a life story or chapter
 show a fight chip (kind and result).
+
+The **work** block (`report/work.rs`) gives the trade they follow and the day
+they took it up; one row for every field of the board they worked in, with
+their place in it ("2nd of 8") and the same figures the board would show;
+the best three things that carry their name as maker and their best three
+catches, each with its grade in the scale's word; and what they have to work
+with (bulk by stock, made parts, recipes known). Fighting has no row: the
+sheet opens on the rank. The **living** block gives meals and the days that
+had one, cups and drinks, nights by where they were slept, and the col that
+went on food, drink, beds and rent. A row with nothing to say is left out, and
+so is a block with no rows.
 
 ### A fight's sheet
 

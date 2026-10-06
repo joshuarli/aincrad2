@@ -10,6 +10,7 @@ mod board;
 mod codex;
 mod fight;
 mod sheets;
+mod work;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 

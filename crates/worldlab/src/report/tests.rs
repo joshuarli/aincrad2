@@ -7,6 +7,7 @@ use a2_sim::bridge::{FightRecord,FightResult};
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 
 mod board;
+mod work;
 
 /// The shipped battle rules and their narration, compiled once.
 fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
