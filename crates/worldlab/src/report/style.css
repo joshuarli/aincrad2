@@ -699,7 +699,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .tally-table.doings th, .tally-table.doings td { vertical-align: top; white-space: normal; }
 .tally-table.doings td { min-width: 11rem; }
 .tally-table.doings .meta { display: inline; margin-left: .3em; }
-.tally-table .bar { width: 22%; min-width: 6rem; padding-right: 0; }
+.tally-table .hp-column { width: 22%; min-width: clamp(4rem, 10vw, 6rem); padding-right: 0; }
 .tally-table .meta { display: block; font: 400 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
 .tally-table th .meta:not(:first-child) { display: inline; margin-left: var(--space-1); }
 .tally-table tr[data-outcome="dead"] th, .tally-table tr[data-outcome="dead"] td { color: var(--text-muted); }
@@ -744,6 +744,8 @@ main > section > p + p { margin-top: var(--space-4); }
     --after: 100;
     position: relative;
     display: block;
+    width: 100%;
+    min-width: 0;
     height: 8px;
     border-radius: var(--radius-pill);
     background: var(--sunken);
