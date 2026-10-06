@@ -265,7 +265,8 @@ chronicle "commitment-void" {
 
 chronicle "fair-trade" {
     significance 400
-    template "{p0} shook hands with {p1} on {value} col."
+    // Reads as barter when no coin was part of the terms.
+    template "{p0} shook hands with {p1} on a trade, {value} col changing hands."
 }
 
 chronicle "conversation" {

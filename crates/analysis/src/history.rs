@@ -30,6 +30,10 @@ pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> Strin
     format!("d{} #{:<6} {} [{}]", event.time.day(), event.id.0, sentence(world, content, event, &event.reasons), content.chronicle_kinds[event.kind.index()].name)
 }
 
+/// A kind's template as it is told when there are no reasons to give: a plain sentence,
+/// with the colon or the brackets that would have introduced them gone with them.
+pub fn without_reasons(template: &str) -> String { template.replace(" ({reasons})", "").replace(": {reasons}", "") }
+
 /// What happened, as the event's kind tells it, giving `reasons` for it. A reader who may
 /// not know everyone's reasons is told the event with the ones they do know.
 pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
@@ -44,6 +48,7 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
     for index in 0..3 {
         text = text.replace(&format!("{{p{index}}}"), actors.get(index).copied().unwrap_or("system"));
     }
+    if reasons.is_empty() { text = without_reasons(&text); }
     text = text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "));
     if text.contains("{injury}") { text = text.replace("{injury}", &crate::fights::injury_text(world, event.value)); }
     // A catch names its fish and a found water its water, each by the event's value.
@@ -216,6 +221,16 @@ mod tests {
         // Told to someone who knows none of the reasons, the event keeps its words.
         let bare=sentence(&world,&content,&adopted,&[]);
         assert!(bare.starts_with("Shun Ito ")&&!bare.contains("timid")&&!bare.contains('{'),"{bare}");
+        // With no reasons to give, nothing is left of where they would have stood: no kind of the pack ends on a colon or empty brackets.
+        for kind in content.chronicle_kinds.iter().filter(|kind|kind.template.contains("{reasons}")) {
+            let mut plain=event(1,1440,0,None);plain.kind=kind.id;plain.location=content.population.start;plain.actors.push(PlayerId(1));
+            let told=sentence(&world,&content,&plain,&[]);
+            assert!(!told.contains(": .")&&!told.contains("()")&&!told.ends_with(':')&&!told.contains(" ."),"{}: {told}",kind.name);
+        }
+        // A trade in which no coin moved still reads as a trade.
+        let mut trade=event(2,1440,0,None);trade.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="fair-trade").unwrap().id;trade.actors.push(PlayerId(1));
+        let told=sentence(&world,&content,&trade,&[]);
+        assert!(told.contains("Riku Sasaki")&&!told.contains("on 0 col"),"{told}");
     }
 
     #[test]
