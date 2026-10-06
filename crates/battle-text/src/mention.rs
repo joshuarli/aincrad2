@@ -49,6 +49,9 @@ pub enum Mention {
     Fact(FactKey),
     /// A notion of the rules themselves.
     Concept(Concept),
+    /// A figure: the vitality one blow took from one combatant. It names nothing a reader
+    /// could follow; whoever renders the text may set the figure off by how large it is.
+    Damage { target: ActorId, amount: i32 },
 }
 
 /// The engine's own notions, which no pack defines: text that uses one of its words (a
@@ -123,12 +126,6 @@ pub trait Links {
     /// The markup for `label`, the unescaped text of the mention as the narrator wrote it.
     /// The markup is spliced into the page as it is, so it must escape everything it holds.
     fn link(&self, mention: Mention, label: &str) -> String;
-
-    /// Markup to set beside a sentence for something the sentence is about and has no
-    /// word for: authored prose tells a poisoning without saying "poisoned". There is no
-    /// label because the telling gave none, so whoever renders it supplies the name.
-    /// Nothing by default: text alone shows only what it says.
-    fn aside(&self, _mention: Mention) -> String { String::new() }
 }
 
 /// Mentions rendered as the plain escaped text they stand for.
@@ -186,6 +183,17 @@ impl Marked {
     }
 
     pub fn as_str(&self) -> &str { &self.text }
+
+    /// The text with `part` set in at byte `at`, which must lie between characters and
+    /// outside every mention.
+    pub fn spliced(self, at: usize, part: Marked) -> Marked {
+        let grown = part.text.len();
+        let (before, after): (Vec<Span>, Vec<Span>) = self.spans.into_iter().partition(|span| span.range.end <= at);
+        let mut spans = before;
+        spans.extend(part.spans.into_iter().map(|span| Span { range: at + span.range.start..at + span.range.end, mention: span.mention }));
+        spans.extend(after.into_iter().map(|span| Span { range: span.range.start + grown..span.range.end + grown, mention: span.mention }));
+        Marked { text: format!("{}{}{}", &self.text[..at], part.text, &self.text[at..]), spans }
+    }
 
     pub fn into_parts(self) -> (String, Vec<Span>) { (self.text, self.spans) }
 
@@ -246,6 +254,15 @@ mod tests {
         let (text, spans) = told.into_parts();
         let words: Vec<&str> = spans.iter().map(|span| &text[span.range.clone()]).collect();
         assert_eq!(words, ["wolf", "ñandú", "Ren"]);
+    }
+
+    #[test]
+    fn a_clause_set_into_a_sentence_keeps_every_mention_on_its_words() {
+        let told = marked!(named(1, "wolf"), " bit ", named(0, "Ren"), "; ", named(0, "Ren"), " bled.").spliced(12, marked!(", a ", Marked::concept("grazing", Concept::Graze), " bite"));
+        assert_eq!(told.as_str(), "wolf bit Ren, a grazing bite; Ren bled.");
+        let (text, spans) = told.into_parts();
+        let words: Vec<&str> = spans.iter().map(|span| &text[span.range.clone()]).collect();
+        assert_eq!(words, ["wolf", "Ren", "grazing", "Ren"]);
     }
 
     #[test]

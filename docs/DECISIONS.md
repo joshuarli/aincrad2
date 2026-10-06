@@ -1099,3 +1099,33 @@ order; the first stage cannot make later floors quicker than the first without
 thinning them; time per player-day rises by half, which makes the long batch a
 nightly one; or the front falls under 45 people before the seventh floor at three
 hundred.
+
+### D65 — Three floors before the story campaign; what the owner took at integration
+
+**Decision.** After enrichment and the owner's review, the frontier's first milestone
+(F0: floors 1 to 3, each longer, built on the content expansion) is built first, the
+story campaign ([STORY.md](STORY.md)) second, and the rest of the frontier (F1 on)
+after it. This amends the order in D63 and D64. The content expansion is imported
+whole when it arrives; only the floors of the stage being built are listed in
+`pack.kdl`.
+
+Taken at the same time, each on its plan's recommendation:
+
+- **The frontier's pacing, staging and population** as [FRONTIER.md](FRONTIER.md) §14
+  recommends: floor 1 clears in 40 to 60 days, floors 2 and 3 in 18 to 30 each, floors
+  4 to 10 in 10 to 20 each; three stages (1 to 3, 4 to 6, 7 to 10); 300 people, 400 if
+  the front is under 45 when floor 7 opens.
+- **A missed meeting is broken by whoever was elsewhere**, not by both parties, for
+  every commitment that is a meeting. Counting both made half of each world an
+  oathbreaker and put the same refusal in nearly every life.
+- **A batch is three seeds**, and a required pattern must occur in two of them. Ten
+  seeds of ten floors would take too long to be run at all.
+- **Clippy is not a gate.** What only it enforced of the determinism invariant is a
+  token ban, `make lint-banned`.
+- **The memory gate is 128 KB a player**, raised from 64. A world keeps the whole of
+  its run's commitments, messages and story matches, about 450 B a player a day, so
+  any fixed number fails once runs are long enough.
+
+**Revisit when.** F0 is planned in detail: the memory gate should then be two gates,
+a cap on standing state a player and a rate of history a player a day, as the
+chronicle already has; a 200-day run of ten floors does not fit a fixed cap.

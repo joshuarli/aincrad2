@@ -588,6 +588,7 @@ impl World {
         if window.start>window.end||window.end<=self.time||at.index()>=self.content.locations.len() {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
         let duty=|who|Obligation {who,duty:Duty::BePresent,status:OStatus::Pending};
+        crate::world::room_for_one(&mut self.commitments);
         self.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:Some(at),obligations:vec![duty(from),duty(to)],phase:CPhase::Proposed,via:None});
         self.compact_commitment_refs(from);self.compact_commitment_refs(to);
         self.players[from.index()].commitments.push(id);self.players[to.index()].commitments.push(id);

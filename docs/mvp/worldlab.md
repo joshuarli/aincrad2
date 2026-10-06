@@ -378,7 +378,7 @@ The MVP's go/no-go ([README.md](README.md#success-criteria)) is decided from
 | `native_determinism` | running each seed again from scratch ends at the stored final hash |
 | `replay` | replaying each run from its initial snapshot with its input log ends at the stored hash; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client ([protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run under 5,000,000 µs; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
-| `memory` | the sampled peak allocation bound is under 65,536 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
+| `memory` | the sampled peak allocation bound is under 131,072 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
 | `chronicle` | the largest `chronicle_bytes_per_player_day` is under 2,048 |
 | `invariants` | `validate_invariants` finds no error in any final world |
 

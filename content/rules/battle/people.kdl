@@ -15,6 +15,10 @@ doctrine "adventurer" {
     // With company: a shout when a blow one can time is coming at someone else, if there is a moment for it.
     rule do="warning" target="self" when="and(cmp(watched-read, ge, const(2)), cmp(threat-eta, gt, const(10)))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
+    // The last word of the weapon in hand, once the fight has paid for it: at whoever is nearest
+    // to falling, with strength in hand for the stillness after and nothing coming that would
+    // break it off.
+    rule do="tag:ultimate" target="lowest(gauge-share(vitality))" when="and(cmp(ticks-since(hit-dealt), le, const(30)), or(cmp(watched-read, ge, const(1)), opening(engaged)), cmp(gauge-share(vitality), ge, const(500)), cmp(threat-eta, gt, const(14)))"
     rule do="tag:skill" target="lowest(gauge-share(vitality))" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))"
     utility damage=1000 defense=300 escape=300 treat=600 idle=10
