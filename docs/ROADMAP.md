@@ -29,9 +29,65 @@ one definition of cause, used by `why`, biographies and patterns; the migrated
 detectors recognise the same casts; a new story shape is a content change with a
 fixture and no Rust; behaviour metrics unchanged throughout.
 
+## Before the upper floors: six campaigns on three floors
+
+**Why here.** The frontier calibrates each stage of floors against the front that
+will really reach it. A front without guilds, without nerve, without names and
+without fights that turn is not that front, and floors 4 to 10 tuned before these
+exist would be tuned twice. So they are built now, on the three floors that exist,
+where a run takes seconds.
+
+**What.** [CAMPAIGNS.md](CAMPAIGNS.md) holds what the six share. In order:
+
+1. **Seams** ([SEAMS.md](SEAMS.md), A0 to A4). First, and alone. A refactor that
+   changes no behaviour, proved by equal world hashes: decision code in a crate that
+   cannot name the world, one gateway for chance, consequences declared on chronicle
+   kinds, a panel a file. With it, a performance budget measured and met on the tree
+   as it is ([PERF.md](PERF.md)). **No campaign below adds a feature until the budget
+   is met.** Tempo's T0 is the one exception: it changes no rule and starts beside
+   Seams.
+2. **Wave one**, side by side, none waiting on another:
+   - **Tempo** ([TEMPO.md](TEMPO.md), T0 to T2): the fight's sheet showing what the
+     engine knows; how a fight begins; morale that swings for everyone watching.
+   - **Nerve** ([STRESS.md](STRESS.md), N0 to N2): stress in five levels, breaks and
+     marks, the dungeon as a strain, home and bath and drink and company as relief.
+   - **Renown** ([RENOWN.md](RENOWN.md), R0 and R1): deeds and fame; karma and luck.
+   - **Guilds** ([GUILDS.md](GUILDS.md), G0): bands.
+   - **Whimsy** ([WHIMSY.md](WHIMSY.md), W0): moments, being inspired, the journal.
+3. **Wave two**, where the campaigns start to read each other: Tempo T3 and T4
+   (acting together; the telling in tempo), Nerve N3 and N4 (stress in the fight),
+   Renown R2 and R3 (crime: theft, witnesses and bribery; then duels, killing and
+   the marks), Guilds G1 to G3 (registration, works and
+   standards, command), Whimsy W1.
+4. **Wave three**: Guilds G4 and G5 (politics; between guilds), Renown R4 (prestige,
+   red guilds), Whimsy W2 and W3.
+
+A coupling whose provider is late is left out and added when it lands; no milestone
+blocks on another campaign.
+
+**The run they are judged on** is temporary: day cap 180, three floors, the stall
+rule off, and an exercise profile (one overlay) that eases whatever would not
+otherwise happen in that time, guild formation first. Clearing a floor is not a goal
+of any of them. Measured before they began, the front dies on the second floor and no
+world lived past day 115; that is left for the frontier.
+
+**Exit.** Light on purpose. Every milestone: `make ci` passes; `make exercise` (three
+seeds, 180 days) shows each thing the milestone names happening in two of three
+worlds, inside the performance budget; and the owner reads one history. No clear
+rates, no windows, no ten-seed batches, no biography review. The campaign set is done
+when every milestone of the six has passed that and the exercise overlay lists what
+is owed.
+
 ## The frontier: ten floors, and the people who clear them together
 
-**Why fourth.** Enrichment deepens one life at a time. What stays thin is what several
+**Order within it, after the six.** F0 (floors 1 to 3) is built; its exit gates were
+suspended for the six campaigns above and are met first, with the day cap and the
+stall rule restored. Companies and guilds (F1, F4) are done: they are
+[GUILDS.md](GUILDS.md). What remains is builds (F2), the raid as a campaign (F3),
+then floors 4 to 6 (F5), calibrated against guilds that exist, with every number the
+exercise overlay still eases set properly; then F6 to F9 as below.
+
+**Why after.** Enrichment deepens one life at a time. What stays thin is what several
 people do together over weeks, and there is no time for it: floor 1 clears on day 18
 to 49 (median about 22) and the run ends there. Several enrichment gates went unmet
 for want of time; this campaign's first milestone is what lifts that limit.
@@ -49,10 +105,10 @@ it is never ten uncalibrated floors at once:
   first floor takes six to eight weeks. Later floors take two to four, and are
   quicker only because the front arrives organised and geared. Enrichment's gates
   that went unmet for want of time are measured again here.
-- **Organisations** (F1, F4): companies from the first day, guilds by charter from
-  the third floor's quest, with seven floors to live on; a purse, a store, a hall,
-  policies and pooled knowledge. No group mind: leaders decide with their own
-  beliefs, and membership is a commitment.
+- **Organisations** (F1, F4): built before this campaign resumes, as
+  [GUILDS.md](GUILDS.md): bands from the first day, guilds registered for fame and a
+  fee, levels, hall works and standards, rank and orders, plots and coups. No group
+  mind: leaders decide with their own beliefs, and membership is a commitment.
 - **Builds** (F2): weapon and support skills competing for two to six slots, twelve
   named techniques a weapon type and a loadout chosen from them, build nodes from
   skills and gear, five kinds of tempering.
@@ -138,17 +194,19 @@ Rust and generated as TS types.
 ### Society
 
 Extend depth into conflict and scale. Guilds and organisations were here; they are
-planned in [FRONTIER.md](FRONTIER.md).
+planned in [GUILDS.md](GUILDS.md).
 
 **Deliverables**
 
-- **Renown.** Fame as how many have heard of a person's deeds, karma as a small lean
-  the world gives the kind and takes from the cruel, and player-killing with the orange
-  and red marks, bounties and safe-zone rules: planned in [RENOWN.md](RENOWN.md).
-- **Crime short of killing.** Theft and fraud (including the upgrade-swap scam) and
-  harassment protection. Criminal careers become possible and costly.
-- **1,000 players.** Hot/cold split of player state if profiling demands it;
-  hierarchical fidelity *only if measured* and only keyed to simulation state.
+- **Renown** moved forward: fame, karma, crime (theft, bribery, accusation), duels,
+  killing and the marks are one of the six campaigns before the upper floors
+  ([RENOWN.md](RENOWN.md)).
+- **What crime leaves here.** Fraud that needs its own mechanism (the upgrade-swap
+  scam) and harassment protection.
+- **1,000 players.** The far half of [PERF.md](PERF.md): measured today at 0.9 s a
+  simulated day, about 1.75 times the cost per decision of a world of two hundred.
+  Hot/cold split of player state if profiling demands it; hierarchical fidelity
+  *only if measured* and only keyed to simulation state.
 - **Event storylets (Cardinal events).** Field bosses that appear on their own, rare
   spawns, floor-clear quests and seasonal events as authored interventions by the game layer, triggered
   by world state — scarce opportunities that create competition and news

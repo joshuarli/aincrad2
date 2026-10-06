@@ -24,6 +24,15 @@ an afternoon, relationships with a shape, and towns whose prices move.
 > reopen. The floors come in three stages (§13), so the campaign is never ten
 > uncalibrated floors at once.
 
+> **Six campaigns come first.** Before floors 4 to 6, the campaigns of
+> [CAMPAIGNS.md](CAMPAIGNS.md) are built on the three floors that exist
+> ([DECISIONS.md](DECISIONS.md) D72). Subcampaign B below (§5, and milestones F1 and
+> F4) is **replaced** by [GUILDS.md](GUILDS.md): a band is a guild of level nought, and
+> a guild is registered for fame and a fee, not founded with a charter. §3.1's group is
+> kept. F0's exit gates are suspended while those campaigns run, with the day cap at
+> 180 and the stall rule off, and are owed again before F5. Builds (F2) and the raid
+> as a campaign (F3) follow those campaigns unchanged.
+
 Six subcampaigns, on five shared primitives:
 
 | | Subcampaign | What it adds |

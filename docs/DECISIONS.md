@@ -1269,3 +1269,84 @@ broken promise into 64 lives.
 formed from them from 2,599 to 1,423, and `recurring-party` matches from 43 to 21.
 This is one seed; judge party formation with a batch. If it is too low, the
 alternative is for an inviter to wait for answers before leaving.
+
+### D72 — Six campaigns on three floors before the upper floors, judged lightly
+
+**Decision.** Between the story campaign and the frontier's floors 4 to 6, six
+campaigns are built on the three floors that exist: Seams (a behaviour-identical
+refactor with a performance budget met inside it), Tempo, Nerve, Renown, Guilds and
+Whimsy. [CAMPAIGNS.md](CAMPAIGNS.md) holds what they share and each has its own plan.
+While they run:
+
+- the day cap is 180, the highest floor is 3, and the stall rule is off;
+- a milestone's gate is `make ci`, `make exercise` showing the named things
+  happening in two of three 180-day worlds inside the performance budget of
+  [PERF.md](PERF.md), and the owner reading one history. Clear rates, clear windows,
+  ten-seed batches, comparisons beyond noise and biography reviews are not gates;
+- where a mechanism would not occur in 180 days at its intended numbers, it is eased
+  in one overlay, `experiments/exercise.kdl`, which is the list of what is owed;
+- the frontier's F0 exit gates are suspended, and owed again before floors 4 to 6.
+
+It supersedes: the frontier's subcampaign B and milestones F1 and F4 (a band is a
+guild of level nought, registered for fame and a fee and not founded with a
+charter); the frontier's "there is no crime: nobody is robbed and nobody is killed
+by a player"; the placing of fame, karma, killing and crime under *Society*; the single stress
+threshold and "no random affliction table" of the battle plan; and the letter of the
+frontier's rule that loyalty to a guild is not a number anywhere (a member's own
+standing is one; a guild still has no mind).
+
+**Why.** The owner asked for these systems before the world grows to ten floors, for
+tight feedback loops with light gates, and for no requirement that a floor be
+cleared. Floors calibrated against a front without guilds, nerve, names or fights
+that turn would be calibrated twice. Measured on the day this was written, a world
+of two hundred costs about a ninth of a second a simulated day, so a 180-day run is
+cheap; and no world lives to day 180 with the stall rule on (three of three ended on
+day 102 to 115, the front having died on the second floor), so the rule is lifted for
+the campaigns' length.
+
+**Cost.** For the length of these campaigns nothing verifies that a world can climb.
+Balance drifts: the opening of a fight, stress and guild passives all move death
+rates that were tuned without them, and that debt is paid when the next floors are
+calibrated. `make run` is not the bare tree while the overlay is applied; the
+history's footer names the profile.
+
+**Taken with it** ([CAMPAIGNS.md](CAMPAIGNS.md) §6 has the table): every crossing of
+an armed stress level is tested, and marks are permanent and deepen; a guild is
+registered for fame and a fee, with no charter; killing is rare, for extreme
+situations, ruinous and measured; evil is an innate trait, explicit and rare; crime
+(theft, witnesses, bribery, accusation) joins Renown from *Society*; the game's
+system marks blood and nothing else; the tide of a fight never touches a blow.
+What each plan still lists as open is a recommendation until the owner takes it.
+
+### D73 — The source is a source: depart from it where the world is more immersive
+
+**Decision.** Sword Art Online's rules are where this world starts, not a
+constraint on it. Where a rule of the source would make the simulation flatter,
+less legible or less alive than an alternative, the alternative is taken, and the
+plan that takes it says so in a line. No design is rejected only because the source
+does it differently, and none is kept only because the source does it.
+
+**Why.** The project's aim is a society worth reading, and the source's rules were
+written for a story with one protagonist. Several of them close off exactly what a
+simulation is good at: a system that marks every thief leaves witnesses, bribery
+and accusation with nothing to decide.
+
+**First uses.**
+
+- **Theft is not marked by the system.** In the source any crime turns a cursor
+  orange. Here the system marks only a blow struck at a person who did not agree to
+  it. Theft, fraud and killing at one remove are known through whoever saw, which
+  is what makes a witness worth paying ([RENOWN.md](RENOWN.md) §4).
+- **A duel may be to the death**, by agreement, in public or in private, and marks
+  nobody. The source's duels end at first strike or half strength. A lawful,
+  visible end to a quarrel is worth more here: fame for the crowd that saw it,
+  karma for a just cause, and fewer murders ([RENOWN.md](RENOWN.md) §5.1).
+- **A guild is registered for fame and a fee**, not founded with a quest's charter
+  ([GUILDS.md](GUILDS.md) §3.2).
+
+Where the source and immersion agree, the source is followed and cited: there is
+no guild war here, as there is none there.
+
+**Cost.** Readers who know the source will find rules that differ. Each such rule
+is named where it is made.
+

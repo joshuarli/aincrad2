@@ -1,6 +1,8 @@
 # Whimsy: a world that is delightful to live in
 
-Status: **plan, nothing built.** The simulation has fights worth reading and an economy
+Status: **plan, nothing built.** Campaign W of [CAMPAIGNS.md](CAMPAIGNS.md), built
+beside Tempo, Nerve, Renown and Guilds on three floors and judged by that document's
+gates. The simulation has fights worth reading and an economy
 that runs. It has little that is simply lovely. This plan adds the small good things of a
 life (a flower found on a walk, a pear that makes people sleepy, a stew that took nerve to
 get right), and gives ordinary work the depth fights have.
@@ -25,6 +27,16 @@ it is.
   *Craft* (a better chance of a fine grade). One flavour at a time; the newest replaces.
 - The first time is the strong one. The same moment again is a faint echo, so the way to
   stay inspired is to go and see something new. People who wander have richer lives.
+- **Being inspired is a relief, and a large one.** A first moment, whatever its flavour,
+  takes a great deal of stress off at once: as much as a night's drinking, with nothing
+  to pay in the morning ([STRESS.md](STRESS.md) §6.2). It is chronicled as an event with
+  the amount it eased, so a life can read "came down from the labyrinth worn to the
+  edge, and sat an hour by the gentians". *Stillness* goes on easing after; the others
+  give their own gifts. An echo eases a little.
+- **The world notices.** A first moment adds to the finder's karma, and a moment
+  shared adds to both ([RENOWN.md](RENOWN.md) §3.1). Whether a moment comes at all is
+  one of the chances karma leans, so the two feed each other gently: those who stop to
+  look are a little luckier, and the lucky are shown a little more.
 - A moment is a **fact**: where the gentians bloom after rain can be told to a friend,
   sold, or kept. A moment shared (an outing that ends at one) warms both and is told in
   both lives.
@@ -98,21 +110,38 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
 
 | | Milestone | Needs |
 |---|---|---|
-| **W0** | Moments, Inspired, keepsakes, naming, the journal, the ways of life | seventy-two authored moments, twenty-four a floor: three new ones a week for a wanderer over a run of about twenty weeks |
+| **W0** | Moments, Inspired and its relief, keepsakes, naming, the journal, the ways of life | seventy-two authored moments, twenty-four a floor on the three built floors: three new ones a week for a wanderer over a run of about twenty weeks. The relief is a line on the moment's chronicle kind once [STRESS.md](STRESS.md) N0 lands, and the karma another once [RENOWN.md](RENOWN.md) R1 does; W0 does not wait for either |
 | **W1** | The whimsical larder and countryside: named ingredients, dishes, remedies, look-alikes, creatures' tastes, treats, weather- and hour-bound finds | a card pack |
-| **W2** | The bout outside a fight: cooking and the named fish first | the battle engine reused with a pack of its own; words for the telling |
+| **W2** | The bout outside a fight: cooking and the named fish first | the battle engine reused with a pack of its own; words for the telling. After [TEMPO.md](TEMPO.md) T2, so that a bout has a tide: a cook's nerve going and coming back is what makes a kitchen worth reading |
 | **W3** | Rituals and company: picnics, gifts | W0 and W1 |
 
 Every piece is told: in life stories, in a thing's own story, and on the history page (a
 naturalist's board of who found what first, each person's journal, a kept cooking bout
 read like a kept fight).
 
+**Exercised when** (the gate of [CAMPAIGNS.md](CAMPAIGNS.md) §3: `make ci`, the counters
+below above zero in two of three seeds of a 180-day run, and one history read):
+
+| | Counters |
+|---|---|
+| **W0** | a moment is found; someone is inspired in each of three flavours; a moment's place is told to another; a keepsake is given; someone reaches the first level of a way of life |
+| **W1** | a named thing is found at its hour or weather; a look-alike is mistaken; a treat ends or avoids a fight |
+| **W2** | a kept cooking bout and a kept fish, each openable on the page |
+| **W3** | a picnic; a gift that pleased and one that did not |
+
+**Seen, not gated:** moments a week for the tenth who wander most and the tenth who
+wander least; the share of all stress eased that came from being inspired (if it is
+most of it, a walk has become the chore decision 2 warns of).
+
 ## 6. Decisions
 
 1. **How rare a moment is.** A few a week for someone who wanders, almost none for someone
    who never leaves town.
-2. **Inspiration and fights.** Only *Resolve* helps in a fight, and only in the next one.
-   Anything more would make a walk before a raid a chore everyone must do.
+2. **Inspiration and fights.** Only *Resolve* helps in a fight, and only in the next one:
+   it goes in as a condition and the fighter starts heartened ([TEMPO.md](TEMPO.md)
+   §4.2). Anything more would make a walk before a raid a chore everyone must do. The
+   same care applies to the relief: it is large because it is rare and cannot be
+   repeated at the same place, so nobody can farm a view.
 3. **Animals as company are left out.** Creatures have tastes and can be bought off or
    distracted with a treat; nothing is kept, tamed or brought along. Too much for what it
    gives.
