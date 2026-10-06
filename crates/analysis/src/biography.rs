@@ -143,6 +143,8 @@ struct Context<'a> {
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
     fn authored(&self,name:&str)->&a2_content::TemplateDef {self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"))}
+    /// Whether the pack has words for a kind of line: a pack that has none does not tell it.
+    fn has(&self,name:&str)->bool {self.content.templates.iter().any(|template|template.name==name)}
     /// The template with each `{token}` replaced by its value, which keeps what it names.
     fn template(&self,name:&str,values:&[(&str,Told)])->Told {self.filled(name,&self.authored(name).text,values)}
     fn filled(&self,name:&str,text:&str,values:&[(&str,Told)])->Told {
@@ -300,7 +302,7 @@ impl Context<'_> {
             "death"|"near-death" if personal=>{
                 let causes=self.causes(event);let harm=causes.iter().rev().find(|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
                 // A death no fight ended is told as what it was.
-                let ended=if kind=="death" {causes.iter().rev().find_map(|cause|match self.kind(cause) {"bled-out"=>Some("biography-bled-out"),"died-of-infection"=>Some("biography-died-of-infection"),_=>None})} else {None};
+                let ended=if kind=="death" {causes.iter().rev().find_map(|cause|match self.kind(cause) {"bled-out"=>Some("biography-bled-out"),"died-of-infection"=>Some("biography-died-of-infection"),"trap-sprung"=>Some("biography-killed-by-trap"),_=>None})} else {None};
                 let template=match (kind,harm.is_some()) {("death",_) if ended.is_some()=>ended.expect("checked"),("death",true)=>"biography-death-misinformed",("death",false)=>"biography-death",(_,true)=>"biography-near-death-misinformed",(_,false)=>"biography-near-death"};
                 let mut line=self.point(event,template,&[]);if let Some(harm)=harm {line.evidence.push(harm.id);}
                 Some((line,if kind=="death"{Emphasis::Death}else{Emphasis::Consequence},Theme::Survival))
@@ -405,6 +407,19 @@ impl Context<'_> {
             // Keys, chests, books and lessons. A key is told when it was taken to order, and
             // otherwise only as something that happened to them.
             "key-taken" if personal=>Some((self.point(event,if event.commitment.is_some() {"biography-key-ordered"} else {"biography-key-taken"},&[("{thing}",self.named_kind(event))]),if event.commitment.is_some() {Emphasis::Consequence} else {Emphasis::Recognition},Theme::Discovery)),
+            // What a place had waiting: a trap walked into or made safe, a room found, and an outing that came to something, told whole.
+            "trap-sprung" if personal&&self.has("biography-trap-sprung")=>Some((self.point(event,"biography-trap-sprung",&[("{trap}",crate::expeditions::trap_words(self.content,event.value).as_str().into())]),Emphasis::Consequence,Theme::Survival)),
+            "trap-disarmed" if personal&&self.has("biography-trap-disarmed")=>Some((self.point(event,"biography-trap-disarmed",&[("{trap}",crate::expeditions::trap_words(self.content,event.value).as_str().into())]),Emphasis::Recognition,Theme::Discovery)),
+            "room-found" if event.actors.contains(&player)&&self.has("biography-room-found")=>Some((self.point(event,"biography-room-found",&[("{room}",crate::expeditions::room_words(self.content,event.value).as_str().into())]),Emphasis::Recognition,Theme::Discovery)),
+            "expedition-ended" if event.actors.contains(&player)=>{
+                let expedition=u32::try_from(event.value).ok().and_then(|id|self.world.expedition(a2_base::ids::ExpeditionId(id)))?;
+                // A walk that only weighed something for a chest or a wound is in the lines those leave.
+                if expedition.depth==0&&expedition.lost.is_empty()&&expedition.raid().is_none()&&expedition.tally.finds==0&&expedition.tally.sprung==0 {return None;}
+                let template=if expedition.raid().is_some() {"biography-raid"} else {"biography-expedition"};
+                if !self.has(template) {return None;}
+                let (how,place,what)=crate::expeditions::life_pieces(self.world,self.content,expedition,player);
+                Some((self.point(event,template,&[("{how}",how.as_str().into()),("{where}",place.as_str().into()),("{what}",what.as_str().into())]),if expedition.lost.is_empty() {Emphasis::Recognition} else {Emphasis::Consequence},Theme::Discovery))
+            },
             "chest-opened" if personal=>Some((self.point(event,"biography-chest-opened",&[("{chest}",self.chest(event))]),Emphasis::Consequence,Theme::Discovery)),
             "chest-empty" if personal=>Some((self.point(event,"biography-chest-empty",&[("{chest}",self.chest(event))]),Emphasis::Consequence,Theme::Discovery)),
             "book-read" if personal=>Some((self.point(event,"biography-book-read",&[("{book}",self.book(event))]),Emphasis::Consequence,Theme::Career)),
@@ -556,7 +571,7 @@ mod tests {
     }
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
-            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value}
+            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None}
     }
     fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![100;world.chronicle.len()])}
 

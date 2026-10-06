@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=31;
+pub const SAVE_FORMAT:u32=32;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -41,7 +41,10 @@ pub struct World {
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
     pub chronicle:Vec<ChronicleEvent>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
-    pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
+    pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
+    /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
+    /// ever began, which of the ended keep their logs (ascending), and every ended one counted.
+    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     /// The fight the pending decision is about, when it is a choice inside one, and the
@@ -54,6 +57,8 @@ pub struct World {
     /// What daily life keeps beyond its people: one entry for each water, chest and
     /// dwelling of the pack, whatever stands until it is ready, and today's weather.
     pub waters:Vec<crate::life::WaterState>, pub chests:Vec<crate::life::ChestState>, pub batches:Vec<crate::life::Batch>, pub dwellings:Vec<crate::life::DwellingState>, pub weather:a2_base::Weather,
+    /// One entry for each trap and each hidden room of the pack.
+    pub traps:Vec<crate::dungeon::TrapState>, pub rooms:Vec<crate::dungeon::RoomState>,
     /// The recipes something has been made by, ascending.
     pub first_made:Vec<RecipeId>,
     /// Every count of something made or caught that is followed from hand to hand, by its id.
@@ -103,10 +108,10 @@ impl World {
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
+            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
-            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
+            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         world
@@ -136,7 +141,7 @@ impl World {
             let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
-            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
+            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,expedition:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
@@ -405,7 +410,12 @@ impl World {
     pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
         if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,went);}
-    pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.iter().cloned().collect()).unwrap_or_default();self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,value});id}
+    pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.iter().cloned().collect()).unwrap_or_default();
+        // What happens to people who are out belongs to their outing, and where it is a kind of thing a log tells, goes into it.
+        let expedition=actors.iter().find_map(|actor|self.players[actor.index()].expedition);
+        self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,value,expedition});
+        if let Some(expedition)=expedition {self.expedition_event(expedition,name,id,value);}
+        id}
     pub fn validate_invariants(&self)->Result<(),String> {
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
@@ -477,6 +487,8 @@ impl World {
         self.validate_fights()?;
         self.validate_life()?;
         self.validate_floors()?;
+        self.validate_expeditions()?;
+        self.validate_dungeon()?;
         Ok(())
     }
 

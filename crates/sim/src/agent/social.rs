@@ -306,7 +306,22 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
         _ => 0,
     });
     let due = c.window.as_ref().is_none_or(|w| travel.is_some_and(|t| w.start <= now(view).plus_minutes(t.checked_add(horizon).expect("obligation horizon overflow"))) && now(view) <= w.end);
+    // A promise the plan in hand was made to keep is not that plan's rival: whoever called a
+    // muster and is still gathering people for it does not weigh the muster against the gathering.
+    let alternative = if of_plan_in_hand(view, c) { 0 } else { alternative };
     ObligationScore { commitment: c.id, keep, alternative, due }
+}
+
+/// Whether the plan in hand holds this promise as one of its own steps: a meeting it
+/// goes on to attend, a muster it called, or a call it answered.
+pub(super) fn of_plan_in_hand(view: &AgentView<'_>, c: &CommitmentStatus) -> bool {
+    view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().any(|step| match step {
+        BoundStep::Attend { commitment } => *commitment == c.id,
+        BoundStep::Act(Act::AnnounceRaid { boss, at, window }) => super::methods::announced_raid_commitment(view, *boss, *at, window).is_some_and(|called| called.id == c.id),
+        BoundStep::Act(Act::Propose { to, proposal: proposal @ Proposal::RaidSignup { .. }, .. }) => c.recipient == *to && c.proposal == *proposal
+            && c.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.duty == ObligationDuty::Attend),
+        _ => false,
+    }))
 }
 
 // Resolving one reply needs only that proposal's evidence. Reconstructing all
@@ -1070,6 +1085,43 @@ mod tests {
         let proposal = Act::Propose { to: PlayerId(2), proposal: Proposal::Friend, via: None };
         assert!(!offer_respects_resources(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &offer, std::slice::from_ref(&proposal)));
         assert!(!offer_respects_resources(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &proposal, &[selected]));
+    }
+
+    #[test]
+    fn a_muster_is_not_weighed_against_the_plan_that_called_it_and_is_told_with_the_ways_into_its_place() {
+        let mut content = pack();
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
+        for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
+            content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        }
+        let mut actor = view();
+        actor.me.level = 8;
+        actor.mind = review(&actor, &content);
+        let (organizer, at) = (actor.me.id, actor.me.location);
+        let window = Window { start: SimTime(60), end: SimTime(360) };
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: organizer, recipient: organizer, proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: organizer, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(window.clone()), location: Some(at) });
+        // A plan worth far more than any promise, which has nothing to do with the muster.
+        let utility = 50_000;
+        actor.mind.intention.as_mut().unwrap().utility = utility;
+        actor.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Wait { minutes: 60 })].into();
+        let weighed = |actor: &Observation, content: &mut Content| {let commitment = actor.commitments[0].clone();obligation_score(&Deliberation::new(&subjective(actor, content), content), content, &commitment, utility)};
+        let unrelated = weighed(&actor, &mut content);
+        assert!(unrelated.due && unrelated.keep < unrelated.alternative, "an unrelated plan worth more is preferred to the promise");
+        // The same plan, when it is the one that called the muster, when it answered the call, and when it goes on to attend.
+        for step in [BoundStep::Act(Act::AnnounceRaid { boss: BossId(0), at, window: window.clone() }), BoundStep::Attend { commitment: CommitmentId(0) }] {
+            actor.mind.intention.as_mut().unwrap().steps = [step, BoundStep::Action(Action::Wait { minutes: 60 })].into();
+            let own = weighed(&actor, &mut content);
+            assert_eq!((own.alternative, own.keep >= own.alternative), (0, true));
+        }
+        // What the caller says of the muster: when, whose, where the boss is, and the ways into the place it gathers, the shortest first.
+        let place = u32::from(at.0);
+        let facts = [FactRef { kind: FactKindId(3), a: 0, b: place }, FactRef { kind: FactKindId(4), a: 0, b: 0 }, FactRef { kind: FactKindId(0), a: 2, b: 0 }];
+        for (fact, value) in facts.iter().cloned().zip([60, i32::try_from(organizer.0).unwrap(), 1]) {actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });}
+        let ways = [(FactRef { kind: FactKindId(2), a: 9, b: place }, 40), (FactRef { kind: FactKindId(2), a: place, b: 8 }, 15), (FactRef { kind: FactKindId(2), a: 8, b: 9 }, 5)];
+        for (fact, value) in ways.iter().cloned() {actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });}
+        let told = crate::agent::actions::raid_recruitment_facts(&subjective(&actor, &mut content), &content).expect("a live call of their own");
+        assert_eq!(told, [&facts[..], &[ways[1].0.clone(), ways[0].0.clone()]].concat(), "the way that does not touch the place is not part of the call");
     }
 
     #[test]

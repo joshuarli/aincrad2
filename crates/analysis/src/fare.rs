@@ -79,7 +79,7 @@ mod tests {
         world.players[1].habits=vec![HabitState {kind:fare.alcohol,level:dependence-1,last_use_day:0}];
         let mut record=|kind:&str,actors:&[u32],commitment:Option<u32>|{
             let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-            world.chronicle.push(ChronicleEvent {id,time:SimTime(id.0),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:commitment.map(CommitmentId),value:0});
+            world.chronicle.push(ChronicleEvent {id,time:SimTime(id.0),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:commitment.map(CommitmentId),value:0,expedition:None});
         };
         // Someone else's keeping of the same agreement is not the promiser's, and what was
         // settled before the promise is not its outcome.

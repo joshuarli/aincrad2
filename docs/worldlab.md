@@ -139,7 +139,7 @@ stored) with the turns logged up to it, so it is a state the run passed through.
 A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
 
-`meta.format` is `RUN_FORMAT` (`7`); the other formats are in
+`meta.format` is `RUN_FORMAT` (`8`); the other formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. So is one with a listed floor whose snapshot is missing, is not at the
@@ -371,6 +371,17 @@ decision context; `misinformation_recorded_context_coverage_permille` is
 `(injured - unknown) / injured`, when any episode was injured. Diagnostic
 wrong-belief-use and unknown-attribution events stay out of journals, outcomes and
 biographies; an attributed harm can appear in a biography.
+
+`expedition.*` counts outings beyond a safe place ([architecture.md
+§3](architecture.md#expeditions)): `begun`, `ended`, `out`, `kept` and `told`; the
+ended ones by `size.{1,2,3-4,5-plus}`, by `depth.{0..7}` (labyrinth levels got down
+to) and by `ending.{home,turned-back,fled,wiped-out,boss-fell}`; their `fights`,
+`lost`, `col` and `minutes_mean`; `raids` that marched; and `state_bytes_per_player`,
+what the run holds of them. `trap.*` is the traps `set`, how often they were `sprung`
+(and `sprung.<kind>`), `spotted` and `disarmed`, the `deaths` laid to them, and how
+many people hold where one is (`known_by`). `room.*` is the hidden rooms, how many
+were `found` and `emptied`; `chance.<kind>` how often each chance event happened. A
+death by trap is also `deaths.cause.trap`.
 
 ## 7. `bench`
 
@@ -672,6 +683,53 @@ and what was done before it mended), the terms two people agreed and how they st
 and the rest of the story as dated lines. Whatever is read of a person is said as of
 the tab's moment. A work chip also follows any life-story line or chapter paragraph
 whose evidence is the work, and a person's sheet lists the works they are first in.
+
+### Notable expeditions
+
+Every time a person or a group leaves a safe place is one expedition
+([architecture.md §3](architecture.md#expeditions)). After the notable works a tab
+lists the notable expeditions of its stretch, under `#expeditions`
+(`crates/worldlab/src/report/expedition.rs`; what is listed is
+`a2_analysis::expeditions::notable`): every raid that marched, then the five that went
+deepest, lost most people, took most col, found most, and met most traps. An outing is
+listed in the tab of the stretch it set out in. Each line says who went, from where,
+how far, how many fights and how it ended, and ends in a chip that opens its sheet.
+
+**An expedition's sheet** is built like a fight's: what it came to, then what happened.
+
+- **The summary.** A badge for how it ended (came home, turned back and why, driven
+  off, none came back, a boss brought down), who set out from where and how far they
+  got; when, for how long, led by whom, how many went, how many came back and who was
+  lost; its fights by outcome with how many of them the run kept; what it cost in hit
+  points, remedies and lasting wounds; what it took in experience and col, in all and a
+  head; what it found. The fights by outcome are the tally's, and the test
+  `every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log` holds
+  the log to them.
+- **A raid** has more around it, on the same sheet: the call (who sounded it, where,
+  for when), everyone who put their name to it with what became of the promise, the
+  muster, who left before it was over, the plan it agreed phase by phase with how sure
+  it was and whether each was right, the other times it set out, and what the boss's
+  fall paid each of them, from the kept fight's receipt.
+- **Who went**, each with what became of them.
+- **The log.** Every line dated to the minute, in the order things happened: each place
+  come to (and by whom, once a group has parted), each fight with what was met, how it
+  ended and what it cost and gave, and whatever else the log holds, told in the
+  chronicle's words with its people, places and things as links. A fight the run kept
+  ends in its chip, which opens the battle sheet; that sheet's summary says "Fought on"
+  and links back.
+- **Afterwards.** What happened to its people within a day of its end: who died, who
+  left a party or a raid, whose nerve broke.
+
+A trap named in a line opens its kind in the codex: what notices it, what makes it safe
+and what it does, each with its number, where it is set and how often it has been
+sprung, spotted and made safe.
+
+An outing whose log the run kept is told from the log. One whose log was not kept (it
+weighed too little against the others) is told from the chronicle events that name it,
+and says so: its arrivals and whatever else a log would hold are there, and its fights
+are in its tally only. An outing that weighed nothing is counted and has no sheet. A
+chip for an expedition follows any life-story line or chapter paragraph whose evidence
+happened on a raid or on an outing whose log was kept.
 
 ### The story of a thing
 

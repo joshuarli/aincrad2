@@ -164,7 +164,7 @@ mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn event(content:&Content,id:u32,name:&str,actors:Vec<PlayerId>,time:u32)->ChronicleEvent {
-        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:LocationId(0),reasons:vec![],item:None,commitment:None,value:0}
+        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:LocationId(0),reasons:vec![],item:None,commitment:None,value:0,expedition:None}
     }
     #[test]
     fn town_stayers_use_each_players_actual_post_day_three_attendance() {

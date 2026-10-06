@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 30;
+pub const PACK_FORMAT: u32 = 31;
 
 #[macro_use]
 pub mod stats;
@@ -17,6 +17,10 @@ mod medicine;
 pub use medicine::{CarePlace, DressingDef, FoulDef, MedicineDef, QUALITIES};
 mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
+mod dungeon;
+pub use dungeon::{ChanceAt, ChanceDef, ChanceKind, DungeonRules, HiddenRoomDef, RoomHolds, TrapDef, TrapKind, TrapKindDef};
+mod expedition;
+pub use expedition::{ExpeditionRules, ExpeditionWeights};
 mod labyrinth;
 pub use labyrinth::{Ground, GroundDef, LabyrinthDef, LevelDef};
 pub mod registry;
@@ -112,6 +116,17 @@ pub struct Content {
     pub grounds: Vec<GroundDef>,
     /// What wounds, infection, bleeding out, paid care and foraging run on.
     pub medicine: MedicineDef,
+    /// What a run keeps of its outings.
+    pub expeditions: ExpeditionRules,
+    /// The kinds of trap, the traps set and the hidden rooms, each in source order; the
+    /// kinds of chance event; and the numbers traps and rooms run on.
+    pub trap_kinds: Vec<TrapKindDef>,
+    pub traps: Vec<TrapDef>,
+    pub hidden_rooms: Vec<HiddenRoomDef>,
+    pub chances: Vec<ChanceDef>,
+    /// Where each kind of chance event can happen, in source order.
+    pub chance_places: Vec<ChanceAt>,
+    pub dungeon: DungeonRules,
     pub fighting: FightingDef,
     /// The fighting styles, in the order they are tried.
     pub styles: Vec<StyleDef>,
@@ -227,6 +242,13 @@ impl Content {
             labyrinths: Vec::new(),
             grounds: Vec::new(),
             medicine: MedicineDef::default(),
+            expeditions: ExpeditionRules::default(),
+            trap_kinds: Vec::new(),
+            traps: Vec::new(),
+            hidden_rooms: Vec::new(),
+            chances: Vec::new(),
+            chance_places: Vec::new(),
+            dungeon: DungeonRules::default(),
             fighting: FightingDef::default(),
             styles: Vec::new(),
             angling: AnglingDef::default(),

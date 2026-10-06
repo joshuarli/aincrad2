@@ -12,6 +12,7 @@ mod fighting;
 mod fare;
 mod kdl;
 mod labyrinth;
+mod expeditions;
 mod life;
 mod source;
 mod tables;
@@ -21,7 +22,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::{declarations,export_facet,ways,Declared};
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -163,7 +164,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
             let category=string(node,0).ok_or_else(||source.error("patch requires a category"))?;
             // A pack has one tuning block, one population and one fighting block, so a patch of any of them names nothing more.
-            let name=match (matches!(category,"tuning"|"population"|"fighting"|"fare"),string(node,1)) {
+            let name=match (matches!(category,"tuning"|"population"|"fighting"|"fare"|"expeditions"),string(node,1)) {
                 (true,None)=>None,
                 (false,Some(name))=>Some(name),
                 (true,Some(_))=>return Err(source.error(format!("a patch of {category} names no entity: a pack has one"))),
@@ -186,7 +187,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
@@ -408,7 +409,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),23);assert_eq!(first.verbs.len(),45);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),45);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
@@ -861,7 +862,7 @@ mod tests {
         use a2_content::runtime::ScaleName;
         use a2_content::stats::Stat;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,40,4));
+        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,41,4));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
         // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.

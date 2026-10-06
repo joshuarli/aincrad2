@@ -223,7 +223,10 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
             + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
             + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action);
-        if !compatible && alternative > staying { return true; }
+        // Whoever's own next step is their raid's business does not leave it over the road its
+        // leader takes or a pause on the way: the plan they would leave for is the raid's own.
+        let led = view.me.raid.is_some() && matches!(action, Action::Travel { .. } | Action::Wait { .. }) && raid_goal_progress_value(view, content, &planned) > 0;
+        if !compatible && !led && alternative > staying { return true; }
     }
     view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .filter(|commitment| commitment.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending))
@@ -584,6 +587,9 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
 
 // Recruitment shares only the held announcement matching the actor's own live
 // sign-up. A remembered organizer for another meeting cannot redirect this message.
+/// The most ways into a muster's place a caller says with the call: what one telling has room for beside the call itself.
+const WAYS_TOLD_WITH_A_CALL: usize = 4;
+
 pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) -> Option<Vec<FactRef>> {
     if view.me.raid.is_some() { return None; }
     view.commitments.iter().filter(|commitment| commitment.proposer == view.me.id && commitment.recipient == view.me.id
@@ -604,6 +610,16 @@ pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) ->
             let location = content.bosses[boss.index()].location;
             if let Some(exists) = fact_kind(content, FactName::LocationExists).and_then(|kind| view.knowledge_of(content, &FactRef { kind, a: u32::from(location.0), b: 0 }))
                 .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence) { facts.push(exists.fact.clone()); }
+            // Where it gathers is no use to someone who cannot get there: the ways into the
+            // place that the caller has walked or been told of go with the call, the shortest
+            // first. A hearer whose own map has a way keeps nothing of it; anyone else holds
+            // it as a thing told until they walk it.
+            if let Some(kind) = fact_kind(content, FactName::Route) {
+                let mut ways: Vec<_> = view.knowledge(content).filter(|belief| belief.fact.kind == kind && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
+                    && (belief.fact.a == u32::from(at.0) || belief.fact.b == u32::from(at.0))).collect();
+                ways.sort_by_key(|belief| (belief.value, belief.fact.a, belief.fact.b));
+                facts.extend(ways.into_iter().take(WAYS_TOLD_WITH_A_CALL).map(|belief| belief.fact));
+            }
             Some((commitment.id, facts))
         }).min_by_key(|(id, _)| *id).map(|(_, facts)| facts)
 }
@@ -1107,6 +1123,15 @@ mod tests {
             let mut unrelated = actor.clone();
             unrelated.me.raid.as_mut().unwrap().next_action = Some(action);
             assert!(decide(&unrelated, &content).acts.contains(&Act::LeaveParty));
+        }
+        // Someone whose own next step is the raid's business follows the road its leader takes
+        // and waits out a pause, however much the plan is worth to them; a leader gone hunting is another matter.
+        let mut own = actor.clone();
+        own.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Travel { to: LocationId(2) })].into();
+        own.mind.intention.as_mut().unwrap().utility = 9000;
+        for (led, leaves) in [(Action::Travel { to: LocationId(3) }, false), (Action::Wait { minutes: 120 }, false), (Action::Hunt { hours: 1 }, true)] {
+            own.me.raid.as_mut().unwrap().next_action = Some(led.clone());
+            assert_eq!(decide(&own, &content).acts.contains(&Act::LeaveParty), leaves, "{led:?}");
         }
         let mut unknown = actor.clone();
         unknown.here.routes.retain(|route| route.to != LocationId(2));

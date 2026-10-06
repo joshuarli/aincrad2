@@ -338,7 +338,17 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
             Proposal::Commission { recipe: upgrade.id, item: Some(view.me.weapon.as_ref()?.item),
                 materials, payment: Bundle { goods: vec![Good::Col { amount }] }, at: view.me.location, window }
         }
-        OfferKind::RaidSignup => Proposal::RaidSignup { boss: known_boss(view, content)? },
+        OfferKind::RaidSignup => {
+            let boss = known_boss(view, content)?;
+            // Nobody answers a call to a place they know no way to, or cannot reach before it gathers.
+            let meeting = content.runtime.fact(FactName::RaidMeeting)?;
+            let reachable = view.beliefs.iter().filter(|belief| belief.fact.kind == meeting && belief.fact.a == u32::from(boss.0) && belief.confidence.get() >= content.tuning.assumption_confidence).any(|belief| {
+                let (Ok(start), Ok(at)) = (u32::try_from(belief.value), u16::try_from(belief.fact.b)) else { return false; };
+                time.0 < start && crate::agent::travel_minutes_view(view, content, LocationId(at)).is_some_and(|minutes| minutes <= start - time.0)
+            });
+            if !reachable { return None; }
+            Proposal::RaidSignup { boss }
+        },
         OfferKind::AnnounceRaid | OfferKind::ShareFacts => unreachable!("handled before target proposals"),
     };
     if already_offered(view, to, &proposal) { return None; }
@@ -539,6 +549,27 @@ mod tests {
         assert!(offers(&view, &content, 42).is_empty());
         view.here.players.clear();
         assert_eq!(offers(&view, &content, 42).len(), 1);
+    }
+
+    #[test]
+    fn a_call_is_answered_only_by_someone_who_holds_a_way_that_reaches_its_muster_in_time() {
+        let (mut content, mut view) = fixture();
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
+        for id in 0..8 {
+            content.locations.push(a2_content::LocationDef { id: LocationId(id), name: format!("place-{id}"), kind: a2_content::LocationKind::Town, safe: true, level_min: 1, level_max: 8, hidden: false, difficulty: 0, inn_price: 0, encounter_table: None, encounters_per_hour: 0, spawn_pool: 0, respawn_per_hour: 0, tavern_sessions: vec![], monument: false });
+        }
+        let mut meeting = content.facts[0].clone();meeting.id = FactKindId(1);meeting.name = "raid-meeting".into();content.facts.push(meeting);
+        content.resolve_runtime().unwrap();
+        content.storylets[0].offer = Some(OfferKind::RaidSignup);
+        let start = now(&AgentView::from_observation(&view)).0 + 120;
+        // The muster is at place 3, two hours off, and the caller stands beside them.
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 3 }, value: i32::try_from(start).unwrap(), ..view.beliefs[0].clone() });
+        let answered = |view: &Observation| build(&AgentView::from_observation(view), &content, &content.storylets[0], &[PlayerId(0), PlayerId(1)], &OfferFacts::default());
+        assert_eq!(answered(&view), None, "no way to the place is known");
+        view.here.routes.push(RouteStatus { to: LocationId(3), minutes: 121 });
+        assert_eq!(answered(&view), None, "the way known gets there after it has gathered");
+        view.here.routes[0].minutes = 120;
+        assert_eq!(answered(&view), Some(Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: Some(StoryletId(0)) }));
     }
 
     #[test]

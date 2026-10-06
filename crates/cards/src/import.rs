@@ -616,7 +616,8 @@ pub(crate) mod tests {
         // creatures the earlier pack gave them. This pack replaces those floors, so their
         // life goes with them; left in place it would name things that are gone, and the
         // import would be refused for it.
-        for path in sources(&dir).into_keys().filter(|path| crate::import_life::owns(path) && path.starts_with("floors/") && !path.starts_with("floors/1/")) { std::fs::remove_file(dir.join(path)).unwrap(); }
+        // The traps and hidden rooms of those floors are written by hand against the same zones, and go the same way.
+        for path in sources(&dir).into_keys().filter(|path| (crate::import_life::owns(path) || path.ends_with("/dungeon.kdl")) && path.starts_with("floors/") && !path.starts_with("floors/1/")) { std::fs::remove_file(dir.join(path)).unwrap(); }
         let (have, engine) = authored(&dir, owns).unwrap();
         let parts = crate::cards::read(&root().join("tests/cards/sample")).unwrap();
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());

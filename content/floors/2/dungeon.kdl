@@ -1,0 +1,169 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 2: the gully and the hornets' cave in the
+// open country, and the six levels of the Lapis Labyrinth behind the bull's den.
+
+trap "gully-loose-shelf" {
+    location "Redstone Gully"
+    kind "pit"
+    difficulty 300
+    describe "A shelf of red stone undercut by the last rains, across the only easy way down."
+}
+
+trap "hornet-cave-rot-vent" {
+    location "Hornet Cave"
+    kind "gas"
+    difficulty 400
+    describe "A drift of old comb at the back of the cave that gives off a sweet rot when it is trodden."
+}
+
+trap "lapis-ramp-rattle" {
+    location "Lapis Labyrinth"
+    kind "alarm"
+    difficulty 350
+    describe "Iron rings on a cord across the foot of the ramp, where the wind covers every other sound."
+}
+
+trap "lapis-ramp-snare" {
+    location "Lapis Labyrinth"
+    kind "snare"
+    difficulty 350
+    describe "A herder's noose left set behind the first horned pillar."
+}
+
+trap "blue-ramp-open-edge" {
+    location "Blue Ramp Approach"
+    kind "pit"
+    difficulty 400
+    describe "A slab of the ramp's outer edge that tips toward the drop."
+}
+
+trap "blue-ramp-dart-seam" {
+    location "Blue Ramp Approach"
+    kind "dart"
+    difficulty 450
+    describe "A seam between two worn steps, and a row of holes in the blue vein above it."
+}
+
+trap "gallery-horn-wire" {
+    location "Horned Gallery"
+    kind "alarm"
+    difficulty 450
+    describe "A wire between two of the paired horns, strung with rings that double in the echo."
+}
+
+trap "gallery-dart-niche" {
+    location "Horned Gallery"
+    kind "dart"
+    difficulty 500
+    describe "The floor of the low niche behind the third horn pair, which is not there to be hidden in."
+}
+
+trap "wind-shaft-loose-step" {
+    location "Wind Shaft Stairs"
+    kind "pit"
+    difficulty 500
+    describe "A step of the winding stair that stays up until a gust and a foot come on it together."
+}
+
+trap "wind-shaft-dust-vent" {
+    location "Wind Shaft Stairs"
+    kind "gas"
+    difficulty 500
+    describe "A vent the gusts drive red dust and worse through, into the face of whoever is climbing."
+}
+
+trap "ring-court-snare" {
+    location "Ring Court"
+    kind "snare"
+    difficulty 550
+    describe "One of the thrown iron rings, half buried, with a chain under the dust."
+}
+
+trap "ring-court-rattle" {
+    location "Ring Court"
+    kind "alarm"
+    difficulty 550
+    describe "Rings hung in the horn grooves of the east pillars, where the dust devils will not ring them."
+}
+
+trap "throne-approach-pit" {
+    location "Throne Approach"
+    kind "pit"
+    difficulty 600
+    describe "A flight of the dark stair cut hollow and left for iron boots."
+}
+
+trap "throne-approach-dart" {
+    location "Throne Approach"
+    kind "dart"
+    difficulty 600
+    describe "A hoof-scored flag before the last flight that rings like the others and is not like them."
+}
+
+hidden-room "herders-straw-hollow" {
+    location "Lapis Labyrinth"
+    difficulty 1150
+    describe "A hollow behind the first horned pillar with dry straw and a water jar, where herders waited out a patrol."
+    rest
+}
+
+hidden-room "rope-cache" {
+    location "Blue Ramp Approach"
+    difficulty 1200
+    describe "A cracked slab halfway up that lifts on a shallow hole, where climbers left what they would need coming down."
+    cache col=700
+}
+
+hidden-room "ring-court-crawlspace" {
+    location "Ring Court"
+    difficulty 1300
+    describe "A loose pillar base on the east side that turns on a crawlspace. Something has made it a den."
+    lair "Taurus Ironguard" count=2
+}
+
+hidden-room "bandage-shelf" {
+    location "Throne Approach"
+    difficulty 1300
+    describe "A blind turn below the last flight with a shelf of old bandages and horn shavings, where wounded climbers once bound themselves."
+    rest
+}
+
+chance-at "Redstone Gully" {
+    happens "collapsed-passage" odds=25
+    happens "spring" odds=20
+}
+
+chance-at "Hornet Cave" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Lapis Labyrinth" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Blue Ramp Approach" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Horned Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "spring" odds=30
+}
+
+chance-at "Wind Shaft Stairs" {
+    happens "collapsed-passage" odds=50
+}
+
+chance-at "Ring Court" {
+    happens "cache" odds=30
+    happens "wounded-stranger" odds=40
+}
+
+chance-at "Throne Approach" {
+    happens "met-in-the-dark" odds=60
+    happens "spring" odds=30
+}

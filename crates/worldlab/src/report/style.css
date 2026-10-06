@@ -408,6 +408,11 @@ main > section > p + p { margin-top: var(--space-4); }
 .chip.work { --c-battle: var(--k-lore); }
 .chip.work::before { content: "✦"; color: currentColor; }
 .modal[data-kind="work"] .modal-head { box-shadow: inset 0 -2px 0 var(--k-lore); }
+/* An expedition chip opens one outing beyond a safe place: a fight chip with a road
+   for a sword, coloured by how the outing ended. */
+.chip.outing::before { content: "➤"; }
+.modal[data-kind="expedition"] .modal-head { box-shadow: inset 0 -2px 0 var(--result, var(--line-strong)); }
+.modal[data-kind="expedition"] .story .fights { display: inline-flex; margin: 0 0 0 var(--space-2); }
 /* The page's list of them: a day, what the chronicle says, and the chip. */
 .works-note { color: var(--text-muted); font-size: var(--text-sm); }
 .worklist { list-style: none; padding: 0; border-top: 1px solid var(--line); }

@@ -13,7 +13,7 @@ use std::ops::Range;
 use a2_analysis::{biography::BiographyIndex,character,history,scales};
 use a2_analysis::told::{Entity,Mentioned,Rule};
 use a2_base::fixed::mul_div;
-use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,LotId,MonsterId,PlayerId};
+use a2_base::ids::{BossId,EventId,ExpeditionId,FightId,ItemId,ItemKindId,LocationId,LotId,MonsterId,PlayerId};
 use a2_content::runtime::ScaleName;
 use a2_sim::bridge::FightRecord;
 use a2_sim::state::Life;
@@ -39,7 +39,9 @@ pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(
     /// One death, and the chain that led to it.
     Death(PlayerId),
     /// A fact of note, and how it went from hand to hand.
-    Fact(a2_sim::state::FactKey)}
+    Fact(a2_sim::state::FactKey),
+    /// One group's outing beyond a safe place, of those the run holds.
+    Expedition(ExpeditionId)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -58,7 +60,7 @@ impl Ref {
         match self {
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
-            Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),
+            Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),Self::Expedition(id)=>format!("x{}",id.0),
             Self::Company(id)=>format!("c{}",id.0),Self::Household(id)=>format!("h{}",id.0),Self::Raid(id)=>format!("r{}",id.0),
             Self::Why(id)=>format!("y{}",id.0),Self::Death(id)=>format!("d{}",id.0),
             Self::Fact(key)=>format!("f{}x{}x{}",key.kind.0,key.a,key.b),
@@ -243,6 +245,7 @@ impl<'a> Ctx<'a> {
             Ref::Why(_)=>format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"why\">{label}</a>"),
             Ref::Death(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">{label}</a>"),
             Ref::Work(id)=>format!("<a class=\"chip work\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
+            Ref::Expedition(id)=>format!("<a class=\"chip outing\" data-ref=\"{key}\" data-kind=\"expedition\" data-result=\"{}\">{label}</a>",self.expedition_result(id)),
             // A term is mentioned far more often than anything else, so its link carries the
             // key and little more: the key's first word is what the stylesheet tints it by.
             // A technique also says where it stands, so that a skill does not read like a plain cut.
@@ -281,6 +284,7 @@ impl<'a> Ctx<'a> {
             Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>self.group_label(target),
             Ref::Why(_)|Ref::Death(_)=>self.why_label(target),
             Ref::Fact(key)=>self.fact_name(key),
+            Ref::Expedition(id)=>self.expedition_label(id),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
@@ -360,6 +364,7 @@ impl<'a> Ctx<'a> {
             Ref::Why(id)=>self.why_sheet(id),
             Ref::Death(id)=>self.death_sheet(id),
             Ref::Fact(key)=>self.fact_sheet(key),
+            Ref::Expedition(id)=>self.expedition_sheet(id),
         }
     }
 
@@ -531,12 +536,14 @@ impl<'a> Ctx<'a> {
             for (index,line) in life.iter().enumerate() {
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
                 let why=self.why_link(id,line);
-                write!(body,"<li data-told=\"{index}\"><span class=\"day\">{days}</span>{}{}{}</li>",self.told(&line.text,&line.mentions),if why.is_empty() {String::new()} else {format!(" {why}")},self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)).expect("string write");
+                write!(body,"<li data-told=\"{index}\"><span class=\"day\">{days}</span>{}{}{}</li>",self.told(&line.text,&line.mentions),if why.is_empty() {String::new()} else {format!(" {why}")},self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)+&self.expedition_chips(&line.evidence)).expect("string write");
             }
             body.push_str("</ol>");
         }
         let works=self.works_of(id);
         if !works.is_empty() {write!(body,"<h3>Notable works</h3>{works}").expect("string write");}
+        let outings=self.expeditions_of(id);
+        if !outings.is_empty() {write!(body,"<h3>Expeditions</h3>{outings}").expect("string write");}
         body.push_str(&self.things_of(id));
         // Only what is wielded or worn: a weapon, armor and any made part. Whatever else a
         // player owns is not equipment until it is put on.
@@ -638,7 +645,7 @@ impl<'a> Ctx<'a> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact"}
+    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

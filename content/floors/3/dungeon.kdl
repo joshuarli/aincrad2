@@ -1,0 +1,135 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 3: the spiders' glade in the open
+// country, and the six levels of the Mist Labyrinth under the great tree.
+
+trap "glade-web-snare" {
+    location "Spider Glade"
+    kind "snare"
+    difficulty 400
+    describe "A sheet of web laid flat under fallen leaves, anchored to the roots on either side."
+}
+
+trap "mist-gate-chime" {
+    location "Mist Labyrinth"
+    kind "alarm"
+    difficulty 450
+    describe "Glass chimes hung in the fog where the first passage forks, too fine to see until they move."
+}
+
+trap "mist-gate-root-snare" {
+    location "Mist Labyrinth"
+    kind "snare"
+    difficulty 450
+    describe "A living root trained into a loop across the path, which closes."
+}
+
+trap "fogbound-false-step" {
+    location "Fogbound Ascent"
+    kind "pit"
+    difficulty 500
+    describe "A tread of the ascent that is fog over nothing."
+}
+
+trap "fogbound-spore-vent" {
+    location "Fogbound Ascent"
+    kind "gas"
+    difficulty 500
+    describe "A shelf fungus by the hand-hold that bursts when it is leaned on."
+}
+
+trap "root-hall-dart-knot" {
+    location "Root Hall"
+    kind "dart"
+    difficulty 550
+    describe "A knot in the great root that gives under a hand, and thorns set in the root opposite."
+}
+
+trap "chapel-bell-wire" {
+    location "Frontier Chapel"
+    kind "alarm"
+    difficulty 600
+    describe "A hair-fine wire from the chapel's door to its one cracked bell."
+}
+
+trap "belfry-web-snare" {
+    location "Webbed Belfry"
+    kind "snare"
+    difficulty 600
+    describe "The bell rope, which is not rope any more."
+}
+
+trap "belfry-rot-vent" {
+    location "Webbed Belfry"
+    kind "gas"
+    difficulty 650
+    describe "Old egg sacs packed under the belfry floor, dry enough to go up as dust."
+}
+
+trap "sanctum-stair-pit" {
+    location "Sanctum Stair"
+    kind "pit"
+    difficulty 700
+    describe "A landing of woven roots that someone has cut most of the way through."
+}
+
+trap "sanctum-stair-dart" {
+    location "Sanctum Stair"
+    kind "dart"
+    difficulty 700
+    describe "Thorn slots in both walls of the last turn, worked by a tread between them."
+}
+
+hidden-room "root-cellar" {
+    location "Root Hall"
+    difficulty 1250
+    describe "A hollow under the great root, dry and out of the fog, with room for six to lie down."
+    rest
+}
+
+hidden-room "vestry" {
+    location "Frontier Chapel"
+    difficulty 1300
+    describe "The chapel's vestry, behind a panel the damp has swollen shut. Whoever kept it left their offerings."
+    cache col=1100
+}
+
+hidden-room "sentinels-post" {
+    location "Sanctum Stair"
+    difficulty 1400
+    describe "A watch post grown over with bark beside the stair. It is manned."
+    lair "Dark Elf Sentinel" count=2
+}
+
+chance-at "Spider Glade" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Mist Labyrinth" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Fogbound Ascent" {
+    happens "spring" odds=40
+}
+
+chance-at "Root Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Frontier Chapel" {
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chance-at "Webbed Belfry" {
+    happens "collapsed-passage" odds=50
+}
+
+chance-at "Sanctum Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=40
+}

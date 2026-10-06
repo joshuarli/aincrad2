@@ -204,6 +204,8 @@ impl<'a> Ctx<'a> {
         let last=rows.iter().find(|row|row.last_blow).map_or_else(||"No one fell to a blow".to_owned(),|row|self.combatant(fight,&rows,row));
         let facts=Facts::default().add("Length",format!("{} {}",outcome.duration,self.mention_as(Rule::Concept(a2_battle_text::Concept::Tick),"ticks")))
             .add(self.mention_as(Word::LastBlow,"Last blow"),last);
+        // The outing it was fought on, where the run still holds it.
+        let facts=match fight.expedition.filter(|id|saved.world.expedition(*id).is_some()) {Some(id)=>facts.add("Fought on",self.mention(Ref::Expedition(id))),None=>facts};
         out.push_str(&facts.html("totals"));
         out.push_str(&self.fight_rewards(fight));
         let mut damage_values:Vec<i64>=rows.iter().flat_map(|row|[row.dealt,row.taken]).filter(|value|*value>0).collect();damage_values.sort_unstable();
@@ -227,7 +229,7 @@ impl<'a> Ctx<'a> {
         }
         out.push_str("</section>");out
     }
-    fn fight_rewards(&self,fight:&FightRecord)->String {
+    pub(super) fn fight_rewards(&self,fight:&FightRecord)->String {
         let mut out=String::from("<div class=\"reward-summary\" data-rewards><h3>XP and loot</h3>");
         if fight.rewards.is_empty() {
             out.push_str("<p class=\"empty\">No XP or loot was awarded.</p>");

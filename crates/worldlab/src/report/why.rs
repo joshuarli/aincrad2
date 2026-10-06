@@ -179,10 +179,13 @@ impl<'a> Ctx<'a> {
         body.push_str("<h3>The chain, backwards from the last blow</h3><ol class=\"story\">");
         let step=|body:&mut String,head:&str,said:String|write!(body,"<li><span class=\"day\">{head}</span>{said}</li>").expect("string write");
         // The fight.
+        // The outing they died on tells what led up to the fight and what came of it, where the run still holds it.
+        let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event))
+            .map_or(String::new(),|outing|format!(" The outing they were on: <span class=\"fights\">{}</span>",self.mention(Ref::Expedition(outing.id))));
         step(&mut body,"The fight",match story.fight {
             Some(fight)=>format!("The run kept it. <span class=\"fights\">{}</span>",self.mention(Ref::Fight(fight))),
             None=>"The run did not keep this fight blow by blow: it keeps the fights it weighs most, and every attempt on a boss.".to_owned(),
-        });
+        }+&outing);
         // Who was with them.
         step(&mut body,"Who was with them",if story.with.is_empty() {"Nobody: they were alone.".to_owned()} else {
             story.with.iter().map(|(other,did)|format!("{} {}",self.mention(Ref::Player(*other)),match did {Did::Fled=>"left the fight while it was going",Did::LeftThem=>"ran and left them on the ground",Did::Fell=>"died in it too",Did::Stood=>"was there to the end and lived"})).collect::<Vec<_>>().join("; ")+"."

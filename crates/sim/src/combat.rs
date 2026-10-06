@@ -135,6 +135,10 @@ impl World {
         let hunted=match met {Met::Monsters {monster,count}=>Some((monster,count,self.content.monsters[monster.index()].clone())),Met::Boss(_)=>None};
         let event_start=self.chronicle.len();
         let party=self.living_members(members);
+        // The outings this fight belongs to are the ones its people are on as it begins: a fight's dead are off theirs before it is logged.
+        let outings=self.outings_entering(&party);
+        let remedies_before:u32=party.iter().map(|id|u32::from(self.players[id.index()].episode_remedies)).sum();
+        let mut harm_done=0u32;
         let levels:Vec<_>=party.iter().map(|&id|(id,self.players[id.index()].body.level)).collect();
         let party_size=u16::try_from(party.len()).expect("party fits population limit");
         // A boss is not an encounter of a level: it is left out of what the floor's fights are calibrated by.
@@ -205,6 +209,7 @@ impl World {
             self.practise_families(id,&carry.proficiency);
             let player=&mut self.players[id.index()];
             player.episode_damage=player.episode_damage.checked_add(aftermath.harm).expect("episode damage fits");
+            harm_done=harm_done.saturating_add(aftermath.harm);
             player.body.hp=aftermath.hp;
             if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
             if !carry.alive {continue;}
@@ -363,7 +368,11 @@ impl World {
             Met::Monsters {monster,count}=>(monster,count,None,significance),
             Met::Boss(boss)=>(self.content.bosses[boss.index()].sentinel,1,Some(boss),significance.max(weights.raid.max(1))),
         };
-        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
+        let remedies=u16::try_from(party.iter().map(|id|u32::from(self.players[id.index()].episode_remedies)).sum::<u32>().saturating_sub(remedies_before)).unwrap_or(u16::MAX);
+        let (xp,col)=rewards.iter().fold((0u32,0u32),|(xp,col),reward|(xp.saturating_add(reward.xp),col.saturating_add(reward.col)));
+        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,expedition:outings.first().map(|(id,_)|*id),monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
+        let kept=self.fights.iter().any(|kept|kept.id==fight);
+        self.expedition_fought(&outings,crate::expedition::Fought {fight,place:location,monster,count,boss,result,harm:harm_done,remedies,xp,col,kept});
         let fought=Fought {won,broke_off:!won&&!survivors.is_empty()};
         Engaged {fought,outcome:boss.map(|_|Box::new(outcome)),party}
     }
@@ -442,6 +451,8 @@ impl World {
         let commitments:Vec<_>=self.commitments.iter().filter(|c|matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
         for cid in commitments {let signup=matches!(self.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
         self.life_death(id);
+        // Last, so that everything their death set going is told as part of the outing they died on.
+        self.expedition_lost(id);
     }
 }
 
@@ -939,6 +950,12 @@ pub(crate) mod tests {
         assert_eq!(world.fights.len(),limit);assert!(world.fights.iter().all(|fight|fight.id!=FightId(0)),"the oldest of the least significant made room");
         assert!(world.fights.iter().any(|fight|fight.id==FightId(1001))&&world.fights.iter().any(|fight|fight.id==FightId(1)));
         assert!(world.fights.windows(2).all(|pair|pair[0].id<pair[1].id));
+        // The fight a boss fell in weighs less than a death and is kept all the same, however many deaths follow it.
+        let mut fall=record(2000,1);fall.boss=Some(BossId(0));fall.result=FightResult::Won;
+        world.retain_fight(fall);
+        for id in 0..u32::try_from(limit).unwrap()*2 {world.retain_fight(record(3000+id,1000));}
+        assert_eq!(world.fights.len(),limit);assert!(world.fights.iter().any(|fight|fight.id==FightId(2000)));
+        assert!(world.fights.iter().all(|fight|fight.id==FightId(2000)||fight.significance==1000));
     }
 
     #[test]
@@ -1233,7 +1250,7 @@ pub(crate) mod tests {
     }
 
     fn attribution_episode(world:&mut World,action:a2_protocol::Action) {
-        for player in &mut world.players {player.activity=Some(Activity {id:EpisodeId(0),action:action.clone(),started:SimTime::ZERO,ends:SimTime(60),attribution:EpisodeAttribution::default()});}
+        for player in &mut world.players {player.activity=Some(Activity {id:EpisodeId(0),action:action.clone(),started:SimTime::ZERO,ends:SimTime(60),attribution:EpisodeAttribution::default(),expedition:None});}
     }
 
     #[test]

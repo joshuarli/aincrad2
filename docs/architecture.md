@@ -274,6 +274,90 @@ in to for `dry-days-to-clear` days is dropped; otherwise one at or above
 `dependence-at` that was not given in to on the day just ended or today puts its
 `without` condition on the person.
 
+### Expeditions
+
+An `Expedition` (`crates/sim/src/expedition.rs`) is one group's outing beyond a safe
+place: it begins when a group starts walking from a safe place to one that is not
+(`start_action`), and ends when the last of its people is standing in a safe place or
+dead. It is the one record of "what happened on that trip": a chronicle event, a kept
+fight, an action and a person each carry `expedition: Option<ExpeditionId>`, stamped
+where they are made (`World::record`, the end of `engage`, `start_action`).
+
+- **While it is out** it is whole: when it set out, where from, the furthest place it
+  got to and how many labyrinth levels down, its leader, what it set out as (`Band`:
+  alone, a party, a raid against a boss), its members and its lost, how it would end if
+  it turned for home now (`Ending`: home, turned back and why, fled, wiped out, a boss
+  fell), a fixed `Tally` (fights by outcome, harm, remedies, experience and col, chests,
+  finds, traps, chance events, wounds, things left behind, places first stood in), and
+  its `Detail`: each place it came to with the minute, and an ordered log. A fight's
+  line carries its `FightId`, what was met and how many, the result, harm, remedies,
+  experience and col, because most fights are not kept; every other line is a `Mark`
+  and the `EventId` of the chronicle event that holds the rest. `World::record` writes
+  those lines by chronicle kind, so nothing that happens out there needs a hook of its
+  own. A fight's line stands before the lines of what it caused. A log holds at most
+  `log-entries` lines and counts what it had no room for.
+- **When it ends** it is counted in `World::outings` (`OutingCounts`: how many, by
+  size, depth and ending, with their fights, dead, minutes and col) and weighed: the
+  `expeditions` block's weights times what it had (someone lost, a raid, a boss fallen,
+  a kept fight, a find, a trap, a chance event, a chest, each level of depth).
+- **One that weighs nothing** (a walk between towns, an hour's hunting in the fields)
+  is then its count and no more. Its chronicle events still carry its id, which is
+  what groups them.
+- **Of the rest**, the `kept` heaviest keep their record without the detail (136 B and
+  4 B a member), and the `told` heaviest of those keep the detail as well. Among
+  equals the oldest goes first. `World::expeditions` is ascending by id and holds
+  exactly these and the ones that are out; `World::told` lists the ones with a log.
+
+`World::expedition` finds one by id, if the run still holds it; `expeditions_of_raid`,
+`expedition_of_fight` and `expedition_of_event` find them by what they held. A group
+that parts while out stays one expedition until each of them is home; two groups that
+meet out there stay two, and a fight they share is in both logs and names the first's.
+The fight a boss fell in is never dropped from the kept fights, so a raid's sheet can
+always open it.
+
+### Traps, hidden rooms and chance
+
+`crates/sim/src/dungeon.rs` is what a wild place has waiting beyond its creatures. All
+of it is from content (`rules/world/dungeon.kdl` for the kinds and the numbers,
+`floors/<n>/dungeon.kdl` for what is where), and none of it is a new verb: it happens
+to a group through the two things people already do in a place.
+
+- **Walking in** (the end of a `travel` into a wild place, `World::walk_into`). Each
+  armed trap of the place is noticed or sprung, in the order of the trap table: the odds
+  of noticing are the best searching reach in the group plus `notice walking=`, less the
+  trap's difficulty. A trap noticed is gone round. Then chance: at most one of the
+  chance events the place lists happens, the first whose odds come up.
+- **Searching** (the end of an `explore` that was not driven off,
+  `World::search_dungeon`). The same traps at `notice searching=`, and one that is
+  noticed is made safe by whoever in the group has the reach its kind asks, for
+  `rearm-minutes`. Then each hidden room off the place is looked for as a hidden way
+  is: the best reach plus 1000, less its difficulty.
+
+A trap sprung does what its kind says to one of the group: hit points, fatigue, a
+condition, an ordinary wound (made by `trap_wound` exactly as a fight's aftermath makes
+one, so medicine dresses it and it can go bad), and for an alarm one more fight with
+the place's creatures. A death is laid to the trap (`DEATH_TRAP` as the death's value,
+the springing as its reason). A hidden room holds nothing, a cache (there once), a rest
+(there every time) or a lair (cleared once). The chance events are a hurt party (tended
+only if someone has given a slot to first aid), a fallen passage, a spring, a cache, and
+another group met in the dark, which is two real groups standing in one place telling
+each other what they hold of its traps and rooms.
+
+**Where a trap or a room is, is a fact** (`trap-set`, `hidden-room`, each about its own
+kind of thing, with a truth function and a price). Everyone there when one is noticed,
+sprung or found holds it as observed; it is told, sold and written into guides by the
+machinery every other fact uses; and a trap someone in a group holds to be set is
+looked for and found, so that knowing is worth what it cost. Deciding how to meet a
+dungeon is therefore deciding with what one believes: explore before walking on, or
+buy what someone else saw.
+
+State: `World::traps` and `World::rooms`, 12 B for each trap and 16 B for each room
+of the pack. Random draws are `RngTag::Trap`, `Room` and `Chance`, keyed by episode and
+by the trap, room or place. A trap's or a lair's fight takes its place among an
+episode's fights past every encounter an hour's hunting can hold, so it resolves the
+same whoever else fought that hour, and stops for someone who fights by hand as any
+other does.
+
 ### Collections rules
 
 - Entity tables: `Vec<T>` indexed by ID. IDs are never reused.
@@ -514,6 +598,7 @@ element size plus nested owned allocations.
 | Followed lots | `Larder.lots`: a vector of `LotHeld` (a lot and how many of it the pantry holds), 8 B each, at most 12: 96 B of backing plus the 24 B handle inline. The world keeps one 20 B `Lot` for each count it follows (kind, grade, count, the event that tells its making or its catch, and the lot its main ingredient was taken from). Kept for the telling: no rule reads it and no view shows it |
 | Day marks | `Vec<DayMark>`: 8 B each (the day, the level, the states held and the purse), one for each day a person was asked what to do on, with room taken 32 marks at a time: 2,920 B after a year of days, plus the 24 B handle inline |
 | Home and leisure | `Home { dwelling, heir }` is 12 B inline with no heap. `Leisure` holds nothing yet |
+| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Player` is 3,064 B and `Activity` 96 B with them. The expedition itself is world-owned |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
 Measured with pinned `nightly-2026-09-15` (`rustc 1.100.0-nightly`,
@@ -549,6 +634,16 @@ World-owned state is counted in the same bound but not per player:
   applied by the world afterward. A boss attempt is a kept fight like any other, and its setup also
   carries the script that brings the boss through its phases. Kept fights are passive,
   are hashed with the world, and never reach a controller.
+- **Expeditions.** Bounded by the pack's `expeditions` block, whatever the length of
+  the run. Each outing that is out, and each of at most `kept` (2,000 shipped) ended
+  ones, is a 136 B record with 4 B for each member and again for each lost. While it
+  is out, and afterwards for at most `told` (96 shipped) of them, 56 B more plus 8 B
+  for each place it came to and 36 B for each log line, at most `log-entries` (400
+  shipped): 14.4 KB for a full log. Every other ended outing costs nothing: it is in
+  the 88 B of `OutingCounts`. At the shipped bounds that is under 300 KB of records and
+  under 1.4 MB of logs if every log were full; seed 1 at day 116 holds 313 KB, 1.6 KB
+  a player, for 24,926 outings begun. Passive, hashed with the world, never shown to a
+  controller.
 - **The battle pack.** 285 KB as compiled from `content` (2.9 KB per player at 100
   players), counted by `BattlePack::memory_bytes`.
 - **Combat metrics.** Two ordered maps (72 B inline): encounter bands keyed by
@@ -590,7 +685,7 @@ from the normal build.
 
 **Chronicle.** Chronicle storage is measured separately against **< 2 KB per player
 per sim-day**, using the serialized events (`chronicle_bytes_per_player_day`; seed 1
-is 874 B).
+is 874 B). An event's `expedition` is one byte when it has none and two to four when it has one, as a varint behind its tag.
 
 ## 12. Modules
 

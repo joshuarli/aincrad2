@@ -89,8 +89,10 @@ pub fn stays(world:&World,content:&Content)->Vec<Vec<Stay>> {
                 let last=life.last_mut().expect("a life begins somewhere");
                 if last.place==event.location {continue;}
                 last.to=event.time;
-                // Leaving the first place in the first minute leaves no stay there to tell.
-                if last.to==last.from {life.pop();}
+                // A place left in the minute it was come to leaves no stay there to tell: the first
+                // place in the first minute, or one that someone came to as the company they joined
+                // there walked on. Back where they were before it, that stay goes on.
+                if last.to==last.from {life.pop();if life.last().is_some_and(|before|before.place==event.location) {continue;}}
                 life.push(Stay {place:event.location,from:event.time,to:event.time});
             }
         }
@@ -141,6 +143,20 @@ mod tests {
 mod run_tests {
     use super::*;
     use crate::test_run::twelve_days;
+
+    #[test]
+    fn coming_back_in_the_same_minute_continues_the_previous_stay() {
+        let (content,run)=twelve_days();
+        let mut world=run.clone();
+        let origin=content.population.start;
+        let elsewhere=content.locations.iter().find(|place|place.id!=origin).unwrap().id;
+        let kind=content.runtime.chronicle(a2_content::runtime::ChronicleName::TravelArrived).unwrap();
+        world.time=SimTime(300);world.players[0].life=Life::Alive;
+        world.chronicle=[(100,elsewhere),(100,origin),(200,elsewhere)].into_iter().enumerate().map(|(id,(time,location))|a2_sim::state::ChronicleEvent {
+            id:EventId(u32::try_from(id).unwrap()),time:SimTime(time),kind,actors:vec![PlayerId(0)],location,reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,
+        }).collect();
+        assert_eq!(stays(&world,content)[0],vec![Stay {place:origin,from:SimTime::ZERO,to:SimTime(200)},Stay {place:elsewhere,from:SimTime(200),to:SimTime(300)}]);
+    }
 
     #[test]
     fn each_life_is_stays_end_to_end_that_finish_where_the_world_has_the_person() {

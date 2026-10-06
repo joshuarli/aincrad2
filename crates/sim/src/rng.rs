@@ -36,6 +36,12 @@ pub enum RngTag {
     Infection = 20,
     /// What foraging turns up, per person and episode.
     Forage = 21,
+    /// Whether a trap is noticed and whom it takes, per episode and trap.
+    Trap = 22,
+    /// Whether a hidden room is found, per person and episode and room.
+    Room = 23,
+    /// What happens to a group coming into a place, per episode and place.
+    Chance = 24,
 }
 
 /// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.

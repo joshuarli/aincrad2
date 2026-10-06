@@ -14,7 +14,7 @@ const QUALITY:[&str;5]=["crude","rough","sound","good","fine"];
 
 /// What a death that no fight ended is counted as having been caused by.
 pub(crate) fn death_cause(value:i32)->Option<&'static str> {
-    match value {DEATH_BLED_OUT=>Some("bled-out"),DEATH_INFECTION=>Some("infection"),_=>None}
+    match value {DEATH_BLED_OUT=>Some("bled-out"),DEATH_INFECTION=>Some("infection"),a2_sim::dungeon::DEATH_TRAP=>Some("trap"),_=>None}
 }
 
 /// Writes `medicine.*`. Nothing is written for a pack with no medicine.

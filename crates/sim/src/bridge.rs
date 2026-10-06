@@ -63,6 +63,8 @@ pub struct Links {
     /// by: one more than its place among the pack's fouls, 0 for nothing.
     pub monster_foul:Vec<u8>,
     pub boss_foul:Vec<u8>,
+    /// For each kind of trap, in the order of the kinds, the part of a person's body and the wound its kind leaves there, if it leaves one.
+    pub trap_wounds:Vec<Option<(u8,u8)>>,
 }
 
 impl Links {
@@ -76,7 +78,11 @@ impl Links {
             content.traits.iter().filter(|def|matches!(&def.about,a2_content::TraitAbout::Feared(feared) if feared.creatures.iter().any(carries))).map(|def|def.id).collect()
         };
         let monsters:Vec<Option<SpeciesId>>=content.monsters.iter().map(|monster|species(&monster.name)).collect();
+        // A trap's wound is named as the battle rules name a part of a person and a wound.
+        let person=battle.bridge.as_ref().map(|bridge|&battle.bodies[battle.species[bridge.player_species.index()].body.index()]);
+        let trap_wound=|names:&Option<(String,String)>|{let (part,wound)=names.as_ref()?;Some((u8::try_from(person?.parts.iter().position(|def|def.name==*part)?).ok()?,u8::try_from(battle.wounds.iter().position(|def|def.name==*wound)?).ok()?))};
         Links {
+            trap_wounds:a2_content::TrapKind::ALL.iter().map(|kind|content.trap_kind(*kind).and_then(|def|trap_wound(&def.wound))).collect(),
             monster_foul:monsters.iter().map(|species|crate::life::medicine::creature_foul(content,battle,*species)).collect(),
             boss_foul:content.bosses.iter().map(|boss|crate::life::medicine::creature_foul(content,battle,battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map(|mapped|mapped.species))).collect(),
             poisoners:crate::life::apothecary::poisoners(content,battle,&monsters),
@@ -197,7 +203,9 @@ pub enum FightResult {Won,Fled,Defeated,Stalemate}
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct FightRecord {
     pub id:FightId,pub time:SimTime,pub episode:EpisodeId,pub encounter_index:u16,
-    pub location:LocationId,pub raid:Option<RaidId>,pub monster:MonsterId,pub count:u16,
+    pub location:LocationId,pub raid:Option<RaidId>,
+    /// The expedition it was fought on: none for a fight between two people in a safe place.
+    pub expedition:Option<ExpeditionId>,pub monster:MonsterId,pub count:u16,
     /// The boss this was an attempt on. `monster` is then its sentinel and `count` the boss alone.
     pub boss:Option<BossId>,
     /// The party's combatants, in actor order.
@@ -499,7 +507,7 @@ impl World {
             let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes fit");
             // The result is the first of the two's: they landed the blow, or broke off, or neither did.
             let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
-            self.retain_fight(FightRecord {id,time:self.time,episode,encounter_index:0,location,raid:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
+            self.retain_fight(FightRecord {id,time:self.time,episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
         }
         Some(crate::life::leisure::Bout {winner,fight:(kept&&self.fights.iter().any(|fight|fight.id==id)).then_some(id)})
     }
@@ -507,11 +515,13 @@ impl World {
     pub fn fight_for_event(&self,event:EventId)->Option<&FightRecord> {self.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok())}
 
     /// Keeps a fight if it matters, and makes room by dropping what matters least (the oldest first).
+    /// The fight a boss fell in never makes room: there is one for each boss, and it is the fight its floor is told by.
     pub(crate) fn retain_fight(&mut self,record:FightRecord) {
         if record.significance==0 {return;}
         self.fights.push(record);
         if self.fights.len()>usize::from(self.bridge().retained_fights) {
-            let least=self.fights.iter().enumerate().min_by_key(|(_,fight)|(fight.significance,fight.id)).map(|(index,_)|index).expect("fights are kept");
+            let fall=|fight:&FightRecord|fight.boss.is_some()&&fight.result==FightResult::Won;
+            let least=self.fights.iter().enumerate().min_by_key(|(_,fight)|(fall(fight),fight.significance,fight.id)).map(|(index,_)|index).expect("fights are kept");
             self.fights.remove(least);
         }
     }

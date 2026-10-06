@@ -1,8 +1,10 @@
 # Expeditions: a party's run as one record
 
-Status: **designed, not built.** The owner asked for dungeon raids in the history page
-with a summary and a linked event log, and for dungeon runs with traps, hidden rooms and
-chance events. This is the design to build from.
+Status: **built.** The owner asked for dungeon raids in the history page with a summary
+and a linked event log, and for dungeon runs with traps, hidden rooms and chance events.
+This is the design it was built from; where the build differs it says so. What is
+there now is described in [architecture.md §3](architecture.md#expeditions) (the record)
+and [worldlab.md §9](worldlab.md#notable-expeditions) (the sheet).
 
 ## What is wrong today
 
@@ -21,6 +23,12 @@ member is home or dead.
   and end, origin, deepest place, leader, company (alone, a party, or a raid against a
   boss), members, the lost, how it ended (home, turned back and why, fled, wiped out, the
   boss fell), and a fixed tally.
+  *As built:* 136 B and 4 B a member, and not for every outing. Two hundred people make
+  about 25,000 outings in 116 days, most of them walks between towns and an hour in the
+  fields; kept whole, their headers alone were 17 KB a player and growing with the days,
+  against a budget of 128 KB a player. So an ended outing that weighs nothing is counted
+  (`OutingCounts`) and dropped, and of the rest a budget in content (`kept`) keep their
+  headers. Its chronicle events still carry its id.
 - **Kept while open, and afterwards only for the ones worth telling** (ranked as kept
   fights are, with a budget in content): the path, and an ordered typed log. A fight entry
   carries its `FightId`, what was met and how many, the result, harm, remedies, experience
@@ -46,6 +54,15 @@ member is home or dead.
   it was right, the march and the aftermath.
 
 ## After the record
+
+*As built:* [architecture.md §3](architecture.md#traps-hidden-rooms-and-chance). No
+verb was added. A dungeon is met through `travel` (walk in: traps noticed in passing
+or sprung, and what chance brings) and `explore` (search: traps looked for and made
+safe, rooms found), and decided on through what a person holds: a trap believed to be
+set is found. Four of the five chance events are things that happen to a group and
+not offers one person makes another, so they are not storylets; the fifth, two groups
+met in the dark, is resolved the same way for both groups at once.
+
 
 Traps (pit, dart, snare, alarm, gas: what notices each, what disarms it, what it does),
 hidden rooms, and a few chance events, from content tables per place, noticed and decided

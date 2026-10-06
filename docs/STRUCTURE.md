@@ -145,12 +145,12 @@ Current versions:
 | Constant | Value | Defined in |
 |---|---|---|
 | `PROTOCOL_VERSION` | 20 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 24 | `crates/content/src/lib.rs` |
+| `PACK_FORMAT` | 31 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 30 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 7 | `crates/worldlab/src/storage.rs` |
+| `SAVE_FORMAT` | 32 | `crates/sim/src/world.rs` |
+| `RUN_FORMAT` | 8 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Bump a version on every change that

@@ -156,6 +156,8 @@ impl World {
             FactType::Water=>index.is_some_and(|i|i<self.content.waters.len()),
             FactType::Stock=>index.is_some_and(|i|i<a2_base::Stock::ALL.len()),
             FactType::Chest=>index.is_some_and(|i|i<self.content.chests.len()),
+            FactType::Trap=>index.is_some_and(|i|i<self.content.traps.len()),
+            FactType::Room=>index.is_some_and(|i|i<self.content.hidden_rooms.len()),
             FactType::Dwelling=>index.is_some_and(|i|i<self.content.dwellings.len()),
             FactType::Player=>index.is_some_and(|i|i<self.players.len()),
             FactType::Skill=>index.is_some_and(|i|i<self.content.skills.len()),
@@ -251,10 +253,12 @@ impl World {
         if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
         let members=self.group_members(id);
-        if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {for &member in &members {self.departed(member);self.departed_with_kit(member);}}
+        if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {for &member in &members {self.departed(member);self.departed_with_kit(member);}self.begin_expedition(id,&members,location);}
+        // Anyone still counted out who stands in a safe place and is not leaving it is home.
+        else if safe {for &member in &members {self.expedition_home(member);}}
         for member in &members {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default()});}
+            let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
     }
@@ -325,12 +329,25 @@ impl World {
         let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         match activity.action.clone(){
-            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));return self.finish_episode(id,activity,minutes,wins,before);}}for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}self.record(ChronicleName::TravelArrived,members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));self.arrive(&members,to);},
+            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));
+                // Driven back before they were out of a safe place: that is the whole of the outing.
+                if self.content.locations[location.index()].safe {for &member in &members {self.expedition_home(member);}}
+                return self.finish_episode(id,activity,minutes,wins,before);}}
+                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record(ChronicleName::TravelArrived,members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));self.arrive(&members,to);
+                self.expedition_arrived(&members,to);
+                // Coming to a wild place one of them had never stood in is told as that.
+                if first_steps&&!self.content.locations[to.index()].safe {for outing in self.outings_of(&members) {self.expedition_first_steps(outing,arrived);}}
+                // What the place has waiting for whoever walks in: its traps, and what chance brings.
+                if !self.content.locations[to.index()].safe {self.walk_into(&members,to,activity.id);}
+                if self.content.locations[to.index()].safe {for &member in &members {self.expedition_home(member);}}},
             Action::Rest {..}=>{self.rest(&members,minutes);self.slept(&members,minutes);self.record(ChronicleName::Rest,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));},
             Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record(ChronicleName::PartyHunt,members.clone(),location,None,None,i32::from(wins));}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}self.record(ChronicleName::Hunt,members.clone(),location,None,None,i32::from(wins));},
             Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
-                self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000});self.observe_facts(member);}self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
+                self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000});self.observe_facts(member);}
+                // A place searched without being driven off gives up its traps and its hidden rooms to those with the eye for them.
+                if !encounter.retreated {self.search_dungeon(&members,location,activity.id);}
+                self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
             Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,SkillName::Smithing,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,crate::world::MENDED_BY_HAND);}},
             Action::Treat {patient,care}=>{if let Err(failure)=self.complete_treat(id,patient,care){self.players[id.index()].failures.push(failure);}},
             Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id);},
@@ -462,7 +479,7 @@ mod tests {
         let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
         for (raw,value) in [(4,13),(1,17),(2,19),(0,7)] {world.learn(player,belief(raw,value,Source::Observed));}
         world.time=SimTime(30);
-        let activity=Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime(0),ends:world.time,attribution:Default::default()};
+        let activity=Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime(0),ends:world.time,attribution:Default::default(),expedition:None};
         world.players[player.index()].activity=Some(activity.clone());
         world.finish_episode(player,activity,30,0,vec![before]);
         let learned=&world.players[player.index()].last_outcome.as_ref().unwrap().learned;

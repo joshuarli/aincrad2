@@ -255,7 +255,7 @@ mod tests {
         world.propagation.push(PropagationRecord {time:SimTime(10),learner:victim,key,value:2,confidence:Permille::ONE,source:Source::Told(teller),hops:1});
         let mut push=|name:ChronicleName,value:i32,reasons:Vec<Reason>|{
             let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-            world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.runtime.chronicle(name).unwrap(),actors:vec![victim],location:LocationId(1),reasons,item:None,commitment:None,value});id
+            world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.runtime.chronicle(name).unwrap(),actors:vec![victim],location:LocationId(1),reasons,item:None,commitment:None,value,expedition:None});id
         };
         let used=push(ChronicleName::WrongBeliefUse,5,vec![Reason {reference:ReasonRef::Belief(key.into()),weight:2}]);
         let harm=push(ChronicleName::MisinformationHarm,37,vec![Reason {reference:ReasonRef::Event(used),weight:1}]);

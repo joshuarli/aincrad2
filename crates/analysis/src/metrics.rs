@@ -361,6 +361,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     }
     crate::fare::measure(world,content,&mut metrics.values);
     crate::climb::measure(world,content,&mut metrics.values);
+    crate::expeditions::measure(world,content,&mut metrics.values);
     crate::apothecary::measure(world,content,&mut metrics.values);
     crate::medicine::measure(world,content,&mut metrics.values);
     metrics
@@ -670,7 +671,7 @@ mod tests {
         world.players[0].larder.angling=Angling {hours:20,caught:7,traded:3,to_cooks:2,sold:4,earned:55,records:Vec::new()};
         world.players[1].larder.angling=Angling {hours:15,caught:3,traded:0,to_cooks:0,sold:3,earned:9,records:Vec::new()};
         let kind=|name:&str|content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id;
-        let event=|id:u32,name:&str,actors:&[u32]|ChronicleEvent {id:EventId(id),time:a2_base::SimTime(10),kind:kind(name),actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:1};
+        let event=|id:u32,name:&str,actors:&[u32]|ChronicleEvent {id:EventId(id),time:a2_base::SimTime(10),kind:kind(name),actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:1,expedition:None};
         world.chronicle=vec![event(0,"hidden-water-found",&[0]),event(1,"water-secret-sold",&[0,1])];
         let secret=FactKey {kind:content.facts.iter().find(|fact|fact.name=="hidden-water").unwrap().id,a:1,b:0};
         let learned=|learner:u32,source|PropagationRecord {time:a2_base::SimTime(10),learner:PlayerId(learner),key:secret,value:1,confidence:a2_base::Permille::ONE,source,hops:1};
@@ -728,7 +729,7 @@ mod tests {
         assert!(!none.values.contains_key("clear_day"));
         for name in ["clear_day","clear_day.floor1","clear_day.floor2"] {assert!(none.unavailable.iter().any(|missing|missing==name),"{name} could not be measured");}
         let recorded=|id:u32,day:u32,kind:&str,boss:BossId|a2_sim::state::ChronicleEvent {id:EventId(id),time:SimTime(day*1440),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
-            actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0)};
+            actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None};
         // A retreat from the first floor's boss; the stray boss beaten on day 2; the first floor
         // cleared on day 5; two retreats from the second floor's boss, which falls on day 9.
         world.chronicle=vec![recorded(0,1,"boss-retreat",first),recorded(1,2,"boss-cleared",stray),recorded(2,5,"boss-cleared",first),recorded(3,6,"boss-retreat",second),recorded(4,7,"boss-retreat",second),recorded(5,9,"boss-cleared",second)];

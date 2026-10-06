@@ -71,6 +71,16 @@ fn a_raid_is_ticks_for_its_calls_a_ring_for_its_muster_and_a_mark_that_opens_the
 }
 
 #[test]
+fn a_raid_that_went_in_on_an_outing_the_run_holds_is_a_mark_that_opens_the_outing() {
+    let saved=super::expedition::raided();
+    let drawn=context(&saved).timeline_figure("time");
+    let (count,raids)=lane(&drawn,"Raids").unwrap();
+    assert_eq!(count,"1 mustered · 1 fought");
+    assert_eq!(marked(raids),vec![Ref::Expedition(a2_base::ids::ExpeditionId(0)).key()],"going through the door opens the raid told whole, which opens the fight");
+    assert!(raids.contains("data-kind=\"expedition\" data-result=\"won\"><path class=\"tl-fought\""));
+}
+
+#[test]
 fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_tab() {
     let (saved,html)=climb();
     let entries=templates(html);

@@ -79,7 +79,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
 fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
     let (saved,html)=reasoned();let world=&saved.world;
     let decisions=Decisions::new(world.players.len(),&saved.decisions);
-    let mut chained=0;
+    let (mut chained,mut outings)=(0,0);
     for player in world.players.iter().filter(|player|!player.is_alive()) {
         let key=Ref::Death(player.id).key();
         let Life::Dead {at,..}=player.life else {unreachable!()};
@@ -96,6 +96,9 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let chain=sheet.split("<h3>The chain, backwards from the last blow</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
         for step in ["The fight","Who was with them","What they carried","Why they were there","What they believed of it"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
         if let Some(fight)=story.fight {assert!(opened(chain).contains(&Ref::Fight(fight).key().as_str()),"the kept fight is linked");}
+        let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).map(|outing|Ref::Expedition(outing.id).key());
+        assert_eq!(opened(chain).into_iter().find(|key|key.starts_with('x')),outing.as_deref(),"the outing they died on is linked where the run holds it, and nowhere else");
+        outings+=usize::from(outing.is_some());
         for (other,_) in &story.with {assert!(opened(chain).contains(&Ref::Player(*other).key().as_str()),"whoever was with them is named");}
         assert_eq!(chain.contains("Nobody: they were alone."),story.with.is_empty());
         // The last decisions, one row each with its margin, and the first close call said in words.
@@ -111,6 +114,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         assert_eq!(sheet.contains("In none of them was another choice scored close"),story.close.is_none());
     }
     assert!(chained>0,"some of the dead decided something in their last half day");
+    assert!(outings>0,"some of the dead died on an outing the run still holds");
     for key in templates(html).iter().filter(|(key,_,_)|key.starts_with('d')&&key[1..].chars().all(|digit|digit.is_ascii_digit())).map(|(key,_,body)|(key,opened(body))).flat_map(|(_,keys)|keys) {
         assert!(html.contains(&format!("<template data-sheet=\"{key}\"")),"{key} is opened from a death and has an entry");
     }

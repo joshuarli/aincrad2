@@ -19,6 +19,8 @@ mod boss;
 mod floors;
 pub mod map;
 mod people;
+pub mod expedition;
+pub mod dungeon;
 mod social;
 mod conditions;
 mod fighting;

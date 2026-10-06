@@ -169,7 +169,7 @@ impl Ctx<'_> {
             out.push_str(&lane("","Deaths",&dead.to_string(),&scale,height,&format!("{dead} deaths on {} days; the most on one day was {} on day {worst_day}",by_day.len(),worst.len()),&body));
         }
 
-        // Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the fight.
+        // Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing it went in on, or the fight.
         if !told.raids.is_empty() {
             let count=|step|told.raids.iter().filter(|mark|mark.step==step).count();
             let (called,mustered,fought)=(count(RaidStep::Called),count(RaidStep::Mustered),count(RaidStep::Fought));
@@ -181,7 +181,12 @@ impl Ctx<'_> {
                     RaidStep::Mustered=>write!(body,"<circle class=\"tl-muster\" cx=\"{x}\" cy=\"10\" r=\"4\"><title>Day {} · a company of {} mustered at {} under {}</title></circle>",mark.time.day(),mark.company,escape(&place(mark.location)),escape(&name(mark.leader))).expect("string write"),
                     RaidStep::Fought=>{
                         let shape=format!("<path class=\"tl-fought\" d=\"M{x} 4l6 6l-6 6l-6-6z\"/>");
-                        match self.fight_of(mark.event) {Some(fight)=>body.push_str(&self.fight_mark(fight,&shape)),None=>write!(body,"{shape}").expect("string write")}
+                        // The outing tells the raid whole and opens its fight; where the run no longer holds it the mark opens the fight itself.
+                        match (world.expedition_of_event(mark.event),self.fight_of(mark.event)) {
+                            (Some(outing),_)=>body.push_str(&self.mark(Ref::Expedition(outing.id),"expedition",&format!(" data-result=\"{}\"",self.expedition_result(outing.id)),&shape)),
+                            (None,Some(fight))=>body.push_str(&self.fight_mark(fight,&shape)),
+                            (None,None)=>write!(body,"{shape}").expect("string write"),
+                        }
                     },
                 }
             }

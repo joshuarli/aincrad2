@@ -1,0 +1,208 @@
+//! An expedition's sheet, as the page shows it.
+use super::*;
+use a2_base::Permille;
+use a2_base::ids::{BossId,CommitmentId,ExpeditionId,PartyId,RaidId};
+use a2_protocol::{Proposal,Window};
+use a2_sim::expedition::{Band,Detail,Ending,Expedition,LogEntry,Logged,Mark,Tally};
+use a2_sim::state::{BreakReason,CPhase,Commitment,Duty,OStatus,Obligation,Raid};
+
+/// What a fragment says with every tag taken away.
+fn plain(html:&str)->String {
+    let (mut out,mut inside)=(String::new(),false);
+    for letter in html.chars() {match letter {'<'=>inside=true,'>'=>inside=false,_ if !inside=>out.push(letter),_=>{}}}
+    out.replace("&#39;","'").replace("&amp;","&").replace("&quot;","\"")
+}
+/// The lines of a sheet's log: what kind each is, and what it says with its links taken away.
+fn log_lines(sheet:&str)->Vec<(String,String)> {
+    let log=sheet.split("data-expedition-log>").nth(1).expect("the sheet has a log").split("</ol>").next().unwrap();
+    log.split("<li data-line=\"").skip(1).map(|line|{let (kind,rest)=line.split_once('"').unwrap();(kind.to_owned(),plain(rest.split_once('>').unwrap().1.split("</li>").next().unwrap()))}).collect()
+}
+/// The fights a sheet's summary counts: won, run from, lost, unresolved.
+fn summary_fights(sheet:&str)->[u32;4] {
+    let Some(counts)=sheet.split("data-fights=\"").nth(1) else {return [0;4];};
+    let counts:Vec<u32>=counts.split('"').next().unwrap().split(' ').map(|count|count.parse().unwrap()).collect();
+    [counts[0],counts[1],counts[2],counts[3]]
+}
+fn stamp(saved:&mut SavedRun,event:EventId,expedition:ExpeditionId,place:LocationId) {let recorded=&mut saved.world.chronicle[event.index()];recorded.expedition=Some(expedition);recorded.location=place;}
+
+/// The fixture with a raid in it that was called, mustered three of the five who signed,
+/// marched on the first floor's boss with a plan half right, brought it down and came
+/// home; one of them walked off the day after.
+pub(super) fn raided()->SavedRun {
+    let mut saved=fixture();
+    let (boss,id,town)=(BossId(0),ExpeditionId(0),saved.content.population.start);
+    let room=saved.content.bosses[0].location;
+    let people=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
+    let duty=|who:u32,status:OStatus|Obligation {who:PlayerId(who),duty:Duty::BePresent,status};
+    saved.world.commitments.push(Commitment {id:CommitmentId(0),created:SimTime(1500),created_by:PlayerId(0),recipient:PlayerId(0),proposal:Proposal::RaidSignup {boss},window:Window {start:SimTime(4320),end:SimTime(4380)},location:Some(town),
+        obligations:vec![duty(0,OStatus::Met),duty(1,OStatus::Met),duty(2,OStatus::Met),duty(3,OStatus::Broken(BreakReason::NoShow)),duty(4,OStatus::Withdrawn)],phase:CPhase::Closed,via:None});
+    let announced=event(&mut saved,"raid-announced",vec![PlayerId(0)],1500);saved.world.chronicle[announced.index()].commitment=Some(CommitmentId(0));
+    let formed=event(&mut saved,"raid-formed",people.clone(),4380);saved.world.chronicle[formed.index()].commitment=Some(CommitmentId(0));
+    // The plan: right about the first phase, wrong about the second.
+    let phases:Vec<i32>=saved.content.bosses[0].phases.iter().map(|phase|i32::from(phase.pattern.0)).collect();
+    saved.world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:people.clone(),active:false,loot_cursor:0,boss,prepared:vec![(1,phases[0],Permille::new(900)),(2,phases[0],Permille::new(600))]});
+    let arrived=event(&mut saved,"travel-arrived",people.clone(),4500);
+    let outcome=won_boss_fight(&mut saved);
+    let attempt=saved.world.fights[0].events[0];
+    let fell=event(&mut saved,"boss-cleared",people.clone(),4600);saved.world.chronicle[fell.index()].value=0;
+    let home=event(&mut saved,"travel-arrived",people.clone(),4700);
+    let parted=event(&mut saved,"party-left",vec![PlayerId(1)],5000);
+    for (event,place) in [(arrived,room),(attempt,room),(fell,room),(home,town)] {stamp(&mut saved,event,id,place);}
+    saved.world.chronicle[attempt.index()].time=SimTime(4600);
+    saved.world.chronicle.sort_by_key(|event|(event.time,event.id));
+    let fight=&mut saved.world.fights[0];
+    fight.time=SimTime(4600);fight.location=room;fight.expedition=Some(id);fight.raid=Some(RaidId(0));fight.events=vec![attempt,fell];
+    fight.rewards=people.iter().map(|player|a2_sim::bridge::FightReward {player:*player,xp:600,col:233,loot:Vec::new()}).collect();
+    saved.world.fight_count=1;
+    let harm=u32::try_from(outcome.carryover[..3].iter().map(|carry|i64::from(carry.vitality_start-carry.vitality.max(0))).sum::<i64>().max(0)).unwrap();
+    let line=|time:u32,what:Logged|LogEntry {time:SimTime(time),what};
+    let log=vec![line(4500,Logged::Event {mark:Mark::Reached,event:arrived}),line(4600,Logged::Event {mark:Mark::BossAttempt,event:attempt}),
+        line(4600,Logged::Fight {fight:FightId(0),place:room,monster:saved.world.fights[0].monster,count:1,boss:Some(boss),result:FightResult::Won,harm,remedies:2,xp:1800,col:699}),
+        line(4600,Logged::Event {mark:Mark::BossFell,event:fell}),line(4700,Logged::Event {mark:Mark::Came,event:home})];
+    saved.world.expeditions.push(Expedition {id,started:SimTime(4400),ended:Some(SimTime(4700)),origin:town,deepest:room,depth:saved.world.depth_of(room),leader:PlayerId(0),company:Band::Raid {raid:RaidId(0),boss},members:people,lost:Vec::new(),
+        ending:Ending::BossFell(boss),tally:Tally {won:1,kept:1,harm,remedies:2,xp:1800,col:699,reached:1,..Tally::default()},significance:200,detail:Some(Box::new(Detail {path:vec![(SimTime(4500),room),(SimTime(4700),town)],log,unlogged:0}))});
+    saved.world.expedition_count=1;saved.world.told=vec![id];saved.world.outings.ended=1;
+    let _=parted;
+    saved
+}
+
+#[test]
+fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_and_links_back() {
+    let saved=raided();let ctx=context(&saved);
+    let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);
+    let name=|player:u32|history::player_name(&saved.world,&saved.content,PlayerId(player)).to_owned();
+    let boss=proper_name(&saved.content.bosses[0].name);
+    // The head: what it was, who, how it ended, what it came to.
+    assert!(sheet.starts_with(&format!(" data-eyebrow=\"Raid · day 3\" data-title=\"Raid on {}\" data-kind=\"expedition\"",escape(&boss))),"{}",&sheet[..200]);
+    assert!(sheet.contains("data-size=\"wide\" data-result=\"won\""));
+    assert!(said.contains(&format!("Raid on {boss} set out from")));assert!(said.contains(&format!("and brought down {}, having got as far as",saved.content.bosses[0].name)));
+    for fact in ["Set outDay 3 · 19:20","Out for5 hours","Went3 people","Came back3 of 3","Lostnobody","Fights1 won (1 kept)","1,800 XP · 699 col (600 XP and 233 col a head)"] {assert!(said.contains(fact),"{fact}: {said}");}
+    assert_eq!(summary_fights(&sheet),[1,0,0,0]);
+    // The call, who signed and what each made of it, the muster.
+    assert!(said.contains(&format!("{} sounded the call against {boss} at",name(0)))&&said.contains("on day 1, to gather on day 3 at 18:00."));
+    let signed=sheet.split("data-signed>").nth(1).unwrap().split("</ul>").next().unwrap();
+    assert_eq!(signed.split("<li>").skip(1).map(|row|plain(row.split("</li>").next().unwrap())).collect::<Vec<_>>(),
+        vec![format!("{}came",name(0)),format!("{}came",name(1)),format!("{}came",name(2)),format!("{}did not come",name(3)),format!("{}withdrew beforehand",name(4))]);
+    assert!(said.contains(&format!("It mustered on day 3 at {} with 3 people: {}, {} and {}.",proper_name(&saved.content.locations[saved.content.population.start.index()].name),name(0),name(1),name(2))));
+    // The plan, and whether it held.
+    let plan=sheet.split("data-plan>").nth(1).unwrap().split("</ol>").next().unwrap();
+    let phases:Vec<String>=plan.split("<li>").skip(1).map(|row|plain(row.split("</li>").next().unwrap())).collect();
+    assert_eq!(phases.len(),2);
+    assert!(phases[0].starts_with("Phase 1: expected ")&&phases[0].ends_with("90% sure. right"),"{}",phases[0]);
+    assert!(phases[1].starts_with("Phase 2: expected ")&&phases[1].contains("60% sure. wrong it was "),"{}",phases[1]);
+    // Who got what, from the fight's own receipt.
+    assert_eq!(sheet.matches("data-reward-player=").count(),3);
+    // The log, dated and in order: the march, the attempt, the fight, the fall, home.
+    let lines=log_lines(&sheet);
+    assert_eq!(lines.iter().map(|(kind,_)|kind.as_str()).collect::<Vec<_>>(),["came","event","fight","event","came"]);
+    assert!(lines[0].1.starts_with("Day 3 · 21:00Reached ")&&lines[0].1.ends_with(", where one of them had never stood."),"{}",lines[0].1);
+    assert!(lines[2].1.starts_with(&format!("Day 3 · 22:40Met {boss} at "))&&lines[2].1.contains("and won:")&&lines[2].1.contains("2 remedies used, 1,800 XP, 699 col."),"{}",lines[2].1);
+    assert!(lines[4].1.starts_with("Day 4 · 00:20Came in to "),"{}",lines[4].1);
+    // The fight's line opens the fight, and the fight's sheet names the outing it was fought on.
+    let fight_line=sheet.split("<li data-line=\"fight\">").nth(1).unwrap().split("</li>").next().unwrap();
+    assert!(fight_line.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
+    let library=ctx.library();
+    assert!(sheet_in(&library,"e0").contains("<dt>Fought on</dt><dd><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"));
+    // What came after: within a day of coming home, one of them left.
+    let after=sheet.split("data-aftermath>").nth(1).expect("an aftermath").split("</ol>").next().unwrap();
+    assert!(plain(after).contains(&format!("Day 4 · 05:20{}",name(1))),"{}",plain(after));
+    // The page lists it among the raids, in the stretch it set out in.
+    let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
+    assert!(listed.starts_with("<section id=\"expeditions\" class=\"works expeditions\">")&&crate::report::expedition::any(&ctx,|_|true));
+    assert!(listed.contains("<h3>Raids on a boss</h3>")&&listed.contains("<li data-note=\"raid\"><span class=\"day\">Day 3</span>")&&listed.contains("data-ref=\"x0\""));
+    assert!(plain(&listed).contains(&format!("{} led 3 people against {boss} from",name(0))));
+    assert_eq!(crate::report::expedition::section(&ctx,|time|time<SimTime(4000),"expeditions"),"","an outing is listed in the stretch it set out in and no other");
+    // A life that was on it carries its chip on the line that came of it.
+    let life=sheet_in(&library,"p0");
+    assert!(life.contains("data-ref=\"x0\""),"the raid is opened from the life of someone who was on it");
+    // The raid's two sheets open each other: the march names its company, and the company each time it set out.
+    assert!(sheet.contains("<dt>Company</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\">"),"the march opens its company");
+    assert!(sheet_in(&library,"r0").contains("<h3>The march</h3><p class=\"fights\" data-marches><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the company opens its march");
+}
+
+#[test]
+fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
+    let mut saved=fixture();
+    let (id,town)=(ExpeditionId(4),saved.content.population.start);
+    let field=saved.content.locations.iter().find(|place|!place.safe).unwrap().id;
+    let out=event(&mut saved,"travel-arrived",vec![PlayerId(2)],200);let back=event(&mut saved,"travel-arrived",vec![PlayerId(2)],400);
+    let other=event(&mut saved,"travel-arrived",vec![PlayerId(3)],300);
+    stamp(&mut saved,out,id,field);stamp(&mut saved,back,id,town);stamp(&mut saved,other,ExpeditionId(3),field);
+    saved.world.expeditions.push(Expedition {id,started:SimTime(180),ended:Some(SimTime(400)),origin:town,deepest:field,depth:0,leader:PlayerId(2),company:Band::Party(PartyId(0)),members:vec![PlayerId(2),PlayerId(5)],lost:Vec::new(),
+        ending:Ending::Fled,tally:Tally {won:3,fled:1,harm:120,chests:1,..Tally::default()},significance:2,detail:None});
+    saved.world.expedition_count=5;saved.world.outings.ended=5;
+    let ctx=context(&saved);
+    let sheet=sheet(&ctx,Ref::Expedition(id));let said=plain(&sheet);
+    assert!(sheet.contains("data-eyebrow=\"Party expedition · day 0\"")&&sheet.contains("data-result=\"retreated\""));
+    assert_eq!(summary_fights(&sheet),[3,1,0,0]);
+    for fact in ["Fights3 won · 1 run from","Found1 chest opened","was driven off"] {assert!(said.contains(fact),"{fact}: {said}");}
+    let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
+    assert!(listed.contains("data-ref=\"x4\""),"an outing with a chest is listed even outside the labyrinth");
+    assert!(plain(&listed).contains("The history keeps 1 of them in this stretch."),"the count describes retained outings, rather than all five that ended");
+    assert!(crate::report::expedition::any(&ctx,|_|true),"every listed outing has a chapter link in the guide");
+    assert!(!crate::report::expedition::any(&ctx,|time|time<SimTime(180)),"the guide only covers the outings in its stretch");
+    assert!(said.contains("This outing's log was not kept: its fights are counted above, and what follows is what the chronicle holds of it."));
+    // Only what names this outing is in its log: one of the two who went arrived, and is named.
+    let lines=log_lines(&sheet);
+    let name=history::player_name(&saved.world,&saved.content,PlayerId(2));
+    assert_eq!(lines.iter().map(|(kind,said)|(kind.as_str(),said.as_str())).collect::<Vec<_>>(),
+        vec![("came",format!("Day 0 · 21:20{name} reached {}.",proper_name(&saved.content.locations[field.index()].name)).as_str()),("came",format!("Day 1 · 00:40{name} came in to {}.",proper_name(&saved.content.locations[town.index()].name)).as_str())]);
+    // An outing the run no longer holds is not linked from anywhere.
+    assert_eq!(ctx.expedition_chips(&[other]),"");
+}
+
+#[test]
+fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log() {
+    let (pack,text)=battle();let content=crate::test_support::content();
+    let world=corpus(1).clone();
+    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+    let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
+    let ctx=context(&saved);
+    let told:Vec<&Expedition>=saved.world.told.iter().map(|id|saved.world.expedition(*id).unwrap()).collect();
+    assert!(told.len()>=5,"eight days of two hundred people leave outings worth telling: {}",told.len());
+    let (mut fights,mut opened)=(0usize,0usize);
+    for expedition in &told {
+        let sheet=sheet(&ctx,Ref::Expedition(expedition.id));
+        let lines=log_lines(&sheet);let tally=&expedition.tally;
+        let ended=|word:&str|u32::try_from(lines.iter().filter(|(kind,said)|kind=="fight"&&said.contains(word)).count()).unwrap();
+        // The head's counts are the tally's, and the log has a line for each of them.
+        assert_eq!(summary_fights(&sheet),[u32::from(tally.won),u32::from(tally.fled),u32::from(tally.lost),u32::from(tally.stalled)]);
+        assert_eq!([ended(" and won:"),ended(" and ran:"),ended(" and lost:"),ended(" and broke off")],summary_fights(&sheet),"expedition {}",expedition.id.0);
+        assert_eq!(lines.iter().filter(|(_,said)|said.contains(" died in ")).count(),expedition.lost.len(),"each of its dead has a line");
+        assert!(lines.windows(2).all(|pair|pair[0].1[..14]<=pair[1].1[..14]||pair[0].1.split(' ').nth(1)!=pair[1].1.split(' ').nth(1)),"lines are in the order of their minutes");
+        // Every fight the run kept opens from its line, and says where it belongs.
+        for logged in expedition.fights() {
+            fights+=1;
+            if saved.world.fights.iter().any(|kept|kept.id==logged) {
+                opened+=1;
+                assert!(sheet.contains(&format!("data-ref=\"e{}\" data-kind=\"battle\"",logged.0)),"fight {} opens from expedition {}",logged.0,expedition.id.0);
+            }
+        }
+    }
+    assert!(fights>0&&opened>0,"{fights} fights logged, {opened} of them kept");
+    let library=ctx.library();
+    for fight in saved.world.fights.iter().filter(|fight|fight.expedition.is_some_and(|id|saved.world.expedition(id).is_some())) {
+        assert!(sheet_in(&library,&format!("e{}",fight.id.0)).contains(&format!("data-ref=\"x{}\"",fight.expedition.unwrap().0)),"fight {} names its outing",fight.id.0);
+    }
+}
+
+#[test]
+fn the_codex_states_each_kind_of_trap_with_its_numbers_and_its_wound_is_one_the_fight_rules_have() {
+    let saved=fixture();let ctx=context(&saved);
+    let kinds=a2_content::TrapKind::ALL;
+    assert_eq!(saved.content.trap_kinds.len(),kinds.len());
+    // A pit and a dart leave a wound, which the bridge has found by name in a person's body.
+    assert_eq!(saved.world.links.trap_wounds.iter().map(|wound|wound.is_some()).collect::<Vec<_>>(),[true,true,false,false,false]);
+    let entry=|kind|plain(&sheet(&ctx,Ref::Term(crate::report::codex::Term::Trap(kind))));
+    let dart=entry(a2_content::TrapKind::Dart);
+    for said in ["Dart trap","plus 300 when walking through or 700 when searching the place, less the trap's difficulty, as odds in a thousand","a trap anyone there holds to be set is found",
+        "of 350 or more, for 72 hours","noticed while walking, it is gone round","takes 9% of the most hit points of whoever springs it","leaves a puncture in the left arm, open until it is dressed","Kobold Warrens (difficulty 350)"] {
+        assert!(dart.contains(said),"{said}: {dart}");
+    }
+    let pit=entry(a2_content::TrapKind::Pit);
+    assert!(pit.contains("by nobody: one that is noticed is gone round")&&pit.contains("adds 12% to their fatigue"),"{pit}");
+    let alarm=entry(a2_content::TrapKind::Alarm);
+    assert!(alarm.contains("brings 1 more group of the place's creatures down on everyone there"),"{alarm}");
+    let gas=entry(a2_content::TrapKind::Gas);
+    assert!(gas.contains("leaves them Gas-sick for 6 hours"),"{gas}");
+}

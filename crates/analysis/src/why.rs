@@ -251,7 +251,7 @@ mod tests {
         let (content,_)=twelve_days();
         let kept=[decision(0,100,10),decision(0,200,30),decision(1,150,20)];
         let decisions=Decisions::new(2,&kept);
-        let event=|id:u32,time:u32,actor:u32|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:a2_base::ids::ChronicleKindId(0),actors:vec![PlayerId(actor)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0};
+        let event=|id:u32,time:u32,actor:u32|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:a2_base::ids::ChronicleKindId(0),actors:vec![PlayerId(actor)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None};
         assert_eq!(decisions.behind(content,&event(35,260,0)).map(|decision|decision.recorded),Some(30));
         assert_eq!(decisions.behind(content,&event(29,200,0)).map(|decision|decision.recorded),Some(10),"an event recorded before the later decision began is the earlier one's");
         assert_eq!(decisions.behind(content,&event(25,180,1)).map(|decision|decision.recorded),Some(20));
@@ -263,7 +263,7 @@ mod tests {
     fn every_death_has_a_story_that_agrees_with_the_world() {
         let (content,world)=twelve_days();
         let none=Decisions::new(world.players.len(),&[]);
-        let mut told=0;let mut accompanied=0;
+        let mut told=0;let mut fought=0;
         for player in &world.players {
             let story=death_story(world,content,&none,player.id);
             let Life::Dead {at,event}=player.life else {assert!(story.is_none());continue;};
@@ -279,9 +279,14 @@ mod tests {
             assert_eq!(story.danger.believed,player.beliefs.iter().find(|belief|belief.key==key).map(|belief|belief.value));
             assert_eq!(story.danger.actual,world.truth(&key));
             assert!(story.with.iter().all(|(other,_)|*other!=player.id));
-            accompanied+=story.with.len();told+=1;
+            // Where the fight was kept, who was with them is whoever else it names, and nobody when it names them alone.
+            if let Some(kept)=story.fight.and_then(|fight|world.fights.iter().find(|kept|kept.id==fight)) {
+                let mut others:Vec<PlayerId>=kept.players.iter().copied().filter(|other|*other!=player.id).collect();others.sort();
+                assert_eq!(story.with.iter().map(|(other,_)|*other).collect::<Vec<_>>(),others);fought+=1;
+            }
+            told+=1;
         }
-        assert!(told>0&&accompanied>0,"twelve days of this seed cost lives, some of them in company");
+        assert!(told>0&&fought>0,"twelve days of this seed cost lives, some of them in fights the run kept");
     }
 }
 

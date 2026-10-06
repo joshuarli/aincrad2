@@ -112,6 +112,8 @@ impl Reader<'_> {
             FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
             FactType::Stock=>index.and_then(|index|a2_base::Stock::ALL.get(index)).map_or_else(||raw.to_string(),|stock|stock.name().into()),
             FactType::Chest=>named(index.and_then(|index|content.chests.get(index)).map(|chest|&chest.name)),
+            FactType::Trap=>named(index.and_then(|index|content.traps.get(index)).map(|trap|&trap.name)),
+            FactType::Room=>named(index.and_then(|index|content.hidden_rooms.get(index)).map(|room|&room.name)),
             FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},
             FactType::Minutes=>u32::try_from(raw).map_or_else(|_|raw.to_string(),scales::duration),
             FactType::Level=>format!("level {raw}"),

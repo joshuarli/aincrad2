@@ -1,0 +1,293 @@
+//! Expeditions as a history tells them: one outing's lines in order, a raid from its
+//! call to what came after, and which outings of a run are worth listing.
+use a2_base::SimTime;
+use a2_base::ids::{BossId,CommitmentId,ExpeditionId,FightId,LocationId,MonsterId,PatternId,PlayerId,RaidId};
+use a2_content::Content;
+use a2_content::runtime::ChronicleName;
+use a2_sim::World;
+use a2_sim::bridge::FightResult;
+use a2_sim::expedition::{mark_of,Band,Ending,Expedition,Logged,Mark};
+use a2_sim::state::{ChronicleEvent,OStatus};
+
+/// One line of an outing, as it is told.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Line<'a> {
+    /// A fight, with what it came to. `fight` is kept or not; whoever tells it asks.
+    Fight {time:SimTime,fight:FightId,place:LocationId,monster:MonsterId,count:u16,boss:Option<BossId>,result:FightResult,harm:u32,remedies:u16,xp:u32,col:u32},
+    Event {time:SimTime,mark:Mark,event:&'a ChronicleEvent},
+}
+impl Line<'_> {
+    pub fn time(&self)->SimTime {match self {Line::Fight {time,..}|Line::Event {time,..}=>*time}}
+}
+
+/// Every chronicle event that names an expedition, in order.
+pub fn events<'a>(world:&'a World,expedition:&Expedition)->Vec<&'a ChronicleEvent> {
+    let from=world.chronicle.partition_point(|event|event.time<expedition.started);
+    let until=expedition.ended.unwrap_or(world.time);
+    world.chronicle[from..].iter().take_while(|event|event.time<=until).filter(|event|event.expedition==Some(expedition.id)).collect()
+}
+
+/// The lines of an outing in the order they happened. One whose log was kept is told
+/// from it. One whose log was not kept is told from the chronicle events that name it:
+/// its arrivals and whatever else a log would hold. Its fights are not among them,
+/// because a fight that was not kept left nothing that says what it came to; they are in
+/// its tally.
+pub fn lines<'a>(world:&'a World,content:&Content,expedition:&Expedition)->Vec<Line<'a>> {
+    match &expedition.detail {
+        Some(detail)=>detail.log.iter().map(|entry|match entry.what {
+            Logged::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col}=>Line::Fight {time:entry.time,fight,place,monster,count,boss,result,harm,remedies,xp,col},
+            Logged::Event {mark,event}=>Line::Event {time:entry.time,mark,event:&world.chronicle[event.index()]},
+        }).collect(),
+        None=>events(world,expedition).into_iter().filter_map(|event|content.runtime.chronicle_name(event.kind).and_then(mark_of).map(|mark|Line::Event {time:event.time,mark,event})).collect(),
+    }
+}
+
+/// An outing as one life tells it, in three pieces: how they went ("alone", "with Klein's
+/// party of 4", "on the raid against Illfang"), how far, and what it came to.
+pub fn life_pieces(world:&World,content:&Content,expedition:&Expedition,player:PlayerId)->(String,String,String) {
+    let name=|id:PlayerId|crate::history::player_name(world,content,id).to_owned();
+    let how=match expedition.company {
+        Band::Raid {boss,..}=>format!("on the raid against {}",content.bosses[boss.index()].name),
+        Band::Party(_) if expedition.leader==player=>format!("leading a party of {}",expedition.members.len()),
+        Band::Party(_)=>format!("with {}'s party of {}",name(expedition.leader),expedition.members.len()),
+        Band::Alone=>"alone".to_owned(),
+    };
+    let place=&content.locations[expedition.deepest.index()].name;
+    let place=if expedition.depth==0 {place.clone()} else {format!("{place}, level {} of the labyrinth",expedition.depth)};
+    let tally=&expedition.tally;
+    let mut what=Vec::new();
+    match expedition.lost.as_slice() {
+        []=>{},
+        lost if lost.contains(&player)=>what.push("did not come back".to_owned()),
+        [one]=>what.push(format!("lost {}",name(*one))),
+        lost=>what.push(format!("lost {} of them",lost.len())),
+    }
+    if tally.sprung>0 {what.push(if tally.sprung==1 {"walked into a trap".to_owned()} else {format!("walked into {} traps",tally.sprung)});}
+    if tally.finds>0 {what.push(if tally.finds==1 {"found something hidden".to_owned()} else {format!("found {} hidden things",tally.finds)});}
+    if tally.chests>0 {what.push(if tally.chests==1 {"opened a chest".to_owned()} else {format!("opened {} chests",tally.chests)});}
+    if tally.fights()>0 {what.push(format!("fought {} {}",tally.fights(),if tally.fights()==1 {"fight"} else {"fights"}));}
+    if !expedition.lost.contains(&player) {what.push(ending_words(content,expedition).1);}
+    (how,place,what.join(", "))
+}
+
+/// Writes `expedition.*`, `trap.*`, `room.*` and `chance.*`.
+pub fn measure(world:&World,content:&Content,values:&mut std::collections::BTreeMap<String,i64>) {
+    let counts=&world.outings;
+    let mut put=|name:String,value:i64|{values.insert(name,value);};
+    put("expedition.begun".into(),i64::from(world.expedition_count));
+    put("expedition.ended".into(),i64::from(counts.ended));
+    put("expedition.out".into(),world.expeditions.iter().filter(|expedition|expedition.open()).count() as i64);
+    put("expedition.kept".into(),world.expeditions.iter().filter(|expedition|!expedition.open()).count() as i64);
+    put("expedition.told".into(),world.told.len() as i64);
+    for (name,count) in ["1","2","3-4","5-plus"].iter().zip(counts.sizes) {put(format!("expedition.size.{name}"),i64::from(count));}
+    for (depth,count) in counts.depths.iter().enumerate() {put(format!("expedition.depth.{depth}"),i64::from(*count));}
+    for (name,count) in ["home","turned-back","fled","wiped-out","boss-fell"].iter().zip(counts.endings) {put(format!("expedition.ending.{name}"),i64::from(count));}
+    put("expedition.fights".into(),i64::from(counts.fights));
+    put("expedition.lost".into(),i64::from(counts.lost));
+    put("expedition.col".into(),i64::from(counts.col));
+    put("expedition.minutes_mean".into(),if counts.ended==0 {0} else {a2_base::fixed::mul_div(i64::from(counts.minutes),1,i64::from(counts.ended))});
+    put("expedition.raids".into(),world.expeditions.iter().filter(|expedition|expedition.raid().is_some()).count() as i64);
+    // What the run holds of them, as the memory bound counts it.
+    let bytes:usize=world.expeditions.iter().map(|expedition|size_of::<Expedition>()+4*(expedition.members.len()+expedition.lost.len())+expedition.detail.as_ref().map_or(0,|detail|56+8*detail.path.len()+36*detail.log.len())).sum();
+    put("expedition.state_bytes_per_player".into(),a2_base::fixed::mul_div(bytes as i64,1,(world.players.len() as i64).max(1)));
+    if content.traps.is_empty()&&content.hidden_rooms.is_empty()&&content.chances.is_empty() {return;}
+    let total=|of:&dyn Fn(&a2_sim::dungeon::TrapState)->u16|world.traps.iter().map(|trap|i64::from(of(trap))).sum::<i64>();
+    put("trap.set".into(),content.traps.len() as i64);
+    put("trap.sprung".into(),total(&|trap|trap.sprung));put("trap.spotted".into(),total(&|trap|trap.spotted));put("trap.disarmed".into(),total(&|trap|trap.disarmed));
+    for kind in a2_content::TrapKind::ALL {
+        put(format!("trap.sprung.{}",kind.name()),content.traps.iter().filter(|trap|trap.kind==*kind).map(|trap|i64::from(world.traps[trap.id.index()].sprung)).sum());
+    }
+    let died=content.runtime.chronicle(ChronicleName::Death);
+    put("trap.deaths".into(),world.chronicle.iter().filter(|event|Some(event.kind)==died&&event.value==a2_sim::dungeon::DEATH_TRAP).count() as i64);
+    put("trap.known_by".into(),content.runtime.fact(a2_content::runtime::FactName::TrapSet).map_or(0,|kind|world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==kind)).count() as i64));
+    put("room.hidden".into(),content.hidden_rooms.len() as i64);
+    put("room.found".into(),world.rooms.iter().filter(|room|room.found.is_some()).count() as i64);
+    put("room.emptied".into(),world.rooms.iter().filter(|room|room.emptied).count() as i64);
+    for (kind,name) in [(a2_content::ChanceKind::Stranger,ChronicleName::ChanceStranger),(a2_content::ChanceKind::Collapse,ChronicleName::ChanceCollapse),(a2_content::ChanceKind::Spring,ChronicleName::ChanceSpring),(a2_content::ChanceKind::Cache,ChronicleName::ChanceCache),(a2_content::ChanceKind::Meeting,ChronicleName::ChanceMeeting)] {
+        let told=content.runtime.chronicle(name);
+        put(format!("chance.{}",kind.name()),world.chronicle.iter().filter(|event|Some(event.kind)==told).count() as i64);
+    }
+}
+
+/// What a trap is called in a sentence: its kind's title, in lower case ("pit", "dart trap").
+pub fn trap_words(content:&Content,value:i32)->String {
+    usize::try_from(value).ok().and_then(|at|content.traps.get(at)).and_then(|trap|content.trap_kind(trap.kind)).map_or_else(||"trap".to_owned(),|kind|kind.title.to_lowercase())
+}
+/// What a hidden room is called in a sentence: its name, as words ("dry cistern").
+pub fn room_words(content:&Content,value:i32)->String {
+    usize::try_from(value).ok().and_then(|at|content.hidden_rooms.get(at)).map_or_else(||"hidden room".to_owned(),|room|room.name.replace('-'," "))
+}
+
+/// How an expedition ended, in a word for a badge and a phrase for a sentence.
+pub fn ending_words(content:&Content,expedition:&Expedition)->(&'static str,String) {
+    if expedition.open() {return ("out","was still out".into());}
+    match expedition.ending {
+        Ending::Home=>("home","came home".into()),
+        Ending::TurnedBack(why)=>("turned-back",format!("turned back, {}",match why {
+            a2_sim::expedition::Why::Hurt=>"too hurt to go on",
+            a2_sim::expedition::Why::PackFull=>"with a pack that would hold no more",
+            a2_sim::expedition::Why::RemediesGone=>"with nothing left on the belt",
+            a2_sim::expedition::Why::LostSomeone=>"having lost one of its own",
+            a2_sim::expedition::Why::Trapped=>"after a trap was sprung on it",
+        })),
+        Ending::Fled=>("fled","was driven off".into()),
+        Ending::WipedOut=>("wiped-out","did not come back".into()),
+        Ending::BossFell(boss)=>("boss-fell",format!("brought down {}",content.bosses[boss.index()].name)),
+    }
+}
+
+/// Why an outing is on the page's list.
+#[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
+pub enum Note {Raid,Deepest,Deadliest,Richest,Finds,Traps}
+impl Note {
+    pub const ALL:[Note;6]=[Note::Raid,Note::Deepest,Note::Deadliest,Note::Richest,Note::Finds,Note::Traps];
+    pub fn title(self)->&'static str {match self {Note::Raid=>"Raids on a boss",Note::Deepest=>"The deepest",Note::Deadliest=>"The deadliest",Note::Richest=>"The richest",Note::Finds=>"What was found",Note::Traps=>"Traps met"}}
+    pub fn name(self)->&'static str {match self {Note::Raid=>"raid",Note::Deepest=>"deepest",Note::Deadliest=>"deadliest",Note::Richest=>"richest",Note::Finds=>"finds",Note::Traps=>"traps"}}
+}
+
+/// The outings of a run worth listing, by why: every raid that marched, then under each
+/// other heading the `per` that lead it, the earlier first among equals. Only outings
+/// that began in the stretch `tells` covers are listed, and none under a heading it has
+/// nothing of.
+pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:usize)->Vec<(Note,ExpeditionId)> {
+    let told:Vec<&Expedition>=world.expeditions.iter().filter(|expedition|tells(expedition.started)).collect();
+    let mut listed=Vec::new();
+    for note in Note::ALL {
+        let measure=|expedition:&Expedition|->u64 {match note {
+            Note::Raid=>u64::from(expedition.raid().is_some()),
+            // Higher floors over lower, then how far down.
+            Note::Deepest=>if expedition.depth==0 {0} else {u64::from(content.runtime.floor_of(expedition.deepest))*1000+u64::from(expedition.depth)},
+            Note::Deadliest=>expedition.lost.len() as u64,
+            Note::Richest=>u64::from(expedition.tally.col),
+            Note::Finds=>u64::from(expedition.tally.finds)*1000+u64::from(expedition.tally.chests),
+            Note::Traps=>u64::from(expedition.tally.sprung)+u64::from(expedition.tally.spotted)+u64::from(expedition.tally.disarmed),
+        }};
+        let mut ranked:Vec<(u64,ExpeditionId)>=told.iter().map(|expedition|(measure(expedition),expedition.id)).filter(|(measured,_)|*measured>0).collect();
+        if note==Note::Raid {ranked.sort_by_key(|(_,id)|*id);} else {ranked.sort_by_key(|(measured,id)|(std::cmp::Reverse(*measured),*id));ranked.truncate(per);}
+        listed.extend(ranked.into_iter().map(|(_,id)|(note,id)));
+    }
+    listed
+}
+
+/// A raid from its call to what came after its last march.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct RaidStory<'a> {
+    pub raid:RaidId,pub boss:BossId,
+    /// The call it mustered from, when the chronicle holds its mustering.
+    pub call:Option<CommitmentId>,pub announced:Option<&'a ChronicleEvent>,pub mustered:Option<&'a ChronicleEvent>,
+    /// Everyone who put their name to the call, with what became of the promise.
+    pub signed:Vec<(PlayerId,OStatus)>,
+    /// Who was there when it mustered.
+    pub came:Vec<PlayerId>,
+    /// The plan it agreed at the muster: for each phase it had word of, the pattern
+    /// believed, how sure, and the pattern the boss in truth has there.
+    pub plan:Vec<(u16,i32,i32,Option<PatternId>)>,
+    /// Each time it set out, in order.
+    pub marches:Vec<ExpeditionId>,
+    /// Who left it before it was over.
+    pub left:Vec<&'a ChronicleEvent>,
+}
+
+/// The `n`th mustering in the chronicle is the `n`th raid: a raid is made where its
+/// mustering is recorded, and nowhere else.
+pub fn raid_story<'a>(world:&'a World,content:&Content,raid:RaidId)->RaidStory<'a> {
+    let record=&world.raids[raid.index()];
+    let of_kind=|name:ChronicleName|content.runtime.chronicle(name);
+    let mustered=of_kind(ChronicleName::RaidFormed).and_then(|kind|world.chronicle.iter().filter(|event|event.kind==kind).nth(raid.index()));
+    let call=mustered.and_then(|event|event.commitment);
+    let announced=call.and_then(|call|of_kind(ChronicleName::RaidAnnounced).and_then(|kind|world.chronicle.iter().find(|event|event.kind==kind&&event.commitment==Some(call))));
+    let signed=call.map(|call|world.commitments[call.index()].obligations.iter().map(|duty|(duty.who,duty.status.clone())).collect()).unwrap_or_default();
+    let came=mustered.map(|event|event.actors.clone()).unwrap_or_default();
+    let phases=&content.bosses[record.boss.index()].phases;
+    let plan=record.prepared.iter().map(|&(phase,pattern,confidence)|(phase,pattern,i32::from(confidence.get()),phases.get(usize::from(phase.saturating_sub(1))).map(|phase|phase.pattern))).collect();
+    let marches:Vec<ExpeditionId>=world.expeditions.iter().filter(|expedition|matches!(expedition.company,Band::Raid {raid:of,..} if of==raid)).map(|expedition|expedition.id).collect();
+    // Leaving a raid is told of whoever left; it is this raid's when they were of it and it had mustered and not yet ended.
+    let (from,until)=(mustered.map_or(SimTime::ZERO,|event|event.time),marches.last().and_then(|id|world.expedition(*id)).and_then(|expedition|expedition.ended).unwrap_or(world.time));
+    let left=of_kind(ChronicleName::RaidLeft).map(|kind|world.chronicle.iter().filter(|event|event.kind==kind&&event.time>=from&&event.time<=until&&event.actors.first().is_some_and(|who|came.contains(who))).collect()).unwrap_or_default();
+    RaidStory {raid,boss:record.boss,call,announced,mustered,signed,came,plan,marches,left}
+}
+
+/// What happened to an outing's people once it was over, for as long as `minutes` after:
+/// who died, who left a party or a raid, what changed hands from the dead.
+pub fn aftermath<'a>(world:&'a World,content:&Content,expedition:&Expedition,minutes:u32)->Vec<&'a ChronicleEvent> {
+    let Some(ended)=expedition.ended else {return Vec::new();};
+    let from=world.chronicle.partition_point(|event|event.time<=ended);
+    world.chronicle[from..].iter().take_while(|event|event.time.0<=ended.0.saturating_add(minutes))
+        .filter(|event|matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::PartyLeft|ChronicleName::RaidLeft|ChronicleName::Death|ChronicleName::LevelMilestone|ChronicleName::Grief|ChronicleName::NerveBroken|ChronicleName::ClearMissed))
+            &&event.actors.first().is_some_and(|who|expedition.members.contains(who))).collect()
+}
+
+/// The fights among an outing's lines by how they ended: won, run from, lost, unresolved.
+pub fn fights_by_outcome(lines:&[Line<'_>])->[u32;4] {
+    let mut counts=[0u32;4];
+    for line in lines {if let Line::Fight {result,..}=line {counts[match result {FightResult::Won=>0,FightResult::Fled=>1,FightResult::Defeated=>2,FightResult::Stalemate=>3}]+=1;}}
+    counts
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+    use a2_base::ids::{EventId,PartyId};
+    use a2_sim::expedition::{Detail,Tally};
+    use a2_sim::state::Life;
+
+    /// The shipped pack with five people in it, nobody yet gone anywhere.
+    fn shipped()->(Content,World) {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=5;content.population.cast=false;content.resolve_runtime().unwrap();
+        let world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        (content,world)
+    }
+    fn outing(content:&Content,id:u32,company:Band,members:&[u32],deepest:&str,depth:u8,tally:Tally)->Expedition {
+        let place=|name:&str|content.locations.iter().find(|place|place.name==name).unwrap().id;
+        Expedition {id:ExpeditionId(id),started:SimTime(id*100),ended:Some(SimTime(id*100+90)),origin:place("Tolbana"),deepest:place(deepest),depth,leader:PlayerId(members[0]),company,members:members.iter().map(|id|PlayerId(*id)).collect(),lost:Vec::new(),ending:Ending::Home,tally,significance:1,detail:None}
+    }
+
+    #[test]
+    fn a_life_tells_an_outing_by_how_they_went_how_far_and_what_it_came_to() {
+        let (content,mut world)=shipped();
+        let mut delve=outing(&content,0,Band::Party(PartyId(0)),&[1,2,3],"Sunken Spider Den",3,Tally {won:6,fled:1,sprung:1,chests:1,finds:1,..Tally::default()});
+        delve.lost=vec![PlayerId(3)];delve.ending=Ending::TurnedBack(a2_sim::expedition::Why::LostSomeone);
+        world.players[3].life=Life::Dead {at:SimTime(50),event:EventId(0)};world.players[3].body.hp=0;
+        let name=|id:u32|crate::history::player_name(&world,&content,PlayerId(id)).to_owned();
+        let (leader,follower,lost)=(life_pieces(&world,&content,&delve,PlayerId(1)),life_pieces(&world,&content,&delve,PlayerId(2)),life_pieces(&world,&content,&delve,PlayerId(3)));
+        assert_eq!(leader,("leading a party of 3".to_owned(),"Sunken Spider Den, level 3 of the labyrinth".to_owned(),format!("lost {}, walked into a trap, found something hidden, opened a chest, fought 7 fights, turned back, having lost one of its own",name(3))));
+        assert_eq!((follower.0,follower.2==leader.2),(format!("with {}'s party of 3",name(1)),true));
+        assert_eq!(lost.2,"did not come back, walked into a trap, found something hidden, opened a chest, fought 7 fights");
+        let raid=outing(&content,1,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,1],"Illfang's Chamber",5,Tally {won:1,..Tally::default()});
+        assert_eq!(life_pieces(&world,&content,&raid,PlayerId(0)),(format!("on the raid against {}",content.bosses[0].name),"Illfang's Chamber, level 5 of the labyrinth".to_owned(),"fought 1 fight, came home".to_owned()));
+        let walk=outing(&content,2,Band::Alone,&[4],"West Field",0,Tally::default());
+        assert_eq!(life_pieces(&world,&content,&walk,PlayerId(4)),("alone".to_owned(),"West Field".to_owned(),"came home".to_owned()));
+        // A trap and a hidden room are told by what they are.
+        let pit=content.traps.iter().find(|trap|trap.kind==a2_content::TrapKind::Pit).unwrap();
+        assert_eq!((trap_words(&content,i32::from(pit.id.0)),room_words(&content,0),trap_words(&content,-1)),("pit".to_owned(),"dry cistern".to_owned(),"trap".to_owned()));
+    }
+
+    #[test]
+    fn the_run_measures_its_outings_its_traps_and_its_rooms_and_lists_the_ones_worth_opening() {
+        let (content,mut world)=shipped();
+        let deep=outing(&content,3,Band::Party(PartyId(0)),&[1,2],"Burrow Depths",4,Tally {won:9,col:900,chests:2,..Tally::default()});
+        let mut dead=outing(&content,5,Band::Alone,&[3],"Kobold Warrens",2,Tally {lost:1,sprung:2,..Tally::default()});
+        dead.lost=vec![PlayerId(3)];dead.ending=Ending::WipedOut;dead.detail=Some(Box::new(Detail::default()));
+        world.players[3].life=Life::Dead {at:SimTime(550),event:EventId(0)};world.players[3].body.hp=0;
+        let raid=outing(&content,7,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,4],"Illfang's Chamber",5,Tally {won:1,col:4800,..Tally::default()});
+        let rich=outing(&content,8,Band::Alone,&[4],"West Field",0,Tally {won:3,col:5000,finds:1,..Tally::default()});
+        world.expeditions=vec![deep,dead,raid,rich];world.told=vec![ExpeditionId(5)];world.expedition_count=40;world.time=SimTime(2000);
+        world.outings=a2_sim::expedition::OutingCounts {ended:40,sizes:[30,6,3,1],depths:[33,2,2,1,1,1,0,0],endings:[35,2,1,1,1],fights:120,lost:1,minutes:12000,col:20000};
+        world.traps[0].sprung=3;world.traps[1].spotted=2;world.traps[1].disarmed=1;world.rooms[0].found=Some(a2_sim::state::Opening {at:SimTime(10),by:Some(PlayerId(1))});
+        let mut values=BTreeMap::new();measure(&world,&content,&mut values);
+        let read=|name:&str|values[name];
+        assert_eq!((read("expedition.begun"),read("expedition.ended"),read("expedition.out"),read("expedition.kept"),read("expedition.told"),read("expedition.raids")),(40,40,0,4,1,1));
+        assert_eq!((read("expedition.size.1"),read("expedition.size.5-plus"),read("expedition.depth.0"),read("expedition.depth.5"),read("expedition.ending.wiped-out"),read("expedition.minutes_mean")),(30,1,33,1,1,300));
+        assert_eq!((read("trap.set"),read("trap.sprung"),read("trap.spotted"),read("trap.disarmed"),read("trap.deaths"),read("room.found"),read("room.hidden")),(i64::try_from(content.traps.len()).unwrap(),3,2,1,0,1,i64::try_from(content.hidden_rooms.len()).unwrap()));
+        assert_eq!(read(&format!("trap.sprung.{}",content.traps[0].kind.name())),3);
+        // What the run holds of them: four records of 136 B, seven 4 B names, one empty log of 56 B, shared among five.
+        assert_eq!(read("expedition.state_bytes_per_player"),(4*136+4*7+56)/5);
+        // The list: every raid, then what leads each heading, the earlier first among equals; nothing under a heading it has nothing of.
+        let listed=notable(&world,&content,|_|true,2);
+        let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
+        assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds),under(Note::Traps)),(vec![7],vec![7,3],vec![5],vec![8,7],vec![8,3],vec![5]));
+        assert_eq!(notable(&world,&content,|time|time<SimTime(400),2).iter().map(|(note,id)|(*note,id.0)).collect::<Vec<_>>(),vec![(Note::Deepest,3),(Note::Richest,3),(Note::Finds,3)],"an outing is listed in the stretch it set out in");
+    }
+}

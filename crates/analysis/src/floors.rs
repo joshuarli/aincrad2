@@ -52,7 +52,7 @@ mod tests {
         content
     }
     fn cleared(id:u32,time:u32,boss:i32)->ChronicleEvent {
-        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:ChronicleKindId(0),actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:boss}
+        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:ChronicleKindId(0),actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:boss,expedition:None}
     }
 
     #[test]

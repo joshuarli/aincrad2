@@ -9,6 +9,7 @@ use crate::storage::SavedRun;
 mod board;
 mod codex;
 mod economy;
+mod expedition;
 mod fight;
 mod sheets;
 mod livelihood;
@@ -425,6 +426,7 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     if ties::any(ctx) {let anchor=ties::anchor(tab);write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",ties::TITLE).expect("string write");}
     if knowledge::any(ctx) {let anchor=knowledge::anchor(tab);write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",knowledge::TITLE).expect("string write");}
     if works::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("works");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",works::TITLE).expect("string write");}
+    if expedition::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("expeditions");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",expedition::TITLE).expect("string write");}
     if things::any(ctx,|time|tab.tells(time)) {let anchor=tab.anchor_of("things");write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",things::TITLE).expect("string write");}
     out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
     write!(out,"{}</span></summary><ol class=\"sidebar-players\">",saved.world.players.len()).expect("string write");
@@ -491,13 +493,14 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
         write!(story,"<section id=\"{}\"><p class=\"label\">Chapter {}</p><h2>{}</h2>",tab.anchor(index),index+1,escape(chapter.title)).expect("string write");
         let mut shown=BTreeSet::new();
         for paragraph in &chapter.paragraphs {
-            write!(story,"<p>{}{}{}</p>",rich(&ctx,&paragraph.text),ctx.fights(&paragraph.evidence,&mut shown),ctx.work_chips(&paragraph.evidence)).expect("string write");
+            write!(story,"<p>{}{}{}</p>",rich(&ctx,&paragraph.text),ctx.fights(&paragraph.evidence,&mut shown),ctx.work_chips(&paragraph.evidence)+&ctx.expedition_chips(&paragraph.evidence)).expect("string write");
         }
         story.push_str("</section>");
     }
     story.push_str(&ctx.groups_section(&ties::anchor(tab)));
     story.push_str(&ctx.knowledge_section(&knowledge::anchor(tab)));
     story.push_str(&works::section(&ctx,|time|tab.tells(time),&tab.anchor_of("works")));
+    story.push_str(&expedition::section(&ctx,|time|tab.tells(time),&tab.anchor_of("expeditions")));
     story.push_str(&things::section(&ctx,|time|tab.tells(time),&tab.anchor_of("things")));
     story.push_str("</main>");
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries()}

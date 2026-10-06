@@ -174,6 +174,7 @@ impl World {
                 self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(col).expect("wallet fits");self.money_sources+=u64::from(col);
                 let gained=self.gain_xp(member,earned);
                 if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight) {crate::combat::record_gain(&mut record.rewards,member,gained,col);}
+                self.expedition_gain(member,fight,gained,col);
             }
             let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
             let clear=self.record(ChronicleName::BossCleared,members.clone(),location,None,None,i32::from(boss.id.0));
@@ -281,7 +282,7 @@ pub(crate) mod tests {
     pub(crate) const TRUE_PLAN:[(u16,i32);3]=[(1,0),(2,1),(3,2)];
     pub(crate) fn living(world:&World)->usize {world.players.iter().filter(|player|player.is_alive()).count()}
     fn attribution_episode(world:&mut World) {
-        for player in &mut world.players {player.activity=Some(Activity {id:EpisodeId(0),action:Action::FightBoss,started:SimTime::ZERO,ends:SimTime(60),attribution:EpisodeAttribution::default()});}
+        for player in &mut world.players {player.activity=Some(Activity {id:EpisodeId(0),action:Action::FightBoss,started:SimTime::ZERO,ends:SimTime(60),attribution:EpisodeAttribution::default(),expedition:None});}
     }
     /// How `tries` attempts from the same start go: `(clears, deaths)`.
     pub(crate) fn tally(world:&World,tries:u32)->(u32,usize) {

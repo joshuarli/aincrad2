@@ -70,7 +70,8 @@ impl<'a> Ctx<'a> {
         self.groups.get_or_init(||{let (world,content)=(&self.saved.world,&self.saved.content);Groups {companies:ties::companies(world,content),households:ties::households(world,content),raids:ties::raids(world,content)}})
     }
     fn day_of(&self,event:EventId)->u32 {self.saved.world.chronicle[event.index()].time.day()}
-    fn people(&self,who:&[PlayerId])->String {
+    /// Everyone named, as links, in a sentence's list.
+    pub(super) fn people(&self,who:&[PlayerId])->String {
         let named:Vec<String>=who.iter().map(|id|self.mention(Ref::Player(*id))).collect();
         match named.as_slice() {[]=>"nobody".into(),[one]=>one.clone(),[first,second]=>format!("{first} and {second}"),_=>format!("{} and {}",named[..named.len()-1].join(", "),named[named.len()-1])}
     }
@@ -243,6 +244,9 @@ impl<'a> Ctx<'a> {
         // What they did together is the boss fight: its sheet tells it blow by blow.
         let chips:String=company.fights.iter().map(|fight|self.mention(Ref::Fight(*fight))).collect();
         if !chips.is_empty() {write!(body,"<h3>The fight</h3><p class=\"fights\">{chips}</p>").expect("string write");}
+        // Each time they set out is told whole on its own sheet, from the call to what came after, where the run still holds it.
+        let marches:String=self.saved.world.expeditions_of_raid(raid).map(|expedition|self.mention(Ref::Expedition(expedition.id))).collect();
+        if !marches.is_empty() {write!(body,"<h3>The march</h3><p class=\"fights\" data-marches>{marches}</p>").expect("string write");}
         Entry {kind:"group",eyebrow:"Raid company".into(),title:self.group_label(Ref::Raid(raid)),tip,body,attrs:String::new()}
     }
 
