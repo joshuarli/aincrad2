@@ -460,11 +460,12 @@ Hovering briefly or focusing any of them shows a small tooltip: what kind of thi
 it is, its name, and what its sheet opens with, links and all. A mention that stands
 for someone's figure carries a line of its own, shown under the name: the figure
 behind the word. A hover waits 120 ms before showing its tooltip, so a quick pass
-does not open one. Only one tooltip can be open at a time; it stays for 500 ms after
-the pointer leaves, counted down by a small ring in its upper-right corner, so the
-pointer can cross the gap to it. Terms inside a tooltip can be clicked. Tooltips
-work inside open sheets as in the story and are announced through
-`aria-describedby`; Escape closes a tooltip before a dialog.
+does not open one. Only one tooltip can be open at a time. Leaving a mention closes
+its tooltip immediately; a clear strip bridges the small gap to the tooltip so it
+remains reachable. Moving to another mention closes the old tooltip before the new
+hover delay. Terms inside a tooltip can be clicked. Tooltips work inside open sheets
+as in the story and are announced through `aria-describedby`; Escape closes a
+tooltip before a dialog.
 Weapon and armor tooltips include current durability, combat values, upgrade limits,
 weapon type where applicable, and vendor prices.
 Touch has no hover, so a tap goes straight to the sheet. Clicking opens the full

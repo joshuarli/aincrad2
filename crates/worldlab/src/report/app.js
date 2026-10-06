@@ -146,14 +146,12 @@ document.addEventListener('keydown', event => {
 window.addEventListener('hashchange', openFromAddress);
 
 // Tooltips follow hover and keyboard focus, in the story and inside any dialog alike. Hover has
-// to settle briefly before one opens, and only one can be open; the short grace lets the pointer
-// cross to the tooltip without piling up previews. Touch has no hover: a tap opens the sheet.
+// to settle briefly before one opens, and only one can be open. Touch has no hover: a tap opens
+// the sheet.
 const HOVER_DELAY = 120;
-const GRACE = 500;
 let shown = null;
 let pendingTarget = null;
 let hoverTimer = 0;
-let closingTimer = 0;
 
 function tipLine(className, text) {
     const line = document.createElement('p');
@@ -168,45 +166,24 @@ function cancelPendingTip() {
     pendingTarget = null;
 }
 
-function cancelTipClose() {
-    clearTimeout(closingTimer);
-    closingTimer = 0;
-    shown?.el.classList.remove('is-closing');
-}
-
 function closeTip() {
     cancelPendingTip();
-    cancelTipClose();
     if (!shown) return;
     shown.target.removeAttribute('aria-describedby');
     shown.el.remove();
     shown = null;
 }
 
-function closeTipAfterGrace() {
-    if (!shown || closingTimer) return;
-    shown.el.classList.add('is-closing');
-    closingTimer = setTimeout(() => {
-        closingTimer = 0;
-        closeTip();
-    }, GRACE);
-}
-
 function openTip(target, pointer) {
     const entry = library.get(keyOf(target));
     if (!entry) return;
-    if (shown?.target === target) {
-        cancelTipClose();
-        return;
-    }
+    if (shown?.target === target) return;
     closeTip();
     const el = document.createElement('div');
     el.className = 'tip';
     el.id = 'tip';
     el.setAttribute('role', 'tooltip');
     el.dataset.kind = entry.dataset.kind;
-    el.style.setProperty('--grace', `${GRACE}ms`);
-    el.innerHTML = '<svg class="tip-timer" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" pathLength="1"/></svg>';
     // An entry with no tooltip text of its own (a term) says in the tooltip what its sheet opens
     // with, links and all.
     const first = entry.content.firstElementChild;
@@ -224,11 +201,12 @@ function openTip(target, pointer) {
     const rects = Array.from(target.getClientRects());
     const anchor = rects.find(r => pointer && r.left <= pointer.clientX && pointer.clientX <= r.right && r.top <= pointer.clientY && pointer.clientY <= r.bottom) ?? rects[0];
     const box = el.getBoundingClientRect();
-    const margin = 8;
-    const wide = document.documentElement.clientWidth - margin;
-    const above = anchor.top - box.height - margin;
-    const top = above >= margin ? above : anchor.bottom + margin;
-    const left = Math.min(Math.max(margin, anchor.left + anchor.width / 2 - box.width / 2), wide - box.width);
+    const edge = 8;
+    const wide = document.documentElement.clientWidth - edge;
+    const above = anchor.top - box.height - edge;
+    const top = above >= edge ? above : anchor.bottom + edge;
+    el.dataset.side = above >= edge ? 'above' : 'below';
+    const left = Math.min(Math.max(edge, anchor.left + anchor.width / 2 - box.width / 2), wide - box.width);
     el.style.transform = `translate(${left}px, ${top}px)`;
 }
 
@@ -250,26 +228,29 @@ document.addEventListener('pointerover', event => {
     const holder = event.target.closest?.('.tip');
     if (holder && shown?.el === holder) {
         cancelPendingTip();
-        cancelTipClose();
         return;
     }
     const mention = event.target.closest?.(MENTION);
     if (mention) {
         if (shown?.target === mention) {
             cancelPendingTip();
-            cancelTipClose();
         } else {
-            closeTipAfterGrace();
+            closeTip();
             scheduleTip(mention, event);
         }
     } else {
         cancelPendingTip();
-        closeTipAfterGrace();
+        closeTip();
     }
 });
+document.addEventListener('pointerout', event => {
+    const holder = event.target.closest?.('.tip');
+    if (!holder || shown?.el !== holder || (event.relatedTarget instanceof Node && holder.contains(event.relatedTarget))) return;
+    if (event.relatedTarget?.closest?.(MENTION) === shown.target) return;
+    closeTip();
+});
 document.documentElement.addEventListener('pointerleave', () => {
-    cancelPendingTip();
-    closeTipAfterGrace();
+    closeTip();
 });
 document.addEventListener('focusin', event => {
     const target = event.target.closest?.(MENTION);

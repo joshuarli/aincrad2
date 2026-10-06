@@ -954,14 +954,19 @@ fn the_world_sidebar_links_history_players_places_and_the_bestiary() {
 #[test]
 fn tooltips_wait_for_hover_intent_and_never_stack() {
     let script=include_str!("app.js");
-    assert!(script.contains("const HOVER_DELAY = 120;")&&script.contains("const GRACE = 500;"),"hover waits briefly and the timer runs for half a second");
+    assert!(script.contains("const HOVER_DELAY = 120;")&&!script.contains("GRACE")&&!script.contains("closingTimer"),"hover waits briefly before opening, with no delayed exit");
     assert!(script.contains("let shown = null;")&&!script.contains("const shown = [];"),"only one tooltip can exist at a time");
     assert!(script.contains("pendingTarget = target;")&&script.contains("if (pendingTarget !== target) return;")&&script.contains("openTip(target, pointer);"),"a quick pass over a mention cancels before the tooltip appears");
     assert!(script.contains("if (holder && shown?.el === holder) {"),"hovering the open tooltip keeps it visible without opening a nested one");
-    // The countdown ring sits inside the tooltip card's upper-right corner.
-    assert!(script.contains("class=\"tip-timer\"")&&script.contains("el.style.setProperty('--grace', `${GRACE}ms`);"));
+    let pointerout=script.split("document.addEventListener('pointerout'").nth(1).unwrap_or("");
+    assert!(pointerout.contains("holder.contains(event.relatedTarget)")&&pointerout.contains("closeTip();"),"leaving the tooltip closes it immediately");
+    let pointerover=script.split("document.addEventListener('pointerover'").nth(1).unwrap().split("document.documentElement.addEventListener").next().unwrap();
+    let close_previous=pointerover.find("closeTip();").unwrap();
+    let schedule_next=pointerover.find("scheduleTip(mention, event);").unwrap();
+    assert!(close_previous<schedule_next,"moving to a different mention closes the previous tooltip before the new delay");
     let style=include_str!("style.css");
-    assert!(style.contains("animation: tip-grace var(--grace) linear forwards;")&&style.contains(".tip-timer { position: absolute; top: 8px; right: 8px;"));
+    assert!(!style.contains("tip-timer")&&!style.contains("tip-grace"),"immediate exit needs no grace timer");
+    assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");
     // Focus still shows a tooltip, which describes its term; Escape closes the topmost thing, a tooltip before a dialog.
     assert!(script.contains("document.addEventListener('focusin'")&&script.contains("target.setAttribute('aria-describedby', el.id);"));
     let escape=script.split("if (event.key === 'Escape') {").nth(1).unwrap();

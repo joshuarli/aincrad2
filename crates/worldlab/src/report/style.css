@@ -418,7 +418,7 @@ main > section > p + p { margin-top: var(--space-4); }
 :is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
 
 /* ── Tooltip ─────────────────────────────────────────────────────────────── */
-/* One tooltip at a time; the ring counts down the short time it stays after the pointer leaves. */
+/* One tooltip at a time. The clear strip bridges the gap back to its mention without an exit delay. */
 .tip {
     position: fixed;
     inset: 0 auto auto 0;
@@ -427,7 +427,7 @@ main > section > p + p { margin-top: var(--space-4); }
     gap: var(--space-1);
     width: max-content;
     max-width: min(23rem, calc(100vw - 1rem));
-    padding: var(--space-2) calc(var(--space-3) + 1rem) var(--space-3) var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-3);
     /* A term's tooltip is capped in its family's colour; anything else has none. */
     border-top: 3px solid var(--term, transparent);
     border-radius: var(--radius-2);
@@ -436,13 +436,18 @@ main > section > p + p { margin-top: var(--space-4); }
     font: var(--text-xs) / 1.5 var(--font-sans);
     box-shadow: var(--shadow-2);
 }
+.tip::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+    pointer-events: auto;
+}
+.tip[data-side="above"]::before { top: 100%; }
+.tip[data-side="below"]::before { bottom: 100%; }
 .tip a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
 .tip a:hover { background: color-mix(in srgb, currentColor 16%, transparent); text-decoration-color: currentColor; }
-.tip-timer { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; opacity: 0; }
-.tip-timer circle { fill: none; stroke: var(--term, var(--tip-text)); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; transform: rotate(-90deg); transform-origin: center; }
-.tip.is-closing .tip-timer { opacity: 1; }
-.tip.is-closing .tip-timer circle { animation: tip-grace var(--grace) linear forwards; }
-@keyframes tip-grace { to { stroke-dashoffset: 1; opacity: 0; } }
 .tip-kind { font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .68; }
 .tip-kind:empty { display: none; }
 .tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
@@ -715,7 +720,6 @@ main > section > p + p { margin-top: var(--space-4); }
 /* ── Preferences and print ───────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .tip-timer { display: none; }
     *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
 }
 @media print {
