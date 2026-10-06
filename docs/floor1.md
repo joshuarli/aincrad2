@@ -533,3 +533,10 @@ stalls. The other rows have not been re-measured.
 
 Calibration is by batch over overlays, never by hand-tuning to one seed
 ([TUNING.md](TUNING.md)); fight difficulty is tuned in the battle pack.
+
+### Travelling bands
+
+The cast's existing friendships can now become persistent bands through ordinary
+membership offers. A band is limited to six, has a shared purse and addressed store,
+and survives a temporary party ending or one member dying. Its dues and default loot
+policy are authored in `rules/world/bands.kdl`; founders receive no cast exception.

@@ -83,10 +83,12 @@ define_id!(VistaId(u16));
 define_id!(FeastDayId(u16));
 define_id!(ErrandId(u16));
 define_id!(PastimeId(u16));
+define_id!(GroupNameId(u16));
 
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));
 define_id!(ItemId(u32));
+define_id!(GroupId(u32));
 define_id!(PartyId(u32));
 define_id!(RaidId(u32));
 define_id!(CommitmentId(u32));

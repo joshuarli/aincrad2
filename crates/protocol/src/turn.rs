@@ -1,10 +1,10 @@
 //! What a controller submits at a decision point, and what it gets back.
 
 use a2_base::ids::{
-    BossId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
+    BossId, GroupId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
     MomentId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
-use a2_base::{Lodging, Part, Permille, SimTime, Stock};
+use a2_base::{GroupLoot, Lodging, Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
 
 /// Contract types: serde. Fields stay snake_case on the wire; enums add `rename_all = "kebab-case"`
@@ -118,6 +118,22 @@ contract! {
         /// Open a practice in the safe place the actor is in, in place of any they kept
         /// elsewhere, or with `open` false close the one they keep.
         Practise { open: bool },
+        FoundBand { to:PlayerId },
+        LeaveGroup { reason:GroupLeaveReason },
+        GroupPolicy { dues:u8, loot:GroupLoot },
+        GivePurse { amount:u32 },
+        PayFromPurse { to:PlayerId, amount:u32 },
+        GroupStow { goods:Bundle },
+        GroupTake { goods:Bundle },
+    }
+
+    #[derive(Copy)]
+    #[serde(rename_all = "kebab-case")]
+    pub enum GroupLeaveReason { Cost, Leader, Company, Fear, Death, Dismissed, Dissolved }
+    pub struct GroupStatus {
+        pub group:GroupId, pub name:String, pub leader:Option<PlayerId>,
+        pub members:Vec<PlayerId>, pub purse:u32, pub dues:u8, pub owed:u32, pub loot:GroupLoot,
+        pub address:a2_base::ids::LocationId, pub loot_due:Vec<ItemId>, pub store:Vec<crate::Lot>,
     }
 
     /// Whose hands tend a patient.
@@ -217,6 +233,7 @@ contract! {
         Meet { at: LocationId, window: Window },
         /// Travel together (as a party) to `to` within the window; `payment` on arrival.
         Escort { to: LocationId, payment: Bundle, window: Window },
+        Membership,
         PartyInvite,
         Friend,
         RaidSignup { boss: BossId },
@@ -447,4 +464,20 @@ mod tests {
         assert_eq!(serde_json::from_value::<Turn>(json).unwrap(),turn);
     }
 
+}
+
+impl GroupLeaveReason {
+    pub const ALL:&'static [Self]=&[Self::Cost,Self::Leader,Self::Company,Self::Fear,Self::Death,Self::Dismissed,Self::Dissolved];
+    pub fn words(self)->&'static str {match self {Self::Cost=>"the cost",Self::Leader=>"their leader",Self::Company=>"the company",Self::Fear=>"fear",Self::Death=>"death",Self::Dismissed=>"being let go",Self::Dissolved=>"the band's end"}}
+}
+#[cfg(test)] mod band_wire_tests {
+    use super::*;
+    #[test] fn band_acts_and_membership_have_one_controller_wire_shape() {
+        for (act,value) in [
+            (Act::FoundBand {to:PlayerId(3)},serde_json::json!({"found-band":{"to":3}})),
+            (Act::LeaveGroup {reason:GroupLeaveReason::Cost},serde_json::json!({"leave-group":{"reason":"cost"}})),
+            (Act::GroupPolicy {dues:2,loot:GroupLoot::ByClaim},serde_json::json!({"group-policy":{"dues":2,"loot":"by-claim"}})),
+        ] {assert_eq!(serde_json::to_value(&act).unwrap(),value);assert_eq!(serde_json::from_value::<Act>(value).unwrap(),act);}
+        assert_eq!(serde_json::to_value(Proposal::Membership).unwrap(),serde_json::json!("membership"));
+    }
 }

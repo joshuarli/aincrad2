@@ -1,0 +1,197 @@
+pack "world"
+bands {
+    names "Lantern Company" "Long Road" "Blue Pennant" "First Light" "Copper Hands" "Hearthward" "Ash Branch" "Hillfolk" "Wayfarers" "Bright Blades" "West Wind" "Oaken Table"
+    default-loot "by-turn"
+    dues 1
+    store-places 120
+    invitation-affinity 100
+    leave-affinity -350
+    reserve-col 60
+}
+
+chronicle "band-founded" {
+    significance 450
+    template "{member} founded a band, {company}, at {loc}."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+}
+
+chronicle "group-joined" {
+    significance 450
+    template "{member} joined {company}."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+}
+
+chronicle "group-left" {
+    significance 450
+    template "{member} left {company}, with reason {reason}."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+    second "reason" type="number"
+}
+
+chronicle "group-dues" {
+    significance 450
+    template "{member} paid {amount} col in dues to {company}."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+    second "amount" type="number"
+}
+
+chronicle "group-dues-broken" {
+    significance 450
+    template "{member} could not pay {amount} col in dues to {company}."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+    second "amount" type="number"
+}
+
+chronicle "group-policy-changed" {
+    significance 450
+    template "{member} set {company} dues to {amount} tenths of earnings."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+    second "amount" type="number"
+}
+
+chronicle "purse-given" {
+    significance 450
+    template "{member} put {amount} col into {company} purse."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+    second "amount" type="number"
+}
+
+chronicle "purse-paid" {
+    significance 450
+    template "{member} paid {recipient} {amount} col from {company} purse."
+    actor "member"
+    actor "recipient"
+    commitment "promise" optional=#true
+    value "company" type="group"
+    second "amount" type="number"
+}
+
+chronicle "group-stored" {
+    significance 450
+    template "{member} put goods in {company} store."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+}
+
+chronicle "group-taken" {
+    significance 450
+    template "{member} took goods from {company} store."
+    actor "member"
+    commitment "promise" optional=#true
+    value "company" type="group"
+}
+
+verb "found-band" {
+    kind "act"
+    resolver "found-band"
+    describe "Found band."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "band-founded"
+}
+
+verb "leave-group" {
+    kind "act"
+    resolver "leave-group"
+    describe "Leave group."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "group-left"
+}
+
+verb "group-policy" {
+    kind "act"
+    resolver "group-policy"
+    describe "Group policy."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "group-policy-changed" "group-loot-changed"
+}
+
+verb "give-purse" {
+    kind "act"
+    resolver "give-purse"
+    describe "Give purse."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "purse-given"
+}
+
+verb "pay-from-purse" {
+    kind "act"
+    resolver "pay-from-purse"
+    describe "Pay from purse."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "purse-paid"
+}
+
+verb "group-stow" {
+    kind "act"
+    resolver "group-stow"
+    describe "Group stow."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "group-stored"
+}
+
+verb "group-take" {
+    kind "act"
+    resolver "group-take"
+    describe "Group take."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "group-taken"
+}
+
+chronicle "group-loot-carried" {
+    significance 350
+    template "{member} carried {piece} for {company} store, to take home."
+    actor "member"
+    item "piece"
+    value "company" type="group"
+}
+
+chronicle "group-loot-changed" {
+    significance 450
+    template "{member} set {company} loot to {policy}."
+    actor "member"
+    value "company" type="group"
+    second "policy" type="number"
+}
+
+chronicle "group-dissolved" {
+    significance 650
+    template "{member} was the last to leave {company}; the purse went with them, and the store was cleared."
+    actor "member"
+    value "company" type="group"
+}

@@ -50,10 +50,11 @@ pub enum RngTag {
     Fortune = 25,
     /// Whether an unhurried episode reveals a small wonder.
     Moment = 26,
+    GroupNames = 27,
 }
 
 impl RngTag {
-    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment];
+    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment, Self::GroupNames];
     pub fn name(self) -> &'static str { match self {
         Self::Spawn => "spawn",
         Self::Traits => "traits",
@@ -81,6 +82,7 @@ impl RngTag {
         Self::Chance => "chance",
         Self::Fortune => "fortune",
         Self::Moment => "moment",
+        Self::GroupNames => "group-names",
     } }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().copied().find(|tag| tag.name() == name) }
 }

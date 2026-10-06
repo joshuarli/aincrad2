@@ -207,7 +207,7 @@ impl World {
         let paid=unit.checked_mul(u32::from(amount)).filter(|paid|*paid<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         let balance=self.players[id.index()].wallet.checked_add(paid).ok_or(Failure::InvalidParams)?;
         self.spend_stock(id,stock,amount, Some(crate::ledger::Loss::Sold))?;
-        self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);self.ledger.money_source(crate::ledger::MoneySource::StockSales,u64::from(paid));self.ledger.stock_sold(stock,u64::from(paid));
+        self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);self.ledger.money_source(crate::ledger::MoneySource::StockSales,u64::from(paid));self.ledger.stock_sold(stock,u64::from(paid));self.note_group_earnings(id,paid);
         self.note_earned(id,ItemKind::Material,paid);
         self.remember_price(id,location,stock);
         self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(paid).expect("price fits"));
@@ -487,7 +487,7 @@ impl World {
             self.record(ChronicleName::ChestOpened,vec![id],location,book,None,i32::from(chest.id.0));
             if let Some(gear)=chest.gear {self.hand_unique(id,gear, crate::ledger::Source::Found);}
             if let Some(found)=chest.key {self.hand_key(id,found,location, crate::ledger::Source::Found);}
-            self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(chest.col));
+            self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(chest.col));self.note_group_earnings(id,chest.col);
             if believed.is_some() {self.learn(id,Belief {key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         }
     }

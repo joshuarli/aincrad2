@@ -161,7 +161,7 @@ fn counted(good:&Good,many:u32)->Option<Good> {
     })
 }
 /// Puts a good in a store beside what the same person already keeps of it.
-fn put(store:&mut Vec<Lot>,by:PlayerId,good:&Good)->Result<(),Failure> {
+pub(crate) fn put(store:&mut Vec<Lot>,by:PlayerId,good:&Good)->Result<(),Failure> {
     if let Some(lot)=store.iter_mut().find(|lot|lot.by==by&&same(&lot.good,good)) {
         lot.good=counted(good,count(&lot.good)+count(good)).ok_or(Failure::InvalidParams)?;
         return Ok(());
@@ -172,7 +172,7 @@ fn put(store:&mut Vec<Lot>,by:PlayerId,good:&Good)->Result<(),Failure> {
 }
 /// Takes a good out of a store for `taker`: from what they put there themselves first,
 /// then from the rest in the order it was put. Says how much came from whose lot.
-fn draw(store:&mut Vec<Lot>,taker:PlayerId,good:&Good)->Result<Vec<(PlayerId,Good)>,Failure> {
+pub(crate) fn draw(store:&mut Vec<Lot>,taker:PlayerId,good:&Good)->Result<Vec<(PlayerId,Good)>,Failure> {
     let mut wanted=count(good);
     if wanted==0 {return Err(Failure::InvalidParams);}
     let mut order:Vec<usize>=(0..store.len()).filter(|&at|same(&store[at].good,good)).collect();
@@ -622,7 +622,7 @@ impl World {
     // ── What a person holds, moved in and out of a store ────────────────────────────
 
     /// Gives someone a good out of nowhere, as far as they can hold it; otherwise nothing changes.
-    fn receive(&mut self,id:PlayerId,good:&Good)->Result<(),Failure> {
+    pub(crate) fn receive(&mut self,id:PlayerId,good:&Good)->Result<(),Failure> {
         match good {
             Good::Items {kind,qty}=>{
                 let inventory=&mut self.players[id.index()].inventory;
@@ -640,7 +640,7 @@ impl World {
     }
     /// Takes a good from what someone holds; a one-of-a-kind thing is only checked to be
     /// theirs, and is moved by whoever asked once everything else is settled.
-    fn give_up(&mut self,id:PlayerId,good:&Good)->Result<(),Failure> {
+    pub(crate) fn give_up(&mut self,id:PlayerId,good:&Good)->Result<(),Failure> {
         match good {
             Good::Items {kind,qty}=>{if *qty==0||kind.index()>=self.content.items.len() {return Err(Failure::InvalidParams);}self.consume(id,*kind,*qty, None)},
             Good::Item {item}=>if self.items.get(item.index()).is_some_and(|held|held.owner==ItemOwner::Player(id)) {Ok(())} else {Err(Failure::MissingItems)},

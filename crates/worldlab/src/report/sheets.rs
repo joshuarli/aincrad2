@@ -21,7 +21,7 @@ use crate::storage::SavedRun;
 
 /// Everything the report can open.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
+pub(super) enum Ref {Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
     /// A notable work, by the chronicle event it is told at.
     Work(EventId),
     /// A followed count of something made or caught: one making, or one catch.
@@ -56,6 +56,7 @@ impl Ref {
     /// The entry's name in the library and in the page's address.
     pub(super) fn key(self)->String {
         match self {
+            Self::Group(id)=>format!("u{}",id.0),
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
             Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),Self::Expedition(id)=>format!("x{}",id.0),
@@ -174,6 +175,7 @@ pub(super) struct Ctx<'a> {
     /// Whether the page holds other tabs, whose entries this history's are stored with.
     shared:bool,
     /// Who did most at each kind of work, ranked the first time it is asked for.
+    pub(super) bands:OnceCell<Vec<a2_analysis::guilds::GroupHistory>>,
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
     /// What was made, sold, earned and spent, added up the first time it is asked for.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
@@ -190,7 +192,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
+        Self {saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -237,7 +239,7 @@ impl<'a> Ctx<'a> {
                 format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
             },
             Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
-            Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
+            Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             // A why is a small word after what it explains; a death reads as a link in its sentence.
             Ref::Why(_)=>format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"why\">{label}</a>"),
@@ -287,6 +289,7 @@ impl<'a> Ctx<'a> {
             Ref::Term(term)=>self.term_label(term),
             Ref::Work(id)=>self.work_label(id),
             Ref::Lot(id)=>self.lot_label(id),
+            Ref::Group(id)=>self.saved.content.bands.names[self.saved.world.groups[id.index()].name.index()].clone(),
             Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>self.group_label(target),
             Ref::Why(_)|Ref::Death(_)=>self.why_label(target),
             Ref::Fact(key)=>self.fact_name(key),
@@ -364,6 +367,7 @@ impl<'a> Ctx<'a> {
             Ref::Term(term)=>self.term_entry(term),
             Ref::Work(id)=>self.work_sheet(id),
             Ref::Lot(id)=>self.lot_sheet(id),
+            Ref::Group(id)=>self.band_sheet(id),
             Ref::Company(id)=>self.company_sheet(id),
             Ref::Household(id)=>self.household_sheet(id),
             Ref::Raid(id)=>self.raid_sheet(id),
@@ -506,7 +510,7 @@ impl<'a> Ctx<'a> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition"}
+    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

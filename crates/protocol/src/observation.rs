@@ -224,6 +224,7 @@ contract! {
     pub struct SelfStatus {
         pub fame_rung:FameRung,
         pub registry:Option<RegistryStatus>,
+        pub group:Option<crate::GroupStatus>,
         pub id: PlayerId,
         pub name: String,
         pub alive: bool,
@@ -400,6 +401,7 @@ contract! {
     }
 
     pub struct PerceivedPlayer {
+        pub group:Option<a2_base::ids::GroupId>,
         pub player: PlayerId,
         pub level: u8,
         pub weapon: Option<EquipmentStatus>,
@@ -521,6 +523,8 @@ contract! {
 
     #[serde(rename_all = "kebab-case")]
     pub enum ObligationDuty {
+        Membership {group:a2_base::ids::GroupId},
+        Dues {group:a2_base::ids::GroupId,amount:u32},
         Attend,
         Give { goods: crate::Bundle },
         /// Make what the recipe makes, on `item` where it works on one.

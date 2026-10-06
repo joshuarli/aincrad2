@@ -91,6 +91,10 @@ impl crate::World {
         }
         for item in &self.items {if item.owner!=crate::ItemOwner::Destroyed {add(&mut held.items[item.kind.index()],1);}}
         for dwelling in &self.dwellings {for good in dwelling.store.iter().map(|lot|&lot.good).chain(dwelling.sale.iter().map(|lot|&lot.good)) {match good {Good::Items {kind,qty}|Good::Graded {kind,qty,..}=>add(&mut held.items[kind.index()],u64::from(*qty)),Good::Stock {stock,amount}=>add(&mut held.stocks[stock.index()],u64::from(*amount)),Good::Parts {part,qty}=>add(&mut held.parts[part.index()],u64::from(*qty)),Good::Item {..}=>{},Good::Col {amount}=>add(&mut held.col,u64::from(*amount)),Good::Fact {..}=>{}}}}
+        for group in &self.groups {
+            add(&mut held.col,u64::from(group.purse));
+            for lot in &group.store {match lot.good {Good::Items {kind,qty}|Good::Graded {kind,qty,..}=>add(&mut held.items[kind.index()],u64::from(qty)),Good::Stock {stock,amount}=>add(&mut held.stocks[stock.index()],u64::from(amount)),Good::Parts {part,qty}=>add(&mut held.parts[part.index()],u64::from(qty)),Good::Item {..}=>{},Good::Col {..}|Good::Fact {..}=>panic!("band stores contain physical goods")}}
+        }
         for batch in &self.batches {if self.content.recipes[batch.recipe.index()].needs_cask {add(&mut held.parts[Part::Cask.index()],1);}}
         held
     }

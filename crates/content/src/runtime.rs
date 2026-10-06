@@ -65,6 +65,12 @@ names!(ChronicleName {
     KeepsakeGiven => "keepsake-given",
     WayEarned => "way-earned",
     WayLost => "way-lost",
+    GroupDissolved => "group-dissolved",
+    GroupLootChanged => "group-loot-changed",
+    GroupLootCarried => "group-loot-carried",
+    BandFounded => "band-founded", GroupJoined => "group-joined", GroupLeft => "group-left",
+    GroupDues => "group-dues", GroupDuesBroken => "group-dues-broken", GroupPolicyChanged => "group-policy-changed",
+    PurseGiven => "purse-given", PursePaid => "purse-paid", GroupStored => "group-stored", GroupTaken => "group-taken",
     FloorReached => "floor-reached",
     ExpeditionEnded => "expedition-ended",
     TrapSpotted => "trap-spotted",
@@ -400,6 +406,8 @@ names!(CareerName {
 });
 
 names!(VerbName {
+    FoundBand => "found-band", LeaveGroup => "leave-group", GroupPolicy => "group-policy",
+    GivePurse => "give-purse", PayFromPurse => "pay-from-purse", GroupStow => "group-stow", GroupTake => "group-take",
     AnnounceRaid => "announce-raid",
     BattleMove => "battle-move",
     Belt => "belt",
@@ -622,16 +630,23 @@ names!(Resolver {
     FightBoss => "fight-boss",
     Fish => "fish",
     Forage => "forage",
+    FoundBand => "found-band",
     Furnish => "furnish",
     GiveKeepsake => "give-keepsake",
+    GivePurse => "give-purse",
+    GroupPolicy => "group-policy",
+    GroupStow => "group-stow",
+    GroupTake => "group-take",
     HangOut => "hang-out",
     Hunt => "hunt",
+    LeaveGroup => "leave-group",
     LeaveParty => "leave-party",
     Make => "make",
     MoveOut => "move-out",
     NameHeir => "name-heir",
     NameMoment => "name-moment",
     NpcService => "npc-service",
+    PayFromPurse => "pay-from-purse",
     Practise => "practise",
     Propose => "propose",
     Read => "read",
@@ -901,7 +916,7 @@ impl Content {
     /// goes: its people, its items, its promises and its outings.
     pub fn domain_len(&self, domain: ChronicleDomain) -> Option<usize> {
         Some(match domain {
-            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition => return None,
+            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition | ChronicleDomain::Group => return None,
             ChronicleDomain::Location => self.locations.len(), ChronicleDomain::ItemKind => self.items.len(), ChronicleDomain::Fact => self.facts.len(),
             ChronicleDomain::Monster => self.monsters.len(), ChronicleDomain::Boss => self.bosses.len(),
             // One fight target, bosses after monsters; a death's cause adds the four ways to die outside a fight.
@@ -922,7 +937,7 @@ impl Content {
         if index >= self.domain_len(domain)? { return None; }
         let combatant = |index: usize| self.monsters.get(index).map_or_else(|| self.bosses[index - self.monsters.len()].name.clone(), |monster| monster.name.clone());
         Some(match domain {
-            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition => return None,
+            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition | ChronicleDomain::Group => return None,
             ChronicleDomain::Location => self.locations[index].name.clone(), ChronicleDomain::ItemKind => self.items[index].name.clone(), ChronicleDomain::Fact => self.facts[index].name.clone(),
             ChronicleDomain::Monster => self.monsters[index].name.clone(), ChronicleDomain::Boss => self.bosses[index].name.clone(),
             ChronicleDomain::Combatant => combatant(index),

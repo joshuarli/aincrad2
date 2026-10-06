@@ -88,6 +88,7 @@ pub(crate) const DAY_MARK_STEP:usize=32;
 pub struct Player {
     pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life,
     pub body:Body, pub activity:Option<Activity>, pub wake_gen:u32,
+    pub group:Option<crate::guilds::Membership>,
     pub party:Option<PartyId>, pub raid:Option<RaidId>,
     /// The expedition they are out on: none for someone standing in a safe place.
     pub expedition:Option<ExpeditionId>, pub wallet:u32,
@@ -123,7 +124,7 @@ pub struct Party { pub id:PartyId, pub leader:PlayerId, pub members:Vec<PlayerId
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Raid { pub id:RaidId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub active:bool, pub loot_cursor:u32, pub boss:BossId, pub prepared:Vec<(u16,i32,Permille)> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Duty { BePresent, Give(a2_protocol::Bundle),
+pub enum Duty { Membership(GroupId), Dues {group:GroupId,amount:u32}, BePresent, Give(a2_protocol::Bundle),
     /// Make what the recipe makes, on `item` where it works on one.
     Make { recipe:RecipeId, item:Option<ItemId> },
     /// Hand over what was made to order. Once it is made this becomes the handing over of that thing.

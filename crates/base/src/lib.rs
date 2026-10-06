@@ -18,4 +18,4 @@ pub use condition::Condition;
 pub use fixed::{Curve, Permille, Score, Signed};
 pub use time::SimTime;
 pub use fixed_vec::FixedVec;
-pub use lists::{Lodging, Part, Station, Stock, Weather};
+pub use lists::{GroupLoot, Lodging, Part, Station, Stock, Weather};

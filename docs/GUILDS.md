@@ -1,6 +1,6 @@
 # Guilds: bands, halls, and who leads
 
-Status: **plan, nothing built.** Campaign G of [CAMPAIGNS.md](CAMPAIGNS.md). It
+Status: **bands implemented; registration, works, command and politics planned.** Campaign G of [CAMPAIGNS.md](CAMPAIGNS.md). It
 replaces subcampaign B of [FRONTIER.md](FRONTIER.md) (its §5, and milestones F1 and
 F4) and keeps that plan's primitive, the group (its §3.1).
 
@@ -406,3 +406,50 @@ and how they go; whether any standard is taken by every guild or by none.
    champions settle, they settle by duel ([RENOWN.md](RENOWN.md) §5.1).
 6. **Works as furnishings.** Recommended: yes, the same mechanism at a larger price,
    so a hall is a home and everything that reads a home reads it.
+
+## Bands implementation
+
+The travelling band is persistent state separate from `Party` and `Raid`.
+`found-band` offers membership; acceptance creates the band or joins the leader's
+existing band, up to six members. Each founder has their own pending obligation in
+the founding receipt. Later recruits have their own receipt. A permanent membership
+reference lives beside ordinary work references. Leaving, dying and a run ending each
+terminalise a membership exactly once; the stopped run retains its final roster.
+A leader's departure makes the lowest-ID remaining member leader. Registration will
+add the richer succession rules.
+
+Dues are a share of col earned after joining, in tenths, charged once per calendar
+week. Birth purses, estates and returns from the common purse are excluded. A failed
+payment breaks that week's obligation and keeps membership open. The leader sets
+`dues` and `loot` through `group-policy`, puts money in with `give-purse`, and spends
+with `pay-from-purse`. Every member can contribute and open the band store at its
+address through `group-stow` and `group-take`. Authority and storage failures change
+nothing. Shared storage reuses the household lot and taking rules.
+
+Loot is `by-turn`, `by-claim`, or `to-the-store`, authored with a default. It applies
+to a unique drop when the whole winning party belongs to one band. Claimed loot goes
+to its claimant if they can carry it. Store loot is carried by a member until it is
+physically deposited at the band's address; membership never teleports goods.
+The native controller delivers its carried loot through the same store verb. A
+piece sold or given outside the band ceases to be an outstanding delivery.
+
+The purse is included in col conservation. A stored unique item has `ItemOwner::Group`;
+its transfer receipt names the group even after the item leaves it. A sixteen-entry
+ledger records financial counterparties and the source and goods of store takings.
+The last departure returns the purse to the last member or their estate, leaves
+unique store goods at the address, and releases live backing while retaining the
+name and dates. Complete typed receipts supply the band's history.
+
+Own membership and terms are available in `SelfStatus.group`; a visible player's
+band is public in `PerceivedPlayer.group`. Decisions invite from held ties and
+leave over their own costs or regard for the leader. Neither a band nor its page
+makes a decision. The history has a band page and person links, and `worldlab guilds`
+prints histories. `PACK_FORMAT` is 36, `SAVE_FORMAT` 38, and `PROTOCOL_VERSION` 21.
+Focused resolver, subjective-controller, wire and compiler checks cover these
+contracts. Multi-seed exercise calibration and performance are deferred until the
+feature waves are integrated.
+
+Integrated native attendance excludes open membership from meeting deadlines,
+travel conflicts and timed-obligation goal inputs. Weekly dues retain their own
+receipts. A regression reproduces the former permanent wait. The appended
+GroupNames RNG stream is tag 27, after Fortune and Moment.

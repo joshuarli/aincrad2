@@ -52,7 +52,7 @@ where a run takes seconds.
    - **Nerve** ([STRESS.md](STRESS.md), N0 to N2): stress in five levels, breaks and
      marks, the dungeon as a strain, home and bath and drink and company as relief.
    - **Renown** ([RENOWN.md](RENOWN.md), R0 and R1): deeds and fame; karma and luck.
-   - **Guilds** ([GUILDS.md](GUILDS.md), G0): bands.
+   - **Guilds** ([GUILDS.md](GUILDS.md), G0): bands (implemented; integrated exercise follows the feature waves).
    - **Whimsy** ([WHIMSY.md](WHIMSY.md), W0): moments, being inspired, the journal.
 3. **Wave two**, where the campaigns start to read each other: Tempo T3 and T4
    (acting together; the telling in tempo), Nerve N3 and N4 (stress in the fight),

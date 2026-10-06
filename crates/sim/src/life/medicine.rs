@@ -376,6 +376,7 @@ impl World {
                     earner.medicine.tally.fees=earner.medicine.tally.fees.saturating_add(plan.fee);
                     earner.medicine.tally.patients=earner.medicine.tally.patients.saturating_add(1);
                     let tally=&mut self.players[actor.index()].medicine.tally;tally.paid=tally.paid.saturating_add(plan.fee);
+                    self.note_group_earnings(medic,plan.fee);
                     self.record(ChronicleName::PatientSeen,vec![medic,patient],location,None,None,i32::try_from(plan.fee).expect("a fee fits"));
                 }
                 None=>{

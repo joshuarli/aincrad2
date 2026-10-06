@@ -18,6 +18,12 @@ macro_rules! listed {
 }
 
 listed!(
+    /// Who takes a company's loot when its members fight together.
+    GroupLoot { ByTurn => "by-turn", ByClaim => "by-claim", ToTheStore => "to-the-store" }
+);
+impl Default for GroupLoot {fn default()->Self {Self::ByTurn}}
+
+listed!(
     /// What bulk materials are counted as. A drop feeds one stock and a recipe's fuel is
     /// paid from one, whatever the drop was called.
     Stock { Hide => "hide", Metal => "metal", Wood => "wood", Fibre => "fibre", Bone => "bone" }

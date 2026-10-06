@@ -19,6 +19,7 @@ mod careers;
 mod social;
 mod methods;
 mod actions;
+mod bands;
 mod life;
 pub(crate) mod craft;
 use routes::*;

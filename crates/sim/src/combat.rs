@@ -303,7 +303,7 @@ impl World {
             let event=self.record_with_evidence(ChronicleName::Hunt,winners.clone(),location,None,None,cause,causes,None);hunt=Some(event);
             for (position,&member) in winners.iter().enumerate() {
                 let reward=each+if position==0 {col-each*u32::try_from(winners.len()).expect("party fits")}else{0};
-                self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);self.ledger.money_source(crate::ledger::MoneySource::Monster,u64::from(reward));
+                self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);self.ledger.money_source(crate::ledger::MoneySource::Monster,u64::from(reward));self.note_group_earnings(member,reward);
                 let gained=self.gain_xp(member,xp);
                 rewards.push(FightReward {player:member,xp:gained,col:reward,loot:Vec::new()});
                 let gain=u16::try_from(a2_base::fixed::ceil_div(i64::from(self.content.tuning.combat_skill_gain)*i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
@@ -415,10 +415,17 @@ impl World {
         let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book);
         let content=self.content.clone();
         // A key goes first to whoever in the group is after it.
-        let owner=if let Some(seeker)=self.key_seeker(members,kind) {Some(seeker)} else {self.loot_owner(members,|player|if unique {crate::life::apothecary::thing_fits(&content,player)}else{(player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS))&&crate::life::apothecary::fits(&content,player,&a2_protocol::Good::Items {kind,qty:1})})};
+        let company=self.fighting_group(members);
+        let designated=company.and_then(|group|match self.groups[group.index()].loot {
+            a2_protocol::GroupLoot::ByTurn=>None,
+            a2_protocol::GroupLoot::ByClaim=>won.map(|(who,_)|who),
+            a2_protocol::GroupLoot::ToTheStore=>self.groups[group.index()].leader.filter(|leader|members.contains(leader)),
+        }).filter(|who|unique&&crate::life::apothecary::thing_fits(&content,&self.players[who.index()]));
+        let owner=if let Some(seeker)=self.key_seeker(members,kind) {Some(seeker)} else if designated.is_some() {designated} else {self.loot_owner(members,|player|if unique {crate::life::apothecary::thing_fits(&content,player)}else{(player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS))&&crate::life::apothecary::fits(&content,player,&a2_protocol::Good::Items {kind,qty:1})})};
         if let Some(owner)=owner {
             if unique {
                 let item=self.create_item(kind,owner, crate::ledger::Source::Dropped);self.items[item.index()].won=won;
+                if let Some(group)=company.filter(|group|self.groups[group.index()].loot==a2_protocol::GroupLoot::ToTheStore) {self.carry_group_loot(group,owner,item);}
                 if let Some((claimant,_))=won&&claimant!=owner {
                     let event=self.record(ChronicleName::LootClaim,vec![claimant,owner],location,Some(item),None,0);
                     self.relation_effect(claimant,owner,RelRuleName::LootEnvy,event,None);
@@ -457,7 +464,7 @@ impl World {
             if let Some(owner)=owner {self.record_with_evidence(ChronicleName::LootAfterDeath,vec![owner,id],location,Some(item),None,0,vec![Reason {reference:ReasonRef::Event(event),weight:1000}],None);}
         }
         for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);self.learn_death(survivor,id);self.strain(survivor,a2_content::stats::StressCause::SawDeath);}
-        let commitments:Vec<_>=self.standing.commitments.iter().filter(|c|matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
+        let commitments:Vec<_>=self.standing.commitments.iter().filter(|c|!matches!(c.proposal,a2_protocol::Proposal::Membership)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
         for cid in commitments {let signup=matches!(self.standing.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.standing.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
         self.life_death(id);
         // Last, so that everything their death set going is told as part of the outing they died on.

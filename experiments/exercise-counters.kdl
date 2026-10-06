@@ -22,3 +22,12 @@ counter "whimsy.keepsakes_given" rare=#false
 counter "whimsy.ways_earned" rare=#false
 seen "whimsy.wanderers_moments_per_week_permille"
 seen "whimsy.stayers_moments_per_week_permille"
+counter "groups.three_by_day20"
+counter "groups.dues_paid"
+counter "groups.dues_broken"
+counter "groups.voluntary_departures"
+seen "groups.departures"
+counter "groups.outlasted_death"
+seen "groups.active"
+seen "groups.members"
+seen "groups.purse_col"

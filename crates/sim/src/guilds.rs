@@ -1,0 +1,208 @@
+//! Persistent travelling companies: people make every decision; a band only holds state.
+use a2_base::{ids::*,SimTime};
+use a2_content::runtime::ChronicleName;
+use a2_protocol::{Bundle,Failure,Good,GroupLeaveReason,GroupLoot,GroupStatus,Proposal,Window};
+use serde::{Deserialize,Serialize};
+use crate::{state::*,World};
+
+const BAND_MEMBERS:usize=6;
+const LEDGER_ENTRIES:usize=16;
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct Membership {pub group:GroupId,pub commitment:CommitmentId,pub earnings:u32}
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub enum LedgerKind { Founded,Joined,Left,DuesPaid,DuesBroken,Given,Paid,Stored,Taken,Policy }
+#[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct LedgerEntry {pub at:SimTime,pub who:PlayerId,pub kind:LedgerKind,pub amount:u32,pub reason:Option<GroupLeaveReason>,pub counterparty:Option<PlayerId>,pub good:Option<Good>}
+#[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct Group {
+    pub id:GroupId,pub name:GroupNameId,pub founded:SimTime,pub dissolved:Option<SimTime>,
+    pub leader:Option<PlayerId>,pub members:Vec<PlayerId>,pub purse:u32,pub address:LocationId,
+    /// Pieces carried home for the store; ownership remains with their carrier until delivery.
+    pub loot_due:Vec<ItemId>,pub store:Vec<a2_protocol::Lot>,pub ledger:Vec<LedgerEntry>,pub dues:u8,pub loot:GroupLoot,
+    pub last_dues_week:u32,
+}
+impl Group {
+    fn note(&mut self,at:SimTime,who:PlayerId,kind:LedgerKind,amount:u32,reason:Option<GroupLeaveReason>) {
+        if self.ledger.len()==LEDGER_ENTRIES {self.ledger.remove(0);}
+        self.ledger.push(LedgerEntry {at,who,kind,amount,reason,counterparty:None,good:None});
+    }
+    fn goods(&mut self,at:SimTime,who:PlayerId,kind:LedgerKind,of:PlayerId,good:&Good) {
+        self.note(at,who,kind,0,None);
+        let entry=self.ledger.last_mut().expect("movement has a ledger entry");entry.counterparty=Some(of);entry.good=Some(good.clone());
+    }
+}
+impl World {
+    pub(crate) fn validate_membership(&self,from:PlayerId,to:PlayerId)->Result<(),Failure> {
+        if !self.social_can_talk(from,to)||self.players[from.index()].body.location!=self.players[to.index()].body.location {return Err(Failure::TargetUnavailable);}
+        if self.content.bands.names.is_empty()||self.players[to.index()].group.is_some() {return Err(Failure::InvalidParams);}
+        if let Some(member)=self.players[from.index()].group {
+            let group=&self.groups[member.group.index()];
+            if group.leader!=Some(from) {return Err(Failure::InvalidParams);}
+            if group.members.len()>=BAND_MEMBERS {return Err(Failure::PartyFull);}
+        }
+        Ok(())
+    }
+    pub(crate) fn propose_membership(&mut self,from:PlayerId,to:PlayerId,via:Option<StoryletId>)->Result<(),Failure> {
+        self.validate_membership(from,to)?;
+        let window=Window {start:self.time,end:self.time.plus_minutes(u32::from(self.content.tuning.max_episode_minutes))};
+        self.commit_proposal(from,to,Proposal::Membership,(window,Some(self.players[from.index()].body.location),Vec::new()),via)
+    }
+    pub(crate) fn accept_membership(&mut self,promise:CommitmentId) {
+        let (from,to)={let c=&self.standing.commitments[promise.index()];(c.created_by,c.recipient)};
+        let group=if let Some(member)=self.players[from.index()].group {member.group} else {
+            let id=GroupId(u32::try_from(self.groups.len()).expect("groups fit"));
+            let name=GroupNameId(u16::try_from(crate::rng::stream(self.seed,crate::rng::RngTag::GroupNames,u64::from(id.0),u64::from(from.0)).range(0,u32::try_from(self.content.bands.names.len()).expect("name bank fits"))).expect("group name fits"));
+            let address=self.players[from.index()].home.dwelling.map_or(self.players[from.index()].body.location,|home|self.content.dwellings[home.index()].location);
+            self.groups.push(Group {id,name,founded:self.time,dissolved:None,leader:Some(from),members:vec![from],purse:0,address,loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:self.content.bands.dues,loot:self.content.bands.loot,last_dues_week:calendar_week(self.time)});
+            self.players[from.index()].group=Some(Membership {group:id,commitment:promise,earnings:0});
+            self.standing.commitments[promise.index()].obligations.push(Obligation {who:from,duty:Duty::Membership(id),status:OStatus::Pending});
+            self.groups[id.index()].note(self.time,from,LedgerKind::Founded,0,None);
+            self.group_record(ChronicleName::BandFounded,from,id,Some(promise),None);
+            id
+        };
+        let state=&mut self.groups[group.index()];state.members.push(to);state.members.sort();state.note(self.time,to,LedgerKind::Joined,0,None);
+        self.players[to.index()].group=Some(Membership {group,commitment:promise,earnings:0});
+        let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:to,duty:Duty::Membership(group),status:OStatus::Pending});
+        for who in [from,to] {self.players[who.index()].standing.commitments.retain(|&id|id!=promise);}
+        self.group_record(ChronicleName::GroupJoined,to,group,Some(promise),None);
+    }
+    fn group_record(&mut self,name:ChronicleName,who:PlayerId,group:GroupId,promise:Option<CommitmentId>,second:Option<i32>) {
+        self.record_with_slots(name,vec![who],self.players[who.index()].body.location,None,promise,None,i32::try_from(group.0).expect("group receipt fits"),second);
+    }
+    pub fn leave_group(&mut self,who:PlayerId,reason:GroupLeaveReason)->Result<(),Failure> {
+        let member=self.players[who.index()].group.ok_or(Failure::InvalidParams)?;
+        let group=member.group;
+        if self.groups[group.index()].members.len()==1&&self.players[who.index()].wallet.checked_add(self.groups[group.index()].purse).is_none(){return Err(Failure::InvalidParams);}
+        let promise=&self.standing.commitments[member.commitment.index()];
+        let index=promise.obligations.iter().position(|o|o.who==who&&matches!(o.duty,Duty::Membership(id) if id==group)&&o.status==OStatus::Pending).expect("membership has a live obligation");
+        self.players[who.index()].group=None;
+        self.groups[group.index()].loot_due.retain(|item|self.items[item.index()].owner!=ItemOwner::Player(who));
+        let state=&mut self.groups[group.index()];state.members.retain(|&id|id!=who);state.note(self.time,who,LedgerKind::Left,0,Some(reason));
+        if state.leader==Some(who) {state.leader=state.members.first().copied();}
+        if state.members.is_empty() {state.dissolved=Some(self.time);}
+        self.terminal_obligation(member.commitment,index,if reason==GroupLeaveReason::Death {OStatus::Void}else{OStatus::Withdrawn});
+        self.group_record(ChronicleName::GroupLeft,who,group,Some(member.commitment),Some(reason as i32));
+        if self.groups[group.index()].dissolved.is_some() {
+            let purse=std::mem::take(&mut self.groups[group.index()].purse);
+            self.players[who.index()].wallet=self.players[who.index()].wallet.checked_add(purse).expect("return of purse was validated");
+            let address=self.groups[group.index()].address;
+            for lot in std::mem::take(&mut self.groups[group.index()].store) {
+                if let Good::Item {item}=lot.good {self.transfer_item(item,ItemOwner::Location(address));}
+                else {self.discard_good(&lot.good,crate::ledger::Loss::Lost);}
+            }
+            self.groups[group.index()].ledger=Vec::new();self.groups[group.index()].members=Vec::new();self.groups[group.index()].loot_due=Vec::new();
+            self.group_record(ChronicleName::GroupDissolved,who,group,None,None);
+        }
+        Ok(())
+    }
+    /// Only money earned after joining contributes to the week's dues; birth purses,
+    /// inheritance and money returned from the common purse are not earnings.
+    pub(crate) fn note_group_earnings(&mut self,who:PlayerId,amount:u32) {
+        if let Some(member)=self.players[who.index()].group.as_mut() {member.earnings=member.earnings.checked_add(amount).expect("weekly earnings fit");}
+    }
+    pub(crate) fn day_groups(&mut self) {
+        let week=calendar_week(self.time);
+        for raw in 0..self.groups.len() {
+            let group=GroupId(u32::try_from(raw).expect("group fits"));
+            if self.groups[raw].dissolved.is_some()||self.groups[raw].last_dues_week>=week {continue;}
+            self.groups[raw].last_dues_week=week;
+            let rate=self.groups[raw].dues;let members=self.groups[raw].members.clone();
+            for who in members {
+                if !self.players[who.index()].group.is_some_and(|member|member.group==group) {continue;}
+                let member=self.players[who.index()].group.as_mut().expect("roster holds memberships");
+                let due=u32::try_from(a2_base::fixed::mul_div(i64::from(member.earnings),i64::from(rate),10)).expect("dues fit");
+                member.earnings=0;
+                if due==0 {continue;}
+                let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
+                let leader=self.groups[raw].leader.expect("living band has a leader");
+                let window=Window {start:self.time,end:self.time.plus_minutes(1)};
+                self.standing.commitments.push(Commitment {id,created:self.time,created_by:who,recipient:leader,proposal:Proposal::Pay {amount:due,at:self.groups[raw].address,window:window.clone()},window,location:None,obligations:vec![Obligation {who,duty:Duty::Dues {group,amount:due},status:OStatus::Pending}],phase:CPhase::Open,via:None});
+                self.record(ChronicleName::CommitmentProposed,vec![who,leader],self.players[who.index()].body.location,None,Some(id),0);
+                let paid=self.players[who.index()].wallet>=due;
+                if paid {self.players[who.index()].wallet-=due;self.groups[raw].purse=self.groups[raw].purse.checked_add(due).expect("purse overflow");}
+                self.terminal_obligation(id,0,if paid {OStatus::Met}else{OStatus::Broken(BreakReason::InsufficientCol)});
+                self.groups[raw].note(self.time,who,if paid {LedgerKind::DuesPaid}else{LedgerKind::DuesBroken},due,None);
+                self.group_record(if paid {ChronicleName::GroupDues}else{ChronicleName::GroupDuesBroken},who,group,Some(id),Some(i32::try_from(due).expect("dues fit receipt")));
+            }
+        }
+    }
+    fn member_group(&self,who:PlayerId)->Result<GroupId,Failure> {self.players[who.index()].group.map(|member|member.group).ok_or(Failure::InvalidParams)}
+    fn leader_group(&self,who:PlayerId)->Result<GroupId,Failure> {let id=self.member_group(who)?;if self.groups[id.index()].leader!=Some(who){return Err(Failure::InvalidParams);}Ok(id)}
+    pub(crate) fn group_policy(&mut self,who:PlayerId,dues:u8,loot:GroupLoot)->Result<(),Failure> {
+        if dues>10 {return Err(Failure::InvalidParams);}let group=self.leader_group(who)?;
+        let prior=(self.groups[group.index()].dues,self.groups[group.index()].loot);
+        self.groups[group.index()].dues=dues;self.groups[group.index()].loot=loot;self.groups[group.index()].note(self.time,who,LedgerKind::Policy,u32::from(dues),None);
+        if prior.0!=dues {self.group_record(ChronicleName::GroupPolicyChanged,who,group,None,Some(i32::from(dues)));}
+        if prior.1!=loot {self.group_record(ChronicleName::GroupLootChanged,who,group,None,Some(i32::try_from(loot.index()).expect("loot policy fits")));}Ok(())
+    }
+    pub(crate) fn give_purse(&mut self,who:PlayerId,amount:u32)->Result<(),Failure> {
+        let group=self.member_group(who)?;if amount==0||amount>i32::MAX as u32{return Err(Failure::InvalidParams);}if self.players[who.index()].wallet<amount{return Err(Failure::InsufficientCol);}
+        let total=self.groups[group.index()].purse.checked_add(amount).ok_or(Failure::InvalidParams)?;
+        self.players[who.index()].wallet-=amount;self.groups[group.index()].purse=total;self.groups[group.index()].note(self.time,who,LedgerKind::Given,amount,None);
+        self.group_record(ChronicleName::PurseGiven,who,group,None,Some(amount as i32));Ok(())
+    }
+    pub(crate) fn pay_from_purse(&mut self,who:PlayerId,to:PlayerId,amount:u32)->Result<(),Failure> {
+        let group=self.leader_group(who)?;if amount==0||amount>i32::MAX as u32||!self.players.get(to.index()).is_some_and(Player::is_alive){return Err(Failure::InvalidParams);}
+        if self.groups[group.index()].purse<amount {return Err(Failure::InsufficientCol);}
+        let total=self.players[to.index()].wallet.checked_add(amount).ok_or(Failure::InvalidParams)?;
+        self.groups[group.index()].purse-=amount;self.players[to.index()].wallet=total;self.groups[group.index()].note(self.time,who,LedgerKind::Paid,amount,None);
+        self.groups[group.index()].ledger.last_mut().expect("payment has a ledger entry").counterparty=Some(to);
+        self.record_with_slots(ChronicleName::PursePaid,vec![who,to],self.players[who.index()].body.location,None,None,None,i32::try_from(group.0).expect("group fits"),Some(amount as i32));Ok(())
+    }
+    fn group_store_here(&self,who:PlayerId)->Result<GroupId,Failure> {let group=self.member_group(who)?;if self.players[who.index()].body.location!=self.groups[group.index()].address {return Err(Failure::NotAtLocation);}Ok(group)}
+    pub(crate) fn group_stow(&mut self,who:PlayerId,bundle:&Bundle)->Result<(),Failure> {
+        let group=self.group_store_here(who)?;if bundle.goods.is_empty(){return Err(Failure::InvalidParams);}
+        let mut store=self.groups[group.index()].store.clone();let mut unique=std::collections::BTreeSet::new();
+        for good in &bundle.goods {if matches!(good,Good::Col {..}|Good::Fact {..}) {return Err(Failure::InvalidParams);}if let Good::Item {item}=good {if !unique.insert(*item){return Err(Failure::MissingItems);}}crate::life::home::put(&mut store,who,good)?;}
+        if crate::life::home::places_of(&self.content,store.iter().map(|lot|&lot.good))>u32::from(self.content.bands.store_places){return Err(Failure::NoRoom);}
+        let before=self.players[who.index()].clone();
+        for good in &bundle.goods {if let Err(error)=self.give_up(who,good){self.players[who.index()]=before;return Err(error);}}
+        self.groups[group.index()].store=store;
+        for item in unique {self.transfer_item(item,ItemOwner::Group(group));}
+        for good in &bundle.goods {self.groups[group.index()].goods(self.time,who,LedgerKind::Stored,who,good);}self.group_record(ChronicleName::GroupStored,who,group,None,None);Ok(())
+    }
+    pub(crate) fn group_take(&mut self,who:PlayerId,bundle:&Bundle)->Result<(),Failure> {
+        let group=self.group_store_here(who)?;if bundle.goods.is_empty(){return Err(Failure::InvalidParams);}
+        let mut store=self.groups[group.index()].store.clone();let mut unique=std::collections::BTreeSet::new();let mut taken=Vec::new();
+        for good in &bundle.goods {if let Good::Item {item}=good {if !unique.insert(*item){return Err(Failure::MissingItems);}}taken.extend(crate::life::home::draw(&mut store,who,good)?);}
+        let person=&self.players[who.index()];if person.unique_items.len()+unique.len()>16||!crate::life::apothecary::fits_all(&self.content,person,bundle.goods.iter()){return Err(Failure::NoRoom);}
+        let before=person.clone();
+        for good in bundle.goods.iter().filter(|good|!matches!(good,Good::Item {..})) {if let Err(error)=self.receive(who,good){self.players[who.index()]=before;return Err(error);}}
+        self.groups[group.index()].store=store;for item in unique {self.transfer_item(item,ItemOwner::Player(who));}
+        for (of,good) in taken {self.groups[group.index()].goods(self.time,who,LedgerKind::Taken,of,&good);}self.group_record(ChronicleName::GroupTaken,who,group,None,None);Ok(())
+    }
+    /// A company controls loot only when the whole winning company belongs to it.
+    /// Outsiders retain the ordinary party rules, and membership alone grants nothing.
+    pub(crate) fn fighting_group(&self,members:&[PlayerId])->Option<GroupId> {
+        if members.len()<2 {return None;}
+        let group=self.players[members[0].index()].group?.group;
+        members.iter().all(|member|self.players[member.index()].group.is_some_and(|held|held.group==group)).then_some(group)
+    }
+    pub(crate) fn carry_group_loot(&mut self,group:GroupId,who:PlayerId,item:ItemId) {
+        self.groups[group.index()].loot_due.push(item);self.groups[group.index()].loot_due.sort();
+        self.record_with_slots(ChronicleName::GroupLootCarried,vec![who],self.players[who.index()].body.location,Some(item),None,None,i32::try_from(group.0).expect("group id fits"),None);
+    }
+    pub(crate) fn observe_group(&self,who:PlayerId)->Option<GroupStatus> {
+        let member=self.players[who.index()].group?;let group=&self.groups[member.group.index()];
+        Some(GroupStatus {group:group.id,name:self.content.bands.names[group.name.index()].clone(),leader:group.leader,members:group.members.clone(),purse:group.purse,dues:group.dues,owed:u32::try_from(a2_base::fixed::mul_div(i64::from(member.earnings),i64::from(group.dues),10)).expect("dues fit"),loot:group.loot,address:group.address,loot_due:group.loot_due.iter().copied().filter(|item|self.items[item.index()].owner==ItemOwner::Player(who)).collect(),store:if self.players[who.index()].body.location==group.address {group.store.clone()}else{Vec::new()}})
+    }
+    pub(crate) fn validate_groups(&self)->Result<(),String> {
+        for (index,group) in self.groups.iter().enumerate() {
+            if group.id.index()!=index||group.name.index()>=self.content.bands.names.len()||group.members.len()>BAND_MEMBERS||group.members.windows(2).any(|pair|pair[0]>=pair[1])||group.ledger.len()>LEDGER_ENTRIES||group.store.len()>a2_model::reckon::MAX_STORE||group.address.index()>=self.locations.len(){return Err("group bounds violated".into());}
+            if group.dues>10||group.loot_due.len()>BAND_MEMBERS*16||group.loot_due.windows(2).any(|pair|pair[0]>=pair[1])||group.loot_due.iter().any(|item|!self.items.get(item.index()).is_some_and(|item|matches!(item.owner,ItemOwner::Player(who) if group.members.contains(&who)))) {return Err("carried group loot violated".into());}
+            let sound=|good:&Good|match good {
+                Good::Item {item}=>self.items.get(item.index()).is_some_and(|item|item.owner==ItemOwner::Group(group.id)),
+                Good::Items {kind,qty}=>kind.index()<self.content.items.len()&&*qty>0,
+                Good::Graded {kind,grade,qty}=>kind.index()<self.content.items.len()&&(1..=5).contains(grade)&&*qty>0,
+                Good::Stock {amount,..}=>*amount>0,Good::Parts {qty,..}=>*qty>0,Good::Col {..}|Good::Fact {..}=>false,
+            };
+            if group.store.iter().any(|lot|lot.by.index()>=self.players.len()||!sound(&lot.good))||crate::life::home::places_of(&self.content,group.store.iter().map(|lot|&lot.good))>u32::from(self.content.bands.store_places) {return Err("group store violated".into());}
+            if group.members.is_empty()!=group.dissolved.is_some()||group.leader.is_some_and(|leader|!group.members.contains(&leader))||!group.members.is_empty()&&group.leader.is_none(){return Err("group lifecycle violated".into());}
+            for &who in &group.members {if !self.players.get(who.index()).is_some_and(|player|player.is_alive()&&player.group.is_some_and(|member|member.group==group.id)) {return Err("group roster violated".into());}}
+        }
+        for player in &self.players {if let Some(member)=player.group {
+            if !self.groups.get(member.group.index()).is_some_and(|group|group.members.contains(&player.id))||!self.standing.commitments.get(member.commitment.index()).is_some_and(|promise|promise.obligations.iter().any(|o|o.who==player.id&&o.duty==Duty::Membership(member.group)&&((promise.phase==CPhase::Open&&o.status==OStatus::Pending)||(self.ended.is_some()&&promise.phase==CPhase::Closed&&o.status==OStatus::Void)))){return Err("membership commitment violated".into());}
+        }}Ok(())
+    }
+}
+#[cfg(test)] mod tests;

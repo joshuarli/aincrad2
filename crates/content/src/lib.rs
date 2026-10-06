@@ -19,6 +19,8 @@ mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
 mod whimsy;
 pub use whimsy::*;
+mod bands;
+pub use bands::BandRules;
 mod chance;
 pub use chance::{ChanceRuleDef, DrawKind, GoodDraw};
 mod dungeon;
@@ -147,6 +149,7 @@ pub struct Content {
     pub stock_markets: Vec<StockMarketDef>,
     pub materials_rules: MaterialsDef,
     /// The rules of lodging and of keeping house together.
+    pub bands: BandRules,
     pub household: HouseholdDef,
     pub crafting: CraftingDef,
     /// What nerve and leisure run by; what each pastime is to a person beyond its card,
@@ -268,6 +271,7 @@ impl Content {
             fare: None,
             stock_markets: Vec::new(),
             materials_rules: MaterialsDef::default(),
+            bands: BandRules::default(),
             household: HouseholdDef::default(),
             crafting: CraftingDef::default(),
             moments: Vec::new(), ways_of_life: Vec::new(), whimsy: WhimsyDef::default(),

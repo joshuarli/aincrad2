@@ -21,6 +21,7 @@ pub const TRANSFER_TO_SOMEONE:i32=0;
 pub const TRANSFER_LEFT_LYING:i32=1;
 pub const TRANSFER_DESTROYED:i32=2;
 pub const TRANSFER_INTO_A_HOME:i32=3;
+pub const TRANSFER_INTO_A_GROUP:i32=4;
 /// The chronicle value of a mending, which says whose work it was: its owner's own, or a shop's.
 pub const MENDED_BY_HAND:i32=0;
 pub const MENDED_AT_A_SHOP:i32=1;
@@ -42,6 +43,7 @@ pub struct World {
     pub seed:u64, pub content_fp:[u8;32],
     /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.
     pub battle_fp:[u8;32], pub time:SimTime, pub seq:u64,
+    pub groups:Vec<crate::guilds::Group>,
     pub players:Vec<Player>, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
     pub standing:CommitmentHistory,
     pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
@@ -125,7 +127,7 @@ impl World {
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
-            players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),
+            players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),decision_events:Vec::new(),goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
@@ -162,7 +164,7 @@ impl World {
             let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
-            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,expedition:None,wallet:population.wallet,
+            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             self.decision_events.push(None);self.goal_events.push([None;3]);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
@@ -409,6 +411,7 @@ impl World {
         self.renown_day();
         self.habits_day();
         self.life_day();
+        self.day_groups();
         if self.front_stalled() {self.finish(EndReason::Stalled);return;}
         self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
@@ -480,10 +483,13 @@ impl World {
     }
     pub(crate) fn destroy_item(&mut self,item:ItemId,loss:crate::ledger::Loss) {assert!(self.items[item.index()].owner!=ItemOwner::Destroyed,"item already destroyed");self.ledger.item_loss(self.items[item.index()].kind,loss,1);self.move_item(item,ItemOwner::Destroyed);}
     fn move_item(&mut self,item:ItemId,owner:ItemOwner) {
+        for group in &mut self.groups {
+            if !matches!(owner,ItemOwner::Player(who) if self.players[who.index()].group.is_some_and(|member|member.group==group.id)) {group.loot_due.retain(|&held|held!=item);}
+        }
         if self.items[item.index()].maker.is_some()&&matches!(owner,ItemOwner::Player(_))&&self.items[item.index()].owner!=owner {self.tallies.note(crate::instrumentation::Stage::MadeTransferred,None,Ok(()));}
         if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
-        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,went);}
+        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let company=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Group(group),_)|(_,ItemOwner::Group(group))=>Some(i32::try_from(group.0).expect("group id fits")),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Group(_)=>TRANSFER_INTO_A_GROUP,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Group(group)=>self.groups[group.index()].address,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record_with_slots(ChronicleName::ItemTransferred,actors,location,Some(item),None,None,went,company);}
     pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {
         self.record_with_slots(name,actors,location,item,commitment,None,value,None)
     }
@@ -610,6 +616,7 @@ impl World {
             let id=u32::try_from(raw).expect("typed chronicle ids are nonnegative");
             let len=self.content.domain_len(domain).unwrap_or_else(||match domain {
                 a2_content::ChronicleDomain::Person=>self.players.len(),a2_content::ChronicleDomain::Item=>self.items.len(),a2_content::ChronicleDomain::Commitment=>self.standing.commitments.len(),
+                a2_content::ChronicleDomain::Group=>self.groups.len(),
                 a2_content::ChronicleDomain::Expedition=>usize::try_from(self.expedition_count).expect("expedition count fits usize"),
                 _=>unreachable!("every other domain is the pack's"),
             });
@@ -633,7 +640,7 @@ impl World {
             if state.karma < -limit||state.karma>state.ceiling||state.ceiling>limit||state.ceiling < -limit||state.next>=8||(!state.deeds.is_empty()&&state.deeds.len()!=self.content.deeds.len())||state.named_floors.windows(2).any(|pair|pair[0]>=pair[1])||state.read_boards.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("invalid renown state".into());}
             if state.fortunes.iter().flatten().any(|fortune|fortune.kind.index()>=self.content.fortunes.len()) {return Err("fortune kind is outside the pack".into());}
         }
-
+        self.validate_groups()?;
         self.tallies.validate(self.content.bosses.len())?;
         if self.decision_events.len()!=self.players.len()||self.goal_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
         for (index,event) in self.chronicle.iter().enumerate() {
@@ -653,7 +660,7 @@ impl World {
             }}
             if causes>8 {return Err("chronicle has more than eight direct causes".into());}
         }
-        let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();
+        let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).chain(self.groups.iter().map(|group|u64::from(group.purse))).sum();
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
         let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;
         if total!=expected {return Err("money conservation violated".into());}
@@ -664,6 +671,7 @@ impl World {
             if item.id.index()!=index||item.kind.index()>=self.content.items.len() {return Err("item identity violated".into());}
             let count=self.players.iter().filter(|p|p.unique_items.contains(&item.id)).count();
             match item.owner {
+                ItemOwner::Group(group)=>if count!=0||self.groups.iter().flat_map(|group|&group.store).filter(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id)).count()!=1||!self.groups.get(group.index()).is_some_and(|group|group.store.iter().any(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id))){return Err("group item ownership violated".into());},
                 ItemOwner::Player(owner)=>{
                     if count!=1||!self.players.get(owner.index()).is_some_and(|p|p.unique_items.contains(&item.id)) {return Err("item ownership violated".into());}
                 },

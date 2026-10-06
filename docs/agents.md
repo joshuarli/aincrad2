@@ -642,3 +642,13 @@ smith, supplier and invitation selection and raid distrust use held standing.
 Luck beliefs can draw someone into a party. `SelfStatus.fame_rung` and its local
 Registry projection describe what the interface showed them. Karma and true Fame
 are absent from both owned observations and borrowed views.
+### A persistent company
+
+At the end of a decision, a person with enough regard for someone visibly here may
+offer band membership, one offer at a time. Leaders recruit up to the band bound.
+A visible band excludes a candidate already committed elsewhere. Costs are weighed
+from the actor's own unpaid share and reserve; dissatisfaction uses their held tie
+to the leader. A member at the band's address delivers loot carried for its store
+through `group-stow`. Membership proposals use the ordinary sociability, trust,
+affinity and refusal-memory calculation, and an existing member refuses one.
+Every check uses the subjective view and every mutation is a shared act.

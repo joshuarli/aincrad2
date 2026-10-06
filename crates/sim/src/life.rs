@@ -50,6 +50,7 @@ impl World {
     /// What becomes of what daily life kept for someone who has died. The home goes
     /// first, so that what follows finds it settled.
     pub(crate) fn life_death(&mut self,dead:PlayerId) {
+        if self.players[dead.index()].group.is_some() {self.leave_group(dead,a2_protocol::GroupLeaveReason::Death).expect("death ends membership");}
         self.death_home(dead);
         self.death_leisure(dead);
         self.death_making(dead);

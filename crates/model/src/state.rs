@@ -28,7 +28,7 @@ pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a
     /// It is kept only as long as the relationship is.
     pub seen:Option<a2_protocol::Sighting>, pub dead:bool, pub occupation:Option<CareerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ItemOwner { Player(PlayerId), Location(LocationId), Destroyed,
+pub enum ItemOwner { Group(a2_base::ids::GroupId), Player(PlayerId), Location(LocationId), Destroyed,
     /// Standing in a dwelling as one of its furnishings.
     Dwelling(DwellingId) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

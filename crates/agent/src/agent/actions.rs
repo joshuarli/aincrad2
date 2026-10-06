@@ -76,6 +76,7 @@ pub(super) fn commission_work(view: &Deliberation, content: &Content, commitment
 
 pub(super) fn attend(view: &Deliberation, content: &Content, commitment: CommitmentId) -> Option<Action> {
     let c = view.commitments.iter().find(|c| c.id == commitment)?;
+    if matches!(c.proposal,Proposal::Membership) {return None;}
     if c.state == CommitmentState::Proposed {
         return Some(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) });
     }
@@ -198,7 +199,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         return !compatible;
     }
     let alternative = view.mind.intention.as_ref().map_or(0, |intention| intention.utility);
-    let preferred = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+    let preferred = view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .filter_map(|commitment| {
             let score = obligation_score(view, content, commitment, alternative);
             if !score.due || score.keep < score.alternative && commission_work(view, content, commitment).is_none() { return None; }
@@ -234,7 +235,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         let led = view.me.raid.is_some() && matches!(action, Action::Travel { .. } | Action::Wait { .. }) && raid_goal_progress_value(view, content, &planned) > 0;
         if !compatible && !led && alternative > staying { return true; }
     }
-    view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+    view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .filter(|commitment| commitment.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending))
         .any(|commitment| {
             let score = obligation_score(view, content, commitment, alternative);
@@ -377,7 +378,7 @@ pub(super) fn maintain_weapon(view: &Deliberation, content: &Content, acts: &mut
 // Accepted pending payments are already owed. Proposed requests do not reserve
 // cash, and urgent recovery still uses the actual wallet rather than this budget.
 pub(super) fn uncommitted_col(view: &AgentView<'_>) -> u32 {
-    let pledged = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+    let pledged = view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods } = &obligation.duty { Some(goods) } else { None })
         .flat_map(|bundle| &bundle.goods).filter_map(|good| if let Good::Col { amount } = good { Some(u64::from(*amount)) } else { None }).sum::<u64>();
@@ -418,7 +419,7 @@ pub(super) fn reserved_material(view: &AgentView<'_>, content: &Content, kind: I
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods: bundle } = &obligation.duty { Some(bundle) } else { None })
         .flat_map(|bundle| &bundle.goods).filter_map(|good| if let Good::Items { kind: promised, qty } = good { (*promised == kind).then_some(u32::from(*qty)) } else { None }).sum::<u32>();
-    let work = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
+    let work = view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Make { recipe, .. } = obligation.duty { content.recipes.get(recipe.index()) } else { None })
         .map(|recipe| kept_for(view, content, recipe, kind)).sum::<u32>();
@@ -670,6 +671,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
             essential.push(Act::Reply { message: message.id, accept });
         }
     }
+    super::bands::acts(view,content,&mut essential);
     let available = MAX_ACTS_PER_TURN - essential.len();
     // An invitation to a party is an offer to be found here. Whoever accepts one waits where it
     // was made, so it is not made by someone joining another party or on their way out of the place.
@@ -919,7 +921,7 @@ mod tests {
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
         actor.here.life.stations = vec![forge()];
-        let other = |id: u32, missing: &[u16]| PerceivedPlayer { hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
+        let other = |id: u32, missing: &[u16]| PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
         actor.here.players = vec![other(4, &[0]), other(2, &[1, 0]), other(3, &[])];
         assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)), "the lowest id among those missing something, and the first part they miss");
         actor.me.injuries = vec![InjuryStatus { limb: Some(ItemKindId(0)), ..hurt(6, None, false, false) }];
@@ -1246,7 +1248,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.me.col = 0;
-        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         actor.me.col = 100;
@@ -1320,7 +1322,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
         let partner = PlayerId(1);
-        actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         let deadline = window(&subjective(&actor,&mut content), &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: (actor.me.id), recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location) });

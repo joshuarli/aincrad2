@@ -487,6 +487,7 @@ chronicle "item-transferred" {
     actor "previous-owner" optional=#true
     item "piece"
     value "destination" type="number"
+    second "company" type="group" optional=#true
 }
 
 chronicle "npc-upgrade" {

@@ -1802,3 +1802,19 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     assert!(html.contains("Karma leans this draw by at most"));
     assert!(html.contains("Judgments behind karma"));
 }
+
+#[test]
+fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
+    let mut saved=fixture();saved.world.ended=None;saved.world.queue.clear();
+    let (founder,other)=(a2_base::ids::PlayerId(0),a2_base::ids::PlayerId(1));
+    let wait=a2_protocol::Action::Wait {minutes:1};
+    assert!(saved.world.apply(founder,a2_protocol::Turn {acts:vec![a2_protocol::Act::FoundBand {to:other}],action:wait.clone()}).act_failures.is_empty());
+    let message=*saved.world.players[other.index()].standing.inbox.last().unwrap();
+    assert!(saved.world.apply(other,a2_protocol::Turn {acts:vec![a2_protocol::Act::Reply {message,accept:true}],action:wait}).act_failures.is_empty());
+    let before=saved.world.hash();let ctx=context(&saved);
+    let group=a2_base::ids::GroupId(0);let html=sheet(&ctx,Ref::Group(group));
+    assert!(html.contains("History")&&html.contains("leader")&&html.contains("founded a band"));
+    assert!(ctx.bands_section("bands").contains("data-ref=\"u0\""));
+    assert!(ctx.bands_of(founder).contains("Their company"));
+    assert_eq!(saved.world.hash(),before);
+}

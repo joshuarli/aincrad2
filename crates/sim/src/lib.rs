@@ -7,6 +7,7 @@ pub mod state;
 pub mod memory;
 pub mod cognition_metrics;
 pub mod instrumentation;
+pub mod guilds;
 pub mod ledger;
 pub mod world;
 pub use a2_agent as agent;

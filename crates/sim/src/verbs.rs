@@ -104,7 +104,7 @@ impl World {
                     piece=instances.first().copied();
                     for instance in instances {if self.items[instance.index()].maker.is_some() {self.tallies.note(crate::instrumentation::Stage::MadeSold,None,Ok(()));}self.destroy_item(instance,crate::ledger::Loss::Sold);}
                 }else{self.consume(id,item,qty, Some(crate::ledger::Loss::Sold))?;}
-                self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);self.ledger.money_source(crate::ledger::MoneySource::ItemSales,u64::from(price));self.ledger.item_sold(item,u64::from(price));
+                self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);self.ledger.money_source(crate::ledger::MoneySource::ItemSales,u64::from(price));self.ledger.item_sold(item,u64::from(price));self.note_group_earnings(id,price);
                 self.tallies.note_amount(crate::instrumentation::Stage::ItemsSold,None,Ok(()),u64::from(qty));
                 self.note_earned(id,self.content.items[item.index()].kind,price);
                 self.record(ChronicleName::Sell,vec![id],location,piece,None,i32::try_from(price).expect("validated price fits"));
@@ -146,6 +146,13 @@ impl World {
             Act::AnnounceRaid {boss,at,window}=>self.announce_raid(id,boss,at,window)?,
             Act::Reply {message,accept}=>{self.reply(id,message,accept)?;if accept {self.promised(id,message);}}
             Act::Withdraw {commitment}=>self.withdraw(id,commitment)?,
+            Act::FoundBand {to}=>self.propose(id,to,a2_protocol::Proposal::Membership,None)?,
+            Act::LeaveGroup {reason}=>{if matches!(reason,a2_protocol::GroupLeaveReason::Death|a2_protocol::GroupLeaveReason::Dismissed|a2_protocol::GroupLeaveReason::Dissolved){return Err(Failure::InvalidParams);}self.leave_group(id,reason)?;},
+            Act::GroupPolicy {dues,loot}=>self.group_policy(id,dues,loot)?,
+            Act::GivePurse {amount}=>self.give_purse(id,amount)?,
+            Act::PayFromPurse {to,amount}=>self.pay_from_purse(id,to,amount)?,
+            Act::GroupStow {goods}=>self.group_stow(id,&goods)?,
+            Act::GroupTake {goods}=>self.group_take(id,&goods)?,
             Act::LeaveParty=>self.leave_party(id),
             Act::Consume {kind,grade}=>self.eat_or_drink(id,kind,grade)?,
             Act::Rent {dwelling}=>self.rent(id,dwelling)?,

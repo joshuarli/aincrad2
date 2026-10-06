@@ -1,6 +1,6 @@
 //! The history panels share one order between the guide and the reading column.
 use std::fmt::Write;
-use super::{whimsy,board,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
+use super::{whimsy,bands,board,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
 use super::sheets::Ctx;
 
 #[derive(Clone,Copy,PartialEq,Eq)]
@@ -21,6 +21,7 @@ const PANELS:&[Panel]=&[
     Panel {title:economy::TITLE,place:Place::BeforeChapters,anchor:"economy",visible:|ctx,_|!ctx.economy().is_quiet(),render:|ctx,_,anchor|ctx.economy_section(anchor)},
     Panel {title:places::TITLE,place:Place::BeforeChapters,anchor:"places",visible:|ctx,_|!ctx.saved.content.floors.is_empty(),render:|ctx,_,anchor|ctx.places_section(anchor)},
     Panel {title:whimsy::TITLE,place:Place::AfterChapters,anchor:"moments",visible:|ctx,_|ctx.saved.world.moments.iter().any(|state|state.first_finder.is_some()),render:|ctx,_,anchor|ctx.moments_section(anchor)},
+    Panel {title:bands::TITLE,place:Place::AfterChapters,anchor:"bands",visible:|ctx,_|!ctx.saved.world.groups.is_empty(),render:|ctx,_,anchor|ctx.bands_section(anchor)},
     Panel {title:ties::TITLE,place:Place::AfterChapters,anchor:"groups",visible:|ctx,_|ties::any(ctx),render:|ctx,_,anchor|ctx.groups_section(anchor)},
     Panel {title:knowledge::TITLE,place:Place::AfterChapters,anchor:"knowledge",visible:|ctx,_|knowledge::any(ctx),render:|ctx,_,anchor|ctx.knowledge_section(anchor)},
     Panel {title:works::TITLE,place:Place::AfterChapters,anchor:"works",visible:|ctx,tab|works::any(ctx,|time|tab.tells(time)),render:|ctx,tab,anchor|works::section(ctx,|time|tab.tells(time),anchor)},

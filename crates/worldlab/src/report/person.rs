@@ -22,6 +22,7 @@ const SECTIONS:&[Section]=&[
     Section {title:"Standing",render:|ctx,id,title|ctx.person_facts(id,title)},
     Section {title:"Who they are",render:|ctx,id,title|ctx.person_identity(id,title)},
     Section {title:"Livelihood",render:|ctx,id,_|ctx.livelihood(id)},
+    Section {title:"Their company",render:|ctx,id,_|ctx.bands_of(id)},
     Section {title:"People who mattered",render:|ctx,id,_|ctx.ties_of(id)},
     Section {title:"What they knew",render:|ctx,id,_|ctx.knowledge_of(id)},
     Section {title:"Lifeline",render:|ctx,id,title|ctx.person_lifeline(id,title)},

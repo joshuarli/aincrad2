@@ -6,6 +6,7 @@ use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
+mod bands;
 mod board;
 mod whimsy;
 mod panels;

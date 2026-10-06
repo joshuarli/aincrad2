@@ -319,6 +319,7 @@ impl World {
                 if destination.index()>=self.content.locations.len(){return Err(Failure::InvalidParams);}
                 (window.clone(),Some(*destination),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(payment.clone()))])
             },
+            Proposal::Membership=>return self.propose_membership(player,to,via),
             Proposal::PartyInvite=> {
                 self.validate_party_invitation(player,to)?;
                 (Window {start:self.time,end:self.time.plus_minutes(u32::from(self.content.tuning.max_episode_minutes))},Some(self.players[player.index()].body.location),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent)])
@@ -393,7 +394,7 @@ impl World {
         } else {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
-                match c.proposal {Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
+                match c.proposal {Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
                 self.standing.commitments[c.id.index()].phase=CPhase::Open;
                 if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}
@@ -475,6 +476,7 @@ impl World {
             if self.time<formation {self.schedule(formation,EventKind::CommitmentWindowOpen {id});return;}
             self.form_raid(id);return;
         }
+        if let Proposal::Membership=c.proposal {self.accept_membership(id);return;}
         if let Proposal::Friend=c.proposal {
             for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
                 let event=self.record(ChronicleName::FriendAdded,vec![a,b],self.players[a.index()].body.location,None,Some(id),0);
@@ -495,7 +497,7 @@ impl World {
 
     fn settle_one(&mut self,id:CommitmentId) {
         let c=self.standing.commitments[id.index()].clone();
-        if c.phase!=CPhase::Open||self.time<c.window.start||self.time>c.window.end||matches!(c.proposal,Proposal::RaidSignup {..}|Proposal::Friend) {return;}
+        if c.phase!=CPhase::Open||self.time<c.window.start||self.time>c.window.end||matches!(c.proposal,Proposal::Membership|Proposal::RaidSignup {..}|Proposal::Friend) {return;}
         if !self.players[c.created_by.index()].is_alive()||!self.players[c.recipient.index()].is_alive() {
             for (i,o) in c.obligations.iter().enumerate(){if o.status==OStatus::Pending {self.terminal_obligation(id,i,OStatus::Void);}}return;
         }
@@ -534,7 +536,7 @@ impl World {
                     if self.validate_bundle(c.created_by,bundle).is_ok()&&self.bundle_fits(c.recipient,bundle,None){self.move_bundle(c.created_by,c.recipient,bundle,id);self.terminal_obligation(id,3,OStatus::Met);}
                 }
             },
-            Proposal::Pay {amount,..}=>if self.players[c.created_by.index()].wallet>=*amount {self.players[c.created_by.index()].wallet-=*amount;self.players[c.recipient.index()].wallet=self.players[c.recipient.index()].wallet.checked_add(*amount).expect("wallet overflow");self.terminal_obligation(id,0,OStatus::Met);},
+            Proposal::Pay {amount,..}=>if self.players[c.created_by.index()].wallet>=*amount {self.players[c.created_by.index()].wallet-=*amount;self.players[c.recipient.index()].wallet=self.players[c.recipient.index()].wallet.checked_add(*amount).expect("wallet overflow");self.note_group_earnings(c.recipient,*amount);self.terminal_obligation(id,0,OStatus::Met);},
             Proposal::Meet {..}|Proposal::PartyInvite|Proposal::Escort {..}=> {
                 if self.join_party(c.created_by,c.recipient).is_err(){return;}
                 if self.players[c.created_by.index()].party.is_none()||self.players[c.created_by.index()].party!=self.players[c.recipient.index()].party{return;}
@@ -544,12 +546,14 @@ impl World {
             Proposal::Friend|Proposal::RaidSignup {..}=>{},
             Proposal::Tenancy {dwelling}=>self.settle_tenancy(id,*dwelling),
             Proposal::Lesson {..}=>self.settle_lesson(id),
+            Proposal::Membership=>{},
             Proposal::Loan {..}=>self.settle_loan(id),
             Proposal::Outing {..}|Proposal::Spar {..}=>self.settle_leisure(id),
         }
     }
 
     pub(crate) fn deadline(&mut self,id:CommitmentId) {
+        if self.standing.commitments[id.index()].phase==CPhase::Open&&matches!(self.standing.commitments[id.index()].proposal,Proposal::Membership) {return;}
         let pending:Vec<(MessageId,PlayerId)>=self.standing.messages.iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
         for (message,to) in pending {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|m|*m!=message);}
         if self.standing.commitments[id.index()].phase==CPhase::Proposed {
@@ -628,7 +632,7 @@ impl World {
         ).collect()
     }
 
-    fn validate_commitment_capacity(&self,player:PlayerId)->Result<(),Failure> {
+    pub(crate) fn validate_commitment_capacity(&self,player:PlayerId)->Result<(),Failure> {
         if self.required_commitment_refs(player).len()>=8 {return Err(Failure::InvalidParams);}Ok(())
     }
 
@@ -701,7 +705,7 @@ impl World {
     /// held, which are the taker's now, and `under` the agreement it changed hands by.
     fn credit_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle,facts:&[Belief],lots:&[crate::life::LotHeld],under:CommitmentId) {
         for good in &bundle.goods {match good {
-            Good::Col {amount}=>{self.players[to.index()].wallet=self.players[to.index()].wallet.checked_add(*amount).expect("wallet overflow");},
+            Good::Col {amount}=>{self.players[to.index()].wallet=self.players[to.index()].wallet.checked_add(*amount).expect("wallet overflow");self.note_group_earnings(to,*amount);},
             Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
             Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
             Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=self.map_states(from,&key).or_else(||facts.iter().find(|b|b.key==key).cloned()).expect("validated belief");self.tell_fact(from,to,belief);},

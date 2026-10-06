@@ -14,7 +14,7 @@ use a2_protocol::{Bundle, Good, Proposal};
 use a2_sim::bridge::{FightLoot, FightResult};
 use a2_sim::life::lots::{lot_of_value, made_of_value};
 use a2_sim::state::{ChronicleEvent, Commitment, Duty, ItemOwner, Life};
-use a2_sim::world::{MENDED_AT_A_SHOP, TRANSFER_DESTROYED, TRANSFER_INTO_A_HOME, TRANSFER_LEFT_LYING, TRANSFER_TO_SOMEONE};
+use a2_sim::world::{MENDED_AT_A_SHOP, TRANSFER_DESTROYED, TRANSFER_INTO_A_HOME, TRANSFER_INTO_A_GROUP, TRANSFER_LEFT_LYING, TRANSFER_TO_SOMEONE};
 use a2_sim::World;
 
 /// How a thing, or a count of something, was made. `reach` is how far the maker's craft
@@ -69,6 +69,7 @@ pub enum How {
     PickedUp { since: Option<SimTime> },
     Estate { of: PlayerId, col: u32 },
     FromHome,
+    FromGroup {group:a2_base::ids::GroupId},
     Unknown,
 }
 
@@ -82,6 +83,8 @@ pub enum What {
     Passed { from: Option<PlayerId>, to: PlayerId, how: How, commitment: Option<CommitmentId> },
     /// Left lying at a place: `fell` when whoever had it died there.
     Left { by: PlayerId, fell: bool },
+    /// Deposited into a company store.
+    Stored {by:PlayerId,group:a2_base::ids::GroupId},
     /// Stood in a home, as a furnishing or in its store.
     Stood { by: PlayerId, dwelling: Option<DwellingId>, furnishing: bool },
     Destroyed { by: PlayerId, how: Gone },
@@ -101,7 +104,7 @@ pub struct Step { pub time: SimTime, pub until: SimTime, pub at: Option<Location
 
 /// Where a thing is at the moment its story is told.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Rests { With { holder: PlayerId }, Lying { at: LocationId, fell: Option<PlayerId> }, Standing { dwelling: DwellingId }, Gone }
+pub enum Rests { With { holder: PlayerId }, Lying { at: LocationId, fell: Option<PlayerId> }, Standing { dwelling: DwellingId }, Group {group:a2_base::ids::GroupId}, Gone }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct ItemStory {
@@ -165,7 +168,7 @@ impl LotStory {
 
 /// Where a thing is as its story is followed through its changes of hands.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Holder { Player(PlayerId), Lying(SimTime), Home, Gone, Nobody }
+enum Holder { Player(PlayerId), Lying(SimTime), Home, Group(a2_base::ids::GroupId), Gone, Nobody }
 
 /// What a world keeps about its things, gathered once so that any one story is quick to tell.
 pub struct Things {
@@ -306,7 +309,7 @@ impl Things {
             };
             if let Some(how) = found { return (how, other.commitment); }
         }
-        match before { Holder::Lying(since) => return (How::PickedUp { since: Some(since) }, None), Holder::Home => return (How::FromHome, None), _ => {} }
+        match before { Holder::Lying(since) => return (How::PickedUp { since: Some(since) }, None), Holder::Home => return (How::FromHome, None), Holder::Group(group)=>return (How::FromGroup {group},None), _ => {} }
         let Some(from) = from else { return (How::Unknown, None) };
         let between = |commitment: &&Commitment| (commitment.created_by == from && commitment.recipient == to) || (commitment.created_by == to && commitment.recipient == from);
         // The latest agreement between the two that names the thing and had been made by then.
@@ -429,6 +432,10 @@ impl Things {
                             steps.push((key, step(What::Destroyed { by: who, how }, at)));
                             holder = Holder::Gone;
                         }
+                        TRANSFER_INTO_A_GROUP=>{
+                            let group=a2_base::ids::GroupId(u32::try_from(event.second.expect("a group transfer names the group")).expect("group is nonnegative"));
+                            steps.push((key,step(What::Stored {by:who,group},Some(event.location))));holder=Holder::Group(group);
+                        }
                         TRANSFER_INTO_A_HOME => {
                             let furnished = of(N::HomeFurnished);
                             if let Some(furnished) = furnished { told.insert(furnished.id); }
@@ -471,6 +478,7 @@ impl Things {
             ItemOwner::Player(holder) => Rests::With { holder },
             ItemOwner::Location(at) => Rests::Lying { at, fell: fell.filter(|_| matches!(holder, Holder::Lying(_))) },
             ItemOwner::Dwelling(dwelling) => Rests::Standing { dwelling },
+            ItemOwner::Group(group)=>Rests::Group {group},
             ItemOwner::Destroyed => Rests::Gone,
         };
         let made = matches!(came, Came::Made(_));

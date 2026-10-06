@@ -94,11 +94,16 @@ impl<'a> Ctx<'a> {
         }
         let held=|item:a2_base::ids::ItemId|self.mention_as(Ref::Gear(item),&content.items[saved.world.items[item.index()].kind.index()].name);
         let typed=|value_type:ChronicleValueType,raw:i32|match value_type {
+            ChronicleValueType::Id(ChronicleDomain::Group)=>self.mention(Ref::Group(a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative")))),
             ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
             ChronicleValueType::Id(domain)=>escape(&saved.world.domain_words(domain,raw).unwrap_or_else(||raw.to_string())),
             _=>raw.to_string(),
         };
+        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupLootChanged)&&token=="policy" {return Some(a2_base::GroupLoot::ALL[usize::try_from(event.second.expect("loot policy is recorded")).expect("loot code is nonnegative")].name().replace('-'," "));}
+        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupLeft)&&token=="reason" {
+            return Some(escape(a2_protocol::GroupLeaveReason::ALL[usize::try_from(event.second.expect("a departure names its reason")).expect("departure code is nonnegative")].words()));
+        }
         let field=schema.fields.iter().find(|field|field.name==token);
         // A kind's own words are words for its first number; every other field is said as what it names.
         if let Some(field)=field.filter(|field|field.slot!=ChronicleFieldSlot::Value) {
@@ -449,6 +454,7 @@ impl<'a> Ctx<'a> {
             Proposal::Spar {..}=>format!("{asker} and {asked} were to meet for a practice bout"),
             Proposal::Meet {at,..}=>format!("{asker} and {asked} were to meet at {}",self.mention(Ref::Location(*at))),
             Proposal::Escort {to,payment,..}=>format!("{asker} and {asked} were to travel together to {}, for {}",self.mention(Ref::Location(*to)),goods(payment)),
+            Proposal::Membership=>format!("{asker} offered {asked} membership in a band"),
             Proposal::Tenancy {dwelling}=>format!("{asker} asked {asked} to share {}",escape(&content.dwellings[dwelling.index()].name)),
             _=>return facts,
         };

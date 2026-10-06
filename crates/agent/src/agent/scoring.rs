@@ -78,8 +78,8 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
             let Some(ConsiderationArgument::Career(occupation)) = argument else { panic!("occupation input requires a career argument"); };
             i32::try_from(view.relationships.iter().filter(|r| r.friend && r.occupation == Some(*occupation)).count()).expect("bounded friends")
         }
-        Input::MinutesUntilNextObligation => view.commitments.iter().filter_map(|c| c.window.as_ref()).map(|w| w.start.0.saturating_sub(now(view).0)).min().map_or(i32::MAX, |m| i32::try_from(m).expect("window fits")),
-        Input::ObligationValue => view.commitments.iter().map(|c| proposal_value(view, content, &c.proposal)).max().unwrap_or(0),
+        Input::MinutesUntilNextObligation => view.commitments.iter().filter(|c|!matches!(c.proposal,Proposal::Membership)).filter_map(|c| c.window.as_ref()).map(|w| w.start.0.saturating_sub(now(view).0)).min().map_or(i32::MAX, |m| i32::try_from(m).expect("window fits")),
+        Input::ObligationValue => view.commitments.iter().filter(|c|!matches!(c.proposal,Proposal::Membership)).map(|c| proposal_value(view, content, &c.proposal)).max().unwrap_or(0),
         Input::DaysSinceWitnessedDeath | Input::DaysSinceBetrayal => {
             view.relationships.iter().flat_map(|r| r.memories.iter()).filter(|memory| if name == Input::DaysSinceBetrayal { memory.class.broken } else { witnessed_death(memory) })
                 .map(|m| view.time.day.saturating_sub(m.time.day())).min().map_or(i32::MAX, |d| i32::try_from(d).expect("days fit"))

@@ -204,7 +204,7 @@ impl World {
             bundle.goods.retain(|good|!matches!(good,Good::Col {amount:0}));
         }
         self.players[customer.index()].wallet-=amount;
-        self.players[maker.index()].wallet=self.players[maker.index()].wallet.checked_add(amount).expect("wallet fits");
+        self.players[maker.index()].wallet=self.players[maker.index()].wallet.checked_add(amount).expect("wallet fits");self.note_group_earnings(maker,amount);
     }
     pub(crate) fn validate_commission(&self,id:PlayerId,cid:CommitmentId,recipe:RecipeId,item:Option<ItemId>)->Result<(),Failure> {
         let commitment=self.standing.commitments.get(cid.index()).ok_or(Failure::InvalidParams)?;
@@ -391,7 +391,7 @@ impl World {
         let Made::Item(kind)=def.makes else {unreachable!("a limb is a thing")};
         if smith!=patient {
             let fee=u32::from(self.content.tuning.prosthetic_fee).min(self.players[patient.index()].wallet);
-            self.ledger.service(crate::ledger::Service::Prosthetics,u64::from(fee));self.players[patient.index()].wallet-=fee;self.players[smith.index()].wallet=self.players[smith.index()].wallet.checked_add(fee).expect("wallet fits");
+            self.ledger.service(crate::ledger::Service::Prosthetics,u64::from(fee));self.players[patient.index()].wallet-=fee;self.players[smith.index()].wallet=self.players[smith.index()].wallet.checked_add(fee).expect("wallet fits");self.note_group_earnings(smith,fee);
         }
         let item=self.create_item(kind,patient, crate::ledger::Source::Made);
         self.items[item.index()].maker=Some(smith);self.items[item.index()].grade=grade;

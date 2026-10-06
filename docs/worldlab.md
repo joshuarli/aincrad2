@@ -1544,3 +1544,17 @@ A later unchanged-state sample with no new flows is 175 bytes. Each frame adds
 initial, day-seven and day-fourteen unchanged-state samples totals 2,812 bytes.
 Active weeks add entries only for item and resource kinds whose flows changed.
 These are serialized disk costs, not resident allocation measurements.
+
+## Bands and guilds
+
+`worldlab guilds <RUN>` prints each persistent company's founding, joins,
+departures with reasons, dues, policy changes and movements of purse and store.
+The history page lists its companies; each opens a roster, address, holdings and
+chronological history. A person's sheet links every band they were of. These readers
+only reconstruct typed receipts and never advance a simulation.
+
+The text client accepts `found-band <PLAYER>`, `leave-group <cost|leader|company|fear>`,
+`group-policy <DUES_TENTHS> <by-turn|by-claim|to-the-store>`, `give-purse <COL>`,
+`pay-from-purse <PLAYER> <COL>`, and `group-stow` / `group-take` followed by a Bundle
+JSON object. The corresponding acts and `membership` proposal have the same wire
+shape for external programs and the native controller.

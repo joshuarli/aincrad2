@@ -173,12 +173,14 @@ impl<'a> Ctx<'a> {
                     How::FromTheDead {dead}=>format!("{taker} took it up{at} when {} died.",self.who(*dead)),
                     How::PickedUp {since}=>format!("{taker} picked it up{at}{}.",since.map_or(String::new(),|since|format!(", where it had lain since day {}",since.day()))),
                     How::Estate {of,col:paid}=>format!("{taker} bought it for {}{at} from the sale of what {} left.",col(*paid),self.who(*of)),
+                    How::FromGroup {group}=>format!("{taker} took it from {} store{at}.",self.mention(Ref::Group(*group))),
                     How::FromHome=>format!("{taker} took it out of a home{at}."),
                     How::Unknown=>match from {Some(_)=>format!("It passed from {giver} to {taker}{at}; how was not kept."),None=>format!("{taker} came to have it{at}.")},
                 }
             },
             What::Left {by,fell:true}=>format!("It lay where {} fell{at}, with nobody to carry it out.",self.who(*by)),
             What::Left {by,fell:false}=>format!("{} left it lying{at}.",self.who(*by)),
+            What::Stored {by,group}=>format!("{} put it in {} store{at}.",self.who(*by),self.mention(Ref::Group(*group))),
             What::Stood {by,dwelling,furnishing}=>{
                 let home=dwelling.map_or_else(||"a home".to_owned(),|dwelling|escape(&content.dwellings[dwelling.index()].name));
                 if *furnishing {format!("{} stood it in {home}{at}.",self.who(*by))} else {format!("{} put it by in {home}{at}.",self.who(*by))}
@@ -238,6 +240,7 @@ impl<'a> Ctx<'a> {
             },
             Rests::Lying {at,fell:Some(fell)}=>format!("{when} it lies at {}, where {} fell.",self.mention(Ref::Location(at)),self.who(fell)),
             Rests::Lying {at,fell:None}=>format!("{when} it lies at {}.",self.mention(Ref::Location(at))),
+            Rests::Group {group}=>format!("In {} store.",self.mention(Ref::Group(group))),
             Rests::Standing {dwelling}=>{let home=&content.dwellings[dwelling.index()];format!("{when} it stands in {} at {}.",escape(&home.name),self.mention(Ref::Location(home.location)))},
             Rests::Gone=>format!("{when} it is gone."),
         };
@@ -276,6 +279,7 @@ impl<'a> Ctx<'a> {
         parts.push(match story.rests {
             Rests::With {holder}=>format!("{} {}'s",if world.players[holder.index()].is_alive() {"now"} else {"last"},who(holder)),
             Rests::Lying {at,fell}=>format!("lying at {}{}",if links {self.mention(Ref::Location(at))} else {proper_name(&content.locations[at.index()].name)},fell.map_or(String::new(),|fell|format!(" where {} fell",who(fell)))),
+            Rests::Group {group}=>format!("In {} store.",self.mention(Ref::Group(group))),
             Rests::Standing {dwelling}=>format!("standing in {}",plain(&content.dwellings[dwelling.index()].name)),
             Rests::Gone=>"gone".to_owned(),
         });

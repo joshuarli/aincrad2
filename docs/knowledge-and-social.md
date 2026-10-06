@@ -685,3 +685,19 @@ not substitute for deeds in proposal acceptance or a stranger's gossip reliabili
 same bounded belief storage, fades and travels, and affects party proposals. It
 never contains karma, the recovery ceiling or an objective chance lean. Only the
 resolver and omniscient report read those private judgments.
+## Persistent bands
+
+A band's membership is an open commitment independent of temporary parties and raids.
+Accepting a `membership` proposal founds a band or joins its proposer-leader's band.
+The founders share one receipt with distinct obligations; each recruit has a separate
+one. Membership keeps its reserved reference outside the eight ordinary work slots.
+Leaving terminalises only that member's obligation, and records their reason. Death
+also removes that member without ending the survivors' promises. A stopped run closes
+receipts while retaining the final roster for its reader.
+
+A weekly dues obligation moves the authored share of that member's earned col into
+the common purse, or records insufficient col. It never reopens an old obligation.
+Money remains conserved across wallets and purses; store items have typed group
+ownership. The household lot routines also serve band stores. Controllers get their
+own membership and current terms; the band of someone visibly here is public. All
+founding, policy, purse and store operations use shared controller acts.

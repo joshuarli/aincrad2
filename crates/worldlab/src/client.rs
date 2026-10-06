@@ -119,6 +119,13 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             Command::Act(Act::Reply{message:MessageId(number(arg(1,"message ID")?,"message ID")?),accept})
         }
         "withdraw"=>Command::Act(Act::Withdraw{commitment:CommitmentId(number(arg(1,"commitment ID")?,"commitment ID")?)}),
+        "found-band"=>Command::Act(Act::FoundBand {to:player(view,world,arg(1,"recipient")?)?}),
+        "leave-group"=>Command::Act(Act::LeaveGroup {reason:match arg(1,"cost, leader, company or fear")? {"cost"=>a2_protocol::GroupLeaveReason::Cost,"leader"=>a2_protocol::GroupLeaveReason::Leader,"company"=>a2_protocol::GroupLeaveReason::Company,"fear"=>a2_protocol::GroupLeaveReason::Fear,_=>return Err("unknown departure reason".into())}}),
+        "give-purse"=>Command::Act(Act::GivePurse {amount:number(arg(1,"amount")?,"amount")?}),
+        "pay-from-purse"=>Command::Act(Act::PayFromPurse {to:player(view,world,arg(1,"recipient")?)?,amount:number(arg(2,"amount")?,"amount")?}),
+        "group-stow"=>Command::Act(Act::GroupStow {goods:serde_json::from_str(json_tail(1)?)?}),
+        "group-take"=>Command::Act(Act::GroupTake {goods:serde_json::from_str(json_tail(1)?)?}),
+        "group-policy"=>Command::Act(Act::GroupPolicy {dues:number(arg(1,"dues in tenths")?,"dues")?,loot:match arg(2,"by-turn, by-claim or to-the-store")? {"by-turn"=>a2_protocol::GroupLoot::ByTurn,"by-claim"=>a2_protocol::GroupLoot::ByClaim,"to-the-store"=>a2_protocol::GroupLoot::ToTheStore,_=>return Err("unknown loot policy".into())}}),
         "leave-party"=>Command::Act(Act::LeaveParty),
         "propose"=>Command::Act(Act::Propose{to:player(view,world,arg(1,"recipient")?)?,proposal:serde_json::from_str(json_tail(2)?)?,via:None}),
         "tell"=>{

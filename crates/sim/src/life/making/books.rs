@@ -93,7 +93,7 @@ impl World {
         if self.lesson_possible(teacher,pupil,recipe).is_err() {self.terminal_obligation(id,2,OStatus::Void);return;}
         if self.players[pupil.index()].wallet<fee {return;}
         self.ledger.service(crate::ledger::Service::Teaching,u64::from(fee));self.players[pupil.index()].wallet-=fee;
-        self.players[teacher.index()].wallet=self.players[teacher.index()].wallet.checked_add(fee).expect("wallet overflow");
+        self.players[teacher.index()].wallet=self.players[teacher.index()].wallet.checked_add(fee).expect("wallet overflow");self.note_group_earnings(teacher,fee);
         self.learn_recipe(pupil,recipe);
         let keys:Vec<ItemKindId>=self.content.recipes[recipe.index()].keys.iter().map(|(key,_)|*key).collect();
         let confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));
@@ -170,7 +170,7 @@ impl World {
         self.pay_bill(id,&errand.needs, crate::ledger::Loss::Quest)?;
         let player=&mut self.players[id.index()];
         player.quests.retain(|held|*held!=quest);player.completed_quests.push(quest);player.completed_quests.sort();
-        player.wallet+=errand.reward_col;self.money_sources+=u64::from(errand.reward_col);self.ledger.money_source(crate::ledger::MoneySource::Quest,u64::from(errand.reward_col));
+        player.wallet+=errand.reward_col;self.money_sources+=u64::from(errand.reward_col);self.ledger.money_source(crate::ledger::MoneySource::Quest,u64::from(errand.reward_col));self.note_group_earnings(id,errand.reward_col);
         let book=errand.reward_book.map(|book|self.hand_unique(id,book, crate::ledger::Source::Quest));
         self.record(ChronicleName::QuestCompleted,vec![id],location,book,None,i32::from(quest.0));
         if let Some(key)=errand.reward_key {self.hand_key(id,key,location, crate::ledger::Source::Quest);}

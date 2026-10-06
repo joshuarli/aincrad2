@@ -74,6 +74,32 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         if lived>0 {values.insert(key,mul_div(found*1000,7*i64::from(a2_base::time::MINUTES_PER_DAY),lived));}else{metrics.unavailable.push(key);}
     }
     values.insert("whimsy.journal_firsts".into(),i64::try_from(world.players.iter().map(|player|player.whimsy.journal.len()).sum::<usize>()).expect("firsts fit"));
+    let groups=&world.groups;
+    let mut roster_counts=vec![0u16;groups.len()];let mut three_by_twenty=vec![false;groups.len()];let mut outlasted=0u32;
+    for event in &world.chronicle {
+        use a2_content::runtime::ChronicleName as N;
+        let kind=content.runtime.chronicle_name(event.kind);
+        if !matches!(kind,Some(N::BandFounded|N::GroupJoined|N::GroupLeft)){continue;}
+        let group=usize::try_from(event.value).expect("group receipt is nonnegative");
+        match kind {
+            Some(N::BandFounded)=>roster_counts[group]=1,
+            Some(N::GroupJoined)=>{roster_counts[group]+=1;if event.time.day()<=20&&roster_counts[group]>=3 {three_by_twenty[group]=true;}},
+            Some(N::GroupLeft)=>{roster_counts[group]-=1;if event.second==Some(a2_protocol::GroupLeaveReason::Death as i32)&&roster_counts[group]>0 {outlasted+=1;}},
+            _=>unreachable!("filtered group roster receipt"),
+        }
+    }
+    values.insert("groups.three_by_day20".into(),i64::try_from(three_by_twenty.iter().filter(|&&formed|formed).count()).expect("group count fits"));
+    values.insert("groups.outlasted_death".into(),i64::from(outlasted));
+    for (name,count) in [
+        ("groups.founded",groups.len() as u64),
+        ("groups.active",groups.iter().filter(|group|group.dissolved.is_none()).count() as u64),
+        ("groups.members",world.players.iter().filter(|player|player.group.is_some()).count() as u64),
+        ("groups.purse_col",groups.iter().map(|group|u64::from(group.purse)).sum()),
+        ("groups.dues_paid",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupDues)).count() as u64),
+        ("groups.dues_broken",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupDuesBroken)).count() as u64),
+        ("groups.voluntary_departures",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupLeft)&&event.second.is_some_and(|reason|(0..=3).contains(&reason))).count() as u64),
+        ("groups.departures",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupLeft)).count() as u64),
+    ] {values.insert(name.into(),i64::try_from(count).expect("group count fits metrics"));}
     values.insert("funnel.schema_version".into(),i64::from(a2_sim::instrumentation::SCHEMA_VERSION));
     values.insert("funnel.boss_count".into(),i64::try_from(content.bosses.len()).expect("boss count fits metrics"));
     for stage in a2_sim::instrumentation::Stage::ALL {
@@ -276,7 +302,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     for commitment in &world.standing.commitments {
         use a2_protocol::Proposal;
         use a2_sim::state::{CPhase,OStatus};
-        let kind=match commitment.proposal {Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan"};
+        let kind=match commitment.proposal {Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::Membership=>"membership",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan"};
         *values.entry(format!("commitments.{kind}.created")).or_default()+=1;
         let status=match commitment.phase {CPhase::Proposed=>"proposed",CPhase::Refused=>"refused",CPhase::Expired=>"expired",CPhase::Open=>"open",CPhase::Closed=>{
             if commitment.obligations.iter().any(|o|matches!(o.status,OStatus::Broken(_))){"broken"}

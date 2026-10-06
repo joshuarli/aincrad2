@@ -17,7 +17,8 @@ pub mod observation;
 pub mod turn;
 
 pub use observation::*;
-pub use turn::{BeltPlace, Care, 
+pub use a2_base::GroupLoot;
+pub use turn::{GroupLeaveReason, GroupStatus, BeltPlace, Care,
     Act, Action, Assertion, Bundle, FactRef, Failure, FightMode, Good, NpcService, Policy, Proposal,
     ShareMode, Turn, TurnReport, Window,
 };
