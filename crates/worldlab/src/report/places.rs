@@ -222,12 +222,16 @@ impl<'a> Ctx<'a> {
         // The deaths are told above, each with its own sheet.
         let mut told:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.iter().filter(|event|event.location==id&&content.chronicle_kinds[event.kind.index()].significance>=TOLD_FROM&&!event.actors.is_empty()&&content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Death)).collect();
         let all=told.len();
-        told.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));told.truncate(LISTED);told.sort_by_key(|event|event.id);
+        told.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
+        // Two of one kind at most, so that what happens there every week does not crowd out what happened once.
+        let mut of_kind=std::collections::BTreeMap::<a2_base::ids::ChronicleKindId,usize>::new();
+        told.retain(|event|{let count=of_kind.entry(event.kind).or_default();*count+=1;*count<=2});
+        told.truncate(LISTED);told.sort_by_key(|event|event.id);
         if !told.is_empty() {
             body.push_str("<h3>Its own chronicle</h3><ol class=\"story\">");
             for event in &told {write!(body,"<li><span class=\"day\">Day {}</span>{}{}</li>",event.time.day(),self.told_event(event),self.fights(&[event.id],&mut std::collections::BTreeSet::new())).expect("string write");}
             body.push_str("</ol>");
-            if all>told.len() {write!(body,"<p class=\"note\">The {} weightiest of {} things of weight recorded here.</p>",told.len(),grouped(u64::try_from(all).expect("events fit"))).expect("string write");}
+            if all>told.len() {write!(body,"<p class=\"note\">The {} weightiest of {} things of weight recorded here, two of a kind at the most.</p>",told.len(),grouped(u64::try_from(all).expect("events fit"))).expect("string write");}
         }
         let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),format!("{} here",held.here.len())];
         if !held.fell.is_empty() {tip.push(format!("{} died here",held.fell.len()));}

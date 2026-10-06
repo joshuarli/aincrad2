@@ -1075,8 +1075,8 @@ and how many live in them, and its households); how dangerous the living take it
 to be against what it is (how many hold a belief of its danger, the least, the
 middle and the most they take it for, what it is and how many take it for less,
 with a bar for each level believed and the level it is in the accent); and its
-own chronicle: the eight weightiest things recorded there, deaths apart, in the
-order they happened.
+own chronicle: the eight weightiest things recorded there, deaths apart and two
+of a kind at the most, in the order they happened.
 
 ### Words before numbers
 
