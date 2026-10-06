@@ -371,7 +371,7 @@ mod tests {
         let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
         let field=pack.locations.iter().find(|location|location.name=="West Field").unwrap().id;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
-        let material=pack.facts.iter().find(|fact|fact.name=="zone-material").unwrap().id;let needed=pack.upgrades[0].needs[0].0;
+        let material=pack.facts.iter().find(|fact|fact.name=="zone-material").unwrap().id;let needed=pack.items.iter().find(|item|item.name=="Boar Hide").unwrap().id;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:material,a:u32::from(field.0),b:u32::from(needed.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let armor=pack.methods.iter().find(|method|method.name=="buy-armor-for-boss").expect("authored armor preparation is reachable from boss preparation").id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;

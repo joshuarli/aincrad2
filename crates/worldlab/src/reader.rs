@@ -76,10 +76,22 @@ impl Reader<'_> {
     }
     fn place(&self,id:LocationId)->String {self.content().locations.get(id.index()).map_or_else(||format!("place {}",id.0),|place|format!("{} ({})",place.name,id.0))}
     fn kind(&self,id:ItemKindId)->&str {&self.content().items[id.index()].name}
+    /// The word for a made piece's grade, to stand before its name; nothing for a thing that was not made.
+    fn made(&self,grade:u8)->String {if grade==0 {String::new()} else {format!("{} ",self.read(ScaleName::GearGrade,i32::from(grade)))}}
+    /// What a recipe asks for besides time and a station.
+    fn asks(&self,recipe:&a2_content::RecipeDef)->String {
+        let mut asked:Vec<String>=recipe.fuel.iter().map(|(stock,amount)|format!("{} {amount}",stock.name())).collect();
+        asked.extend(recipe.parts.iter().map(|(part,qty)|format!("{} ×{qty}",part.name())));
+        if recipe.needs_cask {asked.push("a cask".into());}
+        asked.extend(recipe.keys.iter().map(|(kind,qty)|format!("{} ×{qty}",self.kind(*kind))));
+        if self.content().asks_tempering_key(recipe) {asked.push("a tempering key".into());}
+        asked.extend(recipe.ingredients.iter().map(|(need,qty)|match need {a2_content::IngredientNeed::Item(kind)=>format!("{} ×{qty}",self.kind(*kind)),a2_content::IngredientNeed::AnyOf(group)=>format!("any {} ×{qty}",group.name())}));
+        asked.join(", ")
+    }
     /// A figure as the word the pack's scale of that name has for it.
     fn read(&self,name:ScaleName,value:i32)->String {scales::read(self.content(),name,value).short()}
     fn gear(&self,slot:&str,held:&Option<EquipmentStatus>)->String {
-        match held {Some(held)=>format!("{slot}: {}{} (item {}), durability {}",self.kind(held.kind),if held.plus>0 {format!(" +{}",held.plus)} else {String::new()},held.item.0,held.durability),None=>format!("{slot}: none")}
+        match held {Some(held)=>format!("{slot}: {}{}{} (item {}), durability {}",self.made(held.grade),self.kind(held.kind),if held.plus>0 {format!(" +{}",held.plus)} else {String::new()},held.item.0,held.durability),None=>format!("{slot}: none")}
     }
     /// One side of a fact by what kind of thing it is.
     fn typed(&self,kind:FactType,raw:i64)->String {
@@ -146,9 +158,13 @@ impl Reader<'_> {
         }
         if !me.inventory.is_empty() {
             lines.push(format!("Pack: {}",each(&me.inventory,|entry|match entry.item {
-                Some(item)=>format!("{}{} (item {}), durability {}",self.kind(entry.kind),if entry.plus>0 {format!(" +{}",entry.plus)} else {String::new()},item.0,entry.durability),
+                Some(item)=>format!("{}{}{} (item {}), durability {}",self.made(entry.grade),self.kind(entry.kind),if entry.plus>0 {format!(" +{}",entry.plus)} else {String::new()},item.0,entry.durability),
                 None=>format!("{} ×{}",self.kind(entry.kind),entry.qty),
             })));
+        }
+        if !me.making.batches.is_empty() {
+            lines.push(format!("Batches: {}",each(&me.making.batches,|batch|format!("{} at {} (collect {}), {} {}",content.recipes[batch.recipe.index()].name,self.place(batch.at),batch.batch,self.read(ScaleName::FareGrade,i32::from(batch.grade)),
+                if batch.ready<=self.now() {"and ready".to_owned()} else {format!("and ready {}",Self::clock(batch.ready))}))));
         }
         if !me.quests.is_empty() {lines.push(format!("Quests: {}",each(&me.quests,|quest|self.quest(quest))));}
         if let Some(party)=&me.party {lines.push(format!("Party {}{} led by {}: {}{}",party.id.0,if party.suspended {" (suspended)"} else {""},self.who(party.leader),each(&party.members,|id|self.who(*id)),party.next_action.as_ref().map_or(String::new(),|action|format!("; next {}",wire(action)))));}
@@ -226,7 +242,7 @@ impl Reader<'_> {
         let mut lines=Vec::new();
         if let Some(inn)=&here.inn {lines.push(format!("Inn: {} col for {}",inn.fee,scales::duration(u32::from(inn.minutes))));}
         if !here.players.is_empty() {lines.push(format!("People: {}",each(&here.players,|seen|format!("{} level {}{}{}",self.who(seen.player),seen.level,seen.weapon.as_ref().map_or(String::new(),|weapon|format!(" with {}{}",self.kind(weapon.kind),if weapon.plus>0 {format!(" +{}",weapon.plus)} else {String::new()})),
-            if seen.missing_parts.is_empty() {String::new()} else {format!(", missing part {}",seen.missing_parts.iter().map(u8::to_string).collect::<Vec<_>>().join(" and "))}))));}
+            if seen.missing_parts.is_empty() {String::new()} else {format!(", in want of {}",seen.missing_parts.iter().map(|kind|self.kind(*kind)).collect::<Vec<_>>().join(" and "))}))));}
         for vendor in &here.vendors {
             lines.push(format!("Vendor {} ({})",self.content().vendors[vendor.vendor.index()].name,vendor.vendor.0));
             if !vendor.stock.is_empty() {lines.push(format!("  sells: {}",each(&vendor.stock,|stock|format!("{} {} col",self.kind(stock.kind),stock.buy_price))));}
@@ -234,10 +250,11 @@ impl Reader<'_> {
             for service in &vendor.services {
                 lines.push(match service {
                     NpcServiceQuote::Repair {item,fee}=>format!("  repairs item {} for {fee} col",item.0),
-                    NpcServiceQuote::Upgrade {item,plus,fee,needs,success}=>format!("  upgrades item {} to +{plus} for {fee} col{}: {}",item.0,if needs.is_empty() {String::new()} else {format!(" and {}",each(needs,|need|format!("{} ×{}",self.kind(need.kind),need.qty)))},self.read(ScaleName::SuccessChance,i32::from(success.get()))),
+                    NpcServiceQuote::Upgrade {item,plus,fee,recipe,success}=>{let asks=self.asks(&self.content().recipes[recipe.index()]);format!("  upgrades item {} to +{plus} for {fee} col{}: {}",item.0,if asks.is_empty() {String::new()} else {format!(" and {asks}")},self.read(ScaleName::SuccessChance,i32::from(success.get())))},
                 });
             }
         }
+        if !here.life.stations.is_empty() {lines.push(format!("Stations: {}",each(&here.life.stations,|quote|format!("{}, {} col an hour",quote.station.name(),quote.fee))));}
         if !here.quest_givers.is_empty() {lines.push(format!("Quests offered: {}",each(&here.quest_givers,|quest|self.quest(quest))));}
         if !here.landmarks.is_empty() {lines.push(format!("Landmarks: {}",here.landmarks.join(" · ")));}
         if !here.routes.is_empty() {lines.push(format!("Routes: {}",each(&here.routes,|route|format!("{}, {}",self.place(route.to),scales::duration(u32::from(route.minutes))))));}

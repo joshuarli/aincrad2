@@ -20,6 +20,10 @@ fn item_kind(content:&Content,value:&str)->Result<ItemKindId> {
     content.items.iter().find(|entry|entry.name==value).map(|entry|entry.id)
         .or_else(||value.parse::<u16>().ok().map(ItemKindId)).ok_or_else(||format!("unknown item kind {value}").into())
 }
+fn recipe(content:&Content,value:&str)->Result<RecipeId> {
+    content.recipes.iter().find(|entry|entry.name==value).map(|entry|entry.id)
+        .or_else(||value.parse::<u16>().ok().map(RecipeId)).ok_or_else(||format!("unknown recipe {value}").into())
+}
 // A view says who is here and who is known, not what they are called: the world is
 // asked for the names of exactly those people, so a name resolves only to someone in view.
 fn player(view:&Observation,world:&a2_sim::World,value:&str)->Result<PlayerId> {
@@ -64,11 +68,9 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "explore"=>Command::Action(Action::Explore),
         "hang-out"=>Command::Action(Action::HangOut{slot:number(arg(1,"tavern slot")?,"slot")?}),
         "fight-boss"=>Command::Action(Action::FightBoss),
-        "upgrade"=>Command::Action(Action::Upgrade{item:ItemId(number(arg(1,"item ID")?,"item ID")?),plus:number(arg(2,"plus")?,"plus")?,commission:words.get(3).map(|value|number(value,"commission ID").map(CommitmentId)).transpose()?}),
         "repair"=>Command::Action(Action::Repair{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
         "treat"=>Command::Action(Action::Treat{patient:words.get(1).map_or(Ok(view.me.id),|value|number(value,"player ID").map(PlayerId))?}),
         "rest-to-heal"=>Command::Action(Action::RestToHeal{hours:number(arg(1,"hours")?.trim_end_matches('h'),"hours")?}),
-        "craft-prosthetic"=>Command::Action(Action::CraftProsthetic{patient:PlayerId(number(arg(1,"player ID")?,"player ID")?),part:number(arg(2,"part")?,"part")?}),
         // In a fight: the number of one of the options shown, and where to aim if it can be aimed.
         "battle-move"|"move"=>Command::Action(Action::BattleMove{option:number(arg(1,"option")?,"option")?,aim:words.get(2).map(|aim|(*aim).to_owned())}),
         "write-guide"=>Command::Action(Action::WriteGuide{facts:serde_json::from_str(json_tail(1)?)?}),
@@ -112,7 +114,19 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             let service=match arg(2,"service")?{"repair"=>NpcService::Repair,"upgrade"=>NpcService::Upgrade{plus:number(arg(4,"plus")?,"plus")?},_=>return Err("service must repair or upgrade".into())};
             Command::Act(Act::NpcService{vendor,service,item})
         }
-        "make"=>Command::Action(Action::Make{recipe:RecipeId(number(arg(1,"recipe ID")?,"recipe ID")?),item:words.get(2).map(|value|number(value,"item ID").map(ItemId)).transpose()?,commission:words.get(3).map(|value|number(value,"commission ID").map(CommitmentId)).transpose()?}),
+        // make <recipe> [item=<item ID>] [for=<player>] [order=<commitment ID>]: the piece worked on or taken apart, who a limb is for, the order the work fills.
+        "make"=>{
+            let (mut item,mut patient,mut commission)=(None,None,None);
+            for word in words.iter().skip(2) {
+                match word.split_once('=') {
+                    Some(("item",value))=>item=Some(ItemId(number(value,"item ID")?)),
+                    Some(("for",value))=>patient=Some(player(view,world,value)?),
+                    Some(("order",value))=>commission=Some(CommitmentId(number(value,"commitment ID")?)),
+                    _=>return Err(format!("make takes item=, for= and order=, not {word}").into()),
+                }
+            }
+            Command::Action(Action::Make{recipe:recipe(content,arg(1,"recipe")?)?,item,patient,commission})
+        }
         "fish"=>Command::Action(Action::Fish{water:WaterId(number(arg(1,"water ID")?,"water ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
         "relax"=>Command::Action(Action::Relax{pastime:PastimeId(number(arg(1,"pastime ID")?,"pastime ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
         "consume"=>Command::Act(Act::Consume{kind:item_kind(content,arg(1,"kind")?)?,grade:number(arg(2,"grade")?,"grade")?}),
@@ -149,5 +163,20 @@ mod tests {
         let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&world).unwrap() else{panic!("tell must produce an act");};
         assert_eq!(to,PlayerId(1));assert_eq!(facts[0].fact.a,u32::from(start.id.0));assert_eq!(facts[0].value,None);
         assert_eq!(world.hash(),before);
+    }
+
+    #[test]
+    fn make_names_its_recipe_and_what_the_work_is_on_for_or_to_fill() {
+        let mut content=crate::test_support::content().clone();
+        content.recipes.push(a2_content::RecipeDef {id:RecipeId(u16::try_from(content.recipes.len()).unwrap()),name:"test-haft".into(),craft:SkillId(0),station:a2_content::Station::Bench,tier:a2_content::ItemRarity::Common,makes:a2_content::Made::Part(a2_base::Part::Haft),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
+        let haft=content.recipes.last().unwrap().id;
+        let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let view=world.observe(PlayerId(0));
+        let made=|line:&str|match parse(line,&view,&world) {Ok(Command::Action(action))=>Ok(action),Ok(_)=>panic!("make is an action"),Err(error)=>Err(error.to_string())};
+        assert_eq!(made("make test-haft"),Ok(Action::Make{recipe:haft,item:None,patient:None,commission:None}));
+        assert_eq!(made(&format!("make {} item=4 order=7",haft.0)),Ok(Action::Make{recipe:haft,item:Some(ItemId(4)),patient:None,commission:Some(CommitmentId(7))}));
+        assert_eq!(made("make test-haft for=1"),Ok(Action::Make{recipe:haft,item:None,patient:Some(PlayerId(1)),commission:None}));
+        assert!(made("make no-such-recipe").is_err()&&made("make test-haft 4").is_err());
+        assert!(matches!(parse("collect 2",&view,&world).unwrap(),Command::Act(Act::Collect{batch:2})));
+        assert!(parse("upgrade 0 1",&view,&world).is_err(),"tempering is a recipe now");
     }
 }

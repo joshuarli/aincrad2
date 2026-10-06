@@ -903,7 +903,7 @@ impl<'a> Ctx<'a> {
             },
             Word::Belief=>Prose::new(format!("What a player holds true, with a confidence and a source: seen, told or read. A player keeps at most {} and acts on beliefs, never on the truth.",tuning.belief_limit)),
             Word::Durability=>Prose::new(format!("How much use a piece has left. A fight wears it by {} of the integrity it lost there, and mending restores it.",percent(i64::from(bridge.map_or(0,|bridge|bridge.wear))))),
-            Word::Upgrade=>Prose::new(format!("Work on a weapon that raises its plus, each plus adding to its attack. A try takes {} minutes and materials, and can fail.",tuning.upgrade_minutes)),
+            Word::Upgrade=>Prose::new(match saved.content.tempering(1) {Some(recipe)=>format!("Work on a weapon at a forge that raises its plus, each plus adding to its attack. A try takes {} minutes and what the tempering asks for, and can fail.",recipe.minutes),None=>"Work on a weapon that raises its plus, each plus adding to its attack. A try can fail.".to_owned()}),
             Word::Vendor=>Prose::new("A shop that sells from a fixed stock and buys anything at its lower price."),
             Word::Drops=>Prose::new("What a creature may leave behind, each with its chance for every one killed."),
             Word::SafeHaven=>Prose::new("A place where nothing attacks and players can rest, trade and meet."),
