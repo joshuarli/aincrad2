@@ -92,7 +92,10 @@ pub fn validate(content:&Content,sheet:&Sheet)->Result<(),String> {
 /// type among equals; with no aptitude, the type of the weapon anyone is handed. `traits`
 /// is what a sheet holds, so a person reads their own type off their own sheet.
 pub fn starting_weapon_type(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>)->Option<WeaponTypeId> {
-    traits.filter_map(|(kind,level)|match content.traits[kind.index()].about {TraitAbout::Weapon(of)=>Some((std::cmp::Reverse(level),of)),_=>None}).min().map(|(_,of)|of)
+    // Among equal aptitudes the commoner weapon type wins, then the lower id: most people
+    // who are no better with one weapon than another pick up what most people pick up.
+    let share=|of:WeaponTypeId|content.population.weapon_types.iter().find(|(known,_)|*known==of).map_or(0,|(_,share)|*share);
+    traits.filter_map(|(kind,level)|match content.traits[kind.index()].about {TraitAbout::Weapon(of)=>Some((std::cmp::Reverse(level),std::cmp::Reverse(share(of)),of)),_=>None}).min().map(|(_,_,of)|of)
         .or_else(||content.items.get(content.population.weapon.index()).and_then(|item|item.weapon_type))
 }
 /// The practice weapon a person of weapon type `kind` arrives with.
@@ -232,7 +235,8 @@ mod tests {
         let of=|name:&str|content.weapon_types.iter().find(|kind|kind.name==name).unwrap().id;
         let kind=|held:&[(&str,u8)]|starting_weapon_type(&content,held.iter().map(|(name,level)|(named(name),*level)));
         assert_eq!(kind(&[("aptitude-sword",2),("aptitude-spear",1),("hardy",5)]),Some(of("sword")),"the higher aptitude");
-        assert_eq!(kind(&[("aptitude-sword",1),("aptitude-spear",1)]),Some(of("spear")),"among equals the lowest type");
+        assert_eq!(kind(&[("aptitude-sword",1),("aptitude-spear",1)]),Some(of("sword")),"among equals the commoner type");
+        assert_eq!(kind(&[("aptitude-rapier",1),("aptitude-curved-sword",1)]),Some(of("curved-sword")),"and among equally common ones the lowest id");
         assert_eq!((kind(&[("aptitude-staff",1)]),kind(&[("hardy",2)])),(Some(of("staff")),Some(of("sword"))),"and a sword for someone with none");
         let mut carried=std::collections::BTreeSet::new();
         for seed in 1..=3 {
