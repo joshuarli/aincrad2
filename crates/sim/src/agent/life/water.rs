@@ -149,7 +149,7 @@ fn cooks(view: &Deliberation, content: &Content, player: PlayerId) -> bool {
 /// A cook who is here to be sold to, the one most trusted first.
 pub(in crate::agent) fn catch_buyer(view: &Deliberation, content: &Content) -> Option<PlayerId> {
     view.here.players.iter().map(|seen| seen.player).filter(|player| *player != view.me.id && cooks(view, content, *player))
-        .min_by_key(|player| (std::cmp::Reverse(view.relationships.iter().find(|edge| edge.player == *player).map_or(0, |edge| edge.trust)), *player))
+        .min_by_key(|player| (std::cmp::Reverse(view.relationships.with(*player).map_or(0, |edge| edge.trust)), *player))
 }
 /// Where the nearest cook the person knows of is held to be.
 pub(in crate::agent) fn catch_buyer_location(view: &Deliberation, content: &Content) -> Option<LocationId> {

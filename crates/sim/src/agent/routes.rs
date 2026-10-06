@@ -255,7 +255,7 @@ pub(super) fn material_seller(view: &AgentView<'_>, content: &Content) -> Option
     view.here.players.iter().filter(|player| player.player != view.me.id)
         .min_by_key(|player| {
             let hunter = hunter.is_some() && occupation_of(view, player.player) == hunter;
-            let trust = view.relationships.iter().find(|edge| edge.player == player.player).map_or(0, |edge| edge.trust);
+            let trust = view.relationships.with(player.player).map_or(0, |edge| edge.trust);
             (!hunter, std::cmp::Reverse(trust), std::cmp::Reverse(player.level), player.player)
         }).map(|player| player.player)
 }
@@ -410,7 +410,7 @@ pub(super) fn weapon_supply(view: &Deliberation, content: &Content) -> Option<(L
 // Recruitment and continued company use the actor's own relationship;
 // later positive interactions can restore willingness after a refusal.
 pub(crate) fn willing_to_party_view(view: &AgentView<'_>, target: PlayerId) -> bool {
-    view.relationships.iter().find(|edge|edge.player==target)
+    view.relationships.with(target)
         .is_none_or(|edge|i32::from(edge.trust)+i32::from(edge.affinity)>=0)
 }
 
@@ -472,9 +472,9 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     let organizer = belief(view, content, FactName::RaidOrganizer, u32::from(boss.0), 0)
         .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
     let to = PlayerId(u32::try_from(organizer.value).ok()?);
-    if to == view.me.id || !view.relationships.iter().find(|edge| edge.player == to).is_none_or(|edge| edge.trust >= 0)
+    if to == view.me.id || !view.relationships.with(to).is_none_or(|edge| edge.trust >= 0)
         || !view.here.players.iter().any(|player| player.player == to)
-            && !view.relationships.iter().any(|edge| edge.player == to && edge.friend)
+            && !view.relationships.is_friend(to)
         || known_dead(view, to)
         || !can_propose(view, content, to, &Proposal::RaidSignup { boss }) { return None; }
     let kind = fact_kind(content, FactName::RaidMeeting)?;

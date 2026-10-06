@@ -184,7 +184,7 @@ fn bed(view:&Deliberation,content:&Content)->Option<Candidate> {
 /// does. Standing in the town shows them who holds the place now, and that ends it.
 fn to_a_dead_friends_door(view:&Deliberation,content:&Content)->Option<Candidate> {
     let holder=content.runtime.fact(FactName::DwellingHolder)?;
-    let close=|player:PlayerId|view.relationships.iter().any(|tie|tie.player==player&&tie.friend&&tie.affinity>=content.household.heir_affinity);
+    let close=|player:PlayerId|view.relationships.with(player).is_some_and(|tie|tie.friend&&tie.affinity>=content.household.heir_affinity);
     let (_,to,_)=view.beliefs.iter().filter(|held|held.fact.kind==holder).filter_map(|held|{
         let friend=PlayerId(u32::try_from(held.value).ok()?);
         let place=content.dwellings.get(usize::try_from(held.fact.a).ok()?)?.location;
