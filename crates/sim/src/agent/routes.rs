@@ -178,6 +178,12 @@ pub(super) fn safe_town(view: &Deliberation, content: &Content, tavern: bool) ->
     })
 }
 
+/// How many levels more dangerous than it is believed to be a place seems to someone
+/// who fears its kind. A person knows their own fears, and nobody else's weigh here.
+pub(super) fn feared_danger(view: &AgentView<'_>, content: &Content, location: LocationId) -> i32 {
+    content.feared_danger(view.me.sheet.traits(), content.locations[location.index()].kind)
+}
+
 pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
     if content.locations[location.index()].safe { return -1000; }
     *view.risks(content)[location.index()].get_or_init(|| {
@@ -194,7 +200,7 @@ pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId)
         });
         let tolerance = content.runtime.curve(CurveName::RiskLevelsByBoldness).map(|id| &content.curves[id.index()])
             .expect("risk tolerance curve exists").curve.eval(trait_value(view, content, TraitName::Boldness));
-        (estimate - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow")
+        (estimate + feared_danger(view, content, location) - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow")
     })
 }
 
@@ -554,6 +560,38 @@ mod tests {
         actor.here.routes[1].minutes = 240;
         assert!(risk(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, LocationId(2)) > 0);
         assert_eq!(frontier(&Deliberation::new(&subjective(&actor,&mut content), &content), &content), Some(LocationId(1)));
+    }
+
+    #[test]
+    fn someone_afraid_of_a_kind_of_place_weighs_it_as_more_dangerous_than_they_believe_it_to_be() {
+        use a2_content::{FearedDef, TraitAbout, TraitFamily};
+        let mut content = pack();
+        content.locations[2].kind = LocationKind::Labyrinth;
+        let dark = TraitId(u16::try_from(content.traits.len()).unwrap());
+        content.traits.push(TraitDef { family: TraitFamily::Fear, about: TraitAbout::Feared(FearedDef { what: "the dark".into(), creatures: Vec::new(), places: vec![LocationKind::Labyrinth] }), ..TraitDef::axis(dark, "afraid-of-the-dark") });
+        content.fighting.feared_danger_per_level = 1;
+        let mut actor = view();
+        actor.me.level = 3;
+        // No courage to spare: a place is acceptable exactly up to their own level.
+        actor.mind.traits[0].value = Permille::ZERO;
+        actor.beliefs = vec![zone_belief(1, 3), zone_belief(2, 3)];
+        let weighed = |actor: &Observation, content: &mut Content| {
+            let view = subjective(actor, content);
+            let deliberation = Deliberation::new(&view, content);
+            (risk(&deliberation, content, LocationId(1)), risk(&deliberation, content, LocationId(2)), hunting_zone(&deliberation, content, false))
+        };
+        assert_eq!(weighed(&actor, &mut content), (0, 0, Some(LocationId(1))));
+        // The belief is the same; what it is weighed as is theirs, a level for each level of the fear.
+        actor.me.sheet.traits = vec![SheetTrait { kind: dark, level: 2 }];
+        assert_eq!(weighed(&actor, &mut content), (0, 2000, Some(LocationId(1))), "open country is as it was, and the labyrinth is two levels too much");
+        assert_eq!(zone_danger(&Deliberation::new(&subjective(&actor, &mut content), &content), &content, LocationId(2)), Some(3));
+        // Strong enough, they go all the same.
+        actor.me.level = 5;
+        assert_eq!(weighed(&actor, &mut content).1, 0);
+        // An authored amount: a pack in which fear weighs nothing in a decision.
+        actor.me.level = 3;
+        content.fighting.feared_danger_per_level = 0;
+        assert_eq!(weighed(&actor, &mut content).1, 0);
     }
 
     #[test]

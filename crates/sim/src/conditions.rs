@@ -533,8 +533,9 @@ mod tests {
     #[test]
     fn the_shipped_world_schedules_no_condition_end_when_nothing_applies_one() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        // An authored person may begin with a condition, so nobody here is authored.
-        let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;
+        // An authored person may begin with a condition, so nobody here is authored; and
+        // meeting what one fears is taking one on, so nobody here is made afraid.
+        let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;content.fighting.afraid=None;
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);

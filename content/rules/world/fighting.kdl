@@ -1,0 +1,79 @@
+pack "world"
+
+// Who a person is in a fight: the style they fight in, and what meeting the thing they
+// fear does to them. A style's `fights-as` names a doctrine of the battle pack, a knack
+// (traits.kdl) a build node of it, and a fear the creature tags of its species.
+
+// How a person fights, read off who they are when the fight begins: where they stand on
+// a temperament axis, a knack they hold, how well they know the kind of weapon in hand.
+// The first style below whose every line holds of them is theirs. Whoever meets none
+// fights as the battle pack's bridge says a person does. Nothing is kept: temperament
+// drifts and proficiency grows, and the next fight asks again.
+
+// Courage's careful end, from the level whose word is Cautious: covers up when a blow is
+// coming, answers in the opening it leaves, and gets out while there is strength to.
+fighting-style "careful" {
+    fights-as "cautious"
+    temperament "boldness" end="low" level=2
+}
+
+// A feel for the return cut or the false start: these are the duelist's two tools, and
+// no other way of fighting uses the second at all.
+fighting-style "fencer" {
+    fights-as "duelist"
+    holds "knack-riposte" "knack-feint"
+}
+
+// A feel for slipping a blow: waits for the other to commit and punishes the recovery.
+fighting-style "evader" {
+    fights-as "opportunist"
+    holds "knack-dodge"
+}
+
+// Steadfast and generous, from the levels with those words: fights fair, stands to meet
+// a blow on the blade, and yields rather than die.
+fighting-style "upright" {
+    fights-as "honorable"
+    temperament "loyalty" end="high" level=3
+    temperament "greed" end="low" level=1
+}
+
+// Trained in the kind of weapon in hand: leads with a sword skill while there is breath for it.
+fighting-style "trained" {
+    fights-as "skilled"
+    proficiency 600
+}
+
+// Courage's far end, the two levels past Daring: presses the attack whatever it costs,
+// never covers up and never leaves. It kills the people who fight this way, so it is
+// last: a knack, a steadfast heart or a trained hand each keeps someone out of it.
+fighting-style "reckless" {
+    fights-as "bold"
+    temperament "boldness" end="high" level=4
+}
+
+fighting {
+    // What someone takes on who meets what they fear, at the level of the fear.
+    afraid "afraid"
+    // A place of a kind someone fears seems to them this many levels more dangerous than
+    // it is believed to be, for each level of the fear: they need to be that much
+    // stronger than anyone else before they will go.
+    feared-danger-per-level 1
+}
+
+condition "afraid" {
+    title "Afraid"
+    describe "Face to face with the thing they cannot bear: too many legs, or the dark closing in overhead. The hands are less sure and the nerve gives sooner, the more so the deeper the fear, and it passes within the hour once the thing is behind them."
+    lasts-minutes 60
+    graded #true
+    in-a-fight "Strikes less surely and breaks sooner while the first fright lasts."
+}
+
+chronicle "overcome-by-fear" {
+    significance 500
+    template "{p0} met at {loc} the thing they feared most, and it cost them the fight."
+}
+
+template "biography-overcome-by-fear" {
+    text "Met in {location} the one thing they could not face, {fear}, and lost the fight to it."
+}

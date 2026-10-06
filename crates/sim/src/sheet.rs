@@ -35,7 +35,7 @@ fn dealt(content:&Content,def:&TraitDef)->bool {
     match def.about {
         TraitAbout::Weapon(kind)=>content.population.weapon_types.iter().any(|(shared,_)|*shared==kind),
         TraitAbout::Nothing=>!def.modifiers.is_empty(),
-        TraitAbout::Skill(_)|TraitAbout::Technique(_)|TraitAbout::Feared(_)=>true,
+        TraitAbout::Skill(_)|TraitAbout::Knack(_)|TraitAbout::Feared(_)=>true,
     }
 }
 

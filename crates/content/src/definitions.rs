@@ -116,10 +116,16 @@ spelled!(
     /// has; everything else is held at a level from 1 to 5 or not at all.
     TraitFamily { Temperament => "temperament", Gift => "gift", Flaw => "flaw", Fear => "fear", Aptitude => "aptitude", Knack => "knack", Appetite => "appetite", Keeping => "keeping", Lifestyle => "lifestyle" }
 );
-/// What a trait is a trait about, where it is about one thing.
+definition!(
+    /// What a fear is of: `what` says it in words, and the rest is what in a world sets it
+    /// off. `creatures` are tags a kind of creature carries in a fight; `places` are kinds
+    /// of place. A fear with neither is of something no world holds yet.
+    FearedDef { what:String, creatures:Vec<String>, places:Vec<LocationKind> });
+/// What a trait is a trait about, where it is about one thing. A knack names the build
+/// node of the battle pack its holder fights with, at the level the knack is held.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum TraitAbout { Nothing, Weapon(WeaponTypeId), Skill(SkillId), Technique(String), Feared(String) }
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum TraitAbout { Nothing, Weapon(WeaponTypeId), Skill(SkillId), Knack(String), Feared(FearedDef) }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum TemperamentEnd { Low, High }
 /// What the levels of a trait cost in all, one to five, for each point of its weight.
 pub const LEVEL_COST:[i32;5]=[1,3,6,10,15];
@@ -159,6 +165,27 @@ definition!(
     /// first day, their first evening in words, and the conditions they begin it with.
     /// All of it is read once, when the person is made; after that they are anyone.
     CastDef { id:CastId, name:String, handle:NameId, real_name:String, tier:CastTier, sheet:crate::sheet::Sheet, temperament:Vec<(TraitId,Permille)>, weapon_type:WeaponTypeId, friends:Vec<CastId>, starts:String, starts_with:Vec<ConditionId> });
+/// One thing a fighting style asks of a person before it is theirs.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum StyleNeed {
+    /// Leans toward `end` of a temperament axis by `level` or more.
+    Temperament { axis:TraitId, end:TemperamentEnd, level:u8 },
+    /// Holds any one of these traits at `level` or above.
+    Holds { any:Vec<TraitId>, level:u8 },
+    /// Knows the kind of weapon in hand this well or better, permille.
+    Proficiency(u16),
+}
+definition!(
+    /// A way of fighting and who fights that way. `fights_as` names a doctrine of the
+    /// battle pack; a person fights by the first style, in the pack's order, whose every
+    /// need they meet.
+    StyleDef { name:String, fights_as:String, needs:Vec<StyleNeed> });
+definition!(
+    /// What meeting a fear does. `afraid` is the condition someone takes on, at the
+    /// fear's level, when a fight begins with what they fear; `feared_danger_per_level`
+    /// is how many levels more dangerous than it is believed to be a place of a feared
+    /// kind seems to them, for each level of the fear.
+    #[derive(Default)] FightingDef { afraid:Option<ConditionId>, feared_danger_per_level:u16 });
 definition!(DriftRuleDef { id:DriftRuleId, name:String, changes:Vec<(TraitId,i16)> });
 definition!(CurveDef { id:CurveId, name:String, curve:Curve });
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

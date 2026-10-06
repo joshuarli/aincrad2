@@ -752,9 +752,19 @@ impl<'a> Ctx<'a> {
                     TraitAbout::Nothing=>None,
                     TraitAbout::Weapon(kind)=>Some(("For",self.the(Term::WeaponType(*kind)))),
                     TraitAbout::Skill(skill)=>Some(("For",self.the(Term::Skill(*skill)))),
-                    // A knack is for a technique of the fight rules, where they have one of that name.
-                    TraitAbout::Technique(name)=>Some(("Technique",pack.abilities.iter().position(|ability|ability.name==*name).map_or_else(||Prose::new(readable(name)),|index|self.rule(Rule::Ability(AbilityId(index as u16)))))),
-                    TraitAbout::Feared(what)=>Some(("Feared",Prose::new(what))),
+                    // A knack is a build node of the fight rules: it is for the techniques that node changes in its holder's hands.
+                    TraitAbout::Knack(node)=>Some(("Technique",Prose::new(pack.spec_nodes.iter().find(|spec|spec.name==*node).map_or_else(||readable(node),|spec|{
+                        let mut tags:Vec<String>=spec.tunes.iter().map(|tune|self.tag(tune.tag)).collect();tags.dedup();tags.join(" and ")})))),
+                    TraitAbout::Feared(feared)=>Some(("Feared",Prose::new(&feared.what))),
+                };
+                // What in this world brings a fear on, where anything does.
+                let set_off=match &def.about {
+                    TraitAbout::Feared(feared)=>{
+                        let kind=|kind:&LocationKind|match kind {LocationKind::Town=>"a town",LocationKind::Village=>"a village",LocationKind::Field=>"open country",LocationKind::Labyrinth=>"the labyrinth",LocationKind::Boss=>"a boss room"};
+                        let met:Vec<String>=feared.creatures.iter().map(|tag|format!("any {} in a fight",readable(tag))).chain(feared.places.iter().map(|place|format!("a fight in {}",kind(place)))).collect();
+                        Some(Prose::new(if met.is_empty() {"nothing this world holds yet".to_owned()} else {met.join(", ")}))
+                    }
+                    _=>None,
                 };
                 let prices=(1..=5u8).map(|level|{let points=def.cost(level).abs();if level==1 {format!("{} at level {}",count(points,"point"),scales::numeral(level))} else {format!("{points} at {}",scales::numeral(level))}}).collect::<Vec<_>>().join(", ");
                 let (costs,refunds)=match def.weight.signum() {1=>(prices,String::new()),-1=>(String::new(),prices),_=>(String::new(),String::new())};
@@ -762,6 +772,7 @@ impl<'a> Ctx<'a> {
                 let mut told=Explained::new(eyebrow,def.title.clone(),summary).fact("Levels",ladder(&def.levels))
                     .fact("What it does",Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier,"level")),"; "));
                 if let Some((label,value))=about {told=told.fact(label,value);}
+                if let Some(met)=set_off {told=told.fact("Set off by",met);}
                 told.fact("Opposite",def.opposite.map_or_else(Prose::default,|opposite|self.the(Term::Trait(opposite)).say(": nobody holds both")))
                     .fact("Costs",Prose::new(costs)).fact("Gives back",Prose::new(refunds))
                     .fact("Comes with",self.list(content.backgrounds.iter().filter(|background|background.grants.iter().any(|(granted,_)|*granted==id)).map(|background|Term::Background(background.id))))

@@ -3,6 +3,10 @@ pack "world"
 // Written out of the content cards, card for card. No import replaces this file.
 // Who a person can be: the temperament axes everyone stands somewhere on, and the gifts,
 // flaws, fears, aptitudes and knacks a character sheet is bought from.
+// A knack's `node` is the build node of the battle pack its holder fights with, at the
+// knack's level. A fear's `fears-creature` are tags a kind of creature carries in a
+// fight and its `fears-place` kinds of place; a fear with neither is of something this
+// floor does not hold.
 
 trait "boldness" {
     family "temperament"
@@ -377,6 +381,8 @@ trait "afraid-of-dark-places" {
     weight -2
     levels "Afraid of dark places"
     feared "unlit caves, buried rooms and tunnels beyond visible exits"
+    // Below ground: the labyrinth's zones and the boss room at the end of them.
+    fears-place "labyrinth" "boss"
     modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
 }
 
@@ -397,6 +403,7 @@ trait "afraid-of-insects" {
     weight -1
     levels "Afraid of insects"
     feared "large insects, swarms and webbed nests"
+    fears-creature "insect"
     modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
 }
 
@@ -606,8 +613,8 @@ trait "knack-riposte" {
     describe "Sees the instant after a committed attack as an opening rather than a relief, answering before the opponent has fully recovered."
     weight 1
     levels "Riposte"
-    technique "riposte"
-    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
+    node "knack-riposte"
+    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is its build node's to say
 }
 
 trait "knack-parry" {
@@ -616,8 +623,8 @@ trait "knack-parry" {
     describe "Has a feel for meeting force at the right angle and distance instead of trying to stop every blow squarely."
     weight 1
     levels "Parry"
-    technique "parry"
-    // reach:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
+    node "knack-parry"
+    // reach:combat (scale 10 per level) is left out: what a knack does in a fight is its build node's to say
 }
 
 trait "knack-feint" {
@@ -626,8 +633,8 @@ trait "knack-feint" {
     describe "Can sell the beginning of one intention with enough conviction that an opponent starts solving the wrong problem."
     weight 1
     levels "Feint"
-    technique "feint"
-    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
+    node "knack-feint"
+    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is its build node's to say
 }
 
 trait "knack-charge" {
@@ -636,7 +643,7 @@ trait "knack-charge" {
     describe "Commits the whole body cleanly when closing distance, arriving with balance instead of merely arriving fast."
     weight 1
     levels "Charge"
-    technique "charge"
+    node "knack-charge"
     modifier stat="might" kind="flat" amount=1
 }
 
@@ -646,7 +653,7 @@ trait "knack-aimed-blow" {
     describe "Can wait the extra fraction of a second for a precise opening without losing the attack to hesitation."
     weight 1
     levels "Aimed Blow"
-    technique "aimed blow"
+    node "knack-aimed-blow"
     modifier stat="perception" kind="flat" amount=1
 }
 
@@ -656,7 +663,7 @@ trait "knack-guard" {
     describe "Settles naturally into positions that protect another action, making defense feel active rather than like waiting."
     weight 1
     levels "Guard"
-    technique "guard"
+    node "knack-guard"
     modifier stat="endurance" kind="flat" amount=1
 }
 
@@ -666,7 +673,7 @@ trait "knack-dodge" {
     describe "Moves just far enough from a line of attack and is unusually good at finishing the evasion ready to act."
     weight 1
     levels "Dodge"
-    technique "dodge"
+    node "knack-dodge"
     modifier stat="agility" kind="flat" amount=1
 }
 
@@ -676,8 +683,8 @@ trait "knack-first-strike" {
     describe "Reads the last harmless moment before a fight begins and is comfortable acting there instead of waiting for proof."
     weight 1
     levels "First Strike"
-    technique "first strike"
-    // speed:combat (scale 15 per level) is left out: what a knack does in a fight is given to it later
+    node "knack-first-strike"
+    // speed:combat (scale 15 per level) is left out: what a knack does in a fight is its build node's to say
 }
 
 trait "small-appetite" {
