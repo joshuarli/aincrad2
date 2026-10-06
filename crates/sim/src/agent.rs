@@ -188,7 +188,7 @@ fn last_seen(view: &AgentView<'_>, player: PlayerId) -> Option<LocationId> { vie
 
 fn belief(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
     let kind = fact_kind(content, name)?;
-    view.beliefs.iter().find(|f| f.fact.kind == kind && f.fact.a == a && f.fact.b == b)
+    view.beliefs.of(&FactRef { kind, a, b })
 }
 
 
@@ -202,3 +202,22 @@ pub fn review_with_cause(view: &Observation, content: &Content) -> (MindStatus, 
 pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindStatus, ReviewCause, Vec<GoalTransition>) { review_with_transitions_view(&AgentView::from_observation(view),content) }
 pub fn decide(view: &Observation, content: &Content) -> Turn { decide_view(&AgentView::from_observation(view),content) }
 pub fn decide_with_evidence(view: &Observation, content: &Content) -> (Turn, Vec<DecisionBeliefUse>) { decide_with_evidence_view(&AgentView::from_observation(view),content) }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn owned_observations_find_the_same_beliefs_in_any_order() {
+        let content = fixtures::prepared(&fixtures::pack());
+        let mut observation = fixtures::view();
+        for locations in [[0, 1, 2], [2, 0, 1], [1, 2, 0]] {
+            observation.beliefs = locations.into_iter().map(|location| fixtures::zone_belief(location, i32::try_from(location + 2).unwrap())).collect();
+            let view = AgentView::from_observation(&observation);
+            for location in 0..3 {
+                assert_eq!(belief(&view, &content, FactName::ZoneDanger, location, 0).map(|held| held.value), Some(i32::try_from(location + 2).unwrap()));
+            }
+            assert_eq!(belief(&view, &content, FactName::ZoneDanger, 3, 0), None);
+        }
+    }
+}

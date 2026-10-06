@@ -143,10 +143,10 @@ pub(crate) fn asking_price(content: &Content, kind: ItemKindId, qty: u32) -> u32
 }
 
 /// A made piece the person holds that they neither wear nor wield: something to sell.
-pub(crate) fn wares<'v>(view: &'v AgentView<'_>, content: &Content) -> impl Iterator<Item = InventoryEntry> + 'v {
+pub(crate) fn wares<'v>(view: &'v AgentView<'_>, content: &'v Content) -> impl Iterator<Item = InventoryEntry> + 'v {
     let worn = [view.me.weapon.as_ref().map(|held| held.item), view.me.armor.as_ref().map(|held| held.item)];
-    let gear: Vec<bool> = content.items.iter().map(|item| matches!(item.kind, ItemKind::Weapon | ItemKind::Armor | ItemKind::Tool | ItemKind::Furnishing)).collect();
-    view.me.inventory.iter().filter(move |entry| entry.grade > 0 && entry.item.is_some() && !worn.contains(&entry.item) && gear[entry.kind.index()])
+    view.me.inventory.iter().filter(move |entry| entry.grade > 0 && entry.item.is_some() && !worn.contains(&entry.item)
+        && matches!(content.items[entry.kind.index()].kind, ItemKind::Weapon | ItemKind::Armor | ItemKind::Tool | ItemKind::Furnishing))
 }
 
 /// Whether a maker would make more of what a recipe makes: a maker does not pile up

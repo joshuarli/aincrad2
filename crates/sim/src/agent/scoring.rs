@@ -71,7 +71,7 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         Input::PartySize => view.me.party.as_ref().filter(|p| !p.suspended).map_or(1, |p| i32::try_from(p.members.len()).expect("bounded party")),
         Input::Trust | Input::Affinity | Input::KnownReliability => {
             let target = best_smith(view, content).or_else(|| friend(view));
-            let edge = target.and_then(|id| view.relationships.iter().find(|r| r.player == id));
+            let edge = target.and_then(|id| view.relationships.with(id));
             edge.map_or(0, |r| if name == Input::Affinity { i32::from(r.affinity) } else { i32::from(r.trust) })
         }
         Input::FriendsInOccupation => {

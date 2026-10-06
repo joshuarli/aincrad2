@@ -78,7 +78,7 @@ pub fn goal_reasons_view(view: &AgentView<'_>, content: &Content, goal: &GoalSta
         GoalOrigin::Career(career) => career_reasons_view(view, content, *career),
         GoalOrigin::Event(event) => vec![Reason { reference: ReasonRef::Event(*event), weight: goal.priority }],
         GoalOrigin::Commitment(commitment) => vec![Reason { reference: ReasonRef::Commitment(*commitment), weight: goal.priority }],
-        GoalOrigin::Relationship(player) => view.relationships.iter().find(|edge| edge.player == *player)
+        GoalOrigin::Relationship(player) => view.relationships.with(*player)
             .map_or_else(Vec::new, |edge| edge.memories.iter().enumerate().map(|(slot, memory)| Reason {
                 reference: ReasonRef::Memory { about: *player, slot: u8::try_from(slot).expect("bounded memory ring") }, weight: i32::from(memory.weight),
             }).collect()),
@@ -118,7 +118,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         Condition::CraftUnslotted => practised_skill(view, content).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id)),
         Condition::FriendUnavailable => {
             let id = match &goal.origin { GoalOrigin::Relationship(player) => Some(*player), _ => friend(view) };
-            id.is_none_or(|id| !view.relationships.iter().any(|r| r.player == id && r.friend && r.affinity > 0 && !r.dead))
+            id.is_none_or(|id| !view.relationships.with(id).is_some_and(|r| r.friend && r.affinity > 0 && !r.dead))
         }
         Condition::NoUpgradePath => best_smith(view, content).is_none() && skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id))
             && npc_smith_location(view, content).is_none(),
@@ -219,20 +219,18 @@ pub(crate) fn review_in_view(observation: &mut AgentView<'_>, content: &Content)
         Goals::Settled(mind, cause, transitions) => return (mind, cause, transitions),
     };
     let held = std::mem::replace(&mut observation.mind, mind);
-    let chosen = {
+    // Method scoring cannot replace a protected intention or one still following a quest.
+    let keep_intention = observation.mind.intention.as_ref().is_some_and(|intention| cleaning_up || at < intention.protected_until);
+    let chosen = if keep_intention { None } else {
         let reviewed = Deliberation::new(observation, content);
-        let candidates = method_candidates(&reviewed, content);
-        candidates.iter().find(|c| c.allowed).and_then(|best| {
-            let mind = &reviewed.mind;
-            let replace = mind.intention.as_ref().is_none_or(|i| !cleaning_up && at >= i.protected_until && best.utility > i.utility + i32::from(content.tuning.method_margin));
-            if !replace { return None; }
+        let minimum_utility = reviewed.mind.intention.as_ref()
+            .map(|intention| intention.utility + i32::from(content.tuning.method_margin));
+        best_method_candidate(&reviewed, content, minimum_utility).and_then(|(best, steps)| {
             let goal_slot = best.goal.expect("method has goal");
-            let goal = &mind.goals[usize::from(goal_slot)];
             let method = &content.methods[usize::from(best.id)];
-            let steps = bind_method(&reviewed, content, goal, method.id, 0).expect("candidate was bindable");
             let assumptions = assumptions(&reviewed, content, steps.iter());
             Some(IntentionStatus { goal: goal_slot, method: (method.id), step: 0, steps:steps.into_iter().collect(), last_step_at: at, assumptions:assumptions.into_iter().collect(), utility: best.utility,
-                started: at, protected_until: at.plus_minutes(u32::from(method.min_minutes)), failures: 0, reasons: top_reasons(best.terms.clone()).into_iter().collect() })
+                started: at, protected_until: at.plus_minutes(u32::from(method.min_minutes)), failures: 0, reasons: top_reasons(best.terms).into_iter().collect() })
         })
     };
     if let Some(intention) = chosen {
@@ -394,7 +392,7 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
             if mind.goals.len() == 3 { break; }
             let def = &content.goals[id.index()];
             if content.runtime.goal_complete(def.id) == Condition::KnowledgeSalesAtLeast && view.me.knowledge_sales_this_week >= u32::from(content.tuning.knowledge_sales_week_target) { continue; }
-            mind.goals.push(GoalStatus { kind: id, origin: if Some(def.id) == content.runtime.goal(GoalName::KeepCompany) { friend(view).and_then(|id| view.relationships.iter().find(|r| r.player == id)).map_or_else(|| GoalOrigin::Career(mind.career.expect("career chosen")), |r| GoalOrigin::Relationship(r.player)) } else { GoalOrigin::Career(mind.career.expect("career chosen")) }, abandonment: Vec::new(), target: target(view, content, id), priority: i32::from(priority), progress: Permille::ZERO, failures: 0, created: now(view) });
+            mind.goals.push(GoalStatus { kind: id, origin: if Some(def.id) == content.runtime.goal(GoalName::KeepCompany) { friend(view).and_then(|id| view.relationships.with(id)).map_or_else(|| GoalOrigin::Career(mind.career.expect("career chosen")), |r| GoalOrigin::Relationship(r.player)) } else { GoalOrigin::Career(mind.career.expect("career chosen")) }, abandonment: Vec::new(), target: target(view, content, id), priority: i32::from(priority), progress: Permille::ZERO, failures: 0, created: now(view) });
             transitions.push(GoalTransition::Adopted(mind.goals.last().expect("goal just adopted").clone()));
         }
     }

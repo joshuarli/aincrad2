@@ -82,7 +82,7 @@ impl<'a> AgentView<'a> {
             Some(FactName::Route)=>if let Some(way)=place(fact.a).zip(place(fact.b)).and_then(|(a,b)|self.map.way(a,b)).filter(|way|way.open) {return Some(seen(i32::from(way.minutes)));},
             _=>{},
         }
-        self.beliefs.iter().find(|belief|belief.fact==*fact)
+        self.beliefs.of(fact)
     }
     /// The viewer's own value of `stat` over `base`, from the sheet and the conditions they
     /// see on themself. It is what the world would say of them.
@@ -142,6 +142,15 @@ enum BeliefProjection<'a> {
     Borrowed { beliefs: &'a [Belief], items: &'a [ItemInstance] },
 }
 impl Beliefs<'_> {
+    /// Native state keeps facts in key order; owned observations retain their supplied order.
+    pub(crate) fn of(&self, fact: &FactRef) -> Option<BeliefStatus> {
+        let index = match self.source {
+            BeliefProjection::Owned(beliefs) => beliefs.iter().position(|held| held.fact == *fact),
+            BeliefProjection::Borrowed { beliefs, .. } => beliefs.binary_search_by_key(&crate::FactKey::from(fact), |held| held.key).ok(),
+        }?;
+        self.get(index)
+    }
+
     pub fn get(&self, index: usize) -> Option<BeliefStatus> {
         match self.source {
             BeliefProjection::Owned(beliefs) => beliefs.get(index).cloned(),
@@ -186,20 +195,40 @@ enum RelationshipProjection<'a> {
     Borrowed { relationships: &'a [Relationship], content: &'a Content, chronicle: &'a [ChronicleEvent] },
 }
 impl<'a> Relationships<'a> {
-    /// The relationship with one person, if there is one.
-    pub fn with(&self, player: PlayerId) -> Option<RelationshipView<'a>> { self.iter().find(|relationship| relationship.player == player) }
-    pub fn iter(&self) -> impl DoubleEndedIterator<Item = RelationshipView<'a>> + ExactSizeIterator + '_ {
-        let length = match self.source { RelationshipProjection::Owned(relationships) => relationships.len(), RelationshipProjection::Borrowed { relationships, .. } => relationships.len() };
-        (0..length).map(|index| match self.source {
+    fn get(&self, index: usize) -> Option<RelationshipView<'a>> {
+        Some(match self.source {
             RelationshipProjection::Owned(relationships) => {
-                let relationship = &relationships[index];
+                let relationship = relationships.get(index)?;
                 RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
             }
             RelationshipProjection::Borrowed { relationships, content, chronicle } => {
-                let relationship = &relationships[index];
+                let relationship = relationships.get(index)?;
                 RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
             }
         })
+    }
+
+    /// Borrowed world relationships are kept in player-ID order, so local decisions can
+    /// find one edge without projecting every relationship.
+    pub fn with(&self, player: PlayerId) -> Option<RelationshipView<'a>> {
+        let index = match self.source {
+            RelationshipProjection::Owned(relationships) => relationships.iter().position(|edge| edge.player == player),
+            RelationshipProjection::Borrowed { relationships, .. } => relationships.binary_search_by_key(&player, |edge| edge.to).ok(),
+        }?;
+        self.get(index)
+    }
+
+    pub(crate) fn is_friend(&self, player: PlayerId) -> bool {
+        match self.source {
+            RelationshipProjection::Owned(relationships) => relationships.iter().any(|edge| edge.player == player && edge.friend),
+            RelationshipProjection::Borrowed { relationships, .. } => relationships.binary_search_by_key(&player, |edge| edge.to).ok()
+                .is_some_and(|index| relationships[index].friend),
+        }
+    }
+
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = RelationshipView<'a>> + ExactSizeIterator + '_ {
+        let length = match self.source { RelationshipProjection::Owned(relationships) => relationships.len(), RelationshipProjection::Borrowed { relationships, .. } => relationships.len() };
+        (0..length).map(|index| self.get(index).expect("relationship index is in bounds"))
     }
 }
 
@@ -421,7 +450,7 @@ mod tests {
         world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(1)],LocationId(0),None,None,991122333);
         let player=&mut world.players[0];
         player.beliefs.push(Belief {key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
-        player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}],seen:None,dead:false,occupation:None});
+        player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}],seen:Some(Sighting {at:LocationId(1),time:SimTime(12)}),dead:true,occupation:Some(CareerId(0))});
         player.map.stand_in(LocationId(1));player.explored_locations.push(LocationId(1));
         player.conditions=vec![crate::ActiveCondition {kind:ConditionId(3),grade:4,until:SimTime(600)},crate::ActiveCondition {kind:ConditionId(1),grade:1,until:SimTime(90)}];
         player.habits=vec![crate::HabitState {kind:HabitId(0),level:720,last_use_day:0},crate::HabitState {kind:HabitId(2),level:15,last_use_day:0}];
@@ -434,9 +463,19 @@ mod tests {
             assert_eq!(owned.me.conditions,[ConditionStatus {kind:ConditionId(3),grade:4,until:SimTime(600)},ConditionStatus {kind:ConditionId(1),grade:1,until:SimTime(90)}],"as held, in the order held");
             assert_eq!(owned.me.habits,[HabitStatus {kind:HabitId(0),level:720},HabitStatus {kind:HabitId(2),level:15}]);
             assert_eq!((&*borrowed.me.conditions,&*borrowed.me.habits),(owned.me.conditions.as_slice(),owned.me.habits.as_slice()));
+            for belief in &owned.beliefs {assert_eq!(borrowed.beliefs.of(&belief.fact),Some(belief.clone()));}
+            assert_eq!(borrowed.relationships.with(PlayerId(1)).unwrap().into_status(),owned.relationships[0]);
+            assert!(borrowed.relationships.is_friend(PlayerId(1)));
+            assert!(borrowed.relationships.with(PlayerId(3)).is_none());
+            assert!(!borrowed.relationships.is_friend(PlayerId(3)));
             let debug=format!("{borrowed:?}");assert!(!debug.contains("991122333"));assert!(!debug.contains("772244"));assert!(!debug.contains("last_contact"));assert!(!debug.contains("contested"));
             assert_eq!(borrowed.into_observation(),owned);
             let mut external=owned;external.relationships[0].memories[0].text="a separate explanation".into();
+            let mut other=external.relationships[0].clone();other.player=PlayerId(3);other.friend=false;
+            external.relationships.insert(0,other);
+            let view=AgentView::from_observation(&external);
+            for relationship in &external.relationships {assert_eq!(view.relationships.with(relationship.player).unwrap().into_status(),*relationship);assert_eq!(view.relationships.is_friend(relationship.player),relationship.friend);}
+            assert!(view.relationships.with(PlayerId(2)).is_none());
             assert_eq!(AgentView::from_observation(&external).into_observation(),external);
         }
     }
