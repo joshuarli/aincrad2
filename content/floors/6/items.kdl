@@ -263,41 +263,41 @@ world {
 
 battle {    item "quarry-draught" ability="drink-draught" mirrors-item="Quarry Draught"
 
-    equipment "stachion-war-pick" slot="main-hand" integrity=252 encumbrance=6 mirrors-item="Stachion War Pick" {
+    equipment "stachion-war-pick" slot="main-hand" integrity=252 encumbrance=6 tags="able-to-parry" mirrors-item="Stachion War Pick" {
         weapon family="war-pick" power=23 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
-    equipment "quarry-maul" slot="main-hand" integrity=258 encumbrance=10 mirrors-item="Quarry Maul" {
+    equipment "quarry-maul" slot="main-hand" integrity=258 encumbrance=10 tags="able-to-parry" mirrors-item="Quarry Maul" {
         weapon family="hammer" power=23 channel="blunt" penetration=160 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "redscale-sabre" slot="main-hand" integrity=264 encumbrance=4 mirrors-item="Redscale Sabre" {
+    equipment "redscale-sabre" slot="main-hand" integrity=264 encumbrance=4 tags="able-to-parry" mirrors-item="Redscale Sabre" {
         weapon family="curved-sword" power=22 channel="slash" penetration=60 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "cliff-pike" slot="main-hand" integrity=270 encumbrance=5 mirrors-item="Cliff Pike" {
+    equipment "cliff-pike" slot="main-hand" integrity=270 encumbrance=5 tags="able-to-parry" mirrors-item="Cliff Pike" {
         weapon family="spear" power=23 channel="pierce" penetration=150 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "mason-staff" slot="main-hand" integrity=276 encumbrance=5 mirrors-item="Mason Staff" {
+    equipment "mason-staff" slot="main-hand" integrity=276 encumbrance=5 tags="able-to-parry" mirrors-item="Mason Staff" {
         weapon family="staff" power=25 channel="blunt" penetration=20 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "block-halberd" slot="main-hand" integrity=282 encumbrance=9 mirrors-item="Block Halberd" {
+    equipment "block-halberd" slot="main-hand" integrity=282 encumbrance=9 tags="able-to-parry" mirrors-item="Block Halberd" {
         weapon family="halberd" power=26 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "golem-splitter" slot="main-hand" integrity=288 encumbrance=12 mirrors-item="Golem Splitter" {
+    equipment "golem-splitter" slot="main-hand" integrity=288 encumbrance=12 tags="able-to-parry" mirrors-item="Golem Splitter" {
         weapon family="greataxe" power=27 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 
-    equipment "right-angle-blade" slot="main-hand" integrity=294 encumbrance=10 mirrors-item="Right-Angle Blade" {
+    equipment "right-angle-blade" slot="main-hand" integrity=294 encumbrance=10 tags="able-to-parry" mirrors-item="Right-Angle Blade" {
         weapon family="greatsword" power=29 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }

@@ -371,80 +371,80 @@ world {
 
 battle {    item "mist-draught" ability="drink-draught" mirrors-item="Mist Draught"
 
-    equipment "fog-needle" slot="main-hand" integrity=186 encumbrance=3 mirrors-item="Fog Needle" {
+    equipment "fog-needle" slot="main-hand" integrity=186 encumbrance=3 tags="able-to-parry" mirrors-item="Fog Needle" {
         weapon family="rapier" power=15 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
-    equipment "root-crescent" slot="main-hand" integrity=192 encumbrance=4 mirrors-item="Root Crescent" {
+    equipment "root-crescent" slot="main-hand" integrity=192 encumbrance=4 tags="able-to-parry" mirrors-item="Root Crescent" {
         weapon family="curved-sword" power=16 channel="slash" penetration=60 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "mistwood-staff" slot="main-hand" integrity=198 encumbrance=5 mirrors-item="Mistwood Staff" {
+    equipment "mistwood-staff" slot="main-hand" integrity=198 encumbrance=5 tags="able-to-parry" mirrors-item="Mistwood Staff" {
         weapon family="staff" power=17 channel="blunt" penetration=20 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "silk-cutter" slot="main-hand" integrity=204 encumbrance=5 mirrors-item="Silk Cutter" {
+    equipment "silk-cutter" slot="main-hand" integrity=204 encumbrance=5 tags="able-to-parry" mirrors-item="Silk Cutter" {
         weapon family="hand-axe" power=17 channel="slash" penetration=80 reach=0 hands=1 block=4
     }
 
-    equipment "elf-pike" slot="main-hand" integrity=210 encumbrance=5 mirrors-item="Elf Pike" {
+    equipment "elf-pike" slot="main-hand" integrity=210 encumbrance=5 tags="able-to-parry" mirrors-item="Elf Pike" {
         weapon family="spear" power=19 channel="pierce" penetration=150 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "blackbark-maul" slot="main-hand" integrity=216 encumbrance=10 mirrors-item="Blackbark Maul" {
+    equipment "blackbark-maul" slot="main-hand" integrity=216 encumbrance=10 tags="able-to-parry" mirrors-item="Blackbark Maul" {
         weapon family="hammer" power=19 channel="blunt" penetration=160 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "sentinel-greatsword" slot="main-hand" integrity=222 encumbrance=10 mirrors-item="Sentinel Greatsword" {
+    equipment "sentinel-greatsword" slot="main-hand" integrity=222 encumbrance=10 tags="able-to-parry" mirrors-item="Sentinel Greatsword" {
         weapon family="greatsword" power=21 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
-    equipment "nerius-cleaver" slot="main-hand" integrity=228 encumbrance=12 mirrors-item="Nerius Cleaver" {
+    equipment "nerius-cleaver" slot="main-hand" integrity=228 encumbrance=12 tags="able-to-parry" mirrors-item="Nerius Cleaver" {
         weapon family="greataxe" power=23 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 
-    equipment "regina-fang-blade" slot="main-hand" integrity=210 encumbrance=4 mirrors-item="Regina Fang Blade" {
+    equipment "regina-fang-blade" slot="main-hand" integrity=210 encumbrance=4 tags="able-to-parry" mirrors-item="Regina Fang Blade" {
         weapon family="knife" power=19 channel="pierce" penetration=300 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "fogbound-sword" slot="main-hand" integrity=192 encumbrance=5 mirrors-item="Fogbound Sword" {
+    equipment "fogbound-sword" slot="main-hand" integrity=192 encumbrance=5 tags="able-to-parry" mirrors-item="Fogbound Sword" {
         weapon family="sword" power=17 channel="slash" penetration=150 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "mist-thorn-knife" slot="main-hand" integrity=205 encumbrance=2 mirrors-item="Mist Thorn Knife" {
+    equipment "mist-thorn-knife" slot="main-hand" integrity=205 encumbrance=2 tags="able-to-parry" mirrors-item="Mist Thorn Knife" {
         weapon family="knife" power=17 channel="pierce" penetration=220 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=6
     }
 
-    equipment "root-knob-mace" slot="main-hand" integrity=198 encumbrance=6 mirrors-item="Root Knob Mace" {
+    equipment "root-knob-mace" slot="main-hand" integrity=198 encumbrance=6 tags="able-to-parry" mirrors-item="Root Knob Mace" {
         weapon family="mace" power=17 channel="blunt" penetration=120 reach=0 hands=1 block=4
     }
 
-    equipment "mistfall-greatsword" slot="main-hand" integrity=218 encumbrance=10 mirrors-item="Mistfall Greatsword" {
+    equipment "mistfall-greatsword" slot="main-hand" integrity=218 encumbrance=10 tags="able-to-parry" mirrors-item="Mistfall Greatsword" {
         weapon family="greatsword" power=19 channel="slash" penetration=180 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "fogsplit-greataxe" slot="main-hand" integrity=224 encumbrance=12 mirrors-item="Fogsplit Greataxe" {
+    equipment "fogsplit-greataxe" slot="main-hand" integrity=224 encumbrance=12 tags="able-to-parry" mirrors-item="Fogsplit Greataxe" {
         weapon family="greataxe" power=19 channel="slash" penetration=200 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-4
     }
 
-    equipment "mist-glade-halberd" slot="main-hand" integrity=210 encumbrance=9 mirrors-item="Mist Glade Halberd" {
+    equipment "mist-glade-halberd" slot="main-hand" integrity=210 encumbrance=9 tags="able-to-parry" mirrors-item="Mist Glade Halberd" {
         weapon family="halberd" power=18 channel="slash" penetration=240 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "grove-thorn-war-pick" slot="main-hand" integrity=201 encumbrance=5 mirrors-item="Grove Thorn War Pick" {
+    equipment "grove-thorn-war-pick" slot="main-hand" integrity=201 encumbrance=5 tags="able-to-parry" mirrors-item="Grove Thorn War Pick" {
         weapon family="war-pick" power=17 channel="pierce" penetration=300 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=4
     }

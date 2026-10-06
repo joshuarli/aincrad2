@@ -46,7 +46,7 @@ battle {
         cooldown 200
     }
 
-    equipment "forest-elf-lancer-spear" slot="main-hand" integrity=100 {
+    equipment "forest-elf-lancer-spear" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="spear" power=5 channel="pierce" penetration=280 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-48
         grants "forest-elf-lancer-oath-thrust"

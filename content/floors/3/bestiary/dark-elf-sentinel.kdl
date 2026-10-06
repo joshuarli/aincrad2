@@ -45,7 +45,7 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "dark-elf-sentinel-blade" slot="main-hand" integrity=100 {
+    equipment "dark-elf-sentinel-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="curved-sword" power=5 channel="slash" penetration=250 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-47
         grants "dark-elf-sentinel-mirror-cut"

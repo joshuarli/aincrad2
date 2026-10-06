@@ -67,7 +67,7 @@ battle {
     }
 
     // Watch the lee side at knee height, not the sky: the low swing along the grass is the sting, and only the folded wings mean the headlong dart.
-    species "windwasp" body="insect" doctrine="mob" bulk=300 tags="insect swarm" mirrors-monster="Windwasp" {
+    species "windwasp" body="insect" doctrine="bold" bulk=300 tags="insect swarm" mirrors-monster="Windwasp" {
         attribute "might" 6
         attribute "agility" 13
         attribute "endurance" 5

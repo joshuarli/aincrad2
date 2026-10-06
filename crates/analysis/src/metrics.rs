@@ -705,7 +705,9 @@ mod tests {
         use a2_base::{SimTime,ids::{BossId,EventId}};
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=2;
-        // A second floor above the first, its boss a second boss; a third boss is no floor's.
+        // Of the floors the pack is built from the table keeps the first, so that the floor
+        // above it is the one written here: its boss a second boss; a third boss is no floor's.
+        content.floors.truncate(1);
         let first=content.floors[0].boss.unwrap();let (second,stray)=(BossId(first.0+1),BossId(first.0+2));
         content.floors.push(a2_content::FloorDef {number:2,locations:Vec::new(),monsters:Vec::new(),boss:Some(second),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);world.chronicle.clear();

@@ -79,7 +79,7 @@ fn a_made_things_sheet_tells_its_making_and_every_change_of_hands_in_order_with_
     for opened in ["p0","p1","p2","p3",&Ref::Location(town).key(),"e0",&Ref::Term(Term::Skill(recipe.craft)).key()] {
         assert!(sheet.contains(&format!("=\"{opened}\"")),"{opened} is a link in the story");
     }
-    assert!(sheet.contains("<a class=\"chip\" href=\"#e0\""),"the fight it was carried into is a chip on its line");
+    assert!(sheet.contains("<a class=\"chip\" data-ref=\"e0\""),"the fight it was carried into is a chip on its line");
     // Its maker's sheet names it as made and the two who had it after as carried.
     let html=render(&saved);
     let things=|player:&str|sheet_in(&html,player).split("<h3>Things of note</h3>").nth(1).map(|block|unlinked(block.split("<h3>").next().unwrap()));
@@ -165,7 +165,7 @@ fn a_dish_of_note_names_its_cook_who_it_was_sold_to_and_who_ate_it() {
     let things=unlinked(sheet_in(&html,"p0").split("<h3>Things of note</h3>").nth(1).expect("the cook has things of note").split("<h3>").next().unwrap());
     let dish_name=escape(&proper_name(&content.items[dish.index()].name));
     assert_eq!(things,format!("<dl class=\"facts wide\"><div><dt>Cooked, brewed and mixed</dt><dd>{dish_name}</dd></div><div><dt>Holds</dt><dd>{cook}&#39;s {dish_name} ×2</dd></div></dl>"),"the batch is named as the page names it: by its cook");
-    assert!(sheet_in(&html,&Ref::Kind(dish).key()).contains(&format!("<dt>Followed</dt><dd><a class=\"ref\" href=\"#s0\" data-ref=\"s0\"")));
+    assert!(sheet_in(&html,&Ref::Kind(dish).key()).contains(&format!("<dt>Followed</dt><dd><a class=\"ref\" data-ref=\"s0\"")));
 }
 
 #[test]

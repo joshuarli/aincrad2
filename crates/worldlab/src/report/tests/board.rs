@@ -33,9 +33,9 @@ fn a_field_is_on_the_board_only_when_someone_worked_in_it() {
     let reading=scales::read(&saved.content,ScaleName::SkillProficiency,450).short();
     assert!(card.contains("By named fish landed, then fish landed. 1 person.")&&card.contains("<small>4 landed in 6 hours</small>")&&card.contains(&format!("<span class=\"field-skill\">{reading}</span>")),"{card}");
     // The name opens the life, and the heading the skill.
-    assert!(html.contains("<span class=\"field-rank\">1</span><div class=\"field-person\"><a class=\"ref\" href=\"#p2\" data-ref=\"p2\" data-kind=\"player\""));
+    assert!(html.contains("<span class=\"field-rank\">1</span><div class=\"field-person\"><a class=\"ref\" data-ref=\"p2\" data-kind=\"player\""));
     assert_eq!(html.matches("data-sheet=\"p2\"").count(),1);
-    assert!(html.contains(&format!("<h3><a data-term=\"{key}\" href=\"#{key}\">Fishing</a></h3>",key=Ref::Term(Term::Skill(fishing)).key())));
+    assert!(html.contains(&format!("<h3><a data-term=\"{key}\">Fishing</a></h3>",key=Ref::Term(Term::Skill(fishing)).key())));
     // Fighting joins it once anyone has won experience, and comes first.
     saved.world.players[4].body.xp=10;
     assert_eq!(headings(&render(&saved)),["Fighting","Fishing"]);
@@ -45,7 +45,7 @@ fn a_field_is_on_the_board_only_when_someone_worked_in_it() {
     let html=render(&saved);
     assert_eq!(headings(&html),["Fighting","Fishing","Hunting for keys"]);
     assert!(cards(&html)[2].2.contains(&format!("1 key taken · rarest: {}",proper_name(&saved.content.items[key.index()].name))),"{}",cards(&html)[2].2);
-    assert!(html.contains(&format!("rarest: <a class=\"ref\" href=\"#k{id}\" data-ref=\"k{id}\" data-kind=\"item\"",id=key.0)),"what a figure names is a link");
+    assert!(html.contains(&format!("rarest: <a class=\"ref\" data-ref=\"k{id}\" data-kind=\"item\"",id=key.0)),"what a figure names is a link");
 }
 
 #[test]

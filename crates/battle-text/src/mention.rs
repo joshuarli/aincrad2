@@ -22,6 +22,8 @@ pub enum Mention {
     /// A piece of equipment. `provenance` is the key the setup carried for the piece, or
     /// zero where nothing is known of it beyond its kind.
     Equipment { equipment: EquipmentId, provenance: u32 },
+    /// A consumable used during the fight.
+    Consumable(ItemRef),
     /// A person outside the fight, such as the maker of a weapon, by the key the dossier gave.
     Outsider(u32),
     /// A status a combatant can be under.

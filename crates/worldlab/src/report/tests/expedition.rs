@@ -102,7 +102,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     let fight_line=sheet.split("<li data-line=\"fight\">").nth(1).unwrap().split("</li>").next().unwrap();
     assert!(fight_line.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
     let library=ctx.library();
-    assert!(sheet_in(&library,"e0").contains("<dt>Fought on</dt><dd><a class=\"chip outing\" href=\"#x0\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"));
+    assert!(sheet_in(&library,"e0").contains("<dt>Fought on</dt><dd><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"));
     // What came after: within a day of coming home, one of them left.
     let after=sheet.split("data-aftermath>").nth(1).expect("an aftermath").split("</ol>").next().unwrap();
     assert!(plain(after).contains(&format!("Day 4 · 05:20{}",name(1))),"{}",plain(after));

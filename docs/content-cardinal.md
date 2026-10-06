@@ -194,8 +194,10 @@ tree is touched: as the tree builds, and with every floor the tree holds.
 The request for an arsenal pack is printed, not kept: it is built from the template
 and from what the tree defines at that moment (`inventory`), so it is never stale.
 `--examples` is a directory of example parts the prompt shows; they must pass the
-check themselves (`tests/cards/sample` does). The request for the life pack is
-`docs/content/ENRICHMENT-PROMPT.md`.
+check themselves (`tests/cards/sample` does). The requests for the life packs and for
+the frontier pack are no longer kept: packs 02 to 04 answered them, and their text is
+in the history of `docs/content/`. The requests that are out are listed in
+[FRONTIER.md](FRONTIER.md) §11.
 
 A life pack is checked (`crates/cards/src/life_check.rs`) for: ids well formed, unique
 within their kind and not those of things that exist; every reference resolving in

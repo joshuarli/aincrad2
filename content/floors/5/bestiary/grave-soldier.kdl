@@ -32,7 +32,7 @@ battle {
         cooldown 400
     }
 
-    equipment "grave-soldier-blade" slot="main-hand" integrity=100 {
+    equipment "grave-soldier-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="sword" power=4 channel="slash" penetration=40 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "grave-shield-bash"
