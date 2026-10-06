@@ -76,6 +76,27 @@ to 129), matches that are not repeats:
    `event.actors` in about 130 places. The frontier's eight storylets wait on the kinds
    that campaign builds.
 
+**To do in this document.**
+
+- Say what the notation owes to earlier story sifters (Sheldon, Felt, Winnow) and where
+  it departs: backward binding, cause as a recorded relation with three distinct
+  words, and tallies. Only §11.1 cites any of them.
+- In §4.3, give the reason for "latest first, one match for each identity": two
+  bindings that differ only in which events bound them read as one story.
+- In §4.5, lead with when a constraint holds. A filter on a stage is true at that
+  stage; a query over a finished run tests the end. The old `specialist-smith`, which
+  read the final career, is the worked example.
+- Decide whether a storylet should be able to say that a death of one of its people
+  ends it, in place of an `unless` in each pattern. Count the storylets that would use
+  it first.
+- Move §7 and §7.1 to an appendix or cut them to their findings: they audit a recorder
+  that has been replaced.
+- Remeasure the table above on full-length worlds since D71, or mark it historical.
+- Replace §6.5 with the short list of what the chronicle must record for each shape
+  that cannot yet be written.
+- Make §8 open with how a pattern is written now: the fixture, then
+  `worldlab stories <RUN> --story <DIR> --overlay <FILE>` over saved runs.
+
 The sections below are the design. Where a status column or a "remains" note in them
 disagrees with this section, this section is current.
 
@@ -1288,7 +1309,7 @@ Each line says what would bring it back.
   methods and considerations together.
 - **A syntax and parser of its own.** S3's corpus proving unreadable as KDL.
 - **Live threads** (tracking half-finished shapes). A director that needs to know
-  what is unresolved.
+  what is unresolved. What it would be is §11.1.
 - **Story composition** (a match as a stage of another pattern). A wanted pattern
   that cannot be written over events alone.
 - **The director boundary, event storylets, visual and example-driven authoring.**
@@ -1308,6 +1329,80 @@ Each line says what would bring it back.
   needs one. None of §6 does.
 - **Randomness in recognition.** Nothing.
 - **Anything about WebAssembly or a browser runtime.** The browser game's plan.
+
+### 11.1 Live threads, if they are built
+
+Recognition here is retrospective: a match is found from the event that completes it
+(rule 4). That is the limit Winnow was designed to remove (Kreminski, Dickinson and
+Mateas, *Winnow: A Domain-Specific Language for Incremental Story Sifting*, AIIDE
+2021). A sifter that only sees finished shapes cannot say that one is forming, so it
+cannot foreshadow, cannot tell a reader which story is half-made, and cannot later
+tell an expectation that failed. This section records what the forward form would be,
+so that deferring it is a known trade and not an unknown one.
+
+**The patterns already allow it.** Winnow's condition for running a pattern
+incrementally is that it be temporally divisible: an ordered kernel of event clauses,
+each constraint attached to the clause at which it must hold. A staged storylet is
+that. Stages are in the order they happened, a filter belongs to a stage, state is
+read only through the events that changed it (§4.5), and `unless … between` is
+Winnow's `unless-event … between`. No storylet would be rewritten.
+
+**The model.** A pool of partial matches, each the bindings of a storylet's first *N*
+stages. For each new event, in chronicle order, each partial match of a storylet the
+event's kind concerns does one of three things:
+
+- **dies**, if the event fits an `unless` whose two stages are the last bound and the
+  next;
+- **forks and advances**, if the event fits stage *N + 1* under its bindings. The
+  parent stays in the pool, because a later event may advance it differently; the
+  child holds the new event and bindings, and is a match when it has bound the last
+  stage;
+- **passes** otherwise.
+
+An event that fits a first stage starts a partial match.
+
+**What does not carry over directly.**
+
+- *Forward and backward bind different things first.* The backward plan finds an
+  earlier stage from a later one, by cause or by a keyed lookup. Forward, a later
+  stage must be found from an earlier one: a partial match waits on events that have
+  one of its bound values in a known field. The binding rule (rule 7) has to be
+  checked in that direction too, and a storylet that plans backwards may not plan
+  forwards. A stage of no kind reached only as a cause (`the-schism`) is the clear
+  case: forwards, every event is a candidate grievance.
+- *An `unless` between stages that are not adjacent* (`mutual`, from `asked` to
+  `refusal`) stays live across the stages between them, not only at one step.
+- *A tally is already incremental.* It latches at the instance that reaches the
+  threshold, so its partial state is a count per key, and "3 of 5" is what `why-not`
+  prints today.
+- *Latest first becomes a choice.* Backwards, an identity is built from the most
+  recent events that give it, and the search stops at the first that completes. A
+  pool holds every way of reaching the same identity until one completes.
+
+**The cost is the pool.** Winnow removes a partial match only when it completes or
+dies, and names unbounded growth as the open problem. That is no small matter here:
+`commitment-proposed` alone is recorded some three hundred times a day in a world of
+two hundred people, and each would open a partial `broken-commitment-refusal`. A
+forward runtime would need, from the first day:
+
+- one partial match for each identity and not for each way of reaching it, once the
+  identity (§4.6) is bound: advance in place and stop forking. Winnow suggests the
+  same for a match whose non-event variables are all bound, for the reason §4.3
+  already gives: two matches that differ only in which events bound them read as one
+  story;
+- a horizon on every storylet. `within` gives one where it is written; a storylet
+  with none would have to state how long a partial match may lie dormant;
+- pruning by the world's own facts, the death of a bound person first, without an
+  `unless` for it in every storylet.
+
+**The gate.** Over a saved batch, the matches a forward run completes equal the matches
+a rebuild gives, storylet and cast and completing event, with only the documented
+difference in which earlier events are cited. The largest pool of each run is reported
+beside recognition time.
+
+**What would bring it back** is unchanged: a reader that needs to know what is
+unresolved. Until there is one, a partial match has no consumer, and rebuilding a
+hundred-day chronicle takes a fifth of a second.
 
 ## 12. Decisions wanted
 
