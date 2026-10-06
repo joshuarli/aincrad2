@@ -280,17 +280,17 @@ document.addEventListener('focusout', () => closeTip());
 document.addEventListener('scroll', () => closeTip(), { capture: true, passive: true });
 
 // Highlight the chapter currently crossing the upper third of the viewport.
-const tocLinks = new Map(
-    Array.from(document.querySelectorAll('.toc a'), link => [link.getAttribute('href').slice(1), link]),
+const chapterLinks = new Map(
+    Array.from(document.querySelectorAll('.chapter-nav a[data-chapter]'), link => [link.dataset.chapter, link]),
 );
 const spy = new IntersectionObserver(entries => {
     for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        for (const [id, link] of tocLinks) link.setAttribute('aria-current', String(id === entry.target.id));
+        for (const [id, link] of chapterLinks) link.setAttribute('aria-current', String(id === entry.target.id));
     }
 }, { rootMargin: '-25% 0px -65% 0px' });
-for (const id of tocLinks.keys()) spy.observe(document.getElementById(id));
-tocLinks.values().next().value?.setAttribute('aria-current', 'true');
+for (const id of chapterLinks.keys()) spy.observe(document.getElementById(id));
+chapterLinks.values().next().value?.setAttribute('aria-current', 'true');
 
 // An address that names an entry opens it: a link to a fight or a life can be shared.
 openFromAddress();

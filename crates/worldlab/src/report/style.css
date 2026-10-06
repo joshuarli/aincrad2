@@ -42,7 +42,7 @@
     --duration-2: 260ms;
 
     --column: 42rem;
-    --toc-width: 13.5rem;
+    --sidebar-width: 18rem;
     --modal-width: 38rem;
     --modal-narrow: 27rem;
     /* How far each stacked dialog sits down and right of the one beneath it. */
@@ -69,7 +69,6 @@
     --hp-saturation: 52%;
     --hp-lightness: 40%;
     --hp-lost: #e2a79d;
-    --sheen: rgba(255, 255, 255, .6);
 
     --tip-bg: #22282a;
     --tip-text: #f4f0e6;
@@ -129,7 +128,6 @@
         --hp-saturation: 50%;
         --hp-lightness: 54%;
         --hp-lost: #7a3e38;
-        --sheen: rgba(255, 255, 255, .16);
 
         --tip-bg: #efebe0;
         --tip-text: #1a1d1e;
@@ -217,50 +215,84 @@ h1 {
 .vital { padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); box-shadow: var(--shadow-1); }
 .vital dd { margin-top: var(--space-1); font: 600 var(--text-lg) / 1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
 
-/* ── Contents ────────────────────────────────────────────────────────────── */
-/* A slim column of section names beside the story, fixed while the page scrolls; on a narrow
-   window it becomes a bar along the top. */
-#page { display: grid; grid-template-columns: var(--toc-width) minmax(0, 1fr); }
-.toc {
+/* ── World guide ─────────────────────────────────────────────────────────── */
+/* The report's history and its world index stay together as the page scrolls. */
+#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+.world-sidebar {
     position: sticky;
     top: 0;
     align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
     height: 100vh;
-    padding: var(--space-6) var(--space-3);
+    padding: var(--space-5) var(--space-4);
     overflow-y: auto;
     border-right: 1px solid var(--line);
+    background: var(--bg);
     scrollbar-width: thin;
 }
-.toc a {
-    padding: var(--space-1) var(--space-3);
+.sidebar-head { margin-bottom: var(--space-4); }
+.sidebar-head .label { margin: 0; }
+.sidebar-head h2 { margin: var(--space-1) 0 0; font-size: var(--text-lg); }
+.chapter-nav h3 {
+    margin: 0 0 var(--space-2);
+    font: 600 var(--text-xs) / 1.2 var(--font-sans);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.chapter-nav ul, .sidebar-players, .sidebar-entities {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.chapter-nav ul { display: grid; gap: 2px; }
+.chapter-nav a {
+    display: block;
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-1);
     font: 500 var(--text-sm) / 1.4 var(--font-sans);
     color: var(--text-muted);
     text-decoration: none;
     transition: background var(--duration-1), color var(--duration-1);
 }
-.toc a:hover { color: var(--text); background: var(--sunken); }
-.toc a[aria-current="true"] { color: var(--text); background: var(--sunken); box-shadow: inset 2px 0 0 var(--accent); }
+.chapter-nav a:hover, .chapter-nav a[aria-current="true"] { color: var(--text); background: var(--sunken); }
+.chapter-nav a[aria-current="true"] { box-shadow: inset 2px 0 0 var(--accent); }
+.sidebar-section {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+}
+.sidebar-section summary {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font: 600 var(--text-sm) / 1.4 var(--font-sans);
+    cursor: pointer;
+}
+.sidebar-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.sidebar-players, .sidebar-entities { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
+.leaderboard-row { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+.sidebar-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+.sidebar-person { min-width: 0; }
+.sidebar-person > a, .sidebar-entities .ref { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-person small, .sidebar-entities small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+.sidebar-entities > li { display: flex; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.sidebar-entities > li > a { min-width: 0; }
 @media (max-width: 900px) {
     #page { display: block; }
-    .toc {
+    .world-sidebar {
         z-index: 10;
-        flex-direction: row;
-        gap: var(--space-1);
-        height: auto;
-        padding: var(--space-2) var(--space-3);
-        overflow: auto hidden;
+        height: min(38vh, 24rem);
+        padding: var(--space-3) var(--space-4);
         border-right: 0;
         border-bottom: 1px solid var(--line);
-        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
         backdrop-filter: blur(12px);
-        scrollbar-width: none;
     }
-    .toc a { flex: none; white-space: nowrap; }
-    .toc a[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+    .sidebar-head { margin-bottom: var(--space-2); }
+    .chapter-nav ul { display: flex; overflow: auto hidden; scrollbar-width: none; }
+    .chapter-nav a { flex: none; white-space: nowrap; }
+    .chapter-nav a[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+    main > section { scroll-margin-top: calc(min(38vh, 24rem) + var(--space-4)); }
 }
 
 /* ── Story ───────────────────────────────────────────────────────────────── */
@@ -270,75 +302,11 @@ h2 { margin: var(--space-2) 0 var(--space-4); font-size: var(--text-xl); font-we
 main > section > p + p { margin-top: var(--space-4); }
 .note { margin-bottom: var(--space-4); font: var(--text-sm) / 1.6 var(--font-sans); color: var(--text-muted); }
 
-/* ── Standings ───────────────────────────────────────────────────────────── */
-/* The podium is three cards; the rest of the top ten are ruled rows. */
-.board { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); font-family: var(--font-sans); }
-.board li {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    column-gap: var(--space-3);
-    align-items: baseline;
-    padding: var(--space-3) 0 var(--space-2);
-    border-bottom: 1px solid var(--line);
-}
-.board .place { font: 600 var(--text-sm) / 1 var(--font-sans); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.board .name { font-size: var(--text-md); }
-.board .detail { display: block; font-size: var(--text-xs); color: var(--text-muted); }
-.board .xp { font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--text-muted); }
-.board .bar { grid-column: 2 / -1; height: 3px; margin-top: var(--space-2); border-radius: var(--radius-pill); background: var(--sunken); overflow: hidden; }
-.board .bar i { display: block; width: calc(var(--share) * 1%); height: 100%; background: var(--line-strong); }
-.board li[data-medal] {
-    position: relative;
-    grid-column: auto;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "place xp" "name name" "bar bar";
-    row-gap: var(--space-3);
-    align-items: center;
-    padding: var(--space-4);
-    border: 1px solid color-mix(in srgb, var(--medal) 50%, var(--line));
-    border-radius: var(--radius-3);
-    background: linear-gradient(155deg, color-mix(in srgb, var(--medal) 18%, var(--surface)), var(--surface) 62%);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-}
-.board li[data-rank="1"] { transform: translateY(calc(-1 * var(--space-2))); box-shadow: 0 10px 30px color-mix(in srgb, var(--medal) 28%, transparent); }
-.board li[data-medal] .place {
-    grid-area: place;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: var(--medal-disc);
-    color: color-mix(in srgb, var(--medal) 22%, #000);
-    font: 700 var(--text-md) / 1 var(--font-serif);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--medal) 25%, transparent), 0 1px 3px rgba(0, 0, 0, .25);
-}
-.board li[data-medal] .ref::before { display: none; }
-.board li[data-medal] .detail { margin-top: var(--space-1); }
-.board li[data-medal] .name { grid-area: name; font: 500 var(--text-lg) / 1.25 var(--font-serif); }
-.board li[data-medal] .xp { grid-area: xp; justify-self: end; color: var(--text); font-weight: 600; }
-.board li[data-medal] .bar { grid-area: bar; margin: 0; height: 4px; }
-.board li[data-medal] .bar i { background: var(--medal); }
-.board li[data-rank="1"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 38%, var(--sheen) 50%, transparent 62%);
-    transform: translateX(-120%);
-    animation: sheen 1.6s .5s var(--ease) 1 forwards;
-    pointer-events: none;
-}
-@keyframes sheen { to { transform: translateX(120%); } }
+/* ── Rank medals ─────────────────────────────────────────────────────────── */
 [data-medal="gold"] { --medal: var(--medal-gold); }
 [data-medal="silver"] { --medal: var(--medal-silver); }
 [data-medal="bronze"] { --medal: var(--medal-bronze); }
 [data-medal] { --medal-disc: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--medal) 45%, #fff), var(--medal) 62%, color-mix(in srgb, var(--medal) 72%, #000)); }
-@media (max-width: 600px) {
-    .board { grid-template-columns: 1fr; }
-    .board li[data-rank="1"] { transform: none; }
-}
 
 /* ── Mentions ────────────────────────────────────────────────────────────── */
 /* A mention is a link that opens its sheet in a dialog; hover only previews it. */
@@ -752,7 +720,7 @@ main > section > p + p { margin-top: var(--space-4); }
 }
 @media print {
     :root { color-scheme: light; --bg: #fff; --text: #111; }
-    #modals, #tips, .toc, .fights { display: none !important; }
+    #modals, #tips, .world-sidebar, .fights { display: none !important; }
     html[data-modal] { overflow: visible; }
     body { font-size: 11pt; }
     .ref, [data-term] { text-decoration: none; color: inherit; }

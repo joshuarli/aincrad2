@@ -436,17 +436,15 @@ it does not simulate or replay, and works with any build whose pack and snapshot
 formats are compatible.
 
 Repeated mentions share one entry in the page's library, so each player
-biography is generated once per report. The report lists the ten strongest
-players by cumulative XP, fallen included, ascending player ID breaking ties. Its
-sections are Standings and the chapters (one floor many lives; the first
-departures; company on the road; work that passed between people; what carried
-into the next decision; the reach of the expedition; where the record ends), those
-the run gives nothing for being left out. The section names stand in a slim column
-on the left, fixed while the page scrolls, with the section being read marked; a
-window narrower than 900 px turns it into a bar along the top. The seed is in the
-page title and nowhere else. A sheet shows only what says something new: a kind
-line is not repeated as a fact, a fact the heading or table already gives is left
-out, and what is empty is not mentioned.
+biography is generated once per report. A sticky sidebar links every history
+chapter and contains the complete player leaderboard, ordered by cumulative XP
+with fallen players included and ascending player ID breaking ties. It also has
+the compiled world's full bestiary, every place and every floor boss; each entry
+opens its existing sheet. The story starts with its chapters instead of a second
+top-ten board. On windows narrower than 900 px, the guide becomes a scrollable
+panel above the story. The seed is in the page title and nowhere else. A sheet
+shows only what says something new: a kind line is not repeated as a fact, a fact
+the heading or table already gives is left out, and what is empty is not mentioned.
 
 Every entity in the prose (player, place, boss, creature, item, recorded fight) is a
 link, battle logs included, and so is every term of the game: a status, wound, body
