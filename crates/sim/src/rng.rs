@@ -22,6 +22,11 @@ pub enum RngTag {
     BattleSeed = 12,
     /// A person's character sheet, per person.
     Character = 13,
+    Fishing = 14,
+    Making = 15,
+    Chest = 16,
+    /// The day's weather, per day.
+    Weather = 17,
 }
 
 /// Opens the stream for `(seed, tag, a, b)`; `a`/`b` are usually entity and episode IDs.

@@ -1,10 +1,10 @@
 //! What a controller submits at a decision point, and what it gets back.
 
 use a2_base::ids::{
-    BossId, CommitmentId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PlayerId, QuestId,
-    SkillId, StoryletId, VendorId,
+    BossId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
+    RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
-use a2_base::{Permille, SimTime};
+use a2_base::{Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
 
 /// Contract types: serde. Fields stay snake_case on the wire; enums add `rename_all = "kebab-case"`
@@ -52,6 +52,13 @@ contract! {
         /// `aims`. It is the only action accepted while a fight waits, and is refused
         /// at any other time.
         BattleMove { option: u16, aim: Option<String> },
+        /// Make what a known recipe makes, at a station for it. `item` is the thing
+        /// worked on, where the recipe works on one; `commission` the order it fills.
+        Make { recipe: RecipeId, item: Option<ItemId>, commission: Option<CommitmentId> },
+        /// Fish a water of the place the actor is in.
+        Fish { water: WaterId, hours: u8 },
+        /// Spend the hours at a pastime.
+        Relax { pastime: PastimeId, hours: u8 },
     }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not
@@ -77,6 +84,23 @@ contract! {
         LeaveParty,
         AnnounceRaid { boss: BossId, at: LocationId, window: Window },
         NpcService { vendor: VendorId, service: NpcService, item: ItemId },
+        /// Eat or drink one serving of a graded thing in the pantry.
+        Consume { kind: ItemKindId, grade: u8 },
+        /// Take a dwelling of the place the actor is in as their home.
+        Rent { dwelling: DwellingId },
+        /// Give up the home.
+        MoveOut,
+        /// Put a furnishing the actor holds into their home.
+        Furnish { item: ItemId },
+        /// Leave goods in the home's store.
+        Stow { goods: Bundle },
+        /// Take goods out of the home's store.
+        Take { goods: Bundle },
+        /// Say who the home and what is in it go to; nobody, with `None`.
+        NameHeir { heir: Option<PlayerId> },
+        /// Take what a finished batch of the actor's made. `batch` is its place among the
+        /// world's batches.
+        Collect { batch: u32 },
     }
 
     #[serde(rename_all = "kebab-case")]
@@ -134,6 +158,11 @@ contract! {
         Items { kind: ItemKindId, qty: u16 },
         Item { item: ItemId },
         Fact { fact: FactRef },
+        /// Bulk material, counted by the stock it is.
+        Stock { stock: Stock, amount: u16 },
+        /// Made or caught things of one kind and grade.
+        Graded { kind: ItemKindId, grade: u8, qty: u16 },
+        Parts { part: Part, qty: u8 },
     }
 
     pub struct Bundle {
@@ -152,6 +181,13 @@ contract! {
         PartyInvite,
         Friend,
         RaidSignup { boss: BossId },
+        /// The proposer teaches the recipe for the fee.
+        Lesson { recipe: RecipeId, fee: u32, at: LocationId, window: Window },
+        /// A pastime had together.
+        Outing { pastime: PastimeId, at: LocationId, window: Window },
+        Spar { at: LocationId, window: Window },
+        /// An invitation to share the proposer's home.
+        Tenancy { dwelling: DwellingId },
     }
 
     /// Why an act or action did not happen. Fed back into the next observation.
@@ -189,6 +225,40 @@ mod tests {
         let act: Act = serde_json::from_value(value.clone()).unwrap();
         assert_eq!(serde_json::to_value(act).unwrap(), value);
         assert!(serde_json::from_value::<Act>(serde_json::json!({"use":{"item":4}})).is_err());
+    }
+
+    #[test]
+    fn the_verbs_goods_and_proposals_of_daily_life_are_kebab_case_on_the_wire() {
+        use a2_base::ids::{DwellingId, PastimeId, RecipeId, WaterId};
+        let window = || Window { start: SimTime(60), end: SimTime(120) };
+        for (value, action) in [
+            (serde_json::json!({"make":{"recipe":3,"item":null,"commission":7}}), Action::Make { recipe: RecipeId(3), item: None, commission: Some(CommitmentId(7)) }),
+            (serde_json::json!({"fish":{"water":1,"hours":2}}), Action::Fish { water: WaterId(1), hours: 2 }),
+            (serde_json::json!({"relax":{"pastime":5,"hours":1}}), Action::Relax { pastime: PastimeId(5), hours: 1 }),
+        ] { assert_eq!(serde_json::to_value(&action).unwrap(), value); assert_eq!(serde_json::from_value::<Action>(value).unwrap(), action); }
+        let goods = Bundle { goods: vec![Good::Stock { stock: Stock::Metal, amount: 18 }, Good::Graded { kind: ItemKindId(4), grade: 3, qty: 2 }, Good::Parts { part: Part::Fittings, qty: 1 }] };
+        let stowed = serde_json::json!({"stow":{"goods":{"goods":[{"stock":{"stock":"metal","amount":18}},{"graded":{"kind":4,"grade":3,"qty":2}},{"parts":{"part":"fittings","qty":1}}]}}});
+        for (value, act) in [
+            (serde_json::json!({"consume":{"kind":4,"grade":3}}), Act::Consume { kind: ItemKindId(4), grade: 3 }),
+            (serde_json::json!({"rent":{"dwelling":2}}), Act::Rent { dwelling: DwellingId(2) }),
+            (serde_json::json!("move-out"), Act::MoveOut),
+            (serde_json::json!({"furnish":{"item":9}}), Act::Furnish { item: ItemId(9) }),
+            (stowed, Act::Stow { goods: goods.clone() }),
+            (serde_json::json!({"take":{"goods":{"goods":[]}}}), Act::Take { goods: Bundle { goods: Vec::new() } }),
+            (serde_json::json!({"name-heir":{"heir":null}}), Act::NameHeir { heir: None }),
+            (serde_json::json!({"collect":{"batch":0}}), Act::Collect { batch: 0 }),
+        ] { assert_eq!(serde_json::to_value(&act).unwrap(), value); assert_eq!(serde_json::from_value::<Act>(value).unwrap(), act); }
+        for (value, proposal) in [
+            (serde_json::json!({"lesson":{"recipe":3,"fee":40,"at":1,"window":{"start":60,"end":120}}}), Proposal::Lesson { recipe: RecipeId(3), fee: 40, at: LocationId(1), window: window() }),
+            (serde_json::json!({"outing":{"pastime":5,"at":1,"window":{"start":60,"end":120}}}), Proposal::Outing { pastime: PastimeId(5), at: LocationId(1), window: window() }),
+            (serde_json::json!({"spar":{"at":1,"window":{"start":60,"end":120}}}), Proposal::Spar { at: LocationId(1), window: window() }),
+            (serde_json::json!({"tenancy":{"dwelling":2}}), Proposal::Tenancy { dwelling: DwellingId(2) }),
+        ] { assert_eq!(serde_json::to_value(&proposal).unwrap(), value); assert_eq!(serde_json::from_value::<Proposal>(value).unwrap(), proposal); }
+        // Every value of the lists the contract names is written as it is authored.
+        for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
+        for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
+        for &weather in a2_base::Weather::ALL { assert_eq!(serde_json::to_value(crate::LocalLife { weather }).unwrap(), serde_json::json!({"weather": weather.name()})); }
+        assert!(serde_json::from_value::<Good>(serde_json::json!({"stock":{"stock":"stone","amount":1}})).is_err());
     }
 
     #[test]

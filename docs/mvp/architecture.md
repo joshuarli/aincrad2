@@ -492,7 +492,7 @@ element size plus nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | 2,168 B inline: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
+| Core `Player` | 2,280 B inline: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
 | Episode attribution | `EpisodeAttribution` is 40 B, inside the 88 B `Activity`; the cause `EventId` list is separately counted at capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus the review day |
 | Paid knowledge sales | `KnowledgeSales { week, count }`, 8 B inline, no heap |
@@ -507,6 +507,9 @@ element size plus nested owned allocations.
 | Injuries, stress and build | `Vec<Wounding>` (28 B each, at most the battle pack's `injury-limit`, 12 shipped: 336 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most about 450 B with backing. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
 | Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 8 (one per slot and three unslotted): 64 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
+| Making | `Making`, 40 B inline: five `u16` stocks, five `u8` part counts and the handle of the known recipes, a vector at capacity × 2 B |
+| Larder | `Larder`, 24 B inline: one pantry vector at capacity × 6 B (a kind, a grade and a count), at most 24 entries: 144 B of backing |
+| Home and leisure | `Home { dwelling, heir }` is 12 B inline with no heap. `Leisure` holds nothing yet |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
 Measured with pinned `nightly-2026-09-15` (`rustc 1.100.0-nightly`,

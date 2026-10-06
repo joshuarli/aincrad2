@@ -59,6 +59,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
+        waters, chests, batches, dwellings, weather: _,
     } = world;
     bytes(1, size_of::<World>())
         + table(players, player_backing)
@@ -77,6 +78,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 Duty::BePresent | Duty::Upgrade {..} | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
             }))
         + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses)
+        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::home::dwellings_backing(dwellings)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns)
         + vec_backing(propagation) + table(stories, |story| vec_backing(&story.actors))
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
@@ -127,7 +129,7 @@ fn bytes(count: usize, width: usize) -> u64 {
 
 // Parent object storage already includes Vec/String handles and child objects;
 // these helpers count only their separately allocated backing, exactly once.
-fn vec_backing<T>(values: &Vec<T>) -> u64 { bytes(values.capacity(), size_of::<T>()) }
+pub(crate) fn vec_backing<T>(values: &Vec<T>) -> u64 { bytes(values.capacity(), size_of::<T>()) }
 fn string_backing(value: &String) -> u64 { bytes(value.capacity(), 1) }
 fn optional_string_backing(value: &Option<String>) -> u64 { value.as_ref().map_or(0, string_backing) }
 fn table<T>(values: &Vec<T>, child: impl Fn(&T) -> u64) -> u64 {
@@ -164,6 +166,7 @@ fn player_backing(player: &Player) -> u64 {
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
         visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
+        making, larder, home, leisure,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -178,6 +181,7 @@ fn player_backing(player: &Player) -> u64 {
         + cognition_backing(cognition)
         + vec_backing(injuries) + build_backing(build)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
+        + making.backing() + larder.backing() + home.backing() + leisure.backing()
 }
 
 fn sheet_backing(sheet: &crate::sheet::Sheet) -> u64 {
@@ -260,7 +264,8 @@ fn action_backing(action: &Action) -> u64 {
         Action::Travel {..} | Action::Rest {..} | Action::Hunt {..} | Action::Explore
         | Action::HangOut {..} | Action::Upgrade {..} | Action::Repair {..}
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
-        | Action::Treat {..} | Action::RestToHeal {..} | Action::CraftProsthetic {..} => 0,
+        | Action::Treat {..} | Action::RestToHeal {..} | Action::CraftProsthetic {..}
+        | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
 }
@@ -269,10 +274,12 @@ fn act_backing(act: &Act) -> u64 {
     match act {
         Act::Tell {facts,..} => vec_backing(facts),
         Act::Propose {proposal,..} => proposal_backing(proposal),
+        Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
         Act::Buy {..} | Act::Sell {..} | Act::TakeQuest {..} | Act::TurnIn {..}
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
-        | Act::AnnounceRaid {..} | Act::NpcService {..} => 0,
+        | Act::AnnounceRaid {..} | Act::NpcService {..}
+        | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..} => 0,
     }
 }
 
@@ -284,7 +291,8 @@ fn proposal_backing(proposal: &Proposal) -> u64 {
         Proposal::Commission {materials,payment,..} => bundle_backing(materials) + bundle_backing(payment),
         Proposal::Escort {payment,..} => bundle_backing(payment),
         Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
-        | Proposal::RaidSignup {..} => 0,
+        | Proposal::RaidSignup {..}
+        | Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} => 0,
     }
 }
 
@@ -1096,6 +1104,22 @@ mod tests {
             +content.recipes.capacity()*size_of::<RecipeDef>()+recipe.fuel.capacity()*size_of::<(Stock,u16)>()+recipe.parts.capacity()*size_of::<(a2_content::Part,u16)>()+recipe.keys.capacity()*size_of::<(ItemKindId,u16)>()+recipe.ingredients.capacity()*size_of::<(IngredientNeed,u16)>()
             +content.books.capacity()*size_of::<BookDef>()+book.teaches.capacity()*size_of::<RecipeId>()+book.facts.capacity()*size_of::<String>()+strings;
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+    }
+
+    #[test]
+    fn daily_life_counts_what_each_person_and_the_world_keep_for_it() {
+        use a2_base::ids::{ItemId,PlayerId,RecipeId};
+        use crate::life::{Batch,ChestState,DwellingState,Graded,Home,Larder,Leisure,Making,WaterState,MAX_PANTRY};
+        let mut world=world();let before=state_allocation_bound(&world);
+        world.players[0].making.recipes.reserve_exact(6);world.players[0].larder.pantry.reserve_exact(MAX_PANTRY);
+        world.waters.reserve_exact(3);world.chests.reserve_exact(4);world.batches.reserve_exact(2);
+        world.dwellings.push(DwellingState {tenants:Vec::with_capacity(3),paid_through_day:0,furnishings:Vec::with_capacity(5)});
+        let (player,dwelling)=(&world.players[0],&world.dwellings[0]);
+        let expected=player.making.recipes.capacity()*size_of::<RecipeId>()+player.larder.pantry.capacity()*size_of::<Graded>()
+            +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
+            +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2280,40,24,12,0,2,6),"a person is 2,280 B, 76 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
     }
 
     #[test]

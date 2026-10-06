@@ -206,15 +206,9 @@ impl crate::Content {
 // Every holdable thing here is an ordinary item, and the table for its kind is keyed by
 // that item. Nothing reads these tables but the compiler that fills them.
 
-spelled!(
-    /// What bulk materials are counted as. A drop feeds one stock and a recipe's fuel is
-    /// paid from one, whatever the drop was called.
-    Stock { Hide => "hide", Metal => "metal", Wood => "wood", Fibre => "fibre", Bone => "bone" }
-);
-spelled!(
-    /// What one craft makes for another to build on.
-    Part { Haft => "haft", Grip => "grip", Fittings => "fittings", Cask => "cask", Pot => "pot" }
-);
+// A person's holdings and the weather of the day are told to controllers, so these three
+// are defined where the controller contract can name them.
+pub use a2_base::lists::{Part, Stock, Weather};
 spelled!(Station { Forge => "forge", Bench => "bench", Loom => "loom", CuringRack => "curing-rack", Kitchen => "kitchen", Campfire => "campfire", Still => "still", Cellar => "cellar" });
 spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait" });
 impl FoodGroup {
@@ -222,7 +216,6 @@ impl FoodGroup {
     /// whoever eats them.
     pub const fn is_savour(self)->bool { matches!(self,FoodGroup::Fish|FoodGroup::RedMeat|FoodGroup::Greens|FoodGroup::Sweet|FoodGroup::Grain|FoodGroup::Dairy) }
 }
-spelled!(Weather { Clear => "clear", Overcast => "overcast", Rain => "rain", Fog => "fog", Snow => "snow", Wind => "wind", Heat => "heat" });
 spelled!(
     /// What a fight left of a body part, which a harvest asks about.
     HarvestState { Intact => "intact", Broken => "broken", Severed => "severed" }

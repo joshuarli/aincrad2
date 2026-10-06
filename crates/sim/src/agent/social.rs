@@ -20,6 +20,8 @@ pub(super) fn bundle_value(view: &AgentView<'_>, content: &Content, bundle: &Bun
 pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: &Bundle, incoming: bool) -> i64 {
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
+        // Nobody has yet learned what these are worth to them.
+        Good::Stock { .. } | Good::Graded { .. } | Good::Parts { .. } => 0,
         Good::Items { kind, qty } => {
             let item = &content.items[kind.index()];
             if item.kind != ItemKind::Material { return i64::from(item.buy_price) * i64::from(*qty); }
@@ -164,6 +166,8 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::Pay { amount, .. } => score_input(i64::from(*amount)),
         Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
+        // Nobody is yet drawn to these, and none can be proposed.
+        Proposal::Lesson { .. } | Proposal::Outing { .. } | Proposal::Spar { .. } | Proposal::Tenancy { .. } => 0,
     }
 }
 

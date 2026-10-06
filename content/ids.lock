@@ -519,6 +519,17 @@ verb "treat" 27
 verb "rest-to-heal" 28
 verb "craft-prosthetic" 29
 verb "battle-move" 30
+verb "make" 31
+verb "fish" 32
+verb "relax" 33
+verb "consume" 34
+verb "rent" 35
+verb "move-out" 36
+verb "furnish" 37
+verb "stow" 38
+verb "take" 39
+verb "name-heir" 40
+verb "collect" 41
 weapon-type "curved-sword" 0
 weapon-type "greataxe" 1
 weapon-type "greatsword" 2

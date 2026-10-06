@@ -82,6 +82,7 @@ pub struct Player {
     /// Ascending by kind.
     pub habits:Vec<HabitState>,
     pub sheet:crate::sheet::Sheet,
+    pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub leisure:crate::life::Leisure,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
@@ -97,11 +98,15 @@ pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub m
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ItemOwner { Player(PlayerId), Location(LocationId), Destroyed }
+pub enum ItemOwner { Player(PlayerId), Location(LocationId), Destroyed,
+    /// Standing in a dwelling as one of its furnishings.
+    Dwelling(DwellingId) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ItemInstance { pub id:ItemId, pub kind:ItemKindId, pub owner:ItemOwner, pub plus:u8, pub durability:u16, pub created:SimTime, pub maker:Option<PlayerId>, pub owners:Vec<PlayerId>, pub upgrades:Vec<(SimTime,PlayerId,u8,bool)>, pub kills:u32, pub facts:Vec<Belief>, pub author:Option<PlayerId>, pub mended:Option<Mend>,
     /// For something that fell in a fight: who did most to win it, and from what.
-    pub won:Option<(PlayerId,MonsterId)> }
+    pub won:Option<(PlayerId,MonsterId)>,
+    /// How good this one is, 1..=5; 0 for a thing that has no grade.
+    pub grade:u8 }
 /// The last mending of a piece and how many it has had: who did it (`None` for a shop) and
 /// how whole it left the piece, permille of full durability.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
