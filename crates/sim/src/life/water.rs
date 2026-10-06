@@ -207,7 +207,8 @@ impl World {
         }
         if named {
             let tally=&mut self.waters[water.index()].tally;tally.landed=tally.landed.checked_add(1).expect("landings fit");
-            self.record(ChronicleName::NamedFishLanded,vec![id],location,None,None,i32::from(line.fish.0));
+            let landed=self.record(ChronicleName::NamedFishLanded,vec![id],location,None,None,i32::from(line.fish.0));
+            if kept {self.follow_catch(id,line.fish,grade,landed);}
             // What the great fish of a water leaves with whoever lands it.
             for key in content.keys.iter().filter(|key|key.from==Origin::Fish(water)) {
                 if !rng.roll(key.chance) {continue;}
@@ -236,8 +237,10 @@ impl World {
         };
         // The great fish of a water is told by its landing, which says all of this.
         if named {return;}
-        if grade==5&&best_before<5&&(rare||!had_trophy) {self.record(ChronicleName::TrophyCatch,vec![id],location,None,None,i32::from(fish.0));}
-        else if first&&rare {self.record(ChronicleName::RareCatch,vec![id],location,None,None,i32::from(fish.0));}
+        let told=if grade==5&&best_before<5&&(rare||!had_trophy) {Some(self.record(ChronicleName::TrophyCatch,vec![id],location,None,None,i32::from(fish.0)))}
+        else if first&&rare {Some(self.record(ChronicleName::RareCatch,vec![id],location,None,None,i32::from(fish.0)))} else {None};
+        // A catch that is told is followed to whoever eats it, cooks it or sells it.
+        if let Some(catch)=told {self.follow_catch(id,fish,grade,catch);}
     }
     /// Sells graded things of one kind from the pantry to a vendor of the place, the
     /// poorest first, each for what the vendor pays for its grade. A day's catch sold is
@@ -256,7 +259,7 @@ impl World {
         }
         if wanted>0 {return Err(Failure::MissingItems);}
         let balance=self.players[id.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
-        for (grade,taken) in sold {self.take_graded(id,item,grade,taken).expect("what was counted is held");}
+        for (grade,taken) in sold {let cut=self.lots_cut(id,item,grade,taken);self.take_graded(id,item,grade,taken).expect("what was counted is held");self.note_lots_sold(id,&cut);}
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);
         self.note_earned(id,self.content.items[item.index()].kind,price);
         if self.content.fish.iter().any(|fish|fish.item==item) {
@@ -680,5 +683,32 @@ mod tests {
         assert_eq!((&restored.players[ME.index()].larder.angling,&restored.waters),(&angling,&world.waters));
         world.players[ME.index()].larder.angling.records.push(Record {fish:kind("minnow"),grade:5});
         assert_eq!(world.validate_water(),Err("angling records violated".into()));
+    }
+
+    #[test]
+    fn a_catch_that_is_told_is_followed_until_a_shop_has_it() {
+        let mut content=pack();
+        content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("minnow"),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lot-sold".into(),significance:10,magnitude_curve:None,template:"{actors}".into()});
+        let mut world=world_of(&content);
+        skilled(&mut world,ME,1000);
+        fish(&mut world,ME,BANK,6).unwrap();
+        // Of a master's trophies only the first is told, and that one is followed.
+        let caught=u16::try_from(held(&world,ME,"minnow")).unwrap();
+        let trophy=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="trophy-catch").unwrap().id;
+        assert!(caught>1);
+        assert_eq!(world.lots,[crate::life::Lot {kind:kind("minnow"),grade:5,count:1,origin:trophy,of:None}]);
+        assert_eq!(world.players[ME.index()].larder.lots,[crate::life::LotHeld {lot:LotId(0),qty:1}]);
+        world.validate_invariants().unwrap();
+        // It is the last of them to go, and its going to a shop is told.
+        world.players[ME.index()].body.location=TOWN;
+        let sell=|world:&mut World,qty|{world.players[ME.index()].activity=None;world.apply(ME,Turn {acts:vec![Act::Sell {vendor:VendorId(0),item:kind("minnow"),qty}],action:Action::Wait {minutes:1}}).act_failures};
+        assert!(sell(&mut world,caught-1).is_empty());
+        assert_eq!((events(&world,"lot-sold"),world.players[ME.index()].larder.lots.len()),(0,1));
+        assert!(sell(&mut world,1).is_empty());
+        let sold=world.chronicle.last().unwrap();
+        assert_eq!((events(&world,"lot-sold"),sold.actors.clone(),crate::life::lots::lot_of_value(sold.value)),(1,vec![ME],(LotId(0),1)));
+        assert!(world.players[ME.index()].larder.lots.is_empty());
+        world.validate_invariants().unwrap();
     }
 }

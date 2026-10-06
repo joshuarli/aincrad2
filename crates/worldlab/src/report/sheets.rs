@@ -13,7 +13,7 @@ use std::ops::Range;
 use a2_analysis::{biography::BiographyIndex,character,history,scales};
 use a2_analysis::told::{Entity,Mentioned,Rule};
 use a2_base::fixed::mul_div;
-use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,MonsterId,PlayerId};
+use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,LotId,MonsterId,PlayerId};
 use a2_content::runtime::ScaleName;
 use a2_sim::bridge::FightRecord;
 use a2_sim::state::Life;
@@ -25,7 +25,9 @@ use crate::storage::SavedRun;
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
     /// A notable work, by the chronicle event it is told at.
-    Work(EventId)}
+    Work(EventId),
+    /// A followed count of something made or caught: one making, or one catch.
+    Lot(LotId)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -44,7 +46,7 @@ impl Ref {
         match self {
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
-            Self::Work(id)=>format!("w{}",id.0),
+            Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),
         }
     }
 }
@@ -144,6 +146,8 @@ pub(super) struct Ctx<'a> {
     pub(super) biographies:BiographyIndex,battles:BattleIndex,library:RefCell<Library>,
     /// The notable works of this history.
     pub(super) works:super::works::WorkIndex,
+    /// What the world keeps about its things, and the stories of those worth following.
+    pub(super) things:a2_analysis::things::Things,pub(super) noted:OnceCell<super::things::Noted>,
     /// The terms prose may name without saying so, built the first time it is needed.
     pub(super) names:OnceCell<NamedTerms>,
     /// The entry being written, which prose in it does not link back to.
@@ -161,7 +165,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new()}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -202,7 +206,7 @@ impl<'a> Ctx<'a> {
                 let standing=self.standings.players[id.index()];
                 format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
             },
-            Ref::Kind(_)|Ref::Gear(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
+            Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
             Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             Ref::Work(id)=>format!("<a class=\"chip work\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
@@ -233,12 +237,14 @@ impl<'a> Ctx<'a> {
             Ref::Fight(id)=>{let fight=self.fight(id);format!("{} · {}",super::fight::label(saved,fight),super::fight::result_name(fight.result).0)},
             Ref::Term(term)=>self.term_label(term),
             Ref::Work(id)=>self.work_label(id),
+            Ref::Lot(id)=>self.lot_label(id),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
         match target {
             Ref::Kind(id)=>&self.saved.content.items[id.index()],
             Ref::Gear(id)=>&self.saved.content.items[self.saved.world.items[id.index()].kind.index()],
+            Ref::Lot(id)=>&self.saved.content.items[self.saved.world.lots[id.index()].kind.index()],
             _=>unreachable!("only items have a kind of item"),
         }
     }
@@ -315,6 +321,7 @@ impl<'a> Ctx<'a> {
             Ref::Fight(id)=>self.fight_sheet(self.fight(id)),
             Ref::Term(term)=>self.term_entry(term),
             Ref::Work(id)=>self.work_sheet(id),
+            Ref::Lot(id)=>self.lot_sheet(id),
         }
     }
 
@@ -457,6 +464,7 @@ impl<'a> Ctx<'a> {
         }
         let works=self.works_of(id);
         if !works.is_empty() {write!(body,"<h3>Notable works</h3>{works}").expect("string write");}
+        body.push_str(&self.things_of(id));
         // Only what is wielded or worn: a weapon, armor and any made part. Whatever else a
         // player owns is not equipment until it is put on.
         let worn:Vec<(&str,ItemId)>=player.weapon.map(|item|("Weapon",item)).into_iter().chain(player.armor.map(|item|("Armor",item)))
@@ -509,7 +517,8 @@ impl<'a> Ctx<'a> {
         }
         if let Some(instance) = instance {
             let held=&saved.world.items[instance.index()];
-            facts=facts.add(self.mention_as(Word::Durability,"Durability"),format!("{} / {}",held.durability,item.durability));
+            // What does not wear has no durability to tell.
+            if item.durability>0 {facts=facts.add(self.mention_as(Word::Durability,"Durability"),format!("{} / {}",held.durability,item.durability));}
         }
         // What the piece is once a fight begins: the rules know it by another definition.
         if let Some(equipment)=links.equipment.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Equipment(equipment)));}
@@ -520,7 +529,7 @@ impl<'a> Ctx<'a> {
         let class=format!("{} {}",proper_name(rarity_name(item.rarity)),class_name(item.kind));
         let mut preview=Vec::new();
         if let Some(instance)=instance {
-            preview.push(format!("Durability {} / {}",saved.world.items[instance.index()].durability,item.durability));
+            if item.durability>0 {preview.push(format!("Durability {} / {}",saved.world.items[instance.index()].durability,item.durability));}
         } else if matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor) {
             preview.push(format!("Durability {}",item.durability));
         }
@@ -539,13 +548,24 @@ impl<'a> Ctx<'a> {
             _=>{},
         }
         if item.buy_price>0 {preview.push(format!("Buy {} · sell {} col",item.buy_price,item.sell_price));}
+        if instance.is_none() {let followed=self.lots_of_kind(id);if !followed.is_empty() {facts=facts.add("Followed",followed);}}
+        // A thing of note opens on its story in a line and closes on the whole of it.
+        let story=instance.and_then(|instance|self.thing_story(instance));
+        if let Some(instance)=instance {
+            let held=&saved.world.items[instance.index()];
+            if held.grade>0 {facts=facts.add("Grade",format!("{} · {}",scales::numeral(held.grade),self.grade(id,held.grade)));}
+            if let Some(mended)=held.mended {facts=facts.add("Mended",format!("{}, last on day {} by {}",if mended.count==1 {"once".to_owned()} else {format!("{} times",mended.count)},mended.time.day(),mended.by.map_or_else(||"a shop".to_owned(),|by|self.mention(Ref::Player(by)))));}
+        }
+        let mut body=facts.html("wide");
+        // A tooltip opens on how the piece stands and closes on where it has been.
+        if let Some((lede,told,summary))=story {body=format!("{lede}{body}{told}");preview.push(summary);}
         let tip=preview.join(" · ");
-        Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body:facts.html("wide"),attrs:format!(" data-rarity=\"{}\"",rarity_name(item.rarity))}
+        Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body,attrs:format!(" data-rarity=\"{}\"",rarity_name(item.rarity))}
     }
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work"}
+    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

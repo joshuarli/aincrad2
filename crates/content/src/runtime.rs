@@ -206,6 +206,10 @@ names!(ChronicleName {
     Spar => "spar",
     VistaFound => "vista-found",
     FinestYet => "finest-yet",
+    Made => "made",
+    LotPassed => "lot-passed",
+    LotUsed => "lot-used",
+    LotSold => "lot-sold",
 });
 
 names!(CurveName {

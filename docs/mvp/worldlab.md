@@ -40,7 +40,8 @@ reasons, an optional item and commitment, and an `i32` value. A kind is authored
 | Knowledge | lie told (simulation-only truth), misinformation consequence (bad info preceded harm), guide written, fact sold |
 | Social | friendship formed, party formed/left/disbanded (when ≥ 5 hunts together), refused proposal (always when its reasons cite a memory), saved (by whom) |
 | Commitments | every break and withdrawal (significance by stakes); created/kept for significant ones (raids, commissions, escorts, debts ≥ 200 col) |
-| Economy | upgrade success ≥ +3, upgrade failure ≥ +4, item changed owner (unique items), weapon taken from the dead |
+| Economy | upgrade success ≥ +3, upgrade failure ≥ +4, item changed owner (unique items; the value says whether it went to someone, was left lying, was destroyed or went into a home, and the event names whoever it left), weapon taken from the dead, mending (the value says whether by hand or at a shop) |
+| Things | `made`: every one-of-a-kind thing made, and a count of food, drink or a remedy only when it is better than a tavern serves or of a rare kind (the value holds the recipe, how far the maker's craft reached and the grade of the main ingredient). A count so told, and a catch that is told, is a *lot*: the world follows it (`World.lots`, and what each pantry holds of it) and records `lot-passed` (to whom, under which agreement), `lot-used` (eaten, drunk or used) and `lot-sold` (to a shop). A plain meal is no event |
 | Fights | flight, retreat, surrender, mercy, friendly fire, lasting injury, treated, convalesced, made part fitted or lost |
 | Boss | raid formed, attempt (with attendance), retreat, deaths in raid, clear, last-attack bonus |
 | World | run ended (reason, day) |
@@ -287,7 +288,7 @@ the main debugging tool for cognition.
 
 - `item` prints an item's record (kind, owner, plus, durability, owners in order,
   upgrades, kills, facts, author, last mending, what it was won from) and each
-  chronicle event that names it.
+  chronicle event that names it. The history page tells the same as a story (§9).
 - `fact` prints every propagation record of one fact (time, learner, value,
   confidence, source, hops), in order: the spread from the first observation,
   each hop's channel, and where wrong values entered and were corrected.
@@ -541,8 +542,9 @@ focus returns to the link that opened it. A link to something already open retur
 to it. While a dialog is open the page behind is inert and does not scroll. The
 address names the topmost dialog, so `history.html#p0` (player 0) or `#e12` (kept
 fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
-`m` (creature), `k` (kind of item), `g` (a piece of gear) and `w` (a notable work,
-by the chronicle event it is told at). An address may
+`m` (creature), `k` (kind of item), `g` (a piece of gear), `s` (a followed count of
+food, drink, remedies or fish) and `w` (a notable work, by the chronicle event it is
+told at). An address may
 name a tab before the key (see below); without one it means the last tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
@@ -577,6 +579,9 @@ eight fields: water, table, bench, keys and chests, books, home, counter, nerve.
   death mourned. Each adds a quarter of its own weight, to at most the work's weight.
   A thing a step rarer than common adds a quarter of the weight for each step. An
   event that is part of a weightier work's story is told there and not again.
+- **History.** A work about a thing also counts what happened to the thing afterwards
+  (below), to at most the work's weight again: a blade that passed through four hands
+  and was at a boss's fall is told where one that sat in its maker's pack is not.
 
 A tab shows the best three of each field, no more than two of one kind, each a dated
 line of the chronicle with a chip. The chip opens a sheet: the line with its links,
@@ -589,6 +594,59 @@ and what was done before it mended), the terms two people agreed and how they st
 and the rest of the story as dated lines. Whatever is read of a person is said as of
 the tab's moment. A work chip also follows any life-story line or chapter paragraph
 whose evidence is the work, and a person's sheet lists the works they are first in.
+
+### The story of a thing
+
+A thing of note tells its own story on its sheet, which opens wherever its name is
+clicked (a fight's rewards and telling, a person's equipment and work block, a work's
+sheet, the board, a life story). A thing is of note when it was made, has been tempered,
+is rare or better, is a boss's prize, is a book or something written, or has changed
+hands; a plain shop thing nobody did anything with keeps the short sheet. The sheet opens
+on the story in one line, which is also what closes its tooltip, then gives the facts
+every piece has and the story as dated lines, each person, place, fight and thing in
+them a link:
+
+- **How it came**: made (by whom, where and at what station, how good, how far the
+  maker's craft reached against what the recipe asks and what that makes it, what the
+  station or the main ingredient did to that, what went in, where a key it asks for
+  comes from and when its maker last took one, whose order it was and on what terms,
+  whether it was the first of its recipe or the finest of its craft yet), bought, carried
+  in on the first day, fallen in a fight (from what, who did most to win it, the kept
+  fight if it was kept), the prize of a last blow, a quest's reward, found in a chest or
+  come upon, written.
+- **Every change of hands and how**: sold for how much, traded for what, given, lent and
+  given back, handed over to be worked on and back with the work done (each by the terms
+  of the agreement between the two that names the thing), taken up when its owner died,
+  bought from an estate, picked up from where it had lain and since when, left lying,
+  stood in a home, taken apart, sold to a shop.
+- **Each tempering** (who did the work, for whom, whether it took) and **each mending**
+  (by hand or at a shop; a run of them is one line).
+- **The kept fights it was carried into**: who carried it, against what, how it went,
+  how many fell to its bearer, with the fight's chip.
+- **Where it is** at the tab's moment and with whom, or how it was lost.
+
+`a2_analysis::things` builds the story from the thing itself, the chronicle events that
+name it, the agreements that name it and the kept fights whose setups carry it; the one
+thing resolved again is a kept fight, for its bearer's kills. `report/things.rs` words
+it. A tab's sheet is built from that tab's world, so it tells the story as far as that
+floor's fall.
+
+Food, drink, remedies and fish are counted, not singled out, so theirs is the story of
+a **lot**: one making, or one catch. Its sheet (`s` and the lot's number) says who made
+it and from what, at what grade and why, whose catch its main ingredient was when that
+was followed, who it was sold or given to and for how much, who ate, drank or used how
+many and what it did (a taste of home, a meal to remember, a life a remedy kept), what
+went to a shop, who came back for more, and what is left and with whom. What the record
+does not follow (a home's store, a hook, an errand) it says it does not. Within one
+pantry what is of no lot is used first, and then the oldest lot.
+
+A person's sheet has a block of the things of note they made, the lots they cooked,
+brewed, mixed or landed, the things of note they carried, and the lots they hold. A
+kind's sheet names the lots of that kind. After the notable works a tab lists its
+**things with a history** (`#things`): the things and lots of the stretch that
+something happened to after they came into the world, ranked by how much (hands, kept
+fights, a boss's fall, temperings, people who had some), each under its own name with
+its story in a line.
 
 ### A tab per floor
 
@@ -756,11 +814,11 @@ scales' words), slotted skills each with its rank and word, the conditions carri
 how far each has hold, the three people known best with warmth, trust and respect
 toward each, injuries carried, the kinds of fact they hold beliefs in, who they
 are, a work block and a living block (below), the life
-story as a dated timeline, the equipment they have on (weapon, armor, a made part
+story as a dated timeline, the things of note they made and carried (above), the equipment they have on (weapon, armor, a made part
 if worn; what else they own is not equipment) and their pack when not empty. Significant battle beats in a life story or chapter
 show a fight chip (kind and result).
 
-The **work** block (`report/work.rs`) gives the trade they follow and the day
+The **work** block (`report/livelihood.rs`) gives the trade they follow and the day
 they took it up; one row for every field of the board they worked in, with
 their place in it ("2nd of 8") and the same figures the board would show;
 the best three things that carry their name as maker and their best three
@@ -841,7 +899,7 @@ Presentation lives in `crates/worldlab/src/report/`: `style.css` (the design
 system: scales, light and dark color roles, components), `app.js` (the one small
 embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
-`codex.rs`, `fight.rs`, `board.rs` (the best in each field), `work.rs` (the work
+`codex.rs`, `fight.rs`, `board.rs` (the best in each field), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
 and living blocks of a person's sheet) and `economy.rs`. The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.

@@ -73,6 +73,7 @@ const RULES: &[Rule] = &[
     rule(ChronicleName::BecameDependent, Field::Table, Same::Kind, Told::Each),
     rule(ChronicleName::GotOut, Field::Table, Same::Kind, Told::Each),
     rule(ChronicleName::FinestYet, Field::Making, Same::Kind, Told::Each),
+    rule(ChronicleName::Made, Field::Making, Same::Kind, Told::Each),
     rule(ChronicleName::RecipeFirst, Field::Making, Same::RecipeTier, Told::Each),
     rule(ChronicleName::MadeRare, Field::Making, Same::Kind, Told::Each),
     rule(ChronicleName::Masterwork, Field::Making, Same::Kind, Told::Each),
@@ -130,7 +131,8 @@ const FOLLOWS: &[ChronicleName] = &[
 /// A thing is rare while it has happened no more than once for every this many people.
 const PEOPLE_PER_RARE: usize = 10;
 /// What came of a work counts for it by this share of each following event's weight,
-/// permille, and by no more in all than the work's own weight.
+/// permille, and by no more in all than the work's own weight. The history of the thing
+/// a work is about counts for it besides, again by no more than the work's weight.
 const CONSEQUENCE_SHARE: i64 = 250;
 /// A work about a thing counts for this share more of its weight, permille, for each
 /// step of the thing's rarity above common.
@@ -268,8 +270,8 @@ impl<'a> Index<'a> {
             // One death, however many mourned it.
             N::Grief => { found.extend(other.and_then(death)); found.extend(self.of(N::Grief).iter().copied().filter(|grief| self.event(*grief).actors.get(1) == other.as_ref())); },
             // One piece of work can be a first, the finest yet, rare and to order at once.
-            N::FinestYet | N::RecipeFirst | N::MadeRare | N::Masterwork | N::MadeToOrder | N::RecipeWorkedOut => if let Some(who) = who {
-                found.extend(self.of_person(who).filter(|part| part.time == event.time && named(part, &[N::FinestYet, N::RecipeFirst, N::MadeRare, N::Masterwork, N::MadeToOrder, N::RecipeWorkedOut])).map(|part| part.id));
+            N::FinestYet | N::RecipeFirst | N::MadeRare | N::Masterwork | N::MadeToOrder | N::RecipeWorkedOut | N::Made => if let Some(who) = who {
+                found.extend(self.of_person(who).filter(|part| part.time == event.time && named(part, &[N::FinestYet, N::RecipeFirst, N::MadeRare, N::Masterwork, N::MadeToOrder, N::RecipeWorkedOut, N::Made])).map(|part| part.id));
             },
             N::LastReaderDied | N::BookLost => found.extend(who.and_then(death)),
             _ => {}
@@ -283,6 +285,7 @@ impl<'a> Index<'a> {
 /// before the later. The same run always gives the same list.
 pub fn notable(world: &World, content: &Content) -> Vec<Work> {
     let index = Index::new(world, content);
+    let things = crate::things::Things::new(world, content);
     let limit = i64::from(rare_limit(world.players.len()));
     let mut works = Vec::new();
     for rule in RULES {
@@ -313,7 +316,14 @@ pub fn notable(world: &World, content: &Content) -> Vec<Work> {
                 let kept = if largest.is_some() { i64::from(weight) } else { mul_div(i64::from(weight), limit + 1, limit + i64::from(times)) };
                 let came: i64 = story.iter().map(|part| mul_div(i64::from(index.weight(index.event(*part))), CONSEQUENCE_SHARE, 1000)).sum();
                 let fine = mul_div(i64::from(weight) * index.steps_above_common(rule.kind, event), RARITY_SHARE, 1000);
-                works.push(Work { event: id, kind: rule.kind, field: rule.field, times, people, first: rule.told == Told::First && id == group[0], largest, weight, score: kept + fine + came.min(i64::from(weight)), story });
+                // A thing that went on to have a history counts for the work that tells of it: the
+                // hands it passed through, the kept fights it was carried into, the people who had some of it.
+                let history = match (event.item, things.lot_of(id)) {
+                    (Some(item), _) => things.item_sketch(world, content, item).history,
+                    (None, Some(lot)) => things.lot(world, content, lot).history,
+                    (None, None) => 0,
+                };
+                works.push(Work { event: id, kind: rule.kind, field: rule.field, times, people, first: rule.told == Told::First && id == group[0], largest, weight, score: kept + fine + came.min(i64::from(weight)) + history.min(i64::from(weight)), story });
             }
         }
     }
@@ -362,6 +372,7 @@ pub fn recipe_of<'a>(world: &World, content: &'a Content, work: &Work) -> Option
     use ChronicleName as N;
     let event = &world.chronicle[work.event.index()];
     if work.kind == N::FinestYet { return content.recipes.get(a2_sim::life::making::finest_of_value(event.value).0.index()); }
+    if work.kind == N::Made { return content.recipes.get(a2_sim::life::lots::made_of_value(event.value).0.index()); }
     if matches!(work.kind, N::RecipeFirst | N::Masterwork | N::MadeToOrder | N::RecipeWorkedOut | N::LessonGiven) {
         return usize::try_from(event.value).ok().and_then(|recipe| content.recipes.get(recipe));
     }
@@ -442,6 +453,36 @@ mod tests {
         assert_eq!((story(earned), story(again)), (Some(vec![lost]), None), "the second level of a name is neither told nor counted for the first");
         // Losing the name is told with the earning of it.
         assert_eq!(story(lost), None);
+    }
+
+    #[test]
+    fn a_thing_that_went_on_to_have_a_history_is_told_where_one_that_sat_in_a_pack_is_not() {
+        use a2_sim::state::{ItemInstance, ItemOwner};
+        let (mut world, content) = world(40);
+        let recipe = content.recipes.iter().find(|recipe| matches!(recipe.makes, Made::Item(kind) if content.items[kind.index()].rarity == ItemRarity::Common)).expect("the pack makes a common thing");
+        let Made::Item(kind) = recipe.makes else { unreachable!() };
+        // Eight plain pieces made by eight people: too many, among forty, for a making to be news.
+        let mut made = Vec::new();
+        for maker in 0..8u32 {
+            let item = ItemId(u32::try_from(world.items.len()).unwrap());
+            world.items.push(ItemInstance { id: item, kind, owner: ItemOwner::Player(PlayerId(maker)), plus: 0, durability: 1, created: SimTime(u32::try_from(world.chronicle.len()).unwrap() * 60), maker: Some(PlayerId(maker)), owners: vec![PlayerId(maker)], upgrades: vec![], kills: 0, facts: vec![], author: None, mended: None, won: None, grade: 2 });
+            let event = push(&mut world, &content, ChronicleName::Made, &[maker], a2_sim::life::lots::made_value(recipe.id, Some(300), None));
+            world.chronicle[event.index()].item = Some(item);
+            made.push((event, item));
+        }
+        assert!(notable(&world, &content).iter().all(|work| work.kind != ChronicleName::Made), "a plain piece that sat in its maker's pack is left to the tallies");
+        // The third of them passed through two more hands.
+        let (storied, item) = made[2];
+        for (to, from) in [(20, 2), (21, 20)] {
+            let passed = push(&mut world, &content, ChronicleName::ItemTransferred, &[to, from], a2_sim::world::TRANSFER_TO_SOMEONE);
+            world.chronicle[passed.index()].item = Some(item);
+        }
+        let works = notable(&world, &content);
+        let told: Vec<_> = works.iter().filter(|work| work.kind == ChronicleName::Made).map(|work| work.event).collect();
+        assert_eq!(told, vec![storied], "the one with a history is told, and only that one");
+        let work = works.iter().find(|work| work.event == storied).unwrap();
+        assert_eq!(work.story.len(), 2, "its changes of hands are the rest of its story");
+        assert!(work.score > i64::from(work.weight), "what happened to it counts for more than its making kept");
     }
 
     #[test]

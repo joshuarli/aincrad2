@@ -20,7 +20,7 @@ fn counted(count:u32,one:&str,many:&str)->String {format!("{count} {}",if count=
 
 impl Ctx<'_> {
     /// A grade in the words of the scale its kind of thing is read on, as a mention of the scale.
-    fn grade(&self,kind:ItemKindId,grade:u8)->String {
+    pub(super) fn grade(&self,kind:ItemKindId,grade:u8)->String {
         let content=&self.saved.content;
         let fare=matches!(content.items[kind.index()].kind,a2_content::ItemKind::Food|a2_content::ItemKind::Drink|a2_content::ItemKind::Ingredient);
         let scale=self.scale(if fare {ScaleName::FareGrade} else {ScaleName::GearGrade});

@@ -9,6 +9,7 @@ use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 mod board;
 mod economy;
 mod livelihood;
+mod things;
 
 /// The shipped battle rules and their narration, compiled once.
 fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
@@ -1073,7 +1074,8 @@ fn no_explanation_names_a_status_wound_gauge_or_stat_without_linking_it() {
 fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_carried() {
     let mut saved=fixture();
     let weapon=saved.world.players[0].weapon.unwrap();
-    let spare=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Weapon&&saved.world.items[weapon.index()].kind!=item.id).expect("a second weapon exists").id;
+    // A plain one: a thing of note is named in a block of its own, whether or not it is worn.
+    let spare=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Weapon&&saved.world.items[weapon.index()].kind!=item.id&&item.rarity<=a2_content::ItemRarity::Common).expect("a second plain weapon exists").id;
     // A second weapon among the player's things is not equipment until it is wielded.
     let item=a2_base::ids::ItemId(u32::try_from(saved.world.items.len()).unwrap());
     let mut piece=saved.world.items[weapon.index()].clone();piece.id=item;piece.kind=spare;

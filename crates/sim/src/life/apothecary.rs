@@ -241,7 +241,9 @@ impl World {
         let sets=remedy.kind==RemedyKind::Poultice;
         if remedy.heals==0&&remedy.eases==0&&remedy.condition.is_none()&&!sets {return Err(Failure::NotAllowedHere);}
         if sets&&!self.players[id.index()].injuries.iter().any(|injury|injury.untended(&self.battle)) {return Err(Failure::InvalidParams);}
+        let cut=self.lots_cut(by,kind,grade,1);
         self.take_graded(by,kind,grade,1)?;
+        self.note_lots_used(id,&cut);
         self.clear_belt(by);
         let care=if id==by {1000}else{1000+i64::from(self.aid_level(by))*i64::from(content.apothecary.aid_care)};
         let quality=mul_div(remedy_quality(&content,kind,grade),care,1000);
@@ -310,7 +312,9 @@ impl World {
             let kind=ItemKindId(u16::try_from(self.links.consumables.iter().position(|known|*known==Some(item)).expect("what was used was carried in")).expect("item kinds fit"));
             let grade=self.players[id.index()].apothecary.belt.iter().find(|place|place.0==kind).expect("what was used hung on the belt").1;
             let reached=self.belt_reach(&self.players[id.index()],kind,grade);
+            let cut=self.lots_cut(id,kind,grade,spent);
             self.take_graded(id,kind,grade,spent).expect("what was used was held");
+            self.note_lots_used(id,&cut);
             self.clear_belt(id);
             let Some(remedy)=content.remedy_kind(kind) else {continue;};
             let player=&mut self.players[id.index()];

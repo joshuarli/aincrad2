@@ -13,6 +13,7 @@ use a2_content::stats::Stat;
 use a2_content::{IngredientNeed, ItemKind, ItemRarity, Made, RecipeDef};
 use a2_protocol::{BatchStatus, Bundle, Failure, Good, Graded, StationQuote};
 use serde::{Deserialize, Serialize};
+use crate::life::lots::Figures;
 use crate::life::{Batch, StationAccess, MAX_PANTRY};
 use crate::rng::{stream, RngTag};
 use crate::state::*;
@@ -41,7 +42,9 @@ enum Work {
 }
 
 /// Everything a piece of work was checked to need, so that doing it cannot fail halfway.
-struct Plan {work:Work,craft:SkillId,minutes:u32,fee:u32,grade:u8,taken:Vec<Graded>,stacks:Vec<(ItemKindId,u16)>}
+/// `reach` is how far the maker's craft reaches in this work and `main` the grade of the main
+/// ingredient: what the grade came of, kept for the telling.
+struct Plan {work:Work,craft:SkillId,minutes:u32,fee:u32,grade:u8,taken:Vec<Graded>,stacks:Vec<(ItemKindId,u16)>,reach:u16,main:Option<u8>}
 
 /// What a recipe's ingredient lines would take from a pantry and from what is carried,
 /// and the grade of the main ingredient: the first line's, at the worst of what is taken
@@ -184,7 +187,7 @@ impl World {
         let minutes=u32::try_from(ceil_div(i64::from(def.minutes)*slowed,speed).max(1)).expect("a paced duration fits");
         let fee=access.fee.checked_mul(u32::try_from(ceil_div(i64::from(minutes),60)).expect("hours fit")).ok_or(Failure::InvalidParams)?;
         if player.wallet<fee&&commission.map_or(0,|cid|self.order_advance(id,cid))<fee-player.wallet {return Err(Failure::InsufficientCol);}
-        if matches!(work,Work::TakeApart {..}) {return Ok(Plan {work,craft:def.craft,minutes,fee,grade:1,taken:Vec::new(),stacks:Vec::new()});}
+        if matches!(work,Work::TakeApart {..}) {return Ok(Plan {work,craft:def.craft,minutes,fee,grade:1,taken:Vec::new(),stacks:Vec::new(),reach:0,main:None});}
 
         if !self.holds_fuel(id,&def.fuel)||!self.holds_bill(id,&def.keys) {return Err(Failure::MissingItems);}
         let cask=u16::from(def.needs_cask);
@@ -199,7 +202,8 @@ impl World {
         for &(kind,qty) in &stacks {*asked.entry(kind).or_default()+=u32::from(qty);}
         if asked.iter().any(|(kind,qty)|u32::from(player.inventory.get(kind).copied().unwrap_or(0))<*qty) {return Err(Failure::MissingItems);}
 
-        let reach=content.reach_grade(self.craft_reach(id,def.craft,proficiency),def.difficulty,access.shift);
+        let reached=self.craft_reach(id,def.craft,proficiency);
+        let reach=content.reach_grade(reached,def.difficulty,access.shift);
         let grade=main.map_or(reach,|main|reach.min(main.saturating_add(content.crafting.input_bonus))).clamp(1,5);
         // What comes out has to have somewhere to go before anything is spent on it.
         let count=self.output_count(id,def);
@@ -215,7 +219,7 @@ impl World {
             Output::Tempering {..}=>{}
         }
         if def.batch_days>0&&self.batches.iter().filter(|batch|batch.owner==id).count()>=MAX_BATCHES {return Err(Failure::InvalidParams);}
-        Ok(Plan {work,craft:def.craft,minutes,fee,grade,taken,stacks})
+        Ok(Plan {work,craft:def.craft,minutes,fee,grade,taken,stacks,reach:reached,main})
     }
     /// How many of a counted thing one making gives this person: what the recipe makes,
     /// each serving counted, more or fewer by how much comes of their work.
@@ -270,12 +274,13 @@ impl World {
         self.pay_fuel(id,&def.fuel)?;
         for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?)?;}
         if def.needs_cask {self.take_parts(id,Part::Cask,1)?;}
+        let figures=Figures {reach:Some(plan.reach),main:plan.main,of:self.main_lot(id,&def,&plan.taken)};
         for held in &plan.taken {self.take_graded(id,held.kind,held.grade,held.qty)?;}
         for &(kind,qty) in &plan.stacks {self.consume(id,kind,qty)?;}
         match plan.work {
             Work::Temper {item,plus,success}=>return self.temper(id,item,plus,success,commission,Some(id)),
-            Work::Limb {patient,part}=>self.fit_limb(id,patient,part,&def,plan.grade,location),
-            Work::Make {unknown}=>self.put_made(id,&def,plan.grade,unknown,commission,location)?,
+            Work::Limb {patient,part}=>self.fit_limb(id,patient,part,&def,plan.grade,location,figures),
+            Work::Make {unknown}=>self.put_made(id,&def,plan.grade,unknown,commission,location,figures)?,
             Work::TakeApart {..}=>unreachable!("returned above"),
         }
         self.practise(id,plan.craft,&def,plan.grade);
@@ -301,7 +306,8 @@ impl World {
 
     /// Puts what an ordinary making made where it is kept, tells what of it is worth
     /// telling, and hands on what was made to order.
-    fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId)->Result<(),Failure> {
+    #[allow(clippy::too_many_arguments)]
+    fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures)->Result<(),Failure> {
         let output=self.content.output(def).expect("planned work makes something");
         let count=self.output_count(id,def);
         let customer=commission.map(|cid|self.commitments[cid.index()].created_by).filter(|customer|*customer!=id);
@@ -318,9 +324,10 @@ impl World {
                 Output::Unique(kind)=>for _ in 0..def.quantity {
                     let made=self.create_item(kind,id);
                     self.items[made.index()].grade=grade;self.items[made.index()].maker=Some(id);
+                    self.note_made(id,customer,location,Some(made),commission,def.id,figures);
                     first.get_or_insert(made);
                 },
-                Output::Graded(kind)=>{self.add_graded(id,kind,grade,count)?;delivered=Some(Good::Graded {kind,grade,qty:count});}
+                Output::Graded(kind)=>{self.add_graded(id,kind,grade,count)?;self.made_count(id,customer,location,commission,def.id,Graded {kind,grade,qty:count},figures);delivered=Some(Good::Graded {kind,grade,qty:count});}
                 Output::Part(part)=>{let qty=u8::try_from(count).map_err(|_|Failure::InvalidParams)?;self.add_parts(id,part,qty)?;delivered=Some(Good::Parts {part,qty});}
                 Output::Tempering {..}=>unreachable!("tempering is its own work"),
             }
@@ -406,7 +413,8 @@ impl World {
     /// Fits the limb just made where the patient lost the part, and takes the fee, or as
     /// much of it as the patient has: a smith does not leave someone one-handed over what
     /// they cannot pay. The thing made is the patient's, and remembers its maker.
-    fn fit_limb(&mut self,smith:PlayerId,patient:PlayerId,part:u8,def:&RecipeDef,grade:u8,location:LocationId) {
+    #[allow(clippy::too_many_arguments)]
+    fn fit_limb(&mut self,smith:PlayerId,patient:PlayerId,part:u8,def:&RecipeDef,grade:u8,location:LocationId,figures:Figures) {
         let Made::Item(kind)=def.makes else {unreachable!("a limb is a thing")};
         if smith!=patient {
             let fee=u32::from(self.content.tuning.prosthetic_fee).min(self.players[patient.index()].wallet);
@@ -414,6 +422,7 @@ impl World {
         }
         let item=self.create_item(kind,patient);
         self.items[item.index()].maker=Some(smith);self.items[item.index()].grade=grade;
+        self.note_made(smith,Some(patient),location,Some(item),None,def.id,figures);
         let worn=self.players[patient.index()].injuries.iter_mut().find(|injury|injury.part==part&&injury.bare_loss()).expect("the plan found the loss");
         worn.prosthetic=Some(item);
         let actors=if smith==patient {vec![smith]}else{vec![smith,patient]};
@@ -448,11 +457,11 @@ impl World {
         let count=self.output_count(id,&def);
         let player=&self.players[id.index()];
         match self.content.output(&def).ok_or(Failure::InvalidParams)? {
-            Output::Graded(kind)=>self.add_graded(id,kind,grade,count)?,
+            Output::Graded(kind)=>{self.add_graded(id,kind,grade,count)?;self.made_count(id,None,held.at,None,def.id,Graded {kind,grade,qty:count},Figures::default());},
             Output::Part(part)=>self.add_parts(id,part,u8::try_from(count).map_err(|_|Failure::InvalidParams)?)?,
             Output::Unique(kind)=>{
                 if player.unique_items.len()+usize::from(def.quantity)>16 {return Err(Failure::InvalidParams);}
-                for _ in 0..def.quantity {let made=self.create_item(kind,id);self.items[made.index()].grade=grade;self.items[made.index()].maker=Some(id);}
+                for _ in 0..def.quantity {let made=self.create_item(kind,id);self.items[made.index()].grade=grade;self.items[made.index()].maker=Some(id);self.note_made(id,None,held.at,Some(made),None,def.id,Figures::default());}
             }
             Output::Tempering {..}=>return Err(Failure::InvalidParams),
         }

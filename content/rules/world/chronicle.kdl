@@ -321,7 +321,8 @@ chronicle "party-hunt" {
 
 chronicle "item-transferred" {
     significance 300
-    template "{p0} handed an item over at {loc} ({reasons})."
+    // Whoever is named has it now, or had it last: the event's value says where it went.
+    template "{item} came into or left {p0}'s keeping at {loc} ({reasons})."
 }
 
 chronicle "npc-upgrade" {

@@ -36,9 +36,9 @@ impl WorkIndex {
 }
 
 fn day_and_hour(time:SimTime)->String {format!("Day {}, {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
-fn capital(text:&str)->String {let mut letters=text.chars();letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())}
-fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::try_from(amount.into().max(0)).expect("nonnegative")))}
-fn plural(count:impl Into<i64>,one:&str,many:&str)->String {let count=count.into();format!("{count} {}",if count==1 {one} else {many})}
+pub(super) fn capital(text:&str)->String {let mut letters=text.chars();letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())}
+pub(super) fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::try_from(amount.into().max(0)).expect("nonnegative")))}
+pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {let count=count.into();format!("{count} {}",if count==1 {one} else {many})}
 
 impl<'a> Ctx<'a> {
     fn chronicled(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
@@ -81,6 +81,12 @@ impl<'a> Ctx<'a> {
             "loc"|"location"=>self.mention(Ref::Location(event.location)),
             "fish"|"thing"=>kind(named?)?,
             "held"|"item"=>{let item=event.item?;self.mention_as(Ref::Gear(item),&content.items[self.saved.world.items[item.index()].kind.index()].name)},
+            "made"=>match (event.item,self.things.lot_of(event.id)) {
+                (Some(item),_)=>self.mention_as(Ref::Gear(item),&content.items[self.saved.world.items[item.index()].kind.index()].name),
+                (None,Some(lot))=>{let made=&self.saved.world.lots[lot.index()];format!("{} of {}",made.count,self.mention_as(Ref::Lot(lot),&content.items[made.kind.index()].name))},
+                (None,None)=>escape(&content.made_name(content.recipes.get(a2_sim::life::lots::made_of_value(event.value).0.index())?)),
+            },
+            "lot"=>{let (lot,qty)=a2_sim::life::lots::lot_of_value(event.value);format!("{qty} of {}",self.mention(Ref::Lot(lot)))},
             "trait"=>{let held=content.traits.get(named?)?;self.mention_as(Term::Trait(held.id),&held.title)},
             "water"=>escape(&content.waters.get(named?)?.name),
             "dwelling"=>escape(&content.dwellings.get(named?)?.name),
@@ -117,6 +123,7 @@ impl<'a> Ctx<'a> {
             N::SecretSlipped=>"A secret slipped".into(),N::DrunkPromise=>"A drunk promise".into(),
             N::BecameDependent=>format!("Dependent on {}",habit()),N::GotOut=>format!("Free of {}",habit()),
             N::FinestYet=>format!("{}: the finest {} yet",recipe(),works::recipe_of(&saved.world,content,work).map_or_else(||"work".to_owned(),|recipe|readable(&content.skills[recipe.craft.index()].name))),
+            N::Made=>format!("{} made",capital(&recipe())),
             N::RecipeFirst=>format!("The first {}",recipe()),N::MadeRare=>format!("{}, {} work",held(),content.grade_word(ScaleName::GearGrade,event.value)),
             N::Masterwork=>format!("A masterwork: {}",held()),N::MadeToOrder=>format!("{} made to order",recipe()),
             N::BatchOpened=>format!("The first {} batch",content.grade_word(ScaleName::FareGrade,event.value)),
@@ -181,7 +188,9 @@ impl<'a> Ctx<'a> {
             body.push_str("<h3>The rest of it</h3><ol class=\"story\">");
             for part in work.story.iter().take(STORY_LINES) {
                 let part=self.chronicled(*part);
-                write!(body,"<li><span class=\"day\">Day {}</span>{}</li>",part.time.day(),self.told_event(part)).expect("string write");
+                // What happened to a thing is told as the thing's own story tells it.
+                let told=part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part));
+                write!(body,"<li><span class=\"day\">Day {}</span>{told}</li>",part.time.day()).expect("string write");
             }
             if work.story.len()>STORY_LINES {write!(body,"<li>And {} more of the same story in the chronicle.</li>",work.story.len()-STORY_LINES).expect("string write");}
             body.push_str("</ol>");
@@ -274,7 +283,7 @@ impl<'a> Ctx<'a> {
                 facts=facts.add("The habit",format!("{} · it has hold of someone from {} and lets go after {} without",self.mention(Term::Habit(habit.id)),habit.dependence_at,plural(habit.dry_days_to_clear,"day","days")));
             },
             N::SecretSlipped=>if let Some(fact)=named.and_then(|at|content.facts.get(at)) {facts=facts.add("What was said",self.mention(Term::Fact(fact.id)));},
-            N::FinestYet|N::RecipeFirst|N::MadeRare|N::Masterwork|N::MadeToOrder|N::RecipeWorkedOut|N::TakenApart|N::ProstheticMade|N::LessonGiven=>{
+            N::FinestYet|N::RecipeFirst|N::MadeRare|N::Masterwork|N::MadeToOrder|N::RecipeWorkedOut|N::TakenApart|N::ProstheticMade|N::LessonGiven|N::Made=>{
                 if work.kind==N::FinestYet {
                     let (_,grade)=a2_sim::life::making::finest_of_value(event.value);
                     facts=facts.add("How good it was",format!("grade {}; no one in this world had made anything of the craft above grade {} before, and a shop's plain work is grade {}",numeral(grade),numeral(grade-1),numeral(a2_content::making::PLAIN)));
@@ -282,8 +291,9 @@ impl<'a> Ctx<'a> {
                 if let Some(recipe)=works::recipe_of(world,content,work) {facts=self.recipe_figures(facts,recipe);}
                 if let Some(item)=event.item {
                     let made=&world.items[item.index()];
-                    if made.grade>0 {facts=facts.add("The piece",format!("grade {} ({}) · {} since · {} killed with it",numeral(made.grade),escape(content.grade_word(ScaleName::GearGrade,i32::from(made.grade))),plural(i64::try_from(made.owners.len()).expect("owners fit"),"hand","hands"),made.kills));}
+                    if made.grade>0 {facts=facts.add("The piece",format!("{} · grade {} ({}) · {} since · {} killed with it",self.mention(Ref::Gear(item)),numeral(made.grade),escape(content.grade_word(ScaleName::GearGrade,i32::from(made.grade))),plural(i64::try_from(made.owners.len()).expect("owners fit"),"hand","hands"),made.kills));}
                 }
+                if let Some(lot)=self.things.lot_of(event.id) {facts=facts.add("What was made",format!("{} · its story is its own sheet's",self.mention(Ref::Lot(lot))));}
                 if let (Some(id),Some(recipe))=(who,works::recipe_of(world,content,work)) {facts=facts.add(format!("{}'s hand",name(id)),stands(id,recipe.craft));}
                 if work.kind==N::TakenApart {
                     let rules=&content.crafting;
@@ -373,13 +383,11 @@ impl<'a> Ctx<'a> {
         facts
     }
 
-    /// What two people agreed, as their commitment keeps it: who asked whom, what each was
-    /// to give, and how it stands.
-    fn terms(&self,mut facts:Facts,commitment:&a2_sim::state::Commitment)->Facts {
-        use a2_protocol::{Good,Proposal};
-        use a2_sim::state::{CPhase,OStatus};
-        let content=&self.saved.content;
-        let goods=|bundle:&a2_protocol::Bundle|if bundle.goods.is_empty() {"nothing".to_owned()} else {bundle.goods.iter().map(|good|match good {
+    /// What a bundle holds, each thing a link.
+    pub(super) fn goods(&self,bundle:&a2_protocol::Bundle)->String {
+        use a2_protocol::Good;
+        if bundle.goods.is_empty() {return "nothing".to_owned();}
+        bundle.goods.iter().map(|good|match good {
             Good::Col {amount}=>col(*amount),
             Good::Items {kind,qty}=>format!("{qty} {}",self.mention(Ref::Kind(*kind))),
             Good::Item {item}=>self.mention(Ref::Gear(*item)),
@@ -387,7 +395,15 @@ impl<'a> Ctx<'a> {
             Good::Stock {stock,amount}=>format!("{amount} {}",stock.name()),
             Good::Parts {part,qty}=>format!("{qty} {}",part.name()),
             Good::Graded {kind,grade,qty}=>format!("{qty} {} of grade {}",self.mention(Ref::Kind(*kind)),numeral(*grade)),
-        }).collect::<Vec<_>>().join(", ")};
+        }).collect::<Vec<_>>().join(", ")
+    }
+    /// What two people agreed, as their commitment keeps it: who asked whom, what each was
+    /// to give, and how it stands.
+    fn terms(&self,mut facts:Facts,commitment:&a2_sim::state::Commitment)->Facts {
+        use a2_protocol::Proposal;
+        use a2_sim::state::{CPhase,OStatus};
+        let content=&self.saved.content;
+        let goods=|bundle:&a2_protocol::Bundle|self.goods(bundle);
         let (asker,asked)=(self.mention(Ref::Player(commitment.created_by)),self.mention(Ref::Player(commitment.recipient)));
         let agreed=match &commitment.proposal {
             Proposal::Exchange {give,want,..}=>format!("{asker} gave {} and {asked} gave {}",goods(give),goods(want)),
@@ -408,7 +424,7 @@ impl<'a> Ctx<'a> {
         facts
     }
     /// Where something comes from, as the pack says it.
-    fn origin(&self,from:Origin)->String {
+    pub(super) fn origin(&self,from:Origin)->String {
         let content=&self.saved.content;
         match from {
             Origin::Drop(monster)=>format!("taken from {}",self.mention(Ref::Monster(monster))),

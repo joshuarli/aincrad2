@@ -31,18 +31,21 @@ pub struct Tally { pub meals:u16, pub fed_days:u16, pub days:u16, pub cups:u16, 
 /// is the strength of what has been drunk since midnight, and `ate_today` whether a
 /// proper meal was eaten since then. The three firsts are told once in a life. Someone
 /// `hooked` has been dependent on drink, or on the cup, and it has not yet lifted.
-/// `angling` is what the person's time by the water has come to.
+/// `angling` is what the person's time by the water has come to. `lots` are the lots the
+/// pantry holds some of, ascending, each with how many: never more of a kind and grade
+/// than the pantry holds of it.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Larder {
     pub pantry:Vec<Graded>, pub angling:super::water::Angling, pub last_meals:[Option<ItemKindId>;MAX_LAST_MEALS], pub drunk_today:u16, pub ate_today:bool,
     pub had_fine_meal:bool, pub tasted_home:bool, pub been_drunk:bool,
     pub hooked_on_drink:bool, pub hooked_on_cups:bool,
     pub tally:Tally,
+    pub lots:Vec<super::lots::LotHeld>,
 }
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_}=self;
-        crate::memory::vec_backing(pantry)+angling.backing()
+        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots}=self;
+        crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
     }
 }
 
@@ -97,6 +100,7 @@ impl World {
         let at=pantry.binary_search_by_key(&(kind,grade),|held|(held.kind,held.grade)).map_err(|_|Failure::MissingItems)?;
         pantry[at].qty=pantry[at].qty.checked_sub(qty).ok_or(Failure::MissingItems)?;
         if pantry[at].qty==0 {pantry.remove(at);}
+        self.trim_lots(id,kind,grade);
         Ok(())
     }
     pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today}}
@@ -163,6 +167,7 @@ impl World {
         let content=std::sync::Arc::clone(&self.content);
         let Some(fare)=content.fare.as_ref() else {return Err(Failure::NotAllowedHere);};
         let item=content.items.get(kind.index()).ok_or(Failure::InvalidParams)?;
+        let had=self.lots_cut(id,kind,grade,1);
         match item.kind {
             ItemKind::Food=>{
                 let dish=content.dishes.iter().find(|dish|dish.item==kind).ok_or(Failure::InvalidParams)?;
@@ -186,6 +191,7 @@ impl World {
             }
             _=>return Err(Failure::InvalidParams),
         }
+        self.note_lots_used(id,&had);
         Ok(())
     }
     fn eat_dish(&mut self,id:PlayerId,fare:&FareDef,dish:&DishDef,rarity:ItemRarity,grade:u8) {

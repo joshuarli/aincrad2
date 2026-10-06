@@ -180,7 +180,7 @@ impl<'a> Ctx<'a> {
         }
     }
     /// What a fight was against, as links.
-    fn fight_enemy_html(&self,fight:&FightRecord)->String {
+    pub(super) fn fight_enemy_html(&self,fight:&FightRecord)->String {
         match fight.boss {
             Some(boss)=>self.mention(Ref::Boss(boss)),
             None if fight.count==0=>"each other, for practice".into(),
