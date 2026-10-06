@@ -260,8 +260,14 @@ impl World {
             if let Some(&next)=living.first() {self.raids[raid.index()].leader=next;}
             waiting.extend(living);
         }
-        // Whoever was waiting on the dead to say what came next is asked for themself.
+        // Whoever was in the middle of something the dead was leading is brought to the end of
+        // it by whoever leads them now: the dead's own waking, which would have ended it for
+        // all of them, will not come.
         waiting.sort();waiting.dedup();
+        let mut carrying:Vec<PlayerId>=waiting.iter().copied().filter(|member|self.players[member.index()].activity.is_some()).map(|member|self.group_leader(member).unwrap_or(member)).collect();
+        carrying.sort();carrying.dedup();
+        for leader in carrying {self.reschedule_group_episode(leader);}
+        // Whoever was waiting on the dead to say what came next is asked for themself.
         waiting.retain(|member|self.players[member.index()].activity.is_none()&&!self.decision_queue.contains(member));
         self.decision_queue.extend(waiting);
     }
@@ -963,6 +969,32 @@ pub(crate) mod tests {
         treat(&mut world,FRIEND,FRIEND,Care::Town).unwrap();
         assert_eq!((stage(&world,FRIEND),world.players[1].wallet,world.money_sinks-sunk,told(&world,"healer-visited")),(None,0,560,vec![(vec![FRIEND],560)]));
         world.validate_medicine().unwrap();
+    }
+
+    #[test]
+    fn a_leader_who_bleeds_out_on_the_road_leaves_the_rest_to_finish_the_walk() {
+        for size in [2u32,3] {
+            let mut content=clinic_content(3);
+            for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
+            let mut world=crate::combat::tests::world_of(&content);world.queue.clear();
+            let members:Vec<PlayerId>=(0..size).map(PlayerId).collect();
+            world.parties.push(crate::state::Party {id:PartyId(0),leader:ME,members:members.clone(),pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
+            for member in &members {world.players[member.index()].party=Some(PartyId(0));world.players[member.index()].body.location=TOWN;}
+            assert_eq!(world.apply(ME,a2_protocol::Turn {acts:Vec::new(),action:Action::Travel {to:FIELD}}).action_failure,None);
+            // Ten minutes out, with twenty still to walk, the one leading them dies of a bleed.
+            world.time=SimTime(10);world.players[0].body.hp=0;
+            world.medical_death(ME,ChronicleName::BledOut,DEATH_BLED_OUT);
+            assert!(world.players[1].activity.is_some(),"the walk goes on without them");
+            world.validate_invariants().unwrap();
+            // The first of those left leads now, and is woken at the end of the walk for all of them.
+            let next=members[1];let generation=world.players[next.index()].wake_gen;
+            // The dead's own waking is still on the scheduler and is stale: only a waking of the generation its person is at does anything.
+            let live:Vec<(SimTime,PlayerId)>=world.queue.iter().filter_map(|((time,_),event)|match event {crate::EventKind::Wake {player,generation} if world.players[player.index()].wake_gen==*generation=>Some((*time,*player)),_=>None}).collect();
+            assert_eq!((live,generation>0),(vec![(SimTime(30),next)],true));
+            world.time=SimTime(30);world.queue.clear();world.complete_episode(next);
+            for follower in &members[1..] {let player=&world.players[follower.index()];assert_eq!((player.body.location,player.activity.is_none()),(FIELD,true));}
+            world.validate_invariants().unwrap();
+        }
     }
 
     #[test]

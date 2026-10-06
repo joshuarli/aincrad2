@@ -161,13 +161,22 @@ impl World {
     pub fn expedition_of_event(&self,event:EventId)->Option<&Expedition> {self.chronicle.get(event.index())?.expedition.map(|id|&self.expeditions[id.index()])}
 
     /// How many labyrinth levels down a place is: 1 for a first level, one more than the
-    /// last level for the room its stair leads to, 0 for anywhere outside a labyrinth.
+    /// last level for the room of the floor's boss, 0 for anywhere outside a labyrinth. A
+    /// floor that declares no chain of levels has its labyrinth places as its levels, in
+    /// the order the pack lists them.
     pub fn depth_of(&self,location:LocationId)->u8 {
-        if let Some((_,order))=self.content.level(location) {return u8::try_from(order+1).unwrap_or(u8::MAX);}
-        self.content.labyrinths.iter().find_map(|def|{
-            let last=def.levels.last()?;let stair=&self.content.edges[last.stair.index()];
-            (stair.from==location||stair.to==location).then(||u8::try_from(def.levels.len()+1).unwrap_or(u8::MAX))
-        }).unwrap_or(0)
+        let content=&self.content;
+        let depth=|levels:usize|u8::try_from(levels).unwrap_or(u8::MAX);
+        if let Some((_,order))=content.level(location) {return depth(order+1);}
+        let place=&content.locations[location.index()];
+        let floor=content.runtime.floor_of(location);
+        let tiers=||content.locations.iter().filter(move |other|other.kind==a2_content::LocationKind::Labyrinth&&content.runtime.floor_of(other.id)==floor&&!content.is_retired(other.id));
+        match place.kind {
+            a2_content::LocationKind::Labyrinth=>depth(tiers().take_while(|other|other.id!=location).count()+1),
+            // The room at the top of the climb, not a boss that stands in the open before it.
+            a2_content::LocationKind::Boss if content.bosses.iter().any(|boss|boss.location==location&&!boss.field)=>depth(tiers().count()+1),
+            _=>0,
+        }
     }
     /// How far in a place is, for saying which of two an expedition got furthest to:
     /// higher floors over lower, deeper levels over shallower, and outside a labyrinth
@@ -352,7 +361,8 @@ impl World {
                 for entry in &detail.log {
                     let sound=match entry.what {
                         Logged::Fight {fight,place,monster,..}=>fight.0<self.fight_count&&place.index()<self.locations.len()&&monster.index()<self.content.monsters.len(),
-                        Logged::Event {event,..}=>self.chronicle.get(event.index()).is_some_and(|recorded|recorded.expedition==Some(id)&&recorded.time==entry.time),
+                        // What happened to people of two outings at once is stamped with the first's and is a line in both.
+                        Logged::Event {event,..}=>self.chronicle.get(event.index()).is_some_and(|recorded|recorded.time==entry.time&&recorded.expedition.is_some()&&recorded.actors.iter().any(|actor|expedition.members.contains(actor))),
                     };
                     if !sound||entry.time<expedition.started||expedition.ended.is_some_and(|ended|entry.time>ended) {return Err("expedition log entry violated".into());}
                 }
