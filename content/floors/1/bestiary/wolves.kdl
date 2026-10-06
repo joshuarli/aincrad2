@@ -1,11 +1,19 @@
 // Wolves: what the world knows of it, how it fights, and what it is called.
 
 world {
+    item "Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 40
+        sell-price 10
+    }
+
     monster "Dire Wolf" {
         level 3
         col-min 8
         col-max 16
         drop "Wolf Fang" chance=700 quantity=1
+        drop "Wolf Pelt" chance=300 quantity=1
     }
 
     monster "Hill Wolf" {
@@ -13,6 +21,7 @@ world {
         col-min 28
         col-max 56
         drop "Wolf Fang" chance=800 quantity=1
+        drop "Wolf Pelt" chance=400 quantity=1
     }
 }
 

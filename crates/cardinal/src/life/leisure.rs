@@ -20,8 +20,8 @@ const LEISURE:&[Field]=&[many("strain",TW),many("daily",T).with(&[("cause",Is::T
     props("comfort",&[("step",WHOLE,true),("town",WHOLE,true)]),opt("feast-bonus",W),opt("practice-per-hour",W),props("daylight",&[("from",WHOLE,true),("to",WHOLE,true)]),
     props("weather",&[("clear-eases",WHOLE,true),("rain-indoors",WHOLE,true),("fog-danger",WHOLE,true)]),opt("lifestyle-fade-days",W),
     props("seek",&[("relax-from",WHOLE,true),("urge-per-stress",WHOLE,true),("evening-from",WHOLE,true),("evening-urge",WHOLE,true),("hours",WHOLE,true),("daily-minutes",WHOLE,true),("travel-from",WHOLE,true)]),
-    props("outing",&[("notice-minutes",WHOLE,true),("window-minutes",WHOLE,true)]),opt("spar-below",W)];
-const PASTIME_TASTE:&[Field]=&[many("liked-by-temperament",T).with(&[("end",Is::Text,true),("amount",WHOLE,true)]),many("wants",T),opt("outdoors",F),opt("rests",F),opt("feast",F)];
+    props("outing",&[("notice-minutes",WHOLE,true),("window-minutes",WHOLE,true)]),opt("spar-below",W),opt("returns-days",W)];
+const PASTIME_TASTE:&[Field]=&[many("liked-by-temperament",T).with(&[("end",Is::Text,true),("amount",WHOLE,true)]),many("wants",T),opt("outdoors",F),opt("rests",F),opt("feast",F),opt("min-age",W)];
 const LIFESTYLE:&[Field]=&[opt("pastime",T),opt("event",T),req("counts",T),req("first",W),req("each",W),opt("fades",F),opt("lost-by",T)];
 
 pub(super) fn shape(category:&str)->Option<&'static [Field]> {Some(match category {"leisure"=>LEISURE,"pastime-taste"=>PASTIME_TASTE,"lifestyle"=>LIFESTYLE,_=>return None})}
@@ -49,7 +49,7 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
                 clear_eases:own("weather","clear-eases")?,rain_indoors:own("weather","rain-indoors")?,fog_danger:own("weather","fog-danger")?,lifestyle_fade_days:d.opt_whole("lifestyle-fade-days")?.unwrap_or(0),
                 relax_from:own("seek","relax-from")?,urge_per_stress:own("seek","urge-per-stress")?,evening_from:own("seek","evening-from")?,evening_urge:own("seek","evening-urge")?,
                 session_hours:d.one("seek").map_or(Ok(0),|node|d.need(node,"hours"))?,daily_minutes:own("seek","daily-minutes")?,travel_from:own("seek","travel-from")?,
-                outing_notice_minutes:own("outing","notice-minutes")?,outing_window_minutes:own("outing","window-minutes")?,spar_below:d.opt_whole("spar-below")?.unwrap_or(0)};
+                outing_notice_minutes:own("outing","notice-minutes")?,outing_window_minutes:own("outing","window-minutes")?,spar_below:d.opt_whole("spar-below")?.unwrap_or(0),returns_days:d.opt_whole("returns-days")?.unwrap_or(0)};
         }
         "pastime-taste"=>{
             let temperament=d.all("liked-by-temperament").map(|node|{
@@ -57,7 +57,7 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
                 Ok((TraitId(d.id("trait",value(node,0))?),high,d.need(node,"amount")?))
             }).collect::<Result<_>>()?;
             pack.pastime_tastes.push(PastimeTasteDef {pastime:PastimeId(d.id("pastime",name)?),temperament,wants:d.all("wants").map(|node|d.listed("pastime want",value(node,0),PastimeWant::parse)).collect::<Result<_>>()?,
-                outdoors:d.flag("outdoors"),rests:d.flag("rests"),feast:d.flag("feast")});
+                outdoors:d.flag("outdoors"),rests:d.flag("rests"),feast:d.flag("feast"),min_age:d.opt_whole("min-age")?.unwrap_or(0)});
         }
         "lifestyle"=>{
             let watched=match (d.opt_text("pastime"),d.opt_text("event")) {

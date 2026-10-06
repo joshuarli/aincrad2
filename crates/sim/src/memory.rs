@@ -615,7 +615,7 @@ fn leisure_def_backing(value: &a2_content::LeisureDef) -> u64 {
         stale_per_repeat: _, fresh_days: _, stale_floor: _, company_from: _, company_bonus: _, comfort_step: _, town_comfort: _, feast_bonus: _, practice_per_hour: _,
         daylight: _, clear_eases: _, rain_indoors: _, fog_danger: _, lifestyle_fade_days: _,
         relax_from: _, urge_per_stress: _, evening_from: _, evening_urge: _, session_hours: _, daily_minutes: _, travel_from: _,
-        outing_notice_minutes: _, outing_window_minutes: _, spar_below: _,
+        outing_notice_minutes: _, outing_window_minutes: _, spar_below: _, returns_days: _,
     } = value;
     vec_backing(strain) + vec_backing(daily) + vec_backing(unfed) + vec_backing(unrested)
 }

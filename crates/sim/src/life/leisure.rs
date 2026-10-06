@@ -325,19 +325,27 @@ impl World {
         let Some(kind)=self.content.runtime.fact(FactName::Vista) else {return false;};
         player.beliefs.binary_search_by_key(&FactKey {kind,a:u32::from(location.0),b:0},|belief|belief.key).is_ok_and(|at|player.beliefs[at].value==1)
     }
-    /// Where someone would have a pastime, if what it needs is where they stand.
+    /// Where someone would have a pastime, if what it needs is where they stand and they
+    /// are of an age for it. What is had at home is had in one's own, and asks of that
+    /// home whatever feature the pastime needs; anything else a home has saves the fee,
+    /// and failing that a town's own will do.
     fn pastime_place(&self,player:&Player,pastime:&PastimeDef)->Result<Place,Failure> {
         let (content,here)=(&self.content,player.body.location);
+        let taste=content.taste(pastime.id);
+        if taste.is_some_and(|taste|player.sheet.age<taste.min_age) {return Err(Failure::NotAllowedHere);}
+        let wants=taste.map_or(&[][..],|taste|&taste.wants);
         let town=content.town(here);
         let home=player.home.dwelling.map(|dwelling|&content.dwellings[dwelling.index()]).filter(|dwelling|dwelling.location==here);
+        let at_home=wants.contains(&PastimeWant::Home);
+        if at_home&&home.is_none() {return Err(Failure::NotAllowedHere);}
         let own=||Place {fee:0,comfort:self.home_comfort(player.id)};
         let public=|charge:u32|Place {fee:charge.max(u32::from(pastime.fee)),comfort:content.leisure.town_comfort};
         let open=Place {fee:u32::from(pastime.fee),comfort:0};
-        let mut place=match pastime.needs {
-            None=>open,
+        let place=match pastime.needs {
+            None=>if at_home {own()} else {open},
             Some(PastimeNeed::Tavern)=>{town.ok_or(Failure::NotAllowedHere)?;public(0)},
             Some(PastimeNeed::Feature(feature))=>if home.is_some_and(|dwelling|dwelling.features.contains(&feature)) {own()} else {
-                let town=town.ok_or(Failure::NotAllowedHere)?;
+                let town=town.filter(|_|!at_home).ok_or(Failure::NotAllowedHere)?;
                 public(match feature {DwellingFeature::Bath=>u32::from(town.bathhouse_fee.ok_or(Failure::NotAllowedHere)?),DwellingFeature::Kitchen=>u32::from(town.kitchen_fee),_=>return Err(Failure::NotAllowedHere)})
             },
             // A hidden water is found by those who fish it; nobody idles at one they were only told of.
@@ -346,12 +354,11 @@ impl World {
             // A bout is proposed to someone and fought when both have come.
             Some(PastimeNeed::Partner)=>return Err(Failure::NotAllowedHere),
         };
-        for want in content.taste(pastime.id).map_or(&[][..],|taste|&taste.wants) {
+        for want in wants {
             match want {
-                PastimeWant::Home=>{if home.is_none() {return Err(Failure::NotAllowedHere);}place=own();},
                 PastimeWant::Field=>{let field=&content.locations[here.index()];if field.kind!=LocationKind::Field||field.level_max>u16::from(player.body.level) {return Err(Failure::NotAllowedHere);}},
                 PastimeWant::Book=>if !player.inventory.keys().any(|kind|content.items[kind.index()].kind==ItemKind::Book)&&!player.unique_items.iter().any(|item|matches!(content.items[self.items[item.index()].kind.index()].kind,ItemKind::Book|ItemKind::Guide)) {return Err(Failure::MissingItems);},
-                PastimeWant::Daylight|PastimeWant::MarketDay=>{},
+                PastimeWant::Home|PastimeWant::Daylight|PastimeWant::MarketDay=>{},
             }
         }
         Ok(place)
@@ -672,10 +679,12 @@ mod tests {
     const NAP:PastimeId=PastimeId(2);
     const SPARRING:PastimeId=PastimeId(3);
     const WALK:PastimeId=PastimeId(4);
+    const EVENING_IN:PastimeId=PastimeId(5);
+    const COOKING:PastimeId=PastimeId(6);
 
     /// The combat fixture with a town beside its field and a small life of leisure: a
-    /// bathhouse and a tavern in the town, a view in the field, five pastimes, three ways
-    /// of life, a feast on day 20 and a market on the sixth day of each week.
+    /// bathhouse, a tavern and a loft with a bath in the town, a view in the field, seven
+    /// pastimes, three ways of life, a feast on day 20 and a market on the sixth day of each week.
     fn pack(count:u16)->Content {
         let mut c=fixture_content(count);
         c.population.wallet=300;c.tuning.rest_fatigue_per_hour=150;c.tuning.max_episode_minutes=360;
@@ -697,10 +706,14 @@ mod tests {
             pastime(DRINKING,"drinking",Some(PastimeNeed::Tavern),24,12,None,Company::Together,Vec::new(),None),
             pastime(NAP,"nap",None,0,6,None,Company::Alone,Vec::new(),None),
             pastime(SPARRING,"sparring",Some(PastimeNeed::Partner),0,7,None,Company::Together,Vec::new(),Some(PastimeGift::Skill(SkillId(0)))),
-            pastime(WALK,"walk",Some(PastimeNeed::Vista),0,9,None,Company::Either,Vec::new(),None)];
-        let taste=|pastime,temperament,wants,outdoors,rests,feast|a2_content::PastimeTasteDef {pastime,temperament,wants,outdoors,rests,feast};
+            pastime(WALK,"walk",Some(PastimeNeed::Vista),0,9,None,Company::Either,Vec::new(),None),
+            pastime(EVENING_IN,"evening-in",None,0,12,None,Company::Either,Vec::new(),None),
+            pastime(COOKING,"cooking",Some(PastimeNeed::Feature(DwellingFeature::Kitchen)),0,10,None,Company::Either,Vec::new(),None)];
+        let taste=|pastime,temperament,wants,outdoors,rests,feast|a2_content::PastimeTasteDef {pastime,temperament,wants,outdoors,rests,feast,min_age:if pastime==DRINKING {20} else {0}};
         c.pastime_tastes=vec![taste(BATH,vec![(SOCIABILITY,false,50)],Vec::new(),false,false,false),taste(DRINKING,vec![(SOCIABILITY,true,60)],Vec::new(),false,false,true),
-            taste(NAP,Vec::new(),vec![PastimeWant::Field,PastimeWant::Daylight],true,true,false),taste(WALK,Vec::new(),Vec::new(),true,false,false)];
+            taste(NAP,Vec::new(),vec![PastimeWant::Field,PastimeWant::Daylight],true,true,false),taste(WALK,Vec::new(),Vec::new(),true,false,false),
+            taste(EVENING_IN,Vec::new(),vec![PastimeWant::Home],false,false,false),taste(COOKING,Vec::new(),vec![PastimeWant::Home],false,false,false)];
+        c.dwellings.push(a2_content::DwellingDef {id:DwellingId(0),name:"Loft".into(),location:TOWN,rung:a2_content::DwellingRung::LetRoom,rent_weekly:Some(300),price:None,beds:2,comfort:2,features:vec![DwellingFeature::Bath],furnish_slots:2,describe:String::new(),drawback:String::new()});
         c.towns.push(TownDef {location:TOWN,tavern:"The Test Arms".into(),describe:String::new(),house_dish:ItemKindId(1),house_drink:ItemKindId(1),bathhouse_fee:Some(15),brewhouse:false,kitchen_fee:6,market_day:Some(5),grocer_lacks:Vec::new()});
         c.vistas.push(VistaDef {id:VistaId(0),name:"The Stone".into(),location:FIELD,describe:String::new(),best_at:"dusk".into()});
         c.floor_lives.push(FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:String::new(),scarce:None,tempering_keys:Vec::new()});
@@ -719,7 +732,7 @@ mod tests {
             good_spirits:state(GOOD,20,0),worn_down:state(WORN,80,0),broken:state(BROKEN,100,2),unfed:Vec::new(),unrested:vec![ROUGH],
             stale_per_repeat:150,fresh_days:3,stale_floor:400,company_from:300,company_bonus:250,comfort_step:40,town_comfort:2,feast_bonus:500,practice_per_hour:10,
             daylight:(360,1080),clear_eases:2,rain_indoors:300,fog_danger:500,lifestyle_fade_days:10,
-            relax_from:40,urge_per_stress:20,evening_from:1080,evening_urge:600,session_hours:2,daily_minutes:180,travel_from:80,outing_notice_minutes:30,outing_window_minutes:180,spar_below:40};
+            relax_from:40,urge_per_stress:20,evening_from:1080,evening_urge:600,session_hours:2,daily_minutes:180,travel_from:80,outing_notice_minutes:30,outing_window_minutes:180,spar_below:40,returns_days:3};
         c
     }
     /// A world of the pack with everyone in the town and nothing scheduled.
@@ -903,6 +916,8 @@ mod tests {
         }
         world.players[0].wallet=10;world.money_sinks=290;
         assert_eq!(refused(&mut world,P[0],relax(BATH,1)),Some(Failure::InsufficientCol));
+        world.players[0].wallet=300;world.money_sinks=0;world.players[0].sheet.age=19;
+        assert_eq!(refused(&mut world,P[0],relax(DRINKING,1)),Some(Failure::NotAllowedHere),"nobody under twenty is served");
         // Out in the field at ten in the morning.
         world.players[0].body.location=FIELD;world.time=SimTime(MINUTES_PER_DAY-T0_MINUTE_OF_DAY+600);
         for pastime in [BATH,DRINKING] {assert_eq!(refused(&mut world,P[0],relax(pastime,1)),Some(Failure::NotAllowedHere));}
@@ -913,6 +928,22 @@ mod tests {
         world.time=SimTime(2*MINUTES_PER_DAY-T0_MINUTE_OF_DAY+1200);
         assert_eq!(refused(&mut world,P[0],relax(NAP,1)),Some(Failure::NotAllowedHere),"nor by night");
         assert!(world.players[0].activity.is_none());
+    }
+
+    #[test]
+    fn what_is_had_at_home_asks_the_home_for_it_and_a_home_saves_the_fee() {
+        let mut world=world(1);
+        let offers=|world:&World|world.observe(P[0]).here.life.leisure.pastimes;
+        for pastime in [EVENING_IN,COOKING] {assert_eq!(refused(&mut world,P[0],relax(pastime,1)),Some(Failure::NotAllowedHere),"{pastime:?} without a home");}
+        world.players[0].home.dwelling=Some(DwellingId(0));world.dwellings[0].tenants.push(P[0]);
+        // The loft has a bath and no kitchen: the town's kitchen is no kitchen of one's own.
+        let comfort=world.home_comfort(P[0]);
+        assert_eq!(offers(&world),[PastimeOffer {pastime:BATH,fee:0,comfort},PastimeOffer {pastime:DRINKING,fee:24,comfort:2},PastimeOffer {pastime:EVENING_IN,fee:0,comfort}]);
+        world.players[0].stress=30;
+        act(&mut world,P[0],relax(BATH,1));
+        assert_eq!((world.players[0].wallet,world.money_sinks),(300,0));
+        world.players[0].body.location=FIELD;
+        assert!(offers(&world).is_empty(),"a home is where it is");
     }
 
     #[test]

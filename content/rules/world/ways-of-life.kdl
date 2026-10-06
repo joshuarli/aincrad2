@@ -75,3 +75,121 @@ lifestyle "oathbreaker" {
     first 2
     each 2
 }
+
+// What a person chose to do, often enough to be known for it. Each is counted as its
+// card says: hours at it, times it was had, or days it was had on. These fade when left
+// alone.
+
+lifestyle "angler" {
+    pastime "fishing"
+    counts "hours"
+    first 20
+    each 20
+    fades #true
+}
+
+lifestyle "tavern-regular" {
+    pastime "evening-drinking"
+    counts "days"
+    first 10
+    each 10
+    fades #true
+}
+
+lifestyle "bath-regular" {
+    pastime "bath"
+    counts "times"
+    first 8
+    each 8
+    fades #true
+}
+
+lifestyle "field-napper" {
+    pastime "nap-in-grass"
+    counts "times"
+    first 10
+    each 10
+    fades #true
+}
+
+lifestyle "sparring-hand" {
+    pastime "sparring"
+    counts "hours"
+    first 20
+    each 20
+    fades #true
+}
+
+lifestyle "dice-regular" {
+    pastime "dice"
+    counts "hours"
+    first 15
+    each 15
+    fades #true
+}
+
+// Its card asks for fifty kilometres walked on no errand. Nothing in the world has a
+// length, so an hour of the walk is taken for four of them.
+lifestyle "walker" {
+    pastime "walk-to-view"
+    counts "hours"
+    first 13
+    each 13
+    fades #true
+}
+
+lifestyle "reader" {
+    pastime "reading"
+    counts "hours"
+    first 20
+    each 40
+    fades #true
+}
+
+lifestyle "table-companion" {
+    pastime "eating-together"
+    counts "times"
+    first 20
+    each 20
+    fades #true
+}
+
+lifestyle "homebody" {
+    pastime "evening-in"
+    counts "days"
+    first 14
+    each 14
+    fades #true
+}
+
+lifestyle "gardener" {
+    pastime "tending-plot"
+    counts "hours"
+    first 20
+    each 30
+    fades #true
+}
+
+lifestyle "home-cook" {
+    pastime "cooking-at-home"
+    counts "times"
+    first 20
+    each 25
+    fades #true
+}
+
+lifestyle "market-regular" {
+    pastime "market-browsing"
+    counts "days"
+    first 8
+    each 6
+    fades #true
+}
+
+lifestyle "restaurant-regular" {
+    pastime "meal-out"
+    counts "times"
+    first 12
+    each 12
+    fades #true
+}

@@ -361,8 +361,8 @@ definition!(
     /// permille for each level, someone leaning to an end of an axis enjoys it (`true` is
     /// the high end). `wants` is what it needs besides its place. `outdoors` is had under
     /// the sky, `rests` gives back fatigue as resting does, and `feast` is worth more on a
-    /// feast day.
-    PastimeTasteDef { pastime:PastimeId, temperament:Vec<(TraitId,bool,u16)>, wants:Vec<PastimeWant>, outdoors:bool, rests:bool, feast:bool });
+    /// feast day. Nobody younger than `min_age` has it.
+    PastimeTasteDef { pastime:PastimeId, temperament:Vec<(TraitId,bool,u16)>, wants:Vec<PastimeWant>, outdoors:bool, rests:bool, feast:bool, min_age:u8 });
 /// What a lifestyle trait is recognised from: time at a pastime, or a kind of thing the
 /// chronicle says happened to the person.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -414,13 +414,15 @@ definition!(
     /// `daily_minutes` a day unless nerve is shaken; from `travel_from` stress a person
     /// will walk to a town for it. An outing is proposed to begin `outing_notice_minutes`
     /// on and waits `outing_window_minutes`; a spar is proposed below `spar_below` stress.
+    ///
+    /// Telling: a pastime had on `returns_days` days or more is one the person returns to.
     #[derive(Default)]
     LeisureDef { strain:Vec<(crate::stats::StressCause,u16)>, daily:Vec<(ConditionId,crate::stats::StressCause)>, grief:Option<GriefDef>, homesick:Option<HomesickDef>,
     good_spirits:Option<NerveStateDef>, worn_down:Option<NerveStateDef>, broken:Option<NerveStateDef>, unfed:Vec<ConditionId>, unrested:Vec<ConditionId>,
     stale_per_repeat:u16, fresh_days:u8, stale_floor:u16, company_from:i16, company_bonus:u16, comfort_step:u16, town_comfort:u8, feast_bonus:u16, practice_per_hour:u16,
     daylight:(u16,u16), clear_eases:u16, rain_indoors:u16, fog_danger:u16, lifestyle_fade_days:u16,
     relax_from:u16, urge_per_stress:u16, evening_from:u16, evening_urge:u16, session_hours:u8, daily_minutes:u16, travel_from:u16,
-    outing_notice_minutes:u16, outing_window_minutes:u16, spar_below:u16 });
+    outing_notice_minutes:u16, outing_window_minutes:u16, spar_below:u16, returns_days:u8 });
 impl LeisureDef {
     /// What `cause` puts on someone before their own stats scale it; nothing for a cause the pack does not weigh.
     pub fn strain_of(&self,cause:crate::stats::StressCause)->u16 { self.strain.iter().find(|(known,_)|*known==cause).map_or(0,|(_,amount)|*amount) }

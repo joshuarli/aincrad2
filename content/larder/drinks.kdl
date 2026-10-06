@@ -1,0 +1,330 @@
+// Imported from content cards.
+// The drinks of no floor, each with how it is made.
+
+world {
+    item "Warm Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 5
+        sell-price 1
+    }
+
+    drink "Warm Milk" {
+        kind "soft"
+        strength 0
+        describe "A mug of milk heated until a skin forms. Inns hand it to children without being asked and to adults who ask quietly."
+    }
+
+    recipe "warm-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Warm Milk" qty=1
+        difficulty 0
+        minutes 10
+        ingredient "Milk" 1
+    }
+
+    item "Pressed Fruit Juice" {
+        rarity "common"
+        kind "drink"
+        buy-price 8
+        sell-price 2
+    }
+
+    drink "Pressed Fruit Juice" {
+        kind "soft"
+        strength 0
+        describe "Whatever fruit the floor has, crushed in a cloth and wrung into a jug. Cloudy, sharp, and finished before anyone thinks to save some."
+    }
+
+    recipe "pressed-fruit" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Pressed Fruit Juice" qty=1
+        difficulty 10
+        minutes 10
+        ingredient-of "fruit" 3
+    }
+
+    item "Green Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 8
+        sell-price 2
+    }
+
+    drink "Green Tea" {
+        kind "soft"
+        strength 0
+        describe "Leaf steeped briefly in water just off the boil and poured before it darkens. Thin, grassy, and close enough to the tea of home that people go quiet over it."
+    }
+
+    recipe "green-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Green Tea" qty=1
+        difficulty 20
+        minutes 10
+        ingredient "Tea Leaf" 1
+    }
+
+    item "Strong Black Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 10
+        sell-price 2
+    }
+
+    drink "Strong Black Tea" {
+        kind "stimulant"
+        strength 0
+        describe "Leaf stewed in the pot until the spoon nearly stands in it. It wakes a night watch as well as coffee does for two thirds of the price."
+    }
+
+    recipe "black-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Strong Black Tea" qty=1
+        difficulty 10
+        minutes 10
+        ingredient "Tea Leaf" 2
+    }
+
+    item "Coffee" {
+        rarity "common"
+        kind "drink"
+        buy-price 15
+        sell-price 3
+    }
+
+    drink "Coffee" {
+        kind "stimulant"
+        strength 0
+        describe "Ground beans boiled in a long-handled pot and poured off the grounds. Black and bitter, and the first thing half the front line pays for each morning."
+    }
+
+    recipe "coffee" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Coffee" qty=1
+        difficulty 20
+        minutes 10
+        ingredient "Coffee Beans" 1
+    }
+
+    item "Milk Coffee" {
+        rarity "common"
+        kind "drink"
+        buy-price 18
+        sell-price 4
+    }
+
+    drink "Milk Coffee" {
+        kind "stimulant"
+        strength 0
+        describe "Coffee cut by half with hot milk and sweetened. It is how people who never liked coffee end up unable to start a day without it."
+    }
+
+    recipe "milk-coffee" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Milk Coffee" qty=1
+        difficulty 30
+        minutes 10
+        ingredient "Coffee Beans" 1
+        ingredient "Milk" 1
+        ingredient "Sugar" 1
+    }
+
+    item "Chilled Barley Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 6
+        sell-price 1
+    }
+
+    drink "Chilled Barley Tea" {
+        kind "soft"
+        strength 0
+        describe "Barley roasted dark in a dry pan, boiled, strained and stood in a well bucket till cold. It tastes of toast and of every summer anyone here remembers."
+    }
+
+    recipe "chilled-barley-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Chilled Barley Tea" qty=1
+        difficulty 20
+        minutes 10
+        ingredient "Barley" 1
+    }
+
+    item "Small Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 4
+        sell-price 1
+    }
+
+    drink "Small Beer" {
+        kind "ale"
+        strength 100
+        describe "A thin second brewing drawn off the same grain as the ale. Weak enough to drink at noon and go back to work."
+    }
+
+    recipe "small-beer" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Small Beer" qty=1
+        difficulty 40
+        minutes 60
+        ingredient "Barley" 2
+        ingredient "Hops" 1
+        ingredient "Leaven" 1
+        batch-days 2
+        needs-cask #true
+        in-book "Small Beer and Better"
+    }
+
+    item "Barley Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 12
+        sell-price 3
+    }
+
+    drink "Barley Ale" {
+        kind "ale"
+        strength 250
+        describe "Brown ale from malted barley, a little sweet, flat by the bottom of the mug. This is what a tavern means when it says ale and nothing more."
+    }
+
+    recipe "barley-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Barley Ale" qty=1
+        difficulty 90
+        minutes 60
+        ingredient "Barley" 4
+        ingredient "Hops" 1
+        ingredient "Leaven" 1
+        batch-days 4
+        needs-cask #true
+        in-book "Small Beer and Better"
+    }
+
+    item "Rough Cider" {
+        rarity "common"
+        kind "drink"
+        buy-price 12
+        sell-price 3
+    }
+
+    drink "Rough Cider" {
+        kind "cider"
+        strength 300
+        describe "Fruit pressed and left to work in the cask with nothing added but a little leaven. Sour at the back of the throat and stronger than it tastes."
+    }
+
+    recipe "rough-cider" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Rough Cider" qty=1
+        difficulty 100
+        minutes 60
+        ingredient-of "fruit" 6
+        ingredient "Leaven" 1
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Small Beer and Better"
+    }
+
+    item "Table Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 40
+        sell-price 10
+    }
+
+    drink "Table Wine" {
+        kind "wine"
+        strength 400
+        describe "A thin red made from any dark fruit that could be had, sugared to help it along. A season in the cask improves it; most is drunk within the month."
+    }
+
+    recipe "table-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Table Wine" qty=1
+        difficulty 150
+        minutes 60
+        ingredient-of "fruit" 8
+        ingredient "Sugar" 1
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Small Beer and Better"
+    }
+
+    drink "Herbal Draught" {
+        kind "draught"
+        strength 0
+        heals 150
+        describe "Green herbs bruised, simmered down and run through the still into a stoppered vial. It closes a shallow wound in a breath and tastes like a hedge."
+    }
+
+    recipe "herbal-draught" {
+        craft "mixing"
+        station "still"
+        tier "common"
+        makes "Herbal Draught" qty=1
+        difficulty 80
+        minutes 60
+        ingredient-of "greens" 3
+        in-book "Small Beer and Better"
+    }
+
+    item "Strong Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 300
+        buy-price 110
+        sell-price 27
+    }
+
+    drink "Strong Draught" {
+        kind "draught"
+        strength 0
+        heals 300
+        describe "The herbal draught run through the still a second time and left two days to settle, so that one vial does the work of two. Carried where a single swallow has to be enough."
+    }
+
+    recipe "strong-draught" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Strong Draught" qty=1
+        difficulty 280
+        minutes 60
+        ingredient-of "greens" 6
+        ingredient "Sugar" 1
+        batch-days 2
+        in-book "Small Beer and Better"
+    }
+}
+
+battle {
+    item "strong-draught" ability="drink-draught" mirrors-item="Strong Draught"
+}

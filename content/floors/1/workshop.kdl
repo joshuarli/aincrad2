@@ -1,0 +1,892 @@
+// Imported from content cards.
+// What is made on floor 1: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Boar Hide" {
+        stock "hide"
+        worth 1
+    }
+
+    material "Wolf Fang" {
+        stock "bone"
+        worth 1
+    }
+
+    material "Kobold Iron" {
+        stock "metal"
+        worth 4
+    }
+
+    material "Wolf Pelt" {
+        stock "hide"
+        worth 2
+    }
+
+    material "Burrower Hide" {
+        stock "hide"
+        worth 3
+    }
+
+    material "Wasp Chitin" {
+        stock "bone"
+        worth 2
+    }
+
+    material "Nepent Stalk" {
+        stock "wood"
+        worth 2
+    }
+
+    material "Nepent Vine" {
+        stock "fibre"
+        worth 1
+    }
+
+    material "Sawn Timber" {
+        stock "wood"
+        worth 1
+    }
+
+    material "Bolt of Cloth" {
+        stock "fibre"
+        worth 1
+    }
+
+    key "Hollow Amber" {
+        describe "A thumb-sized bead of clear yellow resin from the old roots under the Hidden Hollow, turned up now and then where the burrowers have dug. It takes a polish like glass and gives a little under a blow."
+        from how="find" id="Hidden Hollow"
+        chance 60
+    }
+
+    key "Nepent Ovule" {
+        describe "The pale seed-bulb that swells under a flowering nepent's bloom. Cut the bloom and it bursts, so the hunter has to kill the plant through the stalk and leave the easiest target on it alone."
+        from how="drop" id="Flowering Nepent"
+        harvest part="bloom" state="intact"
+        chance 200
+    }
+
+    item "Alpha Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Alpha Fang" {
+        describe "The upper canine of the largest wolf in a hill pack, twice the length of any other. A blow to the skull splits it at the root, so the animal must be brought down by the body while its jaws are still free."
+        from how="drop" id="Hill Wolf"
+        harvest part="head" state="intact"
+        chance 80
+    }
+
+    item "Queen's Sting" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Queen's Sting" {
+        describe "A black barb as long as a hand, carried by perhaps one thornback wasp in twenty-five. It sits in the abdomen, which is the broadest thing on the wasp to hit, and any real wound there crushes it."
+        from how="drop" id="Thornback Wasp"
+        harvest part="abdomen" state="intact"
+        chance 40
+    }
+
+    item "Sentinel's Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sentinel's Plate" {
+        describe "The breast of a kobold sentinel's armour, taken off whole. It comes away sound only if the fight never got through to the body beneath, which means killing a creature that stands behind its plate by the head or the limbs."
+        from how="drop" id="Ruin Kobold Sentinel"
+        harvest part="torso" state="intact"
+        chance 150
+    }
+
+    item "Burrower's Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Burrower's Claw" {
+        describe "The great digging claw of a warren burrower with the knuckle still on it. It has to be cut off clean at the forelimb; one that was only beaten until it stopped working is splintered to the root."
+        from how="drop" id="Warren Burrower"
+        harvest part="right-digger" state="severed"
+        chance 160
+    }
+
+    key "Lord's Tail Spine" {
+        describe "The bone spike from the end of Illfang's tail. It is left on the chamber floor only when a raid broke the tail before he fell, and every blow spent on the tail is one his body did not take."
+        from how="boss-part" id="Illfang the Kobold Lord"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    item "The Old King's Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "The Old King's Scale" {
+        describe "One scale from the Old King of the Mere, broad as a saucer and the colour of old brass. Whoever lands him gets a single scale fit to work; the others shed on the bank and crumble."
+        from how="fish" id="The Mere"
+        chance 1000
+    }
+
+    item "Amber-Set Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 38
+        per-plus 4
+        max-plus 8
+        durability 110
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-amber-set-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Amber-Set Rapier" qty=1
+        difficulty 520
+        minutes 240
+        fuel "metal" 22
+        fuel "hide" 2
+        key "Hollow Amber" 1
+        in-book "The Hollow Notebook"
+    }
+
+    item "Hollow Charm" {
+        rarity "rare"
+        kind "armor"
+        defense 6
+        durability 90
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hollow-charm" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hollow Charm" qty=1
+        difficulty 430
+        minutes 180
+        fuel "metal" 21
+        key "Hollow Amber" 1
+        in-book "The Hollow Notebook"
+    }
+
+    item "Fang-Edged Falchion" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 38
+        per-plus 4
+        max-plus 8
+        durability 130
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fang-edged-falchion" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Fang-Edged Falchion" qty=1
+        difficulty 480
+        minutes 260
+        fuel "metal" 20
+        fuel "bone" 4
+        part "grip" 1
+        key "Alpha Fang" 1
+        in-book "Kobold Ironwork"
+    }
+
+    item "Stinger" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 38
+        per-plus 4
+        max-plus 8
+        durability 120
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stinger" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Stinger" qty=1
+        difficulty 460
+        minutes 220
+        fuel "metal" 18
+        part "haft" 1
+        key "Queen's Sting" 1
+        in-book "Kobold Ironwork"
+    }
+
+    item "Sentinel Coat" {
+        rarity "rare"
+        kind "armor"
+        defense 18
+        durability 150
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sentinel-coat" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Sentinel Coat" qty=1
+        difficulty 540
+        minutes 330
+        fuel "hide" 30
+        fuel "fibre" 6
+        part "fittings" 2
+        key "Sentinel's Plate" 1
+        in-book "On the Curing of Hides"
+    }
+
+    item "Burrower Gauntlets" {
+        rarity "rare"
+        kind "armor"
+        defense 15
+        durability 110
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-burrower-gauntlets" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Burrower Gauntlets" qty=1
+        difficulty 440
+        minutes 200
+        fuel "hide" 24
+        key "Burrower's Claw" 1
+        in-book "On the Curing of Hides"
+    }
+
+    item "Sap-Cured Wading Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 38
+        per-plus 4
+        max-plus 8
+        durability 150
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wading-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Sap-Cured Wading Staff" qty=1
+        difficulty 410
+        minutes 190
+        fuel "wood" 18
+        part "fittings" 1
+        key "Nepent Ovule" 1
+        in-book "Lake and Pan"
+    }
+
+    item "Kingscale Mail" {
+        rarity "epic"
+        kind "armor"
+        defense 21
+        durability 170
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kingscale-mail" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Kingscale Mail" qty=1
+        difficulty 640
+        minutes 540
+        fuel "metal" 44
+        fuel "hide" 6
+        part "fittings" 2
+        key "The Old King's Scale" 1
+        key "Sentinel's Plate" 1
+        in-book "The Lord's Armory"
+    }
+
+    item "The Lord's Edge" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 46
+        per-plus 4
+        max-plus 10
+        durability 180
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-the-lords-edge" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "The Lord's Edge" qty=1
+        difficulty 620
+        minutes 480
+        fuel "metal" 30
+        fuel "bone" 2
+        part "grip" 1
+        key "Lord's Tail Spine" 1
+        key "Hollow Amber" 1
+        in-book "The Lord's Armory"
+    }
+
+    item "Kobold-Iron Sword" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sword"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 150
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kobold-iron-sword" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kobold-Iron Sword" qty=1
+        difficulty 240
+        minutes 150
+        fuel "metal" 15
+        part "grip" 1
+        in-book "Kobold Ironwork"
+    }
+
+    item "Kobold-Iron Scimitar" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 145
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kobold-iron-scimitar" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kobold-Iron Scimitar" qty=1
+        difficulty 250
+        minutes 150
+        fuel "metal" 14
+        part "grip" 1
+        in-book "Kobold Ironwork"
+    }
+
+    item "Kobold-Iron Rapier" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 140
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kobold-iron-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kobold-Iron Rapier" qty=1
+        difficulty 280
+        minutes 170
+        fuel "metal" 13
+        part "grip" 1
+        in-book "Kobold Ironwork"
+    }
+
+    item "Kobold-Iron Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 115
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kobold-iron-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kobold-Iron Spear" qty=1
+        difficulty 220
+        minutes 120
+        fuel "metal" 12
+        part "haft" 1
+        in-book "Kobold Ironwork"
+    }
+
+    item "Kobold-Iron Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 160
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kobold-iron-mace" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Kobold-Iron Mace" qty=1
+        difficulty 230
+        minutes 130
+        fuel "metal" 16
+        part "haft" 1
+        in-book "Kobold Ironwork"
+    }
+
+    item "Trout Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Trout Rod" {
+        kind "rod"
+        grade-shift 1
+        opens "Speckled Char"
+        describe "A two-piece rod of split ash, whipped with waxed cord and ringed with iron. It bends to the butt before it breaks, which is what holds a char when it runs for the stones."
+    }
+
+    recipe "make-trout-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Trout Rod" qty=1
+        difficulty 250
+        minutes 120
+        fuel "wood" 10
+        fuel "fibre" 3
+        part "fittings" 1
+        in-book "The Joiner's Rule"
+    }
+
+    item "Pike Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pike Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Speckled Char"
+        opens "The Millrace Widow"
+        describe "A short stiff rod with a slip of the Old King's scale spliced into the tip, so that the top third springs back where wood alone would snap. It was drawn up by someone who had landed one great fish and wanted the other."
+    }
+
+    recipe "make-pike-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pike Rod" qty=1
+        difficulty 520
+        minutes 240
+        fuel "wood" 16
+        fuel "fibre" 4
+        part "fittings" 1
+        part "grip" 1
+        key "The Old King's Scale" 1
+        in-book "Lake and Pan"
+    }
+
+    item "Boar-Hide Door Curtain" {
+        rarity "common"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Boar-Hide Door Curtain" {
+        kind "curtains"
+        comfort 1
+        describe "A single boar hide, scraped thin and hung on rings across a doorway or a bed alcove. Horunka uses hide where other places use cloth, because the floor has boars and no flax."
+    }
+
+    recipe "make-boar-hide-door-curtain" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Boar-Hide Door Curtain" qty=1
+        difficulty 90
+        minutes 70
+        fuel "hide" 10
+        in-book "Needle and Awl"
+    }
+
+    item "Hide Sling Chairs" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hide Sling Chairs" {
+        kind "chairs"
+        comfort 2
+        describe "Two folding ash frames, each slung with one boar hide for seat and back. West Field's hunters sit in them outside their doors, and they fold flat against the wall afterwards."
+    }
+
+    recipe "make-hide-sling-chairs" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "uncommon"
+        makes "Hide Sling Chairs" qty=1
+        difficulty 230
+        minutes 140
+        fuel "hide" 12
+        part "haft" 4
+        in-book "Needle and Awl"
+    }
+
+    item "Kobold Cresset" {
+        rarity "common"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Kobold Cresset" {
+        kind "lamp"
+        comfort 1
+        describe "An iron fire-basket on a wall bracket, copied from the ones that light the labyrinth's corridors. It burns anything, throws more light than a lamp and blackens the wall above it."
+    }
+
+    recipe "make-kobold-cresset" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Kobold Cresset" qty=1
+        difficulty 130
+        minutes 80
+        fuel "metal" 9
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-recruit-s-practice-blade" {
+        craft "smithing"
+        station "forge"
+        tier "poor"
+        makes "Recruit's Practice Blade" qty=1
+        difficulty 40
+        minutes 70
+        fuel "metal" 10
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-sword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Sword" qty=1
+        difficulty 120
+        minutes 150
+        fuel "metal" 16
+        part "grip" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Sabre" qty=1
+        difficulty 130
+        minutes 150
+        fuel "metal" 14
+        part "grip" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Rapier" qty=1
+        difficulty 140
+        minutes 160
+        fuel "metal" 12
+        part "grip" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-spear" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Spear" qty=1
+        difficulty 100
+        minutes 90
+        fuel "metal" 10
+        part "haft" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-mace" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Mace" qty=1
+        difficulty 90
+        minutes 110
+        fuel "metal" 14
+        part "haft" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Knife" qty=1
+        difficulty 70
+        minutes 70
+        fuel "metal" 10
+        part "grip" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Hatchet" qty=1
+        difficulty 80
+        minutes 80
+        fuel "metal" 11
+        part "haft" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Greatsword" qty=1
+        difficulty 150
+        minutes 180
+        fuel "metal" 16
+        part "grip" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Greataxe" qty=1
+        difficulty 140
+        minutes 170
+        fuel "metal" 15
+        part "haft" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-ironshod-staff" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Ironshod Staff" qty=1
+        difficulty 60
+        minutes 80
+        fuel "metal" 10
+        part "haft" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-tolbana-iron-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tolbana Iron Halberd" qty=1
+        difficulty 150
+        minutes 170
+        fuel "metal" 13
+        part "haft" 1
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-kobold-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes-part "fittings" qty=3
+        difficulty 150
+        minutes 60
+        fuel "metal" 10
+        in-book "The Apprentice's Hammer"
+    }
+
+    recipe "make-novice-s-traveling-cloak" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Novice's Traveling Cloak" qty=1
+        difficulty 60
+        minutes 90
+        fuel "fibre" 14
+        in-book "Needle and Awl"
+    }
+
+    recipe "make-kobold-hide-vest" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Kobold Hide Vest" qty=1
+        difficulty 240
+        minutes 160
+        fuel "hide" 22
+        part "fittings" 1
+        in-book "Needle and Awl"
+    }
+}
+
+battle {
+    equipment "amber-set-rapier" slot="main-hand" integrity=110 encumbrance=2 tags="able-to-parry" mirrors-item="Amber-Set Rapier" {
+        weapon family="rapier" power=15 channel="pierce" penetration=350 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=6
+    }
+
+    equipment "hollow-charm" slot="arms" integrity=90 encumbrance=0 mirrors-item="Hollow Charm" {
+        armor layer=2 {
+            covers "arm" 200
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    equipment "fang-edged-falchion" slot="main-hand" integrity=130 encumbrance=4 tags="able-to-parry" mirrors-item="Fang-Edged Falchion" {
+        weapon family="curved-sword" power=16 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "stinger" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" mirrors-item="Stinger" {
+        weapon family="war-pick" power=16 channel="pierce" penetration=600 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "sentinel-coat" slot="torso" integrity=150 encumbrance=9 mirrors-item="Sentinel Coat" {
+        armor layer=3 {
+            covers "torso" 850
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 2
+        }
+    }
+
+    equipment "burrower-gauntlets" slot="arms" integrity=110 encumbrance=2 mirrors-item="Burrower Gauntlets" {
+        armor layer=1 {
+            covers "arm" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "wading-staff" slot="main-hand" integrity=150 encumbrance=4 tags="able-to-parry" mirrors-item="Sap-Cured Wading Staff" {
+        weapon family="staff" power=17 channel="blunt" penetration=50 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "kingscale-mail" slot="torso" integrity=170 encumbrance=7 mirrors-item="Kingscale Mail" {
+        armor layer=2 {
+            covers "torso" 900
+            protection "slash" 7
+            protection "pierce" 7
+            protection "blunt" 5
+            protection "fire" 4
+        }
+    }
+
+    equipment "the-lords-edge" slot="main-hand" integrity=180 encumbrance=8 tags="able-to-parry" mirrors-item="The Lord's Edge" {
+        weapon family="greatsword" power=21 channel="slash" penetration=300 reach=1 hands=2 block=5
+    }
+
+    equipment "kobold-iron-sword" slot="main-hand" integrity=150 encumbrance=2 tags="able-to-parry" mirrors-item="Kobold-Iron Sword" {
+        weapon family="sword" power=15 channel="slash" penetration=60 reach=0 hands=1 block=8
+    }
+
+    equipment "kobold-iron-scimitar" slot="main-hand" integrity=145 encumbrance=5 tags="able-to-parry" mirrors-item="Kobold-Iron Scimitar" {
+        weapon family="curved-sword" power=14 channel="slash" penetration=0 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "kobold-iron-rapier" slot="main-hand" integrity=140 encumbrance=5 tags="able-to-parry" mirrors-item="Kobold-Iron Rapier" {
+        weapon family="rapier" power=13 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "kobold-iron-spear" slot="main-hand" integrity=115 encumbrance=10 tags="able-to-parry" mirrors-item="Kobold-Iron Spear" {
+        weapon family="spear" power=16 channel="pierce" penetration=420 reach=1 hands=2 block=5
+    }
+
+    equipment "kobold-iron-mace" slot="main-hand" integrity=160 encumbrance=6 tags="able-to-parry" mirrors-item="Kobold-Iron Mace" {
+        weapon family="mace" power=15 channel="blunt" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+}
+
+text {
+    term "equipment" "amber-set-rapier" "Amber-Set Rapier"
+    term "equipment" "hollow-charm" "Hollow Charm"
+    term "equipment" "fang-edged-falchion" "Fang-Edged Falchion"
+    term "equipment" "stinger" "Stinger"
+    term "equipment" "sentinel-coat" "Sentinel Coat"
+    term "equipment" "burrower-gauntlets" "Burrower Gauntlets"
+    term "equipment" "wading-staff" "Sap-Cured Wading Staff"
+    term "equipment" "kingscale-mail" "Kingscale Mail"
+    term "equipment" "the-lords-edge" "The Lord's Edge"
+    term "equipment" "kobold-iron-sword" "Kobold-Iron Sword"
+    term "equipment" "kobold-iron-scimitar" "Kobold-Iron Scimitar"
+    term "equipment" "kobold-iron-rapier" "Kobold-Iron Rapier"
+    term "equipment" "kobold-iron-spear" "Kobold-Iron Spear"
+    term "equipment" "kobold-iron-mace" "Kobold-Iron Mace"
+}

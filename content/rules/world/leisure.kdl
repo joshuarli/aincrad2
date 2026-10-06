@@ -74,6 +74,8 @@ leisure "rules" {
     outing notice-minutes=30 window-minutes=180
     // A bout is proposed only by someone under this much stress.
     spar-below 40
+    // A pastime had on this many days is one the person returns to.
+    returns-days 3
 }
 
 // A place with a view, found by searching it and worth telling a friend about.
