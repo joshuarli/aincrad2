@@ -6,7 +6,8 @@ Of S2, the crate `a2-story`, Cardinal's reader for the notation
 and tested against the Rust detectors (`crates/analysis/tests/story_differential.rs`).
 No pack carries a program, no chronicle kind in `content/` has a schema, and
 `worldlab` calls none of it. S0 and S3 are plan. This document opens the campaign that follows
-[ENRICHMENT.md](ENRICHMENT.md) and comes before [FRONTIER.md](FRONTIER.md). It gives
+[ENRICHMENT.md](ENRICHMENT.md) and the first milestone of [FRONTIER.md](FRONTIER.md) (three
+longer floors), and comes before the rest of that plan ([DECISIONS.md](DECISIONS.md) D65). It gives
 every chronicle kind a schema (who did what to whom, in named roles and typed fields),
 audits what the chronicle records as the cause of each event, and replaces the Rust
 functions that recognise story shapes with patterns written in content.

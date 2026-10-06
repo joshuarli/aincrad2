@@ -118,10 +118,15 @@ when Lind did not come back from the Irrational Cube
 ## 2. Order
 
 ```
-enrichment ──► the owner ──► F0 ─────► F1–F4 ───────────► F5 ─────► F6, F7 ──► F8 ──────► F9
-E0–E9 on       reads         floors    companies, builds,  floors    roles,     floors     telling
-floor 1                      1 to 3    the raid, guilds    4 to 6    markets    7 to 10
+enrichment ──► the owner ──► F0 ─────► story ──────► F1–F4 ───────────► F5 ─────► F6, F7 ──► F8 ──────► F9
+E0–E9 on       reads         floors    STORY.md      companies, builds,  floors    roles,     floors     telling
+floor 1                      1 to 3                  the raid, guilds    4 to 6    markets    7 to 10
 ```
+
+F0 is built before the story campaign and the rest of this plan after it
+([DECISIONS.md](DECISIONS.md) D65). The content expansion is imported whole when it
+arrives, all ten floors and the shared parts; `pack.kdl` lists floors 1 to 3 until the
+later stages pass.
 
 The enrichment campaign is finished on the first floor as it stands. Then the owner
 reads the HTML history. That review is a stopping point: this plan begins after it
@@ -526,7 +531,7 @@ Proposals for the gates, to be settled from measurement (decision 3):
 | Gate | Today | Proposed |
 |---|---|---|
 | Speed | a 100-player run to first clear or 365 days under 5 s | counted per player-day, since runs now differ by a factor of twenty: under 2 ms a player-day in a native release run (about 1.6 today), and the last fifty days of a run no dearer per player-day than the first fifty by more than a fifth. In wall time: a stage-one batch under 10 minutes, a long batch under 25, any run to the day cap under 4. Time per player-day is reported by floor at every milestone and explained when it rises by more than a tenth |
-| Memory | under 64 KB of state a player, chronicle apart | unchanged at the peak, with ten floors of packs charged; and state must not grow by more than 32 B a player a day after day 60, which means everything in state that now grows with run length (the daily persistence vector, propagation records, story matches, closed commitments, edges to the dead) is bounded or moved to the chronicle |
+| Memory | under 128 KB of state a player, chronicle apart (raised from 64 when floor-1 worlds grew longer; D65) | two gates in place of one: standing state under 96 KB a player at the peak with ten floors of packs charged, and state must not grow by more than 32 B a player a day after day 60, which means everything in state that now grows with run length (the daily persistence vector, propagation records, story matches, closed commitments, edges to the dead) is bounded or moved to the chronicle |
 | Chronicle | under 2 KB a player a sim-day | under 1 KB a player a sim-day over a whole run, which holds a long run to about 50 MB. If that cannot be met by weights and templates, the compaction of old low-significance events that [ROADMAP.md](ROADMAP.md) keeps for the full castle moves forward to F5 |
 | History report | one HTML file | a tab a floor, each tab its own part loaded when opened, and a part for people: no part over 15 MB, the index under 2 MB, the whole under 150 MB. A reader opens the floor they want and never waits for the other nine |
 | Day cap | 365 | 365, with a first floor that has stood uncleared for 120 days, or a later one for 75, ending the run as stalled |
@@ -1270,7 +1275,7 @@ every id that exists on all ten floors, and asks for:
 |---|---|---|
 | `shared-shelf` | the apothecary: remedies of nine kinds, field tools, what they are made from, their conditions, packs, furnishings that hold things, the books for all of it | 55 to 75 |
 | `shared-builds` | weapon and support skills, their build nodes, what each temperament likes to do, traits the first request left out (holding drink, what happened to a person, fears tied to creatures and ground), the five Legend Braves | 75 to 95 |
-| `shared-techniques` | techniques to bring every weapon type to twelve named ones, and the bare hand to ten | 116 |
+| `shared-techniques` | techniques to bring every weapon type to twelve named ones, and the bare hand to ten; a master's ultimate for each type | 131 |
 | `floor-01` and `floor-01-bestiary` | only what floor 1 lacks: its eight levels, rooms, traps, kits, markets, manuals, its own remedies, the ground of each place, and a field boss | 60 to 80 |
 | `floor-02` to `floor-10` | the whole life of the floor, as floor 1 has it, amended by what floor 1 taught; and the frontier's kinds | 180 to 240 each |
 | `floor-02-bestiary` to `floor-10-bestiary` | the floor's twelve creatures and its boss rewritten in the first pack's card kinds, ids kept, with the field boss written as a boss | 40 to 55 each |
