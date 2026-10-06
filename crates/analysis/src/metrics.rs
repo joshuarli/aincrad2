@@ -146,11 +146,16 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     }
     // What the living hold at the end: how full their memory is, and of what.
     let living:Vec<_>=world.players.iter().filter(|player|player.is_alive()).collect();
-    if let Some(value)=percentile(&living.iter().map(|player|player.beliefs.len() as u32).collect::<Vec<_>>(),50) {values.insert("beliefs.living_p50".into(),i64::from(value));}
+    for share in [50,90,99] {if let Some(value)=percentile(&living.iter().map(|player|player.beliefs.len() as u32).collect::<Vec<_>>(),share) {values.insert(format!("beliefs.living_p{share}"),i64::from(value));}}
     if !living.is_empty() {
         values.insert("beliefs.living_max".into(),living.iter().map(|player|player.beliefs.len() as i64).max().unwrap_or(0));
         values.insert("beliefs.at_limit_permille".into(),mul_div(living.iter().filter(|player|player.beliefs.len()>=world.belief_limit(player.id)).count() as i64,1000,living.len() as i64));
-        for kind in &content.facts {values.insert(format!("beliefs.kind.{}",kind.name),living.iter().map(|player|player.beliefs.iter().filter(|belief|belief.key.kind==kind.id).count() as i64).sum());}
+        for kind in &content.facts {
+            let held=|player:&&a2_sim::Player|player.beliefs.iter().filter(|belief|belief.key.kind==kind.id).count() as i64;
+            values.insert(format!("beliefs.kind.{}",kind.name),living.iter().map(held).sum());
+            // The most of the kind any one of them holds, against its cap.
+            values.insert(format!("beliefs.kind_most.{}",kind.name),living.iter().map(held).max().unwrap_or(0));
+        }
     }
     let chronicle_bytes = postcard::to_allocvec(&world.chronicle).expect("chronicle serializes").len() as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);

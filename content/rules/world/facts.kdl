@@ -7,7 +7,7 @@ fact "location-exists" {
     secrecy 200
     news 300
     floor 100
-    cap 40
+    cap 16
     decay-per-day 0
     price 40
     lie-allowed #true
@@ -21,7 +21,7 @@ fact "route" {
     secrecy 300
     news 400
     floor 100
-    cap 40
+    cap 16
     decay-per-day 0
     price 60
     lie-allowed #true
@@ -63,7 +63,7 @@ fact "quest-available" {
     secrecy 200
     news 500
     floor 100
-    cap 40
+    cap 16
     decay-per-day 0
     price 40
     lie-allowed #true
@@ -91,7 +91,7 @@ fact "market-price" {
     secrecy 100
     news 200
     floor 100
-    cap 40
+    cap 16
     decay-per-day 50
     price 20
     lie-allowed #true
@@ -105,7 +105,7 @@ fact "boss-pattern" {
     secrecy 300
     news 900
     floor 100
-    cap 40
+    cap 16
     decay-per-day 5
     price 120
     lie-allowed #false
@@ -119,7 +119,7 @@ fact "boss-strength" {
     secrecy 100
     news 800
     floor 100
-    cap 40
+    cap 16
     decay-per-day 5
     price 80
     lie-allowed #false
@@ -133,7 +133,7 @@ fact "raid-meeting" {
     secrecy 0
     news 1000
     floor 100
-    cap 40
+    cap 8
     decay-per-day 100
     price 0
     lie-allowed #false
@@ -147,7 +147,7 @@ fact "raid-organizer" {
     secrecy 0
     news 900
     floor 100
-    cap 40
+    cap 8
     decay-per-day 100
     price 0
     lie-allowed #false
