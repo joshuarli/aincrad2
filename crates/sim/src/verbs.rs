@@ -164,6 +164,7 @@ impl World {
             self.storylet_cooldowns.insert((id,cast),SimTime(self.time.0.checked_add(u32::from(cooldown)).expect("time fits")));
             let actors:Vec<_>=offer.cast.to_vec();let actor=actors[0];
             let event=self.record(ChronicleName::StoryletOffer,actors.clone(),self.players[actor.index()].body.location,None,None,i32::from(id.0));
+            crate::world::room_for_one(&mut self.stories);
             self.stories.push(StoryMatch {storylet:id,time:self.time,actors,event});
         }
     }
