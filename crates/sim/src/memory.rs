@@ -401,7 +401,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         hp_base: _, hp_per_level: _, xp_per_level: _, fled_xp_share: _,
         discovery_xp: _, xp_danger, party_xp,
         hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _,
-        rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, repair_minutes: _,
+        rest_fatigue_per_hour: _, rest_full_hp_minutes: _, explore_minutes: _, repair_minutes: _,
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
@@ -645,7 +645,7 @@ fn leisure_def_backing(value: &a2_content::LeisureDef) -> u64 {
         stale_per_repeat: _, fresh_days: _, stale_floor: _, company_from: _, company_bonus: _, comfort_step: _, town_comfort: _, feast_bonus: _, practice_per_hour: _,
         daylight: _, clear_eases: _, rain_indoors: _, fog_danger: _, lifestyle_fade_days: _,
         relax_from: _, urge_per_stress: _, evening_from: _, evening_urge: _, session_hours: _, daily_minutes: _, travel_from: _, walk_minutes: _,
-        outing_notice_minutes: _, outing_window_minutes: _, spar_below: _, returns_days: _,
+        outing_notice_minutes: _, outing_window_minutes: _, spar_below: _, returns_days: _, day: _,
     } = value;
     vec_backing(strain) + vec_backing(daily) + vec_backing(unfed) + vec_backing(unrested)
 }

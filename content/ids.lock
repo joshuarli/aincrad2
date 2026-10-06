@@ -99,6 +99,9 @@ dwelling "Miller's Rest" 6
 dwelling "The Chandler's Shop" 7
 dwelling "The Old Forge" 8
 dwelling "Hollow Farm" 9
+dwelling "The Lamplighters' Hall" 10
+dwelling "The Woodcutters' Bunkhouse" 11
+dwelling "The Carters' Yard" 12
 item "Boar Hide" 23
 item "Wolf Fang" 24
 item "Nepent Ovule" 25
@@ -208,18 +211,18 @@ chest "warrens-forge-niche" 4
 chest "den-drowned-shelf" 5
 chest "den-web-sack" 6
 chest "depths-armour-stand" 7
-dwelling "The Lamp Room" 10
-dwelling "The Scribe's Spare Room" 11
-dwelling "The Carter's Loft" 12
-dwelling "The Well Court House" 13
-dwelling "The Commons Gallery House" 14
-dwelling "The Moss Loft" 15
-dwelling "The Forester's Spare Room" 16
-dwelling "The Brookside House" 17
-dwelling "The Roofer's Loft" 18
-dwelling "The Watch Stair Room" 19
-dwelling "The Ashpit Garret" 20
-dwelling "The Tower Lane House" 21
+dwelling "The Lamp Room" 13
+dwelling "The Scribe's Spare Room" 14
+dwelling "The Carter's Loft" 15
+dwelling "The Well Court House" 16
+dwelling "The Commons Gallery House" 17
+dwelling "The Moss Loft" 18
+dwelling "The Forester's Spare Room" 19
+dwelling "The Brookside House" 20
+dwelling "The Roofer's Loft" 21
+dwelling "The Watch Stair Room" 22
+dwelling "The Ashpit Garret" 23
+dwelling "The Tower Lane House" 24
 quest "Secret Medicine of the Forest" 0
 vista "The Beacon Stone" 0
 vista "The Rim" 1

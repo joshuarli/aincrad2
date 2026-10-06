@@ -310,7 +310,8 @@ mod tests {
         // The first floor is played as it is: no chain of levels, no field boss, and twelve more places to live.
         assert!(world.labyrinth(1).is_none() && world.bosses.iter().all(|def| def.name != "Rusk the Chain Captain"));
         let beds = |floor: u8| world.dwellings.iter().filter(|def| world.floors[usize::from(floor) - 1].locations.contains(&def.location)).map(|def| u32::from(def.beds)).sum::<u32>();
-        assert_eq!((beds(1), beds(2), beds(3)), (26 + 40, 24 + 42, 24 + 42));
+        // Each floor's own dwellings, and the beds the request counts beside them.
+        assert_eq!((beds(1), beds(2), beds(3)), (106 + 40, 24 + 42, 24 + 42));
         for (floor, name, first, last, room, field_boss, lord, den) in [
             (2, "Lapis Labyrinth", "Lapis Labyrinth", "Throne Approach", "Taurus Throne", "Bullbous Bow", "Asterius The Taurus King", "Bullbous Den"),
             (3, "Mist Labyrinth", "Mist Labyrinth", "Sanctum Stair", "Treant Sanctum", "Nephila Regina", "Nerius The Evil Treant", "Queen Spider Cave"),

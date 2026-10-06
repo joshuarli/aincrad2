@@ -19,7 +19,6 @@ const LAMP:ItemKindId=ItemKindId(2);
 /// let whole and a comfortable loft, under rules of the tests' own.
 fn content()->Content {
     let mut content=pack();
-    content.tuning.inn_stay_minutes=720;
     let place=|raw:u16,name:&str,rung,rent:u32,beds,comfort,features:&[DwellingFeature],furnish_slots|DwellingDef {id:DwellingId(raw),name:name.into(),location:LocationId(0),rung,rent_weekly:Some(rent),price:None,beds,comfort,features:features.to_vec(),furnish_slots,describe:String::new(),drawback:String::new()};
     content.dwellings=vec![place(0,"Dormitory",DwellingRung::LetRoom,30,6,1,&[],1),place(1,"Garret",DwellingRung::LetRoom,150,1,1,&[],1),place(2,"Forge",DwellingRung::Lease,600,2,2,&[DwellingFeature::Forge],2),place(3,"Loft",DwellingRung::LetRoom,420,2,3,&[DwellingFeature::Bath],2)];
     for (raw,name,kind) in [(0,"Sword",ItemKind::Weapon),(1,"Chest",ItemKind::Furnishing),(2,"Lamp",ItemKind::Furnishing)] {
@@ -35,12 +34,13 @@ fn content()->Content {
     };
     content
 }
-/// Someone standing in the town with `col`, seeing every place free at its own rent.
+/// Someone standing in the town with `col`, a bunk there paid for tonight, seeing every
+/// place free at its own rent.
 fn townsperson(content:&Content,col:u32)->Observation {
     let mut actor=view();
     actor.me.col=col;
     actor.here.inn=Some(InnQuote {fee:0,minutes:300});
-    actor.here.life.housing.beds=vec![BedQuote {bed:Lodging::Rough,fee:0,comfort:0},BedQuote {bed:Lodging::Bunk,fee:10,comfort:2},BedQuote {bed:Lodging::Room,fee:30,comfort:4}];
+    actor.here.life.housing.beds=vec![BedQuote {bed:Lodging::Rough,fee:0,comfort:0},BedQuote {bed:Lodging::Bunk,fee:0,comfort:2},BedQuote {bed:Lodging::Room,fee:30,comfort:4}];
     actor.here.life.housing.dwellings=content.dwellings.iter().map(|def|{let rent=def.rent_weekly.unwrap();DwellingQuote {dwelling:def.id,tenants:Vec::new(),vacant:def.beds,open:true,due:rent,weekly:rent,left:Vec::new()}}).collect();
     actor
 }
@@ -67,6 +67,7 @@ fn set_trait(actor:&mut Observation,kind:u16,value:i32) {
 fn a_bed_away_from_home_is_the_best_the_purse_can_keep_up() {
     let mut content=content();
     let mut actor=townsperson(&content,5);
+    actor.here.life.housing.beds[1].fee=10;
     let chosen=|actor:&Observation,content:&mut Content|lodging(&subjective(actor,content),content);
     assert_eq!(chosen(&actor,&mut content),Lodging::Rough,"no bunk for someone who cannot pay for one");
     actor.me.col=10;
@@ -113,11 +114,9 @@ fn the_door_taken_is_the_cheapest_the_purse_covers_that_suits_who_the_person_is(
     let mut shut=friendly.clone();
     for quote in &mut shut.here.life.housing.dwellings {quote.open=false;}
     assert!(acts(&shut,&content).is_empty());
-    // Nor is one in a town they have not paid to sleep in, or whose stay has run out.
-    friendly.here.inn=Some(InnQuote {fee:10,minutes:720});
+    // Nor is one in a town where they have no bed paid for tonight.
+    friendly.here.inn=Some(InnQuote {fee:10,minutes:720});friendly.here.life.housing.beds[1].fee=10;
     assert!(acts(&friendly,&content).is_empty());
-    friendly.here.inn=Some(InnQuote {fee:0,minutes:720});
-    assert!(acts(&friendly,&content).is_empty(),"a bed that costs nothing because it is the ground is not a stay");
 }
 
 #[test]
@@ -135,9 +134,6 @@ fn someone_at_home_goes_to_bed_there_and_names_the_friend_they_like_best() {
     let content=content();
     let mut actor=at_home(&content,LOFT,2_000);
     assert!(offered(&actor,&content).is_empty(),"rested, housed and alone, a home asks nothing");
-    actor.me.fatigue=400;
-    assert_eq!(offered(&actor,&content),[Candidate {score:BED,acts:Vec::new(),action:Some(Action::Rest {hours:6})}]);
-    actor.me.fatigue=0;
     // An heir is a friend liked well enough, the best liked of them, and is named once.
     befriend(&mut actor,PlayerId(5),399);
     assert!(acts(&actor,&content).is_empty());
@@ -148,6 +144,124 @@ fn someone_at_home_goes_to_bed_there_and_names_the_friend_they_like_best() {
     // Someone with no home has nothing to leave.
     let mut homeless=townsperson(&content,0);befriend(&mut homeless,FRIEND,600);
     assert!(acts(&homeless,&content).is_empty());
+}
+
+/// The same town under the rules a shipped pack has: a bunk costs ten and a room thirty,
+/// bread is four on a shelf, an ordinary person needs a comfort of three and sleeps badly
+/// two short of it, three days of two meals and a bunk are kept back, and the night runs
+/// from eleven to six. The garret here is as good a night as a bunk.
+fn shaped()->Content {
+    let mut content=content();
+    content.locations[0].inn_price=10;
+    content.tuning.fatigue_penalty_at=700;
+    content.household.comfort_need=3;content.household.badly_short=2;
+    content.dwellings[GARRET.index()].comfort=2;
+    content.items.push(ItemKindDef {id:BREAD,name:"Bread".into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None});
+    content.leisure.day=a2_content::DayDef {wake:360,night_from:1380,late_per_level:0,night_urge:3000,work_urge:0,keep_days:3,meals_a_day:2};
+    content
+}
+const BREAD:ItemKindId=ItemKindId(3);
+/// Someone in that town who sees its bread on a shelf, at ten in the morning.
+fn shopper(content:&Content,col:u32)->Observation {
+    let mut actor=townsperson(content,col);
+    actor.here.vendors=vec![a2_protocol::VendorStatus {vendor:VendorId(0),stock:vec![a2_protocol::VendorStock {kind:BREAD,buy_price:4,sell_price:1}],buyback:Vec::new(),services:Vec::new()}];
+    actor.time.minute_of_day=600;
+    actor
+}
+
+#[test]
+fn food_comes_before_a_bed_and_nobody_takes_a_door_they_would_sleep_worse_behind_unless_they_are_hard_up() {
+    let mut content=shaped();
+    let chosen=|actor:&Observation,content:&mut Content|lodging(&subjective(actor,content),content);
+    // A bunk is ten and a day's bread eight.
+    let unpaid=|col:u32|{let mut actor=shopper(&content,col);actor.here.life.housing.beds[1].fee=10;actor};
+    assert_eq!((chosen(&unpaid(17),&mut content.clone()),chosen(&unpaid(18),&mut content.clone())),(Lodging::Rough,Lodging::Bunk),"a bunk that would leave nothing to eat on is not taken");
+    // The dormitory is a bad night to most people and a bunk is not: someone who can keep up a bunk stays in it.
+    assert!(acts(&shopper(&content,300),&content).is_empty());
+    // Hard up (under three days of bunk and bread, fifty-four), a door cheaper by the week than the bunks is taken once its week and a day's bread are covered.
+    assert_eq!((acts(&shopper(&content,37),&content),acts(&shopper(&content,38),&content),acts(&shopper(&content,53),&content),acts(&shopper(&content,54),&content)),
+        (Vec::new(),vec![vec![Act::Rent {dwelling:DORMITORY}]],vec![vec![Act::Rent {dwelling:DORMITORY}]],Vec::new()));
+    // A door dearer than a week of bunks (seventy) wants the rest of three weeks of the difference in hand: the garret, 150 + 8 + 2 x 80.
+    let mut bold=shopper(&content,317);set_trait(&mut bold,0,800);
+    assert!(acts(&bold,&content).is_empty());
+    bold.me.col=318;
+    assert_eq!(acts(&bold,&content),[vec![Act::Rent {dwelling:GARRET}]]);
+    // Someone who would lie down out of doors tonight looks for a door too, and any door is better than the ground.
+    let mut out=shopper(&content,45);
+    out.here.inn=Some(InnQuote {fee:40,minutes:720});
+    out.here.life.housing.beds[1].fee=40;
+    assert_eq!((chosen(&out,&mut content),acts(&out,&content)),(Lodging::Rough,vec![vec![Act::Rent {dwelling:DORMITORY}]]));
+    // Someone who travels light sleeps as well in the dormitory as in a bunk, and takes the cheaper.
+    let mut light=shopper(&content,400);
+    content.traits.push(a2_content::TraitDef {family:a2_content::TraitFamily::Gift,levels:vec!["Travels light".into();2],modifiers:vec![a2_content::stats::ModifierDef {stat:Stat::ComfortNeed,kind:a2_content::stats::ModifierKind::Flat,amount:-1,per_level:true}],..a2_content::TraitDef::axis(TraitId(u16::try_from(content.traits.len()).unwrap()),"travels-light")});
+    light.me.sheet.traits.push(a2_protocol::SheetTrait {kind:content.traits.last().unwrap().id,level:2});
+    assert_eq!(acts(&light,&content),[vec![Act::Rent {dwelling:DORMITORY}]]);
+}
+
+#[test]
+fn people_sleep_at_night_in_the_bed_their_purse_allows_and_the_tired_go_to_bed_at_home_by_day() {
+    let content=shaped();
+    let bed=|score:i32,hours:u8|vec![Candidate {score,acts:Vec::new(),action:Some(Action::Rest {hours})}];
+    // By day a home is where the tired go to bed, by as much as they are tired.
+    let mut housed=at_home(&content,LOFT,2_000);
+    housed.time.minute_of_day=600;housed.me.fatigue=399;
+    assert!(offered(&housed,&content).is_empty());
+    housed.me.fatigue=400;
+    assert_eq!(offered(&housed,&content),bed(3000*400/700,6));
+    // Nobody pays an inn for that by day.
+    let mut lodger=shopper(&content,300);
+    lodger.me.fatigue=400;
+    assert!(offered(&lodger,&content).is_empty());
+    // At night everyone sleeps till morning: six hours at a time, and what is left of the night after.
+    lodger.time.minute_of_day=1380;lodger.me.fatigue=0;
+    assert_eq!(offered(&lodger,&content),bed(3000,6));
+    lodger.time.minute_of_day=300;lodger.me.fatigue=350;
+    assert_eq!(offered(&lodger,&content),bed(3000+1500,1));
+    // What they meant to do is weighed against it: a plan that matters more goes on until they tire.
+    let busy=|actor:&mut Observation,utility:i32|actor.mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:[a2_protocol::BoundStep::Action(Action::Explore)].into(),last_step_at:a2_base::SimTime::ZERO,assumptions:[].into(),utility,started:a2_base::SimTime::ZERO,protected_until:a2_base::SimTime::ZERO,failures:0,reasons:[].into()});
+    busy(&mut lodger,4501);
+    assert!(offered(&lodger,&content).is_empty());
+    busy(&mut lodger,4500);
+    assert_eq!(offered(&lodger,&content),bed(4500,1));
+    // Someone who cannot pay for a bunk lies down out of doors and is not turned away; someone following another sleeps when they do.
+    let mut poor=shopper(&content,5);
+    poor.here.life.housing.beds[1].fee=10;
+    poor.time.minute_of_day=1400;
+    assert_eq!(offered(&poor,&content),bed(3000,6));
+    poor.me.party=Some(a2_protocol::PartyStatus {id:PartyId(0),suspended:false,leader:PlayerId(4),members:vec![poor.me.id,PlayerId(4)],next_action:None});
+    assert!(offered(&poor,&content).is_empty());
+    // Out in the fields at night, the way to bed is the way to town.
+    let mut afield=shopper(&content,500);
+    afield.time.minute_of_day=1400;afield.me.location=LocationId(1);afield.here.location=LocationId(1);afield.me.visited_locations=vec![LocationId(0),LocationId(1)];
+    afield.here.routes=vec![a2_protocol::RouteStatus {to:LocationId(0),minutes:20}];afield.here.life.housing=Default::default();afield.here.inn=None;
+    assert_eq!(offered(&afield,&content),[Candidate {score:3000,acts:Vec::new(),action:Some(Action::Travel {to:LocationId(0)})}]);
+}
+
+#[test]
+fn a_close_friend_believed_dead_is_gone_to_where_they_lived() {
+    let mut content=content();
+    content.tuning.obligation_base=1500;
+    let fact=|name:&str,args|a2_content::FactKindDef {id:FactKindId(0),name:name.into(),args,value:a2_content::FactType::Player,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,floor:0,cap:8,price:0,lie_allowed:false,truth:None,track:false};
+    let (holder,alive)=(FactKindId(u16::try_from(content.facts.len()).unwrap()),FactKindId(u16::try_from(content.facts.len()+1).unwrap()));
+    content.facts.push(a2_content::FactKindDef {id:holder,..fact("dwelling-holder",vec![a2_content::FactType::Dwelling])});
+    content.facts.push(a2_content::FactKindDef {id:alive,value:a2_content::FactType::Bool,..fact("player-alive",vec![a2_content::FactType::Player])});
+    content.dwellings[GARRET.index()].location=LocationId(1);
+    let held=|kind,a:u32,value|a2_protocol::BeliefStatus {fact:a2_protocol::FactRef {kind,a,b:0},value,confidence:Permille::ONE,source:a2_protocol::BeliefSource::Observed,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO,hops:0};
+    let mut actor=townsperson(&content,100);
+    actor.time.minute_of_day=600;
+    actor.here.routes=vec![a2_protocol::RouteStatus {to:LocationId(1),minutes:20}];actor.me.visited_locations=vec![LocationId(0),LocationId(1)];
+    befriend(&mut actor,FRIEND,500);
+    actor.beliefs.push(held(holder,u32::from(GARRET.0),i32::try_from(FRIEND.0).unwrap()));
+    let timed=|actor:&Observation|offered(actor,&content).into_iter().filter(|candidate|candidate.action.is_some()).collect::<Vec<_>>();
+    assert!(timed(&actor).is_empty(),"a living friend's place is their own business");
+    actor.beliefs.push(held(alive,FRIEND.0,0));
+    assert_eq!(timed(&actor),[Candidate {score:1500,acts:Vec::new(),action:Some(Action::Travel {to:LocationId(1)})}]);
+    // Not for an acquaintance, and not when something matters more.
+    let mut distant=actor.clone();
+    distant.relationships[0].affinity=399;
+    assert!(timed(&distant).is_empty());
+    actor.mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:[a2_protocol::BoundStep::Action(Action::Explore)].into(),last_step_at:a2_base::SimTime::ZERO,assumptions:[].into(),utility:1501,started:a2_base::SimTime::ZERO,protected_until:a2_base::SimTime::ZERO,failures:0,reasons:[].into()});
+    assert!(timed(&actor).is_empty());
 }
 
 #[test]

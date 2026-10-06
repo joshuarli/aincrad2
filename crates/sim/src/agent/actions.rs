@@ -739,7 +739,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         // Someone who follows still sees to themself in passing, and does what their own plan
         // has them do where they stand before it next takes them anywhere: a purchase or an
         // offer waits on nobody. Where they go is the leader's to say.
-        let _ = super::life::upkeep(view, content, &mut acts);
+        let _ = super::life::upkeep(view, content, &mut acts, false);
         let mut own = Vec::new();
         let _ = next_action(view, content, &mut own);
         let room = MAX_ACTS_PER_TURN.saturating_sub(acts.len());
@@ -778,7 +778,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     }
     if let Some(action) = tend_body(view, content) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(action) = maintain_weapon(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
-    if let Some(action) = super::life::upkeep(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
+    if let Some(action) = super::life::upkeep(view, content, &mut acts, true) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(quest) = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest))
         .filter_map(|quest| route(view, content, quest.location).map(|(_, minutes)| (minutes, quest.quest, quest.location))).min() {
         if quest.2 == view.me.location {

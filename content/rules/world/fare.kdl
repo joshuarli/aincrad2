@@ -14,6 +14,9 @@ fare {
     // thing that carries a risk brings it on.
     raw "peckish"
     raw-risk 250
+    // Three creatures in ten that fall leave what the larder says comes from their kind:
+    // a loin, a haunch, shoots, the grubs of a comb.
+    game-chance 300
     savour "fish" "fish-savour"
     savour "red-meat" "red-meat-savour"
     savour "greens" "greens-savour"
@@ -49,14 +52,20 @@ fare {
     // What being drunk adds to how a proposal is weighed, on the scale its threshold is on.
     loose-proposals 200
 
-    // Eating matters most, then the evening's drink, then a cup.
-    eat-score 600
-    drink-score 400
-    cup-score 300
+    // What each matters, on the scale plans are weighed on. A meal, provisions and a cup
+    // are seen to in passing, so theirs only order them among what else is: a meal
+    // before anything else that is paid for. Sitting down to drink takes the evening:
+    // to the strained it matters as any ease does, and to someone in want of it this
+    // much, which is more than most plans do.
+    eat-score 5000
+    drink-score 4000
+    cup-score 1000
     // With a fight planned, a person eats again when two hours of the meal are left.
     fed-margin 120
-    // A meal may cost a twentieth of what a person has free, a cup a fiftieth, an
-    // evening's drink a tenth; two servings are kept for the road.
+    // Of what a person has beyond their keep, a meal may cost a twentieth, a cup a
+    // fiftieth and an evening's drink for the company a tenth; two servings are kept for
+    // the road. Someone with nothing in them eats the cheapest thing all they have will
+    // buy, and the strained drink what it takes of what is beyond their keep.
     meal-budget 50
     cup-budget 20
     drink-budget 100

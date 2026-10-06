@@ -189,7 +189,7 @@ these cards still name what the tree has:
   labyrinth's one zone had.
 
 On floors 2 and 3 the first two points under "What to know before building these
-floors" are answered by that pack: each has 66 beds, and the field boss's trophy
+floors" are answered by that pack: each has 42 more beds, and the field boss's trophy
 has one way into the world. Both still stand for floors 4 to 10.
 
 ## What to know before building these floors

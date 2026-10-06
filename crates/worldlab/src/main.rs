@@ -648,7 +648,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
         let replayed=replay(&saved,None,saved.world.time)?;
         let mut duplicate=World::new(&saved.content,&saved.battle,saved.meta.seed);duplicate.run_until(cap_time(saved.meta.day_cap)?);duplicate.finish_stalled();
-        Ok((saved.meta.players==100&&saved.meta.day_cap==365,replayed.hash()==saved.world.hash(),duplicate.hash()==saved.world.hash(),!saved.inputs.is_empty()))
+        Ok((saved.meta.players==u32::from(saved.content.population.count)&&saved.meta.day_cap==365,replayed.hash()==saved.world.hash(),duplicate.hash()==saved.world.hash(),!saved.inputs.is_empty()))
     });
     let mut external_runs=0;
     for check in checks {let (full,replay,native,external)=check?;full_acceptance &= full;replay_ok &= replay;native_determinism &= native;external_runs+=usize::from(external);}

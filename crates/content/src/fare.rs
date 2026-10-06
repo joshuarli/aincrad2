@@ -27,6 +27,9 @@ pub struct FareDef {
     pub last_meals: u8, pub repeat_savour: u16,
     /// The chance that a raw ingredient which carries a risk brings it on.
     pub raw_risk: u16,
+    /// The chance that a creature that falls leaves whoever felled it each ingredient the
+    /// pack says comes from it.
+    pub game_chance: u16,
     /// The grade something is bought at, and the grade of a tavern's own dish or drink.
     pub shop_grade: u8, pub house_grade: u8,
     /// What a person's food of home lifts, when it is made at `comfort_grade` or better.
@@ -49,12 +52,15 @@ pub struct FareDef {
     /// How much readier someone drunk is to agree to what is proposed to them.
     pub loose_proposals: u16,
     // ── What people do ──
-    /// How much eating, a cup and an evening's drinking matter beside the rest of daily life.
+    /// How much eating and a cup matter among what else is seen to in passing, and how
+    /// much sitting down to drink matters to someone in want of it, on the scale a plan's
+    /// utility is on.
     pub eat_score: u16, pub cup_score: u16, pub drink_score: u16,
     /// A person eats again this many minutes before a meal runs out when a fight is planned.
     pub fed_margin: u16,
-    /// The share of what they have free that a person will pay for one meal, for a cup
-    /// and for an evening's drink; and the servings they keep by them for the road.
+    /// The share of what they have beyond their keep that a person will pay for one
+    /// meal, for a cup and for an evening's drink for the company; and the servings they
+    /// keep by them for the road.
     pub meal_budget: u16, pub cup_budget: u16, pub drink_budget: u16, pub reserve_meals: u8,
     /// The hours a first cup is taken between, the hold of the habit from which it is
     /// taken every day, and the ambition from which someone takes it without the habit.

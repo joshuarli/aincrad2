@@ -138,7 +138,7 @@ battle pack (`tags="taurus humanoid guardian"`), which is where a fear looks.
 
 Floor 1's places, creatures and boss are kept by hand, and every test and every
 world runs on them. Its twelve dwellings are in `content/floors/1/lodgings.kdl` and
-are built: the floor has 66 beds where it had 26.
+are built: forty more beds on the floor.
 
 Its field boss, his five techniques and his trophy, the two new creatures with
 theirs, the eight levels and the kinds of the three are **not in the tree**. They

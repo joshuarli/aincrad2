@@ -70,7 +70,7 @@ mod tests {
         assert_eq!(found,content.cast_present().enumerate().map(|(place,member)|(member.id,place)).collect::<Vec<_>>(),"each is the player in their place");
         world.run_until(SimTime(4*1440));
         let (told,measured)=(fates(&world,&content),crate::metrics::measure(&world,&content));
-        assert_eq!(told.len(),23);
+        assert_eq!(told.len(),35);
         for (fate,(_,player)) in told.iter().zip(members(&world,&content)) {
             assert_eq!((fate.died.is_none(),fate.level,fate.outcome()=="alive"),(player.is_alive(),player.body.level,player.is_alive()),"{}",fate.handle);
             assert_eq!((measured.values[&format!("cast.{}.alive",fate.handle)],measured.values[&format!("cast.{}.level",fate.handle)]),(i64::from(player.is_alive()),i64::from(player.body.level)));
