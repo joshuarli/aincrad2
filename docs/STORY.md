@@ -76,6 +76,56 @@ to 129), matches that are not repeats:
    `event.actors` in about 130 places. The frontier's eight storylets wait on the kinds
    that campaign builds.
 
+**Where the limits are now.** The recogniser and the authoring loop are not what holds
+the story system back. In order of how much each matters:
+
+1. **The chronicle cannot say half the wanted corpus.** Four of enrichment's eight
+   shapes and every epithet are unwritable (item 3 above). That is the ceiling, and
+   raising it is work on what the simulation records, not on patterns.
+2. **The evidence is thin.** No ten-seed batch of full-length worlds has run since D71.
+   The six enrichment storylets were checked in one world. How many lives
+   `broken-commitment-refusal` touches at full length is known only as a bound: 32 to
+   46 matches a world on seeds 1 to 3 can involve at most 92 of 200 people.
+3. **Party formation since D71 is unjudged.** `recurring-party` still shows in all of
+   seeds 1 to 3, with about 3,000 invitations kept and 2,000 to 2,700 party hunts a
+   world, but there are no full-length figures from before the rule to set them
+   against.
+4. **A storylet's line is poorer than the biography's own.** It has no counted form, so
+   several matches in one life are several lines; every recognised line has the one
+   theme, of which a life is told two at most; and a storylet cannot say how it stands
+   against the hand-written lines beyond its weight. At thirty storylets this will
+   show.
+5. **Cause readings and positional roles remain in Rust** (items 4 and 5 above).
+6. **D71 was found by accident.** A storylet was too common, and the reason was a flaw
+   in a decision. Nothing looks for the next one. A world still records some 550 other
+   broken promises (about 300 meetings, 120 exchanges, and raid sign-ups, commissions
+   and outings), none of them examined, and the share of events with a recorded cause
+   is reported for no kind, which "what can go wrong" in §10 asks for.
+
+**Follow-up work**, most useful first:
+
+- Run seeds 1 to 10 at full length. Report for each storylet the worlds it matches in
+  and the lives it touches, which settles 2 and S3's floor and ceiling together. Have
+  `worldlab batch` report lives touched for each storylet, so the ceiling is a metric
+  and not a calculation by hand.
+- Compare that batch with one built from the commit before D71 for parties formed,
+  party hunts and first-clear day. If party formation has fallen too far, the
+  alternative in D71 is for an inviter to wait for answers.
+- Look at broken meetings and exchanges as the invitations were looked at: who breaks,
+  what they did in the minute they promised, and whether the one recorded as breaking
+  is the one who failed.
+- Report, for each chronicle kind, the share of events with at least one recorded
+  cause, and for deaths, refusals and career changes the share whose chain reaches a
+  second link.
+- Give a told line a counted form and a theme, when the biography shows the lack.
+- Record what the unwritable shapes need, each with the campaign that builds it: a
+  cook on a meal, the water on a catch, the thing asked for on a refusal, an event for
+  a night out, and tracked facts about a person.
+- Move the biography's three cause readings into storylets.
+
+Not worth doing until something reads them: forward recognition (§11.1), the `earn`
+kind (§6.4), and a syntax of its own.
+
 **To do in this document.**
 
 - Say what the notation owes to earlier story sifters (Sheldon, Felt, Winnow) and where
