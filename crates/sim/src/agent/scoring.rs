@@ -29,6 +29,11 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
             let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
             if content.upgrades.iter().any(|recipe| recipe.plus == plus) { 1000 } else { 0 }
         }
+        Input::FishingWaterKnown => if life::water::fishing_water(view, content, false).is_some() { 1000 } else { 0 },
+        Input::NamedFishWithinReach => if life::water::fishing_water(view, content, true).is_some() { 1000 } else { 0 },
+        Input::UnsearchedPlaceKnown => if life::water::unsearched_place(view, content).is_some() { 1000 } else { 0 },
+        Input::CatchBuyerKnown => if life::water::catch_buyer_location(view, content).is_some() { 1000 } else { 0 },
+        Input::CatchForBuyer => score_input(life::water::catch_for_buyer(view, content)),
         Input::Level => i32::from(view.me.level),
         Input::HpFraction => ratio(view.me.hp, view.me.hp_max),
         Input::Fatigue => i32::from(view.me.fatigue),

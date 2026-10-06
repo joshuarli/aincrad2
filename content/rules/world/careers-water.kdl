@@ -1,0 +1,124 @@
+pack "world"
+
+consideration "fishing-experience" {
+    input "proficiency"
+    argument "fishing"
+    curve "linear"
+    weight 900
+}
+
+consideration "fishing-slot-cost" {
+    input "slot-switch-cost"
+    argument "fishing"
+    curve "slot-cost"
+    weight 300
+}
+
+consideration "content-with-little" {
+    input "trait"
+    argument "ambition"
+    curve "inverse"
+    weight 700
+}
+
+consideration "fishing-water-known" {
+    input "fishing-water-known"
+    curve "boolean-gate"
+    weight 300
+}
+
+// Whether there is a water to fish at all: a gate on taking up the trade, which adds nothing to its pull.
+consideration "can-fish-somewhere" {
+    input "fishing-water-known"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "named-fish-within-reach" {
+    input "named-fish-within-reach"
+    curve "boolean-gate"
+    weight 1500
+}
+
+consideration "unsearched-place-known" {
+    input "unsearched-place-known"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "curious-about-water" {
+    input "trait"
+    argument "curiosity"
+    curve "linear"
+    weight 400
+}
+
+consideration "catch-buyer-known" {
+    input "catch-buyer-known"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "catch-for-buyer" {
+    input "catch-for-buyer"
+    curve "boolean-gate"
+    weight 1500
+}
+
+// Someone who would sooner sit by a water than fight for a living.
+career "angler" {
+    slot "fishing"
+    goal "work-the-water" weight=900
+    goal "keep-company" weight=300
+    consider "can-fish-somewhere" gate=#true
+    consider "timid"
+    consider "content-with-little"
+    consider "fishing-experience"
+    consider "fishing-slot-cost"
+}
+
+goal "work-the-water" {
+    complete "ongoing"
+    abandon-after-failures 3
+    methods "fish-the-best-water" "sell-catch-to-cook" "find-better-water" "go-after-the-named-fish"
+}
+
+// Bout after bout at the water worth most now until the creel is full or the water is fished out,
+// then to a town, where the catch is sold in passing.
+method "fish-the-best-water" {
+    for "work-the-water"
+    min-minutes 60
+    consider "fishing-water-known" gate=#true
+    consider "fishing-experience"
+    step "travel" selector="fishing-water"
+    step "fish" selector="fishing-water" until="creel-full"
+    step "travel" selector="nearest-safe-town"
+}
+
+method "sell-catch-to-cook" {
+    for "work-the-water"
+    min-minutes 60
+    consider "catch-buyer-known" gate=#true
+    consider "catch-for-buyer" gate=#true
+    step "travel" selector="catch-buyer-location"
+    step "propose" selector="catch-buyer" argument="sell-catch"
+    step "attend"
+}
+
+method "find-better-water" {
+    for "work-the-water"
+    min-minutes 60
+    consider "unsearched-place-known" gate=#true
+    consider "curious-about-water"
+    step "travel" selector="unsearched-place"
+    step "explore"
+}
+
+method "go-after-the-named-fish" {
+    for "work-the-water"
+    min-minutes 60
+    consider "named-fish-within-reach" gate=#true
+    consider "fishing-experience"
+    step "travel" selector="named-fish-water"
+    step "fish" selector="named-fish-water"
+}

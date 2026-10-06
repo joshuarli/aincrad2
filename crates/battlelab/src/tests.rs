@@ -191,8 +191,9 @@ fn a_blows_outcome_continues_its_sentence_or_follows_it_and_the_damage_it_tells_
             // A clause is inside its sentence: before the full stop, after a for and before a damage.
             for clause in sheet.split("<span class=\"outcome clause\" data-damage=\"").skip(1) {
                 let (damage, rest) = clause.split_once("\">").unwrap();
-                let (said, after) = rest.split_once("</span>").unwrap();
-                assert!(said.starts_with(" for ") && said.contains(" damage") && after.starts_with('.') && damage.parse::<i32>().unwrap() > 0, "{label}: `{said}` then `{after}`");
+                let closes = span_closes(rest);
+                let (said, after) = (plain_text(&rest[..closes]), &rest[closes + "</span>".len()..]);
+                assert!(said.starts_with(" for ") && said.contains(" damage") && after.starts_with('.') && damage.split('"').next().unwrap().parse::<i32>().unwrap() > 0, "{label}: `{said}` then `{after}`");
                 clauses += 1;
                 states += usize::from(said.contains(", leaving "));
             }
@@ -690,7 +691,34 @@ fn without_outcomes(sheet: &str) -> String {
     let mut rest = sheet;
     while let Some(start) = rest.find("<span class=\"outcome") {
         out.push_str(rest[..start].strip_suffix(' ').unwrap_or(&rest[..start]));
-        rest = &rest[start + rest[start..].find("</span>").expect("an outcome closes") + "</span>".len()..];
+        let inside = start + rest[start..].find('>').expect("an outcome opens") + 1;
+        rest = &rest[inside + span_closes(&rest[inside..]) + "</span>".len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Where the span that `inside` is the content of closes, past any spans within it: an
+/// outcome wraps the figure it tells in a span of its own.
+fn span_closes(inside: &str) -> usize {
+    let (mut depth, mut at) = (0usize, 0usize);
+    loop {
+        let close = at + inside[at..].find("</span>").expect("a span closes");
+        match inside[at..close].find("<span") {
+            Some(open) => { depth += 1; at += open + "<span".len(); }
+            None if depth == 0 => return close,
+            None => { depth -= 1; at = close + "</span>".len(); }
+        }
+    }
+}
+
+/// Markup without its tags.
+fn plain_text(html: &str) -> String {
+    let mut out = String::new();
+    let mut rest = html;
+    while let Some(start) = rest.find('<') {
+        out.push_str(&rest[..start]);
+        rest = &rest[start + rest[start..].find('>').expect("a tag closes") + 1..];
     }
     out.push_str(rest);
     out

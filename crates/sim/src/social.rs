@@ -489,15 +489,17 @@ impl World {
 
     fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
         let p=&self.players[player.index()];
-        let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();
+        let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();let mut graded=BTreeMap::<(ItemKindId,u8),u32>::new();
         for good in &bundle.goods {match good {
             Good::Col {amount}=>{if *amount>i32::MAX as u32{return Err(Failure::InvalidParams);}col=col.checked_add(u64::from(*amount)).ok_or(Failure::InvalidParams)?;},
             Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
             Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
             Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||!p.beliefs.iter().any(|b|b.key==key){return Err(Failure::InvalidParams);}},
+            Good::Graded {kind,grade,qty}=> {if *qty==0||!(1..=5).contains(grade)||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*graded.entry((*kind,*grade)).or_default()+=u32::from(*qty);},
             // Nothing moves these between people yet, so a bundle that holds one is refused here, before anything is promised.
-            Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>return Err(Failure::NotAllowedHere),
+            Good::Stock {..}|Good::Parts {..}=>return Err(Failure::NotAllowedHere),
         }}
+        for ((kind,grade),qty) in graded {if qty>p.larder.pantry.iter().find(|held|held.kind==kind&&held.grade==grade).map_or(0,|held|u32::from(held.qty)){return Err(Failure::MissingItems);}}
         if col>i32::MAX as u64{return Err(Failure::InvalidParams);}
         if col>u64::from(p.wallet){return Err(Failure::InsufficientCol);}
         for (kind,qty) in stacks {if qty>u32::from(p.inventory.get(&kind).copied().unwrap_or(0)){return Err(Failure::MissingItems);}}
@@ -506,8 +508,9 @@ impl World {
 
     fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
         let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;
-        for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{},Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>return false}}}}
-        (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=crate::conditions::stack_kinds(&self.content,p)
+        let mut pantry:BTreeMap<(ItemKindId,u8),i64>=p.larder.pantry.iter().map(|held|((held.kind,held.grade),i64::from(held.qty))).collect();
+        for (bundle,sign) in [(outgoing,-1),(Some(incoming),1)] {if let Some(bundle)=bundle {for good in &bundle.goods {match good {Good::Col {amount}=>wallet+=sign*i64::from(*amount),Good::Items {kind,qty}=>*stacks.entry(*kind).or_default()+=sign*i64::from(*qty),Good::Item {..}=>unique+=sign,Good::Fact {..}=>{},Good::Graded {kind,grade,qty}=>*pantry.entry((*kind,*grade)).or_default()+=sign*i64::from(*qty),Good::Stock {..}|Good::Parts {..}=>return false}}}}
+        pantry.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&pantry.values().filter(|q|**q>0).count()<=crate::life::MAX_PANTRY&&(0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=crate::conditions::stack_kinds(&self.content,p)
     }
 
     // Both sides are validated before either mutates, so duplicate goods cannot spend collateral twice.
@@ -516,7 +519,7 @@ impl World {
     }
 
     fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle) {
-        for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated")}}
+        for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},Good::Graded {kind,grade,qty}=>self.take_graded(from,*kind,*grade,*qty).expect("validated pantry"),Good::Stock {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated")}}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[from.index()].inventory.retain(|_,qty|*qty>0);
     }
@@ -527,7 +530,8 @@ impl World {
             Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
             Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
             Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=facts.iter().find(|b|b.key==key).expect("validated belief").clone();self.tell_fact(from,to,belief);},
-            Good::Stock {..}|Good::Graded {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated"),
+            Good::Graded {kind,grade,qty}=>{self.add_graded(to,*kind,*grade,*qty).expect("a bundle that was found to fit");self.note_graded_given(from,to,*kind,*qty);},
+            Good::Stock {..}|Good::Parts {..}=>unreachable!("a bundle that holds one is refused when it is validated"),
         }}
     }
 
@@ -541,7 +545,7 @@ impl World {
         if facts.is_empty()&&guides.is_empty(){return;}
         self.note_knowledge_sale(seller);
         let location=self.players[seller.index()].body.location;
-        for fact in facts {let event=self.record(ChronicleName::FactSold,vec![seller,buyer],location,None,Some(commitment),payment);self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(fact),weight:0});}
+        for fact in facts {self.note_fact_sold(seller,buyer,&fact,commitment,payment);let event=self.record(ChronicleName::FactSold,vec![seller,buyer],location,None,Some(commitment),payment);self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(fact),weight:0});}
         for guide in guides {self.record(ChronicleName::GuideSold,vec![seller,buyer],location,Some(guide),Some(commitment),payment);}
     }
 
@@ -789,7 +793,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),_=>false})
 }
 
 #[cfg(test)]

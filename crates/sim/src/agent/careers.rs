@@ -110,6 +110,7 @@ pub(super) fn goal_progress(view: &Deliberation, content: &Content, goal: &GoalS
 
 pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatus, name: Condition) -> bool {
     match name {
+        Condition::CreelFull => life::water::creel_full(view, content),
         Condition::FatigueHigh => view.me.fatigue >= content.tuning.emergency_fatigue || hunt_fatigue_budget_exhausted(view, content),
         Condition::SmithingUnslotted => skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id)),
         Condition::FriendUnavailable => {
@@ -311,7 +312,7 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
         let priority = mind.goals.get(usize::from(intention.goal)).map_or(0, |g| g.priority);
         let (utility, allowed) = super::utility(view, content, &method.considerations, priority);
         intention.utility = utility;
-        let valid = allowed && !content.is_retired(intention.method) && assumptions_valid(view, &intention) && !training_source_exhausted(view, content, &intention);
+        let valid = allowed && !content.is_retired(intention.method) && assumptions_valid(view, &intention) && !training_source_exhausted(view, content, &intention) && !life::water::line_out_of_reach(view, &intention);
         if social_step_failed(view, &intention) || !view.failures.is_empty() && !planned_episode_succeeded(view, &intention) {
             cause = ReviewCause::Failure;
             if let Some(goal) = mind.goals.get_mut(usize::from(intention.goal)) { goal.failures = goal.failures.saturating_add(1); }

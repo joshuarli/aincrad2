@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling"];
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -63,10 +63,14 @@ const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T)
 const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("needs",TW),opt("reward-book",T),opt("reward-ingredient",T),opt("reward-key",T),opt("reward-col",W)];
 const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fee",W),req("eases-per-hour",W),opt("leaves",T),req("company",T),many("liked-by",T).with(&[("amount",Is::Whole,true)]),opt("also-gives-skill",T),opt("also-gives-habit",T)];
 
+const W5:&[Is]=&[Is::Whole,Is::Whole,Is::Whole,Is::Whole,Is::Whole];
+const ANGLING:&[Field]=&[req("skill-gain",W),req("empty-at-novice",W),req("empty-at-master",W),req("rare-shift",W),req("grade-step",W),req("grade-luck",W),req("contest-rounds",W),req("contest-even",W),req("contest-floor",W),req("contest-cap",W),
+    req("rod-pull",W),req("find-base",W),req("worth-by-grade",W5),req("cook-premium",W),req("ask-premium",W),req("casual-stress",W),req("bait-stock",W),req("creel",W)];
+
 fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
-        "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,
+        "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         _=>return None,
     })
 }
@@ -238,6 +242,19 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 fee:d.whole("fee")?,eases_per_hour:d.whole("eases-per-hour")?,leaves:d.opt_text("leaves").map(|left|d.condition(&left)).transpose()?,company:d.listed("company",&d.text("company"),Company::parse)?,
                 liked_by:d.all("liked-by").map(|node|Ok((TraitId(d.id("trait",value(node,0))?),d.need(node,"amount")?))).collect::<Result<_>>()?,also_gives});
         }
+        "angling"=>{
+            // What fishing is belongs to the skill it is the practice of, and a pack says it once.
+            d.id("skill",&name)?;
+            if pack.angling!=AnglingDef::default() {return Err(source.error("a pack has one angling block"));}
+            let worth=d.one("worth-by-grade").expect(CHECKED);
+            pack.angling=AnglingDef {skill_gain:d.whole("skill-gain")?,empty_at_novice:d.whole("empty-at-novice")?,empty_at_master:d.whole("empty-at-master")?,rare_shift:d.whole("rare-shift")?,grade_step:d.whole("grade-step")?,grade_luck:d.whole("grade-luck")?,
+                contest_rounds:d.whole("contest-rounds")?,contest_even:d.whole("contest-even")?,contest_floor:d.whole("contest-floor")?,contest_cap:d.whole("contest-cap")?,rod_pull:d.whole("rod-pull")?,find_base:d.whole("find-base")?,
+                worth_by_grade:[d.at(worth,0)?,d.at(worth,1)?,d.at(worth,2)?,d.at(worth,3)?,d.at(worth,4)?],cook_premium:d.whole("cook-premium")?,ask_premium:d.whole("ask-premium")?,casual_stress:d.whole("casual-stress")?,bait_stock:d.whole("bait-stock")?,creel:d.whole("creel")?};
+            let angling=&pack.angling;
+            if angling.grade_step==0||angling.contest_rounds==0||angling.empty_at_master>angling.empty_at_novice||angling.empty_at_novice>1000||angling.contest_floor>angling.contest_cap||angling.contest_cap>1000||angling.grade_luck>1000||angling.worth_by_grade.contains(&0) {
+                return Err(source.error("angling needs a positive grade-step, contest-rounds and worth for each grade, empty-at-master no more than empty-at-novice, and chances of 0..1000 with contest-floor no more than contest-cap"));
+            }
+        }
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())
@@ -255,6 +272,7 @@ pub(super) fn finish(pack:&mut Content) {
 pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     macro_rules! dense {($($field:ident),*)=>{$(if pack.$field.iter().enumerate().any(|(index,def)|def.id.index()!=index) {return Err(Error::new(concat!("content: ",stringify!($field)," IDs must form a dense table")));})*};}
     dense!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
+    if !pack.waters.is_empty() && pack.angling==AnglingDef::default() {return Err(Error::new("content: a pack with waters says what fishing is in an angling block"));}
     macro_rules! held {($($field:ident),*)=>{($(pack.$field.iter().map(|def|def.item).collect::<BTreeSet<ItemKindId>>(),)*)};}
     let (materials,keys,ingredients,fish,dishes,drinks,books)=held!(materials,keys,ingredients,fish,dishes,drinks,books);
     let item=|id:ItemKindId|&pack.items[id.index()];

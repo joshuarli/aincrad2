@@ -316,6 +316,8 @@ fn content_backing(content: &Content) -> u64 {
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
+        // What fishing is, in numbers: all of it inline.
+        angling: _,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -1130,17 +1132,17 @@ mod tests {
     #[test]
     fn daily_life_counts_what_each_person_and_the_world_keep_for_it() {
         use a2_base::ids::{ItemId,PlayerId,RecipeId};
-        use crate::life::{Batch,ChestState,DwellingState,Graded,Home,Larder,Leisure,Making,WaterState,MAX_PANTRY};
+        use crate::life::{Batch,ChestState,DwellingState,Graded,Home,Larder,Leisure,Making,Record,WaterState,MAX_PANTRY,MAX_RECORDS};
         let mut world=world();let before=state_allocation_bound(&world);
-        world.players[0].making.recipes.reserve_exact(6);world.players[0].larder.pantry.reserve_exact(MAX_PANTRY);
+        world.players[0].making.recipes.reserve_exact(6);world.players[0].larder.pantry.reserve_exact(MAX_PANTRY);world.players[0].larder.angling.records.reserve_exact(MAX_RECORDS);
         world.waters.reserve_exact(3);world.chests.reserve_exact(4);world.batches.reserve_exact(2);
         world.dwellings.push(DwellingState {tenants:Vec::with_capacity(3),paid_through_day:0,furnishings:Vec::with_capacity(5)});
         let (player,dwelling)=(&world.players[0],&world.dwellings[0]);
-        let expected=player.making.recipes.capacity()*size_of::<RecipeId>()+player.larder.pantry.capacity()*size_of::<Graded>()
+        let expected=player.making.recipes.capacity()*size_of::<RecipeId>()+player.larder.pantry.capacity()*size_of::<Graded>()+player.larder.angling.records.capacity()*size_of::<Record>()
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2280,40,24,12,0,2,6),"a person is 2,280 B, 76 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2320,40,64,12,0,2,6,4),"a person is 2,320 B, 116 B of it daily life; 2 B for each recipe known, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]

@@ -26,7 +26,7 @@ spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon"
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster }
+pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum StoryletKind { Offer, Observe }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -332,6 +332,27 @@ definition!(
     /// midnight), and `bait` an ingredient it will not take a hook without.
     CatchDef { fish:ItemKindId, weight:u16, min_proficiency:u16, hours:Option<(u8,u8)>, weather:Option<Weather>, bait:Option<ItemKindId> });
 definition!(WaterDef { id:WaterId, name:String, location:LocationId, hidden:bool, describe:String, stock_per_day:u16, named_fish:Option<ItemKindId>, catches:Vec<CatchDef> });
+definition!(
+    /// What fishing is, in numbers; all zero in a pack with no waters. Shares and chances
+    /// are permille. `skill_gain` is the proficiency an hour with a line gives someone who
+    /// knows nothing, counted bout by bout. An hour with a line brings nothing with a chance that falls from
+    /// `empty_at_novice` to `empty_at_master` as proficiency rises, and rises as the water's
+    /// stock for the day is fished down. `rare_shift` is what full proficiency adds to a
+    /// catch line's weight for each step of its fish's rarity above poor. A catch is a grade
+    /// better for each `grade_step` of proficiency past the line's least, and with chance
+    /// `grade_luck` one better again. A named fish is fought over `contest_rounds` draws,
+    /// each held with chance `contest_even` moved by the angler's pull less the fish's
+    /// strength and kept within `contest_floor` and `contest_cap`; `rod_pull` is what each
+    /// point of a rod's grade shift adds to the pull. `find_base` is the chance that a
+    /// search with no skill turns up a hidden water. `worth_by_grade` is what a vendor
+    /// pays for a graded thing of each grade against its listed price. A cook values an
+    /// ingredient at `cook_premium` of that and an angler asks `ask_premium` of it.
+    /// `casual_stress` is the stress at which someone by a water takes an hour with a line,
+    /// `bait_stock` how many of a bait an angler keeps by them, and `creel` how many fish
+    /// an angler carries before taking them to be sold.
+    #[derive(Default)] AnglingDef { skill_gain:u16, empty_at_novice:u16, empty_at_master:u16, rare_shift:u16, grade_step:u16, grade_luck:u16,
+    contest_rounds:u8, contest_even:u16, contest_floor:u16, contest_cap:u16, rod_pull:u16, find_base:u16,
+    worth_by_grade:[u16;5], cook_premium:u16, ask_premium:u16, casual_stress:u16, bait_stock:u16, creel:u16 });
 definition!(
     /// The one way anything is made: gear, a part, a furnishing, a tool, a dish, a drink.
     /// `tier` is the rarity of what it makes. `servings` is what a dish feeds, absent on

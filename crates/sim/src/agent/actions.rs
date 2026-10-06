@@ -516,8 +516,13 @@ pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, o
                 if u64::from(*amount) + chosen + purchases > u64::from(uncommitted_col(view)) { return false; }
             }
             Good::Fact { .. } => {}
+            // What of the pantry is offered must be there, and offered once.
+            Good::Graded { kind, grade, qty } => {
+                let held = view.me.larder.pantry.iter().find(|entry| entry.kind == *kind && entry.grade == *grade).map_or(0, |entry| entry.qty);
+                if *qty > held || planned.iter().flat_map(outgoing_goods).any(|good| matches!(good, Good::Graded { kind: chosen, grade: at, .. } if chosen == kind && at == grade)) { return false; }
+            }
             // Nothing yet counts what of these is already spoken for, so none is offered.
-            Good::Stock { .. } | Good::Graded { .. } | Good::Parts { .. } => return false,
+            Good::Stock { .. } | Good::Parts { .. } => return false,
         }
     }
     true

@@ -94,6 +94,7 @@ impl Reader<'_> {
             FactType::Skill=>named(index.and_then(|index|content.skills.get(index)).map(|skill|&skill.name)),
             FactType::Quest=>named(index.and_then(|index|content.quests.get(index)).map(|quest|&quest.name)),
             FactType::Monster=>named(index.and_then(|index|content.monsters.get(index)).map(|monster|&monster.name)),
+            FactType::Water=>named(index.and_then(|index|content.waters.get(index)).map(|water|&water.name)),
             FactType::Pattern=>named(index.and_then(|index|content.patterns.get(index)).map(|pattern|&pattern.name)),
             FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
             FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},
@@ -240,6 +241,7 @@ impl Reader<'_> {
         }
         if !here.quest_givers.is_empty() {lines.push(format!("Quests offered: {}",each(&here.quest_givers,|quest|self.quest(quest))));}
         if !here.landmarks.is_empty() {lines.push(format!("Landmarks: {}",here.landmarks.join(" · ")));}
+        if !here.life.waters.is_empty() {lines.push(format!("Waters: {}",each(&here.life.waters,|seen|format!("{} ({}), {} fish left today",self.content().waters[seen.water.index()].name,seen.water.0,seen.stock))));}
         if !here.routes.is_empty() {lines.push(format!("Routes: {}",each(&here.routes,|route|format!("{}, {}",self.place(route.to),scales::duration(u32::from(route.minutes))))));}
         lines
     }
@@ -357,6 +359,22 @@ mod tests {
         assert!(beliefs.contains(&format!(": {}, {}; ",word(ScaleName::BeliefConfidence,i32::from(belief.confidence.get())),word(ScaleName::BeliefAge,age))),"a belief by how sure and how old: {beliefs}");
         let known=&view.relationships[0];
         assert!(look.contains(&format!("{} ({}): warmth {} · trust {} · respect {}",world.player_name(known.player),known.player.0,word(ScaleName::Warmth,i32::from(known.affinity)),word(ScaleName::Trust,i32::from(known.trust)),word(ScaleName::Respect,i32::from(known.respect)))),"{look}");
+    }
+
+    #[test]
+    fn a_water_is_shown_by_the_number_a_line_is_cast_with() {
+        let mut world=world();
+        let (plain,hidden)=(world.content.waters.iter().find(|water|!water.hidden).expect("the floor has a water in plain sight").clone(),world.content.waters.iter().find(|water|water.hidden).expect("and one that is hidden").clone());
+        world.players[0].body.location=plain.location;
+        let view=world.observe(PlayerId(0));
+        let left=view.here.life.waters.iter().find(|seen|seen.water==plain.id).expect("a plain water is seen by whoever stands at it").stock;
+        let look=Inspect::Look.read(&view,&world);
+        assert!(look.contains(&format!("Waters: {} ({}), {left} fish left today",plain.name,plain.id.0)),"{look}");
+        assert!(matches!(crate::client::parse(&format!("fish {} 2h",plain.id.0),&view,&world).unwrap(),crate::client::Command::Action(a2_protocol::Action::Fish {water,hours:2}) if water==plain.id));
+        // A hidden water is not on the page of someone who was never shown it.
+        world.players[0].body.location=hidden.location;
+        let view=world.observe(PlayerId(0));
+        assert!(!Inspect::Look.read(&view,&world).contains(&hidden.name));
     }
 
     #[test]

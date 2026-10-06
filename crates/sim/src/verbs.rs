@@ -58,6 +58,8 @@ impl World {
             Act::Buy {vendor,item,qty}=>{if qty==0{return Err(Failure::InvalidParams);}let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;if v.location!=location{return Err(Failure::NotAtLocation);}let price=v.stock.iter().find(|s|s.item==item).ok_or(Failure::MissingItems)?.price;let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost{return Err(Failure::InsufficientCol);}let kind=self.content.items[item.index()].kind;if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide) {if self.players[id.index()].unique_items.len()+usize::from(qty)>16{return Err(Failure::InvalidParams);}}else if !self.players[id.index()].inventory.contains_key(&item)&&self.players[id.index()].inventory.len()>=crate::conditions::stack_kinds(&self.content,&self.players[id.index()]){return Err(Failure::InvalidParams);}
         if !matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide)&&self.players[id.index()].inventory.get(&item).copied().unwrap_or(0).checked_add(qty).is_none(){return Err(Failure::InvalidParams);}self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide){for _ in 0..qty{self.create_item(item,id);}}else {let count=self.players[id.index()].inventory.entry(item).or_default();*count=count.checked_add(qty).ok_or(Failure::InvalidParams)?;}self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));}
+            // What is kept graded in the pantry is sold from there, unless some of its kind is carried loose.
+            Act::Sell {vendor,item,qty} if !self.players[id.index()].inventory.contains_key(&item)&&self.players[id.index()].larder.pantry.iter().any(|held|held.kind==item)=>self.sell_graded(id,vendor,item,qty)?,
             Act::Sell {vendor,item,qty}=>{
                 if qty==0{return Err(Failure::InvalidParams);}
                 let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;
@@ -126,6 +128,7 @@ impl World {
             FactType::Item=>index.is_some_and(|i|i<self.content.items.len()),
             FactType::Boss=>index.is_some_and(|i|i<self.content.bosses.len()),
             FactType::Monster=>index.is_some_and(|i|i<self.content.monsters.len()),
+            FactType::Water=>index.is_some_and(|i|i<self.content.waters.len()),
             FactType::Player=>index.is_some_and(|i|i<self.players.len()),
             FactType::Skill=>index.is_some_and(|i|i<self.content.skills.len()),
             FactType::Quest=>index.is_some_and(|i|i<self.content.quests.len()),
