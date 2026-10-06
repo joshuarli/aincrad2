@@ -221,10 +221,15 @@ contract! {
     pub enum FameRung {Unknown,HeardOfHere,KnownOnFloor,KnownEverywhere}
     pub struct RegistryEntry {pub person:PlayerId,pub deed:DeedKindId,pub count:i32}
     pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>}
+    #[derive(Default)]
+    pub struct NerveStatus {pub poor_sleep_until:Option<u32>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
+
     pub struct SelfStatus {
         pub fame_rung:FameRung,
         pub registry:Option<RegistryStatus>,
         pub group:Option<crate::GroupStatus>,
+        #[serde(default)]
+        pub nerve:NerveStatus,
         pub id: PlayerId,
         pub name: String,
         pub alive: bool,
@@ -402,6 +407,10 @@ contract! {
 
     pub struct PerceivedPlayer {
         pub group:Option<a2_base::ids::GroupId>,
+        #[serde(default)]
+        pub nerve_band:u8,
+        #[serde(default)]
+        pub asked_turnback:bool,
         pub player: PlayerId,
         pub level: u8,
         pub weapon: Option<EquipmentStatus>,

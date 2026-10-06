@@ -1,6 +1,29 @@
 # Nerve: stress as a first-class thing
 
-Status: **plan, nothing built.** Campaign N of [CAMPAIGNS.md](CAMPAIGNS.md).
+Status: **N0–N2 implemented; N3–N4 planned.** Campaign N of [CAMPAIGNS.md](CAMPAIGNS.md).
+
+The world pack now owns typed stress-cause rows, five standing levels, weighted
+break and hold tables, permanent graded marks, and a bounded recent ledger. Shared
+verbs cover confiding, wakes, lighting and requests to turn back. Home comfort,
+bathing, meals, pastimes, remedies, sickness and dungeon strain use the same ledger
+and crossing gateway. Sheets, fight rosters, boards and expedition pages show
+outlined greyscale bars; lives retain each test and its causal strain event.
+
+| Delivery | State | Focused evidence |
+|---|---|---|
+| N0: levels and bars | Built | Every level crossing is chronicled; full-pack nerve is bounded at 100 and never changes vitality |
+| N1: tests and marks | Built for world outcomes | Armed crossings, hysteresis, reprieve, fresh marks before deepening, held gifts and snapshot provenance are covered by resolver tests |
+| N2: relief and dungeon | Built | Shared confiding and wake hours, delayed drink return, paid burning lights, snuffers, camps, quiet rooms, requests and leader choices are covered by resolver tests; existing leisure tests retain their relief semantics |
+
+Integration boundaries: `walked-out` leaves parties, raids and households; group
+membership needs the Guilds `leave_group(Fear)` provider. The authored hard-hearted
+strike entry is deliberately ineligible until the shared player-attack resolver
+exists. Karma's chance lean, inspiration's authored event and hall reliefs need
+their providers. An `ease` chronicle consequence is already available, including
+an optional typed cause, for inspiration and later providers. World combat strain
+is tested after the fight returns; engine tests, freezes, runs and the per-blow
+ledger belong to N3. Biography chapters, story recognizers and the full explanatory
+codex belong to N4. No exercise batch or outcome balance claim is made here.
 
 Stress exists and is quiet. It is a number from 0 to 100 that fights, deaths, debt,
 hunger and bad nights add to and that rest and pastimes take off. At 60 a person
@@ -13,7 +36,7 @@ test of who the person is and a mark that stays; dealt and healed in fights wher
 reader can see it; piled on by the dark and taken off by a bath, a bed, a drink and a
 friend; and drawn everywhere as a bar that fills with black.
 
-## 1. What is already here
+## 1. Starting point before implementation
 
 | Exists | Missing |
 |---|---|
@@ -87,14 +110,14 @@ that is the whole incentive of this plan.
 
 **Marks accumulate, within bounds.** A break's mark is one the person does not hold,
 if the table has one for them; otherwise it **deepens** one they hold, up to grade
-III. So a life is bounded by the marks that exist (about twenty) at three grades,
+III. So a life is bounded by the marks that exist (the authored trait count) at three grades,
 the same crossing never reads identically twice, and the fourth quarrel is told as
 what it has become: "holds grudges" at grade III is someone nobody will party with.
 A hold's gift is graded the same way.
 
 ### 3.3 The tables
 
-Authored in content as `break` entries. A level's events are more severe than the
+Authored in content as `nerve-entry` rows with `held false` or `held true`. A level's events are more severe than the
 last's. Each entry names the level, what must be true for it to be drawn, what it
 does (one or two existing effects), and the mark it leaves. Starting set:
 
@@ -296,10 +319,10 @@ shown:
 
 | Where | Change |
 |---|---|
-| World pack | stress causes become rows (they are a Rust enum today), so other campaigns add causes in content; the five levels and their effects; `break` and `hold` tables; marks as traits with a `gained-by` line; the `steadiness` stat; `ease` and `strain` consequence lines on chronicle kinds; trap kinds; light as a field tool; quiet rooms; overnight easing by comfort; the bath's wash; drink's return; confiding as a rel-rule and an act. `PACK_FORMAT` bump |
+| World pack | stress causes become rows (they are a Rust enum today), so other campaigns add causes in content; the five levels and their effects; `break` and `hold` tables; marks as traits referenced by typed entries, with saved grade provenance; the `steadiness` stat; `ease` and `strain` consequence lines on chronicle kinds; trap kinds; light as a field tool; quiet rooms; overnight easing by comfort; the bath's wash; drink's return; confiding as a rel-rule and an act. `PACK_FORMAT` bump |
 | Battle pack | a `strain` effect and an `ease` effect; `steady`, `jest`; `rally` eases; `dreadful`; the fight entries of the break table; stress visible to its owner. `BATTLE_PACK_FORMAT` bump |
 | Setup and outcome | armed levels with odds and entries in; tests taken and their results out |
-| Per-person state | which levels are armed (1 B), the highest ever reached (1 B), counts of breaks and holds a level (10 B), a 16-entry ring of recent strains and reliefs for the page (16 × 6 B). Marks are graded traits and counted there, at most about twenty. About 110 B; a row in the memory budget of [architecture.md](architecture.md). Every test is a chronicle event, so the page reads a life's breaks from the chronicle and not from state. `SAVE_FORMAT` bump |
+| Per-person state | a 136 B course, including armed/highest levels, twenty bytes of counters, interval flags and collection handles; a 16-entry ring (16 × 12 B backing), plus 12 B per grade provenance record. Marks remain graded traits, bounded by the authored distinct mark count × three. Exact sizes are in a row in the memory budget of [architecture.md](architecture.md). Every test is a chronicle event, so the page reads a life's breaks from the chronicle and not from state. `SAVE_FORMAT` bump |
 | RNG | `Break`, appended |
 | Chronicle | kinds `level-reached`, `broke`, `held`, `confided`, `turned-back`, `pushed-on`, `wake-kept`, each with schema, template and weight. `nerve-broken` becomes the level V case of `broke` |
 | Protocol | `SelfStatus` gains level and marks; what is seen of another person gains how they look. `PROTOCOL_VERSION` bump |
@@ -366,3 +389,9 @@ deaths within a day of a break.
 5. **The scale.** Taken: keep 0 to 100 and the rungs that exist. A wider scale
    would read finer and would move every authored strain and every test that names a
    number.
+
+Wave-one integrations use the same typed cause ledger: inspired discoveries and
+echoes ease and rearm levels; Stillness and keepsakes add daily relief; a sustained
+fight comeback eases and a rout strains. Holding grants a witnessed deed, and its
+chance can lean by at most fifteen permille from karma. Walking out ends a band
+membership with a fear reason and the break as its recorded cause.

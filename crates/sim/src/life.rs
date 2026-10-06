@@ -15,6 +15,7 @@ pub mod water;
 pub mod home;
 pub mod leisure;
 pub mod whimsy;
+pub mod nerve;
 pub mod apothecary;
 pub mod lots;
 pub use apothecary::{Apothecary, Shelf};

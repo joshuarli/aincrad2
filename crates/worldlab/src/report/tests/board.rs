@@ -7,6 +7,7 @@ use crate::report::board::PLACES;
 fn cards(story:&str)->Vec<(String,Vec<u32>,String)> {
     let Some(section)=story.split(" class=\"fields\">").nth(1) else {return Vec::new();};
     section.split("</section>").next().unwrap().split("<article class=\"field\">").skip(1).map(|card|{
+        let card=card.split("</article>").next().unwrap();
         let title=unlinked(card.split("<h3>").nth(1).unwrap().split("</h3>").next().unwrap());
         let players=card.split("data-ref=\"p").skip(1).map(|rest|rest.split('"').next().unwrap().parse().unwrap()).collect();
         (title,players,unlinked(card))

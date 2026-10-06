@@ -217,6 +217,10 @@ impl<'a> Ctx<'a> {
         for line in &lines {
             if let Line::Fight {fight,boss:Some(_),..}=line && let Ok(at)=world.fights.binary_search_by_key(fight,|kept|kept.id) {body.push_str(&self.fight_rewards(&world.fights[at]));}
         }
+        body.push_str("<h3>Nerve during the run</h3><ul>");
+        for member in &expedition.nerve {write!(body,"<li>{} entering {} → after {} · +{} / −{}</li>",self.mention(Ref::Player(member.player)),super::nerve::bar(member.entered,"Entering"),super::nerve::bar(member.after,"After"),member.strain,member.eased).expect("string write");}
+        body.push_str("</ul>");
+        if let Some(detail)=&expedition.detail {for stage in &detail.nerve {write!(body,"<p>Day {} · {} {}</p>",stage.time.day(),self.mention(Ref::Player(stage.player)),super::nerve::bar(stage.stress,"During expedition")).expect("string write");}}
         body.push_str("<h3>The log</h3>");
         if lines.is_empty() {body.push_str("<p class=\"empty\">Nothing the chronicle tells happened on it.</p>");} else {body.push_str(&self.expedition_log(expedition,&lines));}
         let after=expeditions::aftermath(world,content,expedition,AFTERMATH_MINUTES);

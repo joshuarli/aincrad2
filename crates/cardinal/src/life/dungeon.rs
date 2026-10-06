@@ -17,7 +17,7 @@ const WHOLE:Is=Is::Whole;
 const TRAP_KIND:&[Field]=&[req("title",T),req("describe",T),req("disarm",W),req("harm",W),opt("fatigue",W),opt("condition",T),opt("wound",&[]).with(&[("part",Is::Text,true),("wound",Is::Text,true)]),opt("brings",W)];
 const TRAP:&[Field]=&[req("location",T),req("kind",T),req("difficulty",W),req("describe",T)];
 const HIDDEN_ROOM:&[Field]=&[req("location",T),req("difficulty",W),req("describe",T),
-    opt("cache",&[]).with(&[("col",WHOLE,true),("item",Is::Text,false)]),opt("rest",&[]),opt("lair",T).with(&[("count",WHOLE,true)])];
+    opt("cache",&[]).with(&[("col",WHOLE,true),("item",Is::Text,false)]),opt("rest",&[]),opt("quiet",&[]),opt("lair",T).with(&[("count",WHOLE,true)])];
 const CHANCE:&[Field]=&[req("describe",T),req("amount",W)];
 const CHANCE_AT:&[Field]=&[many("happens",T).with(&[("odds",WHOLE,true)])];
 const DUNGEON:&[Field]=&[req("notice",&[]).with(&[("walking",WHOLE,true),("searching",WHOLE,true)]),req("rearm-minutes",W),req("rest",&[]).with(&[("heals",WHOLE,true),("eases",WHOLE,true)]),req("practice",W)];
@@ -40,11 +40,12 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
         }
         "trap"=>pack.traps.push(TrapDef {id:TrapId(d.own()?),name:name.to_owned(),location:d.location("location")?,kind:d.listed("kind of trap",&d.text("kind"),TrapKind::parse)?,difficulty:d.whole("difficulty")?,describe:d.text("describe")}),
         "hidden-room"=>{
-            let held:Vec<&str>=["cache","rest","lair"].into_iter().filter(|field|d.one(field).is_some()).collect();
+            let held:Vec<&str>=["cache","rest","lair","quiet"].into_iter().filter(|field|d.one(field).is_some()).collect();
             let holds=match held[..] {
                 []=>RoomHolds::Nothing,
                 ["cache"]=>{let node=d.one("cache").expect(CHECKED);RoomHolds::Cache {col:d.need(node,"col")?,item:node.prop("item").map(|item|d.item(item.as_string().expect(CHECKED))).transpose()?}},
                 ["rest"]=>RoomHolds::Rest,
+                ["quiet"]=>RoomHolds::Quiet,
                 ["lair"]=>{
                     let node=d.one("lair").expect(CHECKED);let count:u16=d.need(node,"count")?;
                     if count==0 {return Err(source.error("a lair holds at least one creature"));}
@@ -118,15 +119,15 @@ mod tests {
         let place=|name:&str|pack.locations.iter().find(|def|def.name==name).unwrap().id;
         assert_eq!(pack.dungeon,DungeonRules {notice_walking:300,notice_searching:700,rearm_minutes:4320,rest_heals:250,rest_eases:300,practice:6});
         assert_eq!(pack.trap_kinds.iter().map(|def|(def.kind,def.disarm,def.harm,def.brings,def.wound.is_some(),def.condition.is_some())).collect::<Vec<_>>(),
-            [(TrapKind::Pit,0,180,0,true,false),(TrapKind::Dart,350,90,0,true,false),(TrapKind::Snare,200,20,0,false,false),(TrapKind::Alarm,450,0,1,false,false),(TrapKind::Gas,550,60,0,false,true)]);
+            [(TrapKind::Pit,0,180,0,true,false),(TrapKind::Dart,350,90,0,true,false),(TrapKind::Snare,200,20,0,false,false),(TrapKind::Alarm,450,0,1,false,false),(TrapKind::Gas,550,60,0,false,true),(TrapKind::Charnel,300,0,0,false,false),(TrapKind::Idol,350,0,0,false,false),(TrapKind::Snuffer,250,0,0,false,false)]);
         // Ids are dense in source order, and each trap is where it was written.
         assert!(pack.traps.iter().enumerate().all(|(at,trap)|trap.id.index()==at) && pack.hidden_rooms.iter().enumerate().all(|(at,room)|room.id.index()==at));
         let first=&pack.traps[0];
         assert_eq!((first.name.as_str(),first.location,first.kind,first.difficulty),("hollow-vine-snare",place("Hidden Hollow"),TrapKind::Snare,200));
-        assert_eq!(pack.traps_at(place("Burrow Depths")).map(|trap|(trap.kind,trap.difficulty)).collect::<Vec<_>>(),[(TrapKind::Pit,400),(TrapKind::Alarm,450),(TrapKind::Dart,450)]);
+        assert_eq!(pack.traps_at(place("Burrow Depths")).map(|trap|(trap.kind,trap.difficulty)).collect::<Vec<_>>(),[(TrapKind::Pit,400),(TrapKind::Alarm,450),(TrapKind::Dart,450),(TrapKind::Idol,550)]);
         let monster=|name:&str|pack.monsters.iter().find(|def|def.name==name).unwrap().id;
         assert_eq!(pack.hidden_rooms.iter().map(|room|(room.name.as_str(),room.location,room.difficulty,room.holds)).collect::<Vec<_>>(),
-            [("dry-cistern",place("Kobold Warrens"),1100,RoomHolds::Rest),("silk-store",place("Sunken Spider Den"),1200,RoomHolds::Cache {col:400,item:None}),("old-guardroom",place("Burrow Depths"),1250,RoomHolds::Lair {monster:monster("Ruin Kobold Vanguard"),count:2})]);
+            [("dry-cistern",place("Kobold Warrens"),1100,RoomHolds::Rest),("silk-store",place("Sunken Spider Den"),1200,RoomHolds::Cache {col:400,item:None}),("old-guardroom",place("Burrow Depths"),1250,RoomHolds::Lair {monster:monster("Ruin Kobold Vanguard"),count:2}),("warren-window",place("Kobold Warrens"),300,RoomHolds::Quiet)]);
         assert_eq!(pack.chances.iter().map(|def|(def.kind,def.amount)).collect::<Vec<_>>(),[(ChanceKind::Stranger,120),(ChanceKind::Collapse,200),(ChanceKind::Spring,250),(ChanceKind::Cache,150),(ChanceKind::Meeting,0)]);
         assert_eq!(pack.chance_places.iter().filter(|known|known.location==place("Sunken Spider Den")).map(|known|(known.kind,known.odds)).collect::<Vec<_>>(),[(ChanceKind::Spring,40),(ChanceKind::Stranger,30)]);
         // Where a trap is and where a room is are facts of the pack, each about its own kind of thing.

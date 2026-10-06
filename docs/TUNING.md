@@ -10,6 +10,12 @@ remaining settings: each value is authored once, either there or on the entity
 it describes. The generated inventory records values from a frozen pack; authored content remains
 the source of truth. It does not claim that every Rust constant is a balance knob.
 
+## Nerve settings
+
+[Nerve tuning](tuning/nerve.md) indexes the new authored tables and their runtime
+readers. These settings are unmeasured; the frozen generated inventory below has
+not been regenerated or relabeled as current evidence.
+
 ## Generated inventory and measured effects
 
 The [complete inventory](tuning/README.md) enumerates **2,446 authored numbers**

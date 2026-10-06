@@ -60,6 +60,8 @@ contract! {
         Fish { water: WaterId, hours: u8 },
         /// Spend the hours at a pastime.
         Relax { pastime: PastimeId, hours: u8 },
+        Confide {to:PlayerId},
+        KeepWake {dead:PlayerId},
     }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not
@@ -75,6 +77,7 @@ contract! {
         TakeQuest { quest: QuestId },
         TurnIn { quest: QuestId },
         Equip { item: ItemId },
+        Light {kind:ItemKindId},
         /// Use one remedy of a kind and grade the actor carries, outside a fight: on
         /// themself, or on someone who is where they are.
         Use { kind: ItemKindId, grade: u8, on: Option<PlayerId> },
@@ -89,6 +92,7 @@ contract! {
         Reply { message: MessageId, accept: bool },
         Withdraw { commitment: CommitmentId },
         LeaveParty,
+        AskTurnBack,
         AnnounceRaid { boss: BossId, at: LocationId, window: Window },
         NpcService { vendor: VendorId, service: NpcService, item: ItemId },
         /// Eat or drink one serving of a graded thing in the pantry.

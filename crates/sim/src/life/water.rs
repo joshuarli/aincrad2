@@ -313,7 +313,7 @@ mod tests {
         let (worm,rod,scale)=(item("worm",ItemKind::Ingredient,ItemRarity::Common,1),item("rod",ItemKind::Tool,ItemRarity::Uncommon,40),item("scale",ItemKind::Key,ItemRarity::Epic,0));
         for (fish,named) in [(minnow,false),(trout,false),(char,false),(koi,false),(king,true)] {content.fish.push(FishDef {item:fish,named,strength:named.then_some(600),lore:None,describe:String::new()});}
         content.ingredients.push(IngredientDef {item:worm,group:FoodGroup::Bait,from:Origin::Shop(None),raw_risk:None,describe:String::new()});
-        content.tools.push(ToolDef {item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![char],describe:String::new()});
+        content.tools.push(ToolDef {fuel:None,burn_minutes:0,item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![char],describe:String::new()});
         content.keys.push(KeyDef {item:scale,describe:String::new(),from:Origin::Fish(BANK),harvest:None,chance:Permille::ONE});
         let line=|fish,weight,min_proficiency|CatchDef {fish,weight,min_proficiency,hours:None,weather:None,bait:None};
         content.waters.push(WaterDef {id:BANK,name:"Bank".into(),location:FIELD,hidden:false,describe:String::new(),stock_per_day:10_000,named_fish:Some(king),

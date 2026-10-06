@@ -24,6 +24,7 @@ impl World {
                     let actors=self.consequence_people(event,role);
                     for person in actors {let state=&mut self.players[person.index()].renown;state.karma=(i32::from(state.karma)+i32::from(amount)).clamp(-i32::from(content.renown.karma_limit),i32::from(state.ceiling)) as i16;}
                 },
+                ChronicleConsequence::Ease {role,amount,cause}=>{let start=usize::from(role);let end=if matches!(definition.schema.roles[start].value_type,ChronicleValueType::Group {..}) {self.chronicle[event.index()].actors.len()} else {start+1};for at in start..end {if let Some(&person)=self.chronicle[event.index()].actors.get(at) {self.ease_nerve_caused(person,amount,cause,Some(event));}}},
                 ChronicleConsequence::Strain {role,cause,amount,when}=>{
                     let role=usize::from(role);
                     let actors=&self.chronicle[event.index()].actors;
@@ -36,7 +37,7 @@ impl World {
                         let person=self.chronicle[event.index()].actors[at];
                         if !self.strain_applies(event,person,when,broken_word) {continue;}
                         let amount=match amount {StrainAmount::Rule=>i64::from(content.leisure.strain_of(cause)),StrainAmount::Value=>i64::from(self.chronicle[event.index()].value)};
-                        self.strain_by(person,cause,amount);
+                        self.strain_by_caused(person,cause,amount,Some(event));
                     }
                 },
             }

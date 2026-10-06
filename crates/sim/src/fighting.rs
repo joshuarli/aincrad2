@@ -7,7 +7,7 @@ use a2_battle::num::pm;
 use a2_battle::pack::EquipKind;
 use a2_battle::{CombatantSetup,DoctrineId,FamilyId,HeldNode};
 use a2_content::runtime::SkillName;
-use a2_content::stats::StressCause;
+use a2_content::stats::StressCauseName;
 use a2_content::TraitAbout;
 use crate::combat::Met;
 use crate::state::StyleCounts;
@@ -82,7 +82,7 @@ impl World {
     pub(crate) fn fear_met(&self,id:PlayerId,location:LocationId,met:Met)->Option<(TraitId,u8)> {
         let of_creature=match met {Met::Monsters {monster,..}=>&self.links.monster_fears[monster.index()],Met::Boss(boss)=>&self.links.boss_fears[boss.index()]};
         let place=self.content.locations[location.index()].kind;
-        self.players[id.index()].sheet.traits.iter().filter(|(kind,_)|of_creature.contains(kind)||matches!(&self.content.traits[kind.index()].about,TraitAbout::Feared(feared) if feared.places.contains(&place)))
+        self.players[id.index()].sheet.traits.iter().chain(&self.players[id.index()].nerve.leisure.lifestyle).filter(|(kind,_)|of_creature.contains(kind)||matches!(&self.content.traits[kind.index()].about,TraitAbout::Feared(feared) if feared.places.contains(&place)))
             .map(|&(kind,level)|(std::cmp::Reverse(level),kind)).min().map(|(level,kind)|(kind,level.0))
     }
 
@@ -95,7 +95,7 @@ impl World {
         for &id in party {
             let Some((fear,level))=self.fear_met(id,location,met) else {continue;};
             self.apply_condition(id,afraid,level);
-            self.strain(id,StressCause::Fear);
+            self.strain(id,StressCauseName::Fear);
             frightened.push((id,fear));
         }
         frightened

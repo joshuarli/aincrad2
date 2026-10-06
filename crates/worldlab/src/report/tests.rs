@@ -1011,10 +1011,10 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
 /// cause, fight attribute, skill, habit, weapon type, pastime and food group. A new
 /// variant of the stat set belongs here, or its entry is never asked for.
 fn person_stats(content:&a2_content::Content)->Vec<a2_content::stats::Stat> {
-    use a2_content::stats::{FightAttribute,Stat,StressCause};
+    use a2_content::stats::{FightAttribute,Stat};
     let mut stats=vec![Stat::FatigueRate,Stat::RestRate,Stat::MendingRate,Stat::HpRecovery,Stat::StressGain,Stat::StressFade,Stat::ShakenAt,Stat::LeisureNeed,Stat::WarmthGain,Stat::Persuasion,Stat::ComfortNeed,
-        Stat::XpGain,Stat::Carry,Stat::BeliefCapacity,Stat::Haggle,Stat::AlcoholTolerance];
-    stats.extend(StressCause::ALL.iter().map(|cause|Stat::StressGainFrom(*cause)));
+        Stat::XpGain,Stat::Carry,Stat::BeliefCapacity,Stat::Haggle,Stat::AlcoholTolerance,Stat::Steadiness,Stat::TrustGain,Stat::ProposalValue,Stat::DutyWeight,Stat::PlainFood];
+    stats.extend(content.stress_causes.iter().map(|cause|Stat::StressGainFrom(cause.id)));
     stats.extend(FightAttribute::ALL.iter().map(|attribute|Stat::Fight(*attribute)));
     for skill in &content.skills {stats.extend([Stat::Speed(skill.id),Stat::ProficiencyGain(skill.id),Stat::Reach(skill.id),Stat::Yield(skill.id)]);}
     stats.extend(content.habits.iter().map(|habit|Stat::HabitGain(habit.id)));
@@ -1025,7 +1025,7 @@ fn person_stats(content:&a2_content::Content)->Vec<a2_content::stats::Stat> {
     for stat in &stats {
         match stat {
             Stat::FatigueRate|Stat::RestRate|Stat::MendingRate|Stat::HpRecovery|Stat::StressGain|Stat::StressGainFrom(_)|Stat::StressFade|Stat::ShakenAt|Stat::LeisureNeed|Stat::WarmthGain|Stat::Persuasion|Stat::ComfortNeed
-            |Stat::Speed(_)|Stat::HabitGain(_)|Stat::Fight(_)|Stat::XpGain|Stat::ProficiencyGain(_)|Stat::FamilyGain(_)|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle|Stat::Reach(_)|Stat::Yield(_)|Stat::Enjoys(_)|Stat::EnjoysFood(_)|Stat::AlcoholTolerance|Stat::Notice=>{},
+            |Stat::Speed(_)|Stat::HabitGain(_)|Stat::Fight(_)|Stat::XpGain|Stat::ProficiencyGain(_)|Stat::FamilyGain(_)|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle|Stat::Reach(_)|Stat::Yield(_)|Stat::Enjoys(_)|Stat::EnjoysFood(_)|Stat::AlcoholTolerance|Stat::Steadiness|Stat::TrustGain|Stat::ProposalValue|Stat::DutyWeight|Stat::PlainFood|Stat::Notice=>{},
         }
     }
     stats
@@ -1360,13 +1360,13 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
 #[test]
 fn what_a_condition_changes_is_said_in_words() {
     use a2_base::ids::{ConditionId,HabitId};
-    use a2_content::stats::{ConditionSlot,FightAttribute,ModifierDef,ModifierKind,Stat,StressCause};
+    use a2_content::stats::{ConditionSlot,FightAttribute,ModifierDef,ModifierKind,Stat,StressCauseName};
     let mut saved=fixture();
     let skill=saved.content.skills[0].id;
     let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
     let id=ConditionId(u16::try_from(saved.content.conditions.len()).unwrap());
     saved.content.conditions.push(a2_content::ConditionDef {id,name:"test-fare".into(),title:"Test fare".into(),slot:Some(ConditionSlot::Meal),describe:"A plate set down for the telling of it.".into(),lasts_minutes:90,graded:true,
-        modifiers:vec![modifier(Stat::FatigueRate,ModifierKind::Scale,-15,true),modifier(Stat::MendingRate,ModifierKind::Scale,125,false),modifier(Stat::StressGainFrom(StressCause::Unfed),ModifierKind::Scale,40,false),
+        modifiers:vec![modifier(Stat::FatigueRate,ModifierKind::Scale,-15,true),modifier(Stat::MendingRate,ModifierKind::Scale,125,false),modifier(Stat::StressGainFrom(a2_base::ids::StressCauseId(StressCauseName::Unfed as u16)),ModifierKind::Scale,40,false),
             modifier(Stat::Speed(skill),ModifierKind::Flat,-100,false),modifier(Stat::HabitGain(HabitId(0)),ModifierKind::Scale,500,false),modifier(Stat::ShakenAt,ModifierKind::Flat,5,true),modifier(Stat::Fight(FightAttribute::Will),ModifierKind::Flat,1,true),modifier(Stat::ComfortNeed,ModifierKind::Flat,-1,false),modifier(Stat::Persuasion,ModifierKind::Scale,200,false)],
         in_a_fight:None,then:None});
     saved.world.links.conditions.push(None);
@@ -1447,7 +1447,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
 const UNREAD:&str="Nothing reads this yet.";
 #[test]
 fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_exactly_these() {
-    use a2_content::stats::{Stat,StressCause};
+    use a2_content::stats::Stat;
     let saved=fixture();let content=&saved.content;
     let stats=person_stats(content);
     let ctx=context(&saved);
@@ -1467,7 +1467,7 @@ fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_ex
     // list and says in its entry which rule reads it, with that rule's numbers.
     let skill=|name:&str|content.skills.iter().find(|skill|skill.name==name).unwrap().id;
     let mut expected=vec![Stat::LeisureNeed,Stat::ComfortNeed,Stat::AlcoholTolerance];
-    expected.extend(StressCause::ALL.iter().map(|cause|Stat::StressGainFrom(*cause)));
+
     expected.extend(content.habits.iter().map(|habit|Stat::HabitGain(habit.id)));
     expected.extend(content.pastimes.iter().map(|pastime|Stat::Enjoys(pastime.id)));
     expected.extend(a2_content::FoodGroup::ALL.iter().map(|group|Stat::EnjoysFood(*group)));
@@ -1817,4 +1817,12 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     assert!(ctx.bands_section("bands").contains("data-ref=\"u0\""));
     assert!(ctx.bands_of(founder).contains("Their company"));
     assert_eq!(saved.world.hash(),before);
+}
+
+#[test]
+fn nerve_sheet_shows_the_greyscale_bar_and_permanent_grade_provenance() {
+    let mut saved=fixture();let id=PlayerId(0);let entry=saved.content.nerve_entries.iter().find(|row|row.level==1&&!row.held).unwrap();let cause=saved.content.stress_causes.iter().find(|row|row.name=="dungeon").unwrap().id;
+    saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {entry:entry.id,grade:1,day:2,cause});
+    let ctx=context(&saved);let sheet=ctx.person_nerve(id,"Nerve");
+    assert!(sheet.contains("20/100")&&sheet.contains("five nerve levels"));assert!(sheet.contains("grid-column:1")&&sheet.contains("Day 2: Dungeon"));assert!(sheet.contains("Course over the run")&&sheet.contains("Ten largest strains and reliefs"));
 }

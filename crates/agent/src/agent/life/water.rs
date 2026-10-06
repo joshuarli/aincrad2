@@ -324,7 +324,7 @@ mod tests {
             content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: sell * 2, sell_price: sell, weapon_type: None });
         }
         for (item, named) in [(MINNOW, false), (TROUT, false), (KING, true)] { content.fish.push(FishDef { item, named, strength: named.then_some(600), lore: None, describe: String::new() }); }
-        content.tools.push(ToolDef { item: ROD, kind: ToolKind::Rod, grade_shift: 1, opens: Vec::new(), describe: String::new() });
+        content.tools.push(ToolDef {fuel:None,burn_minutes:0, item: ROD, kind: ToolKind::Rod, grade_shift: 1, opens: Vec::new(), describe: String::new() });
         let line = |fish, weight, min_proficiency| CatchDef { fish, weight, min_proficiency, hours: None, weather: None, bait: None };
         content.waters.push(WaterDef { id: BANK, name: "bank".into(), location: FIELD, hidden: false, describe: String::new(), stock_per_day: 100, named_fish: Some(KING),
             catches: vec![line(MINNOW, 700, 0), CatchDef { hours: Some((17, 20)), ..line(TROUT, 200, 100) }, CatchDef { bait: Some(WORM), weather: Some(Weather::Fog), ..line(KING, 100, 500) }] });
@@ -516,7 +516,7 @@ mod tests {
         // A hunter with worms in their pantry, and someone here they hold to be an angler.
         let mut hunter = view();
         hunter.me.larder.pantry.push(fish(WORM, 2, 9));
-        hunter.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
+        hunter.here.players.push(PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         assert_eq!(offered(&hunter), [], "nobody here is known to fish for a living");
         hunter.relationships.push(RelationshipStatus { occupation: Some(ANGLER), ..known(PlayerId(7)) });
         let found = offered(&hunter);
@@ -632,7 +632,7 @@ mod tests {
         assert_eq!(value(&cook, true), 93, "half again to someone who will cook it");
         assert_eq!(value(&cook, false), 62);
         // The angler finds the cook by what they are known to practise, where they are.
-        seller.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
+        seller.here.players.push(PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         let buyer = |actor: &Observation| asked(actor, &content, |view, content| (catch_buyer(view, content), catch_buyer_location(view, content)));
         assert_eq!(buyer(&seller), (None, None));
         seller.beliefs.push(belief(PLAYER_SKILL, 7, u32::from(COOKING.0), 200));

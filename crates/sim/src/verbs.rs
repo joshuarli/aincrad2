@@ -77,6 +77,8 @@ impl World {
         match act.clone() {
             Act::NameMoment {moment,name}=>self.name_moment(id,moment,&name)?,
             Act::GiveKeepsake {item,to}=>self.give_keepsake(id,item,to)?,
+            Act::AskTurnBack=>self.ask_turn_back(id)?,
+            Act::Light {kind}=>self.light_nerve(id,kind)?,
             Act::Buy {vendor,item,qty} if self.content.material(item).is_some()=>self.buy_bulk(id,vendor,item,qty)?,
             Act::Buy {vendor,item,qty}=>{if let Some(bought)=self.buy_fare(id,vendor,item,qty) {return bought;}
             if let Some(bought)=self.buy_estate(id,vendor,item,qty){return bought;}
@@ -221,11 +223,18 @@ impl World {
         if let Some(party)=self.players[id.index()].party && self.parties[party.index()].active&&!self.parties[party.index()].suspended{return self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();}vec![id]}
     fn start_action(&mut self,id:PlayerId,action:Action)->Result<(),Failure>{
         let p=&self.players[id.index()];let location=p.body.location;let safe=self.content.locations[location.index()].safe;
+        if self.players[id.index()].nerve.course.collapse_until>self.time.day()&&!matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
+        if self.nerve_level(id)>=4&&matches!(action,Action::FightBoss) {return Err(Failure::NotAllowedHere);}
+        if matches!(action,Action::Travel {to} if self.depth_of(to)>0)&&self.nerve_mark(id,a2_content::NerveEffect::NeverDungeon) {return Err(Failure::NotAllowedHere);}
+        if safe&&self.withdrawn(p)&&p.nerve.course.wandering_until<=self.time.day()&&matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|!place.safe)) {return Err(Failure::NotAllowedHere);}
+        if p.nerve.course.wandering_until>self.time.day() {if safe&&!matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|!place.safe))||!safe&&matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|place.safe)) {return Err(Failure::NotAllowedHere);}}
         let duration=match &action {
+            Action::Confide {to}=>{self.can_confide(id,*to)?;60},
+            Action::KeepWake {dead}=>{self.can_keep_wake(id,*dead)?;60},
             Action::Travel {to}=>{if to.index()>=self.content.locations.len()||self.content.is_retired(*to){return Err(Failure::UnknownRoute);}let edge=self.edge_between(location,*to).ok_or(Failure::UnknownRoute)?;if edge.hidden&&!self.knows_route(id,location,*to){return Err(Failure::UnknownRoute);}
                 // A way that has not opened is not walked, whoever believes it has.
                 if !self.edge_open(edge){return Err(Failure::RouteBarred);}u32::from(edge.minutes)},
-            Action::Rest {hours}=>{if !safe{return Err(Failure::NotAllowedHere);}
+            Action::Rest {hours}=>{if !safe&&self.depth_of(location)==0{return Err(Failure::NotAllowedHere);}
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
             Action::Hunt {hours}=>{if safe||self.content.locations[location.index()].encounter_table.is_none(){return Err(Failure::NotAllowedHere);}
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
@@ -257,7 +266,7 @@ impl World {
             Action::Relax {pastime,hours}=>self.start_relax(id,*pastime,*hours)?,
         };
         if duration==0 {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Relax {..}=>VerbName::Relax};
+        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Confide {..}=>VerbName::Confide,Action::KeepWake {..}=>VerbName::KeepWake,Action::Relax {..}=>VerbName::Relax};
         if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && !matches!(action,Action::Treat {..}) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         // The verb's bounds are on the work; how long the work takes is the worker's own pace.
         let duration=if matches!(action,Action::Explore) {self.paced_minutes(id,SkillName::Searching,duration)}else{duration};
@@ -280,7 +289,7 @@ impl World {
         }
         if duration==0{return Err(Failure::InvalidParams);}
         if duration<full_duration&&matches!(action,Action::Travel {..}|Action::Make {..}|Action::Repair {..}|Action::WriteGuide {..}|Action::CopyGuide {..}|Action::FightBoss|Action::Treat {..}){return Err(Failure::InvalidParams);}
-        if matches!(action,Action::Rest{..}|Action::RestToHeal{..}) {let members=self.group_members(id);self.take_beds(&members)?;}
+        if safe&&matches!(action,Action::Rest{..}|Action::RestToHeal{..}) {let members=self.group_members(id);self.take_beds(&members)?;}
         if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
         let members=self.group_members(id);
@@ -321,7 +330,7 @@ impl World {
     }
     /// What sleep restores: breath and blood, by the time spent.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
-        for &member in members {let bed=self.bed_rest(member);let (rest,recovery)=(mul_div(self.rate(member,Stat::RestRate),bed,1000),mul_div(self.rate(member,Stat::HpRecovery),bed,1000));let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes)*i64::from(self.content.tuning.rest_fatigue_per_hour),rest,60_000);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max)*i64::from(minutes),recovery,i64::from(self.content.tuning.rest_full_hp_minutes)*1000);p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
+        for &member in members {let bed=if self.time.day()<self.players[member.index()].nerve.course.poor_sleep_until {0} else {self.bed_rest(member)};let (rest,recovery)=(mul_div(self.rate(member,Stat::RestRate),bed,1000),mul_div(self.rate(member,Stat::HpRecovery),bed,1000));let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes)*i64::from(self.content.tuning.rest_fatigue_per_hour),rest,60_000);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max)*i64::from(minutes),recovery,i64::from(self.content.tuning.rest_full_hp_minutes)*1000);p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
     }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
     /// Returns how many wounds it helped.
@@ -337,8 +346,8 @@ impl World {
             if injury.untended(pack) {continue;}
             if let Some(mends)=injury.mends {injury.mends=Some(SimTime(mends.0.saturating_sub(gained).max(now.0)));helped+=1;}
         }
-        player.nerve.stress=player.nerve.stress.saturating_sub(eased);
         player.fighting.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
+        self.ease_nerve_from(id,eased,self.cause_named("rest"));
         helped
     }
     fn believed_travel(&self,id:PlayerId,from:LocationId,to:LocationId)->Option<u32> {
@@ -359,6 +368,7 @@ impl World {
         let members=self.group_members(id);let minutes=self.time.0-activity.started.0;
         let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
         let mut wins=0u16;let location=self.players[id.index()].body.location;
+        self.nerve_party_choice(id,&activity.action);
         match activity.action.clone(){
             Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,Err(if self.players[member.index()].is_alive() {crate::instrumentation::Reason::Fled}else{crate::instrumentation::Reason::Dead}));}}for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record_with_decision(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"),id);
                 // Driven back before they were out of a safe place: that is the whole of the outing.
@@ -373,7 +383,9 @@ impl World {
                 // What the place has waiting for whoever walks in: its traps, and what chance brings.
                 if !self.content.locations[to.index()].safe {self.walk_into(&members,to,activity.id);}
                 if self.content.locations[to.index()].safe {for &member in &members {self.expedition_home(member);}}},
-            Action::Rest {..}=>{self.rest(&members,minutes);self.slept(&members,minutes);self.record_with_decision(ChronicleName::Rest,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"),id);},
+            Action::Confide {to}=>{let result=self.complete_confide(id,to);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
+            Action::KeepWake {dead}=>{let result=self.complete_wake(id,dead);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
+            Action::Rest {..}=>{if self.depth_of(location)>0 {self.camp_nerve(&members,location,minutes);} else {self.rest(&members,minutes);}self.slept(&members,minutes);self.record_with_decision(ChronicleName::Rest,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"),id);},
             Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record_with_decision(ChronicleName::PartyHunt,members.clone(),location,None,None,i32::from(wins),id);}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}if self.players[id.index()].party.is_none(){self.record_with_decision(ChronicleName::HuntEpisode,members.clone(),location,None,None,i32::from(wins),id);}},
             Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
@@ -403,6 +415,7 @@ impl World {
             Action::Relax {pastime,..}=>{let result=self.complete_relax(id,pastime,minutes);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
         }
         self.complete_whimsy(&members,&activity.action,activity.id);
+        if self.depth_of(location)>0&&!matches!(activity.action,Action::Rest {..}) {self.dungeon_nerve(&members,location,minutes);}
         self.finish_episode(id,activity,minutes,wins,before);
     }
     fn note_completion(&mut self,result:&Result<(),Failure>) {self.tallies.note(crate::instrumentation::Stage::ResolverCompletion,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));}
@@ -426,7 +439,7 @@ impl World {
         for prior in before {
             let member=prior.id;let p=&self.players[member.index()];
             let hp=mul_div(i64::from(p.body.hp),1000,i64::from(p.body.hp_max));
-            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);self.strain(member,a2_content::stats::StressCause::NearDeath);}
+            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);self.strain(member,a2_content::stats::StressCauseName::NearDeath);}
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();

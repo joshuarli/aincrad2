@@ -103,7 +103,7 @@ impl<'a> AgentView<'a> {
     /// The viewer's own value of `stat` over `base`, from the sheet and the conditions they
     /// see on themself. It is what the world would say of them.
     pub fn stat(&self,content:&Content,stat:a2_content::stats::Stat,base:i32)->i32 {
-        crate::reckon::stat_of(content,self.me.sheet.traits().chain(self.me.leisure.lifestyle.iter().map(|held|(held.kind,held.level))).chain(self.me.whimsy.ways.iter().map(|held|(held.kind,held.level))),self.me.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+        crate::reckon::nerve_stat_of(content,self.me.sheet.traits().chain(self.me.leisure.lifestyle.iter().map(|held|(held.kind,held.level))).chain(self.me.whimsy.ways.iter().map(|held|(held.kind,held.level))),self.me.conditions.iter().map(|held|(held.kind,held.grade)),self.me.stress,stat,base)
     }
 }
 
@@ -327,6 +327,7 @@ pub struct SelfView<'a> {
     pub weapon: Option<EquipmentStatus>,
     pub armor: Option<EquipmentStatus>,
     pub injuries: Cow<'a,[InjuryStatus]>,
+    pub nerve:a2_protocol::NerveStatus,
     pub stress: u16,
     pub stress_shaken: u16,
     pub conditions: Cow<'a,[ConditionStatus]>,
@@ -349,17 +350,17 @@ pub struct SelfView<'a> {
 }
 impl<'a> SelfView<'a> {
     fn from_observation(status:&'a SelfStatus)->Self {
-        Self {fame_rung:status.fame_rung,registry:status.registry.clone(),whimsy:Cow::Borrowed(&status.whimsy),group:status.group.as_ref().map(Cow::Borrowed),medicine:status.medicine.clone(),making:Cow::Borrowed(&status.making),larder:Cow::Borrowed(&status.larder),pack:status.pack.clone(),home:status.home.as_ref().map(Cow::Borrowed),heir:status.heir,leisure:status.leisure.clone(),id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),sheet:SheetView {source:SheetProjection::Owned(&status.sheet)},name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
+        Self {nerve:status.nerve.clone(),fame_rung:status.fame_rung,registry:status.registry.clone(),whimsy:Cow::Borrowed(&status.whimsy),group:status.group.as_ref().map(Cow::Borrowed),medicine:status.medicine.clone(),making:Cow::Borrowed(&status.making),larder:Cow::Borrowed(&status.larder),pack:status.pack.clone(),home:status.home.as_ref().map(Cow::Borrowed),heir:status.heir,leisure:status.leisure.clone(),id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),sheet:SheetView {source:SheetProjection::Owned(&status.sheet)},name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
             skills:Skills {source:SkillProjection::Owned(&status.skills)},inventory:Inventory {source:InventoryProjection::Owned(&status.inventory)},explored_locations:&status.explored_locations}
     }
     fn borrowed(status:SelfStatus,player:Own<'a>,content:&'a Content,items:&'a [ItemInstance])->Self {
-        let SelfStatus {fame_rung,registry,group,id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,sheet,skills,inventory,quests,party,raid,policy,making,larder,pack,home,heir,leisure,medicine,whimsy}=status;
+        let SelfStatus {nerve,fame_rung,registry,group,id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,sheet,skills,inventory,quests,party,raid,policy,making,larder,pack,home,heir,leisure,medicine,whimsy}=status;
         let _=(name,inventory,skills,explored_locations,sheet);
-        Self {fame_rung,registry,whimsy:Cow::Owned(whimsy),group:group.map(Cow::Owned),medicine,making:Cow::Owned(making),larder:Cow::Owned(larder),pack,home:home.map(Cow::Owned),heir,leisure,id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),sheet:SheetView::of(player.sheet),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
+        Self {nerve,fame_rung,registry,whimsy:Cow::Owned(whimsy),group:group.map(Cow::Owned),medicine,making:Cow::Owned(making),larder:Cow::Owned(larder),pack,home:home.map(Cow::Owned),heir,leisure,id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),sheet:SheetView::of(player.sheet),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
             skills:Skills {source:SkillProjection::Borrowed {slots:player.slots,proficiency:player.proficiency}},inventory:Inventory {source:InventoryProjection::Borrowed {stacks:player.inventory,unique:player.unique_items,items}},explored_locations:player.explored_locations}
     }
     fn into_status(self,retain:bool)->SelfStatus {
-        SelfStatus {fame_rung:self.fame_rung,registry:self.registry,whimsy:self.whimsy.into_owned(),group:self.group.map(Cow::into_owned),medicine:self.medicine,making:self.making.into_owned(),larder:self.larder.into_owned(),pack:self.pack,home:self.home.map(Cow::into_owned),heir:self.heir,leisure:self.leisure,id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),sheet:self.sheet.status(retain),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
+        SelfStatus {fame_rung:self.fame_rung,registry:self.registry,whimsy:self.whimsy.into_owned(),group:self.group.map(Cow::into_owned),nerve:self.nerve,medicine:self.medicine,making:self.making.into_owned(),larder:self.larder.into_owned(),pack:self.pack,home:self.home.map(Cow::into_owned),heir:self.heir,leisure:self.leisure,id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),sheet:self.sheet.status(retain),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
             inventory:if retain {self.inventory.iter().collect()}else{Vec::new()},skills:if retain {self.skills.iter().collect()}else{Vec::new()},explored_locations:if retain {self.explored_locations.to_vec()}else{Vec::new()}}
     }
 }
@@ -379,7 +380,7 @@ impl<'a> SheetView<'a> {
     pub fn comfort_food(&self)->ComfortFoodId {match self.source {SheetProjection::Owned(sheet)=>sheet.comfort_food,SheetProjection::Borrowed(sheet)=>sheet.comfort_food}}
     pub fn budget(&self)->u8 {match self.source {SheetProjection::Owned(sheet)=>sheet.budget,SheetProjection::Borrowed(sheet)=>sheet.budget}}
     /// Every trait held that is not a temperament axis, with its level, ascending by trait.
-    pub fn traits(&self)->impl Iterator<Item=(TraitId,u8)>+'a {
+    pub fn traits(&self)->impl Iterator<Item=(TraitId,u8)>+Clone+'a {
         let (owned,borrowed)=match self.source {SheetProjection::Owned(sheet)=>(sheet.traits.as_slice(),&[][..]),SheetProjection::Borrowed(sheet)=>(&[][..],sheet.traits.as_slice())};
         owned.iter().map(|held|(held.kind,held.level)).chain(borrowed.iter().copied())
     }

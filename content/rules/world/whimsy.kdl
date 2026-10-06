@@ -90,7 +90,9 @@ verb "give-keepsake" {
 
 chronicle "moment-found" {
     significance 420
-    template "{finder} stopped in {loc} and discovered {moment}."
+    template "{finder} stopped in {loc} and discovered {moment}, easing {eased} points of strain."
+    second "eased" type="number"
+    ease "finder" 40 cause="inspiration"
     actor "finder"
     value "moment" type="moment"
     item "keepsake" optional=#true
@@ -98,6 +100,8 @@ chronicle "moment-found" {
     karma "finder" 5
 }
 chronicle "moment-echo" {
+    second "eased" type="number"
+    ease "finder" 8 cause="inspiration"
     significance 60
     template "{finder} found a faint echo of {moment} in {loc}."
     actor "finder"

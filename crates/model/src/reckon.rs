@@ -152,3 +152,14 @@ pub fn starting_weapon_type(content:&Content,traits:impl Iterator<Item=(TraitId,
     traits.filter_map(|(kind,level)|match content.traits[kind.index()].about {TraitAbout::Weapon(of)=>Some((std::cmp::Reverse(level),std::cmp::Reverse(share(of)),of)),_=>None}).min().map(|(_,_,of)|of)
         .or_else(||content.items.get(content.population.weapon.index()).and_then(|item|item.weapon_type))
 }
+
+/// Standing strain affects only the owner's known state and the authored stat rows.
+pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Clone,conditions:impl Iterator<Item=(ConditionId,u8)>+Clone,stress:u16,stat:Stat,base:i32)->i32 {
+    let threshold=|at:u16|stat_of(content,traits.clone(),conditions.clone(),Stat::Steadiness,i32::from(at)).clamp(1,100);
+    if stat==Stat::DutyWeight&&content.nerve.levels.get(1).is_some_and(|level|i32::from(stress)<threshold(level.at)) {return base;}
+    let value=stat_of(content,traits.clone(),conditions.clone(),stat,base);
+    let cold=traits.clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold));
+    if cold&&stat==Stat::WarmthGain {return 0;}
+    let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
+    a2_content::stats::modified(stat,value,modifiers)
+}

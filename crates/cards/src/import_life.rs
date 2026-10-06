@@ -107,7 +107,7 @@ fn scale(card: &Scale, notes: &mut Vec<String>, out: &mut String) {
 /// weapon type are ones the world pack defines; a habit and a pastime are ones of the
 /// cards being imported, since those of the world are these cards and nothing else.
 fn unheld(stat: &str, life: &Life<'_>) -> Option<String> {
-    match Stat::parse(stat, |_| None, |_| None, |_| None, |_| None) {
+    match Stat::parse(stat, |_| None, |_| None, |_| None, |_| None, |_| None) {
         Ok(_) => None,
         Err(StatError::Skill(skill)) => (!life.have.skills.contains(&skill)).then(|| format!("the world has no {skill} skill yet")),
         Err(StatError::Habit(habit)) => (!life.cards().any(|card| matches!(card, Card::Habit(card) if card.id == habit))).then(|| format!("the world has no {habit} habit yet")),

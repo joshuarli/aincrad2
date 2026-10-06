@@ -29,7 +29,7 @@ pub const MAX_ALARM_GROUPS:u8=4;
 /// A trap as the run has it: until when it is safe after being made so, and how often
 /// it has been sprung, spotted and made safe.
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
-pub struct TrapState {pub safe_until:SimTime,pub sprung:u16,pub spotted:u16,pub disarmed:u16}
+pub struct TrapState {pub safe_until:SimTime,pub sprung:u16,pub spotted:u16,pub disarmed:u16,pub idol_active:bool}
 /// A hidden room as the run has it: who first found it, and whether what it held once is gone.
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct RoomState {pub found:Option<Opening>,pub emptied:bool}
@@ -75,6 +75,7 @@ impl World {
             // A trap anyone here holds to be there is looked for, and found.
             let known=living.iter().any(|member|self.holds_dungeon(*member,FactName::TrapSet,trap.id.0));
             let eye=living.iter().map(|member|self.reach(*member,SkillName::Searching)).max().expect("someone is living");
+            let eye=if living.iter().any(|member|self.players[member.index()].nerve.course.light_until>self.time) {eye.saturating_add(rules.notice_walking)} else {eye};
             let odds=if known {1000} else {(i32::from(eye)+i32::from(if searching {rules.notice_searching} else {rules.notice_walking})-i32::from(trap.difficulty)).clamp(0,1000)};
             let mut rng=self.chance_stream(RngTag::Trap,u64::from(episode.0),u64::from(trap.id.0));
             if !known&&!rng.roll(self,DrawKind::TrapNotice,living[0],Permille::new(odds)) {
@@ -96,6 +97,7 @@ impl World {
             if self.reach(hand,SkillName::Searching)<kind.disarm {continue;}
             let state=&mut self.traps[trap.id.index()];
             state.safe_until=SimTime(self.time.0.saturating_add(rules.rearm_minutes));state.disarmed=state.disarmed.saturating_add(1);
+            self.traps[trap.id.index()].idol_active=false;
             self.record(ChronicleName::TrapDisarmed,vec![hand],location,None,None,i32::from(trap.id.0));
             self.grow_skill(hand,SkillName::Searching,rules.practice);
         }
@@ -106,6 +108,7 @@ impl World {
         let state=&mut self.traps[trap.id.index()];state.sprung=state.sprung.saturating_add(1);
         let sprung=self.record(ChronicleName::TrapSprung,vec![victim],location,None,None,i32::from(trap.id.0));
         for &member in members {self.learn_dungeon(member,FactName::TrapSet,trap.id.0);}
+        self.trap_nerve(victim,members,trap,location);
         let player=&mut self.players[victim.index()];
         let harm=u32::try_from(mul_div(i64::from(player.body.hp_max),i64::from(kind.harm),1000)).expect("harm fits").min(player.body.hp);
         player.body.hp-=harm;player.episode_damage=player.episode_damage.saturating_add(harm);
@@ -181,6 +184,7 @@ impl World {
                 Some(event)
             }else{self.chronicle.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::RoomFound)&&event.location==location&&event.value==i32::from(room.id.0)).map(|event|event.id)};
             match room.holds {
+                RoomHolds::Quiet=>{},
                 RoomHolds::Nothing=>{},
                 RoomHolds::Cache {col,item}=>if !self.rooms[room.id.index()].emptied {
                     self.rooms[room.id.index()].emptied=true;

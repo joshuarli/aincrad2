@@ -454,6 +454,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("home.places_held".into(),held);
     values.insert("home.places_ever_held".into(),ever);
     leisure(world,content,values,recognised);
+    nerve(world,content,values);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
         "agent_days_above_seventy_percent_persistence_permille","method_5gram_diversity_permille",
@@ -921,4 +922,20 @@ mod tests {
         assert_eq!(measured.values["misinformation_caused_harms"],1);
         assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],666);
     }
+}
+
+fn nerve(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+    for level in 0..=5 {values.insert(format!("nerve.level.{level}"),world.players.iter().filter(|player|player.is_alive()&&world.nerve_level(player.id)==level).count() as i64);}
+    for level in 0..5 {values.insert(format!("nerve.breaks.{}",level+1),world.players.iter().map(|player|i64::from(player.nerve.course.breaks[level])).sum());values.insert(format!("nerve.holds.{}",level+1),world.players.iter().map(|player|i64::from(player.nerve.course.holds[level])).sum());}
+    values.insert("nerve.retested".into(),world.players.iter().map(|player|(0..5).filter(|&level|u32::from(player.nerve.course.breaks[level])+u32::from(player.nerve.course.holds[level])>1).count() as i64).sum());
+    values.insert("nerve.marks_deepened".into(),world.players.iter().map(|player|player.nerve.course.marks.iter().filter(|mark|mark.grade>1).count() as i64).sum());
+    let mut before=vec![0i32;world.players.len()];let mut last_break=vec![None;world.players.len()];let mut following=0;let mut total_relief=0;
+    for cause in &content.stress_causes {values.insert(format!("nerve.strain.{}",cause.name),0);values.insert(format!("nerve.relief.{}",cause.name),0);}
+    for event in &world.chronicle {let Some(&id)=event.actors.first() else {continue;};match content.runtime.chronicle_name(event.kind) {
+        Some(a2_content::runtime::ChronicleName::NerveStrained|a2_content::runtime::ChronicleName::NerveEased)=>{let change=event.value-before[id.index()];before[id.index()]=event.value;if change<0 {total_relief-=i64::from(change);}if let Some(source)=event.second {let cause=&content.stress_causes[usize::try_from(source).expect("source fits")];*values.entry(format!("nerve.{}.{}",if change>=0 {"strain"} else {"relief"},cause.name)).or_default()+=i64::from(change.abs());}},
+        Some(a2_content::runtime::ChronicleName::Broke)=>last_break[id.index()]=Some(event.time),
+        Some(a2_content::runtime::ChronicleName::Death)=>{if last_break[id.index()].is_some_and(|time|event.time.0.saturating_sub(time.0)<=a2_base::time::MINUTES_PER_DAY) {following+=1;}},_=>{},
+    }}values.insert("nerve.deaths_after_break".into(),following);
+    let inspired=values.get("nerve.relief.inspiration").copied().unwrap_or(0);
+    values.insert("whimsy.inspiration_relief_share_permille".into(),if total_relief>0 {mul_div(inspired,1000,total_relief)}else{0});
 }

@@ -442,3 +442,38 @@ verb "collect" {
     learns
     chronicle "batch-opened"
 }
+
+verb "confide" {
+    kind "action"
+    resolver "confide"
+    describe "Confide."
+    min-minutes 1
+    max-minutes 60
+    fatigue-per-hour 0
+    learns
+    chronicle "confided"
+}
+
+verb "keep-wake" {
+    kind "action"
+    resolver "keep-wake"
+    describe "Keep wake."
+    min-minutes 1
+    max-minutes 60
+    fatigue-per-hour 0
+    learns
+    chronicle "wake-kept"
+}
+
+verb "light" {
+    kind "act"
+    resolver "light"
+    describe "Light."
+    min-minutes 1
+    max-minutes 60
+    fatigue-per-hour 0
+    learns
+    chronicle "nerve-eased"
+}
+
+verb "ask-turn-back" { kind "act"; resolver "ask-turn-back"; describe "Ask the party leader to turn back because of strain."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "turn-back-asked"; }

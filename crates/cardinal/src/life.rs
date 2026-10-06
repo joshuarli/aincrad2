@@ -7,11 +7,12 @@ use a2_base::fixed::Permille;
 use a2_base::ids::*;
 
 /// The categories whose declarations get dense ids of their own.
-pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","moment"];
+pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","moment"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","whimsy","way-of-life"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon","nerve","whimsy","way-of-life"];
 mod leisure;
+mod nerve;
 mod apothecary;
 mod medicine;
 mod dungeon;
@@ -56,7 +57,7 @@ const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes
     many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
 const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),req("describe",T)];
 const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W),req("describe",T)];
-const TOOL:&[Field]=&[req("kind",T),req("grade-shift",W),many("opens",T),req("describe",T)];
+const TOOL:&[Field]=&[opt("fuel",T),opt("burn-minutes",W),req("kind",T),req("grade-shift",W),many("opens",T),req("describe",T)];
 const FURNISHING:&[Field]=&[req("kind",T),req("comfort",W),req("describe",T)];
 const BOOK:&[Field]=&[opt("craft",T),req("describe",T),many("teaches",T),many("fact",T),req("min-proficiency",W),FROM,opt("copies",W),opt("price",W)];
 const CHEST:&[Field]=&[req("location",T),req("describe",T),req("searching-min",W),opt("book",T),opt("key",T),opt("gear",T),req("col",W)];
@@ -90,7 +91,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
-        other=>return leisure::shape(other).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)),
+        other=>return nerve::shape(other).or_else(||leisure::shape(other)).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)).or_else(||whimsy::shape(other)),
     })
 }
 
@@ -233,7 +234,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,describe:d.text("describe")});
         }
         "drink"=>pack.drinks.push(DrinkDef {item:d.item(&name)?,kind:d.listed("drink kind",&d.text("kind"),DrinkKind::parse)?,strength:d.whole("strength")?,heals:d.opt_whole("heals")?,describe:d.text("describe")}),
-        "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?,describe:d.text("describe")}),
+        "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,fuel:d.opt_item("fuel")?,burn_minutes:d.opt_whole("burn-minutes")?.unwrap_or(0),kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?,describe:d.text("describe")}),
         "furnishing"=>pack.furnishings.push(FurnishingDef {item:d.item(&name)?,kind:d.listed("furnishing kind",&d.text("kind"),FurnishingKind::parse)?,comfort:d.whole("comfort")?,describe:d.text("describe")}),
         "book"=>pack.books.push(BookDef {item:d.item(&name)?,craft:d.opt_text("craft").map(|craft|d.id("skill",&craft).map(SkillId)).transpose()?,describe:d.text("describe"),
             teaches:d.all("teaches").map(|node|d.id("recipe",value(node,0)).map(RecipeId)).collect::<Result<_>>()?,facts:d.all("fact").map(|node|value(node,0).to_owned()).collect(),
@@ -352,6 +353,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 work_out_margin:d.whole("work-out-margin")?,work_out_minutes:d.whole("work-out-minutes")?,take_apart_base:d.whole("take-apart-base")?,take_apart_floor:d.whole("take-apart-floor")?,
                 npc_tier:d.opt_text("npc-tier").map(|tier|d.listed("item rarity",&tier,ItemRarity::parse)).transpose()?,maker_discount:d.whole("maker-discount")?,stock_pieces:d.whole("stock-pieces")?,collect_urgency:d.whole("collect-urgency")?,cook_urgency:d.whole("cook-urgency")?,stations};
         }
+        category if nerve::OWNS.contains(&category)=>nerve::compile(&d,&name,pack)?,
         category if leisure::KEYED.contains(&category)=>leisure::compile(&d,&name,pack)?,
         category if apothecary::KEYED.contains(&category)=>apothecary::compile(&d,&name,pack)?,
         category if medicine::KEYED.contains(&category)=>medicine::compile(&d,&name,pack)?,
@@ -418,6 +420,8 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             }
             "tool"=>{
                 let tool=pack.tools.iter().find(|def|called(def.item)==name).expect("compiled tool");
+                if (tool.kind==ToolKind::Light)!=(tool.burn_minutes>0)||tool.kind!=ToolKind::Light&&tool.fuel.is_some() {return refuse("only lights have positive burn minutes or fuel".into());}
+                if tool.fuel.is_some_and(|fuel|fuel==tool.item) {return refuse("a reusable lamp cannot burn itself as fuel".into());}
                 if let Some(opened)=tool.opens.iter().find(|opened|!fish.contains(opened)) {return refuse(format!("it opens {}, which is not a fish",called(*opened)));}
             }
             "chest"=>{
@@ -455,6 +459,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     medicine::validate(pack)?;
     dungeon::validate(pack)?;
     whimsy::validate(pack)?;
+    nerve::validate(nodes,pack)?;
     leisure::validate(nodes,pack)
 }
 

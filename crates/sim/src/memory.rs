@@ -171,7 +171,7 @@ fn tree_node_bound(entries: usize) -> usize {
 fn player_backing(player: &Player) -> u64 {
     let Player {
         id: _, name: _, controller: _, life: _, body: _, activity,
-        episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {injuries,build}, nerve:crate::life::leisure::Nerve {stress:_,leisure},
+        episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {injuries,build}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
         wake_gen: _, group: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
@@ -193,7 +193,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(injuries) + build_backing(build)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
         + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
-        + making.backing() + larder.backing() + home.backing() + leisure.backing() + apothecary.backing()
+        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
         + vec_backing(days)
 }
 
@@ -279,6 +279,7 @@ fn action_backing(action: &Action) -> u64 {
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
         | Action::Treat {..} | Action::Forage {..} | Action::RestToHeal {..}
         | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
+        Action::Confide {..}|Action::KeepWake {..}=>0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
 }
@@ -296,7 +297,7 @@ fn act_backing(act: &Act) -> u64 {
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
         | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
-        | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..} => 0,
+        | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::Light {..}|Act::AskTurnBack => 0,
     }
 }
 
@@ -338,9 +339,9 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
-        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands,
+        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands, stress_causes, nerve, nerve_entries,
     } = content;
-    table(&bands.names,string_backing)+vec_backing(retired)
+    table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + table(remedies, |remedy| string_backing(&remedy.describe))
         + table(labyrinths, labyrinth_def_backing)
         + table(grounds, |def| { let a2_content::GroundDef {location: _, ground, note} = def; vec_backing(ground) + string_backing(note) })
@@ -596,7 +597,7 @@ fn drink_def_backing(value: &a2_content::DrinkDef) -> u64 {
 }
 
 fn tool_def_backing(value: &a2_content::ToolDef) -> u64 {
-    let a2_content::ToolDef {item: _, kind: _, grade_shift: _, opens, describe} = value;
+    let a2_content::ToolDef {fuel:_,burn_minutes:_,item: _, kind: _, grade_shift: _, opens, describe} = value;
     vec_backing(opens) + string_backing(describe)
 }
 
@@ -1224,7 +1225,16 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3328,240,136,36,144,112,2,6,4,8,20),"a person is 3,328 B, including 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 740 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3464,240,136,36,144,112,2,6,4,8,20),"a person is 3,464 B, including 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+    }
+
+    #[test]
+    fn nerve_counts_reserved_ledger_and_mark_provenance() {
+        use crate::life::nerve::{Course,LedgerLine,MarkGrade};
+        let mut world=world();let before=state_allocation_bound(&world);
+        world.players[0].nerve.course.recent.reserve_exact(16);world.players[0].nerve.course.marks.reserve_exact(6);
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(16*size_of::<LedgerLine>()+6*size_of::<MarkGrade>()).unwrap());
+        assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(136,288,12,12,16,12));
     }
 
     #[test]
@@ -1240,10 +1250,10 @@ mod tests {
     fn an_expedition_counts_its_people_and_while_it_is_told_its_path_and_log() {
         use crate::expedition::{Band,Detail,Ending,Expedition,LogEntry,Tally};
         let mut world=world();let before=state_allocation_bound(&world);
-        let outing=|detail|Expedition {id:ExpeditionId(0),started:SimTime::ZERO,ended:Some(SimTime(60)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),company:Band::Alone,members:Vec::with_capacity(3),lost:Vec::with_capacity(1),ending:Ending::Home,tally:Tally::default(),significance:0,detail};
+        let outing=|detail|Expedition {nerve:Vec::new(),id:ExpeditionId(0),started:SimTime::ZERO,ended:Some(SimTime(60)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),company:Band::Alone,members:Vec::with_capacity(3),lost:Vec::with_capacity(1),ending:Ending::Home,tally:Tally::default(),significance:0,detail};
         world.expeditions.reserve_exact(2);
         world.expeditions.push(outing(None));
-        world.expeditions.push(outing(Some(Box::new(Detail {path:Vec::with_capacity(5),log:Vec::with_capacity(7),unlogged:0}))));
+        world.expeditions.push(outing(Some(Box::new(Detail {nerve:Vec::new(),path:Vec::with_capacity(5),log:Vec::with_capacity(7),unlogged:0}))));
         world.told.reserve_exact(4);
         let expected=2*size_of::<Expedition>()+2*4*size_of::<PlayerId>()+size_of::<Detail>()+5*size_of::<(SimTime,LocationId)>()+7*size_of::<LogEntry>()+4*size_of::<ExpeditionId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
@@ -1253,8 +1263,8 @@ mod tests {
         world.traps.reserve_exact(5);world.rooms.reserve_exact(3);
         assert_eq!(state_allocation_bound(&world)-dungeon,u64::try_from(5*size_of::<crate::dungeon::TrapState>()+3*size_of::<crate::dungeon::RoomState>()).unwrap());
         assert_eq!((size_of::<crate::dungeon::TrapState>(),size_of::<crate::dungeon::RoomState>()),(12,16),"a trap is 12 B of state and a hidden room 16 B");
-        assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(136,36,56,36,8,112,96),
-            "an expedition that is over, weighed something and is not told is 136 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 56 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 112 B with its typed fact and second-number slots, and an action is 96 B, 8 B of each the expedition it belongs to");
+        assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(160,36,80,36,8,112,96),
+            "an expedition that is over, weighed something and is not told is 160 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 80 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 112 B with its typed fact and second-number slots, and an action is 96 B, 8 B of each the expedition it belongs to");
     }
 
     #[test]

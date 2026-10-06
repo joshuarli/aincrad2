@@ -46,7 +46,7 @@ where a run takes seconds.
    as it is ([PERF.md](PERF.md)). **No campaign below adds a feature until the budget
    is met.** Tempo's T0 is the one exception: it changes no rule and starts beside
    Seams.
-2. **Wave one**, side by side, none waiting on another:
+2. **Wave one**, implemented and integrated; final checks and exercise are in progress:
    - **Tempo** ([TEMPO.md](TEMPO.md), T0 to T2): the fight's sheet showing what the
      engine knows; how a fight begins; morale that swings for everyone watching.
    - **Nerve** ([STRESS.md](STRESS.md), N0 to N2): stress in five levels, breaks and

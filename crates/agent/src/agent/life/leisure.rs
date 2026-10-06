@@ -101,10 +101,17 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     let safe = content.locations[here.index()].safe;
     let urge = i32::from(stress) * i32::from(rules.urge_per_stress);
     // What was promised weighs as any promise does.
-    let promise = i32::from(content.tuning.obligation_base);
+    let promise = view.stat(content,a2_content::stats::Stat::DutyWeight,i32::from(content.tuning.obligation_base));
     let offers = offers(view, content);
     let spare = means(view, content).spare();
     let only = |score: i32, action: Option<Action>| vec![Candidate { score, acts: Vec::new(), action }];
+    if view.me.nerve.collapse_until.is_some() {return only(promise+urge,Some(Action::Rest {hours:6}));}
+    if view.me.nerve.wandering_until.is_some()&&safe {if let Some(to)=view.here.routes.iter().map(|route|route.to).filter(|to|!content.locations[to.index()].safe).min() {return only(promise+urge,Some(Action::Travel {to}));}}
+    if view.me.nerve.wandering_until.is_some()&&!safe {return only(promise+urge,Some(Action::Wait {minutes:u16::try_from(session).expect("session fits")}));}
+    if !safe&&view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id)&&view.me.nerve.level>=3 {return vec![Candidate {score:promise+urge,acts:if view.me.nerve.level>=4 {vec![Act::LeaveParty]} else if !view.me.nerve.asked_turnback {vec![Act::AskTurnBack]} else {Vec::new()},action:None}];}
+    if !safe&&(view.me.nerve.level>=3||view.here.players.iter().any(|other|(other.asked_turnback||other.nerve_band>=2)&&view.me.party.as_ref().is_some_and(|party|other.party==Some(party.id)))) {return safe_town(view,content,false).and_then(|town|route(view,content,town)).map_or(Vec::new(),|(to,_)|only(promise+urge,Some(Action::Travel {to})));}
+    if content.nerve.levels.len()==5&&safe&&leisure.mourning_until.is_some()&&view.here.players.len()>0&&means(view,content).spare()>=u32::from(content.nerve.wake_cost) {if let Some(dead)=view.relationships.iter().filter(|tie|tie.dead&&tie.affinity>=rules.company_from).map(|tie|tie.player).min() {return only(promise+urge,Some(Action::KeepWake {dead}));}}
+    if content.nerve.levels.len()==5&&safe&&stress>=rules.relax_from&&view.me.nerve.confided_day.is_none_or(|day|now(view).day()>=day+u32::from(content.nerve.confide_days)) {if let Some(to)=view.here.players.iter().filter(|other|view.relationships.with(other.player).is_some_and(|tie|tie.trust>=content.nerve.trust_from)).map(|other|other.player).min() {return only(promise+urge,Some(Action::Confide {to}));}}
     // An outing both came to is had while it can be, whatever else was meant.
     if let Some(outing) = &leisure.outing && now(view) < outing.until
         && let Some(offer) = offers.iter().find(|offer| offer.pastime.id == outing.pastime && offer.fee <= view.me.col) {
@@ -221,7 +228,7 @@ mod tests {
         actor.mind.intention = Some(IntentionStatus { goal: 0, method: MethodId(0), step: 0, steps: [].into(), last_step_at: SimTime::ZERO, assumptions: [].into(), utility, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: [].into() });
     }
     fn knows(actor: &mut Observation, other: PlayerId, affinity: i16) {
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: other, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: other, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.relationships.push(RelationshipStatus { player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None });
     }
 
@@ -516,4 +523,19 @@ mod tests {
         let actor = person(90);
         assert_eq!(candidates(&Deliberation::new(&subjective(&actor, &mut bare), &bare), &bare), []);
     }
+}
+
+/// Bring light before going below, and burn what is carried when the party needs it.
+pub(super) fn light_candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
+    let below=content.locations[view.me.location.index()].kind==a2_content::LocationKind::Labyrinth;
+    let intends=view.mind.intention.as_ref().is_some_and(|intention|intention.steps.iter().any(|step|matches!(step,BoundStep::Action(Action::Travel {to}) if content.locations[to.index()].kind==a2_content::LocationKind::Labyrinth)));
+    if !below&&!intends {return Vec::new();}
+    let carrying=|kind|view.me.inventory.iter().any(|item|item.kind==kind&&item.qty>0);
+    let held=content.tools.iter().find(|tool|tool.kind==a2_content::ToolKind::Light&&carrying(tool.item)&&tool.fuel.is_none_or(carrying));
+    let score=i32::from(content.tuning.obligation_base)+i32::from(content.leisure.evening_urge);
+    if below&&view.me.nerve.light_until.is_none()&&let Some(tool)=held {return vec![Candidate {score,acts:vec![Act::Light {kind:tool.item}],action:None}];}
+    if held.is_some() {return Vec::new();}
+    let wanted=content.tools.iter().filter(|tool|tool.kind==a2_content::ToolKind::Light).map(|tool|if carrying(tool.item) {tool.fuel.unwrap_or(tool.item)} else {tool.item}).collect::<Vec<_>>();
+    let best=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().filter(|stock|wanted.contains(&stock.kind)&&stock.buy_price<=means(view,content).spare()).map(move |stock|(stock.buy_price,stock.kind,vendor.vendor))).min();
+    best.map_or(Vec::new(),|(_,kind,vendor)|vec![Candidate {score,acts:vec![Act::Buy {vendor,item:kind,qty:1}],action:None}])
 }

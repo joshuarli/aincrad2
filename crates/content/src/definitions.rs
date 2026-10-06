@@ -235,7 +235,7 @@ definition!(CommitmentKindDef { name:String, grace_minutes:u16 });
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum ChronicleDomain {
     Location, Person, Item, ItemKind, Commitment, Fact, Monster, Boss, Combatant, DeathCause, Career, Goal, Condition, Pastime, Trait,
-    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet, Deed, Fortune, Moment, Group,
+    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet, StressCause, NerveEntry, Deed, Fortune, Moment, Group,
 }
 impl ChronicleDomain {
     pub const ALL: &'static [(Self, &'static str)] = &[
@@ -243,7 +243,7 @@ impl ChronicleDomain {
         (Self::Monster, "monster"), (Self::Boss, "boss"), (Self::Combatant, "combatant"), (Self::DeathCause, "death-cause"), (Self::Career, "career"), (Self::Goal, "goal"),
         (Self::Condition, "condition"), (Self::Pastime, "pastime"), (Self::Trait, "trait"), (Self::Role, "role"), (Self::Quest, "quest"), (Self::Skill, "skill"), (Self::Water, "water"),
         (Self::Chest, "chest"), (Self::Dwelling, "dwelling"), (Self::Trap, "trap"), (Self::HiddenRoom, "hidden-room"), (Self::Pattern, "pattern"), (Self::Method, "method"),
-        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"), (Self::Deed,"deed"), (Self::Fortune,"fortune"), (Self::Moment, "moment"), (Self::Group, "group"),
+        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"), (Self::StressCause,"stress-cause"), (Self::NerveEntry,"nerve-entry"), (Self::Deed,"deed"), (Self::Fortune,"fortune"), (Self::Moment, "moment"), (Self::Group, "group"),
     ];
     pub fn name(self) -> &'static str { Self::ALL[self as usize].1 }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().find(|(_, known)| *known == name).map(|(domain, _)| *domain) }
@@ -282,7 +282,7 @@ pub enum StrainWhen { Always, BrokenWord, Debt, LetDown }
 pub enum StrainAmount { Rule, Value }
 /// Roles are compiled to their schema indices; no role name is resolved at runtime.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ChronicleConsequence { Luck { role:u8, amount:i16 }, Deed { role:u8, kind:DeedKindId }, Karma { role:u8, amount:i16 }, Strain { role:u8, cause:crate::stats::StressCause, amount:StrainAmount, when:StrainWhen } }
+pub enum ChronicleConsequence { Luck { role:u8, amount:i16 }, Deed { role:u8, kind:DeedKindId }, Karma { role:u8, amount:i16 }, Ease {role:u8,amount:u16,cause:Option<StressCauseId>}, Strain { role:u8, cause:StressCauseId, amount:StrainAmount, when:StrainWhen } }
 definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef, consequences:Vec<ChronicleConsequence> });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
 definition!(StoryletDef { id:StoryletId, name:String,
@@ -357,7 +357,7 @@ spelled!(DwellingFeature { Bath => "bath", Kitchen => "kitchen", Larder => "lard
 spelled!(FurnishingKind { Bed => "bed", Bedding => "bedding", Table => "table", Chairs => "chairs", Lamp => "lamp", Rug => "rug", Shelf => "shelf", Stove => "stove", Tub => "tub", Curtains => "curtains", Chest => "chest", MantelPiece => "mantel-piece" });
 spelled!(DwellingRung { LetRoom => "let-room", Lease => "lease", Deed => "deed" });
 spelled!(DrinkKind { Soft => "soft", Stimulant => "stimulant", Ale => "ale", Cider => "cider", Wine => "wine", Mead => "mead", Spirit => "spirit", Draught => "draught" });
-spelled!(ToolKind { Rod => "rod" });
+spelled!(ToolKind { Rod => "rod", Light=>"light" });
 spelled!(Company { Alone => "alone", Together => "together", Either => "either" });
 spelled!(OriginHow { Drop => "drop", Forage => "forage", Shop => "shop", Fish => "fish", Find => "find", BossPart => "boss-part", Quest => "quest", Chest => "chest" });
 
@@ -451,7 +451,7 @@ definition!(
 definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16>, describe:String });
 definition!(
     /// `opens` are the fish nothing weaker than this can hold.
-    ToolDef { item:ItemKindId, kind:ToolKind, grade_shift:u8, opens:Vec<ItemKindId>, describe:String });
+    ToolDef { item:ItemKindId, fuel:Option<ItemKindId>, burn_minutes:u16, kind:ToolKind, grade_shift:u8, opens:Vec<ItemKindId>, describe:String });
 definition!(FurnishingDef { item:ItemKindId, kind:FurnishingKind, comfort:u8, describe:String });
 definition!(
     /// The only record of which recipes a book teaches: a recipe does not say its book.
@@ -671,7 +671,7 @@ definition!(
     ///
     /// Telling: a pastime had on `returns_days` days or more is one the person returns to.
     #[derive(Default)]
-    LeisureDef { strain:Vec<(crate::stats::StressCause,u16)>, daily:Vec<(ConditionId,crate::stats::StressCause)>, grief:Option<GriefDef>, homesick:Option<HomesickDef>,
+    LeisureDef { strain:Vec<(StressCauseId,u16)>, daily:Vec<(ConditionId,StressCauseId)>, grief:Option<GriefDef>, homesick:Option<HomesickDef>,
     good_spirits:Option<NerveStateDef>, worn_down:Option<NerveStateDef>, broken:Option<NerveStateDef>, unfed:Vec<ConditionId>, unrested:Vec<ConditionId>,
     stale_per_repeat:u16, fresh_days:u8, stale_floor:u16, company_from:i16, company_bonus:u16, comfort_step:u16, town_comfort:u8, feast_bonus:u16, practice_per_hour:u16,
     daylight:(u16,u16), clear_eases:u16, rain_indoors:u16, fog_danger:u16, lifestyle_fade_days:u16,
@@ -679,7 +679,7 @@ definition!(
     outing_notice_minutes:u16, outing_window_minutes:u16, spar_below:u16, returns_days:u8, day:DayDef });
 impl LeisureDef {
     /// What `cause` puts on someone before their own stats scale it; nothing for a cause the pack does not weigh.
-    pub fn strain_of(&self,cause:crate::stats::StressCause)->u16 { self.strain.iter().find(|(known,_)|*known==cause).map_or(0,|(_,amount)|*amount) }
+    pub fn strain_of(&self,cause:StressCauseId)->u16 { self.strain.iter().find(|(known,_)|*known==cause).map_or(0,|(_,amount)|*amount) }
 }
 impl crate::Content {
     /// What a pastime is to a person beyond its card, where the pack says.

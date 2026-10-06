@@ -120,7 +120,7 @@ trait "cool-under-pressure" {
     weight 3
     levels "Cool under pressure"
     modifier stat="stress-gain:near-death" kind="scale" amount=-20 per-level=#true
-    modifier stat="shaken-at" kind="flat" amount=1 per-level=#true
+    modifier stat="steadiness" kind="flat" amount=1 per-level=#true
     opposite "rattled-easily"
 }
 
@@ -279,7 +279,7 @@ trait "rattled-easily" {
     weight -3
     levels "Rattled easily"
     modifier stat="stress-gain:near-death" kind="scale" amount=20 per-level=#true
-    modifier stat="shaken-at" kind="flat" amount=-1 per-level=#true
+    modifier stat="steadiness" kind="flat" amount=-1 per-level=#true
     opposite "cool-under-pressure"
 }
 

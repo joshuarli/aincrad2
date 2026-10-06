@@ -1567,3 +1567,13 @@ start, low and end values with five pips and accumulated stress. Participant
 views hide other fighters’ exact gauges and opening inputs; the chronicler sees
 all of them. The roster records approach and what was in hand. The heart panel
 attributes the sustained turn, largest lift and earliest loss of heart.
+### Nerve inspection
+
+Person sheets include a five-shade outlined bar, permanent grade provenance, the
+run's grey course with break/hold notches, and the ten largest strains or reliefs.
+Fight rosters show entry and returned stress. Expedition pages include entry/after
+bars per member and bounded stage bars; the board lists the most worn, those who
+have reached all five levels and those who held. Metrics expose current levels,
+per-level tests, retests, deepened marks, source strain/relief totals and deaths
+within one day of a break. Source events have zero narrative significance and
+retain typed causes; reporting indexes the chronicle once for each saved report.

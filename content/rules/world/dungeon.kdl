@@ -239,3 +239,9 @@ template "biography-room-found" {
 template "biography-killed-by-trap" {
     text "Died in {location} of a trap nobody saw."
 }
+
+trap-kind "charnel" { title "Charnel pit"; describe "Charnel pit tests the nerve of everyone nearby."; disarm 300; harm 0; fatigue 0; }
+
+trap-kind "idol" { title "Whispering idol"; describe "Whispering idol tests the nerve of everyone nearby."; disarm 350; harm 0; fatigue 0; }
+
+trap-kind "snuffer" { title "Snuffer"; describe "Snuffer tests the nerve of everyone nearby."; disarm 250; harm 0; fatigue 0; }

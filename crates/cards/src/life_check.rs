@@ -1342,8 +1342,8 @@ mod tests {
 
     #[test]
     fn the_closed_lists_are_the_games_own_words() {
-        use a2_content::stats::{ConditionSlot, FightAttribute, StressCause};
-        assert_eq!(STRESS_CAUSES.to_vec(), StressCause::ALL.iter().map(|cause| cause.name()).collect::<Vec<_>>());
+        use a2_content::stats::{ConditionSlot, FightAttribute, StressCauseName};
+        assert_eq!(STRESS_CAUSES.to_vec(), StressCauseName::ALL.iter().map(|cause| cause.name()).collect::<Vec<_>>());
         assert_eq!(CONDITION_SLOTS.to_vec(), ConditionSlot::ALL.iter().map(|slot| slot.name()).collect::<Vec<_>>());
         assert_eq!(FIGHT_STATS.to_vec(), FightAttribute::ALL.iter().map(|attribute| attribute.name()).collect::<Vec<_>>());
         let have = inventory();

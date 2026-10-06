@@ -2,7 +2,8 @@
 //! pastime is to a person beyond its card, and how each lifestyle trait is earned.
 
 use super::*;
-use a2_content::stats::StressCause;
+#[cfg(test)]
+use a2_content::stats::StressCauseName;
 
 /// `leisure` is declared once, under the name `rules`. `pastime-taste` says more of a
 /// pastime and `lifestyle` of a trait, each once for the thing it names.
@@ -33,12 +34,12 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
     match source.category() {
         "leisure"=>{
             if name!=RULES {return Err(source.error(format!("a pack has one set of leisure rules, declared as leisure {RULES:?}")));}
-            let cause=|spelled:&str|d.listed("stress cause",spelled,StressCause::parse);
+            let cause=|spelled:&str|d.id("stress-cause",spelled).map(StressCauseId);
             let own=|field:&str,property:&str|->Result<u16> {d.one(field).map_or(Ok(0),|node|d.need(node,property))};
             let state=|field:&str,at:&str,days:bool|->Result<Option<NerveStateDef>> {d.one(field).map(|node|Ok(NerveStateDef {condition:d.condition(value(node,0))?,at:d.need(node,at)?,days:if days {d.need(node,"days")?} else {0}})).transpose()};
             let conditions=|field:&str|d.all(field).map(|node|d.condition(value(node,0))).collect::<Result<Vec<_>>>();
             let strain=d.counted("strain",cause)?;
-            if let Some((twice,_))=strain.iter().enumerate().find_map(|(at,(known,_))|strain[..at].iter().any(|(earlier,_)|earlier==known).then_some((known.name(),at))) {return Err(source.error(format!("strain {twice} is weighed twice")));}
+            if let Some((twice,_))=strain.iter().enumerate().find_map(|(at,(known,_))|strain[..at].iter().any(|(earlier,_)|earlier==known).then_some((known,at))) {return Err(source.error(format!("strain {} is weighed twice",d.all("strain").find(|node|d.id("stress-cause",value(node,0)).ok()==Some(twice.0)).map(|node|value(node,0)).expect("duplicate cause has a declaration"))));}
             pack.leisure=LeisureDef {strain,
                 daily:d.all("daily").map(|node|Ok((d.condition(value(node,0))?,cause(node.prop("cause").and_then(|value|value.as_string()).expect(CHECKED))?))).collect::<Result<_>>()?,
                 grief:d.one("grief").map(|node|->Result<GriefDef> {Ok(GriefDef {condition:d.condition(value(node,0))?,from:d.need(node,"from")?,days:d.need(node,"days")?,warmest:d.need(node,"warmest")?})}).transpose()?,
@@ -113,7 +114,7 @@ mod tests {
         let named=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap_or_else(||panic!("trait {name}")).id;
         let pastime=|name:&str|pack.pastimes.iter().find(|def|def.name==name).unwrap_or_else(||panic!("pastime {name}")).id;
         let rules=&pack.leisure;
-        assert_eq!((rules.strain_of(StressCause::SawDeath),rules.strain_of(StressCause::Fear),rules.strain.len()),(25,5,StressCause::ALL.len()),"every cause is weighed");
+        assert_eq!((rules.strain_of(a2_base::ids::StressCauseId(StressCauseName::SawDeath as u16)),rules.strain_of(a2_base::ids::StressCauseId(StressCauseName::Fear as u16)),rules.strain.len()),(25,5,pack.stress_causes.len()),"every cause is weighed");
         assert_eq!(rules.grief.as_ref().map(|grief|(pack.conditions[grief.condition.index()].name.as_str(),grief.from,grief.days,grief.warmest)),Some(("grieving",300,3,45)));
         assert_eq!([&rules.good_spirits,&rules.worn_down,&rules.broken].map(|state|state.as_ref().map(|state|(pack.conditions[state.condition.index()].name.as_str(),state.at,state.days))),
             [Some(("in-good-spirits",20,0)),Some(("worn-down",80,0)),Some(("broken-nerve",100,3))]);
@@ -131,7 +132,7 @@ mod tests {
         let chronicle=|name:&str|pack.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
         assert_eq!(*rule("oathkeeper"),LifestyleDef {earns:named("oathkeeper"),source:LifestyleSource::Event(chronicle("commitment-kept")),unit:LifestyleUnit::Times,first:20,each:20,fades:false,lost_by:Some(chronicle("commitment-broken"))});
         assert!(pack.lifestyles.iter().all(|rule|pack.traits[rule.earns.index()].family==TraitFamily::Lifestyle));
-        assert!(pack.traits.iter().filter(|def|def.family==TraitFamily::Lifestyle).all(|def|pack.lifestyles.iter().any(|rule|rule.earns==def.id)),"no way of life is beyond earning");
+        assert!(pack.traits.iter().filter(|def|def.family==TraitFamily::Lifestyle).all(|def|pack.lifestyles.iter().any(|rule|rule.earns==def.id)||pack.nerve_entries.iter().any(|entry|entry.mark==def.id)),"every lifestyle is earned through a rule or a permanent crossing mark");
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
     }
 

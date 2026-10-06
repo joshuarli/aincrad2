@@ -19,6 +19,7 @@ struct Section {
 
 const SECTIONS:&[Section]=&[
     Section {title:"Renown",render:|ctx,id,_|ctx.person_renown(id)},
+    Section {title:"Nerve",render:|ctx,id,title|ctx.person_nerve(id,title)},
     Section {title:"Standing",render:|ctx,id,title|ctx.person_facts(id,title)},
     Section {title:"Who they are",render:|ctx,id,title|ctx.person_identity(id,title)},
     Section {title:"Livelihood",render:|ctx,id,_|ctx.livelihood(id)},

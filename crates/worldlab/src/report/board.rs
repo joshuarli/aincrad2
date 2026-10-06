@@ -61,7 +61,7 @@ impl Ctx<'_> {
             }
             out.push_str("</ol></article>");
         }
-        out.push_str("</div></section>");
+        out.push_str("</div>");out.push_str(&self.nerve_board());out.push_str("</section>");
         out
     }
 }

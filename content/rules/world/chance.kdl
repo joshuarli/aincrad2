@@ -202,3 +202,6 @@ chance-draw "fortune-choice" {
     good "choice"
     lean 0
 }
+
+chance-draw "nerve-hold" { lean 15; stream "break"; good "success"; }
+chance-draw "nerve-entry" { lean 0; stream "break"; good "choice"; }

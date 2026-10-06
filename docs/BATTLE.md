@@ -352,8 +352,9 @@ Effect = Damage(packet) | Heal(vitality) | Treat(bleed|fracture|poison|...)
   even in duels. Heartened fighters hold longer and recover one second wind;
   exultant fighters guard a stage worse. Cornered fighters retain shaken nerve.
   Species declare ordinary, undaunted, part-enraged or sentinel nerve.
-- **Stress** persists after the fight and shifts later behavior through a deterministic
-  threshold outcome (no random affliction table; §6 says what it is).
+- **Stress** persists after the fight and shifts later behavior through five authored
+  levels and keyed world break/hold tables. Tests currently occur when the fight
+  returns to the world; mid-fight tests are planned in [STRESS.md](STRESS.md).
 - **Status**: tags, stacking rule (refresh, add, replace, independent, caps), duration,
   modifiers, a periodic effect, and **triggers** (apply, expire, tick, hit taken, hit
   dealt, part lost, kill, ally down, gauge threshold). Immunity and diminishing returns
@@ -823,7 +824,7 @@ and envy rules. Loot and XP remain world-side.
   and agents take their rests in bed until it eases. Retreating sooner is deterministic,
   visible in fights and reversible by rest; refusing to fight at all would idle the
   frontier. The threshold, how fast stress fades and how much of what a fight adds is
-  kept are a person's own (the stats `shaken-at`, `stress-fade` and `stress-gain`):
+  kept are a person's own (the stats `steadiness`, `stress-fade` and `stress-gain`):
   only the rise over what was carried in is scaled, and never past the top of the
   gauge. Their `mending-rate` scales what bed rest gains and puts a day's difference
   on or off every tended wound each morning; with nothing on a person that touches
@@ -954,8 +955,10 @@ What a person is carrying for the moment comes in with them. Each of their condi
 (`might`, `agility`, `endurance`, `perception`, `will`, the battle attribute of the same
 name): the sum of those modifiers is added to the attribute, one condition moving it by
 two points at most, and an attribute nothing moves is not written into the setup at all.
-A condition's modifier on `shaken-at` moves the stress at which that person's nerve
-counts as shaken and their retreat comes sooner. And a status may declare
+A condition's modifier on `steadiness` moves all five world thresholds, including
+the point at which nerve counts as shaken and retreat comes sooner. The single
+`shaken-at` threshold remains available only to legacy kernel packs without nerve
+levels. And a status may declare
 `mirrors-condition="<world condition>"`: a person holding that condition enters with the
 status among the combatant's `start_statuses`, at as many stacks as the condition's
 grade, in the order the conditions are held. The engine puts each on before the

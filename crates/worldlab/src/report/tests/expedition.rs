@@ -59,8 +59,8 @@ pub(super) fn raided()->SavedRun {
     let log=vec![line(4500,Logged::Event {mark:Mark::Reached,event:arrived}),line(4600,Logged::Event {mark:Mark::BossAttempt,event:attempt}),
         line(4600,Logged::Fight {fight:FightId(0),place:room,monster:saved.world.fights[0].monster,count:1,boss:Some(boss),result:FightResult::Won,harm,remedies:2,xp:1800,col:699}),
         line(4600,Logged::Event {mark:Mark::BossFell,event:fell}),line(4700,Logged::Event {mark:Mark::Came,event:home})];
-    saved.world.expeditions.push(Expedition {id,started:SimTime(4400),ended:Some(SimTime(4700)),origin:town,deepest:room,depth:saved.world.depth_of(room),leader:PlayerId(0),company:Band::Raid {raid:RaidId(0),boss},members:people,lost:Vec::new(),
-        ending:Ending::BossFell(boss),tally:Tally {won:1,kept:1,harm,remedies:2,xp:1800,col:699,reached:1,..Tally::default()},significance:200,detail:Some(Box::new(Detail {path:vec![(SimTime(4500),room),(SimTime(4700),town)],log,unlogged:0}))});
+    saved.world.expeditions.push(Expedition {nerve:Vec::new(),id,started:SimTime(4400),ended:Some(SimTime(4700)),origin:town,deepest:room,depth:saved.world.depth_of(room),leader:PlayerId(0),company:Band::Raid {raid:RaidId(0),boss},members:people,lost:Vec::new(),
+        ending:Ending::BossFell(boss),tally:Tally {won:1,kept:1,harm,remedies:2,xp:1800,col:699,reached:1,..Tally::default()},significance:200,detail:Some(Box::new(Detail {nerve:Vec::new(),path:vec![(SimTime(4500),room),(SimTime(4700),town)],log,unlogged:0}))});
     saved.world.expedition_count=1;saved.world.told=vec![id];saved.world.outings.ended=1;
     let _=parted;
     saved
@@ -128,7 +128,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     let out=event(&mut saved,"travel-arrived",vec![PlayerId(2)],200);let back=event(&mut saved,"travel-arrived",vec![PlayerId(2)],400);
     let other=event(&mut saved,"travel-arrived",vec![PlayerId(3)],300);
     stamp(&mut saved,out,id,field);stamp(&mut saved,back,id,town);stamp(&mut saved,other,ExpeditionId(3),field);
-    saved.world.expeditions.push(Expedition {id,started:SimTime(180),ended:Some(SimTime(400)),origin:town,deepest:field,depth:0,leader:PlayerId(2),company:Band::Party(PartyId(0)),members:vec![PlayerId(2),PlayerId(5)],lost:Vec::new(),
+    saved.world.expeditions.push(Expedition {nerve:Vec::new(),id,started:SimTime(180),ended:Some(SimTime(400)),origin:town,deepest:field,depth:0,leader:PlayerId(2),company:Band::Party(PartyId(0)),members:vec![PlayerId(2),PlayerId(5)],lost:Vec::new(),
         ending:Ending::Fled,tally:Tally {won:3,fled:1,harm:120,chests:1,..Tally::default()},significance:2,detail:None});
     saved.world.expedition_count=5;saved.world.outings.ended=5;
     let ctx=context(&saved);
@@ -193,7 +193,7 @@ fn the_codex_states_each_kind_of_trap_with_its_numbers_and_its_wound_is_one_the_
     let kinds=a2_content::TrapKind::ALL;
     assert_eq!(saved.content.trap_kinds.len(),kinds.len());
     // A pit and a dart leave a wound, which the bridge has found by name in a person's body.
-    assert_eq!(saved.world.links.trap_wounds.iter().map(|wound|wound.is_some()).collect::<Vec<_>>(),[true,true,false,false,false]);
+    assert_eq!(saved.world.links.trap_wounds.iter().map(|wound|wound.is_some()).collect::<Vec<_>>(),[true,true,false,false,false,false,false,false]);
     let entry=|kind|plain(&sheet(&ctx,Ref::Term(crate::report::codex::Term::Trap(kind))));
     let dart=entry(a2_content::TrapKind::Dart);
     for said in ["Dart trap","plus 300 when walking through or 700 when searching the place, less the trap's difficulty, as odds in a thousand","a trap anyone there holds to be set is found",

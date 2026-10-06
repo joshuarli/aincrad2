@@ -105,8 +105,20 @@ Three verbs see to a body, the same for every controller:
 | `rest-to-heal(hours)` | an inn | 4–6 h | Everything `rest` restores. Each hour also counts as three more hours of mending for wounds that are mending (not for a bone nobody has set) and eases stress by 5. |
 | `craft-prosthetic(patient, part)` | safe place, Smithing, patient present (or oneself) | 2 h | Makes and fits a part where one was lost: an Iron Hand, a Braced Arm, a Peg Leg. The patient pays 200 col (`prosthetic-fee`) or what they have of it. The part is theirs, remembers its maker, gives back part of what the limb did (an iron hand closes on a hilt at three fifths of a hand's grip), and stays until a blow knocks it off. |
 
-Stress (0–100) fades by 10 a day. At 60 or more, nerve is shaken: the person breaks
-off a fight at one and a half times their chosen retreat threshold.
+Stress (0–100) has authored thresholds at 20, 40, 60, 80 and 100, shifted by
+steadiness. Every armed upward crossing tests nerve and leaves a permanent graded
+mark or a held gift. Relief must reach below the previous rung to rearm it. The
+meter never kills directly. At the shaken level a person breaks off a fight at one
+and a half times their chosen retreat threshold. Worn people decline raids;
+broken people withdraw and break obligations due during their withdrawal.
+
+A comfortable furnished home eases nerve overnight. Baths wash away a share of
+strain once a day; drinking returns a share next morning. Trusted friends can
+confide for an hour, and friends can keep a paid wake. Below ground, hourly strain
+grows with depth and doubles in darkness. Torchlight lasts three hours, an oil
+lantern six. A camp needs fire, food, song or a discovered quiet room to ease nerve.
+Charnel pits, whispering idols and snuffers strain victims and witnesses; a member
+can ask to turn back, and a leader who pushes on is remembered in later breaks.
 
 Agents treat themselves at the first safe place, rest in bed when something is
 mending or nerve is shaken, and a smith fits a part for whoever in front of them

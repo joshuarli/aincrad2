@@ -250,12 +250,14 @@ impl World {
                 if carry.alive {self.record(ChronicleName::ProstheticLost,vec![id],location,Some(item),None,i32::from(part));}
             }
             self.practise_families(id,&carry.proficiency);
+            let nerve_before=self.players[id.index()].nerve.stress;
             let player=&mut self.players[id.index()];
             player.episode_damage=player.episode_damage.checked_add(aftermath.harm).expect("episode damage fits");
             harm_done=harm_done.saturating_add(aftermath.harm);
             player.body.hp=aftermath.hp;
-            if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.nerve.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],stress_limit)).expect("stress fits");}
+            if let Some(stress)=stress_gauge&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {player.nerve.stress=u16::try_from(stress_after(entered,stress,*value,stress_gain[slot],if self.content.nerve.levels.len()==5 {stress_limit.min(100)} else {stress_limit})).expect("stress fits");}
             if !carry.alive {continue;}
+            if let Some(cause)=self.content.stress_causes.iter().find(|row|row.name=="fight").map(|row|row.id) {self.nerve_changed(id,nerve_before,Some(cause));}
             let fresh=aftermath.fresh.clone();
             for mut wound in aftermath.fresh {
                 self.open_wound(&mut wound,foul,bindings[slot].0);
@@ -505,7 +507,7 @@ impl World {
             self.transfer_item(item,owner.map(ItemOwner::Player).unwrap_or(ItemOwner::Location(location)));
             if let Some(owner)=owner {self.record_with_evidence(ChronicleName::LootAfterDeath,vec![owner,id],location,Some(item),None,0,vec![Reason {reference:ReasonRef::Event(event),weight:1000}],None);}
         }
-        for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);self.learn_death(survivor,id);self.strain(survivor,a2_content::stats::StressCause::SawDeath);}
+        for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);self.learn_death(survivor,id);self.strain(survivor,a2_content::stats::StressCauseName::SawDeath);}
         let commitments:Vec<_>=self.standing.commitments.iter().filter(|c|!matches!(c.proposal,a2_protocol::Proposal::Membership)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
         for cid in commitments {let signup=matches!(self.standing.commitments[cid.index()].proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.standing.commitments[cid.index()].obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
         self.life_death(id);

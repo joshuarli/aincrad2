@@ -1,0 +1,682 @@
+pack "world"
+
+stress-cause "friend-died" { title "Friend died"; }
+stress-cause "saw-death" { title "Saw death"; }
+stress-cause "near-death" { title "Near death"; }
+stress-cause "betrayed" { title "Betrayed"; }
+stress-cause "debt" { title "Debt"; }
+stress-cause "slept-rough" { title "Slept rough"; }
+stress-cause "unfed" { title "Going unfed"; }
+stress-cause "craving" { title "Craving"; }
+stress-cause "homesick" { title "Homesick"; }
+stress-cause "fear" { title "Fear"; }
+stress-cause "alone" { title "Alone"; }
+stress-cause "sickness" { title "Sickness"; }
+stress-cause "dungeon" { title "Dungeon"; }
+stress-cause "dark" { title "Dark"; }
+stress-cause "trap" { title "Trap"; }
+stress-cause "drink-return" { title "Drink return"; }
+stress-cause "fight" { title "Fight"; }
+stress-cause "rout" { title "A routed company"; }
+
+stress-cause "home" { title "A comfortable bed"; }
+
+stress-cause "bath" { title "A bath"; }
+
+stress-cause "drink" { title "Drinking"; }
+
+stress-cause "confiding" { title "Confiding"; }
+
+stress-cause "wake" { title "A wake"; }
+
+stress-cause "camp" { title "A camp"; }
+
+stress-cause "quiet-room" { title "A quiet place"; }
+
+stress-cause "meal" { title "A good meal"; }
+
+stress-cause "remedy" { title "A nerve remedy"; }
+
+stress-cause "rest" { title "Bed rest"; }
+
+stress-cause "fade" { title "A day settling"; }
+
+stress-cause "clear-day" { title "A clear day"; }
+
+stress-cause "inspiration" { title "Inspiration"; }
+
+nerve "rules" {
+    shaken-morale 800
+    level 20 "uneasy"
+    level 40 "strained"
+    level 60 "shaken"
+    level 80 "worn down"
+    level 100 "broken"
+    level-effect 1 "hp-recovery" -80
+    level-effect 2 "xp-gain" -100
+    level-effect 2 "warmth-gain" -100
+    level-effect 3 "belief-capacity" -1 kind="flat"
+    level-effect 3 "perception" -1 kind="flat"
+    level-effect 4 "persuasion" -100
+    level-effect 4 "proposal-value" -250
+    level-effect 2 "proficiency-gain:combat" -100
+    level-effect 2 "reach:combat" -30
+    level-effect 4 "yield:combat" -150
+    level-effect 2 "proficiency-gain:smithing" -100
+    level-effect 2 "reach:smithing" -30
+    level-effect 4 "yield:smithing" -150
+    level-effect 2 "proficiency-gain:searching" -100
+    level-effect 2 "reach:searching" -30
+    level-effect 4 "yield:searching" -150
+    level-effect 2 "proficiency-gain:tailoring" -100
+    level-effect 2 "reach:tailoring" -30
+    level-effect 4 "yield:tailoring" -150
+    level-effect 2 "proficiency-gain:carpentry" -100
+    level-effect 2 "reach:carpentry" -30
+    level-effect 4 "yield:carpentry" -150
+    level-effect 2 "proficiency-gain:cooking" -100
+    level-effect 2 "reach:cooking" -30
+    level-effect 4 "yield:cooking" -150
+    level-effect 2 "proficiency-gain:mixing" -100
+    level-effect 2 "reach:mixing" -30
+    level-effect 4 "yield:mixing" -150
+    level-effect 2 "proficiency-gain:fishing" -100
+    level-effect 2 "reach:fishing" -30
+    level-effect 4 "yield:fishing" -150
+    level-effect 2 "proficiency-gain:first-aid" -100
+    level-effect 2 "reach:first-aid" -30
+    level-effect 4 "yield:first-aid" -150
+    level-effect 2 "proficiency-gain:foraging" -100
+    level-effect 2 "reach:foraging" -30
+    level-effect 4 "yield:foraging" -150
+    hold-odds 80
+    resolve-step 12
+    mark-penalty 2
+    reprieve-minutes 60
+    comfort-eases 3
+    bath-share 500
+    drink-return 250
+    confide-eases 24
+    wake-cost 25
+    confide-days 3
+    trust-from 350
+    witness-strain 4
+    quiet-eases 20
+    camp-eases 6
+}
+
+nerve-entry "bad-night" {
+    title "Bad night"
+    level 1
+    held #false
+    weight 100
+    needs "any"
+    effect "bad-night"
+    mark "light-sleeper"
+    amount 0
+    days 1
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "light-sleeper" {
+    family "lifestyle"
+    title "Light sleeper"
+    describe "A permanent change left by strain."
+    levels "Light sleeper"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="hp-recovery" kind="scale" amount=-30 per-level=#true
+}
+
+nerve-entry "snapped" {
+    title "Snapped"
+    level 1
+    held #false
+    weight 100
+    needs "company"
+    effect "snap"
+    mark "short-tempered"
+    amount 40
+    days 0
+    leans "boldness" 20
+    leans "sociability" 180
+    rel-rule "nerve-snapped"
+}
+trait "short-tempered" {
+    family "lifestyle"
+    title "Short tempered"
+    describe "A permanent change left by strain."
+    levels "Short tempered"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="warmth-gain" kind="scale" amount=-30 per-level=#true
+}
+
+nerve-entry "off-food" {
+    title "Off food"
+    level 1
+    held #false
+    weight 100
+    needs "any"
+    effect "off-food"
+    mark "picky"
+    amount 0
+    days 1
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "picky" {
+    family "lifestyle"
+    title "Picky"
+    describe "A permanent change left by strain."
+    levels "Picky"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="plain-food" kind="scale" amount=-40 per-level=#true
+}
+
+nerve-entry "shaking-hand" {
+    title "Shaking hand"
+    level 1
+    held #false
+    weight 100
+    needs "any"
+    effect "shaking-hand"
+    mark "unsteady"
+    amount 1
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "unsteady" {
+    family "lifestyle"
+    title "Unsteady"
+    describe "A permanent change left by strain."
+    levels "Unsteady"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="reach:smithing" kind="scale" amount=-20 per-level=#true
+}
+
+nerve-entry "quarrel" {
+    title "Quarrel"
+    level 2
+    held #false
+    weight 100
+    needs "warm"
+    effect "quarrel"
+    mark "holds-grudges"
+    amount 200
+    days 0
+    leans "boldness" 20
+    leans "sociability" 180
+    rel-rule "nerve-quarrel"
+}
+trait "holds-grudges" {
+    family "lifestyle"
+    title "Holds grudges"
+    describe "A permanent change left by strain."
+    levels "Holds grudges"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="warmth-gain" kind="scale" amount=-80 per-level=#true
+}
+
+nerve-entry "night-of-it" {
+    title "Night of it"
+    level 2
+    held #false
+    weight 100
+    needs "tavern"
+    effect "drink"
+    mark "a-thirst"
+    amount 100
+    days 1
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "a-thirst" {
+    family "lifestyle"
+    title "A thirst"
+    describe "A permanent change left by strain."
+    levels "A thirst"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="habit-gain:alcohol" kind="scale" amount=100 per-level=#true
+}
+
+nerve-entry "let-down" {
+    title "Let down"
+    level 2
+    held #false
+    weight 100
+    needs "owed"
+    effect "let-down"
+    mark "unreliable-in-a-pinch"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "unreliable-in-a-pinch" {
+    family "lifestyle"
+    title "Unreliable in a pinch"
+    describe "A permanent change left by strain."
+    levels "Unreliable in a pinch"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="persuasion" kind="scale" amount=-30 per-level=#true
+    modifier stat="duty-weight" kind="scale" amount=-100 per-level=#true
+}
+
+nerve-entry "bad-dreams" {
+    title "Bad dreams"
+    level 2
+    held #false
+    weight 100
+    needs "any"
+    effect "dreams"
+    mark "dreams-of-it"
+    amount 0
+    days 7
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "dreams-of-it" {
+    family "lifestyle"
+    title "Dreams of it"
+    describe "A permanent change left by strain."
+    levels "Dreams of it"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="rest-rate" kind="scale" amount=-40 per-level=#true
+}
+
+nerve-entry "acquired-fear" {
+    title "Acquired fear"
+    level 3
+    held #false
+    weight 100
+    needs "wild"
+    effect "fear"
+    mark "afraid-of-dark-places"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+
+nerve-entry "gambled" {
+    title "Gambled"
+    level 3
+    held #false
+    weight 100
+    needs "tavern"
+    effect "gamble"
+    mark "chases-losses"
+    amount 200
+    days 0
+    leans "boldness" 180
+    leans "sociability" 20
+}
+trait "chases-losses" {
+    family "lifestyle"
+    title "Chases losses"
+    describe "A permanent change left by strain."
+    levels "Chases losses"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="enjoys:dice" kind="scale" amount=80 per-level=#true
+}
+
+nerve-entry "walked-out" {
+    title "Walked out"
+    level 4
+    held #false
+    weight 100
+    needs "party"
+    effect "walk-out"
+    mark "a-leaver"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "a-leaver" {
+    family "lifestyle"
+    title "A leaver"
+    describe "A permanent change left by strain."
+    levels "A leaver"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="persuasion" kind="scale" amount=-50 per-level=#true
+}
+
+nerve-entry "turned-on-friend" {
+    title "Turned on friend"
+    level 4
+    held #false
+    weight 100
+    needs "warm"
+    effect "accuse"
+    mark "suspicious"
+    amount 250
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+    rel-rule "nerve-accused"
+}
+trait "suspicious" {
+    family "lifestyle"
+    title "Suspicious"
+    describe "A permanent change left by strain."
+    levels "Suspicious"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="trust-gain" kind="scale" amount=-80 per-level=#true
+}
+
+nerve-entry "gave-up-craft" {
+    title "Gave up craft"
+    level 4
+    held #false
+    weight 100
+    needs "skill"
+    effect "lose-skill"
+    mark "lost-the-heart"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "lost-the-heart" {
+    family "lifestyle"
+    title "Lost the heart"
+    describe "A permanent change left by strain."
+    levels "Lost the heart"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="proficiency-gain:smithing" kind="scale" amount=-80 per-level=#true
+}
+
+nerve-entry "clinging" {
+    title "Clinging"
+    level 4
+    held #false
+    weight 100
+    needs "company"
+    effect "cling"
+    mark "clinging"
+    amount 80
+    days 1
+    leans "boldness" 20
+    leans "sociability" 180
+    rel-rule "nerve-clinging"
+}
+trait "clinging" {
+    family "lifestyle"
+    title "Clinging"
+    describe "A permanent change left by strain."
+    levels "Clinging"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="proposal-value" kind="scale" amount=80 per-level=#true
+}
+
+nerve-entry "solitary" {
+    title "Solitary"
+    level 4
+    held #false
+    weight 100
+    needs "any"
+    effect "solitary"
+    mark "solitary"
+    amount 0
+    days 1
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "solitary" {
+    family "lifestyle"
+    title "Solitary"
+    describe "A permanent change left by strain."
+    levels "Solitary"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="warmth-gain" kind="scale" amount=-80 per-level=#true
+    modifier stat="proposal-value" kind="scale" amount=-150 per-level=#true
+}
+
+nerve-entry "struck" {
+    title "Struck"
+    level 4
+    held #false
+    weight 100
+    needs "hard-heart"
+    effect "strike"
+    mark "hard-hearted"
+    amount 80
+    days 0
+    leans "boldness" 180
+    leans "sociability" 20
+}
+trait "hard-hearted" {
+    family "lifestyle"
+    title "Hard hearted"
+    describe "A permanent change left by strain."
+    levels "Hard hearted"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="warmth-gain" kind="scale" amount=-80 per-level=#true
+}
+
+nerve-entry "collapse" {
+    title "Collapse"
+    level 5
+    held #false
+    weight 100
+    needs "any"
+    effect "collapse"
+    mark "fragile"
+    amount 0
+    days 7
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "fragile" {
+    family "lifestyle"
+    title "Fragile"
+    describe "A permanent change left by strain."
+    levels "Fragile"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="steadiness" kind="flat" amount=-2 per-level=#true
+}
+
+nerve-entry "done-dungeon" {
+    title "Done dungeon"
+    level 5
+    held #false
+    weight 100
+    needs "any"
+    effect "never-dungeon"
+    mark "done-with-it"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "done-with-it" {
+    family "lifestyle"
+    title "Done with it"
+    describe "A permanent change left by strain."
+    levels "Done with it"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+}
+
+nerve-entry "wandered" {
+    title "Wandered"
+    level 5
+    held #false
+    weight 100
+    needs "exit"
+    effect "wander"
+    mark "a-wanderer"
+    amount 0
+    days 3
+    leans "boldness" 180
+    leans "sociability" 20
+}
+trait "a-wanderer" {
+    family "lifestyle"
+    title "A wanderer"
+    describe "A permanent change left by strain."
+    levels "A wanderer"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+}
+
+nerve-entry "went-cold" {
+    title "Went cold"
+    level 5
+    held #false
+    weight 100
+    needs "any"
+    effect "cold"
+    mark "callous"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "callous" {
+    family "lifestyle"
+    title "Callous"
+    describe "A permanent change left by strain."
+    levels "Callous"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="stress-gain:friend-died" kind="scale" amount=-350 per-level=#true
+    modifier stat="stress-gain:saw-death" kind="scale" amount=-350 per-level=#true
+    modifier stat="warmth-gain" kind="scale" amount=-350 per-level=#true
+}
+
+nerve-entry "steady-hands" {
+    title "Steady hands"
+    level 1
+    held #true
+    weight 100
+    needs "any"
+    effect "hold"
+    mark "steady-hands"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+
+nerve-entry "clear-headed" {
+    title "Clear headed"
+    level 2
+    held #true
+    weight 100
+    needs "any"
+    effect "hold"
+    mark "clear-headed"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "clear-headed" {
+    family "lifestyle"
+    title "Clear headed"
+    describe "A permanent change left by strain."
+    levels "Clear headed"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="xp-gain" kind="scale" amount=30 per-level=#true
+}
+
+nerve-entry "unbowed" {
+    title "Unbowed"
+    level 3
+    held #true
+    weight 100
+    needs "any"
+    effect "hold"
+    mark "unbowed"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "unbowed" {
+    family "lifestyle"
+    title "Unbowed"
+    describe "A permanent change left by strain."
+    levels "Unbowed"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="stress-gain" kind="scale" amount=-30 per-level=#true
+}
+
+nerve-entry "iron" {
+    title "Iron"
+    level 4
+    held #true
+    weight 100
+    needs "any"
+    effect "hold"
+    mark "iron"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "iron" {
+    family "lifestyle"
+    title "Iron"
+    describe "A permanent change left by strain."
+    levels "Iron"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="stress-fade" kind="scale" amount=50 per-level=#true
+}
+
+nerve-entry "came-through-it" {
+    title "Came through it"
+    level 5
+    held #true
+    weight 100
+    needs "any"
+    effect "hold"
+    mark "came-through-it"
+    amount 0
+    days 0
+    leans "boldness" 20
+    leans "sociability" 20
+}
+trait "came-through-it" {
+    family "lifestyle"
+    title "Came through it"
+    describe "A permanent change left by strain."
+    levels "Came through it"
+    earned-by "An armed crossing leaves or deepens this permanent mark."
+    modifier stat="steadiness" kind="flat" amount=2 per-level=#true
+}
+
+nerve-entry "fear-water" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-deep-water"; amount 0; days 0; }
+
+nerve-entry "fear-heights" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-heights"; amount 0; days 0; }
+
+nerve-entry "fear-insects" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-insects"; amount 0; days 0; }
+
+nerve-entry "fear-blood" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-blood"; amount 0; days 0; }
+
+nerve-entry "overwhelming-dreams" { title "Overwhelming dreams"; level 3; held #false; weight 50; needs "any"; effect "dreams"; mark "dreams-of-it"; amount 0; days 7; }
+
+stress-cause "fishing" { title "Fishing"; }
+
+stress-cause "meal-out" { title "A meal out"; }
+
+stress-cause "evening-drinking" { title "An evening's drinking"; }
+
+stress-cause "nap-in-grass" { title "A nap in the grass"; }
+
+stress-cause "sparring" { title "Sparring"; }
+
+stress-cause "dice" { title "Dice"; }
+
+stress-cause "walk-to-view" { title "A walk to a view"; }
+
+stress-cause "reading" { title "Reading"; }
+
+stress-cause "eating-together" { title "Eating together"; }
+
+stress-cause "evening-in" { title "An evening in"; }
+
+stress-cause "tending-plot" { title "Tending a plot"; }
+
+stress-cause "cooking-at-home" { title "Cooking at home"; }
+
+stress-cause "market-browsing" { title "Browsing the market"; }

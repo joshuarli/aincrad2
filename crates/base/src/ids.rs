@@ -84,6 +84,8 @@ define_id!(FeastDayId(u16));
 define_id!(ErrandId(u16));
 define_id!(PastimeId(u16));
 define_id!(GroupNameId(u16));
+define_id!(StressCauseId(u16));
+define_id!(NerveEntryId(u16));
 
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));

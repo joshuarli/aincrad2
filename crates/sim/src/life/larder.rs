@@ -1,8 +1,9 @@
 //! The larder: what a person has to eat and drink, and the waters it is fished from.
 
+use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::ChronicleName;
-use a2_content::stats::{ConditionSlot, Stat, StressCause};
+use a2_content::stats::{ConditionSlot, Stat, StressCauseName};
 use a2_content::{Content, DishDef, DrinkDef, DrinkKind, FareDef, ItemKind, ItemRarity, MAX_LAST_MEALS};
 use a2_protocol::{Failure, LarderStatus, Proposal, ShareMode};
 use serde::{Deserialize, Serialize};
@@ -106,7 +107,7 @@ impl World {
             // Hunger is the floor: it does not pass by being waited out.
             let meal=self.players[raw].conditions.iter().find(|held|content.conditions[held.kind.index()].slot==Some(ConditionSlot::Meal)).map(|held|held.kind);
             if meal.is_none_or(|kind|kind==fare.floor) {self.apply_condition(id,fare.floor,1);}
-            if !ate {self.strain(id,StressCause::Unfed);}
+            if !ate {self.strain(id,StressCauseName::Unfed);}
             for habit in [fare.alcohol,fare.caffeine] {
                 let lifted=!self.players[raw].habits.iter().any(|known|known.kind==habit);
                 let hooked=hooked(&mut self.players[raw].larder,fare,habit);
@@ -157,6 +158,7 @@ impl World {
         let had=self.lots_cut(id,kind,grade,1);
         match item.kind {
             ItemKind::Food=>{
+                if self.time.day()<self.players[id.index()].nerve.course.unfed_until {return Err(Failure::NotAllowedHere);}
                 let dish=content.dishes.iter().find(|dish|dish.item==kind).ok_or(Failure::InvalidParams)?;
                 self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
                 self.eat_dish(id,fare,dish,item.rarity,grade);
@@ -184,12 +186,15 @@ impl World {
         Ok(())
     }
     fn eat_dish(&mut self,id:PlayerId,fare:&FareDef,dish:&DishDef,rarity:ItemRarity,grade:u8) {
-        self.apply_condition(id,fare.fed,grade);
+        if grade==1 {let minutes=u32::try_from(mul_div(i64::from(self.content.conditions[fare.fed.index()].lasts_minutes),self.rate(id,Stat::PlainFood),1000)).expect("meal duration fits");self.apply_condition_lasting(id,fare.fed,grade,minutes);} else {self.apply_condition(id,fare.fed,grade);}
         let location=self.players[id.index()].body.location;
         let larder=&mut self.players[id.index()].larder;
         let repeated=larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal|*meal==Some(dish.item));
         larder.last_meals.rotate_right(1);larder.last_meals[0]=Some(dish.item);
         larder.ate_today=true;larder.tally.meals=larder.tally.meals.saturating_add(1);
+        let company=self.players[id.index()].relations.iter().any(|tie|tie.affinity.get()>=self.content.leisure.company_from&&self.players[tie.to.index()].is_alive()&&self.players[tie.to.index()].body.location==location);
+        if company&&grade>=fare.fine_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
+        if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
         let savoured=if repeated {fare.repeated_grade(grade)}else{grade};
         if savoured>0&&let Some(savour)=fare.savour(dish.savour) {self.apply_condition(id,savour,savoured);}
         if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {

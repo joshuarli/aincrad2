@@ -21,7 +21,7 @@ fn offered_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, plus
         ItemKind::Weapon => takes_weapon(view, content, kind, plus, durability) && view.me.weapon.as_ref().is_none_or(|held| weapon_attack(content, kind, plus, durability) > weapon_attack(content, held.kind, held.plus, held.durability)),
         ItemKind::Armor => item.defense > owned_armor_defense(view, content),
         // A tool is wanted by someone with the skill it serves who has none like it, and a furnishing by someone with a home to put it in.
-        ItemKind::Tool => !view.me.inventory.iter().any(|entry| entry.kind == kind) && content.tools.iter().any(|tool| tool.item == kind && match tool.kind { a2_content::ToolKind::Rod => skill_id(content, SkillName::Fishing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)) }),
+        ItemKind::Tool => !view.me.inventory.iter().any(|entry| entry.kind == kind) && content.tools.iter().any(|tool| tool.item == kind && match tool.kind { a2_content::ToolKind::Light=>true, a2_content::ToolKind::Rod => skill_id(content, SkillName::Fishing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)) }),
         ItemKind::Furnishing => view.me.home.is_some() && !view.me.inventory.iter().any(|entry| entry.kind == kind),
         _ => true,
     };
@@ -244,6 +244,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
         }
     }
+    let proposal_worth=proposal_value(view,content,proposal);
+    for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
             terms.push(Reason { reference: ReasonRef::Memory { about: edge.player, slot: u8::try_from(slot).expect("bounded memory ring") }, weight: -i32::from(memory.weight).abs() });
@@ -289,7 +291,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             if route(view, content, *at).is_none() => i32::from(content.tuning.proposal_threshold) + 1000,
         _ => 0,
     };
-    let base=i64::from(proposal_value(view, content, proposal))+i64::from(trust)+i64::from(affinity)-i64::from(risk)-i64::from(conflict);
+    let base=i64::from(view.stat(content,a2_content::stats::Stat::ProposalValue,proposal_worth))+i64::from(trust)+i64::from(affinity)-i64::from(risk)-i64::from(conflict);
+    let base=base-terms.iter().filter(|reason|matches!(reason.reference,ReasonRef::Trait(kind) if view.me.nerve.marks.iter().any(|mark|mark.kind==kind))).map(|reason|i64::from(reason.weight)).sum::<i64>();
     let utility=score_input(base+terms.iter().map(|reason|i64::from(reason.weight)).sum::<i64>());
     let without_memory=score_input(base+terms.iter().filter(|reason|!matches!(reason.reference,ReasonRef::Memory {..})).map(|reason|i64::from(reason.weight)).sum::<i64>());
     (ProposalScore {message:message.id,utility,accept:utility>=i32::from(content.tuning.proposal_threshold),terms},without_memory)
@@ -379,7 +382,17 @@ mod tests {
         let after=trace(&actor,&content).proposals.into_iter().find(|proposal|proposal.message==MessageId(9)).unwrap();
         assert!(after.utility>before);assert!(after.accept);assert!(after.terms.iter().any(|reason|reason.reference==ReasonRef::Belief(fact.clone())));
     }
-
+    #[test]
+    fn a_permanent_mark_changes_an_offer_and_the_reply_explains_which_mark() {
+        use a2_content::stats::{ModifierDef,ModifierKind,Stat};
+        let mut content=pack();let mut actor=view();let sender=PlayerId(1);
+        actor.inbox.push(InboxMessage {id:MessageId(0),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::PartyInvite),via:None,appeal:0});
+        assert!(trace(&actor,&content).proposals[0].accept);
+        let mut mark=content.traits[0].clone();mark.name="a-permanent-mark".into();mark.id=TraitId(u16::try_from(content.traits.len()).unwrap());mark.family=TraitFamily::Lifestyle;mark.modifiers=vec![ModifierDef {stat:Stat::ProposalValue,kind:ModifierKind::Scale,amount:-1000,per_level:true}];let kind=mark.id;content.traits.push(mark);
+        actor.me.leisure.lifestyle.push(a2_protocol::SheetTrait {kind,level:1});actor.me.nerve.marks.push(a2_protocol::SheetTrait {kind,level:1});
+        let scored=&trace(&actor,&content).proposals[0];assert!(!scored.accept);assert!(scored.terms.iter().any(|reason|reason.reference==ReasonRef::Trait(kind)&&reason.weight<0));
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}));
+    }
     #[test]
     fn reply_evidence_preserves_the_matching_proposals_memory_reasons() {
         let content=pack();let mut actor=view();actor.mind=review(&actor,&content);
@@ -506,12 +519,12 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("service-customers".into()), argument: Some("own-occupation".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.career.is_some(), "someone with a trade to speak of");
         let turn = decide(&actor, &content);
         assert!(turn.acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), facts, .. } if facts.is_empty())));
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(2), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(2), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, trust: 0, affinity: 0, respect: 0, familiarity: Permille::new(100), friend: false, memories: vec![], seen: None, dead: false, occupation: None });
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
@@ -660,7 +673,7 @@ mod tests {
     #[test]
     fn a_locally_visible_party_member_is_not_an_available_invitation_target() {
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });
         assert!(!party_invite_available(&AgentView::from_observation(&actor), PlayerId(1)));
     }
 
@@ -722,7 +735,7 @@ mod tests {
         content.methods[0].steps.insert(1, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None });
         let mut actor = view();
         let partner = PlayerId(1);
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         for (id, proposal, state) in [(0, Proposal::Friend, CommitmentState::Kept), (1, Proposal::PartyInvite, CommitmentState::Proposed)] {
             actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: (actor.me.id), recipient: partner, proposal, state, obligations: vec![], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
@@ -800,7 +813,7 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
-        for id in 1..3 { actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
+        for id in 1..3 { actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
         actor.mind = review(&actor, &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: (actor.me.id), recipient: actor.here.players[0].player, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
         actor.mind = review(&actor, &content);
@@ -815,7 +828,7 @@ mod tests {
         content.verbs[1].resolver = "propose".into();
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps=vec![StepDef {operator:StepOperator::Verb(VerbId(1)),selector:Some("party-candidates".into()),argument:Some("party-invite".into()),until:None},StepDef {operator:StepOperator::Attend,selector:None,argument:None,until:None}];
-        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player:PlayerId(id),level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
+        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:PlayerId(id),level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
         let response=now(&subjective(&actor,&mut content));actor.time.minute_of_day+=u32::from(content.tuning.max_episode_minutes);
         actor.relationships.push(RelationshipStatus {player:actor.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:response,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
         actor.mind=review(&actor,&content);let turn=decide(&actor,&content);
@@ -836,7 +849,7 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("party-invite".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         content.methods[0].steps[0].selector = Some("party-candidates".into());
@@ -1012,7 +1025,7 @@ mod tests {
         actor.relationships[0].trust = 0;
         actor.here.players.clear();
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: actor.relationships[0].player, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: actor.relationships[0].player, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().fact.b = 1;
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().value = 10;
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
@@ -1197,7 +1210,7 @@ mod tests {
             actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });
         }
         for id in (1..=8).rev() {
-            actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(id), level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+            actor.here.players.push(PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         let turn = decide(&actor, &content);
@@ -1222,7 +1235,7 @@ mod tests {
         let repeated = finish_decision(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![one_tell], Action::Wait { minutes: 60 }, false, true).0;
         assert_eq!(repeated.acts.len(), 7);
         for id in 10..50 {
-            actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(id), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+            actor.here.players.push(PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player, time: now(&subjective(&actor,&mut content)), content: MessageContent::Proposal(Proposal::Friend), via: None, appeal: 0 });
         let bounded = finish_decision(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![], Action::Wait { minutes: 60 }, false, true).0;

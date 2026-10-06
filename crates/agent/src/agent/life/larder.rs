@@ -162,6 +162,7 @@ fn evening(view: &Deliberation, content: &Content, fare: &FareDef, free: u32, sp
 /// What the larder offers a decision: what is eaten and drunk in passing, and beside it
 /// an evening's drink at the tavern when there is one to be had.
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
+    if view.me.nerve.unfed_until.is_some() {return Vec::new();}
     let Some(fare) = content.fare.as_ref() else { return Vec::new(); };
     let purse = means(view, content);
     let (mut free, mut spare) = (purse.free, purse.spare());

@@ -567,3 +567,11 @@ text {
     term "equipment" "practice-halberd" "practice halberd"
     term "equipment" "tolbana-iron-halberd" "iron halberd"
 }
+
+world {
+    item "Field Torch" { rarity "common"; kind "tool"; buy-price 12; sell-price 3; }
+    tool "Field Torch" { kind "light"; grade-shift 0; burn-minutes 180; describe "A portable flame that burns for three hours below ground."; }
+    item "Field Lantern" { rarity "common"; kind "tool"; buy-price 80; sell-price 20; }
+    tool "Field Lantern" { kind "light"; grade-shift 0; burn-minutes 360; fuel "Lamp Oil"; describe "A reusable lamp; one flask of oil burns for six hours."; }
+    item "Lamp Oil" { rarity "common"; kind "material"; buy-price 16; sell-price 4; }
+}

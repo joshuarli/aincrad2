@@ -35,8 +35,9 @@ checks replace the milestone performance and sweep gates for this feature wave.
 Integrated calibration, duel tables and world exercise observations remain the
 integration owner’s verification; no new sweep numbers are claimed here.
 
-Provider coupling: Renown attaches the turned-fight deed and Nerve attaches
-comeback/rout consequences during integration. Bonds and persistent group
+Provider coupling: Renown grants the turned-fight deed; Nerve gives an authored
+eight-point comeback reprieve and eight-point rout strain, both tied to the fight
+receipt. Bonds and persistent group
 familiarity are T3. A subjective monster-strength estimate has no provider on this base:
 notice uses perception (including the bridge’s searching bonus) and own recalled
 techniques; avoidance compares authored monster level to the leader’s level.

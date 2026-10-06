@@ -652,3 +652,12 @@ to the leader. A member at the band's address delivers loot carried for its stor
 through `group-stow`. Membership proposals use the ordinary sociability, trust,
 affinity and refusal-memory calculation, and an existing member refuses one.
 Every check uses the subjective view and every mutation is a shared act.
+### Nerve decisions
+
+The owner's subjective view includes current and highest nerve level, armed
+levels, tests, permanent marks, active incapacity intervals and their light's
+expiry. Other people reveal only an appearance band and a request to turn back.
+Native agents and external controllers use the same `Confide`, `KeepWake`, `Light`
+and `AskTurnBack` verbs. Native relief, lights, return travel and mark-sensitive
+proposal scores read only that view and known routes. Proposal reasons retain
+trait references so a lasting mark's change in value can be inspected in `why`.

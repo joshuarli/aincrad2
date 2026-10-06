@@ -1,6 +1,6 @@
 # Before the upper floors: six campaigns
 
-Status: **Seams complete; feature waves ready to build.** Between the story campaign and the frontier's upper
+Status: **Seams complete; wave one implemented and integrated, final verification in progress.** Between the story campaign and the frontier's upper
 floors sit six campaigns. One is a short refactor. Five add systems the world should
 have before it grows from three floors to ten: fights that swing, a mind that wears,
 a name that travels and a world that judges, guilds, and the small good things.
@@ -101,12 +101,11 @@ gated** list: numbers worth watching (does the side that swings first always win
 one guild eating the world; does anyone ever reach level V). They are printed by
 `make exercise` beside the counters and decide nothing.
 
-**Current implementation run (owner instruction, 2026-10-06).** Feature completion
-across the three waves takes precedence over per-milestone performance checks.
-Worktree lanes use compiler checks and focused behavior tests; broader functional
-checks run on the integrated result. Performance measurements and budget work are
-deferred until all three waves are implemented. Seams retains its own reference
-and budget checks before the feature work starts.
+**Current implementation run (owner instruction, 2026-10-06).** Wave one used
+compiler checks and focused behavior tests in its separate worktree lanes. The
+owner has limited this run to wave one; waves two and three are left for later.
+Broader functional checks and the exercise now run on the integrated wave-one
+result. Seams retains its completed reference and budget checks.
 
 Working loops, fastest first:
 

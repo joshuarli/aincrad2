@@ -106,6 +106,7 @@ pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Op
         for &(a, b, minutes) in &known {
             let next = if a == current { b } else if b == current { a } else { continue };
             if next.index() >= costs.len() { continue; }
+            if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon)) {continue;}
             let next_cost = cost.checked_add(minutes).expect("route cost overflow");
             let next_first = if current == start { next } else { first };
             let candidate = (next_cost, next_first);
@@ -187,7 +188,7 @@ pub(super) fn safe_town(view: &Deliberation, content: &Content, tavern: bool) ->
 /// How many levels more dangerous than it is believed to be a place seems to someone
 /// who fears its kind. A person knows their own fears, and nobody else's weigh here.
 pub(super) fn feared_danger(view: &AgentView<'_>, content: &Content, location: LocationId) -> i32 {
-    content.feared_danger(view.me.sheet.traits(), content.locations[location.index()].kind)
+    content.feared_danger(view.me.sheet.traits().chain(view.me.leisure.lifestyle.iter().map(|held|(held.kind,held.level))), content.locations[location.index()].kind)
 }
 
 pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
@@ -504,7 +505,7 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
 pub fn can_announce_raid(view: &Deliberation, content: &Content, boss: BossId) -> bool {
     use crate::instrumentation::{Reason as R,Stage};
     let room=content.bosses[boss.index()].location;
-    let reason=if commitment_slots_used(view)>=8 {Some(R::BusyPromise)}
+    let reason=if view.me.nerve.level>=4 {Some(R::NotAllowedHere)} else if commitment_slots_used(view)>=8 {Some(R::BusyPromise)}
         else if view.me.raid.is_some() {Some(R::AlreadyGrouped)}
         else if u16::from(view.me.level)<content.bosses[boss.index()].raid_min_level {Some(R::UnderLevel)}
         else if believes_fallen(view,content,boss) {Some(R::BossFallen)}
@@ -733,11 +734,11 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.beliefs.clear();
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         let supplier = PlayerId(2);
-        actor.here.players.push(PerceivedPlayer {group:None, hurt: Default::default(), player: supplier, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: supplier, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         let mut stale = zone_belief(1, 4);
         stale.confidence = Permille::new(100);
         stale.source = BeliefSource::Told { source: supplier };

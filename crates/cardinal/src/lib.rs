@@ -25,7 +25,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::{declarations,export_facet,ways,Declared,numeric_declarations,NumericDeclared,NumericField,NumericSlot};
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","deed","fortune-kind","moment"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","deed","fortune-kind","moment"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -687,7 +687,7 @@ mod tests {
     #[test]
     fn conditions_habits_and_scales_compile_from_their_declarations() {
         use a2_base::ids::{ConditionId,HabitId,ScaleId,SkillId};
-        use a2_content::stats::{ConditionSlot,FightAttribute,ModifierDef,ModifierKind,Stat,StressCause};
+        use a2_content::stats::{ConditionSlot,FightAttribute,ModifierDef,ModifierKind,Stat,StressCauseName};
         let fixture=Fixture::new();
         // The habit is declared after the condition that names it and before the one it names: references resolve in any order.
         fixture.declare("conditions.kdl",TEST_CONDITION);fixture.declare("habits.kdl",TEST_HABIT);fixture.declare("scales.kdl",TEST_SCALE);
@@ -696,7 +696,7 @@ mod tests {
         let tea=pack.habits.iter().find(|habit|habit.name=="test-tea").unwrap();let searching=pack.skills.iter().find(|skill|skill.name=="searching").unwrap().id;
         let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
         assert_eq!(*warm,ConditionDef {id:warm.id,name:"test-warm".into(),title:"Warm".into(),slot:Some(ConditionSlot::Mood),describe:"Warm for now.".into(),lasts_minutes:90,graded:true,in_a_fight:Some("Steadier.".into()),then:Some(cold.id),
-            modifiers:vec![modifier(Stat::FatigueRate,ModifierKind::Scale,-17,true),modifier(Stat::Fight(FightAttribute::Will),ModifierKind::Flat,1,false),modifier(Stat::Speed(searching),ModifierKind::Scale,21,false),modifier(Stat::HabitGain(tea.id),ModifierKind::Scale,-100,false),modifier(Stat::StressGainFrom(StressCause::Fear),ModifierKind::Scale,41,false)]});
+            modifiers:vec![modifier(Stat::FatigueRate,ModifierKind::Scale,-17,true),modifier(Stat::Fight(FightAttribute::Will),ModifierKind::Flat,1,false),modifier(Stat::Speed(searching),ModifierKind::Scale,21,false),modifier(Stat::HabitGain(tea.id),ModifierKind::Scale,-100,false),modifier(Stat::StressGainFrom(a2_base::ids::StressCauseId(StressCauseName::Fear as u16)),ModifierKind::Scale,41,false)]});
         assert_eq!(*cold,ConditionDef {id:cold.id,name:"test-cold".into(),title:"Cold".into(),slot:None,describe:"Cold again.".into(),lasts_minutes:10080,graded:false,modifiers:Vec::new(),in_a_fight:None,then:None});
         assert_eq!(*tea,HabitDef {id:tea.id,name:"test-tea".into(),title:"Tea".into(),describe:"A cup at the same hour.".into(),gain_per_use:30,fade_per_day:5,tolerance_at:310,dependence_at:610,without:cold.id,dry_days_to_clear:9});
         let depth=pack.scales.iter().find(|scale|scale.name=="test-depth").unwrap();
@@ -1043,7 +1043,7 @@ mod tests {
 
     #[test]
     fn chance_rows_and_strain_consequences_compile_with_their_typed_contracts() {
-        use a2_content::stats::StressCause;
+        use a2_content::stats::StressCauseName;
         let fixture=Fixture::new();
         let pack=compile(&fixture.dir).unwrap();
         assert_eq!(pack.chance_rules.len(),DrawKind::ALL.len());
@@ -1051,9 +1051,9 @@ mod tests {
         assert_eq!((rule.tag,rule.good),(a2_base::rng::RngTag::Infection,GoodDraw::Failure));
         let broken=pack.chronicle_kinds.iter().find(|kind|kind.name=="commitment-broken").unwrap();
         assert_eq!(broken.consequences,vec![
-            ChronicleConsequence::Strain {role:0,cause:StressCause::Betrayed,amount:StrainAmount::Rule,when:StrainWhen::BrokenWord},
-            ChronicleConsequence::Strain {role:0,cause:StressCause::Debt,amount:StrainAmount::Rule,when:StrainWhen::Debt},
-            ChronicleConsequence::Strain {role:1,cause:StressCause::Betrayed,amount:StrainAmount::Rule,when:StrainWhen::LetDown},
+            ChronicleConsequence::Strain {role:0,cause:a2_base::ids::StressCauseId(StressCauseName::Betrayed as u16),amount:StrainAmount::Rule,when:StrainWhen::BrokenWord},
+            ChronicleConsequence::Strain {role:0,cause:a2_base::ids::StressCauseId(StressCauseName::Debt as u16),amount:StrainAmount::Rule,when:StrainWhen::Debt},
+            ChronicleConsequence::Strain {role:1,cause:a2_base::ids::StressCauseId(StressCauseName::Betrayed as u16),amount:StrainAmount::Rule,when:StrainWhen::LetDown},
             ChronicleConsequence::Deed {role:0,kind:pack.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id},
             ChronicleConsequence::Karma {role:0,amount:-40},
         ]);

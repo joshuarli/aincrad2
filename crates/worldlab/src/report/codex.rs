@@ -23,7 +23,7 @@ use a2_battle::{AbilityId,BattlePack,BodyPlanId,DoctrineId,GaugeId,ItemRef,PartI
 use a2_battle_text::Concept;
 use a2_battle_text::pack::{Standing,TermKind};
 use a2_content::runtime::{CurveName,Input,Predicate as Requirement,ScaleName,SkillName,TraitName};
-use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,StressCause,FIGHT_ATTRIBUTE_STEP};
+use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,FIGHT_ATTRIBUTE_STEP};
 use a2_content::{ConsiderationArgument,ConsiderationDef,FearedDef,ItemKind,LocationKind,Purchase,TraitAbout,TraitDef,TraitFamily,LEVEL_COST};
 use a2_sim::state::MAX_BELIEFS;
 use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
@@ -98,8 +98,8 @@ impl Word {
 fn stat_key(stat:Stat)->String {
     match stat {
         Stat::FatigueRate=>"fatigue-rate".into(),Stat::RestRate=>"rest-rate".into(),Stat::MendingRate=>"mending-rate".into(),Stat::HpRecovery=>"hp-recovery".into(),
-        Stat::StressGain=>"stress-gain".into(),Stat::StressGainFrom(cause)=>format!("stress-gain-{}",cause.name()),Stat::StressFade=>"stress-fade".into(),Stat::ShakenAt=>"shaken-at".into(),
-        Stat::LeisureNeed=>"leisure-need".into(),Stat::WarmthGain=>"warmth-gain".into(),Stat::Persuasion=>"persuasion".into(),Stat::ComfortNeed=>"comfort-need".into(),
+        Stat::StressGain=>"stress-gain".into(),Stat::StressGainFrom(cause)=>format!("stress-gain-{}",cause.0),Stat::StressFade=>"stress-fade".into(),Stat::Steadiness=>"steadiness".into(),Stat::ShakenAt=>"shaken-at".into(),
+        Stat::LeisureNeed=>"leisure-need".into(),Stat::TrustGain=>"trust-gain".into(),Stat::ProposalValue=>"proposal-value".into(),Stat::DutyWeight=>"duty-weight".into(),Stat::PlainFood=>"plain-food".into(),Stat::WarmthGain=>"warmth-gain".into(),Stat::Persuasion=>"persuasion".into(),Stat::ComfortNeed=>"comfort-need".into(),
         Stat::Speed(skill)=>format!("speed-{}",skill.0),Stat::HabitGain(habit)=>format!("habit-gain-{}",habit.0),Stat::Fight(attribute)=>format!("fight-{}",attribute.name()),
         Stat::XpGain=>"xp-gain".into(),Stat::ProficiencyGain(skill)=>format!("proficiency-gain-{}",skill.0),Stat::FamilyGain(kind)=>format!("family-gain-{}",kind.0),
         Stat::Carry=>"carry".into(),Stat::BeliefCapacity=>"belief-capacity".into(),Stat::Haggle=>"haggle".into(),
@@ -336,7 +336,7 @@ impl<'a> Ctx<'a> {
                 let by=if kind==ModifierKind::Flat&&counted_in_points(stat) {count(amount.abs(),"point")} else {percent(amount.abs())};
                 let said=lead.say(format!(" {by} {}",if amount>0 {more} else {less}));
                 match stat {
-                    Stat::StressGainFrom(cause)=>said.say(format!(" from {}",stress_cause_name(cause))),
+                    Stat::StressGainFrom(cause)=>said.say(format!(" from {}",stress_cause_name(&self.saved.content,cause))),
                     Stat::Speed(skill)=>said.say(" at ").then(self.the(Term::Skill(skill))),
                     _=>said,
                 }
@@ -1061,8 +1061,8 @@ impl<'a> Ctx<'a> {
         let skill=|id:SkillId|readable(&content.skills[id.index()].name);
         match stat {
             Stat::FatigueRate=>"fatigue rate".into(),Stat::RestRate=>"rest rate".into(),Stat::MendingRate=>"mending rate".into(),Stat::HpRecovery=>"health recovery".into(),
-            Stat::StressGain=>"stress gain".into(),Stat::StressGainFrom(cause)=>format!("stress from {}",stress_cause_name(cause)),Stat::StressFade=>"stress fade".into(),Stat::ShakenAt=>"shaken threshold".into(),
-            Stat::LeisureNeed=>"leisure need".into(),Stat::WarmthGain=>"warmth gain".into(),Stat::Persuasion=>"persuasion".into(),Stat::ComfortNeed=>"comfort need".into(),
+            Stat::StressGain=>"stress gain".into(),Stat::StressGainFrom(cause)=>format!("stress from {}",stress_cause_name(&self.saved.content,cause)),Stat::StressFade=>"stress fade".into(),Stat::Steadiness=>"steadiness".into(),Stat::ShakenAt=>"shaken threshold".into(),
+            Stat::LeisureNeed=>"leisure need".into(),Stat::TrustGain=>"trust gain".into(),Stat::ProposalValue=>"proposal worth".into(),Stat::DutyWeight=>"promise weight".into(),Stat::PlainFood=>"plain food satisfaction".into(),Stat::WarmthGain=>"warmth gain".into(),Stat::Persuasion=>"persuasion".into(),Stat::ComfortNeed=>"comfort need".into(),
             Stat::Speed(id)=>format!("speed at {}",skill(id)),Stat::HabitGain(id)=>format!("{} habit gain",content.habits[id.index()].title.to_lowercase()),
             Stat::Fight(attribute)=>format!("{} in a fight",attribute.name()),Stat::XpGain=>"experience gain".into(),
             Stat::ProficiencyGain(id)=>format!("learning of {}",skill(id)),Stat::FamilyGain(id)=>format!("learning of the {}",content.weapon_types[id.index()].title.to_lowercase()),
@@ -1091,9 +1091,11 @@ impl<'a> Ctx<'a> {
                 .chain(bridge.filter(|bridge|bridge.convalesce>0).map(|bridge|format!("bed rest: an hour in bed takes {} more off the time every mending wound has left, times this stat",scales::duration(u32::try_from(bridge.convalesce).expect("checked positive"))))).collect()),
             Stat::StressFade=>("How fast carried stress eases.".into(),bridge.map_or_else(Vec::new,|bridge|vec![format!("easing, once a day: {} of carried stress go, times this stat",count(bridge.stress_fade.max(0),"point")),format!("bed rest: an hour in bed eases {}, times this stat",count(bridge.convalesce_stress.max(0),"point"))])),
             Stat::StressGain=>("How much of the stress a fight adds a person carries out of it.".into(),pack.core.stress.map_or_else(Vec::new,|gauge|vec![format!("after a fight: the stress it added to what was carried in is multiplied by this stat, and what is carried out stays within the {} the gauge holds",pack.gauges[gauge.index()].max_base)])),
-            Stat::StressGainFrom(cause)=>(format!("How much stress {} puts on a person.",stress_cause_name(cause)),Vec::new()),
+            Stat::StressGainFrom(cause)=>(format!("How much stress {} puts on a person.",stress_cause_name(&self.saved.content,cause)),vec![format!("strain: the {} cause is multiplied by this stat before the bounded nerve meter rises; a reprieve suppresses new strain",stress_cause_name(content,cause))]),
+            Stat::Steadiness=>("The points shifting all five nerve thresholds.".into(),vec![format!("crossings and standing effects: thresholds {} are shifted by this stat, bounded within 1 to 100",content.nerve.levels.iter().map(|level|level.at.to_string()).collect::<Vec<_>>().join(", "))]),
             Stat::ShakenAt=>("The carried stress at which a person loses their nerve.".into(),bridge.map_or_else(Vec::new,|bridge|vec![format!("breaking off a fight: with carried stress at or above this, {} with nothing changing it, a person leaves a fight at {} of the share of health they would otherwise leave at",count(bridge.stress_shaken,"point"),percent(i64::from(bridge.shaken_retreat)))])),
             Stat::LeisureNeed=>("How much leisure a person needs.".into(),Vec::new()),
+            Stat::TrustGain=>("How readily trust grows.".into(),vec!["relationships: positive trust gains from authored relationship rules are multiplied by this stat".into()]),Stat::ProposalValue=>("How much an offer is worth to its recipient.".into(),vec!["proposal decisions: the subjective value of the offer is multiplied by this stat; held marks retain their trait reasons".into()]),Stat::DutyWeight=>("How much a promise weighs while strained.".into(),vec!["decisions: the authored obligation base is multiplied by this stat at level II and above".into()]),Stat::PlainFood=>("How long a plain meal feeds its eater.".into(),vec!["eating: the plain meal condition duration is multiplied by this stat".into()]),
             Stat::WarmthGain=>{
                 let warming:Vec<&a2_content::RelRuleDef>=content.rel_rules.iter().filter(|rule|rule.affinity>0).collect();
                 ("How readily a person warms to others.".into(),warming.iter().max_by_key(|rule|(rule.affinity,std::cmp::Reverse(rule.id))).map_or_else(Vec::new,|most|vec![format!("relationships: every gain of warmth toward someone is multiplied by this stat. {} give warmth, the most {} for {}; warmth lost is never scaled",count(warming.len() as i64,"relationship rule"),count(most.affinity,"point"),readable(&most.name))]))
@@ -1484,8 +1486,8 @@ fn stat_words(stat:Stat)->(&'static str,&'static str,&'static str) {
         Stat::FatigueRate=>("tires","faster","slower"),Stat::RestRate=>("rests off fatigue","faster","slower"),
         Stat::MendingRate=>("wounds mend","faster","slower"),Stat::HpRecovery=>("recovers health","faster","slower"),
         Stat::StressGain|Stat::StressGainFrom(_)=>("takes","more stress","less stress"),Stat::StressFade=>("stress eases","faster","slower"),
-        Stat::ShakenAt=>("takes","more stress to shake","less stress to shake"),Stat::LeisureNeed=>("needs","more leisure","less leisure"),
-        Stat::WarmthGain=>("warms to people","faster","slower"),Stat::Persuasion=>("persuades","better","worse"),
+        Stat::Steadiness=>("nerve thresholds","higher","lower"),Stat::ShakenAt=>("takes","more stress to shake","less stress to shake"),Stat::LeisureNeed=>("needs","more leisure","less leisure"),
+        Stat::TrustGain=>("trusts people","faster","slower"),Stat::ProposalValue=>("values proposals","more","less"),Stat::DutyWeight=>("values duties","more","less"),Stat::PlainFood=>("stays fed","longer","less long"),Stat::WarmthGain=>("warms to people","faster","slower"),Stat::Persuasion=>("persuades","better","worse"),
         Stat::ComfortNeed=>("needs","more comfort","less comfort"),Stat::Speed(_)=>("works","faster","slower"),
         Stat::HabitGain(_)=>("takes hold","faster","slower"),Stat::Fight(_)=>("fights","better","worse"),
         Stat::XpGain=>("gains experience","faster","slower"),Stat::ProficiencyGain(_)|Stat::FamilyGain(_)=>("learns","faster","slower"),
@@ -1494,13 +1496,7 @@ fn stat_words(stat:Stat)->(&'static str,&'static str,&'static str) {
         Stat::Enjoys(_)=>("enjoys a pastime","more","less"),Stat::EnjoysFood(_)=>("enjoys a kind of food","more","less"),Stat::AlcoholTolerance=>("holds drink","better","worse"),Stat::Notice=>("notices quiet things","more","less"),
     }
 }
-fn stress_cause_name(cause:StressCause)->&'static str {
-    match cause {
-        StressCause::FriendDied=>"a friend's death",StressCause::SawDeath=>"seeing a death",StressCause::NearDeath=>"nearly dying",StressCause::Betrayed=>"betrayal",
-        StressCause::Debt=>"debt",StressCause::SleptRough=>"sleeping rough",StressCause::Unfed=>"going unfed",StressCause::Craving=>"a craving",
-        StressCause::Homesick=>"homesickness",StressCause::Fear=>"fear",StressCause::Alone=>"a feast day spent alone",
-    }
-}
+fn stress_cause_name(content:&a2_content::Content,cause:a2_base::ids::StressCauseId)->String {content.stress_causes[cause.index()].title.to_lowercase()}
 
 /// The word for one of the engine's notions, as a sheet's title and in a sentence.
 fn concept_name(concept:Concept)->&'static str {

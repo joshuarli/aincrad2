@@ -291,6 +291,9 @@ vendor "horunka-potions" {
 }
 
 vendor "tolbana-general" {
+    stock "Field Torch" price=12
+    stock "Field Lantern" price=80
+    stock "Lamp Oil" price=16
     location "Tolbana"
     smith #false
     stock "Tolbana Iron Sword" price=900

@@ -47,7 +47,7 @@ impl World {
     pub(crate) fn witness_deed(&mut self,event:EventId,person:PlayerId,deed:DeedKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
         let location=self.chronicle[event.index()].location;
-        if self.content.deeds[deed.index()].regard<0&&self.content.renown.cost_threshold>0&&self.fame(person)>=self.content.renown.cost_threshold {self.strain_by(person,a2_content::stats::StressCause::Betrayed,i64::from(self.content.renown.failure_strain));}
+        if self.content.deeds[deed.index()].regard<0&&self.content.renown.cost_threshold>0&&self.fame(person)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
         let key=FactKey {kind,a:person.0,b:u32::from(deed.0)};
         let counts=&mut self.players[person.index()].renown.deeds;
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
@@ -129,7 +129,7 @@ impl World {
             let fortune=fortunes.iter().find(|fortune|{if roll<u32::from(fortune.weight) {true} else {roll-=u32::from(fortune.weight);false}}).expect("fortune weight covers draw");
             let state=&mut self.players[person.index()].renown;state.fortunes[usize::from(state.next)]=Some(Fortune {day:self.time.day(),kind:fortune.id,good,lean:i16::try_from(lean).expect("lean fits")});state.next=(state.next+1)%8;
             if fortune.col>0 {let col=u32::from(fortune.col);self.players[person.index()].wallet=self.players[person.index()].wallet.checked_add(col).expect("wallet fits");self.money_sources+=u64::from(col);self.ledger.money_source(crate::ledger::MoneySource::Fortune,u64::from(col));}
-            self.strain_by(person,a2_content::stats::StressCause::Alone,i64::from(fortune.strain));
+            if fortune.strain>0 {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Alone).expect("a harmful fortune has a stress cause");self.strain_by(person,cause,i64::from(fortune.strain));}
             let location=self.players[person.index()].body.location;
             let event=self.record_with_slots(ChronicleName::Fortune,vec![person],location,None,None,None,i32::from(fortune.id.0),Some(lean));
             self.witness_luck(event,person,fortune.luck);

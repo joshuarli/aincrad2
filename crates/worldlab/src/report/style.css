@@ -1043,3 +1043,4 @@ main > section > p + p { margin-top: var(--space-4); }
 .tide-course [data-tide] { color: var(--muted); }
 
 .mechanic-note { display: block; margin: .3rem 0; color: var(--muted); }
+.nerve-reading{display:inline-flex;align-items:center;gap:.4em}.nerve-bar{vertical-align:middle}.nerve-marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25em;list-style:none;padding-left:0}svg.nerve-course{max-width:100%;width:320px;height:100px}

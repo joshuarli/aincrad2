@@ -115,3 +115,11 @@ chance-at "Burrow Depths" {
     happens "cache" odds=25
     happens "met-in-the-dark" odds=60
 }
+
+trap "warren-charnel" { location "Kobold Warrens"; kind "charnel"; difficulty 550; describe "Warren charnel."; }
+
+trap "burrow-idol" { location "Burrow Depths"; kind "idol"; difficulty 550; describe "Burrow idol."; }
+
+trap "silk-snuffer" { location "Sunken Spider Den"; kind "snuffer"; difficulty 550; describe "Silk snuffer."; }
+
+hidden-room "warren-window" { location "Kobold Warrens"; difficulty 300; describe "A quiet stone window admits a sliver of daylight."; quiet; }

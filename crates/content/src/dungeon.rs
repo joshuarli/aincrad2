@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 spelled!(
     /// The kinds of trap. Each is one thing in the rules, however many are set.
-    TrapKind { Pit => "pit", Dart => "dart", Snare => "snare", Alarm => "alarm", Gas => "gas" }
+    TrapKind { Pit => "pit", Dart => "dart", Snare => "snare", Alarm => "alarm", Gas => "gas", Charnel=>"charnel", Idol=>"idol", Snuffer=>"snuffer" }
 );
 spelled!(
     /// The kinds of thing that can happen to a group coming into a place.
@@ -30,7 +30,7 @@ pub struct TrapDef { pub id: TrapId, pub name: String, pub location: LocationId,
 /// What a hidden room holds: nothing; a cache of col and perhaps a thing, there once; a
 /// place to rest, there every time; or a creature's lair, cleared once.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum RoomHolds { Nothing, Cache { col: u32, item: Option<ItemKindId> }, Rest, Lair { monster: MonsterId, count: u16 } }
+pub enum RoomHolds { Quiet, Nothing, Cache { col: u32, item: Option<ItemKindId> }, Rest, Lair { monster: MonsterId, count: u16 } }
 
 /// A room off a place that only searching finds, against `difficulty` as a hidden way is.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

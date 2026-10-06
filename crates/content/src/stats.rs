@@ -31,14 +31,14 @@ spelled!(
 );
 spelled!(
     /// What put stress on someone.
-    StressCause { FriendDied => "friend-died", SawDeath => "saw-death", NearDeath => "near-death", Betrayed => "betrayed", Debt => "debt", SleptRough => "slept-rough", Unfed => "unfed", Craving => "craving", Homesick => "homesick", Fear => "fear", Alone => "alone" }
+    StressCauseName { FriendDied => "friend-died", SawDeath => "saw-death", NearDeath => "near-death", Betrayed => "betrayed", Debt => "debt", SleptRough => "slept-rough", Unfed => "unfed", Craving => "craving", Homesick => "homesick", Fear => "fear", Alone => "alone" }
 );
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum Stat {
     FatigueRate, RestRate, MendingRate, HpRecovery,
-    StressGain, StressGainFrom(StressCause), StressFade, ShakenAt, LeisureNeed,
-    WarmthGain, Persuasion, ComfortNeed,
+    StressGain, StressGainFrom(a2_base::ids::StressCauseId), StressFade, ShakenAt, Steadiness, LeisureNeed,
+    WarmthGain, TrustGain, ProposalValue, DutyWeight, PlainFood, Persuasion, ComfortNeed,
     Speed(SkillId), HabitGain(HabitId), Fight(FightAttribute),
     XpGain, ProficiencyGain(SkillId), FamilyGain(WeaponTypeId), Carry, BeliefCapacity, Haggle,
     /// How far a skill's proficiency reaches in what it can find or make, and how much of it comes.
@@ -73,11 +73,11 @@ impl Stat {
     /// habits, weapon types and pastimes are the pack's own, so the caller resolves their
     /// names. What is enjoyed is a pastime if the pack has one of that name, and otherwise
     /// a food group.
-    pub fn parse(spelling: &str, skill: impl Fn(&str) -> Option<SkillId>, habit: impl Fn(&str) -> Option<HabitId>, weapon_type: impl Fn(&str) -> Option<WeaponTypeId>, pastime: impl Fn(&str) -> Option<PastimeId>) -> Result<Stat, StatError> {
+    pub fn parse(spelling: &str, skill: impl Fn(&str) -> Option<SkillId>, habit: impl Fn(&str) -> Option<HabitId>, weapon_type: impl Fn(&str) -> Option<WeaponTypeId>, pastime: impl Fn(&str) -> Option<PastimeId>, cause: impl Fn(&str) -> Option<a2_base::ids::StressCauseId>) -> Result<Stat, StatError> {
         if let Some((family, argument)) = spelling.split_once(':') {
             let of_skill = |stat: fn(SkillId) -> Stat| skill(argument).map(stat).ok_or_else(|| StatError::Skill(argument.to_owned()));
             return match family {
-                "stress-gain" => StressCause::parse(argument).map(Stat::StressGainFrom).ok_or_else(|| StatError::Cause(argument.to_owned())),
+                "stress-gain" => cause(argument).map(Stat::StressGainFrom).ok_or_else(|| StatError::Cause(argument.to_owned())),
                 "speed" => of_skill(Stat::Speed),
                 "proficiency-gain" => of_skill(Stat::ProficiencyGain),
                 "reach" => of_skill(Stat::Reach),
@@ -90,8 +90,8 @@ impl Stat {
         }
         Ok(match spelling {
             "fatigue-rate" => Stat::FatigueRate, "rest-rate" => Stat::RestRate, "mending-rate" => Stat::MendingRate, "hp-recovery" => Stat::HpRecovery,
-            "stress-gain" => Stat::StressGain, "stress-fade" => Stat::StressFade, "shaken-at" => Stat::ShakenAt, "leisure-need" => Stat::LeisureNeed,
-            "warmth-gain" => Stat::WarmthGain, "persuasion" => Stat::Persuasion, "comfort-need" => Stat::ComfortNeed,
+            "stress-gain" => Stat::StressGain, "stress-fade" => Stat::StressFade, "shaken-at" => Stat::ShakenAt, "steadiness" => Stat::Steadiness, "leisure-need" => Stat::LeisureNeed,
+            "warmth-gain" => Stat::WarmthGain, "trust-gain"=>Stat::TrustGain, "proposal-value"=>Stat::ProposalValue, "duty-weight"=>Stat::DutyWeight, "plain-food"=>Stat::PlainFood, "persuasion" => Stat::Persuasion, "comfort-need" => Stat::ComfortNeed,
             "xp-gain" => Stat::XpGain, "carry" => Stat::Carry, "belief-capacity" => Stat::BeliefCapacity, "haggle" => Stat::Haggle,
             "alcohol-tolerance" => Stat::AlcoholTolerance,
             "notice" => Stat::Notice,
@@ -197,7 +197,7 @@ mod tests {
         let weapon_type = |name: &str| (name == "curved-sword").then_some(WeaponTypeId(4));
         // A pastime may share its name with a food group; the pastime is the one meant.
         let pastime = |name: &str| match name { "fishing" => Some(PastimeId(3)), "sweet" => Some(PastimeId(5)), _ => None };
-        let read = |spelling: &str| Stat::parse(spelling, skill, habit, weapon_type, pastime);
+        let read = |spelling: &str| Stat::parse(spelling, skill, habit, weapon_type, pastime, |name|StressCauseName::parse(name).map(|cause|a2_base::ids::StressCauseId(cause as u16)));
         for (spelling, stat) in [("fatigue-rate", Stat::FatigueRate), ("rest-rate", Stat::RestRate), ("mending-rate", Stat::MendingRate), ("hp-recovery", Stat::HpRecovery),
             ("stress-gain", Stat::StressGain), ("stress-fade", Stat::StressFade), ("shaken-at", Stat::ShakenAt), ("leisure-need", Stat::LeisureNeed),
             ("warmth-gain", Stat::WarmthGain), ("persuasion", Stat::Persuasion), ("comfort-need", Stat::ComfortNeed),
@@ -208,7 +208,7 @@ mod tests {
             ("enjoys:fishing", Stat::Enjoys(PastimeId(3))), ("enjoys:sweet", Stat::Enjoys(PastimeId(5))), ("enjoys:fish", Stat::EnjoysFood(FoodGroup::Fish)), ("enjoys:red-meat", Stat::EnjoysFood(FoodGroup::RedMeat))] {
             assert_eq!(read(spelling), Ok(stat), "{spelling}");
         }
-        for &cause in StressCause::ALL { assert_eq!(read(&format!("stress-gain:{}", cause.name())), Ok(Stat::StressGainFrom(cause))); }
+        for &cause in StressCauseName::ALL { assert_eq!(read(&format!("stress-gain:{}", cause.name())), Ok(Stat::StressGainFrom(a2_base::ids::StressCauseId(cause as u16)))); }
         for &attribute in FightAttribute::ALL { assert_eq!(read(attribute.name()), Ok(Stat::Fight(attribute))); }
         assert_eq!(read("luck"), Err(StatError::Stat("luck".into())));
         assert_eq!(read("carry:searching"), Err(StatError::Stat("carry:searching".into())));

@@ -30,7 +30,7 @@ fn fixture()->Fixture {
     // These worlds' queues are emptied, and where a pack has rules for eating a person
     // arrives fed with that condition's end waiting in it, as grief has after a death, so
     // this one has rules for neither.
-    content.population.count=4;content.population.cast=false;content.fare=None;content.leisure=Default::default();
+    content.population.count=4;content.population.cast=false;content.fare=None;content.leisure=Default::default();content.nerve=Default::default();content.nerve_entries.clear();
     let town=content.population.start;
     let other=content.locations.iter().find(|location|location.safe&&location.id!=town).unwrap().id;
     let place=|raw:u16,name:&str,location,rung,rent:Option<u32>,price:Option<u32>,beds,comfort,features:&[DwellingFeature],furnish_slots|DwellingDef {id:DwellingId(raw),name:name.into(),location,rung,rent_weekly:rent,price,beds,comfort,features:features.to_vec(),furnish_slots,describe:String::new(),drawback:String::new()};
@@ -285,7 +285,7 @@ fn rent_falls_due_each_week_and_a_second_missed_week_is_eviction() {
 #[test]
 fn a_missed_week_and_being_put_out_each_weigh_as_a_debt_come_due() {
     let mut fixture=fixture();
-    fixture.content.leisure.strain=vec![(a2_content::stats::StressCause::Debt,10)];
+    fixture.content.leisure.strain=vec![(a2_base::ids::StressCauseId(a2_content::stats::StressCauseName::Debt as u16),10)];
     let mut world=world(&fixture);
     fund(&mut world,A,420);
     world.rent(A,LOFT).unwrap();

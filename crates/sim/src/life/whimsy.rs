@@ -69,10 +69,13 @@ impl World {
                 let held=self.create_item(keepsake,id,crate::ledger::Source::Found);
                 self.items[held.index()].author=Some(id);self.items[held.index()].facts.push(belief);
                 item=Some(held);
-            }else {self.record(ChronicleName::PackFull,vec![id],def.location,None,None,i32::from(keepsake.0));}
+            }else {self.record_pack_full(id,def.location);}
         }
-        // Stress relief and karma attach to this causal event when their providers are installed.
-        self.record( if first {ChronicleName::MomentFound}else{ChronicleName::MomentEcho},vec![id],def.location,item,None,i32::from(def.id.0));
+        let name=if first {ChronicleName::MomentFound}else{ChronicleName::MomentEcho};
+        let kind=self.content.runtime.chronicle(name).expect("a moment has a chronicle kind");
+        let relief=self.content.chronicle_kinds[kind.index()].consequences.iter().filter_map(|effect|match effect {a2_content::ChronicleConsequence::Ease {role:0,amount,..}=>Some(*amount),_=>None}).try_fold(0u16,|total,amount|total.checked_add(amount)).expect("moment relief fits");
+        let eased=self.players[id.index()].nerve.stress.min(relief);
+        self.record_with_slots(name,vec![id],def.location,item,None,None,i32::from(def.id.0),Some(i32::from(eased)));
         self.note_first(id,First::Moment(def.id));
         if item.is_some() {self.note_first(id,First::Keepsake(def.id));}
         if first&&def.song {self.note_first(id,First::Song(def.id));}
@@ -82,7 +85,22 @@ impl World {
         if fresh {self.reckon_ways(id);}fresh
     }
     pub(crate) fn day_whimsy(&mut self) {
-        for raw in 0..self.players.len() {if self.players[raw].is_alive() {self.reckon_ways(self.players[raw].id);}}
+        for raw in 0..self.players.len() {if self.players[raw].is_alive() {
+            let id=self.players[raw].id;
+            let relief=self.stillness_fade(id).checked_add(self.keepsake_comfort(id)).expect("inspiration relief fits");
+            self.ease_nerve_from(id,relief,self.cause_named("inspiration"));
+            self.reckon_ways(id);
+        }}
+    }
+    /// The part of daily settling contributed by Stillness is recorded as inspiration.
+    pub(crate) fn stillness_fade(&self,id:PlayerId)->u16 {
+        if self.stress_held(id) {return 0;}
+        let player=&self.players[id.index()];
+        let Some(stillness)=player.conditions.iter().find(|held|self.content.conditions[held.kind.index()].name=="inspired-stillness").map(|held|held.kind) else {return 0;};
+        let without=a2_model::reckon::nerve_stat_of(&self.content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().filter(|held|held.kind!=stillness).map(|held|(held.kind,held.grade)),player.nerve.stress,Stat::StressFade,1000).max(0);
+        let fade=i64::from(self.bridge().stress_fade.max(0));
+        let extra=a2_base::fixed::mul_div(fade,self.rate(id,Stat::StressFade),1000)-a2_base::fixed::mul_div(fade,i64::from(without),1000);
+        u16::try_from(extra.max(0)).expect("stillness relief fits")
     }
     fn reckon_ways(&mut self,id:PlayerId) {
         let definitions=self.content.ways_of_life.clone();
@@ -209,6 +227,51 @@ mod tests {
     fn count(world:&World,kind:ChronicleName)->usize {let kind=world.content.runtime.chronicle(kind).unwrap();world.chronicle.iter().filter(|event|event.kind==kind).count()}
     fn discover(world:&mut World,id:PlayerId,index:usize) {let def=world.content.moments[index].clone();world.find_moment(id,&def);}
     fn apply(world:&mut World,id:PlayerId,act:Act)->a2_protocol::TurnReport {world.apply(id,Turn {acts:vec![act],action:Action::Wait {minutes:1}})}
+    #[test]
+    fn a_discovery_with_a_full_pack_is_recorded_without_minting_a_keepsake() {
+        let mut world=world();let id=PlayerId(0);let kind=world.content.population.weapon;
+        while world.players[id.index()].unique_items.len()<16 {world.create_item(kind,id,crate::ledger::Source::Found);}
+        let items=world.items.len();discover(&mut world,id,0);
+        let full=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::PackFull)).unwrap();
+        assert_eq!(full.value,0);assert_eq!(full.item,None);assert_eq!(world.items.len(),items);
+        assert!(world.players[id.index()].whimsy.has(First::Moment(MomentId(0))));
+        assert!(!world.players[id.index()].whimsy.has(First::Keepsake(MomentId(0))));
+        let found=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentFound)).unwrap();
+        assert_eq!(found.item,None);
+        world.ledger.validate(&world.ledger_holdings()).unwrap();
+    }
+    #[test]
+    fn discovery_and_echo_record_actual_relief_and_only_the_first_adds_karma() {
+        let mut world=world();let id=PlayerId(0);let karma=world.players[id.index()].renown.karma;
+        world.players[id.index()].nerve.stress=70;world.players[id.index()].nerve.course.armed=0;
+        discover(&mut world,id,0);
+        let first=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentFound)).unwrap();
+        assert_eq!(first.second,Some(40));assert_eq!(world.players[id.index()].nerve.stress,30);assert_ne!(world.players[id.index()].nerve.course.armed,0);
+        assert_eq!(world.players[id.index()].renown.karma,karma+5);
+        let cause=world.cause_named("inspiration").unwrap();
+        assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::NerveEased)&&event.second==Some(i32::from(cause.0))&&event.reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(first.id))));
+        world.players[id.index()].nerve.stress=6;discover(&mut world,id,0);
+        let echo=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentEcho)).unwrap();
+        assert_eq!(echo.second,Some(6));assert_eq!(world.players[id.index()].nerve.stress,0);
+        assert_eq!(world.players[id.index()].renown.karma,karma+5);
+    }
+    #[test]
+    fn daily_inspiration_adds_only_stillness_extra_and_one_keepsake_comfort() {
+        let mut world=world();let id=PlayerId(0);
+        let moment=world.content.moments.iter().position(|def|def.flavour==Inspiration::Stillness).unwrap();
+        discover(&mut world,id,moment);world.players[id.index()].nerve.stress=50;
+        let extra=world.stillness_fade(id);assert!(extra>0);
+        let fading=u16::try_from(a2_base::fixed::mul_div(i64::from(world.bridge().stress_fade),world.rate(id,Stat::StressFade),1000)).unwrap();
+        let comfort=world.keepsake_comfort(id);assert!(comfort>0);
+        world.mend();world.day_whimsy();
+        assert_eq!(world.players[id.index()].nerve.stress,50-fading-comfort);
+        let recent=&world.players[id.index()].nerve.course.recent;
+        assert_eq!(recent.last().unwrap().cause,world.cause_named("inspiration"));
+        assert_eq!(recent.last().unwrap().change,-i16::try_from(extra+comfort).unwrap());
+        let first=world.players[id.index()].unique_items.iter().find(|&&item|world.keepsake_moment(item).is_some()).copied().unwrap();
+        let kind=world.items[first.index()].kind;world.create_item(kind,id,crate::ledger::Source::Found);
+        assert_eq!(world.keepsake_comfort(id),comfort);
+    }
     #[test]
     fn authored_moments_are_distinct_and_dense_on_each_built_floor() {
         let (content,_)=shipped();assert_eq!(content.moments.len(),72);

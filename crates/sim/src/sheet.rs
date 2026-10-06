@@ -110,7 +110,7 @@ mod tests {
     use std::sync::Arc;
     use a2_base::fixed::mul_div;
     use a2_base::SimTime;
-    use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,StressCause};
+    use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat};
     use a2_content::runtime::SkillName;
     use a2_protocol::{Act,Action,Failure,Proposal,ReasonRef,Turn};
     use crate::World;
@@ -248,7 +248,7 @@ mod tests {
         let condition=content.conditions.iter().find(|def|def.name=="hungry").unwrap().id;
         world.apply_condition(P,condition,1);
         let mut stats=vec![Stat::FatigueRate,Stat::RestRate,Stat::MendingRate,Stat::HpRecovery,Stat::StressGain,Stat::StressFade,Stat::ShakenAt,Stat::LeisureNeed,Stat::WarmthGain,Stat::Persuasion,Stat::ComfortNeed,Stat::XpGain,Stat::Carry,Stat::BeliefCapacity,Stat::Haggle];
-        stats.extend(StressCause::ALL.iter().map(|cause|Stat::StressGainFrom(*cause)));
+        stats.extend(world.content.stress_causes.iter().map(|cause|Stat::StressGainFrom(cause.id)));
         stats.extend(FightAttribute::ALL.iter().map(|attribute|Stat::Fight(*attribute)));
         for skill in &content.skills {stats.extend([Stat::Speed(skill.id),Stat::ProficiencyGain(skill.id),Stat::Reach(skill.id),Stat::Yield(skill.id)]);}
         stats.extend(content.habits.iter().map(|habit|Stat::HabitGain(habit.id)));

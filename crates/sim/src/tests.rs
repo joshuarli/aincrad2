@@ -21,6 +21,7 @@ pub(crate) fn empty_content(name:&str)->Content {
     let mut content=Content::empty(name);
     static PACK:std::sync::OnceLock<Content>=std::sync::OnceLock::new();
     content.chance_rules=PACK.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap()).chance_rules.clone();
+    content.stress_causes=PACK.get().expect("loaded pack").stress_causes.clone();
     content
 }
 pub(crate) fn fixture()->Content {

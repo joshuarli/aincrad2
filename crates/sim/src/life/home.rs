@@ -12,7 +12,7 @@ use a2_base::ids::*;
 use a2_base::{Lodging, SimTime};
 use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
 use a2_content::runtime::{ChronicleName, FactName, RelRuleName, ScaleName};
-use a2_content::stats::{Stat, StressCause};
+use a2_content::stats::{Stat, StressCauseName};
 use a2_base::Part;
 use a2_content::{Bearing, Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind, Station, TenureDef};
 use a2_protocol::{BedQuote, Bundle, DwellingQuote, EstateQuote, Failure, Good, HomeStatus, InnQuote, LocalHousing, Proposal, Window};
@@ -375,7 +375,7 @@ impl World {
         let night=night_of(self.time);
         for &member in members {
             let person=&self.players[member.index()];
-            if !person.is_alive()||person.home.slept==Some(night) {continue;}
+            if !person.is_alive()||self.depth_of(person.body.location)>0||person.home.slept==Some(night) {continue;}
             let bed=person.home.bed;
             let (place,comfort,leaves)=match bed {
                 Bed::Nowhere=>continue,
@@ -387,9 +387,9 @@ impl World {
             home.slept=Some(night);
             home.nights[place]=home.nights[place].saturating_add(1);
             home.away=if bed==Bed::Home||home.dwelling.is_none() {0} else {home.away.saturating_add(1)};
-            let left=leaves.or(if comfort>=need {well} else if comfort+short<=need {badly} else {None});
+            let left=if self.time.day()<self.players[member.index()].nerve.course.poor_sleep_until {badly} else {leaves.or(if comfort>=need {well} else if comfort+short<=need {badly} else {None})};
             if let Some(condition)=left {self.apply_condition(member,condition,1);}
-            if bed==Bed::Rough {self.strain(member,StressCause::SleptRough);}
+            if bed==Bed::Rough {self.strain(member,StressCauseName::SleptRough);} else if self.time.day()>=self.players[member.index()].nerve.course.poor_sleep_until {self.ease_nerve_from(member,u16::try_from(i64::from(comfort.max(0))*i64::from(self.content.nerve.comfort_eases)).expect("comfort ease fits"),self.cause_named("home"));}
         }
     }
 
@@ -479,7 +479,7 @@ impl World {
             let event=if missed>=limit {self.record(ChronicleName::Evicted,actors,location,None,None,i32::from(dwelling.0))} else {self.record(ChronicleName::RentMissed,actors,location,None,None,i32::from(dwelling.0))};
             for other in others {self.relation_effect(other,tenant,RelRuleName::CommitmentBroken,event,None);}
             // A week's rent that could not be paid is a debt come due, and so is being put out for it.
-            self.strain(tenant,StressCause::Debt);
+            self.strain(tenant,StressCauseName::Debt);
             if missed>=limit {self.leave(tenant,dwelling,true);}
         }
     }
@@ -527,7 +527,7 @@ impl World {
     /// and owe nothing; what is `held` against a debt, or cannot be carried, or is a chest
     /// or shelf the store would not fit without, stays, and is sold if nobody lives there
     /// any more.
-    fn leave(&mut self,who:PlayerId,dwelling:DwellingId,held:bool) {
+    pub(in crate::life) fn leave(&mut self,who:PlayerId,dwelling:DwellingId,held:bool) {
         let location=self.dwelling_place(dwelling);
         let state=&mut self.dwellings[dwelling.index()];
         state.tenants.retain(|tenant|*tenant!=who);state.arrears.retain(|arrears|arrears.who!=who);

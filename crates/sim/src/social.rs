@@ -233,6 +233,10 @@ impl World {
     pub(crate) fn relation_effect(&mut self,from:PlayerId,to:PlayerId,rule:RelRuleName,event:EventId,commitment:Option<CommitmentId>) {
         if from==to{return;}
         let rule_id=self.content.runtime.rel_rule(rule).unwrap_or_else(||panic!("missing relationship rule {}",rule.name()));
+        self.relation_effect_id(from,to,rule_id,event,commitment);
+    }
+    pub(crate) fn relation_effect_id(&mut self,from:PlayerId,to:PlayerId,rule_id:RelRuleId,event:EventId,commitment:Option<CommitmentId>) {
+        if from==to {return;}
         let definition=&self.content.rel_rules[rule_id.index()];
         let (trust_delta,affinity_delta,respect_delta,familiarity_delta,retain_memory)=(definition.trust,definition.affinity,definition.respect,definition.familiarity,definition.memory);
         let limit=usize::from(self.content.tuning.relationship_limit);
@@ -240,6 +244,7 @@ impl World {
         let mut trust=i32::from(trust_delta);
         if trust>0 {trust+=mul_div(i64::from(trust),i64::from(loyalty.get()),1000) as i32;}
         else {trust=mul_div(i64::from(trust),i64::from(1000-loyalty.get()),1000) as i32;}
+        if trust>0 {trust=i32::try_from(mul_div(i64::from(trust),self.rate(from,Stat::TrustGain),1000)).expect("trust change fits");}
         let memory_kind=self.content.runtime.rel_memory(rule_id);
         // How readily this person warms to anyone: it scales what they gain, never what they lose.
         let warmed=if affinity_delta>0 {i32::try_from(mul_div(i64::from(affinity_delta),self.rate(from,Stat::WarmthGain),1000)).expect("affinity change fits")}else{i32::from(affinity_delta)};
@@ -258,7 +263,7 @@ impl World {
         edge.trust=Signed::new(i32::from(edge.trust.get())+trust);edge.affinity=Signed::new(i32::from(edge.affinity.get())+warmed);
         edge.respect=Permille::new(i32::from(edge.respect.get())+i32::from(respect_delta));edge.last_contact=self.time.day();
         if retain_memory {
-            let kind=memory_kind.unwrap_or_else(||panic!("missing memory kind {}",rule.name()));
+            let kind=memory_kind.unwrap_or_else(||panic!("missing memory kind for relationship rule {}",rule_id.0));
             let magnitude=trust_delta.unsigned_abs().max(affinity_delta.unsigned_abs()).max(respect_delta.unsigned_abs()) as i16;
             if edge.memories.len()==4 {let weakest=edge.memories.iter().enumerate().min_by_key(|(_,m)|(m.magnitude.unsigned_abs(),m.day,m.event)).map(|(i,_)|i).unwrap();if edge.memories[weakest].magnitude.unsigned_abs()>magnitude.unsigned_abs(){return;}edge.memories.remove(weakest);}
             edge.memories.push(Memory {kind,event,day:self.time.day(),magnitude,commitment});
@@ -273,6 +278,7 @@ impl World {
         if !self.social_can_talk(player,to) {return Err(Failure::TargetUnavailable);}
         if self.players[to.index()].standing.inbox.len()>=32 {return Err(Failure::TargetUnavailable);}
         if let Proposal::RaidSignup {boss}=proposal {
+            if self.nerve_level(player)>=4 {return Err(Failure::NotAllowedHere);}
             let id=self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
             if self.standing.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id&&!m.read) {return Err(Failure::InvalidParams);}
             self.send_proposal_message(player,to,id);
@@ -416,7 +422,7 @@ impl World {
     }
 
     pub(crate) fn announce_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
-        let result=self.call_raid(player,boss,at,window);
+        let result=if self.nerve_level(player)>=4 {Err(Failure::NotAllowedHere)} else {self.call_raid(player,boss,at,window)};
         self.tallies.note(crate::instrumentation::Stage::BossCalled,(boss.index()<self.bosses.len()).then_some(boss),result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));result
     }
     fn call_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
@@ -864,7 +870,7 @@ impl World {
         members.iter().copied().max_by_key(|candidate|{let respect:u32=members.iter().filter(|p|*p!=candidate).map(|p|self.players[p.index()].relations.iter().find(|r|r.to==*candidate).map_or(0,|r|u32::from(r.respect.get()))).sum();(respect,std::cmp::Reverse(*candidate))}).expect("group has members")
     }
 
-    fn leave_raid(&mut self,player:PlayerId,raid:RaidId) {
+    pub(crate) fn leave_raid(&mut self,player:PlayerId,raid:RaidId) {
         let was_leader=self.raids[raid.index()].leader==player;self.players[player.index()].raid=None;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         if let Some(activity)=self.players[player.index()].activity.take(){let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}

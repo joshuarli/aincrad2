@@ -280,6 +280,7 @@ impl World {
     /// telling, and hands on what was made to order.
     #[allow(clippy::too_many_arguments)]
     fn put_made(&mut self,id:PlayerId,def:&RecipeDef,grade:u8,unknown:bool,commission:Option<CommitmentId>,location:LocationId,figures:Figures)->Result<(),Failure> {
+        let grade=if std::mem::take(&mut self.players[id.index()].nerve.course.next_grade_loss) {grade.saturating_sub(1).max(1)} else {grade};
         let output=self.content.output(def).expect("planned work makes something");
         let count=self.output_count(id,def);
         let customer=commission.map(|cid|self.standing.commitments[cid.index()].created_by).filter(|customer|*customer!=id);

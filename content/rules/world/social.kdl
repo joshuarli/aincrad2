@@ -200,3 +200,17 @@ rel-rule "encounter-disagreed" {
 }
 memory "encounter-disagreed" {
 }
+rel-rule "confided" { trust 30; affinity 40; respect 10; familiarity 30; memory #true; }
+memory "confided" {}
+
+rel-rule "nerve-snapped" { trust 0; affinity -40; respect 0; familiarity 10; memory #true; }
+memory "nerve-snapped" {}
+
+rel-rule "nerve-quarrel" { trust -100; affinity -200; respect 0; familiarity 10; memory #true; }
+memory "nerve-quarrel" {}
+
+rel-rule "nerve-accused" { trust -250; affinity -250; respect 0; familiarity 10; memory #true; }
+memory "nerve-accused" {}
+
+rel-rule "nerve-clinging" { trust 20; affinity 80; respect 0; familiarity 10; memory #true; }
+memory "nerve-clinging" {}

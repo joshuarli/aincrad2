@@ -29,6 +29,7 @@ pub enum Why {
     LostSomeone,
     /// A trap was sprung on them.
     Trapped,
+    Nerve,
 }
 
 /// How an expedition ended. While it is out, this is how it would end if everyone
@@ -87,8 +88,12 @@ pub struct LogEntry {pub time:SimTime,pub what:Logged}
 /// The part of an expedition kept while it is out and afterwards only if it is worth
 /// telling: each place it came to and when, and what happened, in order. `unlogged`
 /// counts what happened after the log was full.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct NerveStage {pub time:SimTime,pub player:PlayerId,pub stress:u16}
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct MemberNerve {pub player:PlayerId,pub entered:u16,pub after:u16,pub strain:u32,pub eased:u32}
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Detail {pub path:Vec<(SimTime,LocationId)>,pub log:Vec<LogEntry>,pub unlogged:u32}
+pub struct Detail {pub nerve:Vec<NerveStage>,pub path:Vec<(SimTime,LocationId)>,pub log:Vec<LogEntry>,pub unlogged:u32}
 
 /// One group's outing, from leaving a safe place together until each of them is home or dead.
 /// The run holds every one that is out; of those that are over it holds the ones that
@@ -103,7 +108,7 @@ pub struct Expedition {
     pub id:ExpeditionId,pub started:SimTime,pub ended:Option<SimTime>,
     pub origin:LocationId,pub deepest:LocationId,pub depth:u8,
     pub leader:PlayerId,pub company:Band,pub members:Vec<PlayerId>,pub lost:Vec<PlayerId>,
-    pub ending:Ending,pub tally:Tally,
+    pub ending:Ending,pub tally:Tally,pub nerve:Vec<MemberNerve>,
     /// What it weighs against the others for keeping its log, set when it ends.
     pub significance:u32,
     pub detail:Option<Box<Detail>>,
@@ -116,10 +121,10 @@ impl Expedition {
     /// The fights in its log, in order.
     pub fn fights(&self)->impl Iterator<Item=FightId>+'_ {self.detail.iter().flat_map(|detail|&detail.log).filter_map(|entry|match entry.what {Logged::Fight {fight,..}=>Some(fight),Logged::Event {..}=>None})}
     pub(crate) fn backing(&self)->u64 {
-        let Expedition {id:_,started:_,ended:_,origin:_,deepest:_,depth:_,leader:_,company:_,members,lost,ending:_,tally:_,significance:_,detail}=self;
+        let Expedition {id:_,started:_,ended:_,origin:_,deepest:_,depth:_,leader:_,company:_,members,lost,ending:_,tally:_,nerve,significance:_,detail}=self;
         let held=|count:usize,width:usize|u64::try_from(count.checked_mul(width).expect("backing fits")).expect("backing fits");
-        held(members.capacity(),size_of::<PlayerId>())+held(lost.capacity(),size_of::<PlayerId>())
-            +detail.as_ref().map_or(0,|detail|{let Detail {path,log,unlogged:_}=&**detail;held(1,size_of::<Detail>())+held(path.capacity(),size_of::<(SimTime,LocationId)>())+held(log.capacity(),size_of::<LogEntry>())})
+        held(nerve.capacity(),size_of::<MemberNerve>())+held(members.capacity(),size_of::<PlayerId>())+held(lost.capacity(),size_of::<PlayerId>())
+            +detail.as_ref().map_or(0,|detail|{let Detail {nerve,path,log,unlogged:_}=&**detail;held(nerve.capacity(),size_of::<NerveStage>())+held(1,size_of::<Detail>())+held(path.capacity(),size_of::<(SimTime,LocationId)>())+held(log.capacity(),size_of::<LogEntry>())})
     }
 }
 
@@ -157,6 +162,7 @@ pub fn mark_of(name:ChronicleName)->Option<Mark> {
         ChronicleName::TrapDisarmed=>Mark::TrapDisarmed,
         ChronicleName::TrapSprung=>Mark::TrapSprung,
         ChronicleName::RoomFound=>Mark::RoomFound,
+        ChronicleName::TurnedBack|ChronicleName::PushedOn|ChronicleName::LevelReached|ChronicleName::Broke|ChronicleName::Held=>Mark::Retreat,
         ChronicleName::RoomRested=>Mark::Rested,
         ChronicleName::ChanceStranger|ChronicleName::ChanceCollapse|ChronicleName::ChanceSpring|ChronicleName::ChanceCache|ChronicleName::ChanceMeeting=>Mark::Chance,
         ChronicleName::ChestEmpty=>Mark::ChestEmpty,
@@ -250,7 +256,8 @@ impl World {
         let mut members=members.to_vec();members.sort();members.dedup();
         for member in &members {self.players[member.index()].expedition=Some(id);}
         // The newest id is the greatest: the table stays ascending.
-        self.expeditions.push(Expedition {id,started:self.time,ended:None,origin,deepest:origin,depth:0,leader,company,members,lost:Vec::new(),ending:Ending::Home,tally:Tally::default(),significance:0,detail:Some(Box::default())});
+        let nerve=members.iter().map(|&player|MemberNerve {player,entered:self.players[player.index()].nerve.stress,after:self.players[player.index()].nerve.stress,strain:0,eased:0}).collect();
+        self.expeditions.push(Expedition {nerve,id,started:self.time,ended:None,origin,deepest:origin,depth:0,leader,company,members,lost:Vec::new(),ending:Ending::Home,tally:Tally::default(),significance:0,detail:Some(Box::default())});
     }
 
     /// The group's living members have come to stand at `location`: each expedition
@@ -286,6 +293,7 @@ impl World {
         let expedition=self.out(id);
         match name {
             // Driven off: by a fight that was not won, or by what a won one cost.
+            ChronicleName::TurnedBack=>{expedition.ending=Ending::TurnedBack(Why::Nerve);},
             ChronicleName::Retreated=>if expedition.ending==Ending::Home {expedition.ending=Ending::TurnedBack(Why::Hurt);},
             ChronicleName::PackFull=>if matches!(expedition.ending,Ending::Home|Ending::TurnedBack(_)) {expedition.ending=Ending::TurnedBack(Why::PackFull);},
             ChronicleName::RemedyRanOut=>if expedition.ending==Ending::Home {expedition.ending=Ending::TurnedBack(Why::RemediesGone);},
@@ -367,6 +375,7 @@ impl World {
 
     /// Someone stands in a safe place: they are no longer out, on whatever they were out on.
     pub(crate) fn expedition_home(&mut self,member:PlayerId) {
+        self.players[member.index()].nerve.course.asked_turnback=false;self.players[member.index()].nerve.course.ignored_by=None;
         if let Some(id)=self.players[member.index()].expedition.take() {self.expedition_settle(id);}
     }
 

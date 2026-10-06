@@ -228,7 +228,7 @@ fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,roo
 /// asked in a fixed order, which settles ties between them.
 pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>, timed: bool) -> Option<Action> {
     use crate::instrumentation::Stage;
-    let offered=making::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate))
+    let offered=leisure::light_candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)).chain(making::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
         .chain(larder::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(water::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(home::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))

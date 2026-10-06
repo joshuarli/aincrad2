@@ -21,6 +21,8 @@ mod whimsy;
 pub use whimsy::*;
 mod bands;
 pub use bands::BandRules;
+mod nerve;
+pub use nerve::*;
 mod chance;
 pub use chance::{ChanceRuleDef, DrawKind, GoodDraw};
 mod dungeon;
@@ -155,6 +157,9 @@ pub struct Content {
     /// What nerve and leisure run by; what each pastime is to a person beyond its card,
     /// ascending by pastime; and how each lifestyle trait is earned, ascending by trait.
     pub leisure: LeisureDef,
+    pub stress_causes:Vec<StressCauseDef>,
+    pub nerve:NerveRules,
+    pub nerve_entries:Vec<NerveEntryDef>,
     pub pastime_tastes: Vec<PastimeTasteDef>,
     pub lifestyles: Vec<LifestyleDef>,
     pub templates: Vec<TemplateDef>,
@@ -276,6 +281,7 @@ impl Content {
             crafting: CraftingDef::default(),
             moments: Vec::new(), ways_of_life: Vec::new(), whimsy: WhimsyDef::default(),
             leisure: LeisureDef::default(),
+            stress_causes:Vec::new(), nerve:NerveRules::default(), nerve_entries:Vec::new(),
             pastime_tastes: Vec::new(),
             lifestyles: Vec::new(),
             templates: Vec::new(),

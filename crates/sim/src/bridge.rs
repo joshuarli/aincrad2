@@ -356,6 +356,7 @@ impl World {
         // Only what hangs on the belt can be reached in a fight.
         let (consumables,qualities)=self.belt_carried(id);
         let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
+        if self.content.nerve.levels.len()==5&&self.nerve_level(id)>=3&&let Some(morale)=pack.core.morale {start_shares.push((morale,i32::from(self.content.nerve.shaken_morale)));}
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
         CombatantSetup {id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
             build:Build {nodes:self.held_nodes(id),abilities:player.fighting.build.abilities.clone(),proficiency},equipment,consumables,qualities,
@@ -371,7 +372,7 @@ impl World {
     pub(crate) fn retreat_share(&self,id:PlayerId)->i32 {
         let (bridge,player)=(self.bridge(),&self.players[id.index()]);
         let chosen=pm(i32::from(player.policy.retreat_below.get()),bridge.flee_share).max(1);
-        if i32::from(player.nerve.stress)>=self.stat(id,Stat::ShakenAt,bridge.stress_shaken) {pm(chosen,bridge.shaken_retreat).clamp(1,1000)}else{chosen}
+        if i32::from(player.nerve.stress)>=if self.content.nerve.levels.len()==5 {i32::from(self.nerve_threshold(id,2))} else {self.stat(id,Stat::ShakenAt,bridge.stress_shaken)} {pm(chosen,bridge.shaken_retreat).clamp(1,1000)}else{chosen}
     }
 
     fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
@@ -497,7 +498,9 @@ impl World {
                 }
             }
             player.fighting.injuries.retain(|injury|injury.infected||injury.mends.is_none_or(|mends|mends>now));
-            player.nerve.stress=player.nerve.stress.saturating_sub(u16::try_from(mul_div(fade,easing,1000)).expect("stress fade fits"));
+            let fading=u16::try_from(mul_div(fade,easing,1000)).expect("stress fade fits");
+            let ordinary=fading.saturating_sub(self.stillness_fade(id));
+            self.ease_nerve_from(id,ordinary,self.cause_named("fade"));
         }
     }
 

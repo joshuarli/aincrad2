@@ -21,6 +21,54 @@ leisure "rules" {
     // A feast day spent alone.
     strain "alone" 6
 
+    strain "sickness" 5
+    strain "dungeon" 2
+    strain "dark" 4
+    strain "trap" 12
+    strain "drink-return" 10
+    strain "fight" 0
+    strain "rout" 8
+
+    strain "home" 0
+    strain "bath" 0
+    strain "drink" 0
+    strain "confiding" 0
+    strain "wake" 0
+    strain "camp" 0
+    strain "quiet-room" 0
+    strain "meal" 0
+    strain "remedy" 0
+    strain "rest" 0
+    strain "fade" 0
+    strain "clear-day" 0
+    strain "inspiration" 0
+
+    strain "fishing" 0
+
+    strain "meal-out" 0
+
+    strain "evening-drinking" 0
+
+    strain "nap-in-grass" 0
+
+    strain "sparring" 0
+
+    strain "dice" 0
+
+    strain "walk-to-view" 0
+
+    strain "reading" 0
+
+    strain "eating-together" 0
+
+    strain "evening-in" 0
+
+    strain "tending-plot" 0
+
+    strain "cooking-at-home" 0
+
+    strain "market-browsing" 0
+
     // Mourning: a tie of this warmth or more is mourned, and stress does not fade for the
     // days it lasts.
     grief "grieving" from=300 days=3 warmest=45

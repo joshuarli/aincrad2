@@ -254,7 +254,7 @@ impl World {
         let scaled=|amount:u16|u32::try_from(mul_div(mul_div(i64::from(amount),quality,1000),share,1000)).expect("a remedy's good fits");
         let player=&mut self.players[id.index()];
         player.body.hp=player.body.hp.saturating_add(scaled(remedy.heals)).min(player.body.hp_max);
-        player.nerve.stress=player.nerve.stress.saturating_sub(u16::try_from(scaled(remedy.eases)).unwrap_or(u16::MAX));
+        self.ease_nerve_from(id,u16::try_from(scaled(remedy.eases)).unwrap_or(u16::MAX),self.cause_named("remedy"));
         if sets {
             let at=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.untended(&self.battle)).expect("checked above");
             let days=u32::from(self.battle.wounds[usize::from(self.players[id.index()].fighting.injuries[at].wound.expect("an untended wound is a wound"))].heal_days);
@@ -378,13 +378,17 @@ impl World {
         let held=&mut self.players[id.index()].apothecary;
         held.trips=held.trips.wrapping_add(1);
     }
+    /// Pack capacity warnings carry only the carrier and place, with no attempted-item payload.
+    pub(crate) fn record_pack_full(&mut self,id:PlayerId,location:LocationId)->EventId {
+        self.record(ChronicleName::PackFull,vec![id],location,None,None,0)
+    }
     /// Someone has come back to a safe place. A pack that would hold nothing more is the
     /// end of a trip, counted each time and told the first.
     pub(crate) fn returned(&mut self,id:PlayerId,from:LocationId) {
         if self.content.apothecary.pack_places==0||pack_free(&self.content,&self.players[id.index()])>0 {return;}
         let shelf=&mut self.players[id.index()].apothecary.shelf;
         shelf.full_trips=shelf.full_trips.saturating_add(1);
-        if shelf.full_trips==1&&self.content.runtime.chronicle(ChronicleName::PackFull).is_some() {self.record(ChronicleName::PackFull,vec![id],from,None,None,0);}
+        if shelf.full_trips==1&&self.content.runtime.chronicle(ChronicleName::PackFull).is_some() {self.record_pack_full(id,from);}
     }
     /// Everyone arrives with the population's kit, and with what of it a fight has a use
     /// for already on the belt.

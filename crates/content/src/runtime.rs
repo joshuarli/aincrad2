@@ -79,6 +79,7 @@ names!(ChronicleName {
     TurnedFight => "turned-fight",
     Heartened => "heartened",
     LostHeartFirst => "lost-heart-first",
+    TurnBackAsked=>"turn-back-asked", LevelReached=>"level-reached", Broke=>"broke", Held=>"held", Confided=>"confided", TurnedBack=>"turned-back", PushedOn=>"pushed-on", WakeKept=>"wake-kept", NerveEased=>"nerve-eased", NerveStrained=>"nerve-strained",
     FloorReached => "floor-reached",
     ExpeditionEnded => "expedition-ended",
     TrapSpotted => "trap-spotted",
@@ -330,6 +331,7 @@ names!(RelRuleName {
     KeepsakeGiven => "keepsake-given",
 
     Heartened => "heartened",
+    Confided=>"confided",
     Abandoned => "abandoned",
     BossClear => "boss-clear",
     CommitmentBroken => "commitment-broken",
@@ -420,7 +422,9 @@ names!(CareerName {
 names!(VerbName {
     FoundBand => "found-band", LeaveGroup => "leave-group", GroupPolicy => "group-policy",
     GivePurse => "give-purse", PayFromPurse => "pay-from-purse", GroupStow => "group-stow", GroupTake => "group-take",
+    Confide=>"confide", KeepWake=>"keep-wake", Light=>"light",
     AnnounceRaid => "announce-raid",
+    AskTurnBack => "ask-turn-back",
     BattleMove => "battle-move",
     Belt => "belt",
     Buy => "buy",
@@ -630,11 +634,13 @@ names!(Truth {
 
 names!(Resolver {
     AnnounceRaid => "announce-raid",
+    AskTurnBack => "ask-turn-back",
     BattleMove => "battle-move",
     Belt => "belt",
     Buy => "buy",
     BuyStock => "buy-stock",
     Collect => "collect",
+    Confide => "confide",
     Consume => "consume",
     CopyGuide => "copy-guide",
     Equip => "equip",
@@ -651,8 +657,10 @@ names!(Resolver {
     GroupTake => "group-take",
     HangOut => "hang-out",
     Hunt => "hunt",
+    KeepWake => "keep-wake",
     LeaveGroup => "leave-group",
     LeaveParty => "leave-party",
+    Light => "light",
     Make => "make",
     MoveOut => "move-out",
     NameHeir => "name-heir",
@@ -941,6 +949,7 @@ impl Content {
             ChronicleDomain::HiddenRoom => self.hidden_rooms.len(), ChronicleDomain::Pattern => self.patterns.len(), ChronicleDomain::Method => self.methods.len(),
             ChronicleDomain::Recipe => self.recipes.len(), ChronicleDomain::Habit => self.habits.len(), ChronicleDomain::Feast => self.feast_days.len(),
             ChronicleDomain::Storylet => self.storylets.len(), ChronicleDomain::Deed=>self.deeds.len(), ChronicleDomain::Fortune=>self.fortunes.len(),
+            ChronicleDomain::StressCause=>self.stress_causes.len(),ChronicleDomain::NerveEntry=>self.nerve_entries.len(),
         })
     }
 
@@ -960,7 +969,7 @@ impl Content {
             ChronicleDomain::Skill => self.skills[index].name.clone(), ChronicleDomain::Water => self.waters[index].name.clone(), ChronicleDomain::Chest => self.chests[index].name.clone(),
             ChronicleDomain::Dwelling => self.dwellings[index].name.clone(), ChronicleDomain::Trap => self.traps[index].name.clone(), ChronicleDomain::HiddenRoom => self.hidden_rooms[index].name.clone(),
             ChronicleDomain::Pattern => self.patterns[index].name.clone(), ChronicleDomain::Method => self.methods[index].name.clone(), ChronicleDomain::Recipe => self.recipes[index].name.clone(),
-            ChronicleDomain::Habit => self.habits[index].title.clone(), ChronicleDomain::Feast => self.feast_days[index].title.clone(), ChronicleDomain::Storylet => self.storylets[index].name.clone(), ChronicleDomain::Deed=>self.deeds[index].describe.clone(), ChronicleDomain::Fortune=>self.fortunes[index].describe.clone(),
+            ChronicleDomain::Habit => self.habits[index].title.clone(), ChronicleDomain::Feast => self.feast_days[index].title.clone(), ChronicleDomain::Storylet => self.storylets[index].name.clone(),ChronicleDomain::StressCause=>self.stress_causes[index].title.clone(),ChronicleDomain::NerveEntry=>self.nerve_entries[index].title.clone(), ChronicleDomain::Deed=>self.deeds[index].describe.clone(), ChronicleDomain::Fortune=>self.fortunes[index].describe.clone(),
         })
     }
 

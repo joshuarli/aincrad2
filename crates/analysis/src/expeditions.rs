@@ -128,6 +128,7 @@ pub fn ending_words(content:&Content,expedition:&Expedition)->(&'static str,Stri
             a2_sim::expedition::Why::PackFull=>"with a pack that would hold no more",
             a2_sim::expedition::Why::RemediesGone=>"with nothing left on the belt",
             a2_sim::expedition::Why::LostSomeone=>"having lost one of its own",
+            a2_sim::expedition::Why::Nerve=>"with their nerve shaken",
             a2_sim::expedition::Why::Trapped=>"after a trap was sprung on it",
         })),
         Ending::Fled=>("fled","was driven off".into()),
@@ -241,7 +242,7 @@ mod tests {
     }
     fn outing(content:&Content,id:u32,company:Band,members:&[u32],deepest:&str,depth:u8,tally:Tally)->Expedition {
         let place=|name:&str|content.locations.iter().find(|place|place.name==name).unwrap().id;
-        Expedition {id:ExpeditionId(id),started:SimTime(id*100),ended:Some(SimTime(id*100+90)),origin:place("Tolbana"),deepest:place(deepest),depth,leader:PlayerId(members[0]),company,members:members.iter().map(|id|PlayerId(*id)).collect(),lost:Vec::new(),ending:Ending::Home,tally,significance:1,detail:None}
+        Expedition {nerve:Vec::new(),id:ExpeditionId(id),started:SimTime(id*100),ended:Some(SimTime(id*100+90)),origin:place("Tolbana"),deepest:place(deepest),depth,leader:PlayerId(members[0]),company,members:members.iter().map(|id|PlayerId(*id)).collect(),lost:Vec::new(),ending:Ending::Home,tally,significance:1,detail:None}
     }
 
     #[test]

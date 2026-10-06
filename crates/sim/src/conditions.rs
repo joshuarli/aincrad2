@@ -10,10 +10,9 @@ use a2_content::runtime::SkillName;
 use a2_content::stats::Stat;
 use crate::World;
 use crate::state::*;
-pub(crate) use a2_model::reckon::{stat_of};
 
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
-    stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+    a2_model::reckon::nerve_stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),player.nerve.stress,stat,base)
 }
 /// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
 fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {

@@ -206,8 +206,12 @@ karma; `MomentShared` adds it to both actors, and the favourable `DrawKind::Mome
 chance goes through the existing person chance gateway. `day_whimsy` is the daily
 site for Stillness and keepsake relief. `keepsake_comfort(player)` returns authored
 comfort once if a keepsake is carried or on a shelf in that person's home; copies
-do not stack. Stress and karma providers are being integrated with their campaign
-lanes; this lane introduces neither a second stress ledger nor a second karma rule.
+do not stack. The shared consequence gateway gives 40 points of first-discovery relief and eight
+for an echo, limited to the strain actually held. A full pack records its payload-free capacity
+warning and the discovery still counts, without creating a keepsake. Stillness contributes exactly its
+extra daily fade, and keepsake comfort is counted once. Their relief uses the typed
+inspiration source; the exercise observes its share of all actual relief. Karma
+uses the shared consequence gateway.
 
 The public contract adds `MomentId`, typed journal subjects, `WhimsyStatus`,
 `NameMoment` and `GiveKeepsake`; world facts and chronicles gain the moment domain.
