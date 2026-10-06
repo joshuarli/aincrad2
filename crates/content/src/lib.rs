@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 25;
+pub const PACK_FORMAT: u32 = 26;
 
 #[macro_use]
 pub mod stats;

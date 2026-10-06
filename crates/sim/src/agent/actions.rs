@@ -195,7 +195,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     let preferred = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .filter_map(|commitment| {
             let score = obligation_score(view, content, commitment, alternative);
-            if !score.due || score.keep < score.alternative { return None; }
+            if !score.due || score.keep < score.alternative && commission_work(view, content, commitment).is_none() { return None; }
             attend(view, content, commitment.id).map(|chosen| (score.keep, commitment, chosen))
         }).min_by_key(|(keep, commitment, _)| (std::cmp::Reverse(*keep), commitment.id));
     if let Some((_, commitment, chosen)) = preferred
@@ -630,11 +630,13 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
     assert!(essential.len() <= MAX_ACTS_PER_TURN, "planned act prefix exceeds shared turn budget");
     let (mut joining, mut taking_work) = (false, false);
+    // Someone about to do work they took an order for goes nowhere with anyone until it is done.
+    let at_work = matches!(action, Action::Make { commission: Some(_), .. });
     for message in view.inbox.iter() {
         if essential.len() == MAX_ACTS_PER_TURN { break; }
         if let MessageContent::Proposal(proposal) = &message.content {
             let group_invitation = matches!(proposal, Proposal::PartyInvite | Proposal::Meet { .. } | Proposal::Escort { .. });
-            let accept = proposal_score(view, content, message, proposal).accept && (!group_invitation || !joining);
+            let accept = proposal_score(view, content, message, proposal).accept && (!group_invitation || !joining && !at_work);
             if accept && group_invitation { joining = true; }
             if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
             essential.push(Act::Reply { message: message.id, accept });
@@ -734,8 +736,14 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         return finish_decision(view, content, acts, action, capture, false);
     }
     if group_follower(view) && !acts.contains(&Act::LeaveParty) {
-        // Someone who follows still sees to themself in passing; where they go is the leader's to say.
+        // Someone who follows still sees to themself in passing, and does what their own plan
+        // has them do where they stand before it next takes them anywhere: a purchase or an
+        // offer waits on nobody. Where they go is the leader's to say.
         let _ = super::life::upkeep(view, content, &mut acts);
+        let mut own = Vec::new();
+        let _ = next_action(view, content, &mut own);
+        let room = MAX_ACTS_PER_TURN.saturating_sub(acts.len());
+        acts.extend(own.into_iter().take(room));
         return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
     }
     if emergency(view, content) || needs_rest {
@@ -756,9 +764,13 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     let alternative = view.mind.intention.as_ref().map_or(0, |i| i.utility);
     let mut due: Vec<_> = view.commitments.iter().filter(|c| matches!(c.state, CommitmentState::Accepted | CommitmentState::Active))
         .map(|c| (c, obligation_score(view, content, c, alternative))).filter(|(_, score)| score.due).collect();
-    due.sort_by_key(|(c, score)| (std::cmp::Reverse(score.keep), c.id));
+    // Work taken on with the customer's piece and materials already in hand is done first,
+    // whatever else the day had in it: it is no longer a meeting to be weighed, and a
+    // meeting kept in the same hours is kept by being there once the work is done.
+    let in_hand: Vec<CommitmentId> = due.iter().filter(|(c, _)| commission_work(view, content, c).is_some()).map(|(c, _)| c.id).collect();
+    due.sort_by_key(|(c, score)| (!in_hand.contains(&c.id), std::cmp::Reverse(score.keep), c.id));
     for (commitment, score) in due {
-        if score.keep >= score.alternative {
+        if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
             if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
         } else if commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
             acts.push(Act::Withdraw { commitment: commitment.id });
@@ -951,7 +963,7 @@ mod tests {
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
         assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 1, plus: 0, durability: 0, grade: 0 });
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 1;
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
         assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
     }
@@ -965,6 +977,52 @@ mod tests {
         let turn = decide(&actor, &content);
         assert!(!turn.acts.contains(&Act::LeaveParty));
         assert!(matches!(turn.action, Action::Wait { .. }));
+    }
+
+    #[test]
+    fn a_follower_does_what_their_own_plan_has_them_do_where_they_stand() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "salt".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 10, sell_price: 2, weapon_type: None });
+        let mut actor = view();
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 10, sell_price: 2 }], buyback: vec![], services: vec![] });
+        actor.mind = review(&actor, &content);
+        // Their plan's next step is a purchase at the counter in front of them.
+        let purchase = Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 };
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.steps = vec![BoundStep::Act(purchase.clone())].into_iter().collect();
+        intention.step = 0;
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![], next_action: Some(Action::Wait { minutes: 60 }) });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&purchase), "it waits on nobody: {:?}", turn.acts);
+        assert!(!turn.acts.contains(&Act::LeaveParty) && matches!(turn.action, Action::Wait { .. }), "and where they go is still the leader's to say");
+    }
+
+    #[test]
+    fn a_hop_that_ends_where_it_was_headed_is_not_a_failed_journey_whatever_else_failed_on_the_way() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        // A journey of two hops: the plan names the far end, and the first hop has just ended where it was headed.
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.steps = vec![BoundStep::Action(Action::Travel { to: LocationId(2) })].into_iter().collect();
+        intention.step = 0;
+        actor.time.minute_of_day += 20;
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        // Something tried in passing on the way was refused.
+        actor.failures.push(Failure::TargetUnavailable);
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_ne!(cause, ReviewCause::Failure);
+        assert_eq!(mind.goals[0].failures, 0);
+        // Thrown back to where they set out from, the hop did fail.
+        actor.me.location = LocationId(0);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.last_outcome.as_mut().unwrap().action = Action::Travel { to: LocationId(1) };
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_eq!((cause, mind.goals[0].failures), (ReviewCause::Failure, 1));
     }
 
     #[test]

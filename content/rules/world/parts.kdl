@@ -11,7 +11,6 @@ recipe "make-ash-haft" {
     difficulty 30
     minutes 40
     fuel "wood" 4
-    in-book "The Joiner's Rule"
 }
 
 recipe "make-riven-hafts" {
@@ -57,7 +56,6 @@ recipe "make-cord-grip" {
     difficulty 20
     minutes 30
     fuel "fibre" 3
-    in-book "Straight Seams"
 }
 
 recipe "make-leather-grips" {
@@ -79,7 +77,6 @@ recipe "make-plain-fittings" {
     difficulty 30
     minutes 35
     fuel "metal" 4
-    in-book "Hoops and Hinges"
 }
 
 recipe "make-fittings-by-the-set" {

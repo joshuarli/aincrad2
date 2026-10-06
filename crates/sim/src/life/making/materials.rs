@@ -81,10 +81,26 @@ pub fn bill_stocks(content:&Content,needs:&[(ItemKindId,u16)])->[u32;5] {
     for &(kind,qty) in needs {if let Need::Stock(stock,amount)=content.need(kind,qty) {owed[stock.index()]+=u32::from(amount);}}
     owed
 }
-/// The units of each stock someone keeps back from sale: what the next tempering of
+/// Whether someone deals in bulk for a living: they buy it of whoever brings it in to
+/// sell on to whoever will burn it.
+pub fn deals_in_bulk(view:&AgentView<'_>,content:&Content)->bool {
+    content.runtime.career(a2_content::runtime::CareerName::Merchant).is_some_and(|career|view.mind.career==Some(career))
+}
+/// What a unit of a stock changes hands for between two people, where a shop charges
+/// `buy` for it and pays `sell`. Whoever will burn it pays the holder as much under the
+/// shop's price as a maker asks for their own work, and a dealer who means to sell it on
+/// pays whoever brings it in that same part of the shop's price over what the shop would
+/// have paid: the bringer and the burner both do better than at the counter, and what
+/// lies between is the dealer's.
+pub fn bulk_price(content:&Content,buy:u32,sell:u32,to_dealer:bool)->u32 {
+    let under=i64::from(content.crafting.maker_discount.min(1000));
+    let price=if to_dealer {i64::from(sell)+mul_div(i64::from(buy),1000-under,1000)}else{mul_div(i64::from(buy),under,1000)};
+    u32::try_from(price.max(1)).expect("a price fits")
+}
+/// The units of each stock someone has a use for themself: what the next tempering of
 /// their weapon asks for, or what they have promised to hand over and the work they
-/// have taken on, whichever is more.
-pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
+/// have taken on, whichever is more, and beside that what a maker lays by for their craft.
+pub fn stock_needed(view:&AgentView<'_>,content:&Content)->[u32;5] {
     let fuel=|recipe:Option<&a2_content::RecipeDef>|{let mut asked=[0u32;5];for &(stock,amount) in recipe.map_or(&[][..],|recipe|recipe.fuel.as_slice()) {asked[stock.index()]+=u32::from(amount);}asked};
     let own=fuel(crate::agent::craft::next_tempering(view,content));
     let mut owed=[0u32;5];
@@ -97,12 +113,25 @@ pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
             }
         }
     }
-    std::array::from_fn(|stock|own[stock].max(owed[stock]))
+    let craft=crate::agent::craft::craft_stocks(view,content);
+    std::array::from_fn(|stock|own[stock].max(owed[stock])+craft[stock])
 }
-/// The units of each stock someone holds beyond what they keep back.
+/// The units of each stock someone keeps back from a shop: what they have a use for, and
+/// for a dealer all of it, since a shop pays less for it than anyone else would.
+pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
+    if deals_in_bulk(view,content) {return [u32::MAX;5];}
+    stock_needed(view,content)
+}
+/// The units of each stock someone holds beyond what they keep back from a shop.
 pub fn stock_spare(view:&AgentView<'_>,content:&Content)->[u32;5] {
     let kept=stock_kept(view,content);
     std::array::from_fn(|stock|u32::from(view.me.making.stocks[stock]).saturating_sub(kept[stock]))
+}
+/// The units of each stock someone holds beyond what they have a use for: what another
+/// person may have of them.
+pub fn stock_to_part_with(view:&AgentView<'_>,content:&Content)->[u32;5] {
+    let needed=stock_needed(view,content);
+    std::array::from_fn(|stock|u32::from(view.me.making.stocks[stock]).saturating_sub(needed[stock]))
 }
 
 impl World {
@@ -206,6 +235,7 @@ impl World {
         }
         self.add_stock(id,stock,amount)?;
         self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);
+        self.note_spent(id,ItemKind::Material,cost);
         self.remember_price(id,location,stock);
         self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
         Ok(())
@@ -218,6 +248,7 @@ impl World {
         let balance=self.players[id.index()].wallet.checked_add(paid).ok_or(Failure::InvalidParams)?;
         self.spend_stock(id,stock,amount)?;
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);
+        self.note_earned(id,ItemKind::Material,paid);
         self.remember_price(id,location,stock);
         self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(paid).expect("price fits"));
         Ok(())
@@ -235,12 +266,13 @@ impl World {
         let Need::Stock(stock,amount)=self.content.need(item,qty) else {unreachable!("only bulk is bought as bulk");};
         self.add_stock(id,stock,amount)?;
         self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);
+        self.note_spent(id,ItemKind::Material,cost);
         self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
         Ok(())
     }
     /// Anyone standing in a town sees what it charges. Only someone who traded a stock
     /// there carries the price away with them, as the one thing they know of it elsewhere.
-    fn remember_price(&mut self,id:PlayerId,location:LocationId,stock:Stock) {
+    pub(crate) fn remember_price(&mut self,id:PlayerId,location:LocationId,stock:Stock) {
         let Some(kind)=self.content.runtime.fact(FactName::StockPrice) else {return;};
         let key=FactKey {kind,a:u32::from(location.0),b:stock.index() as u32};
         if let Some(value)=self.truth(&key) {self.learn(id,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
@@ -340,7 +372,7 @@ impl World {
     /// Whether someone is after a key they do not yet hold enough of, and the order
     /// they would fill with it if that is why: a key promised to someone, asked for by
     /// a quest they have taken, or wanted for the next tempering of their weapon or by
-    /// a recipe they know.
+    /// a recipe they may follow: one they know, or the trade of a craft they have slotted.
     pub fn wants_key(&self,id:PlayerId,kind:ItemKindId)->Option<Option<CommitmentId>> {
         let player=&self.players[id.index()];
         let held=player.inventory.get(&kind).copied().unwrap_or(0);
@@ -356,7 +388,9 @@ impl World {
             None=>self.content.quests.get(quest.index()).is_some_and(|quest|quest.needs==kind&&quest.quantity>held),
         });
         let tempering=self.tempering_asks(id).iter().any(|(asked,qty)|*asked==kind&&*qty>held);
-        let recipe=player.making.recipes.iter().any(|recipe|self.content.recipes[recipe.index()].keys.iter().any(|(asked,qty)|*asked==kind&&*qty>held));
+        let names=|recipe:&a2_content::RecipeDef|recipe.keys.iter().any(|(asked,qty)|*asked==kind&&*qty>held);
+        let recipe=player.making.recipes.iter().any(|recipe|names(&self.content.recipes[recipe.index()]))
+            ||self.content.recipes.iter().any(|recipe|player.slots.contains(&Some(recipe.craft))&&names(recipe)&&self.content.trade_recipe(recipe));
         (asked_by_quest||tempering||recipe).then_some(None)
     }
     /// Who among `members` a key should go to before anyone's turn is asked: the first
@@ -598,6 +632,30 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn the_trade_of_a_slotted_craft_asks_for_its_keys_as_a_recipe_learned_does() {
+        let mut content=pack();
+        // A recipe no book teaches is the craft's own trade.
+        let mut charm=content.recipes[BLADE.index()].clone();
+        charm.id=RecipeId(3);charm.name="a charm".into();charm.keys=vec![(AMBER,1)];
+        content.recipes.push(charm);
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        let me=PlayerId(0);
+        assert_eq!(world.wants_key(me,AMBER),None,"someone without the craft has no use for it");
+        world.players[me.index()].slots[1]=Some(SMITHING);
+        assert_eq!(world.wants_key(me,AMBER),Some(None));
+        world.players[me.index()].inventory.insert(AMBER,1);
+        assert_eq!(world.wants_key(me,AMBER),None,"one is enough");
+    }
+
+    #[test]
+    fn between_two_people_bulk_goes_for_less_than_a_shop_asks_and_more_than_it_pays() {
+        let mut content=pack();
+        content.crafting.maker_discount=800;
+        assert_eq!((bulk_price(&content,20,5,false),bulk_price(&content,20,5,true)),(16,9),"whoever burns it pays a fifth under the shop; a dealer pays a fifth of the shop's price over what the shop would");
+        assert_eq!(bulk_price(&content,1,0,true),1,"never for nothing");
+    }
+
+    #[test]
     fn a_town_buys_and_sells_bulk_by_the_unit_at_its_price_for_the_week() {
         let mut world=world();let me=PlayerId(0);let vendor=VendorId(0);
         let price=world.stock_price(TOWN,Stock::Hide).unwrap();
@@ -610,6 +668,9 @@ pub(crate) mod tests {
         act(&mut world,me,Act::SellStock {vendor,stock:Stock::Hide,amount:4}).unwrap();
         let paid=price*250/1000;
         assert_eq!((world.players[me.index()].making.stocks[0],world.players[me.index()].wallet),(2,before-6*price+4*paid),"a shop pays a quarter of what it charges");
+        // What went over the counter is counted as material, each way.
+        let dealings=world.players[me.index()].making.dealings;
+        assert_eq!((dealings.spent_on(ItemKind::Material),dealings.earned_from(ItemKind::Material),dealings.spent.iter().sum::<u32>(),dealings.earned.iter().sum::<u32>()),(6*price,4*paid,6*price,4*paid));
         assert_eq!(act(&mut world,me,Act::SellStock {vendor,stock:Stock::Hide,amount:3}),Err(Failure::MissingItems));
         assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Metal,amount:0}),Err(Failure::InvalidParams));
         assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Wood,amount:100}),Err(Failure::InsufficientCol));
@@ -683,6 +744,7 @@ pub(crate) mod tests {
         world.settle_commitments(seller);
         assert_eq!((world.players[seller.index()].making.stocks[0],world.players[buyer.index()].making.stocks[0]),(0,8));
         assert_eq!((world.players[seller.index()].wallet,world.players[buyer.index()].wallet),(340,260));
+        assert_eq!(told(&world,ChronicleName::FairTrade).iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![seller,buyer],40)],"the deal is told by the col that changed hands");
         world.validate_invariants().unwrap();
     }
 

@@ -2138,7 +2138,7 @@ type Tool = { card: "tool", id: string, name: string, floor: number, rarity: str
 type Furnishing = { card: "furnishing", id: string, name: string, floor: number | null, kind: string, comfort: number, holds: number /* places; 0 for what holds nothing */, describe: string };
 type Recipe = { card: "recipe", id: string, craft: string, station: string, tier: string /* rarity of what it makes */,
                 makes: string /* a gear, tool, furnishing or pack id of this pack, a part id, or an existing weapon or armor id of §5 */, makes_qty: number,
-                difficulty: number, minutes: number, fuel: Fuel[], parts: Need[], keys: Need[], book: string /* the one book that teaches it */ };
+                difficulty: number, minutes: number, fuel: Fuel[], parts: Need[], keys: Need[], book: string | null /* the one book that teaches it; null for a craft's own trade, a common recipe for a part that whoever has the craft knows */ };
 type Book = { card: "book", id: string, title: string, floor: number | null, craft: string | null /* null for a book of facts */, describe: string,
               teaches: string[] /* recipe, dish, drink, remedy and field-tool ids, all of this book's one craft */, facts: string[] /* a book of facts: five to ten true sentences about this floor a reader learns */,
               min_proficiency: number, source: Source, copies: number | null, price: number | null };

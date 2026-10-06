@@ -214,3 +214,10 @@ consideration "craft-supplies-known" {
     curve "boolean-gate"
     weight 700
 }
+
+// A dealer holding a load that another town pays enough more for takes it there.
+consideration "stock-dearer-elsewhere" {
+    input "stock-dearer-elsewhere"
+    curve "boolean-gate"
+    weight 600
+}

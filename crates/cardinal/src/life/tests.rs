@@ -91,11 +91,12 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
         assert_eq!(counters.len(),2,"{}",town.tavern);
         for house in [town.house_dish,town.house_drink] {assert!(counters.iter().any(|vendor|vendor.name.ends_with("-tavern") && vendor.stock.iter().any(|stock|stock.item==house)),"{}",pack.items[house.index()].name);}
     }
-    // Tempering and the made limbs are recipes of the rules. They are in no book, as the plainest dishes and drinks are not, and so are known to whoever has the craft.
+    // Tempering and the made limbs are recipes of the rules. They are in no book, as the plainest dishes and drinks and the plainest part of each craft that works materials are not, and so are known to whoever has the craft.
     assert_eq!(pack.recipes.iter().filter(|recipe|pack.bespoke(recipe)).count(),12);
     assert!(pack.recipes.iter().filter(|recipe|pack.bespoke(recipe)).all(|recipe|pack.trade_recipe(recipe)));
     let plainest:Vec<_>=pack.recipes.iter().filter(|recipe|pack.trade_recipe(recipe)&&!pack.bespoke(recipe)).collect();
-    assert!(!plainest.is_empty()&&plainest.iter().all(|recipe|recipe.tier<ItemRarity::Rare&&matches!(recipe.makes,Made::Item(item) if matches!(pack.items[item.index()].kind,ItemKind::Food|ItemKind::Drink))),"only fare is known untaught, and none of it rare");
+    assert!(!plainest.is_empty()&&plainest.iter().all(|recipe|recipe.tier<ItemRarity::Rare&&match recipe.makes {Made::Item(item)=>matches!(pack.items[item.index()].kind,ItemKind::Food|ItemKind::Drink),Made::Part(_)=>true,Made::Tempering {..}=>false}),"only fare and parts are known untaught, and none of it rare");
+    assert_eq!(plainest.iter().filter(|recipe|matches!(recipe.makes,Made::Part(_))).map(|recipe|recipe.name.as_str()).collect::<Vec<_>>(),["make-ash-haft","make-cord-grip","make-plain-fittings"],"a beginner at the bench, the loom or the forge has one thing to practise on before any book");
     assert_eq!((1..=9).map(|plus|pack.tempering(plus).map(|recipe|recipe.name.as_str())).collect::<Vec<_>>(),["temper-1","temper-2","temper-3","temper-4","temper-5","temper-6","temper-7","temper-8","temper-9"].map(Some));
 }
 

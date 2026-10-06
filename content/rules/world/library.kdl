@@ -13,7 +13,6 @@ item "Hoops and Hinges" {
 book "Hoops and Hinges" {
     craft "smithing"
     describe "A blacksmith's first-year book: fittings singly and by the set, a cooking pot, two lamps, two stoves. Every page ends with what the finished piece ought to weigh."
-    teaches "make-plain-fittings"
     teaches "make-fittings-by-the-set"
     teaches "make-pot"
     teaches "make-tallow-lamp"
@@ -35,7 +34,6 @@ item "Straight Seams" {
 book "Straight Seams" {
     craft "tailoring"
     describe "A sewing primer with the stitches drawn life size. Its author holds that anyone who can sew a straight seam can make a bed worth sleeping in, and spends ninety pages proving it."
-    teaches "make-cord-grip"
     teaches "make-leather-grips"
     teaches "make-straw-tick"
     teaches "make-quilt-and-bolster"
@@ -57,7 +55,6 @@ item "The Joiner's Rule" {
 book "The Joiner's Rule" {
     craft "carpentry"
     describe "A carpenter's primer that opens with how to tell whether a board is square and does not reach a joint until the reader can. Hafts, casks, a plain two-piece fishing rod and the plain furniture of a room, each with its cutting list."
-    teaches "make-ash-haft"
     teaches "make-riven-hafts"
     teaches "make-cask"
     teaches "make-firkins"

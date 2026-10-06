@@ -16,11 +16,24 @@ pub mod books;
 /// recipes known, ascending. `taken` is the bulk that fell to them in the episode they
 /// are in, by the name each piece had and how many: it is all that is left of the names,
 /// kept so that the episode can be told, and emptied when the next one begins.
+/// `dealings` is what they have paid shops and had from them.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works }
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works, pub dealings:Dealings }
+/// How many kinds of item there are: a tally by kind holds one count for each.
+pub const ITEM_KINDS:usize=a2_content::ItemKind::ALL.len();
+/// The col a person has paid shops and the col shops have paid them, by the kind of thing
+/// it was for, each in the order of the kinds of item. Bulk bought and sold by the unit
+/// is material. It is the only record of what a purse went on: a purchase of something
+/// that is not one of a kind is told without saying what it was.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Dealings { pub spent:[u32;ITEM_KINDS], pub earned:[u32;ITEM_KINDS] }
+impl Dealings {
+    pub fn spent_on(&self,kind:a2_content::ItemKind)->u32 {self.spent[kind as usize]}
+    pub fn earned_from(&self,kind:a2_content::ItemKind)->u32 {self.earned[kind as usize]}
+}
 impl Making {
     pub(crate) fn backing(&self)->u64 {
-        let Making {stocks:_,parts:_,recipes,taken,works:_}=self;
+        let Making {stocks:_,parts:_,recipes,taken,works:_,dealings:_}=self;
         crate::memory::vec_backing(recipes)+crate::memory::vec_backing(taken)
     }
 }
@@ -75,6 +88,14 @@ impl World {
         *held=held.checked_sub(qty).ok_or(Failure::MissingItems)?;
         Ok(())
     }
+    /// Counts col paid to a shop for things of a kind into the buyer's dealings.
+    pub(crate) fn note_spent(&mut self,id:PlayerId,kind:a2_content::ItemKind,col:u32) {
+        let spent=&mut self.players[id.index()].making.dealings.spent[kind as usize];*spent=spent.saturating_add(col);
+    }
+    /// Counts col a shop paid for things of a kind into the seller's dealings.
+    pub(crate) fn note_earned(&mut self,id:PlayerId,kind:a2_content::ItemKind,col:u32) {
+        let earned=&mut self.players[id.index()].making.dealings.earned[kind as usize];*earned=earned.saturating_add(col);
+    }
     pub fn knows_recipe(&self,id:PlayerId,recipe:RecipeId)->bool {self.players[id.index()].making.recipes.binary_search(&recipe).is_ok()}
     /// Teaches someone a recipe of the pack. Says whether it was new to them.
     pub fn learn_recipe(&mut self,id:PlayerId,recipe:RecipeId)->bool {
@@ -105,7 +126,7 @@ impl World {
     }
     pub(crate) fn day_making(&mut self) {self.smiths_say_what_a_tempering_needs();}
     pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}
-    pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);}
+    pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);self.batches_after_death(dead);}
     /// The chests a search of the place may find, and whatever else lies about it.
     pub(crate) fn explore_making(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.search_place(player,location,episode);}
     pub(crate) fn validate_making(&self)->Result<(),String> {

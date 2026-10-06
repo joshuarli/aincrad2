@@ -7,9 +7,10 @@ pub(super) fn score_input(value: i64) -> i32 {
     i32::try_from(value.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).expect("bounded curve input")
 }
 
-/// What a piece is worth: a shop's price for its kind, and what tempering it this far costs.
+/// What a piece is worth: a shop's price for its kind, or for what no shop sells what
+/// goes into making one, and what tempering it this far costs.
 pub(super) fn equipment_value(content: &Content, kind: ItemKindId, plus: u8) -> i64 {
-    (1..=plus).filter_map(|step| content.tempering(step)).map(|recipe| recipe_cost(content, recipe)).sum::<i64>() + i64::from(content.items[kind.index()].buy_price)
+    (1..=plus).filter_map(|step| content.tempering(step)).map(|recipe| recipe_cost(content, recipe)).sum::<i64>() + i64::from(shop_worth(content, kind))
 }
 
 /// What a piece offered to the person is worth to them: all of it if they would wear or
@@ -34,13 +35,26 @@ pub(super) fn bundle_value(view: &AgentView<'_>, content: &Content, bundle: &Bun
 pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: &Bundle, incoming: bool) -> i64 {
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
-        Good::Stock { stock, amount } => stock_price(content, *stock) * i64::from(*amount),
-        // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook;
-        // food and drink offered to someone already provided for are worth nothing to them.
+        // Bulk is worth what a shop would charge for it as far as the person has a use for it,
+        // and beyond that only what a shop would pay; to a dealer, what comes in beyond their
+        // own use is worth what someone who burns it would pay them.
+        Good::Stock { stock, amount } => {
+            let (buy, sell) = stock_worth(view, content, *stock);
+            let (held, needed, amount) = (i64::from(view.me.making.stocks[stock.index()]), i64::from(stock_needed(view, content)[stock.index()]), i64::from(*amount));
+            let used = if incoming { (needed - held).clamp(0, amount) } else { (amount - (held - needed).max(0)).clamp(0, amount) };
+            let rest = if incoming && deals_in_bulk(view, content) { bulk_price(content, buy, sell, false) } else { sell };
+            used * i64::from(buy) + (amount - used) * i64::from(rest)
+        }
+        // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook.
+        // Food and drink offered to someone who would otherwise buy its like are worth what a shop
+        // asks for that, and to someone already provided for they are worth nothing.
         Good::Graded { kind, grade, qty } => {
             let class = content.items[kind.index()].kind;
-            let provided = incoming && matches!(class, ItemKind::Food | ItemKind::Drink) && view.me.larder.pantry.iter().any(|held| content.items[held.kind.index()].kind == class);
-            if provided { 0 } else { life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming) }
+            if incoming && matches!(class, ItemKind::Food | ItemKind::Drink) {
+                let wanted = life::larder::would_keep(view, content, *kind).min(u32::from(*qty));
+                return i64::from(shop_worth(content, *kind)) * i64::from(wanted);
+            }
+            life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming)
         }
         // A part is worth what the cheapest way of making one costs; one offered is worth that only as far as the person's own craft wants more of it.
         Good::Parts { part, qty } => {
@@ -233,7 +247,9 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Friend if edge.is_some_and(|edge| edge.friend) => i32::from(content.tuning.proposal_threshold) + 1000,
         // Work the person could not do is not work they should promise.
-        Proposal::Commission { recipe, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)) => 1000,
+        // Nor is work whose hours at the station neither they nor what the order pays could cover.
+        Proposal::Commission { recipe, payment, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)
+            || !affords_station(view, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * 100),
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
@@ -366,6 +382,24 @@ mod tests {
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
         actor.me.inventory[0].qty = 2;
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+    }
+
+    #[test]
+    fn bulk_is_worth_a_shops_price_only_as_far_as_the_person_has_a_use_for_it() {
+        let mut content = pack();
+        content.tuning.proposal_threshold = 400;
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        // Their next tempering asks two of hide; a town charges twenty for a unit and pays five.
+        tempering(&mut content, 1, 2);
+        content.stock_markets.push(a2_content::StockMarketDef { location: LocationId(0), prices: [20; 5] });
+        content.materials_rules.stock_spread = 750;
+        let mut actor = view();
+        actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
+        let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Stock { stock: a2_base::Stock::Hide, amount: 2 }] }, want: Bundle { goods: vec![Good::Col { amount: 32 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(proposal), via: None, appeal: 0 });
+        assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }), "two they need, for a fifth under the shop");
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 2;
+        assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }), "two they have no use for are worth what a shop would give");
     }
 
     #[test]
@@ -519,7 +553,7 @@ mod tests {
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(1), qty: 1, plus: 0, durability: 100, grade: 0 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 4;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
@@ -541,7 +575,7 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::Make { recipe: RecipeId(0), item: Some(ItemId(3)), patient: None, commission: Some(CommitmentId(0)) });
         actor.commitments[0].obligations[0].state = ObligationState::Kept;
         actor.me.inventory[0].plus = 1;
-        actor.me.inventory[1].qty = 0;
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 0;
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
         actor.me.location = actor.commitments[0].location.unwrap();
         actor.here.location = actor.me.location;

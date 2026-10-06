@@ -32,6 +32,8 @@ crafting "rules" {
     station "forge" at="town" fee=10
     station "bench" at="town" fee=10
     station "loom" at="town" fee=10
+    // A town's tanner lets a rack by the hour as its smith lets the forge.
+    station "curing-rack" at="town" fee=10
     station "kitchen" at="town"
     station "still" at="brewhouse" fee=12
     station "cellar" at="brewhouse" fee=6

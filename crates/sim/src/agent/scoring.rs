@@ -12,9 +12,10 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         Input::WeaponSupplyAvailable => if weapon_supply(view, content).is_some() { 1000 } else { 0 },
         Input::WeaponAttackGain => weapon_supply(view, content).map_or(0, |(_, _, gain)| i32::from(gain)),
         Input::CanMake => if choose_recipe(view, content, false).is_some_and(|recipe| station_town(view, content, recipe.station).is_some()) { 1000 } else { 0 },
-        Input::CraftMaterialNeeded => if wanted_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_some()) { 1000 } else { 0 },
+        Input::CraftMaterialNeeded => if craft_material_zone(view, content).is_some() { 1000 } else { 0 },
         Input::HasWares => if has_wares(view, content) { 1000 } else { 0 },
         Input::CraftSuppliesKnown => if supply_run(view, content).is_some() { 1000 } else { 0 },
+        Input::StockDearerElsewhere => if dearest_stock_town(view, content).is_some() { 1000 } else { 0 },
         Input::Trait => {
             let Some(ConsiderationArgument::Trait(id)) = argument else { panic!("trait input requires a trait argument"); };
             view.mind.traits.iter().find(|t| t.kind == *id).map_or(0, |t| i32::from(t.value.get()))

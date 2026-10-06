@@ -107,23 +107,17 @@ impl World {
         u8::try_from((u32::from(batch.grade)+aged).min(u32::from(rules.age_cap.max(batch.grade)))).expect("a grade fits")
     }
 
-    /// How much of a stock someone could pay out now. Bulk still carried as the thing it
-    /// dropped as counts for the stock it feeds: it is rendered down when work asks for it.
-    pub fn stock_on_hand(&self,id:PlayerId,stock:Stock)->u32 {
-        let player=&self.players[id.index()];
-        u32::from(player.making.stocks[stock.index()])+self.content.materials.iter().filter(|def|def.stock==stock).map(|def|u32::from(player.inventory.get(&def.item).copied().unwrap_or(0))*u32::from(def.worth)).sum::<u32>()
+    /// Whether someone holds the fuel a recipe burns: two lines of one stock are owed together.
+    pub(crate) fn holds_fuel(&self,id:PlayerId,fuel:&[(Stock,u16)])->bool {
+        let mut owed=[0u32;5];
+        for &(stock,amount) in fuel {owed[stock.index()]+=u32::from(amount);}
+        owed.iter().zip(&self.players[id.index()].making.stocks).all(|(owed,held)|*owed<=u32::from(*held))
     }
-    /// Pays out of a stock, rendering down carried bulk that feeds it, lowest kind first,
-    /// only as far as the holding falls short. Nothing changes if it cannot be paid.
-    pub fn draw_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->Result<(),Failure> {
-        if self.stock_on_hand(id,stock)<u32::from(amount) {return Err(Failure::MissingItems);}
-        let feeds:Vec<_>=self.content.materials.iter().filter(|def|def.stock==stock&&def.worth>0).map(|def|(def.item,def.worth)).collect();
-        for (item,worth) in feeds {
-            while self.players[id.index()].making.stocks[stock.index()]<amount&&self.players[id.index()].inventory.get(&item).copied().unwrap_or(0)>0 {
-                self.consume(id,item,1)?;self.add_stock(id,stock,worth)?;
-            }
-        }
-        self.spend_stock(id,stock,amount)
+    /// Burns a recipe's fuel out of someone's stocks, or nothing if they are short of any of it.
+    pub(crate) fn pay_fuel(&mut self,id:PlayerId,fuel:&[(Stock,u16)])->Result<(),Failure> {
+        if !self.holds_fuel(id,fuel) {return Err(Failure::MissingItems);}
+        for &(stock,amount) in fuel {self.spend_stock(id,stock,amount)?;}
+        Ok(())
     }
 
     fn craft_proficiency(&self,id:PlayerId,craft:SkillId)->Option<u16> {
@@ -146,6 +140,8 @@ impl World {
         let output=content.output(def).ok_or(Failure::InvalidParams)?;
         let player=&self.players[id.index()];
         let proficiency=self.craft_proficiency(id,def.craft).ok_or(Failure::MissingSkill)?;
+        // Skilled work is past someone who is drunk: nothing is begun, and what was begun sober and is finished drunk comes to nothing.
+        if self.too_drunk_to_work(id) {return Err(Failure::NotAllowedHere);}
         let known=self.knows_recipe(id,recipe)||content.trade_recipe(def);
         let owned=|item:ItemId|self.items.get(item.index()).filter(|held|held.owner==ItemOwner::Player(id)).ok_or(Failure::MissingItems);
         let limb=matches!(output,Output::Unique(kind) if content.items[kind.index()].kind==ItemKind::Prosthetic);
@@ -187,10 +183,10 @@ impl World {
         let slowed=if matches!(work,Work::Make {unknown:true}) {i64::from(content.crafting.work_out_minutes.max(1000))}else{1000};
         let minutes=u32::try_from(ceil_div(i64::from(def.minutes)*slowed,speed).max(1)).expect("a paced duration fits");
         let fee=access.fee.checked_mul(u32::try_from(ceil_div(i64::from(minutes),60)).expect("hours fit")).ok_or(Failure::InvalidParams)?;
-        if player.wallet<fee {return Err(Failure::InsufficientCol);}
+        if player.wallet<fee&&commission.map_or(0,|cid|self.order_advance(id,cid))<fee-player.wallet {return Err(Failure::InsufficientCol);}
         if matches!(work,Work::TakeApart {..}) {return Ok(Plan {work,craft:def.craft,minutes,fee,grade:1,taken:Vec::new(),stacks:Vec::new()});}
 
-        for &(stock,amount) in &def.fuel {if self.stock_on_hand(id,stock)<u32::from(amount) {return Err(Failure::MissingItems);}}
+        if !self.holds_fuel(id,&def.fuel)||!self.holds_bill(id,&def.keys) {return Err(Failure::MissingItems);}
         let cask=u16::from(def.needs_cask);
         for part in Part::ALL {
             let asked:u16=def.parts.iter().filter(|(needed,_)|needed==part).map(|(_,qty)|*qty).sum::<u16>()+if *part==Part::Cask {cask}else{0};
@@ -227,6 +223,28 @@ impl World {
         let written=i64::from(def.quantity)*i64::from(def.servings.unwrap_or(1));
         u16::try_from(mul_div(written,self.rate(id,Stat::Yield(def.craft)),1000).clamp(1,i64::from(u16::MAX))).expect("clamped to fit")
     }
+    /// The col an order's customer has still to pay its maker and holds: what the hours
+    /// at a station for the work may be advanced out of when the maker cannot find them.
+    fn order_advance(&self,maker:PlayerId,cid:CommitmentId)->u32 {
+        let Some(order)=self.commitments.get(cid.index()).filter(|order|order.phase==CPhase::Open&&order.recipient==maker) else {return 0;};
+        let owed:u32=order.obligations.iter().filter(|duty|duty.who==order.created_by&&duty.status==OStatus::Pending).filter_map(|duty|match &duty.duty {Duty::Give(bundle)=>Some(bundle),_=>None})
+            .flat_map(|bundle|&bundle.goods).filter_map(|good|match good {Good::Col {amount}=>Some(*amount),_=>None}).sum();
+        owed.min(self.players[order.created_by.index()].wallet)
+    }
+    /// Advances `amount` of what an order's customer has still to pay to its maker now,
+    /// and takes it off what is owed when the work is handed back.
+    fn advance_from_order(&mut self,maker:PlayerId,cid:CommitmentId,amount:u32) {
+        assert!(self.order_advance(maker,cid)>=amount,"an advance is no more than is owed and held");
+        let customer=self.commitments[cid.index()].created_by;
+        let mut left=amount;
+        for duty in self.commitments[cid.index()].obligations.iter_mut().filter(|duty|duty.who==customer&&duty.status==OStatus::Pending) {
+            let Duty::Give(bundle)=&mut duty.duty else {continue;};
+            for good in &mut bundle.goods {if let Good::Col {amount:owed}=good {let taken=left.min(*owed);*owed-=taken;left-=taken;}}
+            bundle.goods.retain(|good|!matches!(good,Good::Col {amount:0}));
+        }
+        self.players[customer.index()].wallet-=amount;
+        self.players[maker.index()].wallet=self.players[maker.index()].wallet.checked_add(amount).expect("wallet fits");
+    }
     pub(crate) fn validate_commission(&self,id:PlayerId,cid:CommitmentId,recipe:RecipeId,item:Option<ItemId>)->Result<(),Failure> {
         let commitment=self.commitments.get(cid.index()).ok_or(Failure::InvalidParams)?;
         if commitment.phase!=CPhase::Open||!commitment.obligations.iter().any(|duty|duty.who==id&&duty.status==OStatus::Pending&&duty.duty==(Duty::Make {recipe,item})) {return Err(Failure::InvalidParams);}
@@ -245,9 +263,11 @@ impl World {
         let plan=self.plan_make(id,recipe,item,patient,commission)?;
         let def=self.content.recipes[recipe.index()].clone();
         let location=self.players[id.index()].body.location;
+        let short=plan.fee.saturating_sub(self.players[id.index()].wallet);
+        if short>0&&let Some(cid)=commission {self.advance_from_order(id,cid,short);}
         self.pay_sink(id,plan.fee)?;
         if let Work::TakeApart {item}=plan.work {return self.take_apart(id,&def,item,location);}
-        for &(stock,amount) in &def.fuel {self.draw_stock(id,stock,amount)?;}
+        self.pay_fuel(id,&def.fuel)?;
         for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?)?;}
         if def.needs_cask {self.take_parts(id,Part::Cask,1)?;}
         for held in &plan.taken {self.take_graded(id,held.kind,held.grade,held.qty)?;}
@@ -375,11 +395,11 @@ impl World {
         let def=self.shop_tempering(id,item,plus)?.clone();
         let Made::Tempering {success,..}=def.makes else {unreachable!("a tempering recipe tempers")};
         let player=&self.players[id.index()];
-        if def.fuel.iter().any(|&(stock,amount)|self.stock_on_hand(id,stock)<u32::from(amount))||def.keys.iter().any(|(kind,qty)|player.inventory.get(kind).copied().unwrap_or(0)<*qty)||def.parts.iter().any(|&(part,qty)|u16::from(player.making.parts[part.index()])<qty) {return Err(Failure::MissingItems);}
+        if !self.holds_fuel(id,&def.fuel)||!self.holds_bill(id,&def.keys)||def.parts.iter().any(|&(part,qty)|u16::from(player.making.parts[part.index()])<qty) {return Err(Failure::MissingItems);}
         self.pay_sink(id,u32::from(self.content.tuning.npc_upgrade_fee))?;
-        for &(stock,amount) in &def.fuel {self.draw_stock(id,stock,amount)?;}
+        self.pay_fuel(id,&def.fuel)?;
         for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?)?;}
-        for &(kind,qty) in &def.keys {self.consume(id,kind,qty)?;}
+        self.pay_bill(id,&def.keys)?;
         self.temper(id,item,plus,success,None,None)
     }
 
@@ -444,6 +464,16 @@ impl World {
         Ok(())
     }
 
+    /// What someone who has died left standing goes to the heir they named, as far as the
+    /// heir may have more standing, and is otherwise nobody's: it spoils where it stands.
+    pub(crate) fn batches_after_death(&mut self,dead:PlayerId) {
+        let heir=self.players[dead.index()].home.heir.filter(|heir|self.players[heir.index()].is_alive());
+        let mut held=heir.map_or(0,|heir|self.batches.iter().filter(|batch|batch.owner==heir).count());
+        self.batches.retain_mut(|batch|{
+            if batch.owner!=dead {return true;}
+            match heir {Some(heir) if held<MAX_BATCHES=>{batch.owner=heir;held+=1;true},_=>false}
+        });
+    }
     /// How good a made piece is in a fight against a plain one of its kind, permille.
     pub(crate) fn grade_quality(&self,grade:u8)->i64 {
         if grade==0 {return 1000;}
@@ -451,7 +481,7 @@ impl World {
     }
     pub(crate) fn validate_crafting(&self)->Result<(),String> {
         if self.first_made.windows(2).any(|pair|pair[0]>=pair[1])||self.first_made.iter().any(|recipe|recipe.index()>=self.content.recipes.len()) {return Err("recipes first made violated".into());}
-        for player in &self.players {if self.batches.iter().filter(|batch|batch.owner==player.id).count()>MAX_BATCHES {return Err("batches of one person violated".into());}}
+        for player in &self.players {if self.batches.iter().filter(|batch|batch.owner==player.id).count()>if player.is_alive() {MAX_BATCHES}else{0} {return Err("batches of one person violated".into());}}
         Ok(())
     }
 }
@@ -586,7 +616,7 @@ mod tests {
         let mut world=world(SMITHING,250);
         std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(10);
         let spear=recipe(&world,"spear");
-        world.add_stock(ME,Stock::Metal,2).unwrap();world.players[ME.index()].inventory.insert(ORE,3);world.add_parts(ME,Part::Haft,1).unwrap();
+        world.add_stock(ME,Stock::Metal,8).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();
         assert_eq!(world.observe(ME).here.life.stations.iter().find(|quote|quote.station==Station::Forge).map(|quote|quote.fee),Some(10));
         let (wallet,proficiency)=(world.players[ME.index()].wallet,world.players[ME.index()].proficiency[&SMITHING]);
         let started=world.time;
@@ -595,8 +625,8 @@ mod tests {
         let made=made_pieces(&world,SPEAR);
         assert_eq!(made.iter().map(|item|(item.grade,item.maker,item.owner.clone())).collect::<Vec<_>>(),[(2,Some(ME),ItemOwner::Player(ME))],"one grade for every 150 over the difficulty");
         let me=&world.players[ME.index()];
-        // Two units were held; one carried piece of ore was rendered down for the other four, and the rest is still carried.
-        assert_eq!((me.making.stocks[Stock::Metal.index()],me.inventory.get(&ORE).copied(),me.making.parts[Part::Haft.index()]),(0,Some(2),0));
+        // Six of the eight units of metal are burned, and the haft is in the spear.
+        assert_eq!((me.making.stocks[Stock::Metal.index()],me.making.parts[Part::Haft.index()]),(2,0));
         assert_eq!(wallet-me.wallet,20,"two hours begun at ten col an hour");
         assert!(me.proficiency[&SMITHING]>proficiency,"making teaches the craft");
         assert_eq!(me.making.works.made[0],[0,1,0,0,0]);
@@ -824,10 +854,10 @@ mod tests {
         let service=|world:&mut World|world.apply(ME,Turn {acts:vec![Act::NpcService {vendor:VendorId(0),service:NpcService::Upgrade {plus:1},item:weapon}],action:Action::Wait {minutes:1}}).act_failures;
         assert_eq!(service(&mut world),[(0,Failure::MissingItems)]);
         world.players[ME.index()].activity=None;
-        world.players[ME.index()].inventory.insert(ORE,1);
+        world.add_stock(ME,Stock::Metal,4).unwrap();
         let wallet=world.players[ME.index()].wallet;
         assert_eq!(service(&mut world),[]);
-        assert_eq!((world.items[weapon.index()].plus,world.items[weapon.index()].maker,world.players[ME.index()].inventory.get(&ORE),wallet-world.players[ME.index()].wallet,events(&world,"npc-upgrade").len()),(1,None,None,30,1));
+        assert_eq!((world.items[weapon.index()].plus,world.items[weapon.index()].maker,world.players[ME.index()].making.stocks[Stock::Metal.index()],wallet-world.players[ME.index()].wallet,events(&world,"npc-upgrade").len()),(1,None,0,30,1));
     }
 
     #[test]
@@ -888,6 +918,125 @@ mod tests {
         let ale=recipe(&world,"ale");
         let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
         assert_eq!(world.propose(OTHER,ME,Proposal::Commission {recipe:ale,item:None,materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:TOWN,window},None),Err(Failure::InvalidParams));
+    }
+
+    /// An order to temper the customer's weapon, taken and handed over: the weapon and four of metal are with the smith.
+    fn tempering_order(world:&mut World)->(ItemId,Window) {
+        let temper=recipe(world,"temper-1");
+        let weapon=world.players[OTHER.index()].weapon.unwrap();
+        world.add_stock(OTHER,Stock::Metal,4).unwrap();
+        let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
+        let order=Proposal::Commission {recipe:temper,item:Some(weapon),materials:Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:4}]},payment:Bundle {goods:vec![Good::Col {amount:30}]},at:TOWN,window:window.clone()};
+        world.propose(OTHER,ME,order,None).unwrap();
+        let message=*world.players[ME.index()].inbox.last().unwrap();world.reply(ME,message,true).unwrap();
+        world.time=SimTime(world.time.0+10);world.settle_commitments(OTHER);
+        assert_eq!((world.items[weapon.index()].owner.clone(),world.players[ME.index()].making.stocks[Stock::Metal.index()]),(ItemOwner::Player(ME),4),"the piece and the metal are handed over");
+        (weapon,window)
+    }
+
+    #[test]
+    fn what_was_handed_over_for_work_never_done_goes_back_when_the_order_ends() {
+        let mut world=world(SMITHING,400);
+        let (weapon,window)=tempering_order(&mut world);
+        let (maker,customer)=(world.players[ME.index()].wallet,world.players[OTHER.index()].wallet);
+        // The smith never gets to the forge, and the day agreed runs out.
+        world.time=window.end;world.deadline(CommitmentId(0));
+        assert_eq!(world.items[weapon.index()].owner,ItemOwner::Player(OTHER),"the customer has their weapon again");
+        assert_eq!((world.players[ME.index()].making.stocks[Stock::Metal.index()],world.players[OTHER.index()].making.stocks[Stock::Metal.index()]),(0,4),"and the metal that was not burned");
+        assert_eq!((world.players[ME.index()].wallet,world.players[OTHER.index()].wallet),(maker,customer),"nothing is paid for work that was not done");
+        let order=&world.commitments[0];
+        assert_eq!(order.phase,CPhase::Closed);
+        assert!(matches!(order.obligations[1].status,OStatus::Broken(_)),"the smith broke their word: {:?}",order.obligations);
+        let now=world.time;world.queue.retain(|&(time,_),_|time>now);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn work_done_for_a_customer_who_is_not_there_when_the_order_ends_is_left_for_them_and_paid_for() {
+        let mut world=world(SMITHING,1000);
+        let (weapon,window)=tempering_order(&mut world);
+        let (maker,customer)=(world.players[ME.index()].wallet,world.players[OTHER.index()].wallet);
+        // The customer goes off before the work is done and is not back in time.
+        world.players[OTHER.index()].body.location=FIELD;
+        let temper=recipe(&world,"temper-1");
+        work(&mut world,ME,Action::Make {recipe:temper,item:Some(weapon),patient:None,commission:Some(CommitmentId(0))}).unwrap();
+        assert_eq!(world.items[weapon.index()].owner,ItemOwner::Player(ME),"it waits with the smith while the customer is away");
+        world.time=window.end;world.deadline(CommitmentId(0));
+        assert_eq!((world.items[weapon.index()].owner.clone(),world.items[weapon.index()].plus),(ItemOwner::Player(OTHER),1),"the tempered weapon is the customer's");
+        assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet),(30,30),"and the work is paid for");
+        assert!(world.commitments[0].obligations.iter().skip(1).all(|duty|duty.status==OStatus::Met),"the smith kept their side: {:?}",world.commitments[0].obligations);
+        let now=world.time;world.queue.retain(|&(time,_),_|time>now);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn the_hours_at_the_station_for_ordered_work_are_advanced_out_of_what_the_customer_owes() {
+        let mut world=world(SMITHING,1000);
+        std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(10);
+        let (weapon,_)=tempering_order(&mut world);
+        let temper=recipe(&world,"temper-1");
+        let order=Action::Make {recipe:temper,item:Some(weapon),patient:None,commission:Some(CommitmentId(0))};
+        // A smith with nothing in their purse could not pay for the forge on their own account.
+        let purse=std::mem::take(&mut world.players[ME.index()].wallet);world.players[OTHER.index()].wallet+=purse;
+        let own=world.players[ME.index()].weapon.unwrap();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:Action::Make {recipe:temper,item:Some(own),patient:None,commission:None}}).action_failure,Some(Failure::InsufficientCol));
+        let customer=world.players[OTHER.index()].wallet;
+        work(&mut world,ME,order).unwrap();
+        assert_eq!((world.items[weapon.index()].owner.clone(),world.items[weapon.index()].plus),(ItemOwner::Player(OTHER),1));
+        assert_eq!((world.players[ME.index()].wallet,customer-world.players[OTHER.index()].wallet),(20,30),"the customer pays what was agreed and no more; the forge's ten came out of it");
+        assert_eq!(world.commitments[0].phase,CPhase::Closed);
+        assert!(world.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Met));
+        // An order whose customer could not advance it leaves the smith where they were.
+        let mut world=self::world(SMITHING,1000);
+        std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(10);
+        let (weapon,_)=tempering_order(&mut world);
+        world.players[ME.index()].wallet=0;world.players[OTHER.index()].wallet=5;
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:Action::Make {recipe:temper,item:Some(weapon),patient:None,commission:Some(CommitmentId(0))}}).action_failure,Some(Failure::InsufficientCol));
+    }
+
+    #[test]
+    fn someone_drunk_does_no_skilled_work() {
+        let mut content=pack();
+        let table=crate::life::larder::fixture::lay(&mut content);
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
+        // Nobody decides anything, and nobody arrives holding anything that would have to end.
+        world.queue.clear();
+        for player in &mut world.players {player.conditions.clear();}
+        follow(&mut world,ME,SMITHING,250);
+        let hafts=recipe(&world,"hafts");world.learn_recipe(ME,hafts);
+        world.add_stock(ME,Stock::Wood,8).unwrap();
+        world.apply_condition(ME,table.drunk,1);
+        let held=world.players[ME.index()].making.clone();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(hafts)}).action_failure,Some(Failure::NotAllowedHere));
+        assert_eq!(world.players[ME.index()].making,held,"nothing is spent on work that is not begun");
+        // Sober again, the same hands do it.
+        world.players[ME.index()].conditions.retain(|known|known.kind!=table.drunk);
+        work(&mut world,ME,make(hafts)).unwrap();
+        // What was begun sober and is finished drunk comes to nothing, and spends nothing.
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(hafts)}).action_failure,None);
+        world.apply_condition(ME,table.drunk,1);
+        let ends=world.players[ME.index()].activity.as_ref().unwrap().ends;world.time=ends;world.complete_episode(ME);
+        assert_eq!((world.players[ME.index()].failures.last(),world.players[ME.index()].making.stocks[Stock::Wood.index()],world.players[ME.index()].making.parts[Part::Haft.index()]),(Some(&Failure::NotAllowedHere),4,2));
+    }
+
+    #[test]
+    fn what_the_dead_left_standing_goes_to_their_heir_and_otherwise_spoils() {
+        let mut world=world(MIXING,300);
+        let ale=recipe(&world,"ale");
+        world.add_graded(ME,GREENS,2,9).unwrap();world.add_parts(ME,Part::Cask,2).unwrap();
+        work(&mut world,ME,make(ale)).unwrap();work(&mut world,ME,make(ale)).unwrap();
+        assert_eq!(world.batches.iter().map(|batch|batch.owner).collect::<Vec<_>>(),[ME,ME]);
+        // With an heir named, the casks are the heir's to open.
+        let mut left=world.clone();
+        left.players[ME.index()].home.heir=Some(OTHER);left.players[ME.index()].life=Life::Dead {at:left.time,event:EventId(0)};
+        left.batches_after_death(ME);
+        assert_eq!(left.batches.iter().map(|batch|(batch.owner,batch.recipe)).collect::<Vec<_>>(),[(OTHER,ale),(OTHER,ale)]);
+        left.validate_crafting().unwrap();
+        // With nobody named they are nobody's, and stand for nothing.
+        world.players[ME.index()].life=Life::Dead {at:world.time,event:EventId(0)};
+        world.batches_after_death(ME);
+        assert!(world.batches.is_empty());
+        world.validate_crafting().unwrap();
     }
 
     #[test]

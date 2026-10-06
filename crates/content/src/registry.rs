@@ -23,6 +23,7 @@ pub const SELECTORS: &[&str] = &[
     Selector::CatchBuyerLocation.name(),
     Selector::CraftMaterialZone.name(),
     Selector::CraftSupplyLocation.name(),
+    Selector::DearestStockTown.name(),
     Selector::FactBuyers.name(),
     Selector::FishingWater.name(),
     Selector::FriendToAccompany.name(),

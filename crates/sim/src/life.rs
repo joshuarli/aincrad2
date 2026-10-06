@@ -16,7 +16,7 @@ pub mod home;
 pub mod leisure;
 pub mod apothecary;
 pub use apothecary::{Apothecary, Shelf};
-pub use making::{Batch, ChestState, Making};
+pub use making::{Batch, ChestState, Dealings, Making, ITEM_KINDS};
 pub use larder::{Graded, Larder, Tally, WaterState, MAX_PANTRY};
 pub use water::{Angling, Record, WaterTally, MAX_RECORDS};
 pub use home::{places, places_of, DwellingState, Home, StationAccess};
