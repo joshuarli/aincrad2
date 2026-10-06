@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 14;
+pub const PACK_FORMAT: u32 = 15;
 
 #[macro_use]
 pub mod stats;
@@ -89,6 +89,7 @@ pub struct Content {
     pub feast_days: Vec<FeastDayDef>,
     pub errands: Vec<ErrandDef>,
     pub pastimes: Vec<PastimeDef>,
+    pub angling: AnglingDef,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -183,6 +184,7 @@ impl Content {
             feast_days: Vec::new(),
             errands: Vec::new(),
             pastimes: Vec::new(),
+            angling: AnglingDef::default(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

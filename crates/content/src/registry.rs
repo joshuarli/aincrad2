@@ -19,7 +19,10 @@ pub const SELECTORS: &[&str] = &[
     Selector::BestKnownSmithLocation.name(),
     Selector::BestTrainingZone.name(),
     Selector::BossRoom.name(),
+    Selector::CatchBuyer.name(),
+    Selector::CatchBuyerLocation.name(),
     Selector::FactBuyers.name(),
+    Selector::FishingWater.name(),
     Selector::FriendToAccompany.name(),
     Selector::FrontierTarget.name(),
     Selector::GuideContent.name(),
@@ -27,6 +30,7 @@ pub const SELECTORS: &[&str] = &[
     Selector::KnownNpcSmithLocation.name(),
     Selector::KnownPageVendorLocation.name(),
     Selector::MatchingTargetItemSeller.name(),
+    Selector::NamedFishWater.name(),
     Selector::NearestSafeTown.name(),
     Selector::OwnRaidBossRoom.name(),
     Selector::OwnWeapon.name(),
@@ -38,6 +42,7 @@ pub const SELECTORS: &[&str] = &[
     Selector::SafestHuntingZone.name(),
     Selector::ServiceCustomers.name(),
     Selector::Tavern.name(),
+    Selector::UnsearchedPlace.name(),
     Selector::UpgradeMaterialZone.name(),
     Selector::UpgradePriceEstimate.name(),
     Selector::UpgradedWeaponSeller.name(),
@@ -45,7 +50,7 @@ pub const SELECTORS: &[&str] = &[
 pub const CONDITIONS: &[&str] = Condition::NAMES;
 
 pub const METHOD_OPERATORS: &[&str] = &[
-    "announce-raid", "attend", "buy", "copy-guide", "explore", "fight-boss", "hang-out",
+    "announce-raid", "attend", "buy", "copy-guide", "explore", "fight-boss", "fish", "hang-out",
     "hunt", "leave-party", "npc-service", "propose", "repair", "rest", "sell", "take-quest",
     "tell", "travel", "turn-in", "upgrade", "wait", "write-guide",
 ];
@@ -53,7 +58,7 @@ pub const METHOD_OPERATORS: &[&str] = &[
 pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
     let Some(argument)=StepArgument::parse(argument) else { return false; };
     match Resolver::parse(operator) {
-        Some(Resolver::Propose) => matches!(argument, StepArgument::Friend | StepArgument::PartyInvite | StepArgument::Meet | StepArgument::RaidSignUp | StepArgument::Commission | StepArgument::Exchange | StepArgument::BuyUpgradedWeapon | StepArgument::BuyMaterials | StepArgument::SellMaterials | StepArgument::SellGuide | StepArgument::SellFact | StepArgument::BuyTargetItem),
+        Some(Resolver::Propose) => matches!(argument, StepArgument::Friend | StepArgument::PartyInvite | StepArgument::Meet | StepArgument::RaidSignUp | StepArgument::Commission | StepArgument::Exchange | StepArgument::BuyUpgradedWeapon | StepArgument::BuyMaterials | StepArgument::SellMaterials | StepArgument::SellGuide | StepArgument::SellFact | StepArgument::BuyTargetItem | StepArgument::SellCatch),
         Some(Resolver::Tell) => matches!(argument, StepArgument::OwnOccupation | StepArgument::RaidMeeting),
         Some(Resolver::Buy) => matches!(argument, StepArgument::Page | StepArgument::Potion | StepArgument::Material | StepArgument::Weapon | StepArgument::Armor),
         Some(Resolver::NpcService) => matches!(argument, StepArgument::Upgrade | StepArgument::Repair),

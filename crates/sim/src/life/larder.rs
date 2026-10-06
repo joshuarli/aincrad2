@@ -12,21 +12,22 @@ pub use a2_protocol::Graded;
 /// The most kind-and-grade entries one pantry holds.
 pub const MAX_PANTRY:usize=24;
 
-/// Ascending by kind and then grade, one entry for each pair, none of them empty.
+/// The pantry is ascending by kind and then grade, one entry for each pair, none of them
+/// empty. `angling` is what the person's time by the water has come to.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Larder { pub pantry:Vec<Graded> }
+pub struct Larder { pub pantry:Vec<Graded>, pub angling:super::water::Angling }
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry}=self;
-        crate::memory::vec_backing(pantry)
+        let Larder {pantry,angling}=self;
+        crate::memory::vec_backing(pantry)+angling.backing()
     }
 }
-/// What is left in a water of the day's fish.
+/// What is left in a water of the day's fish, and what it has given since the world began.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct WaterState { pub stock:u16 }
+pub struct WaterState { pub stock:u16, pub tally:super::water::WaterTally }
 
 /// Every water the pack has, holding a day's stock.
-pub(crate) fn waters(content:&Content)->Vec<WaterState> {content.waters.iter().map(|water|WaterState {stock:water.stock_per_day}).collect()}
+pub(crate) fn waters(content:&Content)->Vec<WaterState> {content.waters.iter().map(|water|WaterState {stock:water.stock_per_day,tally:Default::default()}).collect()}
 pub(crate) fn waters_backing(waters:&Vec<WaterState>)->u64 {crate::memory::vec_backing(waters)}
 
 impl World {
@@ -56,18 +57,14 @@ impl World {
     pub(crate) fn day_larder(&mut self) {}
     pub(crate) fn spawn_larder(&mut self,_player:PlayerId) {}
     /// What grows wild in the place, and the waters hidden in it.
-    pub(crate) fn explore_larder(&mut self,_player:PlayerId,_location:LocationId,_episode:EpisodeId) {}
+    pub(crate) fn explore_larder(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.explore_waters(player,location,episode);}
     pub(crate) fn validate_larder(&self)->Result<(),String> {
         for player in &self.players {
             let pantry=&player.larder.pantry;
             if pantry.len()>MAX_PANTRY||pantry.windows(2).any(|pair|(pair[0].kind,pair[0].grade)>=(pair[1].kind,pair[1].grade))||pantry.iter().any(|held|held.qty==0||!(1..=5).contains(&held.grade)||held.kind.index()>=self.content.items.len()) {return Err("pantry violated".into());}
         }
-        if self.waters.len()!=self.content.waters.len() {return Err("water state violated".into());}
         Ok(())
     }
-    /// Checks that `id` can begin fishing now and says how many minutes it takes.
-    pub(crate) fn start_fish(&self,_id:PlayerId,_water:WaterId,_hours:u8)->Result<u32,Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn complete_fish(&mut self,_id:PlayerId,_water:WaterId,_minutes:u32)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
     /// Eats or drinks one serving of a graded thing in the pantry.
     pub(crate) fn eat_or_drink(&mut self,_id:PlayerId,_kind:ItemKindId,_grade:u8)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
 }

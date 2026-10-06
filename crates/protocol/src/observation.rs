@@ -69,8 +69,13 @@ contract! {
     #[derive(Default)]
     pub struct LeisureStatus {}
 
-    /// What daily life finds at a place.
-    pub struct LocalLife { pub weather: Weather }
+    /// A water of the place that the person could fish, and what is left in it of the day's fish.
+    pub struct WaterHere { pub water: WaterId, pub stock: u16 }
+
+    /// What daily life finds at a place: the day's weather, and the waters there that the
+    /// person could fish, ascending. A hidden water is among them only for someone who
+    /// has found it or been told of it.
+    pub struct LocalLife { pub weather: Weather, pub waters: Vec<WaterHere> }
 
     /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
     pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }

@@ -1,0 +1,32 @@
+pack "world"
+
+// That a water nobody is shown is where it is: found by searching its place, and then kept, told or sold.
+fact "hidden-water" {
+    args "water"
+    value "bool"
+    truth "none"
+    secrecy 500
+    news 400
+    floor 100
+    cap 8
+    decay-per-day 0
+    price 80
+    lie-allowed #false
+    track #true
+}
+
+// That a fish rises at a water, at the hours, under the sky and to the bait its line of the table asks:
+// learned by catching it. Few are kept, since there is little room for more.
+fact "fish-rises" {
+    args "water" "item"
+    value "bool"
+    truth "none"
+    secrecy 300
+    news 200
+    floor 100
+    cap 6
+    decay-per-day 0
+    price 30
+    lie-allowed #false
+    track #false
+}

@@ -83,6 +83,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     if content.locations[view.me.location.index()].safe { return None; }
                     BoundStep::Action(Action::Hunt { hours: hunt_hours(view, content) })
                 },
+                VerbName::Fish => BoundStep::Action(life::water::fish_here(view, content, selector == Some(Selector::NamedFishWater))?),
                 VerbName::Rest => BoundStep::Action(Action::Rest { hours: u8::try_from(mul_div(i64::from(verb.max_minutes.min(content.tuning.max_episode_minutes)), 1, i64::from(MINUTES_PER_HOUR))).expect("rest duration fits").max(1) }),
                 VerbName::Explore => {
                     if content.locations[view.me.location.index()].safe { return Some(Vec::new()); }
@@ -143,6 +144,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     let mut to = match selector.unwrap_or(Selector::FriendToAccompany) {
                         Selector::BestKnownSmith => best_smith(view, content)?,
                         Selector::BestKnownMaterialSeller => material_seller(view, content)?,
+                        Selector::CatchBuyer => life::water::catch_buyer(view, content)?,
                         Selector::UpgradedWeaponSeller => view.here.players.iter().filter(|player| player.player != view.me.id)
                             .filter(|player| player.weapon.as_ref().is_some_and(|weapon| i32::from(weapon.plus) >= goal.target && weapon.durability > 0 && takes_weapon(view, content, weapon.kind, weapon.plus, weapon.durability)))
                             .min_by_key(|player| (player.weapon.as_ref().expect("filtered weapon").plus, player.player))?.player,
@@ -192,6 +194,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             let price = u32::try_from(mul_pm(i32::from(content.facts[fact.kind.index()].price), held.confidence)).expect("priced knowledge nonnegative");
                             Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) }
                         }
+                        StepArgument::SellCatch => life::water::catch_offer(view, content)?,
                         StepArgument::SellGuide => {
                             let guide = view.me.inventory.iter().find(|entry| content.items[entry.kind.index()].kind == ItemKind::Guide)?.item?;
                             let price = guide_facts(view, content).iter()

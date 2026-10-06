@@ -361,9 +361,9 @@ verb "fish" {
     describe "Fish a water of the place you are in for some hours."
     min-minutes 60
     max-minutes 360
-    fatigue-per-hour 0
-    learns 
-    chronicle 
+    fatigue-per-hour 15
+    learns "fish-rises"
+    chronicle "rare-catch" "trophy-catch" "named-fish-lost" "named-fish-landed"
 }
 
 verb "relax" {

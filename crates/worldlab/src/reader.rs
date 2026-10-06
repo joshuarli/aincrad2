@@ -94,6 +94,7 @@ impl Reader<'_> {
             FactType::Skill=>named(index.and_then(|index|content.skills.get(index)).map(|skill|&skill.name)),
             FactType::Quest=>named(index.and_then(|index|content.quests.get(index)).map(|quest|&quest.name)),
             FactType::Monster=>named(index.and_then(|index|content.monsters.get(index)).map(|monster|&monster.name)),
+            FactType::Water=>named(index.and_then(|index|content.waters.get(index)).map(|water|&water.name)),
             FactType::Pattern=>named(index.and_then(|index|content.patterns.get(index)).map(|pattern|&pattern.name)),
             FactType::Occupation=>named(index.and_then(|index|content.careers.get(index)).map(|career|&career.name)),
             FactType::Bool=>if raw!=0 {"yes".into()} else {"no".into()},

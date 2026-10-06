@@ -1,0 +1,34 @@
+pack "world"
+
+// What fishing is, in numbers. Chances and shares are in thousandths.
+angling "fishing" {
+    // Proficiency an hour with a line in the water gives, before what the angler already knows is counted against it.
+    skill-gain 12
+    // The share of hours that bring nothing: a little over half for a beginner, about one in seven for a master.
+    empty-at-novice 550
+    empty-at-master 150
+    // What a master's skill adds to a line's share of the table for each step of rarity above poor.
+    rare-shift 400
+    // Proficiency past a fish's least for each grade above scrawny, the same step a maker's reach is counted in.
+    grade-step 150
+    // The chance of a catch one grade better than skill alone brings.
+    grade-luck 150
+    // A water's great fish is fought over three draws; each is even when the angler's pull matches its strength.
+    contest-rounds 3
+    contest-even 500
+    contest-floor 50
+    contest-cap 950
+    // What each point of a rod's grade shift adds to the angler's pull.
+    rod-pull 60
+    // The chance that a search with no skill at all turns up a hidden water.
+    find-base 150
+    // What a vendor pays for a scrawny, a fair, a good, a prime and a trophy thing, against its listed price.
+    worth-by-grade 700 1000 1300 1700 2500
+    // A cook counts an ingredient at half again what a vendor pays; an angler asks a fifth over it.
+    cook-premium 1500
+    ask-premium 1200
+    // The stress at which someone by a water with a rod takes an hour with a line.
+    casual-stress 30
+    // How many of a bait an angler keeps by them.
+    bait-stock 6
+}
