@@ -5,7 +5,8 @@ Two systems that the thesis depends on:
 people owe each other** (relationships, commitments, parties).
 
 Code: `crates/sim/src/social.rs` (beliefs, proposals, commitments, parties, raids, tavern
-sessions) and `topics.rs` (topic ranking).
+sessions), `map.rs` (the map), `people.rs` (what is known of the people one knows) and
+`topics.rs` (topic ranking).
 Content: `content/rules/world/{facts,social,tuning}.kdl`.
 
 ## 1. Truth and belief
@@ -20,8 +21,39 @@ and live in different places:
   When they disagree, the agent finds out the hard way, its belief is corrected
   by observation, and whoever told it the wrong thing pays in trust.
 
-Some fact kinds are **opinions** (`occupation`, `reputation`) and have no truth; the world
+Some fact kinds are **opinions** (`reputation`) and have no truth; the world
 returns `None` and they can never be "corrected", only outweighed.
+
+### What is a belief and what is not
+
+A belief is kept for what can be wrong and matters when it is: a boss's patterns, a hidden
+place heard of, how dangerous a zone is, where a key falls, what a creature does, what
+someone is said to be like. Beliefs are bounded, decay, can be told false and are crowded
+out by newer ones. Three things a person knows are **not** beliefs:
+
+- **The map** (`Player.map`): the places they have stood in and the ways they have seen
+  from an end, found or walked. It is two bits to a place and two to a way, it is never
+  evicted and nothing said can change it. Standing somewhere puts the place, and every way
+  out of it in plain sight, on the map; a hidden way goes on it when it is found or walked.
+  A place or a way a person has only been told of is a `location-exists` or `route`
+  belief, and leaves the belief list the moment they stand there or see it: a belief the
+  map answers is settled against what was seen (whoever told it false answers for it, §3)
+  and dropped, and nothing told of what is already on the map is kept.
+  Whether a way is open is as its owner last saw it. One seen barred (a field boss in
+  it, a gate not yet opened) is on the map as barred and is not walked; if it opens while
+  they are away they learn of it as news, a `route` belief told by whoever saw it open,
+  and it becomes map when they stand before it again. A way that has opened stays open.
+- **What is known of the people one knows** (on the relationship, §7): where each was last
+  seen and when, that they are dead, and what they do. It is kept as long as the
+  relationship is and bounded by `relationship-limit`. Of a stranger nothing is kept:
+  there is no knowing where someone one has never dealt with was last seen.
+- **Prices on the board.** Whoever stands at a shop reads everything it charges from the
+  view. A price is carried away as a `vendor-price` belief only by someone with a use for
+  the thing (§2).
+
+What the map shows can still be said, sold and written down: a Tell, a fact in an
+exchange and a guide read the map as well as the beliefs, and it reaches whoever hears
+it as an ordinary belief of theirs, with a source, hops and a confidence.
 
 For `zone-danger`, a safe location reports zero. An unsafe location with an
 active encounter table reports the floor-rounded weighted mean of active
@@ -35,13 +67,15 @@ location's danger. Knowing that a remote location exists reveals no danger
 truth there.
 
 **What perception teaches.** At spawn, at each daily review and when a travel, hunt or
-explore episode ends, a player observes, at confidence 1000, the facts of the place
-it stands in: `location-exists` and `zone-danger` of the place; `zone-material` of
-what its monsters drop, after hunting or exploring; the non-hidden `route`s out of it;
-`quest-available` for quests given there; `vendor-price` for what its vendors stock;
-`player-alive` and `player-location` of the players present; and the `player-skill` of
-its own skills. At the Monument of Life every player's `player-alive` is learned. Hidden
-routes are found only by exploring ([agents.md §3](agents.md#3-skills-two-slots)).
+explore episode ends, a player takes in the place it stands in. Onto the map go the
+place and the ways out of it in plain sight, open or barred. Onto the relationship with
+each person they know who is here goes that they were seen here and now, and at the
+Monument of Life that those of them who are dead are dead. As beliefs, at confidence
+1000, they observe `zone-danger` of the place; `zone-material` of what its monsters
+drop, after hunting or exploring; `quest-available` for quests given there;
+`vendor-price` for what its vendors stock that they have a use for; and the
+`player-skill` of their own skills. Hidden routes are found only by exploring
+([agents.md §3](agents.md#3-skills-two-slots)).
 
 ## 2. The fact schema
 
@@ -59,33 +93,38 @@ only). A `FactKey` is the kind and two `u32` arguments. Store sizes are in the m
 
 | Kind | Args | Value | Truth | Secrecy | News | Floor / cap | Decay /day | Price | Lie | Track |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `location-exists` | location | bool | yes | 200 | 300 | 100 / 40 | 0 | 40 | yes | hidden places |
-| `route` | location, location | minutes | yes | 300 | 400 | 100 / 40 | 0 | 60 | yes | no |
+| `location-exists` | location | bool | yes | 200 | 300 | 100 / 16 | 0 | 40 | yes | hidden places |
+| `route` | location, location | minutes | yes | 300 | 400 | 100 / 16 | 0 | 60 | yes | no |
 | `zone-danger` | location | characteristic encounter level | yes | 100 | 400 | 100 / 40 | 2 | 30 | yes | no |
 | `zone-material` | location, item kind | yield band | yes | 300 | 300 | 100 / 40 | 5 | 60 | yes | no |
-| `quest-available` | location, quest | bool | yes | 200 | 500 | 100 / 40 | 0 | 40 | yes | no |
+| `quest-available` | location, quest | bool | yes | 200 | 500 | 100 / 16 | 0 | 40 | yes | no |
 | `vendor-price` | location, item kind | col | yes | 0 | 100 | 100 / 40 | 10 | 10 | yes | no |
-| `market-price` | item kind | col | rolling mean of recent player trades | 100 | 200 | 100 / 40 | 50 | 20 | yes | no |
-| `boss-pattern` | boss, phase | pattern id | yes | 300 | 900 | 100 / 40 | 5 | 120 | no | yes |
-| `boss-strength` | boss | recommended raid power | yes | 100 | 800 | 100 / 40 | 5 | 80 | no | no |
-| `raid-meeting` | boss, location | window start (`SimTime`) | yes (an open sign-up) | 0 | 1000 | 100 / 40 | 100 | 0 | no | yes |
-| `raid-organizer` | boss | player | yes (an open sign-up) | 0 | 900 | 100 / 40 | 100 | 0 | no | no |
-| `player-alive` | player | bool | yes | 0 | 800 | 100 / 40 | 0 | 0 | no | no |
-| `player-location` | player | location | yes | 100 | 200 | 100 / 40 | 100 | 0 | yes | no |
-| `player-occupation` | player | career | **none** (opinion) | 50 | 300 | 100 / 40 | 30 | 10 | yes | no |
+| `market-price` | item kind | col | rolling mean of recent player trades | 100 | 200 | 100 / 16 | 50 | 20 | yes | no |
+| `boss-pattern` | boss, phase | pattern id | yes | 300 | 900 | 100 / 16 | 5 | 120 | no | yes |
+| `boss-strength` | boss | recommended raid power | yes | 100 | 800 | 100 / 16 | 5 | 80 | no | no |
+| `raid-meeting` | boss, location | window start (`SimTime`) | yes (an open sign-up) | 0 | 1000 | 100 / 8 | 100 | 0 | no | yes |
+| `raid-organizer` | boss | player | yes (an open sign-up) | 0 | 900 | 100 / 8 | 100 | 0 | no | no |
 | `player-skill` | player, skill | proficiency | yes | 100 | 400 | 100 / 40 | 15 | 20 | yes | no |
 | `reputation` | player, aspect | signed opinion | **none** | 0 | 700 | 100 / 40 | 10 | 0 | yes | no |
 | `monster-technique` | monster | bool | yes (always true) | 200 | 100 | 50 / 16 | 0 | 10 | no | no |
 
-Seventeen kinds. Adding a kind is a content change plus, if it has truth, one
-`truth` arm in Rust. Notes:
+Fourteen kinds here; the crafts, the home, the water and the climb add their own beside
+them (`facts-*.kdl`, and `boss-fallen`). Adding a kind is a content change plus, if it has
+truth, one `truth` arm in Rust. Notes:
 
-- A `route` fact is learned for the public edges out of the place a player stands in, and for a hidden edge when exploring finds it.
+- `location-exists` and `route` are beliefs only of what has been heard of and not yet
+  walked or seen; what a person has walked is on their map (§1). Nobody is taught
+  `market-price` by anything yet.
+- `vendor-price` is carried away from a shop only by someone with a use for the thing,
+  by one rule (`World::price_is_kept`): a kind they carry (and so trade in, use up or
+  would sell; what they wear and wield is not carried); a kind a recipe they know is made
+  from; and a kind a method for one of their goals buys at a shop, which of arms and armor
+  is only a piece better than their own that they would wield. Bulk has one price to a
+  stock and a town (`stock-price`), kept by whoever traded it there. Every other price is
+  read off the board.
 - `boss-pattern` is learned by facing a phase; a mis-told fact can make it wrong.
   `boss-pattern`, `boss-strength` and the raid kinds disallow lies so that a lie cannot
   poison a raid.
-- `player-occupation` is formed by a player's own career (a heuristic player records its own at every wake)
-  or by being told: "she's a smith".
 - `reputation` aspects are indices 0 to 3. The engine writes aspect 0 (the holder's trust
   in the subject, after any rule that writes a memory, §7) and reads aspect 1 as a
   stranger's honest-information standing (§3); aspects 2 and 3 are unused.
@@ -103,8 +142,13 @@ A belief is *pinned* (§3,
 Forgetting) when the current intention's assumptions name it or its first argument is a
 friend; pinning is computed, not stored.
 
-Stored sorted by `key`; capped at `belief-limit` (**128 per player**) with the per-kind `cap` from
-content (40 for most kinds, 16 for `monster-technique`).
+Stored sorted by `key`; capped at `belief-limit` (**160 per player**) with the per-kind `cap` from
+content (the table above). The limit and the caps are set from measurement: in three
+worlds of two hundred on three floors, at day 60, a living person held 66 to 70 beliefs at
+the median, 121 to 135 at the ninetieth percentile, about 160 at the ninety-ninth, and
+one or two in a hundred were at the limit. `worldlab batch` reports these
+(`beliefs.living_p50`, `_p90`, `_p99`, `beliefs.at_limit_permille`, and the count and the
+most held of each kind).
 
 For a new key at capacity, victim selection evaluates the held set plus the
 incoming candidate before allocation. A kind over its cap loses the belief with the lowest
@@ -121,12 +165,6 @@ without changing selected beliefs or learning events.
 | Direct observation (resolver `learns` lists, perception) | 1000 | `Observed`, hops 0 |
 | Told by a player (message, sale, an explicit Tell) | `sender_conf × trust_factor × hop_decay (900)` | `Told(sender)`, hops + 1 |
 | Read in a guide | `confidence-tell` (700) | `Book(item)`, hops + 1 |
-
-Life perception creates retained `player-alive` beliefs for deaths and refreshes
-life reports already held. Seeing an otherwise unknown living player creates no
-positive life claim. Missing life knowledge is not evidence of death or a stored
-assertion of survival. Existing positive reports acquired through other routes
-retain the same confidence, provenance and communication rules as other beliefs.
 
 `trust_factor` maps the listener's trust in the sender (−1000..1000) through the
 content curve `trust-factor` (−1000 gives 0, 0 gives 500, 1000 gives 1000). With no edge to the
@@ -197,9 +235,8 @@ Automatic tavern gossip and unsolicited share-a-discovery offers are disabled by
 `tuning.kdl`; the value is the number of facts each speaker offers per conversation. `hang-out` still
 schedules valid social episodes and each conversation still applies its relationship effect; it transfers no
 facts. Explicit Tell, paid exchanges, guidebooks, proposals and direct perception remain. Each successful
-nonempty Tell applies the `conversation` rule once to each participant, however many facts it carried;
-invalid or empty assertions add no contact, so repeated introductions can recognize people already contacted
-without a disclosure ledger. Hidden-location three-hop propagation is optional analysis (the observe
+Tell applies the `conversation` rule once to each participant, however many facts it carried, none
+included; a Tell with an invalid assertion adds no contact. Hidden-location three-hop propagation is optional analysis (the observe
 storylet `hidden-location-three-hops`).
 
 The session mechanics below are implemented and tested and run when `gossip-facts` is above zero. Each
@@ -224,18 +261,37 @@ resolution per session, no pairwise race conditions.
 3. **Share policy.** The shared episode policy filters the speaker's held
    beliefs for every controller: **Open** allows any eligible held fact;
    **Guarded** withholds secrecy ≥ 300 even from friends; **Secretive** allows
-   only death reports (`player-alive = 0`) and reputation. Accepted facts retain
+   only reputation, and of people says only who has died (below). Accepted facts retain
    their held values, including misinformation. The gossip resolver never
    invents false values on a speaker's behalf. Lying requires an explicit
    `Tell` with a supplied value through the ordinary controller path, and only for a kind
    with `lie-allowed`; the heuristic agent never fabricates.
 
-   Before the topic budget, local perception suppresses positive survival and current-location reports about
-   visibly present non-traveling players; remote reports, reports about traveling players and deaths stay
-   eligible. These filters use the speaker's perception and policy, not the listener's mind.
 4. **Reception** follows the merge rules in §3.
 5. **Relationship effects**: each conversation applies the `conversation` rule (familiarity +10,
    affinity +10) in both directions.
+
+### News of people
+
+Whatever `gossip-facts` is, whenever two people talk (a tavern pairing, a successful
+Tell, becoming friends) they pass each other what they know of people, and it lands on the
+relationship, never in the belief list (`World::exchange_news`):
+
+- Each says what they do: the other's record of them takes their career, and, when they
+  stand together, that they were seen here and now.
+- Of anyone both know, the hearer takes a death, a sighting later than the one they hold,
+  and a trade if they hold none. What someone does is taken from them and only filled in
+  from hearsay.
+- Nothing said of someone the hearer has no relationship with is kept.
+- A **Secretive** speaker says who has died and nothing else, of others or of themself.
+
+Each speaks from what they held before the other spoke. There is no confidence to it and
+no lying: a sighting carries its time, a death cannot be untrue, and the value of a Tell
+cannot name a person's whereabouts or trade.
+
+A Tell that asserts nothing is valid and is an **introduction**: the two have spoken, so
+the `conversation` rule applies and what they know of people passes. It is how someone
+with a trade makes it known (the `own-occupation` step of a method).
 
 ### Propagation tracking
 
@@ -285,20 +341,20 @@ A guide is a unique item carrying up to 16 facts:
 ### The Monument of Life
 
 The Town of Beginnings has the Monument of Life (as in canon): anyone present
-can inspect every player's life status. Perception retains death reports and
-confirms or corrects life reports already held; it does not fill memory with
-positive claims about all living players. Death reports remain ordinary beliefs
-with confidence, provenance, hops and retention limits, and can be told, traded
-or written into guides. This makes visiting the monument, and spreading what you
-saw there, meaningful.
+can read every player's life status. What a person carries away from it is who,
+among the people they know, has died: it goes on their relationship with each. They
+carry nothing away of strangers. A death is also known to whoever was in the dead
+one's company when it happened, and passes in talk between two people who both knew
+them. This makes visiting the monument, and talking of what you saw there, meaningful.
 
 ## 6. Misinformation (two sources)
 
 Everyone starts knowing the same: nothing beyond what any new player knows.
 A wrong belief therefore comes from what happens, never from a head start.
 
-1. **Decay and hops.** Second- and third-hand facts arrive at low confidence and
-   stale player locations mislead.
+1. **Decay and hops.** Second- and third-hand facts arrive at low confidence. Where
+   someone was last seen is not a belief and cannot be told false, but it is as old as
+   its time says: a person is walked to where they were, not where they are.
 2. **Lies.** An explicit Tell with a value other than the one the speaker holds, for a kind
    that allows it. Discovered only as contradiction.
 
@@ -318,6 +374,16 @@ Directed edges, sparse, sorted by target:
 | `friend` | on my friend list (messaging) |
 | `last_contact` | day |
 | `memories` | up to 4, each `{ kind, event, day, magnitude, commitment }` |
+| `seen` | where they were last seen and when (`{ at, time }`), by the holder or by whoever told them; absent until then |
+| `dead` | known to be dead |
+| `occupation` | the career they are held to follow; absent if never heard |
+
+The last three are what a person knows of someone as a person in the world (§1, §4). They
+are set by seeing and by talk, kept as long as the edge is, and go with it when it is
+evicted. Everything that asks where a friend or a smith is, who is dead, or who does what
+reads them: the smith a commission goes to and where they are sought, the cook fish is
+carried to, the friend to accompany, an heir, a raid's organizer, the roles of storylets,
+and who is offered wares, parts, bait and lessons.
 
 Cap: **64 edges** per player (`relationship-limit`); evict the lowest
 `familiarity + |trust| + |affinity|` non-friend. A memory's magnitude is the largest absolute
@@ -349,7 +415,7 @@ point of view:
 | fair trade (a settled exchange) | `fair-trade` | +5 | +20 | | | |
 | their information was wrong (a told belief an observation contradicted) | `misinformed-me` | | −(conveyed confidence / 5), applied directly | | | yes |
 | they refused my proposal | `refused-my-proposal` | | | −10 | | yes |
-| conversation (a tavern session, a successful Tell, or becoming friends) | `conversation` | +10 | | +10 | | |
+| conversation (a tavern session, a Tell, or becoming friends) | `conversation` | +10 | | +10 | | |
 
 **"Saved"** is defined by the battle engine's rule-level social events: a rescue it records
 becomes the chronicle kind `saved` and the rule above, with the `saved` drift for the one

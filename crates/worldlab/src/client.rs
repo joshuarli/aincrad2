@@ -54,6 +54,7 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "status"=>Command::Inspect(Inspect::Status),
         "journal"=>Command::Journal(words.get(1).map(|days|number(days,"journal days")).transpose()?),
         "mind"=>Command::Inspect(Inspect::Mind),
+        "map"=>Command::Inspect(Inspect::Map),
         "beliefs"=>{
             let kind=words.get(1).map(|name|content.facts.iter().find(|kind|kind.name==*name).map(|kind|kind.id).ok_or_else(||format!("unknown fact kind {name}"))).transpose()?;
             Command::Inspect(Inspect::Beliefs(kind))
@@ -121,7 +122,10 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "leave-party"=>Command::Act(Act::LeaveParty),
         "propose"=>Command::Act(Act::Propose{to:player(view,world,arg(1,"recipient")?)?,proposal:serde_json::from_str(json_tail(2)?)?,via:None}),
         "tell"=>{
-            let to=player(view,world,arg(1,"recipient")?)?;let kind_name=arg(2,"fact kind")?;
+            let to=player(view,world,arg(1,"recipient")?)?;
+            // With nothing to assert it is an introduction: who the speaker is and what they do.
+            if words.len()==2 {return Ok(Command::Act(Act::Tell{to,facts:Vec::new(),via:None}));}
+            let kind_name=arg(2,"fact kind")?;
             let kind=content.facts.iter().find(|kind|kind.name==kind_name).ok_or_else(||format!("unknown fact kind {kind_name}"))?;
             let a=arg(3,"fact argument")?;let a=if kind.args.first()==Some(&a2_content::FactType::Location){u32::from(location(content,a)?.0)}else{number(a,"fact argument")?};
             let b=words.get(4).map(|value|number(value,"second fact argument")).transpose()?.unwrap_or(0);
@@ -185,6 +189,8 @@ mod tests {
         assert!(matches!(parse("hunt 3h",&view,&world).unwrap(),Command::Action(Action::Hunt{hours:3})));
         assert!(matches!(parse("reply 912 accept",&view,&world).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
         assert!(matches!(parse("look",&view,&world).unwrap(),Command::Inspect(Inspect::Look)));
+        assert!(matches!(parse("map",&view,&world).unwrap(),Command::Inspect(Inspect::Map)));
+        assert!(matches!(parse("tell 1",&view,&world).unwrap(),Command::Act(Act::Tell{to:PlayerId(1),facts,via:None}) if facts.is_empty()),"a tell that asserts nothing is an introduction");
         let kind=&content.facts[0];
         assert!(matches!(parse(&format!("beliefs {}",kind.name),&view,&world).unwrap(),Command::Inspect(Inspect::Beliefs(Some(id))) if id==kind.id));
         assert!(parse("beliefs no-such-kind",&view,&world).is_err());

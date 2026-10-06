@@ -24,7 +24,7 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`9`); every observation carries it as `protocol`.
+constant in the crate (`20`); every observation carries it as `protocol`.
 
 No model-driven controller exists. Anything that can turn an `Observation`
 into a `Turn` can drive a player.
@@ -73,13 +73,29 @@ lists what has some hold on them, ascending by `kind`, each with its `level` (0 
 `self.stress_shaken` is the person's own threshold: what they are carrying can move
 it. Protocol version 9 adds these two lists.
 
+`map` is the person's own map ([knowledge-and-social.md §1](knowledge-and-social.md#what-is-a-belief-and-what-is-not)):
+`places`, the places they have stood in, ascending, and `ways`, every way they have seen
+from an end, found or walked, each `{ from, to, minutes, open }` in the pack's order.
+`open` is as they last saw it: a way that was barred may have opened since, and if they
+have heard so it is a `route` belief beside the map. None of the map is a belief; a
+place or a way they have only been told of is one. Protocol version 19 adds `map` and
+removes `self.visited_locations`, which was the same list of places.
+
+Each of `relationships` carries what the person knows of the other as a person in the
+world: `seen`, where they were last seen or heard of and when (`{ at, time }`, or
+`null`); `dead`, that they are known to be dead; and `occupation`, the career they are
+held to follow (or `null`). Nothing of the kind is told of anyone the person has no
+relationship with, and no belief says it. Protocol version 20 adds these three fields
+with the removal of the fact kinds `player-location`, `player-alive` and
+`player-occupation`.
+
 The example is abridged: `self` also carries `injuries`, `stress`,
 `stress_shaken`, `conditions` and `habits`, and the observation carries `mind`, `beliefs`, `relationships`,
-`opportunities` and `battle`. `a2_protocol::Observation` is the complete contract.
+`opportunities` and `battle`; `map.ways` is cut to one way. `a2_protocol::Observation` is the complete contract.
 
 ```json
 {
-  "protocol": 9,
+  "protocol": 20,
   "run_end": null,
   "time": { "day": 6, "minute_of_day": 580 },
   "self": {
@@ -103,6 +119,7 @@ The example is abridged: `self` also carries `injuries`, `stress`,
                    "confidence": 1000, "source": "observed", "learned": 8580, "last_confirmed": 8580, "hops": 0 } ],
     "events": [ "saved" ]
   },
+  "map": { "places": [ 0, 2, 3 ], "ways": [ { "from": 3, "to": 4, "minutes": 40, "open": true } ] },
   "here": {
     "location": 3,
     "inn": null,
@@ -172,9 +189,13 @@ lie if Haru doesn't believe the Hollow's danger is 9.
   its rejection updates only the player's failure feedback. Each act is validated
   against truth when it is applied; a failing act has no effect, produces a
   `Failure`, and does not stop the acts after it.
-- `tell` without a `value` shares the teller's own belief; with a `value` it
-  asserts that value, which is a lie if it differs from the teller's belief.
-  Lies are only accepted for fact kinds with `lie-allowed`.
+- `tell` without a `value` shares what the teller holds, a belief or something their
+  map shows; with a `value` it asserts that value, which is a lie if it differs from
+  what they hold. Lies are only accepted for fact kinds with `lie-allowed`. A `tell`
+  with no `facts` is an introduction: nothing is asserted, the two have spoken, and
+  each keeps of the other what they do. Every `tell` that succeeds also passes what
+  the two know of the people both know
+  ([knowledge-and-social.md §4](knowledge-and-social.md#news-of-people)).
 - `propose` and `tell` may carry `via`: the offer storylet that produced them
   ([STORYLETS.md](STORYLETS.md)). It identifies the authored offer behind
   the message and consumes its cooldown after successful application. `apply`
@@ -260,9 +281,9 @@ Visible local players disclose only their current party and raid ids alongside
 public equipment, level and any parts plainly gone. These memberships reveal no
 distant players, other group rosters, or private intentions.
 
-The observation includes the player's own visited and explored locations in id
-order (a place learned about is not a place visited; exploration records completed
-searches at their actual location). Local perception contains the visible inn's fee
+The observation includes the player's own map (the places stood in, in id order, and
+the ways known) and their explored locations in id order (a place learned about is not
+a place stood in; exploration records completed searches at their actual location). Local perception contains the visible inn's fee
 and coverage duration, local vendors' buyback quotes for the player's inventory,
 and repair and upgrade quotes for their weapons (upgrade quotes include the
 required materials and the advertised success chance); these are absent when no
@@ -294,6 +315,7 @@ object. Inspection commands never advance the clock:
 ```
 look                      the observation
 status | mind             self, or the mind
+map                       places stood in and ways known, with any barred when last seen
 beliefs [fact-kind]       held beliefs, optionally of one kind
 relationships | messages | commitments
 journal [days]            chronicle events the player took part in, with rendered text
@@ -312,7 +334,10 @@ controller always receives integers.
   levels, experience, days, hours, durability and every id a command takes stay
   numbers, and people and places are named with their id beside them. A policy's
   thresholds and what has no scale yet (a trait, familiarity, a goal's progress) are
-  percentages. `look` counts the beliefs held and `beliefs` lists them. A nested
+  percentages. `look` counts the map and the beliefs held; `map` and `beliefs` list them.
+  A known person's line ends with what is known of them: their trade, where they were
+  last seen and on what day, and that they are dead. `tell <player>` alone is an
+  introduction. A nested
   protocol value (a proposal, an action, an opening's act) is shown in its compact
   JSON, which is what a command takes back. A `TurnReport` reads `Done.` or names
   each act and action that did not happen.
@@ -400,12 +425,11 @@ pub struct Policy {
   the act `set-policy`. A `tavern_talk` above 4 is `invalid-params`. Tavern
   sharing follows the same `share` rules for every controller: Open allows
   eligible held facts; Guarded withholds secrecy ≥ 300 even from friends;
-  Secretive allows only deaths (`player-alive = 0`) and reputation. Held values
+  Secretive allows only reputation, and of people says only who has died. Held values
   are shared unchanged, including misinformation. The resolver never
   fabricates a value: lying requires an explicit `tell` with a supplied `value`.
-- Before the gossip topic budget, positive survival and current-location reports
-  about visibly present non-traveling players are suppressed; remote and traveling
-  reports and deaths stay eligible.
+- What two people who talk pass each other of the people they know follows the same
+  `share`: everything, or for Secretive only deaths.
 
 This keeps "no protagonist exceptions" honest: the human has the same
 reflexes as everyone else, and controls them through the same verb set.

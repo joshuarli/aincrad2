@@ -158,7 +158,7 @@ than three goals gets its three heaviest; the rest are adopted when a slot frees
 At each daily review, every career gets a score from its considerations over the
 agent's view. In the pack that is traits, slotted skills and proficiency, and the
 cost of re-slotting. Content may use any registered input (§7), such as beliefs
-about demand or what friends are believed to do (`player-occupation` beliefs).
+about demand or what friends are known to do (the `occupation` their relationship records).
 
 The current career keeps its place unless an alternative beats it by the
 **career margin** (`career-margin`, 150) on **3 consecutive reviews** (`career-reviews`),
@@ -434,9 +434,10 @@ method; holds the bound `steps` (`BoundStep`: `Action`, `Repeat`, `Act`, `Attend
 not yet bound) and the current `step`; and records `last_step_at`, the `utility` of the method at the last
 review, `started`, `protected_until` (`started + min-minutes`), a `failures` count and the top three
 `reasons`. Its `assumptions` are up to four beliefs the plan relies on, each held at confidence at
-least `assumption-confidence` (500): the boss pattern when a boss fight is planned, `location-exists`
-and `zone-danger` of travel targets, and `player-alive`, `player-location` and `player-occupation`
-of proposal targets.
+least `assumption-confidence` (500): the boss pattern when a boss fight is planned, and
+`location-exists` and `zone-danger` of travel targets. A target the person has stood in is on
+their map and is no assumption: only a place they have heard of can turn out not to be there.
+What they know of the person a proposal is for is on the relationship and is no belief either.
 
 Obligations are not intentions. A due commitment is handled in the decision (§9) and the
 intention resumes afterwards.

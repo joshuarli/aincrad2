@@ -845,7 +845,7 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
         let Some(line)=lines.next() else {break;};let line=line?;
         match client::parse(&line,&world.observe(waiting),&world) {
             Ok(client::Command::Quit)=>break,
-            Ok(client::Command::Help)=>{println!("look | status | mind | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
+            Ok(client::Command::Help)=>{println!("look | status | mind | map | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
             Ok(client::Command::Inspect(part))=>show(part,&world)?,
             Ok(client::Command::Journal(days))=>{
                 let entries=world.journal(waiting).into_iter().filter(|event|days.is_none_or(|days|event.time.day()>=world.time.day().saturating_sub(days))).collect::<Vec<_>>();

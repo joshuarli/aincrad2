@@ -1172,8 +1172,25 @@ beliefs:
 beliefs: 28% where another player was last seen, 18% reputations, 17% shop prices,
 12% whether someone was alive, 5% occupations, and 3% routes. In one world of three a
 raid leader's route to the boss room was crowded out by such bookkeeping and the run
-stalled to its day cap. The limit was raised from 128 to 256 to hold until this is
+stalled to its day cap. The limit was raised from 128 to 256 to hold until this was
 built.
+
+**As built.** The map is two bits to a place and two to a way; a way seen barred is on it
+as barred, and its opening while its owner is away reaches them as a `route` belief. What
+the map shows can still be told, sold and written into a guide, and arrives as a belief.
+News of people has no fact kinds left to travel in, so it passes whenever two people talk
+(a Tell, a tavern pairing, becoming friends), whatever `gossip-facts` is, and lands on the
+hearer's relationship with whoever it is of; of someone the hearer does not know it is
+dropped. A Tell that asserts nothing became valid, as an introduction, so that someone
+with a trade can still make it known. A shop's price is carried away by one rule: for a
+kind the person carries, makes from, or is out to buy. With all three in place a living
+person holds about 70 beliefs at the median where they held about 180, and the limit is
+160 ([knowledge-and-social.md](knowledge-and-social.md#what-is-a-belief-and-what-is-not)).
+
+What went with it: nobody can lie about where someone is or what they do, or be wrong
+about either except by being out of date, and a person no longer knows where a stranger
+was last seen. Knowing where a smith one knows was last seen no longer wears off in nine
+days, and with that commissions to player smiths became common where they were rare.
 
 **Revisit when.** A story that depended on someone not knowing where a friend was, or
 on a forgotten road, is wanted back.

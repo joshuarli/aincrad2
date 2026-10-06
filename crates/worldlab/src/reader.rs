@@ -17,13 +17,13 @@ use a2_sim::World;
 
 /// A part of an observation, as the inspection commands name them.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub enum Inspect {Look,Status,Mind,Beliefs(Option<FactKindId>),Relationships,Messages,Commitments}
+pub enum Inspect {Look,Status,Mind,Map,Beliefs(Option<FactKindId>),Relationships,Messages,Commitments}
 
 impl Inspect {
     /// The part as the protocol carries it: what a controller that parses the client is given.
     pub fn json(self,view:&Observation)->serde_json::Result<serde_json::Value> {
         match self {
-            Inspect::Look=>serde_json::to_value(view),Inspect::Status=>serde_json::to_value(&view.me),Inspect::Mind=>serde_json::to_value(&view.mind),
+            Inspect::Look=>serde_json::to_value(view),Inspect::Status=>serde_json::to_value(&view.me),Inspect::Mind=>serde_json::to_value(&view.mind),Inspect::Map=>serde_json::to_value(&view.map),
             Inspect::Beliefs(kind)=>serde_json::to_value(view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).collect::<Vec<_>>()),
             Inspect::Relationships=>serde_json::to_value(&view.relationships),Inspect::Messages=>serde_json::to_value(&view.inbox),Inspect::Commitments=>serde_json::to_value(&view.commitments),
         }
@@ -32,7 +32,7 @@ impl Inspect {
     pub fn read(self,view:&Observation,world:&World)->String {
         let reader=Reader {view,world};
         match self {
-            Inspect::Look=>reader.look(),Inspect::Status=>reader.status(),Inspect::Mind=>reader.mind(),Inspect::Beliefs(kind)=>reader.beliefs(kind),
+            Inspect::Look=>reader.look(),Inspect::Status=>reader.status(),Inspect::Mind=>reader.mind(),Inspect::Map=>reader.map(),Inspect::Beliefs(kind)=>reader.beliefs(kind),
             Inspect::Relationships=>reader.relationships(),Inspect::Messages=>reader.messages(),Inspect::Commitments=>reader.commitments(),
         }.join("\n")
     }
@@ -265,12 +265,27 @@ impl Reader<'_> {
         let held:Vec<String>=self.view.beliefs.iter().filter(|belief|kind.is_none_or(|kind|belief.fact.kind==kind)).map(|belief|self.belief(belief)).collect();
         if held.is_empty() {vec!["No such beliefs.".into()]} else {held}
     }
+    /// The person's own map: where they have stood, and the ways they have seen, with any that was barred when they last saw it.
+    fn map(&self)->Vec<String> {
+        let map=&self.view.map;
+        let mut lines=vec![if map.places.is_empty() {"Stood in: nowhere yet".to_owned()} else {format!("Stood in: {}",each(&map.places,|place|self.place(*place)))}];
+        lines.extend(map.ways.iter().map(|way|format!("Way: {} to {}, {}{}",self.place(way.from),self.place(way.to),scales::duration(u32::from(way.minutes)),if way.open {""} else {" · barred when last seen"})));
+        lines
+    }
+    /// What is known of someone as a person in the world, after their name: what they do, where they were last seen, that they are dead.
+    fn known_of(&self,known:&RelationshipStatus)->String {
+        let mut said=String::new();
+        if let Some(career)=known.occupation {said.push_str(&format!(" · {}",self.content().careers[career.index()].name));}
+        if let Some(seen)=known.seen {said.push_str(&format!(" · last seen in {} on day {}",self.place(seen.at),seen.time.day()));}
+        if known.dead {said.push_str(" · dead");}
+        said
+    }
     fn relationships(&self)->Vec<String> {
         if self.view.relationships.is_empty() {return vec!["No one known.".into()];}
         self.view.relationships.iter().flat_map(|known|{
             // Familiarity has no scale of its own; it is said as how much of a stranger's distance is gone.
-            let line=format!("{}: warmth {} · trust {} · respect {} · familiarity {}{}",self.who(known.player),self.read(ScaleName::Warmth,i32::from(known.affinity)),self.read(ScaleName::Trust,i32::from(known.trust)),
-                self.read(ScaleName::Respect,i32::from(known.respect)),percent(i64::from(known.familiarity.get())),if known.friend {" · friend"} else {""});
+            let line=format!("{}: warmth {} · trust {} · respect {} · familiarity {}{}{}",self.who(known.player),self.read(ScaleName::Warmth,i32::from(known.affinity)),self.read(ScaleName::Trust,i32::from(known.trust)),
+                self.read(ScaleName::Respect,i32::from(known.respect)),percent(i64::from(known.familiarity.get())),if known.friend {" · friend"} else {""},self.known_of(known));
             std::iter::once(line).chain(known.memories.iter().map(|memory|format!("  day {}: {} (#{})",memory.time.day(),memory.text,memory.event.0)))
         }).collect()
     }
@@ -377,7 +392,8 @@ impl Reader<'_> {
         lines.extend(self.here());
         if let Some(outcome)=&view.last_outcome {lines.extend(self.outcome(outcome));}
         if !view.failures.is_empty() {lines.push(format!("Did not happen: {}",each(&view.failures,wire)));}
-        // Beliefs run to dozens, so the whole reading counts them and `beliefs` lists them.
+        // The map and the beliefs run to dozens, so the whole reading counts them and `map` and `beliefs` list them.
+        lines.push(format!("Map: {} place{} stood in, {} way{} known (`map` lists them)",view.map.places.len(),if view.map.places.len()==1 {""} else {"s"},view.map.ways.len(),if view.map.ways.len()==1 {""} else {"s"}));
         if !view.beliefs.is_empty() {lines.push(format!("Beliefs: {} held (`beliefs [kind]` lists them)",view.beliefs.len()));}
         for (heading,section) in [("Known people",(!view.relationships.is_empty()).then(||self.relationships())),
             ("Messages",(!view.inbox.is_empty()).then(||self.messages())),("Commitments",(!view.commitments.is_empty()).then(||self.commitments()))] {
@@ -454,6 +470,14 @@ mod tests {
         let belief=&view.beliefs[0];
         let age=i32::try_from((world.time.0-belief.learned.0)/1440).unwrap();
         assert!(beliefs.contains(&format!(": {}, {}; ",word(ScaleName::BeliefConfidence,i32::from(belief.confidence.get())),word(ScaleName::BeliefAge,age))),"a belief by how sure and how old: {beliefs}");
+        // The map is counted in the whole reading and listed on its own: where they have stood, then a line to a way.
+        let map=Inspect::Map.read(&view,&world);
+        assert!(!view.map.places.is_empty()&&!view.map.ways.is_empty(),"the reading was of someone who has stood somewhere and seen a way out of it");
+        assert!(look.contains(&format!("Map: {} place",view.map.places.len()))&&map.lines().count()==1+view.map.ways.len(),"{look}\n{map}");
+        assert!(map.starts_with(&format!("Stood in: {} ({})",content.locations[view.map.places[0].index()].name,view.map.places[0].0)),"{map}");
+        // What is known of someone as a person is said on their line.
+        let (seen,at)=view.relationships.iter().find_map(|known|known.seen.map(|seen|(known.player,seen))).expect("someone they know has been seen somewhere");
+        assert!(look.lines().any(|line|line.trim_start().starts_with(&format!("{} ({}): ",world.player_name(seen),seen.0))&&line.contains(&format!(" · last seen in {} ({}) on day {}",content.locations[at.at.index()].name,at.at.0,at.time.day()))),"{look}");
         let known=&view.relationships[0];
         assert!(look.contains(&format!("{} ({}): warmth {} · trust {} · respect {}",world.player_name(known.player),known.player.0,word(ScaleName::Warmth,i32::from(known.affinity)),word(ScaleName::Trust,i32::from(known.trust)),word(ScaleName::Respect,i32::from(known.respect)))),"{look}");
     }
@@ -481,6 +505,7 @@ mod tests {
         assert_eq!(serde_json::from_value::<Observation>(Inspect::Look.json(&view).unwrap()).unwrap(),view,"a controller reads back exactly what the simulation gave");
         assert_eq!(Inspect::Status.json(&view).unwrap(),serde_json::to_value(&view.me).unwrap());
         assert_eq!(Inspect::Mind.json(&view).unwrap(),serde_json::to_value(&view.mind).unwrap());
+        assert_eq!(Inspect::Map.json(&view).unwrap(),serde_json::to_value(&view.map).unwrap());
         assert_eq!(Inspect::Relationships.json(&view).unwrap(),serde_json::to_value(&view.relationships).unwrap());
         let kind=view.beliefs[0].fact.kind;
         let of_kind=Inspect::Beliefs(Some(kind)).json(&view).unwrap();
