@@ -762,7 +762,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     }
     if group_follower(view) && !acts.contains(&Act::LeaveParty) {
         // Someone who follows still sees to themself in passing; where they go is the leader's to say.
-        let _ = super::life::upkeep(view, content, &mut acts);
+        let _ = super::life::upkeep(view, content, &mut acts, false);
         return finish_decision(view, content, acts, Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, capture, false);
     }
     if emergency(view, content) || needs_rest {
@@ -795,7 +795,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     }
     if let Some(action) = tend_body(view, content) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(action) = maintain_weapon(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
-    if let Some(action) = super::life::upkeep(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
+    if let Some(action) = super::life::upkeep(view, content, &mut acts, true) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(quest) = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest))
         .filter_map(|quest| route(view, content, quest.location).map(|(_, minutes)| (minutes, quest.quest, quest.location))).min() {
         if quest.2 == view.me.location {

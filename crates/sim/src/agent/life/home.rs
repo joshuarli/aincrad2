@@ -1,24 +1,25 @@
-//! What a home would have a person do now: where they sleep, which door they take and
-//! when they give it up, who they ask in, who it all goes to, and what they keep there.
+//! What a home would have a person do now: where they sleep and when they go to bed,
+//! which door they take and when they give it up, who they ask in, who it all goes to,
+//! and what they keep there.
 
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_base::Lodging;
 use a2_content::runtime::{FactName, SkillName, TraitName};
+use a2_content::stats::Stat;
 use a2_content::{Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind};
 use a2_protocol::{Act, Action, Bundle, DwellingQuote, Good, HomeStatus, Proposal};
-use super::Candidate;
+use super::{hours, means, outweighs, until_morning, Candidate, Hours};
 use crate::agent::actions::uncommitted_col;
-use crate::agent::{belief, trait_value, Deliberation};
+use crate::agent::{belief, group_follower, leads_company, route, safe_town, trait_value, Deliberation};
 use crate::view::AgentView;
 
-/// How much each thing a home asks for matters beside the others it could ask for in
-/// the same moment. The order is the whole of it: keeping a roof comes before bettering
-/// one, and both before tidying up.
+/// How much each thing a home asks for in passing matters beside the others it could
+/// ask for in the same moment. The order is the whole of it: keeping a roof comes before
+/// bettering one, and both before tidying up.
 const LEAVE:i32=70;
 const DOOR:i32=60;
 const BEQUEST:i32=55;
-const BED:i32=50;
 const ARM:i32=45;
 const FURNISH:i32=40;
 const CHEST:i32=35;
@@ -39,14 +40,16 @@ const fn craft_of(feature:DwellingFeature)->Option<SkillName> {
     }
 }
 
-/// Where the person would lie down away from a home: out of doors when they cannot pay
-/// for a bunk, a room of the inn when their purse covers the pack's count of nights in
-/// one, a bunk otherwise. Away from any inn they keep the choice they had.
+/// Where the person would lie down away from a home: out of doors when paying for a
+/// bunk would leave them nothing to eat on, a room of the inn when their purse covers
+/// the pack's count of nights in one, a bunk otherwise. Away from any inn they keep the
+/// choice they had.
 pub(in crate::agent) fn lodging(view:&AgentView<'_>,content:&Content)->Lodging {
     let beds=&view.here.life.housing.beds;
     let fee=|bed:Lodging|beds.iter().find(|quote|quote.bed==bed).map(|quote|quote.fee);
     let (Some(bunk),Some(room))=(fee(Lodging::Bunk),fee(Lodging::Room)) else {return view.me.policy.lodging;};
-    if bunk>view.me.col {return Lodging::Rough;}
+    // Food comes before a bed: a day's plain meals are kept back from what a bunk is paid with.
+    if bunk>0&&u64::from(uncommitted_col(view))<u64::from(bunk)+u64::from(means(view,content).board) {return Lodging::Rough;}
     let nights=i64::from(content.household.room_nights);
     if nights>0&&room>0&&i64::from(uncommitted_col(view))>=i64::from(room)*nights {Lodging::Room} else {Lodging::Bunk}
 }
@@ -103,22 +106,78 @@ fn reckoned_weekly(view:&AgentView<'_>,content:&Content,quote:&DwellingQuote,fri
     quote.weekly.div_ceil(u32::try_from(company).expect("no more than its beds")+1)
 }
 
+/// How a night in a bed of some comfort would leave this person: 2 slept well, 1 neither
+/// well nor badly, 0 badly.
+fn night_in(view:&AgentView<'_>,content:&Content,comfort:u8)->u8 {
+    let rules=&content.household;
+    let need=view.stat(content,Stat::ComfortNeed,i32::from(rules.comfort_need));
+    if i32::from(comfort)>=need {2} else if i32::from(comfort)+i32::from(rules.badly_short)<=need {0} else {1}
+}
+/// How a night in the bed the person would lie down in tonight, away from any home,
+/// would leave them, on the same scale; a night out of doors is worse than any bed.
+fn night_now(view:&AgentView<'_>,content:&Content)->Option<u8> {
+    let bed=content.household.bed(lodging(view,content))?;
+    if bed.leaves.is_some() {None} else {Some(night_in(view,content,bed.comfort))}
+}
+
 /// The door the person would take of those open to them here: the one that suits them
-/// best among those their purse covers the pack's weeks of, and the cheapest of those.
-/// `than` is the home they have, which only something that suits them better, or as
-/// well and more comfortably, is worth leaving.
+/// best among those their purse covers, and the cheapest of those. Someone with no home
+/// takes no door they would sleep worse behind than in the bed they have, unless they
+/// are hard up and its week is cheaper than a week of that bed. One whose
+/// week costs no more than a week of the inn's bunks is covered once its first week and
+/// a day's meals are; a dearer one once the purse also covers the rest of the pack's
+/// weeks of what it costs beyond the bunks. `than` is the home they have, which only
+/// something that suits them better, or as well and more comfortably, is worth
+/// leaving, and only with the pack's weeks of its rent in hand.
 fn door<'a>(view:&'a AgentView<'_>,content:&Content,spare:u32,than:Option<&HomeStatus>)->Option<&'a DwellingQuote> {
     let quotes=&view.here.life.housing.dwellings;
     if !quotes.iter().any(|quote|quote.open&&quote.due<=spare) {return None;}
     let weeks=i64::from(content.household.reserve_weeks);
     let friends=friends(view);
-    let within=|quote:&&DwellingQuote|quote.open&&than.is_none_or(|home|home.dwelling!=quote.dwelling)&&i64::from(spare)>=i64::from(quote.due)+i64::from(reckoned_weekly(view,content,quote,&friends))*(weeks-i64::from(than.is_none())).max(0);
+    let purse=means(view,content);
+    let (bunks,slept)=(i64::from(purse.bed)*7,night_now(view,content));
+    let covered=|quote:&DwellingQuote|{
+        let weekly=i64::from(reckoned_weekly(view,content,quote,&friends));
+        if than.is_some() {i64::from(quote.due)+weekly*weeks} else {i64::from(quote.due)+i64::from(purse.board)+(weekly-bunks).max(0)*(weeks-1).max(0)}
+    };
+    // Someone hard up takes a worse night for a cheaper week: it is better than the ground they are headed for.
+    let cheaper=|quote:&DwellingQuote|purse.hard_up()&&i64::from(reckoned_weekly(view,content,quote,&friends))<bunks;
+    let within=|quote:&&DwellingQuote|quote.open&&than.is_none_or(|home|home.dwelling!=quote.dwelling)&&i64::from(spare)>=covered(quote)
+        &&(than.is_some()||cheaper(quote)||slept.is_none_or(|now|night_in(view,content,content.dwellings[quote.dwelling.index()].comfort)>=now));
     if !quotes.iter().any(|quote|within(&quote)) {return None;}
     let held=than.map(|home|{let def=&content.dwellings[home.dwelling.index()];(suits(view,content,def,&home.housemates,&friends),home.comfort)});
     quotes.iter().filter(within).map(|quote|(quote,&content.dwellings[quote.dwelling.index()]))
         .map(|(quote,def)|(quote,suits(view,content,def,&quote.tenants,&friends),def.comfort))
         .filter(|(_,suit,comfort)|held.is_none_or(|(now,had)|*suit>now||*suit==now&&*comfort>had))
         .min_by_key(|(quote,suit,_)|(std::cmp::Reverse(*suit),quote.weekly,quote.dwelling)).map(|(quote,..)|quote)
+}
+
+/// Going to bed. At night a person sleeps till morning, where they are if it is safe
+/// and otherwise in the nearest town they know: in their home, in the bed they would
+/// take at the inn if they can pay for it, or out of doors. Home is also where the
+/// tired go to bed by day, long before they would pay an inn to. A night's sleep
+/// matters what the pack says and more the more tired the person is; by day it is only
+/// the tiredness that asks. Either is weighed against what they meant to do. Someone
+/// who follows another sleeps when the one they follow does, and nobody mustered for a
+/// raid turns in on it.
+fn bed(view:&Deliberation,content:&Content)->Option<Candidate> {
+    let (rules,day)=(&content.household,&content.leisure.day);
+    if day.night_urge==0||group_follower(view)||view.me.raid.is_some()||!view.failures.is_empty() {return None;}
+    let tired=i32::try_from(mul_div(i64::from(day.night_urge),i64::from(view.me.fatigue),i64::from(content.tuning.fatigue_penalty_at.max(1)))).expect("tiredness fits");
+    let at_home=view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location);
+    let (score,minutes)=if hours(view,content)==Hours::Night {(i32::from(day.night_urge)+tired,until_morning(view,content))}
+        else if at_home&&!leads_company(view)&&view.me.party.is_none()&&view.me.fatigue>=rules.bedtime_fatigue&&view.me.fatigue>0 {(tired,u32::from(content.tuning.max_episode_minutes))}
+        else {return None;};
+    let asleep=u8::try_from(minutes.div_ceil(60).clamp(1,6)).expect("a rest is a few hours");
+    if !outweighs(view,content,score,u32::from(asleep)*60) {return None;}
+    if !content.locations[view.me.location.index()].safe {
+        let to=safe_town(view,content,false).and_then(|town|route(view,content,town))?.0;
+        return Some(Candidate {score,acts:Vec::new(),action:Some(Action::Travel {to})});
+    }
+    // Nobody asks for a bed they cannot pay for: the bed they would take is the one their purse allows.
+    let fee=if at_home {0} else {let bed=lodging(view,content);view.here.life.housing.beds.iter().find(|quote|quote.bed==bed).map(|quote|quote.fee).or(view.here.inn.as_ref().map(|quote|quote.fee))?};
+    if fee>view.me.col {return None;}
+    Some(Candidate {score,acts:Vec::new(),action:Some(Action::Rest {hours:asleep})})
 }
 
 pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
@@ -136,9 +195,12 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     }
     let Some(home)=view.me.home.as_deref() else {
         // A door is looked for in the town they last paid to sleep in, while that stay
-        // still stands: where their nights are spent is where a home is worth having.
+        // still stands, and in one where they would lie down out of doors tonight: where
+        // their nights are spent is where a home is worth having.
         let slept_here=view.here.inn.as_ref().is_some_and(|stay|stay.fee==0&&stay.minutes<content.tuning.inn_stay_minutes);
-        if slept_here && let Some(quote)=door(view,content,spare,None) {offered.push(passing(DOOR,vec![Act::Rent {dwelling:quote.dwelling}]));}
+        let sleeps_out=!housing.beds.is_empty()&&lodging(view,content)==Lodging::Rough;
+        if (slept_here||sleeps_out) && let Some(quote)=door(view,content,spare,None) {offered.push(passing(DOOR,vec![Act::Rent {dwelling:quote.dwelling}]));}
+        offered.extend(bed(view,content));
         return offered;
     };
     let def=&content.dwellings[home.dwelling.index()];
@@ -204,12 +266,8 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
                 offered.push(passing(ASK_IN,vec![Act::Propose {to,proposal:Proposal::Tenancy {dwelling:home.dwelling},via:None}]));
             }
         }
-        // Home is where the tired go to bed, long before they would pay an inn to.
-        if view.me.party.is_none()&&view.me.raid.is_none()&&(view.me.fatigue>=rules.bedtime_fatigue||view.me.hp<view.me.hp_max&&view.me.fatigue>0&&rules.bedtime_fatigue==0) {
-            let hours=u8::try_from(mul_div(i64::from(content.tuning.max_episode_minutes),1,60)).expect("rest hours fit").clamp(1,6);
-            offered.push(Candidate {score:BED,acts:Vec::new(),action:Some(Action::Rest {hours})});
-        }
     }
+    offered.extend(bed(view,content));
     // What is theirs goes to the friend they like best, if they like one well enough.
     if view.me.heir.is_none_or(|heir|believed_dead(view,content,heir)) {
         let best=view.relationships.iter().filter(|relation|relation.friend&&relation.affinity>=rules.heir_affinity&&!believed_dead(view,content,relation.player)).min_by_key(|relation|(std::cmp::Reverse(relation.affinity),relation.player)).map(|relation|relation.player);

@@ -438,7 +438,7 @@ pub(crate) fn can_announce_raid(view: &Deliberation, content: &Content, boss: Bo
 pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Selector) -> Option<LocationId> {
     match name {
         Selector::KnownArmorVendorLocation => armor_supply(view, content).map(|(location, _, _)| location),
-        Selector::FishingWater => life::water::fishing_water(view, content, false).map(|water| water.location),
+        Selector::FishingWater => life::water::working_water(view, content).map(|water| water.location),
         Selector::NamedFishWater => life::water::fishing_water(view, content, true).map(|water| water.location),
         Selector::UnsearchedPlace => life::water::unsearched_place(view, content),
         Selector::CatchBuyerLocation => life::water::catch_buyer_location(view, content),

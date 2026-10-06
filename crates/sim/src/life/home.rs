@@ -454,6 +454,8 @@ impl World {
             let mut actors=vec![tenant];actors.extend(others.iter().copied());
             let event=if missed>=limit {self.record(ChronicleName::Evicted,actors,location,None,None,i32::from(dwelling.0))} else {self.record(ChronicleName::RentMissed,actors,location,None,None,i32::from(dwelling.0))};
             for other in others {self.relation_effect(other,tenant,RelRuleName::CommitmentBroken,event,None);}
+            // A week's rent that could not be paid is a debt come due, and so is being put out for it.
+            self.strain(tenant,StressCause::Debt);
             if missed>=limit {self.leave(tenant,dwelling,true);}
         }
     }

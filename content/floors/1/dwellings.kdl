@@ -55,7 +55,7 @@ dwelling "The Tanner's Back Room" {
 dwelling "The Gatehouse Garret" {
     location "Town of Beginnings"
     rung "let-room"
-    rent-weekly 150
+    rent-weekly 50
     beds 1
     comfort 1
     furnish-slots 2
@@ -67,7 +67,7 @@ dwelling "The Church Dormitory" {
     location "Town of Beginnings"
     rung "let-room"
     rent-weekly 30
-    beds 6
+    beds 16
     comfort 1
     furnish-slots 2
     describe "The long upper room of the church in the Town of Beginnings: six cots in a row, one shared table, and a stove that someone always keeps lit. It is let for almost nothing to those who have nothing, and nobody in it eats alone."
@@ -77,7 +77,7 @@ dwelling "The Church Dormitory" {
 dwelling "Miller's Rest" {
     location "Tolbana"
     rung "lease"
-    rent-weekly 2000
+    rent-weekly 1600
     beds 4
     comfort 3
     feature "kitchen"
@@ -91,7 +91,7 @@ dwelling "Miller's Rest" {
 dwelling "The Chandler's Shop" {
     location "Tolbana"
     rung "lease"
-    rent-weekly 2400
+    rent-weekly 1200
     beds 3
     comfort 3
     feature "shopfront"
@@ -104,7 +104,7 @@ dwelling "The Chandler's Shop" {
 dwelling "The Old Forge" {
     location "Tolbana"
     rung "lease"
-    rent-weekly 1500
+    rent-weekly 800
     beds 2
     comfort 2
     feature "forge"

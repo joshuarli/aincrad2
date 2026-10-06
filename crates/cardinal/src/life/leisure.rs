@@ -13,14 +13,15 @@ const RULES:&str="rules";
 const fn props(name:&'static str,props:&'static [(&'static str,Is,bool)])->Field {opt(name,&[]).with(props)}
 const WHOLE:Is=Is::Whole;
 const LEISURE:&[Field]=&[many("strain",TW),many("daily",T).with(&[("cause",Is::Text,true)]),
-    opt("grief",T).with(&[("from",WHOLE,true),("days",WHOLE,true),("warmest",WHOLE,true)]),opt("homesick",T).with(&[("every-days",WHOLE,true),("from",WHOLE,true)]),
+    opt("grief",T).with(&[("from",WHOLE,true),("days",WHOLE,true),("warmest",WHOLE,true)]),opt("homesick",T).with(&[("first-day",WHOLE,false),("every-days",WHOLE,true),("from",WHOLE,true)]),
     opt("good-spirits",T).with(&[("below",WHOLE,true)]),opt("worn-down",T).with(&[("at",WHOLE,true)]),opt("broken",T).with(&[("at",WHOLE,true),("days",WHOLE,true)]),
     many("unfed",T),many("unrested",T),
     props("freshness",&[("per-repeat",WHOLE,true),("days",WHOLE,true),("floor",WHOLE,true)]),props("company",&[("from",WHOLE,true),("bonus",WHOLE,true)]),
     props("comfort",&[("step",WHOLE,true),("town",WHOLE,true)]),opt("feast-bonus",W),opt("practice-per-hour",W),props("daylight",&[("from",WHOLE,true),("to",WHOLE,true)]),
     props("weather",&[("clear-eases",WHOLE,true),("rain-indoors",WHOLE,true),("fog-danger",WHOLE,true)]),opt("lifestyle-fade-days",W),
     props("seek",&[("relax-from",WHOLE,true),("urge-per-stress",WHOLE,true),("evening-from",WHOLE,true),("evening-urge",WHOLE,true),("hours",WHOLE,true),("daily-minutes",WHOLE,true),("travel-from",WHOLE,true),("walk-minutes",WHOLE,true)]),
-    props("outing",&[("notice-minutes",WHOLE,true),("window-minutes",WHOLE,true)]),opt("spar-below",W),opt("returns-days",W)];
+    props("outing",&[("notice-minutes",WHOLE,true),("window-minutes",WHOLE,true)]),opt("spar-below",W),opt("returns-days",W),
+    props("day",&[("wake",WHOLE,true),("night-from",WHOLE,true),("late-per-level",WHOLE,true),("night-urge",WHOLE,true),("work-urge",WHOLE,true),("keep-days",WHOLE,true),("meals",WHOLE,true)])];
 const PASTIME_TASTE:&[Field]=&[many("liked-by-temperament",T).with(&[("end",Is::Text,true),("amount",WHOLE,true)]),many("wants",T),opt("outdoors",F),opt("rests",F),opt("feast",F),opt("min-age",W)];
 const LIFESTYLE:&[Field]=&[opt("pastime",T),opt("event",T),req("counts",T),req("first",W),req("each",W),opt("fades",F),opt("lost-by",T)];
 
@@ -41,7 +42,7 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
             pack.leisure=LeisureDef {strain,
                 daily:d.all("daily").map(|node|Ok((d.condition(value(node,0))?,cause(node.prop("cause").and_then(|value|value.as_string()).expect(CHECKED))?))).collect::<Result<_>>()?,
                 grief:d.one("grief").map(|node|->Result<GriefDef> {Ok(GriefDef {condition:d.condition(value(node,0))?,from:d.need(node,"from")?,days:d.need(node,"days")?,warmest:d.need(node,"warmest")?})}).transpose()?,
-                homesick:d.one("homesick").map(|node|->Result<HomesickDef> {Ok(HomesickDef {condition:d.condition(value(node,0))?,every_days:d.need(node,"every-days")?,from:d.need(node,"from")?})}).transpose()?,
+                homesick:d.one("homesick").map(|node|->Result<HomesickDef> {let every_days=d.need(node,"every-days")?;Ok(HomesickDef {condition:d.condition(value(node,0))?,first_day:if node.prop("first-day").is_some() {d.need(node,"first-day")?} else {every_days},every_days,from:d.need(node,"from")?})}).transpose()?,
                 good_spirits:state("good-spirits","below",false)?,worn_down:state("worn-down","at",false)?,broken:state("broken","at",true)?,unfed:conditions("unfed")?,unrested:conditions("unrested")?,
                 stale_per_repeat:own("freshness","per-repeat")?,fresh_days:d.one("freshness").map_or(Ok(0),|node|d.need(node,"days"))?,stale_floor:own("freshness","floor")?,
                 company_from:d.one("company").map_or(Ok(0),|node|d.need(node,"from"))?,company_bonus:own("company","bonus")?,comfort_step:own("comfort","step")?,town_comfort:d.one("comfort").map_or(Ok(0),|node|d.need(node,"town"))?,
@@ -49,7 +50,9 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
                 clear_eases:own("weather","clear-eases")?,rain_indoors:own("weather","rain-indoors")?,fog_danger:own("weather","fog-danger")?,lifestyle_fade_days:d.opt_whole("lifestyle-fade-days")?.unwrap_or(0),
                 relax_from:own("seek","relax-from")?,urge_per_stress:own("seek","urge-per-stress")?,evening_from:own("seek","evening-from")?,evening_urge:own("seek","evening-urge")?,
                 session_hours:d.one("seek").map_or(Ok(0),|node|d.need(node,"hours"))?,daily_minutes:own("seek","daily-minutes")?,travel_from:own("seek","travel-from")?,walk_minutes:own("seek","walk-minutes")?,
-                outing_notice_minutes:own("outing","notice-minutes")?,outing_window_minutes:own("outing","window-minutes")?,spar_below:d.opt_whole("spar-below")?.unwrap_or(0),returns_days:d.opt_whole("returns-days")?.unwrap_or(0)};
+                outing_notice_minutes:own("outing","notice-minutes")?,outing_window_minutes:own("outing","window-minutes")?,spar_below:d.opt_whole("spar-below")?.unwrap_or(0),returns_days:d.opt_whole("returns-days")?.unwrap_or(0),
+                day:DayDef {wake:own("day","wake")?,night_from:own("day","night-from")?,late_per_level:own("day","late-per-level")?,night_urge:own("day","night-urge")?,work_urge:own("day","work-urge")?,
+                    keep_days:d.one("day").map_or(Ok(0),|node|d.need(node,"keep-days"))?,meals_a_day:d.one("day").map_or(Ok(0),|node|d.need(node,"meals"))?}};
         }
         "pastime-taste"=>{
             let temperament=d.all("liked-by-temperament").map(|node|{

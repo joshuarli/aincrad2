@@ -244,6 +244,19 @@ fn rent_falls_due_each_week_and_a_second_missed_week_is_eviction() {
 }
 
 #[test]
+fn a_missed_week_and_being_put_out_each_weigh_as_a_debt_come_due() {
+    let mut fixture=fixture();
+    fixture.content.leisure.strain=vec![(a2_content::stats::StressCause::Debt,10)];
+    let mut world=world(&fixture);
+    fund(&mut world,A,420);
+    world.rent(A,LOFT).unwrap();
+    on_day(&mut world,7);
+    assert_eq!((world.players[0].stress,told(&world,"rent-missed").len()),(10,1));
+    on_day(&mut world,14);
+    assert_eq!((world.players[0].stress,world.players[0].home.dwelling,told(&world,"evicted").len()),(20,None,1));
+}
+
+#[test]
 fn a_share_of_one_rent_left_unpaid_is_remembered_by_those_who_share_it() {
     let fixture=fixture();let mut world=world(&fixture);
     fund(&mut world,A,3_000);fund(&mut world,B,450);

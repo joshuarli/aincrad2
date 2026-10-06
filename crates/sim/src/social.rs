@@ -499,9 +499,16 @@ impl World {
         // Final-grace attendance precedes no-show penalties even when the
         // deadline event was queued before the formation event at this time.
         if matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
-        if matches!(self.commitments[id.index()].proposal,Proposal::Outing {..}|Proposal::Spar {..}) {self.leisure_deadline(id);}
         let c=self.commitments[id.index()].clone();
         if c.phase!=CPhase::Open{return;}
+        // An agreement to be somewhere together: whoever is there when its time runs out
+        // came. Someone who came did not fail to show, whatever else failed: with the
+        // other elsewhere they kept their word to be there, and nothing else they owed
+        // there could be asked of them. An agreement nobody came to lapses, and nobody is
+        // wronged by it; so does one both came to that still could not be done.
+        let meeting=c.location.filter(|_|c.obligations.iter().any(|o|matches!(o.duty,Duty::BePresent))&&!matches!(c.proposal,Proposal::RaidSignup {..}));
+        let came:Vec<bool>=c.obligations.iter().map(|o|meeting.is_some_and(|at|{let who=&self.players[o.who.index()];who.is_alive()&&who.body.location==at})).collect();
+        let (anyone,everyone)=(came.contains(&true),!came.contains(&false));
         for (i,o) in c.obligations.iter().enumerate() {
             if o.status!=OStatus::Pending {continue;}
             let other=if o.who==c.created_by {c.recipient}else{c.created_by};
@@ -509,7 +516,11 @@ impl World {
                 // What was never lent is not owed back.
                 ||matches!(c.proposal,Proposal::Loan {..})&&i==1&&c.obligations[0].status!=OStatus::Met;
             let status=if dependency_void||!self.players[o.who.index()].is_alive()||!self.players[other.index()].is_alive(){OStatus::Void}else{
-                let reason=match &o.duty {Duty::Pay(n) if self.players[o.who.index()].wallet<*n=>BreakReason::InsufficientCol,Duty::Give(bundle) if self.validate_bundle(o.who,bundle).is_err()||!self.bundle_fits(other,bundle,match &c.proposal {Proposal::Exchange {give,want,..}=>Some(if o.who==c.created_by{want}else{give}),_=>None})=>BreakReason::GoodsUnavailable,_=>BreakReason::NoShow};OStatus::Broken(reason)
+                let reason=match &o.duty {Duty::Pay(n) if self.players[o.who.index()].wallet<*n=>BreakReason::InsufficientCol,Duty::Give(bundle) if self.validate_bundle(o.who,bundle).is_err()||!self.bundle_fits(other,bundle,match &c.proposal {Proposal::Exchange {give,want,..}=>Some(if o.who==c.created_by{want}else{give}),_=>None})=>BreakReason::GoodsUnavailable,_=>BreakReason::NoShow};
+                if meeting.is_none()||reason!=BreakReason::NoShow {OStatus::Broken(reason)}
+                else if !anyone {OStatus::Void}
+                else if !came[i] {OStatus::Broken(reason)}
+                else if matches!(o.duty,Duty::BePresent)&&!everyone {OStatus::Met} else {OStatus::Void}
             };
             self.terminal_obligation(id,i,status);
         }

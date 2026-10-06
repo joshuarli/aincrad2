@@ -116,7 +116,11 @@ impl World {
         Ok(u32::from(hours)*60)
     }
     /// Works the line for the time spent: a draw for each whole hour, for everyone of the
-    /// company who could fish this water, and the ease and small tiredness of the time.
+    /// company who could fish this water, and the small tiredness of the time. The time is
+    /// the pastime that needs a water, had as any pastime is: it eases by how this person
+    /// takes to it, how fresh it is to them and who is by them, and it is remembered and
+    /// counted toward the way of life it earns. It is not counted as leisure taken: for
+    /// some it is the day's work.
     pub(crate) fn complete_fish(&mut self,id:PlayerId,water:WaterId,minutes:u32)->Result<(),Failure> {
         self.start_fish(id,water,1)?;
         let (episode,started)=self.players[id.index()].activity.as_ref().map(|activity|(activity.id,activity.started)).expect("an episode that ends was under way");
@@ -130,11 +134,9 @@ impl World {
             // What a bout taught is known when it is over, and counted once: an hour's gain alone is too small to count against what is already known.
             self.grow_skill(member,SkillName::Fishing,u16::try_from(u32::from(content.angling.skill_gain)*hours).expect("a bout's gain fits"));
             self.fatigue(member,minutes,tiring);
-            // An hour by the water is rest, by as much as this person takes to it.
             if let Some(pastime)=pastime {
-                let eased=mul_div(i64::from(minutes)*i64::from(pastime.eases_per_hour),self.rate(member,Stat::Enjoys(pastime.id)),60_000);
-                let nerves=&mut self.players[member.index()].stress;
-                *nerves=nerves.saturating_sub(u16::try_from(eased.min(i64::from(u16::MAX))).expect("ease fits"));
+                let with=self.company_at(member,pastime.id,started);
+                self.had(member,pastime,minutes,0,with,false);
             }
         }
         Ok(())
@@ -570,6 +572,33 @@ mod tests {
         world.players[ME.index()].stress=40;world.players[ME.index()].sheet.traits.push((TraitId(0),1));
         fish(&mut world,ME,BANK,2).unwrap();
         assert_eq!(world.players[ME.index()].stress,16,"half again as much: twelve an hour");
+    }
+
+    #[test]
+    fn a_line_in_the_water_is_the_fishing_pastime_had_remembered_and_counted() {
+        let mut content=pack();
+        content.leisure.stale_per_repeat=500;content.leisure.fresh_days=3;content.leisure.stale_floor=500;content.leisure.company_from=300;content.leisure.company_bonus=500;
+        content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Angler".into()],..TraitDef::axis(TraitId(0),"angler")});
+        content.lifestyles.push(LifestyleDef {earns:TraitId(0),source:LifestyleSource::Pastime(PastimeId(0)),unit:LifestyleUnit::Hours,first:3,each:3,fades:false,lost_by:None});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:"{actors}".into()});
+        let mut world=world_of(&content);
+        world.players[ME.index()].stress=60;
+        fish(&mut world,ME,BANK,2).unwrap();
+        let me=&world.players[ME.index()];
+        assert_eq!((me.stress,me.leisure.recent.len(),me.leisure.minutes,me.leisure.level(TraitId(0))),(44,1,(0,0),0),"eight an hour, remembered as the pastime; it may have been a day's work, and is none of the day's leisure");
+        fish(&mut world,ME,BANK,2).unwrap();
+        let me=&world.players[ME.index()];
+        assert_eq!((me.stress,me.leisure.level(TraitId(0))),(36,1),"a second bout the same day is half as fresh, and four hours by the water are an angler's");
+        assert_eq!(events(&world,"lifestyle-earned"),1);
+        // Someone warm fishing the same bank is company.
+        world.players[OTHER.index()].stress=60;
+        world.players[OTHER.index()].relations.push(Relationship {to:ME,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new()});
+        fish(&mut world,ME,BANK,1).unwrap();
+        fish(&mut world,OTHER,BANK,1).unwrap();
+        assert_eq!(world.players[OTHER.index()].stress,48,"eight an hour and half again for the company");
+        // The line is worked with its own verb: nobody idles a session by the water without one.
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:Action::Relax {pastime:PastimeId(0),hours:1}}).action_failure,Some(Failure::NotAllowedHere));
+        world.validate_invariants().unwrap();
     }
 
     #[test]

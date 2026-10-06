@@ -538,14 +538,27 @@ definition!(
     /// there can be (the cause's own amount is for a tie only just warm enough).
     GriefDef { condition:ConditionId, from:i16, days:u8, warmest:u16 });
 definition!(
-    /// Homesickness: its condition, how many days pass between its returns, and the
-    /// longing from which a person feels it.
-    HomesickDef { condition:ConditionId, every_days:u16, from:u16 });
+    /// Homesickness: its condition, the day of the world it first comes on, how many days
+    /// pass between its returns, and the longing from which a person feels it.
+    HomesickDef { condition:ConditionId, first_day:u16, every_days:u16, from:u16 });
 definition!(
     /// A mood stress brings on: its condition and the stress it comes at. In good spirits
     /// comes below its level and the others at or above theirs; `days` is how long a
     /// broken nerve keeps a person in town.
     NerveStateDef { condition:ConditionId, at:u16, days:u8 });
+definition!(
+    /// The shape of a day and of a purse, for someone deciding what to do with the hour
+    /// they are in. The working day ends at the rules' `evening_from` and the night runs
+    /// from `night_from` to `wake`, minutes of the day; each level a person leans toward
+    /// the driven end of ambition moves their evening and their bedtime `late_per_level`
+    /// minutes later, and each toward the easygoing end as much earlier. A night's sleep
+    /// matters `night_urge` on the scale plans are weighed on, and more by how tired the
+    /// person is; earning their keep matters `work_urge` to someone whose plan earns
+    /// nothing and whose purse is short. A purse is short when it does not cover
+    /// `keep_days` of bed and `meals_a_day` plain meals; only what is beyond that is
+    /// spent on comfort. A pack with no night has no day shape.
+    #[derive(Default)]
+    DayDef { wake:u16, night_from:u16, late_per_level:u16, night_urge:u16, work_urge:u16, keep_days:u8, meals_a_day:u8 });
 definition!(
     /// The rules of nerve and leisure. All of it is zero and empty in a kernel pack, which
     /// then has no stress but a fight's and no pastimes.
@@ -583,7 +596,7 @@ definition!(
     stale_per_repeat:u16, fresh_days:u8, stale_floor:u16, company_from:i16, company_bonus:u16, comfort_step:u16, town_comfort:u8, feast_bonus:u16, practice_per_hour:u16,
     daylight:(u16,u16), clear_eases:u16, rain_indoors:u16, fog_danger:u16, lifestyle_fade_days:u16,
     relax_from:u16, urge_per_stress:u16, evening_from:u16, evening_urge:u16, session_hours:u8, daily_minutes:u16, travel_from:u16, walk_minutes:u16,
-    outing_notice_minutes:u16, outing_window_minutes:u16, spar_below:u16, returns_days:u8 });
+    outing_notice_minutes:u16, outing_window_minutes:u16, spar_below:u16, returns_days:u8, day:DayDef });
 impl LeisureDef {
     /// What `cause` puts on someone before their own stats scale it; nothing for a cause the pack does not weigh.
     pub fn strain_of(&self,cause:crate::stats::StressCause)->u16 { self.strain.iter().find(|(known,_)|*known==cause).map_or(0,|(_,amount)|*amount) }

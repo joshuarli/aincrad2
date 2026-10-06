@@ -1,39 +1,40 @@
 pack "world"
 
 // Imported from content cards.
-// The days of the year people keep.
+// The days of the year people keep, counted from the day the world began: a fortnight
+// before midwinter, so that the first feast falls inside the first floor's weeks.
 
 feast-day "midwinter" {
     title "Midwinter"
-    day-of-year 45
+    day-of-year 14
     describe "The shortest day. At home it fell beside Christmas, and people who never cared for either find they want a lit room and a cake that night."
     served "Midwinter Cream Cake"
 }
 
 feast-day "turn-of-the-year" {
     title "The Turn of the Year"
-    day-of-year 56
+    day-of-year 25
     describe "The first morning of the year. Taverns open early, the mallets come out for the rice, and everyone counts aloud how long they have been here."
     served "Rice Cake Soup"
 }
 
 feast-day "first-day-of-spring" {
     title "The First Day of Spring"
-    day-of-year 135
+    day-of-year 104
     describe "The day the fields are declared green whether or not they are. People carry food outside and sit under whichever tree is nearest to flowering."
     served "Three-Colour Dumplings"
 }
 
 feast-day "midsummer" {
     title "Midsummer"
-    day-of-year 227
+    day-of-year 196
     describe "The longest day, hot and slow. Nobody goes far; taverns stand jugs of barley tea in their wells and sell it till dark."
     served "Chilled Barley Tea"
 }
 
 feast-day "harvest-day" {
     title "Harvest Day"
-    day-of-year 321
+    day-of-year 290
     describe "The day the grain is reckoned in. The farms the game runs bring in a harvest no player planted, and the towns eat red rice for it anyway."
     served "Red Bean Rice"
 }
