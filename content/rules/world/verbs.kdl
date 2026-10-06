@@ -342,3 +342,125 @@ verb "battle-move" {
     learns 
     chronicle 
 }
+
+// Daily life. Each of these is refused until the part of the world it belongs to is built.
+verb "make" {
+    kind "action"
+    resolver "make"
+    describe "Make what a recipe you know makes, at a station for its craft."
+    min-minutes 1
+    max-minutes 600
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "fish" {
+    kind "action"
+    resolver "fish"
+    describe "Fish a water of the place you are in for some hours."
+    min-minutes 60
+    max-minutes 360
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "relax" {
+    kind "action"
+    resolver "relax"
+    describe "Spend some hours at a pastime, to ease."
+    min-minutes 60
+    max-minutes 360
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "consume" {
+    kind "act"
+    resolver "consume"
+    describe "Eat or drink one serving of something in your pantry."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "rent" {
+    kind "act"
+    resolver "rent"
+    describe "Take a dwelling of the place you are in as your home."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "move-out" {
+    kind "act"
+    resolver "move-out"
+    describe "Give up your home."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "furnish" {
+    kind "act"
+    resolver "furnish"
+    describe "Put a furnishing you hold into your home."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "stow" {
+    kind "act"
+    resolver "stow"
+    describe "Leave goods in your home's store."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "take" {
+    kind "act"
+    resolver "take"
+    describe "Take goods out of your home's store."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "name-heir" {
+    kind "act"
+    resolver "name-heir"
+    describe "Say who your home and what is in it go to, or that they go to nobody."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}
+
+verb "collect" {
+    kind "act"
+    resolver "collect"
+    describe "Take what a finished batch of yours has made."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns 
+    chronicle 
+}

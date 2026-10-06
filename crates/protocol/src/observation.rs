@@ -1,7 +1,7 @@
 //! Subjective information available to a player at a decision point.
 
 use a2_base::ids::*;
-use a2_base::{Condition, FixedVec, Permille, SimTime};
+use a2_base::{Condition, FixedVec, Permille, SimTime, Weather};
 use serde::{Deserialize, Serialize};
 
 use crate::turn::{Act, Action, FactRef, Failure, Policy, Proposal, Window};
@@ -49,6 +49,28 @@ contract! {
     }
 
     pub struct SkillStatus { pub slot: u8, pub skill: SkillId, pub proficiency: Permille }
+
+    /// What the person has to make things with: bulk by stock and made parts by part, each
+    /// in the order of its list, and the recipes they know, ascending.
+    #[derive(Default)]
+    pub struct MakingStatus { pub stocks: [u16; 5], pub parts: [u8; 5], pub recipes: Vec<RecipeId> }
+
+    /// Made or caught things of one kind and one grade (1..=5).
+    pub struct Graded { pub kind: ItemKindId, pub grade: u8, pub qty: u16 }
+
+    /// What the person has to eat and drink, ascending by kind and then grade.
+    #[derive(Default)]
+    pub struct LarderStatus { pub pantry: Vec<Graded> }
+
+    /// Where the person lives, who with, and the last day the rent is paid for.
+    pub struct HomeStatus { pub dwelling: DwellingId, pub housemates: Vec<PlayerId>, pub paid_through_day: u32 }
+
+    /// What the person's leisure has been.
+    #[derive(Default)]
+    pub struct LeisureStatus {}
+
+    /// What daily life finds at a place.
+    pub struct LocalLife { pub weather: Weather }
 
     /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
     pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }
@@ -119,6 +141,12 @@ contract! {
         pub party: Option<PartyStatus>,
         pub raid: Option<RaidStatus>,
         pub policy: Policy,
+        pub making: MakingStatus,
+        pub larder: LarderStatus,
+        pub home: Option<HomeStatus>,
+        /// Who the home and what is in it go to.
+        pub heir: Option<PlayerId>,
+        pub leisure: LeisureStatus,
     }
 
     pub struct TraitStatus { pub kind: TraitId, pub value: Permille }
@@ -294,6 +322,7 @@ contract! {
         pub quest_givers: Vec<QuestStatus>,
         pub landmarks: Vec<String>,
         pub routes: Vec<RouteStatus>,
+        pub life: LocalLife,
     }
 
     #[serde(rename_all = "kebab-case")]

@@ -112,6 +112,19 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             let service=match arg(2,"service")?{"repair"=>NpcService::Repair,"upgrade"=>NpcService::Upgrade{plus:number(arg(4,"plus")?,"plus")?},_=>return Err("service must repair or upgrade".into())};
             Command::Act(Act::NpcService{vendor,service,item})
         }
+        "make"=>Command::Action(Action::Make{recipe:RecipeId(number(arg(1,"recipe ID")?,"recipe ID")?),item:words.get(2).map(|value|number(value,"item ID").map(ItemId)).transpose()?,commission:words.get(3).map(|value|number(value,"commission ID").map(CommitmentId)).transpose()?}),
+        "fish"=>Command::Action(Action::Fish{water:WaterId(number(arg(1,"water ID")?,"water ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
+        "relax"=>Command::Action(Action::Relax{pastime:PastimeId(number(arg(1,"pastime ID")?,"pastime ID")?),hours:number(arg(2,"hours")?.trim_end_matches('h'),"hours")?}),
+        "consume"=>Command::Act(Act::Consume{kind:item_kind(content,arg(1,"kind")?)?,grade:number(arg(2,"grade")?,"grade")?}),
+        "rent"=>Command::Act(Act::Rent{dwelling:DwellingId(number(arg(1,"dwelling ID")?,"dwelling ID")?)}),
+        "move-out"=>Command::Act(Act::MoveOut),
+        "furnish"=>Command::Act(Act::Furnish{item:ItemId(number(arg(1,"item ID")?,"item ID")?)}),
+        "stow"|"take"=>{
+            let goods=serde_json::from_str(json_tail(1)?)?;
+            Command::Act(if command=="stow"{Act::Stow{goods}}else{Act::Take{goods}})
+        }
+        "name-heir"=>Command::Act(Act::NameHeir{heir:words.get(1).map(|value|player(view,world,value)).transpose()?}),
+        "collect"=>Command::Act(Act::Collect{batch:number(arg(1,"batch")?,"batch")?}),
         "announce-raid"=>Command::Act(Act::AnnounceRaid{boss:BossId(number(arg(1,"boss ID")?,"boss ID")?),at:location(content,arg(2,"meeting location")?)?,window:Window{start:crate::parse_time(arg(3,"window start")?)?,end:crate::parse_time(arg(4,"window end")?)?}}),
         _=>return Err(format!("unknown command {command}; use help or a complete Turn JSON object").into()),
     })

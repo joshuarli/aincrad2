@@ -64,6 +64,14 @@ define_id!(BackgroundId(u16));
 define_id!(WeaponTypeId(u16));
 define_id!(ComfortFoodId(u16));
 define_id!(CastId(u16));
+define_id!(WaterId(u16));
+define_id!(RecipeId(u16));
+define_id!(ChestId(u16));
+define_id!(DwellingId(u16));
+define_id!(VistaId(u16));
+define_id!(FeastDayId(u16));
+define_id!(ErrandId(u16));
+define_id!(PastimeId(u16));
 
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));

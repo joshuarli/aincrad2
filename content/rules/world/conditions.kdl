@@ -106,7 +106,7 @@ condition "jittery" {
     lasts-minutes 180
     modifier stat="agility" kind="flat" amount=-1
     modifier stat="speed:smithing" kind="scale" amount=-20
-    // speed:carpentry (scale -20) is left out: the world has no carpentry skill yet
+    modifier stat="speed:carpentry" kind="scale" amount=-20
     in-a-fight "Fast corrections and fine timing are less reliable until the tremor passes."
 }
 

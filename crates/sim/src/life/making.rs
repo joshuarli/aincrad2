@@ -1,0 +1,134 @@
+//! Making: what a person has to make things from and knows how to make, the chests that
+//! hold what nobody can make, and what stands somewhere until it is ready.
+
+use a2_base::ids::*;
+use a2_base::{Part, SimTime, Stock};
+use a2_content::Content;
+use a2_protocol::{Failure, MakingStatus, Window};
+use serde::{Deserialize, Serialize};
+use crate::state::Player;
+use crate::World;
+
+/// Bulk holdings by stock and made parts by part, each indexed as its list is, and the
+/// recipes known, ascending.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId> }
+impl Making {
+    pub(crate) fn backing(&self)->u64 {
+        let Making {stocks:_,parts:_,recipes}=self;
+        crate::memory::vec_backing(recipes)
+    }
+}
+/// A chest is opened once in a world, by whoever found it.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct ChestState { pub opened_by:Option<PlayerId> }
+/// Something made that stands until `ready`: whose it is, by which recipe, where it
+/// stands and how good it will be.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Batch { pub owner:PlayerId, pub recipe:RecipeId, pub at:LocationId, pub grade:u8, pub ready:SimTime }
+
+/// Every chest the pack has, unopened.
+pub(crate) fn chests(content:&Content)->Vec<ChestState> {vec![ChestState::default();content.chests.len()]}
+pub(crate) fn chests_backing(chests:&Vec<ChestState>)->u64 {crate::memory::vec_backing(chests)}
+pub(crate) fn batches_backing(batches:&Vec<Batch>)->u64 {crate::memory::vec_backing(batches)}
+
+impl World {
+    /// Adds to what someone holds of a stock. Refused whole if the holding would not fit.
+    pub fn add_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->Result<(),Failure> {
+        let held=&mut self.players[id.index()].making.stocks[stock.index()];
+        *held=held.checked_add(amount).ok_or(Failure::InvalidParams)?;
+        Ok(())
+    }
+    /// Takes from what someone holds of a stock, or nothing if they are short.
+    pub fn spend_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->Result<(),Failure> {
+        let held=&mut self.players[id.index()].making.stocks[stock.index()];
+        *held=held.checked_sub(amount).ok_or(Failure::MissingItems)?;
+        Ok(())
+    }
+    pub fn add_parts(&mut self,id:PlayerId,part:Part,qty:u8)->Result<(),Failure> {
+        let held=&mut self.players[id.index()].making.parts[part.index()];
+        *held=held.checked_add(qty).ok_or(Failure::InvalidParams)?;
+        Ok(())
+    }
+    pub fn take_parts(&mut self,id:PlayerId,part:Part,qty:u8)->Result<(),Failure> {
+        let held=&mut self.players[id.index()].making.parts[part.index()];
+        *held=held.checked_sub(qty).ok_or(Failure::MissingItems)?;
+        Ok(())
+    }
+    pub fn knows_recipe(&self,id:PlayerId,recipe:RecipeId)->bool {self.players[id.index()].making.recipes.binary_search(&recipe).is_ok()}
+    /// Teaches someone a recipe of the pack. Says whether it was new to them.
+    pub fn learn_recipe(&mut self,id:PlayerId,recipe:RecipeId)->bool {
+        assert!(recipe.index()<self.content.recipes.len(),"a recipe that is learned is one the pack has");
+        let known=&mut self.players[id.index()].making.recipes;
+        match known.binary_search(&recipe) {Ok(_)=>false,Err(at)=>{known.insert(at,recipe);true}}
+    }
+    pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
+        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone()}
+    }
+    pub(crate) fn day_making(&mut self) {}
+    pub(crate) fn spawn_making(&mut self,_player:PlayerId) {}
+    pub(crate) fn death_making(&mut self,_dead:PlayerId) {}
+    /// The chests a search of the place may find.
+    pub(crate) fn explore_making(&mut self,_player:PlayerId,_location:LocationId,_episode:EpisodeId) {}
+    pub(crate) fn validate_making(&self)->Result<(),String> {
+        for player in &self.players {
+            let known=&player.making.recipes;
+            if known.windows(2).any(|pair|pair[0]>=pair[1])||known.iter().any(|recipe|recipe.index()>=self.content.recipes.len()) {return Err("known recipes violated".into());}
+        }
+        if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
+        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)) {return Err("batch state violated".into());}
+        Ok(())
+    }
+    /// Checks that `id` can begin making now and says how many minutes it takes.
+    pub(crate) fn start_make(&self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<u32,Failure> {Err(Failure::NotAllowedHere)}
+    pub(crate) fn complete_make(&mut self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
+    pub(crate) fn collect(&mut self,_id:PlayerId,_batch:u32)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
+    pub(crate) fn propose_lesson(&mut self,_from:PlayerId,_to:PlayerId,_recipe:RecipeId,_fee:u32,_at:LocationId,_window:&Window)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn world()->World {World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),7)}
+
+    #[test]
+    fn a_stock_is_added_and_spent_whole_or_not_at_all() {
+        let mut world=world();let me=PlayerId(0);
+        assert_eq!(world.players[me.index()].making,Making::default(),"nobody starts with anything to make from");
+        world.add_stock(me,Stock::Metal,18).unwrap();world.add_stock(me,Stock::Hide,2).unwrap();
+        assert_eq!(world.spend_stock(me,Stock::Metal,19),Err(Failure::MissingItems));
+        assert_eq!(world.spend_stock(me,Stock::Wood,1),Err(Failure::MissingItems));
+        world.spend_stock(me,Stock::Metal,10).unwrap();
+        assert_eq!(world.players[me.index()].making.stocks,[2,8,0,0,0]);
+        assert_eq!(world.add_stock(me,Stock::Metal,u16::MAX),Err(Failure::InvalidParams));
+        assert_eq!(world.players[me.index()].making.stocks[Stock::Metal.index()],8,"a refusal changes nothing");
+        assert_eq!(world.players[1].making,Making::default());
+    }
+
+    #[test]
+    fn parts_are_added_and_taken_whole_or_not_at_all() {
+        let mut world=world();let me=PlayerId(0);
+        world.add_parts(me,Part::Fittings,3).unwrap();
+        assert_eq!(world.take_parts(me,Part::Fittings,4),Err(Failure::MissingItems));
+        assert_eq!(world.take_parts(me,Part::Haft,1),Err(Failure::MissingItems));
+        world.take_parts(me,Part::Fittings,2).unwrap();
+        assert_eq!(world.players[me.index()].making.parts,[0,0,1,0,0]);
+        assert_eq!(world.add_parts(me,Part::Fittings,u8::MAX),Err(Failure::InvalidParams));
+    }
+
+    #[test]
+    fn a_recipe_is_learned_once_and_kept_in_order() {
+        let mut world=world();let me=PlayerId(0);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        for id in 0..4 {content.recipes.push(a2_content::RecipeDef {id:RecipeId(id),name:format!("recipe-{id}"),craft:SkillId(0),station:a2_content::Station::Forge,tier:a2_content::ItemRarity::Common,makes:a2_content::Made::Part(Part::Haft),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});}
+        assert!(!world.knows_recipe(me,RecipeId(2)));
+        assert!(world.learn_recipe(me,RecipeId(2))&&world.learn_recipe(me,RecipeId(0))&&world.learn_recipe(me,RecipeId(3)));
+        assert!(!world.learn_recipe(me,RecipeId(2)),"it was not new");
+        assert_eq!(world.players[me.index()].making.recipes,[RecipeId(0),RecipeId(2),RecipeId(3)]);
+        assert!(world.knows_recipe(me,RecipeId(3))&&!world.knows_recipe(me,RecipeId(1))&&!world.knows_recipe(PlayerId(1),RecipeId(2)));
+        world.validate_making().unwrap();
+        world.players[me.index()].making.recipes.push(RecipeId(9));
+        assert_eq!(world.validate_making(),Err("known recipes violated".into()));
+    }
+}

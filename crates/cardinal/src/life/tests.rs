@@ -1,0 +1,193 @@
+use super::*;
+use crate::tests::Fixture;
+
+/// One of every kind, each naming the others and the shipped floor. The chest is
+/// declared after the book that comes from it and the pastime after the trait that
+/// enjoys it, so names resolve whatever the order.
+const LIFE:&str=include_str!("sample.kdl");
+
+fn declared(life:&str)->Fixture {let fixture=Fixture::new();std::fs::write(fixture.dir.join("life.kdl"),life).unwrap();fixture}
+
+#[test]
+fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
+    use a2_content::stats::{ModifierDef,ModifierKind,Stat};
+    let fixture=declared(LIFE);let pack=crate::compile(&fixture.dir).unwrap();
+    let item=|name:&str|pack.items.iter().find(|def|def.name==name).unwrap_or_else(||panic!("item {name}")).id;
+    let place=|name:&str|pack.locations.iter().find(|def|def.name==name).unwrap().id;
+    let skill=|name:&str|pack.skills.iter().find(|def|def.name==name).unwrap().id;
+    let condition=|name:&str|pack.conditions.iter().find(|def|def.name==name).unwrap().id;
+    let recipe=|name:&str|pack.recipes.iter().find(|def|def.name==name).unwrap();
+    let (pelt,fang,barley,grubs,perch,king,stew,ale,rod,bed,primer)=(item("Test Pelt"),item("Test Fang"),item("Test Barley"),item("Test Grubs"),item("Test Perch"),item("Test King"),item("Test Stew"),item("Test Ale"),item("Test Rod"),item("Test Bed"),item("Test Primer"));
+    assert_eq!([fang,barley,stew,ale,rod,primer,bed].map(|id|pack.items[id.index()].kind),[ItemKind::Key,ItemKind::Ingredient,ItemKind::Food,ItemKind::Drink,ItemKind::Tool,ItemKind::Book,ItemKind::Furnishing]);
+    assert_eq!(pack.materials,[MaterialDef {item:pelt,stock:Stock::Hide,worth:2}]);
+    let wolf=pack.monsters.iter().find(|def|def.name=="Hill Wolf").unwrap().id;
+    assert_eq!(pack.keys,[KeyDef {item:fang,describe:"A fang.".into(),from:Origin::Drop(wolf),harvest:Some(HarvestDef {part:"head".into(),state:HarvestState::Intact}),chance:Permille::new(80)}]);
+    assert_eq!(pack.ingredients,[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None),raw_risk:None,describe:"Barley.".into()},
+        IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field")),raw_risk:Some(condition("food-poisoned")),describe:"Grubs.".into()}]);
+    assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None,describe:"A perch.".into()},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into()),describe:"The king.".into()}]);
+    assert_eq!(pack.waters,[WaterDef {id:WaterId(0),name:"Test Mere".into(),location:place("West Field"),hidden:true,describe:"A mere.".into(),stock_per_day:160,named_fish:Some(king),catches:vec![
+        CatchDef {fish:perch,weight:980,min_proficiency:0,hours:None,weather:None,bait:None},CatchDef {fish:king,weight:20,min_proficiency:800,hours:Some((20,4)),weather:Some(Weather::Fog),bait:Some(grubs)}]}]);
+    assert_eq!(pack.recipes.iter().map(|def|(def.id,def.name.as_str())).collect::<Vec<_>>(),[(RecipeId(0),"test-make-haft"),(RecipeId(1),"test-cook-stew"),(RecipeId(2),"test-brew-ale"),(RecipeId(3),"test-make-rod")]);
+    assert_eq!(*recipe("test-make-haft"),RecipeDef {id:RecipeId(0),name:"test-make-haft".into(),craft:skill("carpentry"),station:Station::Bench,tier:ItemRarity::Common,makes:Made::Part(Part::Haft),quantity:2,difficulty:30,minutes:40,
+        fuel:vec![(Stock::Wood,4)],parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
+    let cooked=recipe("test-cook-stew");
+    assert_eq!((cooked.craft,cooked.station,cooked.tier,cooked.makes,cooked.servings),(skill("cooking"),Station::Kitchen,ItemRarity::Uncommon,Made::Item(stew),Some(6)));
+    assert_eq!(cooked.ingredients,[(IngredientNeed::Item(perch),2),(IngredientNeed::AnyOf(FoodGroup::Greens),1),(IngredientNeed::Item(barley),1)]);
+    let brewed=recipe("test-brew-ale");
+    assert_eq!((brewed.makes,brewed.quantity,brewed.batch_days,brewed.ages,brewed.needs_cask),(Made::Item(ale),4,4,true,true));
+    let made=recipe("test-make-rod");
+    assert_eq!((&made.fuel,&made.parts,&made.keys),(&vec![(Stock::Wood,30),(Stock::Fibre,8)],&vec![(Part::Fittings,1)],&vec![(fang,1)]));
+    let chowder=ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="test chowder").unwrap()).unwrap());
+    assert_eq!(pack.dishes,[DishDef {item:stew,savour:FoodGroup::Fish,price:Some(32),home_food:Some(chowder),describe:"A stew.".into()}]);
+    assert_eq!(pack.drinks,[DrinkDef {item:ale,kind:DrinkKind::Ale,strength:250,heals:None,describe:"An ale.".into()},DrinkDef {item:item("Herbal Draught"),kind:DrinkKind::Draught,strength:0,heals:Some(150),describe:"A draught.".into()}]);
+    assert_eq!(pack.tools,[ToolDef {item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![king],describe:"A rod.".into()}]);
+    assert_eq!(pack.furnishings,[FurnishingDef {item:bed,kind:FurnishingKind::Bed,comfort:1,describe:"A bed.".into()}]);
+    assert_eq!(pack.books,[BookDef {item:primer,craft:Some(skill("cooking")),describe:"A primer.".into(),teaches:vec![RecipeId(1),RecipeId(3)],facts:vec!["Perch rise at dusk.".into()],min_proficiency:250,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None}]);
+    assert_eq!(pack.chests,[ChestDef {id:ChestId(0),name:"test-cache".into(),location:place("Hidden Hollow"),describe:"Under a stone.".into(),searching_min:380,book:Some(primer),key:Some(fang),gear:Some(item("Anneal Blade")),col:250}]);
+    assert_eq!(pack.dwellings,[DwellingDef {id:DwellingId(0),name:"Test Loft".into(),location:place("Tolbana"),rung:DwellingRung::LetRoom,rent_weekly:Some(420),price:None,beds:2,comfort:3,features:vec![DwellingFeature::Bath,DwellingFeature::Larder],furnish_slots:4,describe:"A loft.".into(),drawback:"Cows.".into()}]);
+    assert_eq!(pack.vistas,[VistaDef {id:VistaId(0),name:"Test Stone".into(),location:place("East Hills"),describe:"A stone.".into(),best_at:"fog".into()}]);
+    assert_eq!(pack.towns,[TownDef {location:place("Tolbana"),tavern:"The Test Arms".into(),describe:"A room.".into(),house_dish:stew,house_drink:ale,bathhouse_fee:Some(15),brewhouse:true,kitchen_fee:6,market_day:Some(5),grocer_lacks:vec![barley]}]);
+    assert_eq!(pack.floor_lives,[FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:"Mild.".into(),scarce:Some(Stock::Fibre),tempering_keys:vec![fang]}]);
+    assert_eq!(pack.feast_days,[FeastDayDef {id:FeastDayId(0),name:"test-midwinter".into(),title:"Midwinter".into(),day_of_year:45,describe:"The shortest day.".into(),served:stew}]);
+    assert_eq!(pack.errands,[ErrandDef {id:ErrandId(0),name:"test-hides".into(),title:"Hides".into(),giver:place("Horunka"),summary:"Bring hides.".into(),needs:vec![(pelt,10),(perch,2)],reward_book:Some(primer),reward_ingredient:Some(barley),reward_key:Some(fang),reward_col:40}]);
+    let hardy=pack.traits.iter().find(|def|def.name=="hardy").unwrap().id;
+    assert_eq!(pack.pastimes,[PastimeDef {id:PastimeId(0),name:"test-angling".into(),title:"Angling".into(),describe:"An hour.".into(),needs:Some(PastimeNeed::Water),fee:0,eases_per_hour:8,leaves:Some(condition("in-good-spirits")),company:Company::Either,liked_by:vec![(hardy,20)],also_gives:Some(PastimeGift::Skill(skill("fishing")))}]);
+    let angler=pack.traits.iter().find(|def|def.name=="test-angler").unwrap();
+    let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
+    assert_eq!(angler.modifiers,[modifier(Stat::Enjoys(PastimeId(0)),ModifierKind::Scale,60,true),modifier(Stat::EnjoysFood(FoodGroup::Fish),ModifierKind::Scale,20,false),modifier(Stat::AlcoholTolerance,ModifierKind::Flat,1,false)]);
+    assert_eq!(angler.earned_by.as_deref(),Some("Twenty hours with a line in the water."));
+    assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+    let lock=std::fs::read_to_string(fixture.root.join("ids.lock")).unwrap();
+    for line in ["water \"Test Mere\" 0","recipe \"test-make-rod\" 3","chest \"test-cache\" 0","dwelling \"Test Loft\" 0","vista \"Test Stone\" 0","feast-day \"test-midwinter\" 0","errand \"test-hides\" 0","pastime \"test-angling\" 0"] {assert!(lock.lines().any(|known|known==line),"{line}");}
+    assert!(!lock.contains("material \"Test Pelt\""),"a table keyed by an item has no ids of its own");
+}
+
+#[test]
+fn the_shipped_tree_has_the_crafts_and_none_of_a_floors_life_yet() {
+    let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
+    for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
+    assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing"]);
+    assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[0;19]);
+}
+
+#[test]
+fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
+    for (from,to,message) in [
+        // A name that is the name of nothing.
+        ("key \"Test Fang\" {","key \"Test Tooth\" {","unknown item Test Tooth"),
+        ("id=\"Hill Wolf\"","id=\"Hill Dog\"","unknown monster Hill Dog"),
+        ("id=\"West Field\"","id=\"West Fjord\"","unknown location West Fjord"),
+        ("id=\"test-cache\"","id=\"test-stash\"","unknown chest test-stash"),
+        ("from how=\"shop\"","from how=\"shop\" id=\"nobody\"","unknown vendor nobody"),
+        ("from how=\"shop\"","from how=\"fish\" id=\"Test Pond\"","unknown water Test Pond"),
+        ("from how=\"shop\"","from how=\"boss-part\" id=\"Nobody\"","unknown boss Nobody"),
+        ("from how=\"shop\"","from how=\"quest\" id=\"test-chores\"","unknown errand test-chores"),
+        ("from how=\"shop\"","from how=\"drop\"","from how=\"drop\" names its monster in id="),
+        ("from how=\"shop\"","from how=\"theft\"","unknown source theft"),
+        ("raw-risk \"food-poisoned\"","raw-risk \"plague\"","unknown person condition plague"),
+        ("location \"West Field\"","location \"West Fjord\"","unknown location West Fjord"),
+        ("craft \"mixing\"","craft \"whittling\"","unknown skill whittling"),
+        ("in-book \"Test Primer\"","in-book \"Test Missing\"","unknown item Test Missing"),
+        ("teaches \"test-make-rod\"","teaches \"test-make-net\"","unknown recipe test-make-net"),
+        ("town \"Tolbana\" {","town \"Tolbanna\" {","unknown location Tolbanna"),
+        ("giver \"Horunka\"","giver \"Horunkka\"","unknown location Horunkka"),
+        ("leaves \"in-good-spirits\"","leaves \"elated\"","unknown person condition elated"),
+        ("liked-by \"hardy\"","liked-by \"sturdy\"","unknown trait sturdy"),
+        ("also-gives-skill \"fishing\"","also-gives-skill \"angling\"","unknown skill angling"),
+        ("also-gives-skill \"fishing\"","also-gives-habit \"smoke\"","unknown habit smoke"),
+        ("stat=\"enjoys:test-angling\"","stat=\"enjoys:test-boating\"","modifier names an unknown pastime or food group test-boating"),
+        // A word that is on none of the closed lists.
+        ("stock \"hide\"","stock \"stone\"","unknown stock stone"),
+        ("state=\"intact\"","state=\"chewed\"","unknown harvest state chewed"),
+        ("group \"grain\"","group \"gravel\"","unknown food group gravel"),
+        ("weather=\"fog\"","weather=\"hail\"","unknown weather hail"),
+        ("station \"cellar\"","station \"oven\"","unknown station oven"),
+        ("tier \"rare\"","tier \"mythic\"","unknown item rarity mythic"),
+        ("makes-part \"haft\"","makes-part \"handle\"","unknown part handle"),
+        ("fuel \"fibre\" 8","fuel \"straw\" 8","unknown stock straw"),
+        ("part \"fittings\" 1","part \"rivets\" 1","unknown part rivets"),
+        ("ingredient-of \"greens\" 1","ingredient-of \"weeds\" 1","unknown food group weeds"),
+        ("savour \"fish\"","savour \"fowl\"","unknown savour fowl"),
+        ("kind \"ale\"","kind \"grog\"","unknown drink kind grog"),
+        ("kind \"rod\"","kind \"net\"","unknown tool kind net"),
+        ("kind \"bed\"","kind \"hammock\"","unknown furnishing kind hammock"),
+        ("rung \"let-room\"","rung \"sublet\"","unknown dwelling rung sublet"),
+        ("feature \"bath\"","feature \"pool\"","unknown dwelling feature pool"),
+        ("weather \"clear\" 600","weather \"hail\" 600","unknown weather hail"),
+        ("scarce \"fibre\"","scarce \"stone\"","unknown stock stone"),
+        ("needs \"water\"","needs \"boat\"","unknown pastime need boat"),
+        ("company \"either\"","company \"crowd\"","unknown company crowd"),
+        // An item of the wrong kind for the table that names it.
+        ("material \"Test Pelt\" {","material \"Test Fang\" {","material Test Fang: its item is of kind key, and this table is for material"),
+        ("fish \"Test Perch\" {","fish \"Test Bed\" {","fish Test Bed: its item is of kind furnishing, and this table is for ingredient"),
+        ("dish \"Test Stew\" {","dish \"Test Rod\" {","dish Test Rod: its item is of kind tool, and this table is for food"),
+        ("kind \"draught\"","kind \"soft\"","drink Herbal Draught: its item is of kind consumable, and this table is for drink"),
+        ("kind \"book\"","kind \"material\"","book Test Primer: its item is of kind material, and this table is for book"),
+        // A name that is the name of the wrong kind of thing.
+        ("named-fish \"Test King\"","named-fish \"Test Perch\"","its named-fish Test Perch is not a fish that is named"),
+        ("catch \"Test Perch\"","catch \"Test Barley\"","it catches Test Barley, which is not a fish"),
+        ("bait=\"Test Grubs\"","bait=\"Test Barley\"","Test Barley is not an ingredient of the bait group"),
+        ("key \"Test Fang\" 1","key \"Test Barley\" 1","it asks for the key Test Barley, which is not a key"),
+        ("ingredient \"Test Perch\" 2","ingredient \"Test Bed\" 2","its ingredient Test Bed is not an ingredient, a fish or a key"),
+        ("    teaches \"test-cook-stew\"\n","","recipe test-cook-stew: it is in-book Test Primer, which is not a book that teaches it"),
+        ("opens \"Test King\"","opens \"Test Barley\"","it opens Test Barley, which is not a fish"),
+        ("    book \"Test Primer\"\n","    book \"Test Bed\"\n","its book Test Bed is not a book"),
+        ("    key \"Test Fang\"\n","    key \"Test Pelt\"\n","its key Test Pelt is not a key"),
+        ("gear \"Anneal Blade\"","gear \"Test Bed\"","its gear Test Bed is not a weapon or armor"),
+        ("house-dish \"Test Stew\"","house-dish \"Test Ale\"","its house-dish Test Ale is not a dish"),
+        ("house-drink \"Test Ale\"","house-drink \"Test Stew\"","its house-drink Test Stew is not a drink"),
+        ("grocer-lacks \"Test Barley\"","grocer-lacks \"Test Bed\"","its grocer lacks Test Bed, which is not an ingredient"),
+        ("tempering-key \"Test Fang\"","tempering-key \"Test Pelt\"","its tempering-key Test Pelt is not a key"),
+        ("served \"Test Stew\"","served \"Test Bed\"","it serves Test Bed, which is not a dish or a drink"),
+        ("needs \"Test Pelt\" 10","needs \"Test Bed\" 10","it needs Test Bed, which is not a material, an ingredient, a fish or a key"),
+        ("reward-book \"Test Primer\"","reward-book \"Test Bed\"","its reward-book Test Bed is not a book"),
+        ("reward-ingredient \"Test Barley\"","reward-ingredient \"Test Bed\"","its reward-ingredient Test Bed is not an ingredient"),
+        ("reward-key \"Test Fang\"","reward-key \"Test Pelt\"","its reward-key Test Pelt is not a key"),
+        // Shares that do not come to the whole, and numbers off their range.
+        ("weight=980","weight=900","water Test Mere: its catch weights add to 1000"),
+        ("weather \"rain\" 400","weather \"rain\" 300","floor-life 1: its weather weights add to 1000"),
+        ("chance 80","chance 1080","chance must be 0..1000"),
+        ("from-hour=20 to-hour=4","from-hour=20","a catch gives from-hour and to-hour together"),
+        ("from-hour=20 to-hour=4","from-hour=20 to-hour=24","a catch gives from-hour and to-hour together"),
+        ("market-day 5","market-day 7","market-day is a day of the week"),
+        ("floor-life \"1\" {","floor-life \"one\" {","a floor-life is named by its floor's number"),
+        ("comfort 1","comfort 300","comfort is outside its valid range"),
+        // What a recipe makes, and what a pastime gives.
+        ("makes-part \"haft\" qty=2","makes-part \"haft\" qty=2\n    makes \"Test Bed\" qty=1","exactly one of makes and makes-part"),
+        ("    makes \"Test Rod\" qty=1\n","","exactly one of makes and makes-part"),
+        ("also-gives-skill \"fishing\"","also-gives-skill \"fishing\"\n    also-gives-habit \"alcohol\"","also-gives-skill or also-gives-habit, not both"),
+        // A declaration that is not of its category's shape, or is made twice.
+        ("    worth 2\n","","missing integer worth"),
+        ("    describe \"A perch.\"\n","","missing string describe"),
+        ("    from how=\"chest\" id=\"test-cache\"\n","","missing field from"),
+        ("worth 2","worth 2\n    weight 3","unknown field weight"),
+        ("worth 2","worth 2\n    worth 3","duplicate field worth"),
+        ("worth 2","worth \"two\"","worth takes one integer"),
+        ("fuel \"wood\" 4","fuel \"wood\"","fuel takes one string and one integer"),
+        ("weight=980 min-proficiency=0","weight=980","catch requires min-proficiency="),
+        ("weight=980 min-proficiency=0","weight=980 min-proficiency=0 depth=3","unknown property depth on catch"),
+        ("makes \"Test Rod\" qty=1","makes \"Test Rod\"","makes requires qty="),
+        ("material \"Test Pelt\" {","material \"Test Pelt\" worth=2 {","material takes one name and no properties"),
+        ("vista \"Test Stone\" {","vista \"Test Stone\" {\n    location \"East Hills\"\n    describe \"A stone.\"\n    best-at \"fog\"\n}\nvista \"Test Stone\" {","duplicate entity"),
+        ("fish \"Test Perch\" {","fish \"Test Perch\" {\n    describe \"A perch.\"\n}\nfish \"Test Perch\" {","duplicate entity"),
+    ] {
+        assert_eq!(LIFE.matches(from).count(),1,"`{from}` is written once");
+        let fixture=declared(&LIFE.replacen(from,to,1));
+        let error=crate::compile(&fixture.dir).expect_err(message).to_string();
+        assert!(error.contains("life.kdl:") && error.contains(message),"{message}: {error}");
+        assert!(!fixture.root.join("ids.lock").exists());
+    }
+}
+
+#[test]
+fn an_overlay_patches_one_line_of_a_repeated_field_and_adds_another() {
+    let fixture=declared(LIFE);let base=crate::compile(&fixture.dir).unwrap();
+    let overlay=fixture.root.join("dearer.kdl");
+    std::fs::write(&overlay,"patch recipe \"test-make-rod\" {\n    minutes 300\n    fuel \"wood\" 40\n    fuel \"bone\" 2\n}\npatch material \"Test Pelt\" { worth 3 }\n").unwrap();
+    let patched=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();
+    let rod=patched.recipes.iter().find(|def|def.name=="test-make-rod").unwrap();
+    assert_eq!((rod.minutes,&rod.fuel,rod.id),(300,&vec![(Stock::Wood,40),(Stock::Fibre,8),(Stock::Bone,2)],base.recipes.iter().find(|def|def.name=="test-make-rod").unwrap().id));
+    assert_eq!(patched.materials[0].worth,3);
+    assert_ne!(base.fingerprint(),patched.fingerprint());
+}

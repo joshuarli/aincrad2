@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=13;
+pub const SAVE_FORMAT:u32=14;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
@@ -38,6 +38,9 @@ pub struct World {
     pub money_initial:u64, pub money_sources:u64, pub money_sinks:u64,
     pub combat_metrics:CombatMetrics,
     pub misinformation_metrics:MisinformationMetrics,
+    /// What daily life keeps beyond its people: one entry for each water, chest and
+    /// dwelling of the pack, whatever stands until it is ready, and today's weather.
+    pub waters:Vec<crate::life::WaterState>, pub chests:Vec<crate::life::ChestState>, pub batches:Vec<crate::life::Batch>, pub dwellings:Vec<crate::life::DwellingState>, pub weather:a2_base::Weather,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
     #[serde(skip,default="empty_content")] pub content:Arc<Content>,
@@ -73,7 +76,8 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),content:content.clone() };
+            trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
+            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         world
@@ -104,7 +108,7 @@ impl World {
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit},inventory:if population.potion_count>0{BTreeMap::from([(population.potion,population.potion_count)])}else{BTreeMap::new()},unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_potions:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default()});
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
             let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id); self.players[id.index()].weapon=Some(weapon);
@@ -125,6 +129,7 @@ impl World {
             if size==0 {break;} let end=(grouped+size).min(grouping);
             for raw in grouped..end {for other in grouped..end {if raw!=other {self.players[usize::from(first+raw)].relations.push(friend_from_before(PlayerId(u32::from(first+other))));}}} grouped=end;
         }
+        for raw in 0..u32::from(population.count) {self.life_spawn(PlayerId(raw));}
         if !self.players.is_empty() {self.schedule(SimTime(360),EventKind::DayStart);}
     }
     pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
@@ -303,6 +308,7 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         if self.battle.bridge.is_some() {self.mend();}
         self.habits_day();
+        self.life_day();
         self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
@@ -331,10 +337,10 @@ impl World {
         for relation in &mut p.relations {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
 
     }
-    pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None});self.players[player.index()].unique_items.push(id);id}
+    pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None,grade:0});self.players[player.index()].unique_items.push(id);id}
     pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
-        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}self.items[item.index()].owner=owner.clone();let actors=self.items[item.index()].owners.last().copied().into_iter().collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,0);}
+        if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}self.items[item.index()].owner=owner.clone();let actors=self.items[item.index()].owners.last().copied().into_iter().collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,0);}
     pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.iter().cloned().collect()).unwrap_or_default();self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,value});id}
     pub fn validate_invariants(&self)->Result<(),String> {
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();
@@ -353,8 +359,9 @@ impl World {
                     if count!=0||location.index()>=self.locations.len(){return Err("dropped item ownership violated".into());}
                 },
                 ItemOwner::Destroyed=>if count!=0{return Err("destroyed item ownership violated".into());},
+                ItemOwner::Dwelling(dwelling)=>if count!=0||!self.dwellings.get(dwelling.index()).is_some_and(|state|state.furnishings.contains(&item.id)){return Err("furnishing ownership violated".into());},
             }
-            if item.owners.len()>16||item.upgrades.len()>16||item.facts.len()>16 {return Err("item history budget violated".into());}
+            if item.owners.len()>16||item.upgrades.len()>16||item.facts.len()>16||item.grade>5 {return Err("item history budget violated".into());}
         }
         let metrics=&self.misinformation_metrics;
         if u64::from(metrics.attributed_harms)+u64::from(metrics.unknown_episodes)>u64::from(metrics.injured_episodes) {return Err("misinformation counters disagree".into());}
@@ -401,6 +408,7 @@ impl World {
         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
         self.validate_fights()?;
+        self.validate_life()?;
         Ok(())
     }
 

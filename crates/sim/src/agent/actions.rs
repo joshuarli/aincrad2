@@ -149,7 +149,8 @@ pub(super) fn verb_minutes(content: &Content, name: VerbName) -> u32 {
 pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Action) -> u32 {
     match action {
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
-        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } => u32::from(*hours) * MINUTES_PER_HOUR,
+        Action::Make { recipe, .. } => content.recipes.get(recipe.index()).map_or(0, |recipe| u32::from(recipe.minutes)),
         // A choice in a fight takes no time of its own: the fight's time is the episode's.
         Action::BattleMove { .. } => 0,
         Action::Treat { .. } => verb_minutes(content, VerbName::Treat),
@@ -515,6 +516,8 @@ pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, o
                 if u64::from(*amount) + chosen + purchases > u64::from(uncommitted_col(view)) { return false; }
             }
             Good::Fact { .. } => {}
+            // Nothing yet counts what of these is already spoken for, so none is offered.
+            Good::Stock { .. } | Good::Graded { .. } | Good::Parts { .. } => return false,
         }
     }
     true
@@ -762,6 +765,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     }
     if let Some(action) = tend_body(view, content) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(action) = maintain_weapon(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
+    if let Some(action) = super::life::upkeep(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
     if let Some(quest) = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && quest_ready(view, quest))
         .filter_map(|quest| route(view, content, quest.location).map(|(_, minutes)| (minutes, quest.quest, quest.location))).min() {
         if quest.2 == view.me.location {

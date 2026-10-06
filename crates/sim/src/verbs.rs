@@ -99,6 +99,14 @@ impl World {
             Act::Reply {message,accept}=>self.reply(id,message,accept)?,
             Act::Withdraw {commitment}=>self.withdraw(id,commitment)?,
             Act::LeaveParty=>self.leave_party(id),
+            Act::Consume {kind,grade}=>self.eat_or_drink(id,kind,grade)?,
+            Act::Rent {dwelling}=>self.rent(id,dwelling)?,
+            Act::MoveOut=>self.move_out(id)?,
+            Act::Furnish {item}=>self.furnish(id,item)?,
+            Act::Stow {goods}=>self.stow(id,&goods)?,
+            Act::Take {goods}=>self.take_stowed(id,&goods)?,
+            Act::NameHeir {heir}=>self.name_heir(id,heir)?,
+            Act::Collect {batch}=>self.collect(id,batch)?,
             Act::NpcService {vendor,service,item}=>{let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;if v.location!=location{return Err(Failure::NotAtLocation);}
         if !v.smith&&matches!(service,NpcService::Upgrade {..}){return Err(Failure::NotAllowedHere);}let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}
         let kind=self.content.items[instance.kind.index()].kind;
@@ -175,9 +183,12 @@ impl World {
             Action::CraftProsthetic {patient,part}=>{if !safe{return Err(Failure::NotAllowedHere);}self.fittable(id,*patient,*part)?;self.verb_minutes(VerbName::CraftProsthetic)},
             // A move in a fight is answered where the fight is waiting, never begun as an episode.
             Action::BattleMove {..}=>return Err(Failure::NotAllowedHere),
+            Action::Make {recipe,item,commission}=>self.start_make(id,*recipe,*item,*commission)?,
+            Action::Fish {water,hours}=>self.start_fish(id,*water,*hours)?,
+            Action::Relax {pastime,hours}=>self.start_relax(id,*pastime,*hours)?,
         };
         if duration==0 {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Upgrade {..}=>VerbName::Upgrade,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::CraftProsthetic {..}=>VerbName::CraftProsthetic,Action::BattleMove {..}=>unreachable!("refused above")};
+        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Upgrade {..}=>VerbName::Upgrade,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::CraftProsthetic {..}=>VerbName::CraftProsthetic,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Relax {..}=>VerbName::Relax};
         if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         // The verb's bounds are on the work; how long the work takes is the worker's own pace.
         let duration=if matches!(action,Action::Explore) {self.paced_minutes(id,SkillName::Searching,duration)}else{duration};
@@ -330,7 +341,7 @@ impl World {
             Action::Travel {to}=>{let edge=self.content.edges.iter().find(|e|(e.from==location&&e.to==to)||(e.to==location&&e.from==to)).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));return self.finish_episode(id,activity,minutes,wins,before);}}for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].visited.contains(&to){self.players[member.index()].visited.push(to);self.players[member.index()].visited.sort();}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.discover(member,to,true);self.observe_facts(member);self.settle_commitments(member);}self.record(ChronicleName::TravelArrived,members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"));},
             Action::Rest {..}=>{self.rest(&members,minutes);self.record(ChronicleName::Rest,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));},
             Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record(ChronicleName::PartyHunt,members.clone(),location,None,None,i32::from(wins));}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}self.record(ChronicleName::Hunt,members.clone(),location,None,None,i32::from(wins));},
-            Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);}self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
+            Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
             Action::Upgrade {item,plus,commission}=>{if let Err(failure)=self.upgrade_attempt(id,item,plus,commission,false){self.players[id.index()].failures.push(failure);}},
             Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,SkillName::Smithing,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,0);}},
             Action::Treat {patient}=>{if let Err(failure)=self.complete_treat(id,patient){self.players[id.index()].failures.push(failure);}},
@@ -349,6 +360,9 @@ impl World {
             Action::FightBoss=>self.attempt_boss(id,activity.id),
             Action::Wait {..}=>{},
             Action::BattleMove {..}=>unreachable!("a move in a fight is never an episode"),
+            Action::Make {recipe,item,commission}=>{if let Err(failure)=self.complete_make(id,recipe,item,commission){self.players[id.index()].failures.push(failure);}},
+            Action::Fish {water,..}=>{if let Err(failure)=self.complete_fish(id,water,minutes){self.players[id.index()].failures.push(failure);}},
+            Action::Relax {pastime,..}=>{if let Err(failure)=self.complete_relax(id,pastime,minutes){self.players[id.index()].failures.push(failure);}},
         }
         self.finish_episode(id,activity,minutes,wins,before);
     }

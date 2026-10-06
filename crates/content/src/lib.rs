@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 13;
+pub const PACK_FORMAT: u32 = 14;
 
 #[macro_use]
 pub mod stats;
@@ -65,10 +65,30 @@ pub struct Content {
     pub scales: Vec<ScaleDef>,
     pub weapon_types: Vec<WeaponTypeDef>,
     pub backgrounds: Vec<BackgroundDef>,
-    /// Every dish some background or authored person calls home, each once, in the order first named.
+    /// Every dish some background or authored person calls home or some dish is an attempt at, each once,
+    /// in the order first named.
     pub comfort_foods: Vec<String>,
     /// The authored people, in the order they take the first places of a world.
     pub cast: Vec<CastDef>,
+    pub materials: Vec<MaterialDef>,
+    pub keys: Vec<KeyDef>,
+    pub ingredients: Vec<IngredientDef>,
+    pub fish: Vec<FishDef>,
+    pub waters: Vec<WaterDef>,
+    pub recipes: Vec<RecipeDef>,
+    pub dishes: Vec<DishDef>,
+    pub drinks: Vec<DrinkDef>,
+    pub tools: Vec<ToolDef>,
+    pub furnishings: Vec<FurnishingDef>,
+    pub books: Vec<BookDef>,
+    pub chests: Vec<ChestDef>,
+    pub dwellings: Vec<DwellingDef>,
+    pub vistas: Vec<VistaDef>,
+    pub towns: Vec<TownDef>,
+    pub floor_lives: Vec<FloorLifeDef>,
+    pub feast_days: Vec<FeastDayDef>,
+    pub errands: Vec<ErrandDef>,
+    pub pastimes: Vec<PastimeDef>,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -144,6 +164,25 @@ impl Content {
             backgrounds: Vec::new(),
             comfort_foods: Vec::new(),
             cast: Vec::new(),
+            materials: Vec::new(),
+            keys: Vec::new(),
+            ingredients: Vec::new(),
+            fish: Vec::new(),
+            waters: Vec::new(),
+            recipes: Vec::new(),
+            dishes: Vec::new(),
+            drinks: Vec::new(),
+            tools: Vec::new(),
+            furnishings: Vec::new(),
+            books: Vec::new(),
+            chests: Vec::new(),
+            dwellings: Vec::new(),
+            vistas: Vec::new(),
+            towns: Vec::new(),
+            floor_lives: Vec::new(),
+            feast_days: Vec::new(),
+            errands: Vec::new(),
+            pastimes: Vec::new(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

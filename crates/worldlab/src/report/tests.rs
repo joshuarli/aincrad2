@@ -22,7 +22,8 @@ fn fixture()->SavedRun {
 }
 fn make_fixture()->SavedRun {
     let mut content=crate::test_support::content().clone();
-    content.population.count=6;
+    // Six anonymous people: the fixture's fights and sheets are told of whoever the seed deals.
+    content.population.count=6;content.population.cast=false;
     let (pack,text)=battle();
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0};

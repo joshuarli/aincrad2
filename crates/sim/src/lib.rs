@@ -19,6 +19,7 @@ mod boss;
 mod social;
 mod conditions;
 pub mod sheet;
+pub mod life;
 pub use world::World;
 pub use state::*;
 pub use sheet::Sheet;
