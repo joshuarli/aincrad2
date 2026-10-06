@@ -23,7 +23,9 @@ use crate::storage::SavedRun;
 
 /// Everything the report can open.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term)}
+pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
+    /// A notable work, by the chronicle event it is told at.
+    Work(EventId)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -42,6 +44,7 @@ impl Ref {
         match self {
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
+            Self::Work(id)=>format!("w{}",id.0),
         }
     }
 }
@@ -139,6 +142,8 @@ impl Prose {
 pub(super) struct Ctx<'a> {
     pub(super) saved:&'a SavedRun,pub(super) standings:Standings,
     pub(super) biographies:BiographyIndex,battles:BattleIndex,library:RefCell<Library>,
+    /// The notable works of this history.
+    pub(super) works:super::works::WorkIndex,
     /// The terms prose may name without saying so, built the first time it is needed.
     pub(super) names:OnceCell<NamedTerms>,
     /// The entry being written, which prose in it does not link back to.
@@ -152,7 +157,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -196,6 +201,7 @@ impl<'a> Ctx<'a> {
             Ref::Kind(_)|Ref::Gear(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
             Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
+            Ref::Work(id)=>format!("<a class=\"chip work\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
             // A term is mentioned far more often than anything else, so its link carries the
             // key and nothing more: the key's first word is what the stylesheet tints it by.
             Ref::Term(_)=>format!("<a data-term=\"{key}\" href=\"#{key}\"{}>{label}</a>",note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
@@ -213,6 +219,7 @@ impl<'a> Ctx<'a> {
             Ref::Gear(id)=>gear_name(saved,id),
             Ref::Fight(id)=>{let fight=self.fight(id);format!("{} · {}",super::fight::label(saved,fight),super::fight::result_name(fight.result).0)},
             Ref::Term(term)=>self.term_label(term),
+            Ref::Work(id)=>self.work_label(id),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
@@ -294,6 +301,7 @@ impl<'a> Ctx<'a> {
             Ref::Gear(id)=>{let instance=&saved.world.items[id.index()];self.item_sheet(instance.kind,Some(id))},
             Ref::Fight(id)=>self.fight_sheet(self.fight(id)),
             Ref::Term(term)=>self.term_entry(term),
+            Ref::Work(id)=>self.work_sheet(id),
         }
     }
 
@@ -429,10 +437,12 @@ impl<'a> Ctx<'a> {
             write!(body,"<li>{}</li>",self.told(&opening.text,&opening.mentions)).expect("string write");
             for line in life {
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
-                write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())).expect("string write");
+                write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)).expect("string write");
             }
             body.push_str("</ol>");
         }
+        let works=self.works_of(id);
+        if !works.is_empty() {write!(body,"<h3>Notable works</h3>{works}").expect("string write");}
         // Only what is wielded or worn: a weapon, armor and any made part. Whatever else a
         // player owns is not equipment until it is put on.
         let worn:Vec<(&str,ItemId)>=player.weapon.map(|item|("Weapon",item)).into_iter().chain(player.armor.map(|item|("Armor",item)))
@@ -498,7 +508,7 @@ impl<'a> Ctx<'a> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term"}
+    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

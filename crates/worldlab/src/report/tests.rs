@@ -195,6 +195,89 @@ fn fight_chips_use_explicit_event_ids_and_deduplicate_each_fight() {
     assert!(ctx.fights(&[EventId(901)],&mut shown).is_empty(),"a fight already shown is not repeated");
     assert!(ctx.library().contains("data-battle-sheet"),"a fight that was linked has its sheet");
 }
+/// A chronicle event of a named kind about something its value names, where it happened.
+fn work_event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32,value:i32,location:LocationId)->EventId {
+    let id=event(saved,name,actors,time);
+    let recorded=saved.world.chronicle.last_mut().unwrap();recorded.value=value;recorded.location=location;id
+}
+#[test]
+fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies() {
+    let mut saved=fixture();let start=saved.content.population.start;
+    let chest=saved.content.chests[0].clone();
+    let opened=work_event(&mut saved,"chest-opened",vec![PlayerId(2)],3000,i32::from(chest.id.0),chest.location);
+    saved.world.chests[chest.id.index()].opened_by=Some(PlayerId(2));
+    // Thirty practice bouts among six people are nobody's news.
+    let bouts:Vec<EventId>=(0..30).map(|bout|work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start)).collect();
+    let ctx=context(&saved);
+    let listed=works::section(&ctx,|_|true,"works");
+    let finder=ctx.mention(Ref::Player(PlayerId(2)));
+    assert!(listed.contains(&format!("<span class=\"day\">Day 2</span><span class=\"told\">{finder} found {} at {} and opened it.</span>",a2_sim::life::making::chest_words(&saved.content,chest.id),ctx.mention(Ref::Location(chest.location)))),"{listed}");
+    assert_eq!(listed.matches("class=\"chip work\"").count(),1,"one work is notable: {listed}");
+    assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&!listed.contains("practice bout"));
+    assert!(works::section(&ctx,|time|time.0<3000,"works").is_empty(),"a stretch with nothing notable has no section");
+    // The chip follows the evidence it is told in, as a fight's does, and a common event has none.
+    assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
+    assert!(ctx.work_chips(&bouts).is_empty());
+    let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
+    for said in ["<dt>Who</dt>","<dt>Where</dt>","<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<dt>What it held</dt>",&format!("<dd>1 of {} in this world at the end of the run</dd>",saved.content.chests.len())] {
+        assert!(sheet.contains(said),"{said}: {sheet}");
+    }
+    assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
+    assert!(tip_of(&library,&format!("w{}",opened.0)).starts_with("Day 2 · "));
+    // Whoever it happened to carries it on their own sheet.
+    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable works</h3><span class=\"fights\"><a class=\"chip work\" href=\"#w{}\"",opened.0)));
+    assert!(!sheet_in(&library,"p1").contains("<h3>Notable works</h3>"));
+    // The page lists it after its chapters and names the section in its guide.
+    let scores=history::significance_scores(&saved.world,&saved.content);
+    let page=html(&saved,&[],"Stalled",&scores,&[]);
+    assert!(page.contains("<section id=\"works\" class=\"works\">")&&page.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
+}
+#[test]
+fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
+    let mut saved=fixture();let content=saved.content.clone();let start=content.population.start;
+    // A trophy from a real water: the fish its table gives first.
+    let water=&content.waters[0];let line=&water.catches[0];
+    let trophy=work_event(&mut saved,"trophy-catch",vec![PlayerId(1)],2000,i32::from(line.fish.0),water.location);
+    let broken=content.leisure.broken.as_ref().unwrap();
+    let broke=work_event(&mut saved,"nerve-broken",vec![PlayerId(3)],3000,i32::from(broken.at)+7,start);
+    let kept=work_event(&mut saved,"outing-kept",vec![PlayerId(3),PlayerId(4)],4000,0,start);
+    let mended=work_event(&mut saved,"nerve-mended",vec![PlayerId(3)],3000+4*1440,12,start);
+    let ctx=context(&saved);
+    let fish=sheet(&ctx,Ref::Work(trophy));
+    for said in [format!("fishing {} or better",line.min_proficiency),format!("one better for each {} of fishing past {}",content.angling.grade_step,line.min_proficiency),format!("fished in {} at the end of the run",water.name),"<dt>The fish</dt>".to_owned()] {
+        assert!(unlinked(&fish).contains(&said),"{said}: {fish}");
+    }
+    let nerve=sheet(&ctx,Ref::Work(broke));let read=unlinked(&nerve);
+    assert!(read.contains(&format!("stress at {}; a nerve breaks at {}",broken.at+7,broken.at)),"{read}");
+    assert!(read.contains("<dt>What was done about it</dt><dd>an outing kept</dd>"),"{read}");
+    assert!(read.contains("<dt>How it ended</dt><dd>mended on day 6, 4 days later, at stress 12</dd>"),"{read}");
+    // The mending is the same story and is told there, not as a work of its own.
+    assert!(read.contains("<h3>The rest of it</h3>")&&read.contains("found their nerve again"));
+    assert!(ctx.work_chips(&[mended,kept]).is_empty());
+}
+#[test]
+fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
+    let content=crate::test_support::content();let (pack,text)=battle();
+    let mut told=0;
+    for seed in [1,2] {
+        let run=SavedRun {root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:corpus(seed).clone(),inputs:vec![],floors:vec![]};
+        let ctx=context(&run);
+        for work in a2_analysis::works::notable(&run.world,&run.content) {
+            for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
+                let recorded=&run.world.chronicle[id.index()];
+                let plain=escape(&history::sentence(&run.world,&run.content,recorded,&[])).replace(" ()","");
+                let linked=ctx.told_event(recorded);
+                assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);
+                assert!(recorded.actors.is_empty()||linked.contains("data-kind=\"player\""),"{linked}");
+                told+=1;
+            }
+            // Every sheet a real run asks for can be written.
+            ctx.mention(Ref::Work(work.event));
+        }
+        assert!(ctx.library().contains("data-kind=\"work\""));
+    }
+    assert!(told>20,"two eight-day runs tell only {told} events of notable works");
+}
 #[test]
 fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
     use a2_base::ids::RaidId;
