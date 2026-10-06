@@ -1,10 +1,10 @@
 //! Subjective information available to a player at a decision point.
 
 use a2_base::ids::*;
-use a2_base::{Condition, FixedVec, Permille, SimTime, Weather};
+use a2_base::{Condition, FixedVec, Lodging, Permille, SimTime, Weather};
 use serde::{Deserialize, Serialize};
 
-use crate::turn::{Act, Action, FactRef, Failure, Policy, Proposal, Window};
+use crate::turn::{Act, Action, FactRef, Failure, Good, Policy, Proposal, Window};
 
 macro_rules! contract {
     ($($item:item)*) => {$(
@@ -62,15 +62,44 @@ contract! {
     #[derive(Default)]
     pub struct LarderStatus { pub pantry: Vec<Graded> }
 
-    /// Where the person lives, who with, and the last day the rent is paid for.
-    pub struct HomeStatus { pub dwelling: DwellingId, pub housemates: Vec<PlayerId>, pub paid_through_day: u32 }
+    /// One thing kept in a home's store, and who put it there.
+    pub struct Lot { pub by: PlayerId, pub good: Good }
+
+    /// Where the person lives, who with, and the last day the rent is paid for; what their
+    /// share of the next week's rent is, how many weeks they are behind and what they owe
+    /// for them; how comfortable the place is with what stands in it; and what is kept in
+    /// its store, in the order it was put there.
+    pub struct HomeStatus {
+        pub dwelling: DwellingId, pub housemates: Vec<PlayerId>, pub paid_through_day: u32,
+        pub share: u32, pub missed: u8, pub owed: u32,
+        pub comfort: u8, pub furnishings: Vec<ItemId>, pub store: Vec<Lot>,
+    }
+
+    /// A bed for a night at the inn of a place, or the ground outside it: what a stay costs
+    /// this person now and how comfortable it is.
+    pub struct BedQuote { pub bed: Lodging, pub fee: u32, pub comfort: u8 }
+
+    /// A named place to live, as anyone in its town sees it: who lives there and how many
+    /// beds are free. `open` says this person may take one now, for `due`; after that their
+    /// share of a week's rent would be `weekly`. `left` is what is this person's in the
+    /// store of a place they do not live in: what someone who died there left them.
+    pub struct DwellingQuote { pub dwelling: DwellingId, pub tenants: Vec<PlayerId>, pub vacant: u8, pub open: bool, pub due: u32, pub weekly: u32, pub left: Vec<Good> }
+
+    /// Something from a cleared home that a vendor has on sale, marked down. `item` is the
+    /// thing itself where it is one of a kind.
+    pub struct EstateQuote { pub vendor: VendorId, pub kind: ItemKindId, pub item: Option<ItemId>, pub qty: u16, pub price: u32 }
+
+    /// Where a person could sleep or live at a place, and what is left of the homes that
+    /// were cleared there.
+    #[derive(Default)]
+    pub struct LocalHousing { pub beds: Vec<BedQuote>, pub dwellings: Vec<DwellingQuote>, pub estate: Vec<EstateQuote> }
 
     /// What the person's leisure has been.
     #[derive(Default)]
     pub struct LeisureStatus {}
 
     /// What daily life finds at a place.
-    pub struct LocalLife { pub weather: Weather }
+    pub struct LocalLife { pub weather: Weather, pub housing: LocalHousing }
 
     /// A timed state on the person: which, at what grade (1..=5), and when it runs out.
     pub struct ConditionStatus { pub kind: ConditionId, pub grade: u8, pub until: SimTime }

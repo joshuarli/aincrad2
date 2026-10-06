@@ -55,7 +55,7 @@ impl World {
         let party=player.party.map(|id|{let party=&self.parties[id.index()];PartyStatus {id,suspended:party.suspended,next_action:self.players[party.leader.index()].activity.as_ref().map(|a|a.action.clone()),leader:party.leader,members:party.members.clone()}});
         let raid=player.raid.map(|id|{let raid=&self.raids[id.index()];RaidStatus {id,boss:raid.boss,leader:raid.leader,members:raid.members.clone(),next_action:self.players[raid.leader.index()].activity.as_ref().map(|a|a.action.clone())}});
         let me=SelfStatus {making:self.observe_making(player),larder:self.observe_larder(player),home:self.observe_home(player),heir:player.home.heir,leisure:self.observe_leisure(player),knowledge_sales_this_week:if player.knowledge_sales.week==calendar_week(self.time) {player.knowledge_sales.count}else{0},id,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:u32::from(self.content.tuning.xp_per_level),hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location,visited_locations:Vec::new(),explored_locations:Vec::new(),weapon:player.weapon.map(|id|self.equipment(id)),armor:player.armor.map(|id|self.equipment(id)),injuries:self.injury_statuses(player),stress:player.stress,stress_shaken:self.battle.bridge.as_ref().map_or(u16::MAX,|bridge|u16::try_from(self.stat(id,a2_content::stats::Stat::ShakenAt,bridge.stress_shaken).max(0)).expect("threshold fits")),conditions:player.conditions.iter().map(|held|ConditionStatus {kind:held.kind,grade:held.grade,until:held.until}).collect(),habits:player.habits.iter().map(|known|HabitStatus {kind:known.kind,level:known.level}).collect(),sheet:crate::view::SheetView::of(&player.sheet).status(false),skills:Vec::new(),inventory:Vec::new(),party,raid,quests:player.quests.iter().chain(&player.completed_quests).copied().collect::<std::collections::BTreeSet<_>>().into_iter().map(|id|self.quest_status(&self.content.quests[id.index()],player)).collect(),policy:player.policy.clone()};
-        let mut here=LocalPerception {location,inn:self.inn_quote(player),players:self.players.iter().filter(|p|p.id!=id&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel{..}))).map(|p|PerceivedPlayer {party:p.party,raid:p.raid,player:p.id,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.injuries.iter().filter(|injury|injury.bare_loss()).map(|injury|injury.part).collect()}).collect(),
+        let mut here=LocalPerception {location,inn:self.lodging_quote(player),players:self.players.iter().filter(|p|p.id!=id&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel{..}))).map(|p|PerceivedPlayer {party:p.party,raid:p.raid,player:p.id,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.injuries.iter().filter(|injury|injury.bare_loss()).map(|injury|injury.part).collect()}).collect(),
             vendors:self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
             quest_givers:self.content.quests.iter().filter(|q|q.location==location&&!self.content.is_retired(q.id)).map(|q|self.quest_status(q,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},life:self.observe_life_here(player),
@@ -95,12 +95,6 @@ impl World {
             OfferedItem {item:id,kind:item.kind,plus:item.plus,durability:item.durability,facts:item.facts.iter().map(|belief|belief.key).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect(),author:item.author}
         }).collect()
     }
-    fn inn_quote(&self,player:&Player)->Option<InnQuote> {
-        let location=&self.content.locations[player.body.location.index()];if !location.safe{return None;}
-        let duration=u32::from(self.content.tuning.inn_stay_minutes);
-        let covered=player.last_inn.map(|paid|duration.saturating_sub(self.time.0-paid.0)).unwrap_or(0);
-        Some(InnQuote {fee:if covered>0{0}else{u32::from(location.inn_price)},minutes:u16::try_from(if covered>0{covered}else{duration}).expect("inn duration fits")})
-    }
     fn vendor_status(&self,vendor:&a2_content::VendorDef,player:&Player)->VendorStatus {
         let kinds:std::collections::BTreeSet<_>=player.inventory.keys().copied().chain(player.unique_items.iter().map(|id|self.items[id.index()].kind)).collect();
         // Every price quoted is this person's own: what the vendor would charge or pay them.
@@ -131,6 +125,7 @@ impl World {
             text=text.replace("{reasons}",&reasons.iter().map(|reason|self.journal_reason(reason)).collect::<Vec<_>>().join(", "));
             if matches!(kind.name.as_str(),"goal-adopted"|"goal-abandoned"|"goal-achieved") {let goal=usize::try_from(event.value).ok().and_then(|id|self.content.goals.get(id)).expect("goal chronicle requires a valid goal ID");text=text.replace("{goal}",&goal.name);}
             if text.contains("{injury}") {text=text.replace("{injury}",&crate::bridge::injury_words(&self.battle,event.value));}
+            if text.contains("{dwelling}") {text=text.replace("{dwelling}",&self.content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name);}
             assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}",kind.name);
             JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}
         }).collect()

@@ -1,0 +1,59 @@
+pack "world"
+
+// A home: taking one, sharing one, losing one, and what becomes of it. A night's sleep
+// and a rent paid on time are not told.
+
+chronicle "home-taken" {
+    significance 400
+    template "{p0} took {dwelling} in {loc}."
+}
+
+chronicle "household-formed" {
+    significance 500
+    template "{p0} moved in with {p1} at {dwelling} in {loc}."
+}
+
+chronicle "household-split" {
+    significance 400
+    template "{p0} left {dwelling} in {loc} and {p1} stayed on."
+}
+
+chronicle "rent-missed" {
+    significance 300
+    template "{p0} could not meet the week's rent on {dwelling} in {loc} and was given a week's grace."
+}
+
+chronicle "evicted" {
+    significance 600
+    template "{p0} was put out of {dwelling} in {loc} with the rent unpaid."
+}
+
+chronicle "home-furnished" {
+    significance 300
+    template "{p0} made {dwelling} in {loc} a better place to come back to."
+}
+
+chronicle "heir-named" {
+    significance 300
+    template "{p0} said that what was theirs should go to {p1}."
+}
+
+chronicle "home-inherited" {
+    significance 700
+    template "{p1} left {p0} what was theirs in {dwelling} in {loc}, and the first call on the bed."
+}
+
+chronicle "estate-sale" {
+    significance 500
+    template "{dwelling} in {loc} was cleared, and what {p0} had kept there went on sale."
+}
+
+chronicle "estate-bought" {
+    significance 300
+    template "{p0} bought something that had been {p1}'s from the sale in {loc}."
+}
+
+chronicle "store-emptied" {
+    significance 600
+    template "{p0} left {dwelling} in {loc} having taken from its store what {p1} had put there."
+}

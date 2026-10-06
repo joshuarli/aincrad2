@@ -89,6 +89,8 @@ pub struct Content {
     pub feast_days: Vec<FeastDayDef>,
     pub errands: Vec<ErrandDef>,
     pub pastimes: Vec<PastimeDef>,
+    /// The rules of lodging and of keeping house together.
+    pub household: HouseholdDef,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -183,6 +185,7 @@ impl Content {
             feast_days: Vec::new(),
             errands: Vec::new(),
             pastimes: Vec::new(),
+            household: HouseholdDef::default(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

@@ -9,6 +9,7 @@ mod making;
 mod larder;
 mod home;
 mod leisure;
+pub(super) use home::{lodging, tenancy_value};
 
 /// Something daily life would have a person do now and how much it matters to them. With
 /// no action it is done in passing, and the plan goes on.

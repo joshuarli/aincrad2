@@ -126,6 +126,18 @@ names!(ChronicleName {
     UpgradeSuccess => "upgrade-success",
     WealthLoss => "wealth-loss",
     WrongBeliefUse => "wrong-belief-use",
+    // A home: taking one, sharing one, losing one, and what becomes of it.
+    HomeTaken => "home-taken",
+    HouseholdFormed => "household-formed",
+    HouseholdSplit => "household-split",
+    RentMissed => "rent-missed",
+    Evicted => "evicted",
+    HomeFurnished => "home-furnished",
+    HeirNamed => "heir-named",
+    HomeInherited => "home-inherited",
+    EstateSale => "estate-sale",
+    EstateBought => "estate-bought",
+    StoreEmptied => "store-emptied",
 });
 
 names!(CurveName {
@@ -209,6 +221,11 @@ names!(RelRuleName {
     Spared => "spared",
     TreatedMe => "treated-me",
     WithdrewInAdvance => "withdrew-in-advance",
+    // Living under one roof: what a week of it does, and what wears on it.
+    Housemates => "housemates",
+    HousemateNoise => "housemate-noise",
+    HousemateClutter => "housemate-clutter",
+    HousemateDrink => "housemate-drink",
 });
 
 names!(GoalName {

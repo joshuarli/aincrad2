@@ -46,6 +46,7 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
     }
     text = text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "));
     if text.contains("{injury}") { text = text.replace("{injury}", &crate::fights::injury_text(world, event.value)); }
+    if text.contains("{dwelling}") { text = text.replace("{dwelling}", &content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name); }
     text = text.replace("{value}", &event.value.to_string());
     if text.contains("{goal}") {
         let goal=content.goals.get(usize::try_from(event.value).expect("goal chronicle value is nonnegative")).expect("goal chronicle references an authored goal");

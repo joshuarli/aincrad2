@@ -166,8 +166,9 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::Pay { amount, .. } => score_input(i64::from(*amount)),
         Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
+        Proposal::Tenancy { dwelling } => super::life::tenancy_value(view, content, *dwelling),
         // Nobody is yet drawn to these, and none can be proposed.
-        Proposal::Lesson { .. } | Proposal::Outing { .. } | Proposal::Spar { .. } | Proposal::Tenancy { .. } => 0,
+        Proposal::Lesson { .. } | Proposal::Outing { .. } | Proposal::Spar { .. } => 0,
     }
 }
 

@@ -233,7 +233,7 @@ impl crate::Content {
 
 // A person's holdings and the weather of the day are told to controllers, so these three
 // are defined where the controller contract can name them.
-pub use a2_base::lists::{Part, Stock, Weather};
+pub use a2_base::lists::{Lodging, Part, Stock, Weather};
 spelled!(Station { Forge => "forge", Bench => "bench", Loom => "loom", CuringRack => "curing-rack", Kitchen => "kitchen", Campfire => "campfire", Still => "still", Cellar => "cellar" });
 spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait" });
 impl FoodGroup {
@@ -344,6 +344,58 @@ definition!(
     /// A way to spend an hour that eases stress. `liked_by` is how much more, in permille
     /// for each level, whoever holds the trait enjoys it.
     PastimeDef { id:PastimeId, name:String, title:String, describe:String, needs:Option<PastimeNeed>, fee:u16, eases_per_hour:u16, leaves:Option<ConditionId>, company:Company, liked_by:Vec<(TraitId,u16)>, also_gives:Option<PastimeGift> });
+spelled!(
+    /// How the people of a place answer for its rent: each for a bed of their own, all of
+    /// them for the one rent between them, or nobody once the place is bought.
+    Dues { Each => "each", Shared => "shared", Once => "once" }
+);
+spelled!(
+    /// Who may take a free bed of a place someone already lives in: anyone, or only
+    /// someone a person living there has asked.
+    Entry { Open => "open", Invited => "invited" }
+);
+definition!(
+    /// A bed for someone away from a home of their own. `price` is permille of the place's
+    /// inn price for a stay, `rest` permille of what sleep restores in it, and `leaves`
+    /// the condition a night in it leaves whatever the sleeper needs.
+    BedDef { bed:Lodging, comfort:u8, price:u16, rest:u16, leaves:Option<ConditionId> });
+definition!(
+    /// The terms a dwelling of a rung is held on, and the most comfort it can be brought to.
+    TenureDef { rung:DwellingRung, comfort_cap:u8, dues:Dues, entry:Entry });
+/// Something about a person that wears on whoever they live with, or that is worn on. A
+/// habit bears at or above the level given.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Bearing { Anyone, Trait(TraitId), Habit(HabitId,u16), NoHabit(HabitId) }
+definition!(
+    /// Each week under one roof, whoever is `by` grates on whoever is `on`: the second
+    /// thinks of the first as the relationship rule says.
+    GrateDef { rule:RelRuleId, by:Bearing, on:Bearing });
+definition!(
+    /// The rules of lodging and of keeping house together.
+    ///
+    /// `comfort_need` is what an ordinary person needs of a bed to sleep well in it, and a
+    /// bed `badly_short` of a person's need gives them a bad night; a rest shorter than
+    /// `night_minutes` is not a night. A tenant `evict_after` weeks behind is put out.
+    /// What a cleared home held is sold at `estate_markdown` permille of its price for
+    /// `estate_days`. A station of one's home shifts what is made there by `station_shift`.
+    /// `warm` is what a week under one roof does between two housemates. `census_day` is
+    /// the day on which who lives where is counted, 0 for never.
+    ///
+    /// The rest is how people choose: they take a place once their purse covers
+    /// `reserve_weeks` of it and an inn room once it covers `room_nights`; they go to bed
+    /// at home at `bedtime_fatigue`; and they name as heir a friend they like at least
+    /// `heir_affinity`.
+    #[derive(Default)] HouseholdDef { beds:Vec<BedDef>, tenures:Vec<TenureDef>, comfort_need:u8, badly_short:u8, night_minutes:u16, slept_well:Option<ConditionId>, slept_badly:Option<ConditionId>,
+    evict_after:u8, estate_markdown:u16, estate_days:u8, station_shift:i8, warm:Option<RelRuleId>, grates:Vec<GrateDef>, census_day:u16,
+    reserve_weeks:u8, room_nights:u16, bedtime_fatigue:u16, heir_affinity:i16 });
+impl HouseholdDef {
+    pub fn bed(&self,bed:Lodging)->Option<&BedDef> { self.beds.iter().find(|def|def.bed==bed) }
+    pub fn tenure(&self,rung:DwellingRung)->Option<&TenureDef> { self.tenures.iter().find(|def|def.rung==rung) }
+}
+impl DwellingFeature {
+    /// The station a dwelling with this feature gives those who live in it.
+    pub const fn station(self)->Option<Station> { match self {DwellingFeature::Kitchen=>Some(Station::Kitchen),DwellingFeature::Cellar=>Some(Station::Cellar),DwellingFeature::Forge=>Some(Station::Forge),DwellingFeature::Bench=>Some(Station::Bench),DwellingFeature::Loom=>Some(Station::Loom),DwellingFeature::Still=>Some(Station::Still),DwellingFeature::CuringRack=>Some(Station::CuringRack),_=>None} }
+}
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

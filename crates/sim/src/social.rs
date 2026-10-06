@@ -286,7 +286,7 @@ impl World {
         Ok(())
     }
 
-    fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
+    pub(crate) fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
         let id=MessageId(u32::try_from(self.messages.len()).expect("messages fit"));
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
         self.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].inbox.push(id);
@@ -442,7 +442,8 @@ impl World {
         if let Duty::Give(bundle)=&o.duty {if self.validate_bundle(o.who,bundle).is_err(){return;}let other=if o.who==c.created_by {c.recipient}else{c.created_by};if !self.bundle_fits(other,bundle,None){return;}self.move_bundle(o.who,other,bundle);}self.terminal_obligation(id,i,OStatus::Met);}
             },
             Proposal::Friend|Proposal::RaidSignup {..}=>{},
-            Proposal::Lesson {..}|Proposal::Outing {..}|Proposal::Spar {..}|Proposal::Tenancy {..}=>unreachable!("none of these becomes a commitment yet: each is refused when it is proposed"),
+            Proposal::Tenancy {dwelling}=>self.settle_tenancy(id,*dwelling),
+            Proposal::Lesson {..}|Proposal::Outing {..}|Proposal::Spar {..}=>unreachable!("none of these becomes a commitment yet: each is refused when it is proposed"),
         }
     }
 
@@ -483,7 +484,7 @@ impl World {
 
     // Unreferenced terminal agreements stay in global history while active work
     // and the current intention's attendance evidence share the bounded local list.
-    fn compact_commitment_refs(&mut self,player:PlayerId) {
+    pub(crate) fn compact_commitment_refs(&mut self,player:PlayerId) {
         if self.players[player.index()].commitments.len()>=8 {let required=self.required_commitment_refs(player);self.players[player.index()].commitments.retain(|id|required.contains(id));}
     }
 

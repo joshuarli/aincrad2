@@ -312,7 +312,7 @@ fn content_backing(content: &Content) -> u64 {
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
-        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
+        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, household,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -369,6 +369,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(feast_days, feast_day_def_backing)
         + table(errands, errand_def_backing)
         + table(pastimes, pastime_def_backing)
+        + household_def_backing(household)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -586,6 +587,14 @@ fn town_def_backing(value: &a2_content::TownDef) -> u64 {
         kitchen_fee: _, market_day: _, grocer_lacks,
     } = value;
     string_backing(tavern) + string_backing(describe) + vec_backing(grocer_lacks)
+}
+
+fn household_def_backing(value: &a2_content::HouseholdDef) -> u64 {
+    let a2_content::HouseholdDef {
+        beds, tenures, comfort_need: _, badly_short: _, night_minutes: _, slept_well: _, slept_badly: _, evict_after: _, estate_markdown: _, estate_days: _,
+        station_shift: _, warm: _, grates, census_day: _, reserve_weeks: _, room_nights: _, bedtime_fatigue: _, heir_affinity: _,
+    } = value;
+    vec_backing(beds) + vec_backing(tenures) + vec_backing(grates)
 }
 
 fn floor_life_def_backing(value: &a2_content::FloorLifeDef) -> u64 {
@@ -1120,13 +1129,13 @@ mod tests {
         let mut world=world();let before=state_allocation_bound(&world);
         world.players[0].making.recipes.reserve_exact(6);world.players[0].larder.pantry.reserve_exact(MAX_PANTRY);
         world.waters.reserve_exact(3);world.chests.reserve_exact(4);world.batches.reserve_exact(2);
-        world.dwellings.push(DwellingState {tenants:Vec::with_capacity(3),paid_through_day:0,furnishings:Vec::with_capacity(5)});
+        world.dwellings.push(DwellingState {tenants:Vec::with_capacity(3),paid_through_day:0,furnishings:Vec::with_capacity(5),..DwellingState::default()});
         let (player,dwelling)=(&world.players[0],&world.dwellings[0]);
         let expected=player.making.recipes.capacity()*size_of::<RecipeId>()+player.larder.pantry.capacity()*size_of::<Graded>()
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2280,40,24,12,0,2,6),"a person is 2,280 B, 76 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2304,40,24,36,0,2,6),"a person is 2,304 B, 100 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
     }
 
     #[test]
