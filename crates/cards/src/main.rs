@@ -28,8 +28,9 @@ Commands:
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
   import-cards <DIR> --into <INTO> [--dry-run]
       Write a checked directory of content-card parts into a content tree as its own source files.
-      An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes the
-      world pack's scales, conditions and habits, and its other kinds are noted and left.
+      An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes every
+      kind the world pack has a table for, and its cast is checked and left to the files kept by hand.
+      What is written is tried on a copy first, and the tree is touched only if the copy builds.
       --into is the content tree to read what exists from and to write into; --dry-run says what
       would be written and changes nothing.
   check-cards <DIR> --world <WORLD> --battle <BATTLE>
