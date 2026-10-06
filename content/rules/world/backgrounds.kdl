@@ -1,6 +1,6 @@
 pack "world"
 
-// Written out of the content cards, card for card. No import replaces this file.
+// Imported from content cards.
 // The lives people had outside, and what each brought in with it.
 
 background "middle-schooler" {
@@ -67,7 +67,7 @@ background "tradesman" {
     ages 18 65
     cost 4
     grant "steady-hands" level=1
-    // grant aptitude-carpentry (level 1) is left out: that trait is not written yet
+    grant "aptitude-carpentry" level=1
     grant "strong-backed" level=1
     comfort-food "pork cutlet"
     comfort-food "rice"
@@ -79,8 +79,8 @@ background "cook" {
     title "Cook"
     ages 18 65
     cost 3
-    // grant deft-fingers (level 1) is left out: that trait is not written yet
-    // grant aptitude-cooking (level 1) is left out: that trait is not written yet
+    grant "deft-fingers" level=1
+    grant "aptitude-cooking" level=1
     comfort-food "staff curry"
     comfort-food "omelette rice"
     comfort-food "grilled fish"
@@ -188,7 +188,7 @@ background "service-worker" {
     ages 18 55
     cost 4
     grant "persuasive" level=1
-    // grant deft-fingers (level 1) is left out: that trait is not written yet
+    grant "deft-fingers" level=1
     comfort-food "ramen"
     comfort-food "fried rice"
     comfort-food "curry bread"

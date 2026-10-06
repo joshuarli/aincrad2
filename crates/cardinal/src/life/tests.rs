@@ -6,7 +6,18 @@ use crate::tests::Fixture;
 /// enjoys it, so names resolve whatever the order.
 const LIFE:&str=include_str!("sample.kdl");
 
-fn declared(life:&str)->Fixture {let fixture=Fixture::new();std::fs::write(fixture.dir.join("life.kdl"),life).unwrap();fixture}
+/// The files of the shipped tree that hold a floor's life and the larder every floor
+/// shares. The pastimes are not among them: the shipped traits name them.
+const SHIPPED_LIFE:[&str;13]=["larder/staples.kdl","larder/dishes.kdl","larder/drinks.kdl","rules/world/furnishings.kdl","rules/world/parts.kdl","rules/world/library.kdl","rules/world/calendar.kdl",
+    "floors/1/waters.kdl","floors/1/larder.kdl","floors/1/workshop.kdl","floors/1/library.kdl","floors/1/dwellings.kdl","floors/1/town.kdl"];
+
+/// The shipped tree with the sample in place of its own life: a town, a floor and a
+/// draught have one entry each, so the sample's cannot stand beside the shipped ones.
+fn declared(life:&str)->Fixture {
+    let fixture=Fixture::new();
+    for path in SHIPPED_LIFE {std::fs::remove_file(fixture.dir.join(path)).unwrap_or_else(|error|panic!("{path}: {error}"));}
+    std::fs::write(fixture.dir.join("life.kdl"),life).unwrap();fixture
+}
 
 #[test]
 fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
@@ -51,24 +62,34 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     assert_eq!(pack.feast_days,[FeastDayDef {id:FeastDayId(0),name:"test-midwinter".into(),title:"Midwinter".into(),day_of_year:45,describe:"The shortest day.".into(),served:stew}]);
     assert_eq!(pack.errands,[ErrandDef {id:ErrandId(0),name:"test-hides".into(),title:"Hides".into(),giver:place("Horunka"),summary:"Bring hides.".into(),needs:vec![(pelt,10),(perch,2)],reward_book:Some(primer),reward_ingredient:Some(barley),reward_key:Some(fang),reward_col:40}]);
     let hardy=pack.traits.iter().find(|def|def.name=="hardy").unwrap().id;
-    assert_eq!(pack.pastimes,[PastimeDef {id:PastimeId(0),name:"test-angling".into(),title:"Angling".into(),describe:"An hour.".into(),needs:Some(PastimeNeed::Water),fee:0,eases_per_hour:8,leaves:Some(condition("in-good-spirits")),company:Company::Either,liked_by:vec![(hardy,20)],also_gives:Some(PastimeGift::Skill(skill("fishing")))}]);
+    let angling=pack.pastimes.iter().find(|def|def.name=="test-angling").unwrap();
+    assert_eq!(*angling,PastimeDef {id:angling.id,name:"test-angling".into(),title:"Angling".into(),describe:"An hour.".into(),needs:Some(PastimeNeed::Water),fee:0,eases_per_hour:8,leaves:Some(condition("in-good-spirits")),company:Company::Either,liked_by:vec![(hardy,20)],also_gives:Some(PastimeGift::Skill(skill("fishing")))});
     let angler=pack.traits.iter().find(|def|def.name=="test-angler").unwrap();
     let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
-    assert_eq!(angler.modifiers,[modifier(Stat::Enjoys(PastimeId(0)),ModifierKind::Scale,60,true),modifier(Stat::EnjoysFood(FoodGroup::Fish),ModifierKind::Scale,20,false),modifier(Stat::AlcoholTolerance,ModifierKind::Flat,1,false)]);
+    assert_eq!(angler.modifiers,[modifier(Stat::Enjoys(angling.id),ModifierKind::Scale,60,true),modifier(Stat::EnjoysFood(FoodGroup::Fish),ModifierKind::Scale,20,false),modifier(Stat::AlcoholTolerance,ModifierKind::Flat,1,false)]);
     assert_eq!(angler.earned_by.as_deref(),Some("Twenty hours with a line in the water."));
     assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
     let lock=std::fs::read_to_string(fixture.root.join("ids.lock")).unwrap();
-    for line in ["water \"Test Mere\" 0","recipe \"test-make-rod\" 3","chest \"test-cache\" 0","dwelling \"Test Loft\" 0","vista \"Test Stone\" 0","feast-day \"test-midwinter\" 0","errand \"test-hides\" 0","pastime \"test-angling\" 0"] {assert!(lock.lines().any(|known|known==line),"{line}");}
+    for line in ["water \"Test Mere\" 0","recipe \"test-make-rod\" 3","chest \"test-cache\" 0","dwelling \"Test Loft\" 0","vista \"Test Stone\" 0","feast-day \"test-midwinter\" 0","errand \"test-hides\" 0",&format!("pastime \"test-angling\" {}",angling.id.0)] {assert!(lock.lines().any(|known|known==line),"{line}");}
     assert!(!lock.contains("material \"Test Pelt\""),"a table keyed by an item has no ids of its own");
 }
 
 #[test]
-fn the_shipped_tree_has_the_crafts_and_none_of_a_floors_life_yet() {
+fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
     assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing"]);
     assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
-        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[0;19]);
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,112,28,19,2,25,16,8,10,2,3,1,5,3,14]);
+    // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
+    let makes=|kind:ItemKind|pack.recipes.iter().filter(|recipe|matches!(recipe.makes,Made::Item(item) if pack.items[item.index()].kind==kind)).count();
+    assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink)+makes(ItemKind::Consumable)),(pack.dishes.len(),pack.drinks.len()));
+    // Every town has its tavern and its grocer, and each tavern sells its house dish and house drink.
+    for town in &pack.towns {
+        let counters:Vec<_>=pack.vendors.iter().filter(|vendor|vendor.location==town.location && (vendor.name.ends_with("-tavern") || vendor.name.ends_with("-grocer"))).collect();
+        assert_eq!(counters.len(),2,"{}",town.tavern);
+        for house in [town.house_dish,town.house_drink] {assert!(counters.iter().any(|vendor|vendor.name.ends_with("-tavern") && vendor.stock.iter().any(|stock|stock.item==house)),"{}",pack.items[house.index()].name);}
+    }
 }
 
 #[test]

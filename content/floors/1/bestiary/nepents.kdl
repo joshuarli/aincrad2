@@ -1,18 +1,37 @@
 // Nepents: what the world knows of it, how it fights, and what it is called.
 
 world {
+    // A nepent is a plant: what is left of one is a woody stalk and the vines it struck with.
+    item "Nepent Stalk" {
+        rarity "common"
+        kind "material"
+        buy-price 20
+        sell-price 5
+    }
+
+    item "Nepent Vine" {
+        rarity "common"
+        kind "material"
+        buy-price 16
+        sell-price 4
+    }
+
     monster "Little Nepent" {
         level 4
         col-min 12
         col-max 24
         drop "Wolf Fang" chance=300 quantity=1
+        drop "Nepent Stalk" chance=400 quantity=1
+        drop "Nepent Vine" chance=300 quantity=1
     }
 
     monster "Flowering Nepent" {
         level 5
         col-min 20
         col-max 40
-        drop "Nepent Ovule" chance=1000 quantity=1
+        drop "Nepent Ovule" chance=200 quantity=1
+        drop "Nepent Stalk" chance=600 quantity=1
+        drop "Nepent Vine" chance=500 quantity=1
     }
 }
 

@@ -1,0 +1,388 @@
+pack "world"
+
+// Imported from content cards.
+// The dishes of no floor: plain fare, attempts at the food of home, and what the feast days are kept with, each with how it is cooked.
+
+item "Black Bread" {
+    rarity "common"
+    kind "food"
+    buy-price 4
+    sell-price 1
+}
+
+dish "Black Bread" {
+    savour "grain"
+    price 4
+    describe "A dense dark loaf with a crust that has to be sawn. Every inn sells it by the quarter, and most people in the castle ate little else in their first week."
+}
+
+recipe "black-bread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Black Bread" qty=1
+    difficulty 30
+    minutes 90
+    ingredient "Flour" 2
+    ingredient "Leaven" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Common Pot"
+}
+
+item "Barley Porridge" {
+    rarity "common"
+    kind "food"
+    buy-price 3
+    sell-price 0
+}
+
+dish "Barley Porridge" {
+    savour "grain"
+    price 3
+    describe "Barley boiled soft in milk and water with a pinch of salt. It is grey, hot, and costs less than anything else on the board."
+}
+
+recipe "porridge" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Barley Porridge" qty=1
+    difficulty 0
+    minutes 30
+    ingredient "Barley" 2
+    ingredient "Milk" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Boiled Eggs" {
+    rarity "common"
+    kind "food"
+    buy-price 5
+    sell-price 1
+}
+
+dish "Boiled Eggs" {
+    savour "dairy"
+    price 5
+    describe "Four eggs boiled hard in the shell and carried in a pocket. They are eaten standing up on the road, dipped in a twist of salt."
+}
+
+recipe "boiled-eggs" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Boiled Eggs" qty=1
+    difficulty 0
+    minutes 20
+    ingredient "Eggs" 4
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Plain Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 8
+    sell-price 2
+}
+
+dish "Plain Stew" {
+    savour "red-meat"
+    price 8
+    describe "Whatever meat there is, cut small and boiled with whatever green thing there is until both give up. Nobody asks what went in."
+}
+
+recipe "plain-stew" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Plain Stew" qty=1
+    difficulty 50
+    minutes 80
+    ingredient-of "red-meat" 2
+    ingredient-of "greens" 1
+    ingredient "Salt" 1
+    ingredient "Black Pepper" 1
+    servings 4
+    in-book "The Common Pot"
+}
+
+item "Fish on a Stick" {
+    rarity "common"
+    kind "food"
+    buy-price 6
+    sell-price 1
+}
+
+dish "Fish on a Stick" {
+    savour "fish"
+    price 6
+    home-food "grilled fish"
+    describe "A small fish gutted, salted heavily and propped over the embers on a green stick. The skin blisters, the tail burns, and both get eaten."
+}
+
+recipe "fish-on-a-stick" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Fish on a Stick" qty=1
+    difficulty 20
+    minutes 25
+    ingredient-of "fish" 2
+    ingredient "Salt" 1
+    servings 2
+    in-book "The Common Pot"
+}
+
+item "Butter and Sugar Toast" {
+    rarity "common"
+    kind "food"
+    buy-price 7
+    sell-price 1
+}
+
+dish "Butter and Sugar Toast" {
+    savour "sweet"
+    price 7
+    describe "Yesterday's bread toasted on a fork, buttered to the edge and sugared while it is hot. Children ask for it by name."
+}
+
+recipe "sugar-toast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Butter and Sugar Toast" qty=1
+    difficulty 0
+    minutes 20
+    ingredient "Flour" 1
+    ingredient "Butter" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Rice Balls" {
+    rarity "common"
+    kind "food"
+    buy-price 6
+    sell-price 1
+}
+
+dish "Rice Balls" {
+    savour "grain"
+    price 6
+    home-food "rice balls"
+    describe "Hot rice pressed into three-cornered handfuls with wet, salted palms. There is no seaweed to wrap them, so they travel in a cloth."
+}
+
+recipe "rice-balls" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rice Balls" qty=1
+    difficulty 20
+    minutes 40
+    ingredient "Rice" 2
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Common Pot"
+}
+
+item "Tea over Rice" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Tea over Rice" {
+    savour "grain"
+    home-food "ochazuke"
+    describe "A bowl of rice with hot green tea poured on until it floats, and salt where the pickle should be. People make it at midnight when they cannot sleep."
+}
+
+recipe "tea-over-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tea over Rice" qty=1
+    difficulty 30
+    minutes 20
+    ingredient "Rice" 1
+    ingredient "Tea Leaf" 1
+    ingredient "Salt" 1
+    servings 1
+    in-book "The Common Pot"
+}
+
+item "Sweet Bean Buns" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Sweet Bean Buns" {
+    savour "sweet"
+    home-food "sweet bean buns"
+    describe "Soft round buns with a spoonful of red bean paste sealed inside. The paste takes an hour of stirring, and the bun splits if the baker hurries it."
+}
+
+recipe "sweet-bean-buns" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sweet Bean Buns" qty=1
+    difficulty 110
+    minutes 90
+    ingredient "Flour" 2
+    ingredient "Dried Red Beans" 2
+    ingredient "Sugar" 2
+    ingredient "Leaven" 1
+    servings 4
+    in-book "The Common Pot"
+}
+
+item "Egg Fried Rice" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Egg Fried Rice" {
+    savour "grain"
+    home-food "fried rice"
+    describe "Cold rice thrown into hot oil with beaten egg and kept moving until every grain is coated. Fresh rice goes to paste in the pan, so it has to be yesterday's."
+}
+
+recipe "egg-fried-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Egg Fried Rice" qty=1
+    difficulty 70
+    minutes 25
+    ingredient "Rice" 2
+    ingredient "Eggs" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 2
+    in-book "The Common Pot"
+}
+
+item "Midwinter Cream Cake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 30
+    sell-price 7
+}
+
+dish "Midwinter Cream Cake" {
+    savour "sweet"
+    price 30
+    home-food "Christmas cake"
+    describe "A plain sponge split and filled with whipped cream, with more cream over the top. There are no strawberries. Everyone who cuts one says so."
+}
+
+recipe "cream-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Midwinter Cream Cake" qty=1
+    difficulty 210
+    minutes 90
+    ingredient "Flour" 2
+    ingredient "Eggs" 4
+    ingredient "Sugar" 3
+    ingredient "Butter" 1
+    ingredient "Cream" 2
+    servings 8
+    in-book "The Common Pot"
+}
+
+item "Rice Cake Soup" {
+    rarity "common"
+    kind "food"
+    buy-price 26
+    sell-price 6
+}
+
+dish "Rice Cake Soup" {
+    savour "grain"
+    price 26
+    home-food "ozoni"
+    describe "Steamed rice pounded with a mallet until it stretches, cut into blocks, toasted and dropped into clear salt broth. The pounding takes two people and is half the reason anyone makes it."
+}
+
+recipe "rice-cake-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rice Cake Soup" qty=1
+    difficulty 120
+    minutes 80
+    ingredient "Rice" 4
+    ingredient "Eggs" 2
+    ingredient "Salt" 1
+    servings 6
+    in-book "The Common Pot"
+}
+
+item "Three-Colour Dumplings" {
+    rarity "common"
+    kind "food"
+    buy-price 12
+    sell-price 3
+}
+
+dish "Three-Colour Dumplings" {
+    savour "sweet"
+    price 12
+    home-food "hanami dango"
+    describe "Rice dumplings on a skewer: one white, one green with powdered tea, one pink from the water red beans were boiled in. They are meant to be eaten outdoors under a tree."
+}
+
+recipe "three-colour-dumplings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Three-Colour Dumplings" qty=1
+    difficulty 100
+    minutes 60
+    ingredient "Rice" 3
+    ingredient "Sugar" 2
+    ingredient "Tea Leaf" 1
+    ingredient "Dried Red Beans" 1
+    servings 6
+    in-book "The Common Pot"
+}
+
+item "Red Bean Rice" {
+    rarity "common"
+    kind "food"
+    buy-price 25
+    sell-price 6
+}
+
+dish "Red Bean Rice" {
+    savour "grain"
+    price 25
+    home-food "sekihan"
+    describe "Rice steamed with red beans until the whole pot is stained the colour of brick. At home it meant somebody in the house had something to celebrate."
+}
+
+recipe "red-bean-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Red Bean Rice" qty=1
+    difficulty 90
+    minutes 70
+    ingredient "Rice" 4
+    ingredient "Dried Red Beans" 2
+    ingredient "Salt" 1
+    servings 8
+    in-book "The Common Pot"
+}
