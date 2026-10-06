@@ -141,7 +141,7 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     assert!(sheet.contains("data-result=\"defeated\">Defeated"));
     let monster=Ref::Monster(saved.world.fights[0].monster);
     assert!(unlinked(&sheet).contains("2 fighters faced &lt;enemy &amp; Teeth&gt; ×2"));
-    assert!(sheet.contains(&format!("faced <a class=\"ref\" href=\"#{0}\" data-ref=\"{0}\"",monster.key())),"the creature faced is a link");
+    assert!(sheet.contains(&format!("faced <a class=\"ref\" data-ref=\"{0}\"",monster.key())),"the creature faced is a link");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
     assert!(!sheet.contains("Carried"),"what a fighter carried is not a fact of the fight: {sheet}");
     // Strength on entering is said as health is between fights; the figure rides behind the word.
@@ -231,7 +231,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
     assert!(tip_of(&library,&format!("w{}",opened.0)).starts_with("Day 2 · "));
     // Whoever it happened to carries it on their own sheet.
-    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable works</h3><span class=\"fights\"><a class=\"chip work\" href=\"#w{}\"",opened.0)));
+    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable works</h3><span class=\"fights\"><a class=\"chip work\" data-ref=\"w{}\"",opened.0)));
     assert!(!sheet_in(&library,"p1").contains("<h3>Notable works</h3>"));
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
@@ -411,7 +411,7 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     let mut saved=fixture();
     event(&mut saved,"death",vec![PlayerId(0)],100);
     let html=render(&saved);
-    assert!(html.contains("class=\"ref\" href=\"#p0\" data-ref=\"p0\" data-kind=\"player\""),"players are links that open their life");
+    assert!(html.contains("class=\"ref\" data-ref=\"p0\" data-kind=\"player\""),"players are links that open their life");
     assert!(html.contains("data-kind=\"location\""),"locations are links");
     // A mention names its entry and nothing more: the preview is the entry's, written once.
     let story=html.split("<template").next().unwrap();
@@ -829,7 +829,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let style=include_str!("style.css");
     assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
     let (_,full,calculations)=panels(sheet);
-    let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\"")).then_some(key)};
+    let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\"")).then_some(key)};
     assert!(calculations.contains("class=\"damage-value\""),"opened calculation traces color and tier the actual vitality loss");
     // A status the fight put on someone and the telling names.
     let (status,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>mentioned(Term::Rule(Rule::Status(status))).map(|key|(status,key)),_=>None}).expect("the log names a status");
@@ -845,7 +845,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     assert!(!full.contains("class=\"tag"),"no step carries a tag after its sentence");
     let reworded=outcome.log.events.iter().filter_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>Some(status),_=>None}).any(|status|{
         let (key,name)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),ctx.term_label(Term::Rule(Rule::Status(status))));
-        full.split(&format!("<a data-term=\"{key}\" href=\"#{key}\"")).skip(1).any(|rest|rest.split_once('>').unwrap().1.split("</a>").next().unwrap()!=name)
+        full.split(&format!("<a data-term=\"{key}\"")).skip(1).any(|rest|rest.split_once('>').unwrap().1.split("</a>").next().unwrap()!=name)
     });
     assert!(reworded,"a status told in other words is linked from the words that tell it");
     // A wound a blow left.
@@ -859,7 +859,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let (def,text)=(&pack.abilities[ability.index()],entry_text(&library,&key));
     // Wherever it is named and on its own sheet, a technique says where it stands.
     let standing=format!(" data-standing=\"{}\"",saved.text.standing(pack,ability).name());
-    assert!(full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&text.contains("<dt>Standing</dt>"),"{key} carries its standing: {text}");
+    assert!(full.contains(&format!("<a data-term=\"{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&text.contains("<dt>Standing</dt>"),"{key} carries its standing: {text}");
     assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} tick",def.recovery)),"its timings: {text}");
     for (gauge,cost) in &def.costs {assert!(text.contains(&format!("{cost} {}",pack.gauges[gauge.index()].name.replace('-'," "))),"what it costs: {text}");}
     for tell in &def.telegraph {assert!(text.contains(&format!("at tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
@@ -952,7 +952,7 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
         // Techniques carry their standing; statuses carry their authored name for visual treatment.
         let standing=match term {Term::Rule(a2_analysis::told::Rule::Ability(ability))=>format!(" data-standing=\"{}\"",saved.text.standing(&saved.battle,*ability).name()),_=>String::new()};
         let status=match term {Term::Rule(a2_analysis::told::Rule::Status(status))=>format!(" data-status=\"{}\"",saved.battle.statuses[status.index()].name),_=>String::new()};
-        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}{status}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
+        assert!(link.starts_with(&format!("<a data-term=\"{key}\"{standing}{status}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
     }
     let library=ctx.library();
     for key in &keys {
@@ -980,7 +980,7 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     saved.world.fights.push(kept_fight(&saved,vec![death]));
     let html=render(&saved);
     let story=html.split("<template").next().unwrap();
-    let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\" href=\"#{key}\">")};
+    let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\">")};
     let leaderboard=story.split("<ol class=\"sidebar-players\">").nth(1).unwrap().split("</ol>").next().unwrap();
     assert!(leaderboard.contains(&format!("{}Level</a> 1",term(Word::Level)))&&leaderboard.contains(&format!("{}XP</a>",term(Word::Xp))),"sidebar rankings name their terms: {leaderboard}");
     let chapters=story.split("<section id=\"chapter-0\">").nth(1).unwrap();
@@ -1215,7 +1215,7 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     let entries:Vec<&str>=roster.split("<li>").skip(1).collect();
     assert!(!entries[0].contains("carried"),"the one who carried nothing enters as they are: {}",entries[0]);
     let grade=if condition.graded {format!(" {}",scales::numeral(2))} else {String::new()};
-    assert!(entries[1].contains(&format!("<span class=\"meta carried\">enters <a data-term=\"{status_key}\" href=\"#{status_key}\">"))&&unlinked(entries[1]).contains(&format!("{grade} from {}</span>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    assert!(entries[1].contains(&format!("<span class=\"meta carried\">enters <a data-term=\"{status_key}\">"))&&unlinked(entries[1]).contains(&format!("{grade} from {}</span>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
     // Each fighter's entry says the way of fighting they went in with.
     for (entry,combatant) in entries.iter().zip(&saved.world.fights[0].setup.combatants) {
         let style=saved.battle.doctrines[combatant.doctrine.index()].name.replace('-'," ");
@@ -1372,7 +1372,7 @@ fn a_gifts_what_it_does_row_opens_the_entry_of_every_stat_it_changes() {
     let does=fact_row(sheet,"What it does").unwrap();
     for modifier in &hardy.modifiers {
         let key=Ref::Term(Term::PersonStat(modifier.stat)).key();
-        assert!(does.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">")),"{key} opens from: {does}");
+        assert!(does.contains(&format!("<a data-term=\"{key}\">")),"{key} opens from: {does}");
         // The stat's own entry is in the page, says which rule reads it and names the gift among what changes it.
         let entry=sheet_in(&library,&key);
         assert!(fact_row(entry,"Read by").is_some()&&unlinked(fact_row(entry,"Changed by").unwrap()).contains(&hardy.title),"{entry}");
@@ -1403,7 +1403,7 @@ fn a_temperament_axis_says_what_reads_it_from_the_pack_and_the_one_nothing_reads
             let side=if curve.eval(1000)>=curve.eval(0) {"toward "} else {"against "};
             // Careers weighed one way by different amounts are told in a clause for each amount.
             let key=Ref::Term(Term::Career(career.id)).key();
-            assert!(careers.split("; ").filter(|clause|clause.starts_with(side)).any(|clause|clause.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">{}</a>",career.name.replace('-'," ")))),"{} is weighed {side}: {careers}",career.name);
+            assert!(careers.split("; ").filter(|clause|clause.starts_with(side)).any(|clause|clause.contains(&format!("<a data-term=\"{key}\">{}</a>",career.name.replace('-'," ")))),"{} is weighed {side}: {careers}",career.name);
             weighing+=1;
         }
     }
