@@ -243,3 +243,6 @@ create extra units. No ledger data enters the controller protocol. Native weekly
 files store checked differences outside `World`; their counters reject overflow or
 decreases. Sparse funnel metrics include `funnel.schema_version` alongside their
 boss cardinality so absence can be interpreted as zero only under that contract.
+World goods mutation helpers require an explicit source or loss classification;
+an explicit `None` denotes a transfer. Creating a unique item requires a source.
+These native helper signatures change without changing the controller protocol.

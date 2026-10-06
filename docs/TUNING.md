@@ -1,10 +1,109 @@
-# Tuning Floor 1
+# Tuning and outcome inspection
 
 Start with [tuning.kdl](../content/rules/world/tuning.kdl) for shared simulation
 parameters and named balance curves. This guide is the central index for the
 remaining settings: each value is authored once, either there or on the entity
-it describes. It does not duplicate default values or claim that every Rust
-constant has been moved into content.
+it describes. The generated inventory records values from a frozen pack; authored content remains
+the source of truth. It does not claim that every Rust constant is a balance knob.
+
+## Generated inventory and measured effects
+
+The [complete inventory](tuning/README.md) enumerates **2,446 authored numbers**
+across 42 categories, including all 92 scalar/table cells in `tuning`, 64 boss-local
+numbers, aliases, integer properties and numeric keys. Each entry gives its value,
+authored source, compiled destination, native reader evidence and compiler outcomes.
+Use the [shared tuning table](tuning/tuning.md), [boss table](tuning/boss.md),
+[TSV](tuning/catalogue.tsv) or [JSON](tuning/catalogue.json).
+
+The scope is every active world declaration under `rules/` plus every active world
+boss declaration. It includes shared medicine, crafting, fighting, fare, population,
+career and curve coefficients. Other floor-local items, monsters, locations and
+battle-local coefficients are outside this inventory. It is a broad set of possible
+influences, not a proven call graph from every number to a fallen boss.
+
+Compiler proofs changed one numeric token at a time in frozen copies. Integer
+perturbations use ten per cent of the magnitude, rounded down, with at least a
+one-point change; zero is tried as one. Both invalid directions remain in the table.
+A `source-edit` result retains an exact compiled source variant when an overlay would
+append a keyed row or change additional fields. Five interior XP threshold keys have
+no valid adjacent integer perturbation because they would duplicate another key;
+their failed probes are listed rather than skipped.
+
+Static readers are type-level evidence. A typed access shows what a function reads,
+not that a particular authored entity reaches it in a run. Ambiguous matches stay
+uncertain; no discovered reader is not proof of runtime unreachability. An unsupported
+compiler perturbation with no serialized change is different from a measured zero
+world effect. **Only one scalar has paired world measurements here; the other 2,445
+numbers are unmeasured.** This inventory does not rank their sensitivity or establish
+that any number will make a floor clear.
+
+The measured scalar is `boss["Bullbous Bow"].raid-min-size.arg[0]`: the experimental
+ask changed from three people to two. Seeds 1, 2 and 42 used the shipped 200-player,
+three-floor pack and a 200-day cap. Both whole and changed runs passed invariants.
+Intervals below are deterministic paired bootstrap intervals; changes are medians of
+within-seed differences, not differences between the two batch medians.
+
+| Number and experimental change | Funnel rate | Paired change, permille | 95% interval |
+|---|---|---:|---|
+| Bullbous Bow raid minimum, 3 → 2 | Muster checks passing / muster checks attempted | +92 | [69, 100] |
+| Same | Formed raids / called raids | +67 | [56, 74] |
+| Same | Signups accepted / signup attempts | +21 | [3, 80] |
+
+Formed/called rates by seed were 50/29/6 → 106/96/80 permille. Calls rose from
+99/168/148 to 150/218/198; formed raids rose from 5/5/1 to 16/21/16. Seed 1 reached
+and defeated this field boss once; the other two did not fight it. No run cleared
+floor 2. Deaths changed by +8 [−6, 9], which is inconclusive. The experiment also
+reduced the aggregate commitment-due pass rate by 63 [9, 72] permille. A local gate
+adjustment can move other behavior; this is evidence about roster formation, not a
+recommendation to weaken raid asks. Authored content remains at three.
+
+The separate eating ablation increased this boss's arrival pass rate by +45 [13, 68]
+permille, while formed/called changed by −13 [−15, 45], an inconclusive movement.
+Deaths increased by +12 [2, 17]; first-floor clear day changed by −2 [−4, 6], also
+inconclusive. This subsystem result is not assigned as an effect of every food number.
+The complete [scalar experiment](tuning/boss-minimum-experiment.json) and
+[eating ablation](tuning/eating-experiment.json) preserve all paired figures,
+code/content identities and pilot sensitivity estimates.
+
+Three pairs exposed this large roster effect. They do not establish the seed count
+needed for a tenth's change across all rates or final outcomes. The recorded pilot
+estimates use interval width and square-root scaling assumptions: the formation
+rate's estimate is three pairs for a 100-permille change; the deaths estimate is
+12 pairs for its seven-death target. The scalar's unchanged clear-day interval had
+zero width and reports noise as unmeasured, not as perfect power. Re-estimate on a
+larger pilot before treating these as a sampling budget.
+
+## Diagnose before sweeping
+
+Start with saved evidence, then perturb the relevant gate:
+
+```sh
+target/iteration/worldlab stuck RUN
+target/iteration/worldlab weekly RUN
+target/iteration/worldlab ablate --only eating --seeds 1,2,42 --players 200 --day-cap 200 -o batches/eating-off
+target/iteration/worldlab sweep 'boss["Bullbous Bow"].raid-min-size.arg[0]=2..2' --seeds 1,2,42 --players 200 --day-cap 200 -o batches/raid-minimum
+```
+
+`stuck` reads the saved state, gate tallies and last call. `--at DAY` requires an exact
+saved snapshot and never substitutes replayed or earlier state. `weekly` shows when
+level, purses, health, housing, trade output or another line stalled. Compare those
+facts with biographies and the week's money/item flows before interpreting a ratio.
+A field boss can block a room even when a raid does muster.
+
+A sweep accepts `NAME=A..B[:STEP]` with signed integers. A unique scalar has a generated
+shorthand such as `raid-notice-minutes`; repeated entity names require the full selector,
+and vector cells require selectors such as `tuning.party-xp.arg[5]`. An ambiguous
+`raid-min-size` fails rather than choosing a boss. Explicit zero or wrongly directed
+steps fail. Baseline overlays are frozen and preserved; an overlay masking the
+selected scalar is an explicit unsupported point.
+
+`experiment.json` reports funnel rates before final outcomes. Invalid values and
+unsupported targets remain explicit point results. IO/setup failures abort the
+experiment; they are not reported as invalid numbers. Paired comparisons preserve
+missing rates when no denominator exists. New experiments need new output directories.
+See [worldlab](worldlab.md) for flags and saved-run compatibility, and the
+[inventory's regeneration instructions](tuning/README.md#provenance-and-regeneration)
+for compiler/source identity checks and the documented legacy proof review.
 
 ## Find the value to change
 
@@ -12,7 +111,7 @@ constant has been moved into content.
 |---|---|
 | HP, XP, party rewards, fatigue, recovery, episode durations, service fees, proficiency gains | [tuning.kdl](../content/rules/world/tuning.kdl), shared scalar fields and XP tables |
 | Risk tolerance, uncertainty, utility shapes, gossip worth/stake and other nonlinear response curves | [tuning.kdl](../content/rules/world/tuning.kdl), named `curve` declarations |
-| Career/plan inertia, review thresholds, confidence, drift, raid readiness (`raid-min-level`, `raid-min-size`), how far ahead a raid is called (`raid-notice-minutes`), what an accepted obligation is worth (`obligation-base`, which also holds a mustered raid together), how long a boss keeps its wounds (`boss-reset-minutes`), social thresholds and global significance bonuses | [tuning.kdl](../content/rules/world/tuning.kdl), shared scalar fields |
+| Career/plan inertia, review thresholds, confidence, drift, how far ahead a raid is called (`raid-notice-minutes`), what an accepted obligation is worth (`obligation-base`, which also holds a mustered raid together), how long a boss keeps its wounds (`boss-reset-minutes`), social thresholds and global significance bonuses | [tuning.kdl](../content/rules/world/tuning.kdl), shared scalar fields |
 | Influence of an input on career, method or offer choice | [considerations.kdl](../content/rules/world/considerations.kdl), input, curve reference and weight |
 | Career goal priorities and preferred skills | [careers.kdl](../content/rules/world/careers.kdl) |
 | Goal completion, abandonment and available plans; plan gates, steps and minimum protection | [goals.kdl](../content/rules/world/goals.kdl), [methods.kdl](../content/rules/world/methods.kdl) |
@@ -22,7 +121,7 @@ constant has been moved into content.
 | Monster level, col and material drops | [bestiary](../content/floors/1/bestiary/) (`monster` in each file's `world` block) |
 | Equipment, consumables, item prices, vendor stock/quotes and upgrade recipes | [items.kdl](../content/floors/1/items.kdl) and [world.kdl](../content/floors/1/world.kdl) (vendors) |
 | Quest requirements and rewards | [quests.kdl](../content/floors/1/quests.kdl) |
-| Boss phase thresholds, pattern names, sentinel, reward and recommended power (the world's side) | [boss.kdl](../content/floors/1/boss.kdl), `world` block |
+| Boss phase thresholds, pattern names, sentinel, reward, recommended power and raid asks (`raid-min-level`, `raid-min-size`) (the world's side) | [boss.kdl](../content/floors/1/boss.kdl), `world` block |
 | How any fight goes: weapons, armor, techniques, creatures' bodies and doctrines, wounds, the rules of reading a blow | [content](../content), tuned with `battlelab sweep` and judged with a world batch ([BATTLE.md](BATTLE.md)) |
 | How a person becomes a combatant (fatigue to stamina, wear, mending, stress) and which fights are kept | [bridge.kdl](../content/rules/battle/bridge.kdl) |
 | What the boss is and does in each phase: body, tail, techniques, gauge `scale`, phase doctrines and statuses, sentinels per raider, part drops | [boss.kdl](../content/floors/1/boss.kdl), `battle` block; measured by the `boss-floor1` scenarios ([boss.kdl](../tests/battle/scenarios/boss.kdl)) |
@@ -77,17 +176,16 @@ Do not bypass validation or add silent defaults to make a tuning change fit.
 
 ## Current difficulty calibration
 
-Fights are resolved from the battle pack. Raid formation needs two participants
-(`raid-min-size`) of at least the eighth level (`raid-min-level`), and the boss is
-tuned against that least raid: two adventurers of the eighth level, told the truth
-about him, clear him in 35 to 75% of fights (61% now), far less often on the stale
-story (19%), and one alone never (`battlelab check --only boss-clears`). Exact
-numbers belong in [bestiary](../content/floors/1/bestiary/),
-[boss.kdl](../content/floors/1/boss.kdl) and the battle pack, not a duplicate
-defaults table here. [floor1.md §12](floor1.md#12-population-and-calibration-targets)
-lists the targets for a whole world. Diagnostic survivorship does not establish
-clear-rate or acceptance success; the reduced emergence requirements and all hard
-checks still apply.
+Fights are resolved from the battle pack. The current floor bosses ask for three
+raiders and minimum levels 8, 13 and 17 respectively, in their own world declarations.
+Field bosses have their own asks; use the generated boss table rather than copying a
+floor boss's requirement onto every encounter. Isolated battle fixtures exercise
+fighting conditions separately from the world's admission and muster gates.
+
+Run `battlelab check --only boss-clears` for the current battle calibration and judge
+it alongside a paired world batch. [floor1.md §12](floor1.md#12-population-and-calibration-targets)
+lists the whole-world targets. Diagnostic survivorship and a successful roster
+experiment do not establish clear-rate or acceptance success.
 
 ## Compare histories, not one lucky run
 

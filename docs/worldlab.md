@@ -1437,6 +1437,9 @@ The ending states what happened, including a stalled or still-running boundary.
 
 ## 10. Weekly world series
 
+For a worked three-seed investigation, measured experiment results and the
+instrumentation budget, see [Inspecting a stalled world](INSTRUMENTATION.md).
+
 `worldlab weekly RUN` prints the stored series as JSON, including typed floor,
 skill, vendor and item IDs, interval flows, holdings and the static price header.
 The `columns` object names each fixed-array money, service, flow and stock-price
