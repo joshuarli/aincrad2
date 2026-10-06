@@ -261,7 +261,8 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
         match good {
             Good::Item {item}=>{
                 let piece=&world.items[item.index()];let kind=&content.items[piece.kind.index()];
-                if piece.grade==0||piece.maker!=Some(seller)||kind.rarity>=ItemRarity::Rare||kind.buy_price==0 {continue;}
+                // A piece that was ever tempered is worth more than its kind, so only work sold as it was made is set against the shop.
+                if piece.grade==0||piece.maker!=Some(seller)||kind.rarity>=ItemRarity::Rare||kind.buy_price==0||!piece.upgrades.is_empty() {continue;}
                 sales+=1;paid+=i64::from(amount);shop+=i64::from(kind.buy_price);
             }
             Good::Parts {qty,..}=>parts+=i64::from(*qty),

@@ -363,3 +363,82 @@ pub(crate) fn craft_keeps(view: &AgentView<'_>, content: &Content, kind: ItemKin
     craft_recipes(view, content, false).any(|recipe| recipe.keys.iter().any(|(key, _)| *key == kind) || stock.is_some_and(|stock| recipe.fuel.iter().any(|(asked, _)| *asked == stock))
         || recipe.ingredients.iter().any(|(need, _)| match need { IngredientNeed::Item(asked) => *asked == kind, IngredientNeed::AnyOf(asked) => group == Some(*asked) }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::agent::fixtures::{forge, pack, recipe, subjective, tempering, view};
+    use a2_content::*;
+
+    const HIDE: ItemKindId = ItemKindId(0);
+    const PLAIN: ItemKindId = ItemKindId(1);
+    const GOOD: ItemKindId = ItemKindId(2);
+
+    /// A smith by career with the forge at hand, who follows one recipe: a good blade from two hides.
+    fn smithy() -> (Content, Observation, RecipeId) {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: HIDE, name: "hide".into(), kind: ItemKind::Material, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        for (id, name, attack, price) in [(PLAIN, "plain blade", 20, 100), (GOOD, "good blade", 30, 900)] {
+            content.items.push(ItemKindDef { id, name: name.into(), kind: ItemKind::Weapon, rarity: ItemRarity::Common, attack, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: price, sell_price: price / 4, weapon_type: None });
+        }
+        tempering(&mut content, 1, 0);
+        content.crafting.maker_discount = 800;
+        content.crafting.stock_pieces = 2;
+        let blade = recipe(&mut content, Made::Item(GOOD), 2);
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(300) });
+        actor.mind.career = Some(CareerId(1));
+        actor.here.life.stations = vec![forge()];
+        (content, actor, blade)
+    }
+    fn made(item: u32, kind: ItemKindId) -> InventoryEntry { InventoryEntry { item: Some(ItemId(item)), kind, qty: 1, plus: 0, durability: 100, grade: 3 } }
+    fn armed(player: u32, kind: ItemKindId) -> PerceivedPlayer {
+        PerceivedPlayer { player: PlayerId(player), level: 3, weapon: Some(EquipmentStatus { item: ItemId(90 + player), kind, plus: 0, durability: 100, grade: 0 }), party: None, raid: None, missing_parts: Vec::new() }
+    }
+
+    #[test]
+    fn a_maker_makes_what_they_hold_everything_for_until_the_stall_is_full() {
+        let (mut content, mut actor, blade) = smithy();
+        assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), None, "nothing to make it from");
+        actor.me.making.stocks[Stock::Hide.index()] = 1;
+        actor.me.inventory.push(InventoryEntry { item: None, kind: HIDE, qty: 1, plus: 0, durability: 0, grade: 0 });
+        assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), Some(blade), "a hide held and a hide carried are two");
+        actor.here.life.stations.clear();
+        assert_eq!((choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), choose_recipe(&subjective(&actor, &mut content), &content, false).map(|recipe| recipe.id)), (None, Some(blade)), "no forge here, but one to go to");
+        actor.me.inventory.extend([made(7, GOOD), made(8, GOOD)]);
+        assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, false).map(|recipe| recipe.id), None, "two unsold blades are a full stall");
+        // Someone of another calling makes nothing for a stall.
+        actor.me.inventory.truncate(1);
+        actor.mind.career = Some(CareerId(0));
+        assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, false).map(|recipe| recipe.id), None);
+    }
+
+    #[test]
+    fn a_made_weapon_is_offered_under_the_shops_price_to_someone_it_would_better() {
+        let (mut content, mut actor, _) = smithy();
+        assert!(!has_wares(&subjective(&actor, &mut content), &content));
+        actor.me.inventory.push(made(7, GOOD));
+        let seen = subjective(&actor, &mut content);
+        assert!(has_wares(&seen, &content));
+        assert_eq!(offer_for(&seen, &content, &armed(4, PLAIN)), Some((Bundle { goods: vec![Good::Item { item: ItemId(7) }] }, 720)), "four fifths of what the shop asks");
+        assert_eq!(offer_for(&seen, &content, &armed(5, GOOD)), None, "it is no better than what they hold");
+        // What is in the maker's own hand is not on the stall.
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(7), kind: GOOD, plus: 0, durability: 100, grade: 3 });
+        assert!(!has_wares(&subjective(&actor, &mut content), &content));
+    }
+
+    #[test]
+    fn a_maker_short_of_fuel_buys_it_from_a_shop_that_sells_it() {
+        let (mut content, mut actor, _) = smithy();
+        actor.me.col = 50;
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: HIDE, buy_price: 20, sell_price: 5 }, VendorStock { kind: PLAIN, buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
+        let seen = subjective(&actor, &mut content);
+        assert_eq!(supply_run(&Deliberation::new(&seen, &content), &content), Some((actor.me.location, HIDE, 2)), "both hides, from the shop in front of them");
+        actor.me.col = 30;
+        let seen = subjective(&actor, &mut content);
+        assert_eq!(supply_run(&Deliberation::new(&seen, &content), &content), Some((actor.me.location, HIDE, 1)), "as many as the purse runs to");
+        actor.me.col = 10;
+        let seen = subjective(&actor, &mut content);
+        assert_eq!(supply_run(&Deliberation::new(&seen, &content), &content), None);
+    }
+}
