@@ -64,11 +64,13 @@ impl Ledger {
     fn fights(&self)->u32 {self.won.values().sum()}
     fn conversations(&self)->u32 {self.talks.values().sum()}
 }
-/// Every person's ledger, and the most fights won and conversations had by any one of them.
-pub(super) struct Ledgers {people:Vec<Ledger>,most_fights:u32,most_conversations:u32}
+/// Every person's ledger, and the most fights won and the most conversations had, each
+/// where one person alone had that many: two who share a most have neither more than anyone.
+pub(super) struct Ledgers {people:Vec<Ledger>,most_fights:Option<u32>,most_conversations:Option<u32>}
 impl Ledgers {
     pub(super) fn new(people:Vec<Ledger>)->Ledgers {
-        let (most_fights,most_conversations)=(people.iter().map(Ledger::fights).max().unwrap_or(0),people.iter().map(Ledger::conversations).max().unwrap_or(0));
+        let alone=|counted:fn(&Ledger)->u32|{let most=people.iter().map(counted).max().filter(|most|*most>0)?;(people.iter().filter(|ledger|counted(ledger)==most).count()==1).then_some(most)};
+        let (most_fights,most_conversations)=(alone(Ledger::fights),alone(Ledger::conversations));
         Ledgers {people,most_fights,most_conversations}
     }
 }
@@ -122,7 +124,7 @@ impl Context<'_> {
         let mut values=vec![("{place}",self.place(place)),("{clauses}",clauses)];
         if let Some((other,_))=beside {values.push(("{other}",self.player(other)));}
         let mut frames=vec![if beside.is_some() {"biography-work-field"} else {"biography-work-field-alone"}];
-        if won==self.ledgers.most_fights {frames.push("biography-work-field-most");}
+        if Some(won)==self.ledgers.most_fights {frames.push("biography-work-field-most");}
         if beside.is_some_and(|(_,together)|together*2>won) {frames.push("biography-work-field-pair");}
         if ledger.fled>won {frames.push("biography-work-field-ran");}
         if ledger.fled==0 {frames.push("biography-work-field-stood");}
@@ -138,7 +140,7 @@ impl Context<'_> {
             self.clause("biography-work-deals",ledger.dealt_with.values().sum(),&[]),self.clause("biography-work-guides",ledger.guides,&[])].into_iter().flatten());
         let mut values=vec![("{place}",self.place(place)),("{other}",self.player(other)),("{clauses}",clauses)];
         let mut frames=vec!["biography-work-talk"];
-        if talks==self.ledgers.most_conversations {frames.push("biography-work-talk-most");}
+        if Some(talks)==self.ledgers.most_conversations {frames.push("biography-work-talk-most");}
         if with*2>talks&&ledger.talked_with.len()>1 {frames.push("biography-work-talk-pair");}
         if ledger.talks.len()==1 {frames.push("biography-work-talk-kept");}
         if let Some((partner,_))=partner {values.push(("{partner}",self.player(partner)));frames.push("biography-work-talk-dealer");}
@@ -289,7 +291,8 @@ mod tests {
         let common=told.lines(5);
         assert_eq!(common.len(),1,"{common:?}");
         assert!(common[0].text.contains("6 fights won")&&common[0].text.contains(told.name(2)),"{}",common[0].text);
-        // Whoever won most is told so, which is true of nobody else.
+        // Eleven who won as many as each other have none of them won more than anyone. Whoever then wins one more has, and is told so.
+        assert!(!common[0].text.starts_with(told.opens("biography-work-field-most")),"{}",common[0].text);
         told.record(7,"hunt",&[5],1,0);
         assert!(told.lines(5)[0].text.starts_with(told.opens("biography-work-field-most")),"{:?}",told.lines(5));
         // A living is whichever there was more of. With more talk than fights the talk is the line always told,
