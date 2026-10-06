@@ -521,7 +521,8 @@ eight fields: water, table, bench, keys and chests, books, home, counter, nerve.
   weight it is not told, so what happens to more than about one person in ten is left
   to the tallies.
 - **Firsts and largests.** Where being first is the point (a first catch of a fish, a
-  hidden water found, a first of a key) only the first is told. Of a common kind with
+  hidden water found, a first of a key) only the first is told, and with it any done
+  to someone's order. Of a common kind with
   a price (a sale or purchase at a shop, a fact sold, a trade between two people by
   the col in the terms they agreed) only the largest is told, against the middle one.
 - **Consequence.** The rest of a work's story counts for it: events of the same order,

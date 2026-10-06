@@ -45,7 +45,8 @@ enum Same {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Told {
     Each,
-    /// Only the first: the second person to do it did what was already done.
+    /// Only the first: the second person to do it did what was already done. One done
+    /// to order is told as well.
     First,
     /// Only the one with the greatest value, whatever the number of them.
     Largest,
@@ -292,7 +293,8 @@ pub fn notable(world: &World, content: &Content) -> Vec<Work> {
             let people = u32::try_from(group.iter().filter_map(|id| index.event(*id).actors.first()).collect::<BTreeSet<_>>().len()).expect("a population fits");
             let (told, largest): (Vec<EventId>, Option<(i64, i64)>) = match rule.told {
                 Told::Each => (group.clone(), None),
-                Told::First => (group[..1].to_vec(), None),
+                // What was done to someone's order is that order's story, first or not.
+                Told::First => (group.iter().copied().enumerate().filter(|(nth, id)| *nth == 0 || index.event(*id).commitment.is_some()).map(|(_, id)| id).collect(), None),
                 Told::Largest => {
                     let came = |id: &EventId| index.magnitude(rule.kind, index.event(*id));
                     let mut values: Vec<i64> = group.iter().map(came).collect();
@@ -311,7 +313,7 @@ pub fn notable(world: &World, content: &Content) -> Vec<Work> {
                 let kept = if largest.is_some() { i64::from(weight) } else { mul_div(i64::from(weight), limit + 1, limit + i64::from(times)) };
                 let came: i64 = story.iter().map(|part| mul_div(i64::from(index.weight(index.event(*part))), CONSEQUENCE_SHARE, 1000)).sum();
                 let fine = mul_div(i64::from(weight) * index.steps_above_common(rule.kind, event), RARITY_SHARE, 1000);
-                works.push(Work { event: id, kind: rule.kind, field: rule.field, times, people, first: rule.told == Told::First, largest, weight, score: kept + fine + came.min(i64::from(weight)), story });
+                works.push(Work { event: id, kind: rule.kind, field: rule.field, times, people, first: rule.told == Told::First && id == group[0], largest, weight, score: kept + fine + came.min(i64::from(weight)), story });
             }
         }
     }
@@ -416,6 +418,13 @@ mod tests {
         assert_eq!((sale.times, sale.largest), (60, Some((59, 34))), "the sale is held against the middle sale of sixty");
         let caught = works.iter().find(|work| work.event == first).unwrap();
         assert_eq!((caught.times, caught.people, caught.first), (2, 2, true));
+        // A second key of a kind is the first's news, unless someone had asked for it.
+        let key = push(&mut world, &content, ChronicleName::KeyTaken, &[1], 3);
+        let unasked = push(&mut world, &content, ChronicleName::KeyTaken, &[2], 3);
+        let ordered = push(&mut world, &content, ChronicleName::KeyTaken, &[3], 3);
+        world.chronicle[ordered.index()].commitment = Some(CommitmentId(0));
+        let keys: Vec<_> = notable(&world, &content).into_iter().filter(|work| work.kind == ChronicleName::KeyTaken).map(|work| (work.event, work.first)).collect();
+        assert!(keys.contains(&(key, true)) && keys.contains(&(ordered, false)) && keys.iter().all(|(event, _)| *event != unasked), "{keys:?}");
     }
 
     #[test]
