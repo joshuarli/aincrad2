@@ -344,7 +344,9 @@ impl<'a> Ctx<'a> {
                         let what=match content.runtime.chronicle_name(other.kind) {Some(N::OutingKept)=>"an outing kept",Some(N::FeastKept)=>"a feast day kept in company",Some(N::Spar)=>"a practice bout",Some(N::Treated)=>"a wound treated",Some(N::VistaFound)=>"a view found",_=>continue};
                         *between.entry(what).or_default()+=1;
                     }
-                    let pastimes:Vec<String>=world.players[id.index()].leisure.recent.iter().filter(|had|had.day>=event.time.day()&&had.day<=until.day()).map(|had|format!("{} (day {})",escape(&content.pastimes[had.pastime.index()].title.to_lowercase()),had.day)).collect();
+                    let mut pastimes:Vec<String>=world.players[id.index()].leisure.recent.iter().filter(|had|had.day>=event.time.day()&&had.day<=until.day()).map(|had|format!("{} (day {})",escape(&content.pastimes[had.pastime.index()].title.to_lowercase()),had.day)).collect();
+                    // An evening had in two sittings is one evening.
+                    pastimes.dedup();
                     let mut done:Vec<String>=between.into_iter().map(|(what,count)|if count==1 {what.to_owned()} else {format!("{what} ×{count}")}).collect();
                     if !pastimes.is_empty() {done.push(format!("of their last pastimes: {}",pastimes.join(", ")));}
                     facts=facts.add("What was done about it",if done.is_empty() {"nothing the chronicle kept".to_owned()} else {done.join(" · ")});
