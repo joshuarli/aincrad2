@@ -99,7 +99,9 @@ pub struct Player {
     pub knowledge_sales:KnowledgeSales,
     pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub commitments:Vec<CommitmentId>,
     pub inbox:Vec<MessageId>, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
-    pub visited:Vec<LocationId>, pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
+    /// Where they have stood and the ways they have seen: kept for good, and no belief.
+    pub map:crate::map::Map,
+    pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
     pub episode_damage:u32, pub episode_remedies:u16,
     pub injuries:Vec<crate::bridge::Wounding>, pub stress:u16, pub build:a2_battle::Build,
     pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
@@ -126,7 +128,11 @@ pub struct Belief { pub key:FactKey, pub value:i32, pub confidence:Permille, pub
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub magnitude:i16, pub commitment:Option<CommitmentId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory> }
+pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory>,
+    /// What is known of them as a person in the world, by seeing them and by hearing of
+    /// them: where they were last seen and when, that they are dead, and what they do.
+    /// It is kept only as long as the relationship is.
+    pub seen:Option<a2_protocol::Sighting>, pub dead:bool, pub occupation:Option<CareerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ItemOwner { Player(PlayerId), Location(LocationId), Destroyed,
     /// Standing in a dwelling as one of its furnishings.

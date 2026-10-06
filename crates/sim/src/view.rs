@@ -18,6 +18,7 @@ pub struct AgentView<'a> {
     pub mind: MindStatus,
     pub here: Cow<'a,LocalPerception>,
     pub last_outcome: Option<Cow<'a,ActionOutcome>>,
+    pub map: MapView<'a>,
     pub beliefs: Beliefs<'a>,
     pub relationships: Relationships<'a>,
     pub inbox: Cow<'a,[InboxMessage]>,
@@ -30,34 +31,107 @@ impl<'a> AgentView<'a> {
     pub fn from_observation(observation: &'a Observation) -> Self {
         Self {protocol:observation.protocol,run_end:observation.run_end.clone(),time:observation.time.clone(),
             me:SelfView::from_observation(&observation.me),mind:observation.mind.clone(),here:Cow::Borrowed(&observation.here),
-            last_outcome:observation.last_outcome.as_ref().map(Cow::Borrowed),beliefs:Beliefs {source:BeliefProjection::Owned(&observation.beliefs)},
+            last_outcome:observation.last_outcome.as_ref().map(Cow::Borrowed),map:MapView {source:MapProjection::Owned(&observation.map)},beliefs:Beliefs {source:BeliefProjection::Owned(&observation.beliefs)},
             relationships:Relationships {source:RelationshipProjection::Owned(&observation.relationships)},inbox:Cow::Borrowed(&observation.inbox),
             commitments:Cow::Borrowed(&observation.commitments),opportunities:Cow::Borrowed(&observation.opportunities),failures:Cow::Borrowed(&observation.failures),battle:observation.battle.as_ref().map(Cow::Borrowed)}
     }
     pub(crate) fn borrowed(projection: Observation, player: &'a crate::state::Player, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a [ChronicleEvent]) -> Self {
-        let Observation {protocol,run_end,time,me,mind,here,last_outcome,beliefs:_,relationships:_,inbox,commitments,opportunities,failures,battle}=projection;
-        Self {protocol,run_end,time,me:SelfView::borrowed(me,player,content,items),mind,here:Cow::Owned(here),last_outcome:last_outcome.map(Cow::Owned),
+        let Observation {protocol,run_end,time,me,mind,here,last_outcome,map:_,beliefs:_,relationships:_,inbox,commitments,opportunities,failures,battle}=projection;
+        Self {protocol,run_end,time,me:SelfView::borrowed(me,player,content,items),mind,here:Cow::Owned(here),last_outcome:last_outcome.map(Cow::Owned),map:MapView {source:MapProjection::Borrowed {map:&player.map,content}},
             beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:&player.beliefs,items}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:&player.relations,content,chronicle}},
             inbox:Cow::Owned(inbox),commitments:Cow::Owned(commitments),opportunities:Cow::Owned(opportunities),failures:Cow::Owned(failures),battle:battle.map(Cow::Owned)}
     }
     /// Only derived information and the owned mind survive a mutation boundary.
     pub(crate) fn into_projection(self) -> Observation {
         Observation {protocol:self.protocol,run_end:self.run_end,time:self.time,me:self.me.into_status(false),mind:self.mind,
-            here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),beliefs:Vec::new(),relationships:Vec::new(),inbox:self.inbox.into_owned(),
+            here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),map:MapStatus::default(),beliefs:Vec::new(),relationships:Vec::new(),inbox:self.inbox.into_owned(),
             commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned)}
     }
     pub fn into_observation(self) -> Observation {
         let beliefs=self.beliefs.iter().collect();let relationships=self.relationships.iter().map(|relationship|relationship.into_status()).collect();
         Observation {protocol:self.protocol,run_end:self.run_end,time:self.time,me:self.me.into_status(true),mind:self.mind,
-            here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),beliefs,relationships,inbox:self.inbox.into_owned(),
+            here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),map:self.map.status(),beliefs,relationships,inbox:self.inbox.into_owned(),
             commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned)}
     }
     pub(crate) fn set_opportunities(&mut self,opportunities:Vec<Opportunity>){self.opportunities=Cow::Owned(opportunities);}
+    /// The minute it is, counted as the world counts it.
+    fn now(&self)->SimTime {
+        SimTime(self.time.day.checked_mul(a2_base::time::MINUTES_PER_DAY).expect("clock overflow").checked_add(self.time.minute_of_day).expect("clock overflow").checked_sub(a2_base::time::T0_MINUTE_OF_DAY).expect("clock precedes login"))
+    }
+    /// What the map shows, as the statements a person could make of it: that each place
+    /// on it is there, and how long each way on it that they last saw open takes. Each is
+    /// something seen and certain, as good now as the day it was walked.
+    pub fn map_facts<'s>(&'s self,content:&'s Content)->impl Iterator<Item=BeliefStatus>+'s {
+        use a2_content::runtime::FactName;
+        let now=self.now();
+        let seen=move |kind:FactKindId,a:u32,b:u32,value:i32|BeliefStatus {fact:FactRef {kind,a,b},value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0};
+        let places=content.runtime.fact(FactName::LocationExists).into_iter().flat_map(move |kind|self.map.shown().map(move |place|seen(kind,u32::from(place.0),0,1)));
+        let ways=content.runtime.fact(FactName::Route).into_iter().flat_map(move |kind|self.map.ways().filter(|way|way.open).map(move |way|seen(kind,u32::from(way.from.0),u32::from(way.to.0),i32::from(way.minutes))));
+        places.chain(ways)
+    }
+    /// Everything the person could say, sell or write down: what their map shows, and then what they believe.
+    pub fn knowledge<'s>(&'s self,content:&'s Content)->impl Iterator<Item=BeliefStatus>+'s {self.map_facts(content).chain(self.beliefs.iter())}
+    /// What the person holds of one fact: what their map shows of it, or else what they believe.
+    pub fn knowledge_of(&self,content:&Content,fact:&FactRef)->Option<BeliefStatus> {
+        use a2_content::runtime::FactName;
+        let now=self.now();
+        let seen=|value:i32|BeliefStatus {fact:fact.clone(),value,confidence:Permille::ONE,source:BeliefSource::Observed,learned:now,last_confirmed:now,hops:0};
+        let place=|raw:u32|u16::try_from(raw).ok().map(LocationId);
+        match content.runtime.fact_name(fact.kind) {
+            Some(FactName::LocationExists) if fact.b==0&&place(fact.a).is_some_and(|place|self.map.shows(place))=>return Some(seen(1)),
+            Some(FactName::Route)=>if let Some(way)=place(fact.a).zip(place(fact.b)).and_then(|(a,b)|self.map.way(a,b)).filter(|way|way.open) {return Some(seen(i32::from(way.minutes)));},
+            _=>{},
+        }
+        self.beliefs.iter().find(|belief|belief.fact==*fact)
+    }
     /// The viewer's own value of `stat` over `base`, from the sheet and the conditions they
     /// see on themself. It is what the world would say of them.
     pub fn stat(&self,content:&Content,stat:a2_content::stats::Stat,base:i32)->i32 {
         crate::conditions::stat_of(content,self.me.sheet.traits().chain(self.me.leisure.lifestyle.iter().map(|held|(held.kind,held.level))),self.me.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
     }
+}
+
+/// The person's own map, read where it is kept.
+#[derive(Clone, Copy)]
+pub struct MapView<'a> { source: MapProjection<'a> }
+#[derive(Clone, Copy)]
+enum MapProjection<'a> {
+    Owned(&'a MapStatus),
+    Borrowed { map: &'a crate::map::Map, content: &'a Content },
+}
+impl<'a> MapView<'a> {
+    /// Whether they have stood in the place.
+    pub fn been(&self, place: LocationId) -> bool {
+        match self.source { MapProjection::Owned(status) => status.places.contains(&place), MapProjection::Borrowed { map, .. } => map.been(place) }
+    }
+    /// The places stood in, ascending.
+    pub fn places(&self) -> impl Iterator<Item = LocationId> + 'a {
+        let (owned, borrowed) = match self.source { MapProjection::Owned(status) => (status.places.as_slice(), None), MapProjection::Borrowed { map, .. } => (&[][..], Some(map)) };
+        owned.iter().copied().chain(borrowed.into_iter().flat_map(|map| map.places()))
+    }
+    /// Every way on the map, open or barred when last seen, in the pack's order.
+    pub fn ways(&self) -> impl Iterator<Item = MapWay> + 'a {
+        let (owned, borrowed) = match self.source { MapProjection::Owned(status) => (status.ways.as_slice(), None), MapProjection::Borrowed { map, content } => (&[][..], Some((map, content))) };
+        owned.iter().cloned().chain(borrowed.into_iter().flat_map(|(map, content)| map.ways().map(move |id| { let edge = &content.edges[id.index()]; MapWay { from: edge.from, to: edge.to, minutes: edge.minutes, open: !map.shut(id) } })))
+    }
+    /// The way between two places, if it is on the map.
+    pub fn way(&self, a: LocationId, b: LocationId) -> Option<MapWay> { self.ways().find(|way| way.from == a && way.to == b || way.from == b && way.to == a) }
+    /// Whether the map shows that a place is there: stood in, or at an end of a way on it.
+    pub fn shows(&self, place: LocationId) -> bool {
+        match self.source { MapProjection::Owned(status) => status.places.contains(&place) || status.ways.iter().any(|way| way.from == place || way.to == place), MapProjection::Borrowed { map, .. } => map.shows(place) }
+    }
+    /// The places the map shows, ascending.
+    pub fn shown(&self) -> impl Iterator<Item = LocationId> + 'a {
+        let (owned, borrowed) = match self.source {
+            MapProjection::Owned(status) => { let mut shown: Vec<_> = status.places.iter().copied().chain(status.ways.iter().flat_map(|way| [way.from, way.to])).collect(); shown.sort_unstable(); shown.dedup(); (shown, None) }
+            MapProjection::Borrowed { map, .. } => (Vec::new(), Some(map)),
+        };
+        owned.into_iter().chain(borrowed.into_iter().flat_map(|map| map.shown()))
+    }
+    pub(crate) fn status(&self) -> MapStatus { MapStatus { places: self.places().collect(), ways: self.ways().collect() } }
+}
+impl std::fmt::Debug for MapView<'_> {
+    fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {self.status().fmt(formatter)}
 }
 
 #[derive(Clone, Copy)]
@@ -112,16 +186,18 @@ enum RelationshipProjection<'a> {
     Borrowed { relationships: &'a [Relationship], content: &'a Content, chronicle: &'a [ChronicleEvent] },
 }
 impl<'a> Relationships<'a> {
+    /// The relationship with one person, if there is one.
+    pub fn with(&self, player: PlayerId) -> Option<RelationshipView<'a>> { self.iter().find(|relationship| relationship.player == player) }
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = RelationshipView<'a>> + ExactSizeIterator + '_ {
         let length = match self.source { RelationshipProjection::Owned(relationships) => relationships.len(), RelationshipProjection::Borrowed { relationships, .. } => relationships.len() };
         (0..length).map(|index| match self.source {
             RelationshipProjection::Owned(relationships) => {
                 let relationship = &relationships[index];
-                RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
+                RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
             }
             RelationshipProjection::Borrowed { relationships, content, chronicle } => {
                 let relationship = &relationships[index];
-                RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
+                RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
             }
         })
     }
@@ -135,11 +211,17 @@ pub struct RelationshipView<'a> {
     pub respect: i16,
     pub familiarity: Permille,
     pub friend: bool,
+    /// Where they were last seen or heard of, and when.
+    pub seen: Option<Sighting>,
+    /// Known to be dead.
+    pub dead: bool,
+    /// What they are held to do.
+    pub occupation: Option<CareerId>,
     pub memories: Memories<'a>,
 }
 impl RelationshipView<'_> {
     fn into_status(self) -> RelationshipStatus {
-        RelationshipStatus { player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
+        RelationshipStatus { player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
     }
 }
 
@@ -193,7 +275,6 @@ pub struct SelfView<'a> {
     pub col: u32,
     pub knowledge_sales_this_week: u32,
     pub location: LocationId,
-    pub visited_locations: &'a [LocationId],
     pub explored_locations: &'a [LocationId],
     pub weapon: Option<EquipmentStatus>,
     pub armor: Option<EquipmentStatus>,
@@ -220,17 +301,17 @@ pub struct SelfView<'a> {
 impl<'a> SelfView<'a> {
     fn from_observation(status:&'a SelfStatus)->Self {
         Self {medicine:status.medicine.clone(),making:Cow::Borrowed(&status.making),larder:Cow::Borrowed(&status.larder),pack:status.pack.clone(),home:status.home.as_ref().map(Cow::Borrowed),heir:status.heir,leisure:status.leisure.clone(),id:status.id,alive:status.alive,level:status.level,xp:status.xp,xp_next:status.xp_next,hp:status.hp,hp_max:status.hp_max,fatigue:status.fatigue,col:status.col,knowledge_sales_this_week:status.knowledge_sales_this_week,location:status.location,stress:status.stress,stress_shaken:status.stress_shaken,conditions:Cow::Borrowed(&status.conditions),habits:Cow::Borrowed(&status.habits),sheet:SheetView {source:SheetProjection::Owned(&status.sheet)},name:Cow::Borrowed(&status.name),weapon:status.weapon.clone(),armor:status.armor.clone(),injuries:Cow::Borrowed(&status.injuries),quests:Cow::Borrowed(&status.quests),party:status.party.as_ref().map(Cow::Borrowed),raid:status.raid.as_ref().map(Cow::Borrowed),policy:status.policy.clone(),
-            skills:Skills {source:SkillProjection::Owned(&status.skills)},inventory:Inventory {source:InventoryProjection::Owned(&status.inventory)},visited_locations:&status.visited_locations,explored_locations:&status.explored_locations}
+            skills:Skills {source:SkillProjection::Owned(&status.skills)},inventory:Inventory {source:InventoryProjection::Owned(&status.inventory)},explored_locations:&status.explored_locations}
     }
     fn borrowed(status:SelfStatus,player:&'a crate::state::Player,content:&'a Content,items:&'a [ItemInstance])->Self {
-        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,visited_locations,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,sheet,skills,inventory,quests,party,raid,policy,making,larder,pack,home,heir,leisure,medicine}=status;
-        let _=(name,inventory,skills,visited_locations,explored_locations,sheet);
+        let SelfStatus {id,name,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,explored_locations,weapon,armor,injuries,stress,stress_shaken,conditions,habits,sheet,skills,inventory,quests,party,raid,policy,making,larder,pack,home,heir,leisure,medicine}=status;
+        let _=(name,inventory,skills,explored_locations,sheet);
         Self {medicine,making:Cow::Owned(making),larder:Cow::Owned(larder),pack,home:home.map(Cow::Owned),heir,leisure,id,alive,level,xp,xp_next,hp,hp_max,fatigue,col,knowledge_sales_this_week,location,stress,stress_shaken,conditions:Cow::Owned(conditions),habits:Cow::Owned(habits),sheet:SheetView::of(&player.sheet),name:Cow::Borrowed(&content.names[player.name.index()]),weapon,armor,injuries:Cow::Owned(injuries),quests:Cow::Owned(quests),party:party.map(Cow::Owned),raid:raid.map(Cow::Owned),policy,
-            skills:Skills {source:SkillProjection::Borrowed {slots:&player.slots,proficiency:&player.proficiency}},inventory:Inventory {source:InventoryProjection::Borrowed {stacks:&player.inventory,unique:&player.unique_items,items}},visited_locations:&player.visited,explored_locations:&player.explored_locations}
+            skills:Skills {source:SkillProjection::Borrowed {slots:&player.slots,proficiency:&player.proficiency}},inventory:Inventory {source:InventoryProjection::Borrowed {stacks:&player.inventory,unique:&player.unique_items,items}},explored_locations:&player.explored_locations}
     }
     fn into_status(self,retain:bool)->SelfStatus {
         SelfStatus {medicine:self.medicine,making:self.making.into_owned(),larder:self.larder.into_owned(),pack:self.pack,home:self.home.map(Cow::into_owned),heir:self.heir,leisure:self.leisure,id:self.id,alive:self.alive,level:self.level,xp:self.xp,xp_next:self.xp_next,hp:self.hp,hp_max:self.hp_max,fatigue:self.fatigue,col:self.col,knowledge_sales_this_week:self.knowledge_sales_this_week,location:self.location,stress:self.stress,stress_shaken:self.stress_shaken,conditions:self.conditions.into_owned(),habits:self.habits.into_owned(),sheet:self.sheet.status(retain),name:if retain {self.name.into_owned()}else{String::new()},weapon:self.weapon,armor:self.armor,injuries:self.injuries.into_owned(),quests:self.quests.into_owned(),party:self.party.map(Cow::into_owned),raid:self.raid.map(Cow::into_owned),policy:self.policy,
-            inventory:if retain {self.inventory.iter().collect()}else{Vec::new()},skills:if retain {self.skills.iter().collect()}else{Vec::new()},visited_locations:if retain {self.visited_locations.to_vec()}else{Vec::new()},explored_locations:if retain {self.explored_locations.to_vec()}else{Vec::new()}}
+            inventory:if retain {self.inventory.iter().collect()}else{Vec::new()},skills:if retain {self.skills.iter().collect()}else{Vec::new()},explored_locations:if retain {self.explored_locations.to_vec()}else{Vec::new()}}
     }
 }
 
@@ -340,8 +421,8 @@ mod tests {
         world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(1)],LocationId(0),None,None,991122333);
         let player=&mut world.players[0];
         player.beliefs.push(Belief {key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
-        player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}]});
-        player.visited.push(LocationId(1));player.explored_locations.push(LocationId(1));
+        player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}],seen:None,dead:false,occupation:None});
+        player.map.stand_in(LocationId(1));player.explored_locations.push(LocationId(1));
         player.conditions=vec![crate::ActiveCondition {kind:ConditionId(3),grade:4,until:SimTime(600)},crate::ActiveCondition {kind:ConditionId(1),grade:1,until:SimTime(90)}];
         player.habits=vec![crate::HabitState {kind:HabitId(0),level:720,last_use_day:0},crate::HabitState {kind:HabitId(2),level:15,last_use_day:0}];
         for life in [Life::Alive,Life::Dead {at:SimTime(15),event}] {

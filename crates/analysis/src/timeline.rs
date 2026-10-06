@@ -152,7 +152,7 @@ mod run_tests {
             assert_eq!((life[0].from,life.last().unwrap().to),(SimTime::ZERO,end),"a life is told from its first minute to its last");
             assert!(life.windows(2).all(|pair|pair[0].to==pair[1].from&&pair[0].place!=pair[1].place&&pair[0].minutes()>0),"stays meet end to end and each is somewhere else");
             assert_eq!(life.last().unwrap().place,player.body.location,"the last stay is where the world has them");
-            assert!(life.iter().all(|stay|player.visited.contains(&stay.place)),"every stay is in a place they have visited");
+            assert!(life.iter().all(|stay|player.map.been(stay.place)),"every stay is in a place they have visited");
         }
         assert!(lives.iter().any(|life|life.len()>10),"people moved about in twelve days");
     }

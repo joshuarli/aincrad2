@@ -222,7 +222,7 @@ mod tests {
     }
     fn knows(actor: &mut Observation, other: PlayerId, affinity: i16) {
         actor.here.players.push(PerceivedPlayer { hurt: Default::default(), player: other, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        actor.relationships.push(RelationshipStatus { player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new() });
+        actor.relationships.push(RelationshipStatus { player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None });
     }
 
     #[test]
@@ -344,7 +344,7 @@ mod tests {
     #[test]
     fn with_nothing_to_hand_and_stress_high_a_person_walks_to_town_for_it() {
         let mut out = person(79);
-        out.me.location = FIELD;out.here.location = FIELD;out.me.visited_locations = vec![TOWN, FIELD];
+        out.me.location = FIELD;out.here.location = FIELD;out.map.places = vec![TOWN, FIELD];
         out.here.routes = vec![RouteStatus { to: TOWN, minutes: 20 }];
         out.here.life.leisure.pastimes.clear();
         assert_eq!(offered(&out), []);
@@ -360,7 +360,7 @@ mod tests {
         assert_eq!(offered(&broken), only(2000, relax(BATH)), "whatever they had meant to do");
         broken.here.life.leisure.pastimes.clear();
         assert_eq!(offered(&broken), only(0, Action::Wait { minutes: 120 }), "with nothing to be had they only stay, and anything else daily life asks comes first");
-        broken.me.location = FIELD;broken.here.location = FIELD;broken.me.visited_locations = vec![TOWN, FIELD];
+        broken.me.location = FIELD;broken.here.location = FIELD;broken.map.places = vec![TOWN, FIELD];
         broken.here.routes = vec![RouteStatus { to: TOWN, minutes: 20 }];
         assert_eq!(offered(&broken), only(2500, Action::Travel { to: TOWN }));
     }

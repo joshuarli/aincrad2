@@ -401,6 +401,23 @@ fn routine_hunts_have_no_battle_details_and_levels_need_no_chronicle_events() {
     assert!(!html.contains("first level gain"));assert!(!html.contains("latest on day"));
 }
 #[test]
+fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() {
+    let mut saved=fixture();
+    let (start,smith)=(saved.content.population.start,saved.content.careers[0].id);
+    // The second player knows the first: what they do, where they were last seen, and that they are dead.
+    saved.world.players[1].relations=vec![a2_sim::state::Relationship {to:PlayerId(0),familiarity:a2_base::Permille::new(400),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),
+        seen:Some(a2_protocol::Sighting {at:start,time:SimTime(4*1440)}),dead:true,occupation:Some(smith)}];
+    let ctx=context(&saved);
+    let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
+    let place=proper_name(&saved.content.locations[start.index()].name);
+    assert!(sheet.contains(&format!(" · {} · last seen in {place} on day 4 · known to be dead",saved.content.careers[0].name)),"what is known of a tie follows how they stand toward it: {sheet}");
+    assert!(sheet.contains("1 known · where 1 were last seen · what 1 do · 1 dead"),"{sheet}");
+    // Everyone has stood where they began and seen the ways out of it.
+    let ways=saved.world.players[1].map.ways().count();
+    assert!(ways>0&&sheet.contains(&format!("{place} · {ways} way")),"the map names where they have stood and counts the ways they know: {sheet}");
+}
+
+#[test]
 fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities() {
     let mut saved=fixture();saved.content.names[saved.world.players[0].name.index()]="<reader> & friend".into();
     let death=event(&mut saved,"death",vec![PlayerId(0)],100);

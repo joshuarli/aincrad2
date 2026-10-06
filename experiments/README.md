@@ -21,12 +21,6 @@ keeps smiths available for commission demand. It changes one method's existing
 social consideration, preserving prices, recipes, skills and success rates;
 it is a diagnostic candidate, not an adopted default.
 
-[`retained-preparation.kdl`](retained-preparation.kdl) halves the per-kind caps
-for routine player presence and location beliefs. It tests whether the existing
-bounded retention policy leaves room for older world preparation, with no
-special protection for any controller. It is a diagnostic
-candidate, not an adopted default.
-
 External replay preserves the controller driver’s stopping boundary, including
 the last external player’s death before queued NPC decisions at the same minute.
 Historical `player --at` queries use bounded clock progression.

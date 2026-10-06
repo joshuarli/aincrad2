@@ -10,7 +10,7 @@ use a2_content::stats::Stat;
 use a2_content::{BookDef, Content, ItemKind, Origin};
 use a2_protocol::{Act, Action, Bundle, CommitmentState, CommitmentStatus, Good, ObligationDuty, ObligationState, Proposal, Window};
 use crate::agent::life::Candidate;
-use crate::agent::{belief, bill_short, bulk_price, can_propose, deals_in_bulk, fact_kind, now, risk, route, stock_to_part_with, trait_value, uncommitted_col, Deliberation};
+use crate::agent::{belief, bill_short, bulk_price, can_propose, deals_in_bulk, fact_kind, now, occupation_of, risk, route, stock_to_part_with, trait_value, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
 /// How much each thing matters beside the rest of daily life. They are ranks, not
@@ -47,7 +47,7 @@ pub(in crate::agent) fn book_worth(content:&Content,book:&BookDef)->u32 {
 /// `floor`, or known to follow a career that keeps the craft slotted.
 fn practises(view:&AgentView<'_>,content:&Content,player:PlayerId,craft:SkillId,floor:u16)->bool {
     belief(view,content,FactName::PlayerSkill,player.0,u32::from(craft.0)).is_some_and(|held|held.value>0&&held.value>=i32::from(floor))
-        ||belief(view,content,FactName::PlayerOccupation,player.0,0).and_then(|held|usize::try_from(held.value).ok()).and_then(|career|content.careers.get(career)).is_some_and(|career|career.slot==Some(craft))
+        ||occupation_of(view,player).is_some_and(|career|content.careers[career.index()].slot==Some(craft))
 }
 fn refused_me(view:&AgentView<'_>,player:PlayerId)->bool {
     view.relationships.iter().find(|edge|edge.player==player).is_some_and(|edge|edge.memories.iter().any(|memory|memory.class.refused_my_proposal))
@@ -239,11 +239,11 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 fn dealer_here(view:&AgentView<'_>,content:&Content)->Option<PlayerId> {
     let merchant=content.runtime.career(CareerName::Merchant)?;
     view.here.players.iter().map(|seen|seen.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player))
-        .filter(|player|belief(view,content,FactName::PlayerOccupation,player.0,0).is_some_and(|held|held.value==i32::from(merchant.0)&&held.confidence.get()>=content.tuning.assumption_confidence)).min()
+        .filter(|player|occupation_of(view,*player)==Some(merchant)).min()
 }
 /// Whether someone is believed to follow a craft that burns a stock.
 fn burns(view:&AgentView<'_>,content:&Content,player:PlayerId,stock:a2_base::Stock)->bool {
-    belief(view,content,FactName::PlayerOccupation,player.0,0).filter(|held|held.confidence.get()>=content.tuning.assumption_confidence).and_then(|held|usize::try_from(held.value).ok()).and_then(|career|content.careers.get(career)).and_then(|career|career.slot)
+    occupation_of(view,player).and_then(|career|content.careers[career.index()].slot)
         .is_some_and(|craft|content.recipes.iter().any(|recipe|recipe.craft==craft&&!content.bespoke(recipe)&&recipe.fuel.iter().any(|(asked,_)|*asked==stock)))
 }
 
@@ -319,7 +319,7 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let asked=|commitment:&CommitmentStatus|matches!(&commitment.proposal,Proposal::Exchange {want,..} if want.goods.iter().any(|good|matches!(good,Good::Items {kind,..} if *kind==key)));
     if view.commitments.iter().any(|commitment|commitment.proposer==view.me.id&&open(commitment)&&asked(commitment)) {return;}
     let hunter=content.runtime.career(CareerName::Hunter);
-    let hunts=|player:PlayerId|hunter.is_some_and(|career|belief(view,content,FactName::PlayerOccupation,player.0,0).is_some_and(|held|held.value==i32::from(career.0)));
+    let hunts=|player:PlayerId|hunter.is_some()&&occupation_of(view,player)==hunter;
     let known=belief(view,content,FactName::KeySource,u32::from(key.0),0);
     let Some(to)=view.here.players.iter().filter(|player|player.player!=view.me.id&&!refused_me(view,player.player)&&(hunts(player.player)||known.is_some()&&player.level>=view.me.level))
         .min_by_key(|player|(!hunts(player.player),std::cmp::Reverse(player.level),player.player)).map(|player|player.player) else {return;};
@@ -363,7 +363,10 @@ fn teach(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let rare=|recipe:&RecipeId|content.book_of(*recipe).is_none_or(|book|book.price.is_none());
     if !view.me.making.recipes.iter().any(rare) {return;}
     let taught=|pupil:PlayerId,recipe:RecipeId|view.commitments.iter().any(|commitment|commitment.recipient==pupil&&matches!(commitment.proposal,Proposal::Lesson {recipe:known,..} if known==recipe));
-    for pupil in view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player)) {
+    // Someone whose own offer of a lesson is waiting on an answer is answered, not offered one in the same breath:
+    // two who could each teach the other would otherwise wake each other with offers for as long as both refused.
+    let offering=|player:PlayerId|view.inbox.iter().any(|message|message.from==player&&matches!(message.content,a2_protocol::MessageContent::Proposal(Proposal::Lesson {..})));
+    for pupil in view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player)&&!offering(*player)) {
         let Some(&recipe)=view.me.making.recipes.iter().filter(|recipe|rare(recipe)).find(|recipe|{let floor=content.book_of(**recipe).map_or(0,|book|book.min_proficiency);practises(view,content,pupil,content.recipes[recipe.index()].craft,floor)&&!taught(pupil,**recipe)}) else {continue;};
         let fee=if friend(view,pupil) {0} else {u32::from(content.materials_rules.lesson_fee)};
         let proposal=Proposal::Lesson {recipe,fee,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.lesson_minutes))}};
@@ -375,7 +378,7 @@ fn teach(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 mod tests {
     use super::*;
     use a2_base::{Permille, Stock};
-    use a2_content::{CareerDef, FactKindDef, FactType};
+    use a2_content::CareerDef;
     use crate::life::making::materials::tests::*;
     use crate::state::{Belief, FactKey, Source};
     use crate::World;
@@ -452,11 +455,22 @@ mod tests {
         assert!(offered(&world,me).is_empty(),"it is taken once");
     }
 
+    #[test]
+    fn two_who_could_each_teach_the_other_do_not_offer_lessons_back_and_forth() {
+        let mut world=world();let (me,other)=(PlayerId(0),PlayerId(1));
+        smith(&mut world,me,500);smith(&mut world,other,500);world.learn_recipe(me,FALCHION);world.learn_recipe(other,FALCHION);
+        believe(&mut world,me,FactName::PlayerSkill,other.0,u32::from(SMITHING.0),500);
+        let offers_a_lesson=|world:&World|offered(world,me).iter().any(|candidate|matches!(&candidate.acts[..],[Act::Propose {to,proposal:Proposal::Lesson {..},..}] if *to==other));
+        assert!(offers_a_lesson(&world),"what no shop's book teaches is offered to a practitioner who is here");
+        // The other has just offered them one. It is theirs to answer; they offer nothing back while it waits.
+        world.propose(other,me,Proposal::Lesson {recipe:FALCHION,fee:60,at:LocationId(0),window:Window {start:world.time,end:world.time.plus_minutes(60)}},None).unwrap();
+        assert!(!offers_a_lesson(&world));
+    }
+
     /// The fixture with a hunter's career and the facts by which one is known.
     fn hunting_world()->World {
         let mut content=pack();
         content.careers.push(CareerDef {id:CareerId(0),name:"hunter".into(),slot:None,goals:Vec::new(),considerations:Vec::new()});
-        content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:"player-occupation".into(),args:vec![FactType::Player],value:FactType::Occupation,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:1,cap:16});
         content.quests.push(a2_content::QuestDef {id:QuestId(0),name:"wanted".into(),location:TOWN,needs:AMBER,quantity:1,reward:ItemKindId(0),teaches:Vec::new()});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();world
     }
@@ -467,7 +481,7 @@ mod tests {
         world.players[customer.index()].wallet=1000;
         world.players[customer.index()].quests.push(QuestId(0));
         assert!(offered(&world,customer).is_empty(),"nobody here is known to hunt for a living");
-        believe(&mut world,customer,FactName::PlayerOccupation,hunter.0,0,0);
+        world.acquaint(customer,hunter).occupation=Some(CareerId(0));
         let Some(Candidate {score:PLACE_ORDER,acts,action:None})=best(&world,customer) else {panic!("an order is placed: {:?}",offered(&world,customer));};
         let [Act::Propose {to,proposal,..}]=&acts[..] else {panic!("it is proposed");};
         let Proposal::Exchange {give,want,at,window}=proposal else {panic!("an order is an exchange");};
@@ -517,7 +531,6 @@ mod tests {
     fn trading_world()->World {
         let mut content=pack();
         for (id,name,slot) in [(0,"hunter",None),(1,"smith",Some(SMITHING)),(2,"merchant",None)] {content.careers.push(CareerDef {id:CareerId(id),name:name.into(),slot,goals:Vec::new(),considerations:Vec::new()});}
-        content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:"player-occupation".into(),args:vec![FactType::Player],value:FactType::Occupation,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:1,cap:16});
         content.crafting.stock_pieces=3;content.crafting.maker_discount=800;
         // Ten units of bulk go to a place of a pack, which is also what a small load is.
         content.household.places.stock=10;
@@ -550,7 +563,7 @@ mod tests {
         let amount=u16::try_from((100/price).min(6)).unwrap();
         assert_eq!(offered(&world,me),[Candidate {score:BUY_STOCK,acts:vec![Act::BuyStock {vendor:VendorId(0),stock:Stock::Metal,amount}],action:None}],"as much of the six as half their purse runs to");
         // Someone here known to deal in bulk is asked first, for a fifth less than the shop asks.
-        believe(&mut world,me,FactName::PlayerOccupation,dealer.0,0,2);
+        world.acquaint(me,dealer).occupation=Some(CareerId(2));
         let each=price*4/5;
         let asked=u16::try_from((100/each).min(6)).unwrap();
         let [ask]=&offered(&world,me)[..] else {panic!("one thing is offered: {:?}",offered(&world,me));};
@@ -565,7 +578,7 @@ mod tests {
         let mut world=trading_world();let (maker,hunter)=(PlayerId(0),PlayerId(1));
         smith(&mut world,maker,400);calling(&mut world,maker,1);
         world.players[maker.index()].wallet=1000;
-        believe(&mut world,maker,FactName::PlayerOccupation,hunter.0,0,0);
+        world.acquaint(maker,hunter).occupation=Some(CareerId(0));
         assert!(offered(&world,maker).iter().all(|candidate|candidate.score!=PLACE_ORDER),"they know no recipe that asks for a key");
         world.learn_recipe(maker,FALCHION);
         let order=offered(&world,maker).into_iter().find(|candidate|candidate.score==PLACE_ORDER).expect("the key is ordered of the hunter");
@@ -582,10 +595,10 @@ mod tests {
         let market=world.observe(me).here.life.market.unwrap();
         let (buy,sell)=(market.buy[Stock::Metal.index()],market.sell[Stock::Metal.index()]);
         // Four of the twenty are kept for their own tempering; a small load of the rest is offered.
-        believe(&mut world,me,FactName::PlayerOccupation,other.0,0,2);
+        world.acquaint(me,other).occupation=Some(CareerId(2));
         let [offer]=&offered(&world,me)[..] else {panic!("one thing is offered: {:?}",offered(&world,me));};
         assert_eq!((offer.score,proposed(offer)),(SELL_BULK,(other,vec![Good::Stock {stock:Stock::Metal,amount:10}],vec![Good::Col {amount:(sell+buy/5)*10}])),"a dealer pays a fifth of the shop's price over what the shop would");
-        believe(&mut world,me,FactName::PlayerOccupation,other.0,0,1);
+        world.acquaint(me,other).occupation=Some(CareerId(1));
         let [offer]=&offered(&world,me)[..] else {panic!("one thing is offered: {:?}",offered(&world,me));};
         assert_eq!(proposed(offer),(other,vec![Good::Stock {stock:Stock::Metal,amount:10}],vec![Good::Col {amount:(buy*4/5)*10}]),"a smith, who burns metal, pays a fifth under the shop");
         // A dealer sells to whoever burns it, and never to another dealer; nor is any of it to spare for a shop.
@@ -593,7 +606,7 @@ mod tests {
         let seen=world.observe(me);let view=AgentView::from_observation(&seen);
         assert_eq!((crate::life::making::materials::stock_spare(&view,&world.content)[Stock::Metal.index()],crate::life::making::materials::stock_to_part_with(&view,&world.content)[Stock::Metal.index()]),(0,16));
         assert_eq!(offered(&world,me).len(),1);
-        believe(&mut world,me,FactName::PlayerOccupation,other.0,0,2);
+        world.acquaint(me,other).occupation=Some(CareerId(2));
         assert!(offered(&world,me).is_empty());
     }
 

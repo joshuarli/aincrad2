@@ -265,7 +265,7 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
     chapters.push(opening);
 
     let mut beginnings=Chapter::new("The first departures");
-    let visited:BTreeSet<_>=world.players.iter().flat_map(|p|&p.visited).copied().collect();
+    let visited:BTreeSet<_>=world.players.iter().flat_map(|p|p.map.places()).collect();
     let highest=world.players.iter().map(|p|p.body.level).max().unwrap_or(0);
     let mut careers=BTreeMap::new();
     for player in &world.players {if let Some(career)=&player.mind.career {*careers.entry((readable(&world.content.careers[career.index()].name),career)).or_insert(0usize)+=1;}}
@@ -367,8 +367,8 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
     }
     // The deep places are this floor's own: its labyrinth and its boss room.
     let deep:Vec<_>=content.locations.iter().filter(|place|floor.is_none_or(|floor|floor.locations.contains(&place.id))&&matches!(place.kind,a2_content::LocationKind::Labyrinth|a2_content::LocationKind::Boss)).collect();
-    if let Some(place)=deep.iter().filter(|place|world.players.iter().any(|p|p.visited.contains(&place.id))).max_by_key(|place|(place.level_max,std::cmp::Reverse(place.id))) {
-        let visitors:Vec<_>=world.players.iter().filter(|p|p.visited.contains(&place.id)).collect();
+    if let Some(place)=deep.iter().filter(|place|world.players.iter().any(|p|p.map.been(place.id))).max_by_key(|place|(place.level_max,std::cmp::Reverse(place.id))) {
+        let visitors:Vec<_>=world.players.iter().filter(|p|p.map.been(place.id)).collect();
         let casualties=deaths.iter().filter(|e|e.location==place.id).count();
         let arrivals:Vec<_>=world.chronicle.iter().filter(|e|kind(saved,e)=="travel-arrived"&&e.location==place.id).collect();
         let losses=match casualties {0=>String::new(),1=>" One player died there.".into(),count=>format!(" {count} players died there.")};

@@ -105,7 +105,7 @@ pub fn figures(world:&World,content:&Content)->Vec<PlaceFigures> {
             },
             Life::Dead {at,event}=>all[world.chronicle[event.index()].location.index()].fell.push((player.id,at,event)),
         }
-        for place in &player.visited {all[place.index()].visitors+=1;}
+        for place in player.map.places() {all[place.index()].visitors+=1;}
     }
     let hunt=content.runtime.chronicle(ChronicleName::Hunt);
     let mut hunters:Vec<BTreeMap<PlayerId,(u32,u32)>>=vec![BTreeMap::new();content.locations.len()];
@@ -178,7 +178,7 @@ mod tests {
         for (index,place) in all.iter().enumerate() {
             let id=LocationId(u16::try_from(index).unwrap());
             assert!(place.here.iter().all(|player|world.players[player.index()].body.location==id));
-            assert_eq!(place.visitors,world.players.iter().filter(|player|player.visited.contains(&id)).count());
+            assert_eq!(place.visitors,world.players.iter().filter(|player|player.map.been(id)).count());
             assert!(place.hunters.windows(2).all(|pair|pair[0].1>=pair[1].1)&&place.believed.windows(2).all(|pair|pair[0]<=pair[1]));
             assert!(place.underrate()<=place.believed.len());
             if content.locations[index].safe {assert_eq!((place.actual,place.hunts),(Some(0),0),"a safe place is of no danger and nobody hunts in it");}

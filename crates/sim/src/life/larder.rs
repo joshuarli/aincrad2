@@ -68,7 +68,7 @@ pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {
     match share {
         ShareMode::Open=>false,
         ShareMode::Guarded=>kind.secrecy.get()>=300,
-        ShareMode::Secretive=>!(content.runtime.fact_name(kind.id)==Some(FactName::Reputation)||content.runtime.fact_name(kind.id)==Some(FactName::PlayerAlive)&&fact.value==0),
+        ShareMode::Secretive=>content.runtime.fact_name(kind.id)!=Some(FactName::Reputation),
     }
 }
 /// What is left in a water of the day's fish, and what it has given since the world began.
@@ -575,9 +575,10 @@ mod table_tests {
         let (mut content,table)=laid();
         content.facts.push(FactKindDef {id:FactKindId(0),name:"vendor-price".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("vendor-price".into()),track:false,floor:1,cap:40});
         let mut world=blank(&content);
+        world.players[0].inventory.insert(ItemKindId(1),1);
         world.observe_facts(P);
         let priced:Vec<u32>=world.players[0].beliefs.iter().map(|belief|belief.key.b).collect();
-        assert_eq!(priced,[1],"the potion's price is worth knowing elsewhere; the board is read where it hangs");
+        assert_eq!(priced,[1],"the price of the potion they carry is worth knowing elsewhere; the board is read where it hangs");
         let board:Vec<ItemKindId>=world.observe(P).here.vendors.iter().find(|vendor|vendor.vendor==table.tavern).unwrap().stock.iter().map(|stock|stock.kind).collect();
         assert_eq!(board,fixture::PRICES.map(|(index,_)|ItemKindId(table.bread.0+index)));
     }

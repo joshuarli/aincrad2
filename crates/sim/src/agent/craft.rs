@@ -277,8 +277,7 @@ pub(crate) fn offer_for(view: &AgentView<'_>, content: &Content, buyer: &Perceiv
         .max_by_key(|ware| (attack(ware.kind, ware.plus), ware.grade, std::cmp::Reverse(ware.item)));
     if let Some(ware) = blade { return one(Good::Item { item: ware.item? }, ware.kind, 1); }
     // Parts go to a maker of another craft, who is known for what they do.
-    let follows = belief(view, content, FactName::PlayerOccupation, buyer.player.0, 0).filter(|held| held.confidence.get() >= content.tuning.assumption_confidence)
-        .and_then(|held| usize::try_from(held.value).ok()).and_then(|career| content.careers.get(career)).and_then(|career| career.slot);
+    let follows = occupation_of(view, buyer.player).and_then(|career| content.careers[career.index()].slot);
     if let Some(craft) = follows.filter(|craft| Some(*craft) != own_craft(view, content)) {
         for &part in Part::ALL {
             let spare = u32::from(view.me.making.parts[part.index()]).saturating_sub(parts_needed(view, content, part));

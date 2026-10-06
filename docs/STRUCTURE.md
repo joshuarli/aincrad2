@@ -144,7 +144,7 @@ Current versions:
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 9 | `crates/protocol/src/lib.rs` |
+| `PROTOCOL_VERSION` | 20 | `crates/protocol/src/lib.rs` |
 | `PACK_FORMAT` | 24 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |

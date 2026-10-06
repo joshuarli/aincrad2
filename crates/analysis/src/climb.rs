@@ -17,7 +17,7 @@ pub fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
         let key=|name:&str|format!("climb.floor{}.{name}",floor.number);
         if let Some(opened)=state.opened {values.insert(key("opened_day"),day(opened.at));}
         if let Some(reached)=state.reached {values.insert(key("reached_day"),day(reached.at));}
-        values.insert(key("ever_reached"),world.players.iter().filter(|player|player.visited.iter().any(|place|floor_of(*place)==floor.number)).count() as i64);
+        values.insert(key("ever_reached"),world.players.iter().filter(|player|player.map.places().any(|place|floor_of(place)==floor.number)).count() as i64);
         let living:Vec<_>=world.players.iter().filter(|player|player.is_alive()&&floor_of(player.body.location)==floor.number).collect();
         values.insert(key("living_there"),living.len() as i64);
         values.insert(key("living_there_level_max"),living.iter().map(|player|i64::from(player.body.level)).max().unwrap_or(0));
@@ -76,8 +76,8 @@ mod tests {
         let last=world.floors.len()-1;
         world.bosses[lord.index()]=BossState {hp:0,phase:0,engaged_by:None,attempts:2,fallen:Some((SimTime(3000),PlayerId(0)))};
         world.floors[last]=FloorState {opened:Some(Opening {at:SimTime(3000),by:Some(PlayerId(0))}),reached:Some(Opening {at:SimTime(4400),by:Some(PlayerId(1))})};
-        world.players[1].visited=vec![start,top];world.players[1].body.location=top;world.players[1].body.level=9;
-        world.players[2].visited=vec![start,top];
+        world.players[1].map.stand_in(top);world.players[1].body.location=top;world.players[1].body.level=9;
+        world.players[2].map.stand_in(top);
         let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
         let event=|id:u32,kind,place,value|ChronicleEvent {id:EventId(id),time:SimTime(100),kind,actors:vec![PlayerId(2)],location:place,reasons:Vec::new(),item:None,commitment:None,value};
         world.chronicle=vec![event(0,kind("boss-attempt"),content.bosses[lord.index()].location,i32::from(lord.0)),event(1,kind("boss-attempt"),content.bosses[lord.index()].location,i32::from(lord.0)),event(2,kind("death"),top,0)];

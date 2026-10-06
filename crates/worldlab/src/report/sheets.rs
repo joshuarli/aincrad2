@@ -451,7 +451,17 @@ impl<'a> Ctx<'a> {
         if !player.habits.is_empty() {
             held_facts=held_facts.add("Habits",player.habits.iter().map(|known|format!("{} {}",self.mention(Term::Habit(known.kind)),read(ScaleName::Habit,i32::from(known.level),&format!("'s {}",self.term_label(Term::Habit(known.kind)).to_lowercase())))).collect::<Vec<_>>().join(" · "));
         }
-
+        // Of everyone they know: how many they could say where they last saw, what they do, and that they are dead.
+        if !player.relations.is_empty() {
+            let (seen,trades,dead)=(player.relations.iter().filter(|edge|edge.seen.is_some()).count(),player.relations.iter().filter(|edge|edge.occupation.is_some()).count(),player.relations.iter().filter(|edge|edge.dead).count());
+            held_facts=held_facts.add("Knows of people",format!("{} known · where {seen} were last seen · what {trades} do · {dead} dead",player.relations.len()));
+        }
+        // The map: where they have stood, and how many ways they have seen. None of it is a belief.
+        let places:Vec<String>=player.map.places().map(|place|self.mention(Ref::Location(place))).collect();
+        if !places.is_empty() {
+            let (ways,barred)=(player.map.ways().count(),player.map.ways().filter(|way|player.map.shut(*way)).count());
+            held_facts=held_facts.add("Map",format!("{} · {ways} way{} known{}",places.join(" · "),if ways==1 {""} else {"s"},if barred>0 {format!(", {barred} barred when last seen")} else {String::new()}));
+        }
         if let Some(bridge)=&saved.battle.bridge {
             let body=saved.battle.species[bridge.player_species.index()].body;
             let hurts:Vec<String>=player.injuries.iter().map(|injury|{

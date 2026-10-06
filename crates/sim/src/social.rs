@@ -12,7 +12,14 @@ use crate::state::*;
 use crate::World;
 
 impl World {
-    pub(crate) fn learn(&mut self, player:PlayerId, mut incoming:Belief) {
+    /// Takes in something seen, told or read. What the person's own map already answers
+    /// is not a belief: they have walked it, and nothing said of it is kept.
+    pub(crate) fn learn(&mut self, player:PlayerId, incoming:Belief) {
+        if self.map_answers(player,&incoming.key) {return;}
+        self.learn_belief(player,incoming);
+    }
+    /// `learn`, of a belief the map does not answer or is about to.
+    pub(crate) fn learn_belief(&mut self, player:PlayerId, mut incoming:Belief) {
         let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
@@ -153,8 +160,6 @@ impl World {
             Truth::RaidMeeting=>self.commitments.iter().filter(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)&&c.location.is_some_and(|l|u32::from(l.0)==key.b)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")).next(),
             Truth::RaidOrganizer=>self.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
             Truth::DwellingHolder=>self.dwelling_holder(key.a),
-            Truth::PlayerAlive=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.is_alive())),
-            Truth::PlayerLocation=>self.players.get(usize::try_from(key.a).ok()?).map(|p|i32::from(p.body.location.0)),
             Truth::StockPrice=>self.stock_price(LocationId(u16::try_from(key.a).ok()?),*a2_base::Stock::ALL.get(usize::try_from(key.b).ok()?)?).map(|price|i32::try_from(price).expect("a price fits a fact")),
             Truth::KeySource=>self.content.key(ItemKindId(u16::try_from(key.a).ok()?)).and_then(|key|self.key_source(key)).map(|location|i32::from(location.0)),
             Truth::ChestUnopened=>self.chests.get(usize::try_from(key.a).ok()?).map(|chest|i32::from(chest.opened_by.is_none())),
@@ -164,24 +169,18 @@ impl World {
 
     pub(crate) fn observe_facts(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
-        let present:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location).map(|p|p.id).collect();
+        self.chart_here(player);self.see_people(player);
         let mut keys=Vec::new();
         for def in &self.content.facts {
             match self.content.runtime.fact_name(def.id) {
-                Some(FactName::LocationExists)|Some(FactName::ZoneDanger)=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),
+                Some(FactName::ZoneDanger)=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),
                 Some(FactName::ZoneMaterial)=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
-                Some(FactName::Route)=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location)&&self.edge_open(edge){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
                 Some(FactName::BossFallen)=>keys.extend(self.fallen_seen_from(location).into_iter().map(|boss|FactKey {kind:def.id,a:u32::from(boss.0),b:0})),
                 Some(FactName::QuestAvailable)=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
-                Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|crate::life::making::materials::price_is_kept(&self.content,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
-                Some(FactName::PlayerAlive)=>for p in &self.players {
-                    if !self.content.locations[location.index()].monument&&!present.contains(&p.id){continue;}
-                    let key=FactKey {kind:def.id,a:p.id.0,b:0};
-                    // Living strangers need no retained status. Keep ordinary evidence for deaths
-                    // and refresh existing reports so sight can correct an earlier death claim.
-                    if !p.is_alive()||self.players[player.index()].beliefs.binary_search_by_key(&key,|belief|belief.key).is_ok(){keys.push(key);}
+                Some(FactName::VendorPrice)=>if self.content.vendors.iter().any(|vendor|vendor.location==location) {
+                    let shopping=self.shopping(player);
+                    for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|self.price_is_kept(player,&shopping,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}}
                 },
-                Some(FactName::PlayerLocation)=>for id in &present {keys.push(FactKey {kind:def.id,a:id.0,b:0});},
                 Some(FactName::DwellingHolder)=>keys.extend(self.held_dwellings(def.id,location)),
                 _=>{},
             }
@@ -228,7 +227,7 @@ impl World {
                 let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
                 if let Some(index)=eviction {edges.remove(index);}else{return;}
             }
-            edges.push(Relationship {to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new()});edges.sort_by_key(|r|r.to);
+            edges.push(Relationship {to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
         }
         let edge=edges.iter_mut().find(|r|r.to==to).expect("edge inserted");
         edge.familiarity=Permille::new(i32::from(edge.familiarity.get())+i32::from(familiarity_delta));
@@ -443,6 +442,7 @@ impl World {
                 self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
                 self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
             }
+            self.exchange_news(c.created_by,c.recipient);
             for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}return;
         }
         self.settle_one(id);
@@ -608,7 +608,7 @@ impl World {
             // Bulk is never a thing to hand over: it changes hands as so much of its stock.
             Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len()||self.content.material(*kind).is_some(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
             Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
-            Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||!p.beliefs.iter().any(|b|b.key==key){return Err(Failure::InvalidParams);}},
+            Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||self.knowledge_of(p.id,&key).is_none(){return Err(Failure::InvalidParams);}},
             Good::Stock {stock,amount}=>{if *amount==0{return Err(Failure::InvalidParams);}stocks[stock.index()]+=u32::from(*amount);},
             Good::Parts {part,qty}=>{if *qty==0{return Err(Failure::InvalidParams);}parts[part.index()]+=u32::from(*qty);},
             Good::Graded {kind,grade,qty}=>{if *qty==0||!(1..=5).contains(grade)||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*graded.entry((*kind,*grade)).or_default()+=u32::from(*qty);},
@@ -665,7 +665,7 @@ impl World {
             Good::Col {amount}=>{self.players[to.index()].wallet=self.players[to.index()].wallet.checked_add(*amount).expect("wallet overflow");},
             Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
             Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
-            Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=facts.iter().find(|b|b.key==key).expect("validated belief").clone();self.tell_fact(from,to,belief);},
+            Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=self.map_states(from,&key).or_else(||facts.iter().find(|b|b.key==key).cloned()).expect("validated belief");self.tell_fact(from,to,belief);},
             Good::Stock {stock,amount}=>self.add_stock(to,*stock,*amount).expect("the holding was checked to fit"),
             Good::Parts {part,qty}=>self.add_parts(to,*part,*qty).expect("the holding was checked to fit"),
             Good::Graded {kind,grade,qty}=>{self.add_graded(to,*kind,*grade,*qty).expect("the pantry was checked to fit");self.note_graded_given(from,to,*kind,*qty);},
@@ -896,9 +896,6 @@ impl World {
         let exchange_facts=self.content.tuning.gossip_facts>0;
         self.slips(location,&attendees);
         self.sat_together(&attendees);
-        // Everyone in this conversation can perceive these players directly;
-        // traveling players are absent from the departure location's perception.
-        let visible:BTreeSet<PlayerId>=self.players.iter().filter(|p|exchange_facts&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel {..}))).map(|p|p.id).collect();
         let mut capacity:BTreeMap<PlayerId,u8>=attendees.iter().map(|p|(*p,self.players[p.index()].policy.tavern_talk.min(4))).collect();
         let originals:BTreeMap<PlayerId,Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|p|(*p,self.players[p.index()].beliefs.clone())).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
@@ -920,12 +917,11 @@ impl World {
                 let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[&speaker]);let mut topics=originals[&speaker].clone();topics.sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.learned)),fact.key));
                 let share=self.players[speaker.index()].policy.share.clone();
                 for fact in topics.into_iter().filter(|f| {
-                    let kind=&self.content.facts[f.key.kind.index()];
-                    if visible.contains(&PlayerId(f.key.a))&&(self.content.runtime.fact_name(kind.id)==Some(FactName::PlayerAlive)&&f.value==1||self.content.runtime.fact_name(kind.id)==Some(FactName::PlayerLocation)&&f.value==i32::from(location.0)){return false;}
                     !crate::life::larder::withheld(&self.content,&share,f)
                 }).take(usize::from(self.content.tuning.gossip_facts)).collect::<Vec<_>>() {self.tell_fact(speaker,listener,fact);}
             }
             let event=self.record(ChronicleName::Conversation,vec![a,b],location,None,None,0);self.relation_effect(a,b,RelRuleName::Conversation,event,None);self.relation_effect(b,a,RelRuleName::Conversation,event,None);
+            self.exchange_news(a,b);
         }
         for player in attendees {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -1014,7 +1010,7 @@ mod tests {
     #[test]
     fn existing_belief_update_still_applies_floor_and_unpinned_overfull_kind_retention() {
         let mut w=fixture();w.players[0].beliefs.clear();std::sync::Arc::make_mut(&mut w.content).facts[0].floor=100;w.learn(PlayerId(0),belief(1,100,Source::Told(PlayerId(1))));w.learn(PlayerId(0),belief(2,100,Source::Told(PlayerId(2))));assert!(w.players[0].beliefs.is_empty());
-        std::sync::Arc::make_mut(&mut w.content).facts[1].cap=1;for player in [PlayerId(1),PlayerId(2)] {w.players[0].relations.push(Relationship {to:player,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});let mut known=belief(1,if player.0==1{100}else{1000},Source::Observed);known.key=FactKey {kind:FactKindId(1),a:player.0,b:0};w.learn(PlayerId(0),known);}assert_eq!(w.players[0].beliefs.len(),2);
+        std::sync::Arc::make_mut(&mut w.content).facts[1].cap=1;for player in [PlayerId(1),PlayerId(2)] {w.players[0].relations.push(Relationship {to:player,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});let mut known=belief(1,if player.0==1{100}else{1000},Source::Observed);known.key=FactKey {kind:FactKindId(1),a:player.0,b:0};w.learn(PlayerId(0),known);}assert_eq!(w.players[0].beliefs.len(),2);
         for relation in &mut w.players[0].relations {relation.friend=false;}let mut known=belief(1,100,Source::Observed);known.key=FactKey {kind:FactKindId(1),a:1,b:0};w.learn(PlayerId(0),known);assert_eq!(w.players[0].beliefs.len(),1);assert_eq!(w.players[0].beliefs[0].key.a,2);
     }
     #[test]
@@ -1037,7 +1033,7 @@ mod tests {
             let known=|kind,a,b,confidence|Belief {key:FactKey {kind:FactKindId(kind),a,b},value:1,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
             let before=known(0,0,0,1);let after=known(2,0,0,1);
             w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()];
-            w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});
+            w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
             w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:[a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}].into(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});
             let incoming=known(1,2,2,confidence);
             w.learn(PlayerId(0),incoming.clone());
@@ -1070,7 +1066,7 @@ mod tests {
             for subject in 0..3 {let mut held=belief(1,100*(subject as i32+1),Source::Observed);held.key=FactKey {kind:FactKindId(1),a:subject,b:0};w.players[0].beliefs.push(held);}
             w.players[0].beliefs.push(belief(1,400,Source::Observed));w.players[0].beliefs.sort_by_key(|b|b.key);
             let mut incoming=belief(1,confidence,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:2,b:1};
-            if let Some(friend)=friend {w.players[0].relations.push(Relationship {to:friend,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});}
+            if let Some(friend)=friend {w.players[0].relations.push(Relationship {to:friend,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
             let mut assumptions=Vec::new();for (pinned,key) in [(pin_incoming,incoming.key),(pin_held,FactKey {kind:FactKindId(1),a:0,b:0})] {if pinned {assumptions.push(a2_protocol::AssumptionStatus {fact:key.into(),value:1,confidence_min:Permille::ZERO});}}
             if !assumptions.is_empty(){w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:assumptions.into_iter().collect(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});}
             let expected=reference(&w,&incoming);let learned=usize::from(expected.iter().any(|b|b.key==incoming.key));let propagation=w.propagation.len();let events=w.chronicle.len();
@@ -1195,7 +1191,7 @@ mod tests {
         let mut w=fixture();for p in &mut w.players {p.beliefs.clear();p.policy.tavern_talk=1;}
         for player in [PlayerId(0),PlayerId(1)] {w.players[player.index()].activity=Some(Activity {id:EpisodeId(player.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});}
         w.players[0].policy.share=share;w.players[2].body.location=LocationId(1);
-        if friend {w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});}w
+        if friend {w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}w
     }
     #[test]
     fn disabled_gossip_keeps_tavern_contacts_without_transmitting_beliefs() {
@@ -1213,11 +1209,11 @@ mod tests {
     fn gossip_uses_the_speakers_information_worth_and_personal_stakes() {
         for personal in [false,true] {
             let mut w=gossip_pair(ShareMode::Open,false);std::sync::Arc::make_mut(&mut w.content).tuning.gossip_facts=1;std::sync::Arc::make_mut(&mut w.content).facts[0].price=40;std::sync::Arc::make_mut(&mut w.content).facts[0].news=Permille::new(300);
-            let alive=FactKindId(w.content.facts.len() as u16);std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id:alive,name:"player-alive".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(800),decay_per_day:0,price:0,lie_allowed:false,truth:Some("player-alive".into()),track:false,floor:1,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
+            let alive=FactKindId(w.content.facts.len() as u16);std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id:alive,name:"standing".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(800),decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
             let mut information=belief(7,1000,Source::Observed);information.key.a=1;w.learn(PlayerId(0),information);
             let mut status=belief(1,1000,Source::Observed);status.key=FactKey {kind:alive,a:2,b:0};w.learn(PlayerId(0),status);
-            if personal {w.players[0].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:vec![]});}
-            let mut private_listener=w.clone();private_listener.players[1].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:vec![]});
+            if personal {w.players[0].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});}
+            let mut private_listener=w.clone();private_listener.players[1].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});
             w.time=SimTime(60);private_listener.time=w.time;w.gossip(LocationId(0),0);private_listener.gossip(LocationId(0),0);
             assert_eq!(w.players[1].beliefs.len(),1);assert_eq!(w.players[1].beliefs[0].key.kind,if personal{alive}else{FactKindId(0)});
             assert_eq!(w.players[1].beliefs,private_listener.players[1].beliefs);
@@ -1229,28 +1225,21 @@ mod tests {
         for friend in [false,true] {let mut w=gossip_pair(ShareMode::Guarded,friend);std::sync::Arc::make_mut(&mut w.content).facts[0].secrecy=Permille::new(299);std::sync::Arc::make_mut(&mut w.content).facts[1].secrecy=Permille::new(300);w.learn(PlayerId(0),belief(7,1000,Source::Observed));let mut secret=belief(8,1000,Source::Observed);secret.key=FactKey {kind:FactKindId(1),a:2,b:0};w.learn(PlayerId(0),secret);w.time=SimTime(60);w.gossip(LocationId(0),0);assert!(w.players[1].beliefs.iter().any(|b|b.key.kind==FactKindId(0)&&b.value==7));assert!(!w.players[1].beliefs.iter().any(|b|b.key.kind==FactKindId(1)));}
     }
     #[test]
-    fn secretive_gossip_shares_only_deaths_and_reputations_for_every_controller() {
-        for controller in [Controller::Heuristic,Controller::External(0)] {let mut w=gossip_pair(ShareMode::Secretive,true);w.players[0].controller=controller;let alive=FactKindId(w.content.facts.len() as u16);std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id:alive,name:"player-alive".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("player-alive".into()),track:true,floor:1,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();std::sync::Arc::make_mut(&mut w.content).tuning.gossip_facts=4;
-            for (kind,a,value) in [(FactKindId(0),1,7),(alive,2,0),(alive,0,1),(FactKindId(1),2,-100)] {let mut fact=belief(value,1000,Source::Observed);fact.key=FactKey {kind,a,b:0};w.learn(PlayerId(0),fact);}w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:FactKindId(1),a:2,b:0},-100),(FactKey {kind:alive,a:2,b:0},0)]);
+    fn secretive_gossip_shares_only_reputations_and_deaths_for_every_controller() {
+        for controller in [Controller::Heuristic,Controller::External(0)] {let mut w=gossip_pair(ShareMode::Secretive,true);w.players[0].controller=controller;std::sync::Arc::make_mut(&mut w.content).tuning.gossip_facts=4;
+            for (kind,a,value) in [(FactKindId(0),1,7),(FactKindId(1),2,-100)] {let mut fact=belief(value,1000,Source::Observed);fact.key=FactKey {kind,a,b:0};w.learn(PlayerId(0),fact);}
+            // Both know the third, who is dead; only the speaker knows it, and where they were last seen.
+            let known=w.acquaint(PlayerId(0),PlayerId(2));known.dead=true;known.seen=Some(a2_protocol::Sighting {at:LocationId(1),time:SimTime(30)});w.acquaint(PlayerId(1),PlayerId(2));
+            w.time=SimTime(60);w.gossip(LocationId(0),0);
+            assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:FactKindId(1),a:2,b:0},-100)]);
+            let heard=w.players[1].relations.iter().find(|edge|edge.to==PlayerId(2)).unwrap();
+            assert_eq!((heard.dead,heard.seen),(true,None),"a death is said, and nothing else of anyone");
+            assert_eq!(w.players[1].relations.iter().find(|edge|edge.to==PlayerId(0)).unwrap().occupation,None);
         }
     }
     #[test]
     fn open_gossip_shares_held_secret_values_without_inventing_lies() {
         for controller in [Controller::Heuristic,Controller::External(0)] {let mut w=gossip_pair(ShareMode::Open,false);w.players[0].controller=controller;std::sync::Arc::make_mut(&mut w.content).facts[0].secrecy=Permille::ONE;w.learn(PlayerId(0),belief(9,1000,Source::Observed));w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs[0].value,9);assert_eq!(w.players[1].beliefs[0].source,Source::Told(PlayerId(0)));}
-    }
-    #[test]
-    fn visible_local_statuses_do_not_crowd_remote_news_out_of_gossip() {
-        let mut w=gossip_pair(ShareMode::Open,false);w.players[2].body.location=LocationId(0);std::sync::Arc::make_mut(&mut w.content).facts[0].news=Permille::new(400);let alive=FactKindId(w.content.facts.len() as u16);let location=FactKindId(alive.0+1);
-        for (id,name,value,news) in [(alive,"player-alive",FactType::Bool,800),(location,"player-location",FactType::Location,700)] {std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id,name:name.into(),args:vec![FactType::Player],value,secrecy:Permille::ZERO,news:Permille::new(news),decay_per_day:0,price:0,lie_allowed:false,truth:Some(name.into()),track:true,floor:1,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();}
-        for raw in 0..3 {for (kind,value) in [(alive,1),(location,0)] {let mut fact=belief(value,1000,Source::Observed);fact.key=FactKey {kind,a:raw,b:0};w.learn(PlayerId(0),fact);}}
-        let mut remote=belief(7,1000,Source::Observed);remote.key.a=1;w.learn(PlayerId(0),remote);w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:FactKindId(0),a:1,b:0},7)]);
-    }
-    #[test]
-    fn remote_and_traveling_players_remain_eligible_survival_and_location_news() {
-        for traveling in [false,true] {let mut w=gossip_pair(ShareMode::Open,false);if traveling {w.players[2].body.location=LocationId(0);w.players[2].activity=Some(Activity {id:EpisodeId(2),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(120),attribution:Default::default()});}
-            let alive=FactKindId(w.content.facts.len() as u16);let location=FactKindId(alive.0+1);for (id,name,value) in [(alive,"player-alive",FactType::Bool),(location,"player-location",FactType::Location)] {std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id,name:name.into(),args:vec![FactType::Player],value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some(name.into()),track:true,floor:1,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();}
-            let at=if traveling {0}else{1};for (kind,value) in [(alive,1),(location,at)] {let mut fact=belief(value,1000,Source::Observed);fact.key=FactKey {kind,a:2,b:0};w.learn(PlayerId(0),fact);}w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:alive,a:2,b:0},1),(FactKey {kind:location,a:2,b:0},at)]);
-        }
     }
     #[test]
     fn undelivered_commission_does_not_blame_smith_for_work_they_could_not_do() {
@@ -1326,7 +1315,7 @@ mod tests {
     }
     #[test]
     fn absent_organizer_raid_uses_highest_peer_respect_then_lowest_id() {
-        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}w.players[0].body.location=LocationId(1);w.players[1].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ONE,friend:false,last_contact:0,memories:Vec::new()});w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.raids[0].leader,PlayerId(2));assert_eq!(w.raids[0].members,vec![PlayerId(1),PlayerId(2)]);
+        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}w.players[0].body.location=LocationId(1);w.players[1].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ONE,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.raids[0].leader,PlayerId(2));assert_eq!(w.raids[0].members,vec![PlayerId(1),PlayerId(2)]);
     }
     #[test]
     fn leaving_raid_below_minimum_dissolves_it_and_restores_parties() {
@@ -1421,7 +1410,7 @@ mod tests {
     }
     #[test]
     fn travel_does_not_leave_strangers_available_at_the_departure_town() {
-        let mut w=fixture();w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});assert!(!w.social_can_talk(PlayerId(0),PlayerId(1)));w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});assert!(w.social_can_talk(PlayerId(0),PlayerId(1)));
+        let mut w=fixture();w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});assert!(!w.social_can_talk(PlayerId(0),PlayerId(1)));w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});assert!(w.social_can_talk(PlayerId(0),PlayerId(1)));
     }
 
     #[test]
@@ -1477,66 +1466,4 @@ mod tests {
         let start=w.time.plus_minutes(1);w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![fact.clone()]},want:Bundle {goods:vec![Good::Col {amount:20}]},at:LocationId(0),window:Window {start,end:start.plus_minutes(30)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let wallet=w.players[1].wallet;w.players[1].wallet=0;w.money_sinks+=u64::from(wallet);w.time=start;w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);w.players[1].wallet=wallet;w.money_sinks-=u64::from(wallet);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);
         w.time=SimTime(7*a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY);assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);exchange_at_next_minute(&mut w,Bundle {goods:vec![fact]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);
     }
-
-    fn life_fixture() -> (World, FactKindId) {
-        let mut world = fixture();
-        let kind = FactKindId(world.content.facts.len() as u16);
-        std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef { id: kind, name: "player-alive".into(), args: vec![FactType::Player], value: FactType::Bool, secrecy: Permille::ZERO, news: Permille::new(800), decay_per_day: 0, price: 0, lie_allowed: false, truth: Some("player-alive".into()), track: false, floor: 100, cap: 40 });std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
-        std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
-        for player in &mut world.players { player.beliefs.clear(); }
-        (world, kind)
-    }
-
-    #[test]
-    fn monument_observation_keeps_death_reports_without_adding_living_players() {
-        let (mut world, kind) = life_fixture();
-        std::sync::Arc::make_mut(&mut world.content).locations[0].monument = true;
-        world.players[2].life = Life::Dead { at: SimTime::ZERO, event: EventId(0) };
-        world.players[2].body.hp = 0;
-        world.players[2].body.location = LocationId(1);
-        world.time = SimTime(60);
-        world.observe_facts(PlayerId(0));
-        let life: Vec<_> = world.players[0].beliefs.iter().filter(|belief| belief.key.kind == kind).collect();
-        assert_eq!(life.len(), 1);
-        let report = life[0];
-        assert_eq!((report.key.a, report.value, report.confidence, &report.source, report.hops, report.learned), (2, 0, Permille::ONE, &Source::Observed, 0, world.time));
-        assert!(!report.contested);
-    }
-
-    #[test]
-    fn seeing_a_living_player_corrects_a_held_death_report() {
-        let (mut world, kind) = life_fixture();
-        let key = FactKey { kind, a: 2, b: 0 };
-        let mut heard = belief(0, 800, Source::Told(PlayerId(1)));
-        heard.key = key;
-        world.learn(PlayerId(0), heard);
-        world.time = SimTime(60);
-        world.observe_facts(PlayerId(0));
-        let report = world.players[0].beliefs.iter().find(|belief| belief.key == key).unwrap();
-        assert_eq!((report.value, report.confidence, &report.source, report.hops, report.learned), (1, Permille::ONE, &Source::Observed, 0, world.time));
-        assert!(report.contested);
-        assert!(world.players[0].relations.iter().any(|relation| relation.to == PlayerId(1) && relation.trust.get() < 0));
-        assert!(!world.players[0].beliefs.iter().any(|belief| belief.key.kind == kind && belief.key.a < 2));
-    }
-
-    #[test]
-    fn observed_death_reports_transfer_with_ordinary_knowledge_provenance() {
-        let (mut world, kind) = life_fixture();
-        std::sync::Arc::make_mut(&mut world.content).locations[0].monument = true;
-        world.players[2].life = Life::Dead { at: SimTime::ZERO, event: EventId(0) };
-        world.players[2].body.hp = 0;
-        world.time = SimTime(60);
-        world.observe_facts(PlayerId(0));
-        let key = FactKey { kind, a: 2, b: 0 };
-        let bundle = Bundle { goods: vec![Good::Fact { fact: key.into() }] };
-        assert_eq!(world.validate_bundle(PlayerId(0), &bundle), Ok(()));
-        assert_eq!(world.validate_bundle(PlayerId(1), &bundle), Err(Failure::InvalidParams));
-        world.time = SimTime(90);
-        world.move_bundle(PlayerId(0), PlayerId(1), &bundle, CommitmentId(0));
-        let heard = world.players[1].beliefs.iter().find(|belief| belief.key == key).unwrap();
-        assert_eq!((heard.value, heard.confidence.get(), &heard.source, heard.hops, heard.learned), (0, 540, &Source::Told(PlayerId(0)), 1, world.time));
-        assert_eq!(world.validate_bundle(PlayerId(1), &bundle), Ok(()));
-        assert_eq!(world.players[0].beliefs.iter().find(|belief| belief.key == key).unwrap().source, Source::Observed);
-    }
-
 }

@@ -58,12 +58,68 @@ pub fn bill_short(view:&AgentView<'_>,content:&Content,needs:&[(ItemKindId,u16)]
 pub fn good_for(content:&Content,kind:ItemKindId,qty:u16)->Good {
     match content.need(kind,qty) {Need::Stock(stock,amount)=>Good::Stock {stock,amount},Need::Items(..)=>Good::Items {kind,qty}}
 }
-/// Whether what a shop charges for a thing is carried away as a fact. It is for what
-/// people go somewhere to buy: arms, armor, draughts and pages. Bulk has one price to a
-/// stock and a town, kept only by whoever traded in it, and what a tavern, a grocer or
-/// a bookshelf charges is read from the shop by whoever stands in it.
-pub(crate) fn price_is_kept(content:&Content,item:ItemKindId)->bool {
-    matches!(content.items[item.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Consumable|ItemKind::Page)&&content.material(item).is_none()
+/// What a person has a use for the price of beyond what they carry, worked out once for
+/// a shop's whole board: the kinds of thing the methods for their goals buy at a shop,
+/// and the things and groups of things the recipes they know are made from.
+pub(crate) struct Shopping { kinds:u32, asked:Vec<ItemKindId>, groups:Vec<a2_content::FoodGroup> }
+impl Shopping {
+    fn bit(kind:ItemKind)->u32 {1<<ItemKind::ALL.iter().position(|known|*known==kind).expect("every kind of item is listed")}
+    fn wants(&self,kind:ItemKind)->bool {self.kinds&Self::bit(kind)!=0}
+}
+impl World {
+    /// What `id` is out to buy and makes from: for each goal they hold, what a method for
+    /// it buys; for each recipe they know, what it asks for.
+    pub(crate) fn shopping(&self,id:PlayerId)->Shopping {
+        use a2_content::runtime::{StepArgument,VerbName};
+        let (mut asked,mut groups)=(Vec::new(),Vec::new());
+        for recipe in &self.players[id.index()].making.recipes {
+            let recipe=&self.content.recipes[recipe.index()];
+            asked.extend(recipe.keys.iter().map(|(key,_)|*key));
+            for (need,_) in &recipe.ingredients {match need {a2_content::IngredientNeed::Item(item)=>asked.push(*item),a2_content::IngredientNeed::AnyOf(group)=>if !groups.contains(group) {groups.push(*group);}}}
+        }
+        let mut kinds=0;
+        for goal in self.players[id.index()].mind.goals.iter() {
+            for &method in &self.content.goals[goal.kind.index()].methods {
+                for (index,step) in self.content.methods[method.index()].steps.iter().enumerate() {
+                    let a2_content::StepOperator::Verb(verb)=step.operator else {continue;};
+                    if self.content.runtime.verb_name(verb)!=Some(VerbName::Buy) {continue;}
+                    // A buy that names nothing buys a page; what a craft is short of is known by its recipes.
+                    kinds|=match self.content.runtime.step(method,index).argument.unwrap_or(StepArgument::Page) {
+                        StepArgument::Page=>Shopping::bit(ItemKind::Page),StepArgument::Remedy=>Shopping::bit(ItemKind::Consumable),StepArgument::Material=>Shopping::bit(ItemKind::Material),
+                        StepArgument::Weapon=>Shopping::bit(ItemKind::Weapon),StepArgument::Armor=>Shopping::bit(ItemKind::Armor),_=>0,
+                    };
+                }
+            }
+        }
+        Shopping {kinds,asked,groups}
+    }
+    /// Whether what a shop charges for a kind of thing is carried away by `id` as a fact.
+    /// It is for what they have a use for and nothing else: a kind they carry, which they
+    /// trade in, use up or would sell (what they wear and wield is not carried); a kind a
+    /// recipe they know is made from; and a kind they are out to buy, which of arms and
+    /// armor is only a piece better than their own that they would wield. Bulk has one
+    /// price to a stock and a town, kept by whoever traded in it. Every other price is
+    /// read from the shop by whoever stands in it.
+    pub(crate) fn price_is_kept(&self,id:PlayerId,shopping:&Shopping,item:ItemKindId)->bool {
+        let (content,player,def)=(&self.content,&self.players[id.index()],&self.content.items[item.index()]);
+        if content.material(item).is_some() {return false;}
+        let kind_of=|held:&ItemId|self.items[held.index()].kind;
+        let worn=|held:&ItemId|player.weapon==Some(*held)||player.armor==Some(*held);
+        if player.inventory.get(&item).is_some_and(|held|*held>0)||player.unique_items.iter().any(|held|kind_of(held)==item&&!worn(held))||player.larder.pantry.iter().any(|held|held.kind==item)||player.apothecary.belt.iter().any(|(held,_)|*held==item) {return true;}
+        if shopping.asked.contains(&item)||!shopping.groups.is_empty()&&content.ingredients.iter().any(|raw|raw.item==item&&shopping.groups.contains(&raw.group)) {return true;}
+        if !shopping.wants(def.kind) {return false;}
+        match def.kind {
+            // A weapon of the type they fight with that is better than the one in their hand, as that one has been tempered.
+            ItemKind::Weapon=>{
+                let own=crate::sheet::starting_weapon_type(content,player.sheet.traits.iter().copied());
+                let held=player.weapon.map_or(0,|weapon|{let piece=&self.items[weapon.index()];let kind=&content.items[piece.kind.index()];u32::from(kind.attack)+u32::from(kind.per_plus)*u32::from(piece.plus)});
+                def.weapon_type==own&&u32::from(def.attack)>held
+            }
+            // Armor that covers more than any they own.
+            ItemKind::Armor=>def.defense>player.armor.iter().chain(&player.unique_items).map(|held|&content.items[kind_of(held).index()]).filter(|held|held.kind==ItemKind::Armor).map(|held|held.defense).max().unwrap_or(0),
+            _=>true,
+        }
+    }
 }
 /// What a unit of a stock costs someone and what it fetches them: the prices of the
 /// town they stand in, or else the last price they carried away from one, or else what
@@ -923,9 +979,60 @@ pub(crate) mod tests {
         let me=PlayerId(0);
         act(&mut world,me,Act::Buy {vendor:VendorId(0),item:IRON,qty:2}).unwrap();
         assert_eq!((world.players[me.index()].making.stocks[Stock::Metal.index()],world.players[me.index()].inventory.get(&IRON),world.players[me.index()].wallet),(8,None,0));
+        // They carry a potion too, so they have a use for the price of each of the two things the shop lists.
+        world.players[me.index()].inventory.insert(ItemKindId(1),1);
         world.observe_facts(me);
         let fact=world.content.runtime.fact(FactName::VendorPrice).unwrap();
         let priced:Vec<u32>=world.players[me.index()].beliefs.iter().filter(|belief|belief.key.kind==fact).map(|belief|belief.key.b).collect();
         assert_eq!(priced,[1],"only what is sold as a thing");
+    }
+
+    #[test]
+    fn a_shops_price_is_carried_away_only_by_someone_with_a_use_for_the_thing() {
+        let mut content=pack();
+        let fact=FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef {id:fact,name:"vendor-price".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some("vendor-price".into()),track:false,floor:1,cap:16});
+        // A shop with a potion, a sword better than the one everyone starts with and one worse, an axe of another kind of fighting, a coat, pages, a key and bulk.
+        let (potion,sword,dull,axe,coat)=(ItemKindId(1),ItemKindId(9),ItemKindId(10),ItemKindId(11),ItemKindId(12));
+        let piece=|id:ItemKindId,name:&str,kind:ItemKind,attack:u16,defense:u16,weapon_type|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack,defense,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type};
+        content.items.extend([piece(sword,"Sword",ItemKind::Weapon,30,0,None),piece(dull,"Dull Sword",ItemKind::Weapon,10,0,None),piece(axe,"Axe",ItemKind::Weapon,40,0,Some(WeaponTypeId(7))),piece(coat,"Coat",ItemKind::Armor,0,5,None)]);
+        content.vendors[0].stock=[potion,sword,dull,axe,coat,PAGE,AMBER,IRON].into_iter().map(|item|VendorStockDef {item,price:60}).collect();
+        // A goal for each kind of thing a method buys at a shop.
+        let buy=VerbId(u16::try_from(content.verbs.len()).unwrap());
+        content.verbs.push(VerbDef {id:buy,name:"buy".into(),kind:VerbKind::Act,resolver:"buy".into(),describe:String::new(),min_minutes:0,max_minutes:0,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+        let first=content.goals.len();
+        for (offset,argument) in ["weapon","armor","remedy","page"].into_iter().enumerate() {
+            let (goal,method)=(GoalKindId(u16::try_from(first+offset).unwrap()),MethodId(u16::try_from(content.methods.len()).unwrap()));
+            content.goals.push(GoalDef {id:goal,name:format!("get-{argument}"),complete:"ongoing".into(),abandon_after_failures:0,abandon_if:Vec::new(),methods:vec![method]});
+            content.methods.push(MethodDef {id:method,name:format!("buy-{argument}"),goal,min_minutes:0,considerations:Vec::new(),steps:vec![StepDef {operator:StepOperator::Verb(buy),selector:None,argument:Some(argument.into()),until:None}]});
+        }
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        let me=PlayerId(0);
+        let after=|world:&mut World,goal:Option<usize>|->Vec<ItemKindId> {
+            world.players[me.index()].mind.goals=goal.into_iter().map(|offset|a2_protocol::GoalStatus {kind:GoalKindId(u16::try_from(first+offset).unwrap()),origin:a2_protocol::GoalOrigin::Event(EventId(0)),target:0,priority:1,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:world.time}).collect();
+            world.players[me.index()].beliefs.clear();world.observe_facts(me);
+            world.players[me.index()].beliefs.iter().filter(|belief|belief.key.kind==fact).map(|belief|ItemKindId(u16::try_from(belief.key.b).unwrap())).collect()
+        };
+        assert_eq!(after(&mut world,None),[],"someone with no use for any of it carries no price away");
+        assert_eq!(world.observe(me).here.vendors[0].stock.len(),9,"and reads the whole board while they stand before it: the eight things and the shop's book");
+        // What they hold, they trade in or would sell.
+        world.players[me.index()].inventory.insert(potion,1);
+        assert_eq!(after(&mut world,None),[potion]);
+        world.players[me.index()].inventory.clear();
+        // What a recipe they know is made from.
+        world.learn_recipe(me,FALCHION);
+        assert_eq!(after(&mut world,None),[AMBER]);
+        world.players[me.index()].making.recipes.clear();
+        // What they are out to buy: of weapons, one of the kind they fight with that is better than the one in their hand.
+        assert_eq!(after(&mut world,Some(0)),[sword],"not the worse sword, and not the axe they would not wield");
+        let held=world.players[me.index()].weapon.unwrap();world.items[held.index()].plus=3;
+        assert_eq!(after(&mut world,Some(0)),[],"tempered three times, the one in their hand is the better");
+        // Of armor, one that covers more than what they own.
+        assert_eq!(after(&mut world,Some(1)),[coat]);
+        let owned=world.create_item(coat,me);world.players[me.index()].armor=Some(owned);
+        assert_eq!(after(&mut world,Some(1)),[]);
+        assert_eq!(after(&mut world,Some(2)),[potion]);
+        assert_eq!(after(&mut world,Some(3)),[PAGE]);
+        world.validate_invariants().unwrap();
     }
 }

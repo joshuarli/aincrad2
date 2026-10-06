@@ -242,6 +242,8 @@ impl World {
         let by:Vec<PlayerId>=self.group_members(id).into_iter().filter(|member|self.players[member.index()].body.location==location).collect();
         let heirs:Vec<PlayerId>=by.iter().copied().filter(|member|*member!=id).collect();
         let event=self.record(told,vec![id],location,None,None,i32::try_from(heirs.len()).expect("a company fits"));
+        // What the dead was leading their company in: its end is theirs to bring, and dies with them.
+        let led=self.players[id.index()].activity.as_ref().filter(|_|self.group_leader(id)==Some(id)).map(|activity|(activity.id,activity.ends));
         self.players[id.index()].body.hp=0;
         self.die(id,location,&by,&heirs,&[Reason {reference:ReasonRef::Event(event),weight:1000}],cause);
         let mut waiting=Vec::new();
@@ -256,6 +258,13 @@ impl World {
             let living:Vec<PlayerId>=self.raids[raid.index()].members.iter().copied().filter(|member|self.players[member.index()].is_alive()).collect();
             if let Some(&next)=living.first() {self.raids[raid.index()].leader=next;}
             waiting.extend(living);
+        }
+        // What they were leading goes on without them and ends when it was to: by whoever
+        // leads the company now, or by each of the others for themself if it is one no more.
+        if let Some((episode,ends))=led {
+            let mut enders:Vec<PlayerId>=heirs.iter().copied().filter(|member|self.players[member.index()].is_alive()&&self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode)).map(|member|self.group_leader(member).unwrap_or(member)).collect();
+            enders.sort();enders.dedup();
+            for ender in enders {let generation=self.players[ender.index()].wake_gen;self.schedule(ends,crate::state::EventKind::Wake {player:ender,generation});}
         }
         // Whoever was waiting on the dead to say what came next is asked for themself.
         waiting.sort();waiting.dedup();
@@ -1045,6 +1054,32 @@ pub(crate) mod tests {
         begin(&mut world,ME,Action::Wait {minutes:200}).unwrap();
         world.end_condition(ME,condition,SimTime(300));
         assert!(!world.players[0].is_alive(),"nobody outlives a bleed by starting something else");
+    }
+
+    #[test]
+    fn a_company_whose_leader_bleeds_out_as_they_set_off_still_arrives() {
+        let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
+        let carry=Carryover {actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let mut world=clinic(2);
+        {let content=std::sync::Arc::make_mut(&mut world.content);
+            for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}}
+            content.resolve_runtime().unwrap();}
+        // The friend answers for themself, so the test says when they are asked.
+        world.setup_external(FRIEND,0).unwrap();world.queue.clear();world.decision_queue.clear();world.pending=None;
+        world.join_party(ME,FRIEND).unwrap();world.queue.clear();world.decision_queue.clear();
+        let stump=hurt(&mut world,ME,"left-arm",None,0);
+        let fresh=[world.players[0].injuries[stump]];
+        world.after_fight_bleeding(ME,&fresh,&carry);
+        world.run_until(SimTime(179));
+        // In the minute their blood runs out they lead the two of them onto the road.
+        world.time=SimTime(180);
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:Action::Travel {to:TOWN}}).action_failure,None);
+        assert!(world.players[FRIEND.index()].activity.as_ref().is_some_and(|activity|activity.action==Action::Travel {to:TOWN}),"the friend walks with them");
+        world.run_until(SimTime(180));
+        assert!(!world.players[ME.index()].is_alive()&&world.players[FRIEND.index()].party.is_none());
+        world.run_until(SimTime(211));
+        assert_eq!((world.players[FRIEND.index()].body.location,world.players[FRIEND.index()].activity.is_none()),(TOWN,true),"the road they were on is still walked to its end");
+        world.validate_invariants().unwrap();
     }
 
     #[test]

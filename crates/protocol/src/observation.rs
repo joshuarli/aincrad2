@@ -229,7 +229,6 @@ contract! {
         pub col: u32,
         pub knowledge_sales_this_week: u32,
         pub location: LocationId,
-        pub visited_locations: Vec<LocationId>,
         pub explored_locations: Vec<LocationId>,
         pub weapon: Option<EquipmentStatus>,
         pub armor: Option<EquipmentStatus>,
@@ -370,6 +369,14 @@ contract! {
         pub text: String,
     }
 
+    /// Where someone was, and when: as the one who holds it saw, or as they were told.
+    #[derive(Copy)]
+    pub struct Sighting { pub at: LocationId, pub time: SimTime }
+
+    /// Someone a person knows. `seen`, `dead` and `occupation` are what they know of
+    /// them as a person in the world: where they were last seen or heard of and when,
+    /// whether they are known to be dead, and what they are held to do. Nothing of the
+    /// kind is kept of anyone a person has no relationship with.
     pub struct RelationshipStatus {
         pub player: PlayerId,
         pub affinity: i16,
@@ -378,6 +385,9 @@ contract! {
         pub familiarity: Permille,
         pub friend: bool,
         pub memories: Vec<MemoryStatus>,
+        pub seen: Option<Sighting>,
+        pub dead: bool,
+        pub occupation: Option<CareerId>,
     }
 
     pub struct PerceivedPlayer {
@@ -416,6 +426,17 @@ contract! {
     pub struct MedicineStatus { pub kit: Option<Graded>, pub practice: Option<LocationId>, pub hand: u8 }
 
     pub struct RouteStatus { pub to: LocationId, pub minutes: u16 }
+
+    /// A way on a person's map: its ends, how long it takes, and whether it could be
+    /// walked when they last saw it. One that was barred may have opened since.
+    pub struct MapWay { pub from: LocationId, pub to: LocationId, pub minutes: u16, pub open: bool }
+
+    /// What a person knows of the ground for having walked it: the places they have stood
+    /// in, ascending, and the ways they have seen from an end, found or walked, in the
+    /// pack's order. None of it is hearsay and none of it is forgotten. What they have
+    /// only been told of a place or a way is among their beliefs.
+    #[derive(Default)]
+    pub struct MapStatus { pub places: Vec<LocationId>, pub ways: Vec<MapWay> }
 
     /// A way out of here that can be seen and cannot be walked yet: where it leads and,
     /// where a boss bars it, which. A gate that has not opened names no boss.
@@ -649,6 +670,7 @@ contract! {
         pub mind: MindStatus,
         pub here: LocalPerception,
         pub last_outcome: Option<ActionOutcome>,
+        pub map: MapStatus,
         pub beliefs: Vec<BeliefStatus>,
         pub relationships: Vec<RelationshipStatus>,
         pub inbox: Vec<InboxMessage>,

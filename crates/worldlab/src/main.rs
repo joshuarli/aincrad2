@@ -872,7 +872,7 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
         let Some(line)=lines.next() else {break;};let line=line?;
         match client::parse(&line,&world.observe(waiting),&world) {
             Ok(client::Command::Quit)=>break,
-            Ok(client::Command::Help)=>{println!("look | status | mind | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
+            Ok(client::Command::Help)=>{println!("look | status | mind | map | beliefs [kind] | relationships | messages | commitments | journal [days]");for verb in &content.verbs {println!("{}: {}",verb.name,verb.describe);}println!("Instant acts queue until the next action. JSON Turn input also supports every verb.");}
             Ok(client::Command::Inspect(part))=>show(part,&world)?,
             Ok(client::Command::Journal(days))=>{
                 let entries=world.journal(waiting).into_iter().filter(|event|days.is_none_or(|days|event.time.day()>=world.time.day().saturating_sub(days))).collect::<Vec<_>>();
@@ -1128,7 +1128,7 @@ mod tests {
         let poised=|seed:u64|{
             let mut world=World::new(&content,&rules.pack,seed);
             let lair=content.bosses[boss.index()].location;
-            let fighter=&mut world.players[0];fighter.body.location=lair;fighter.visited.push(lair);fighter.body.level=12;fighter.body.hp_max=680;fighter.body.hp=680;
+            let fighter=&mut world.players[0];fighter.body.location=lair;fighter.map.stand_in(lair);fighter.body.level=12;fighter.body.hp_max=680;fighter.body.hp=680;
             world.bosses[boss.index()].hp=1;
             assert!(world.apply(PlayerId(0),Turn {acts:vec![],action:Action::FightBoss}).action_failure.is_none());world
         };

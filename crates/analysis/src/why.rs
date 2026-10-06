@@ -272,7 +272,7 @@ mod tests {
             assert_eq!(usize::from(story.monster.is_some())+usize::from(story.boss.is_some())+usize::from(story.of.is_some()),1,"a death is of a creature, of a boss or of what an event tells");
             if let Some((arrived,arrival))=story.arrived {assert!(arrived<=at&&world.chronicle[arrival.index()].location==story.place);}
             assert!(story.arrived.is_none()||story.on_the_way_from.is_none(),"they had come to the place or were on the way to it");
-            if let Some(from)=story.on_the_way_from {assert!(from!=story.place&&player.visited.contains(&from));}
+            if let Some(from)=story.on_the_way_from {assert!(from!=story.place&&player.map.been(from));}
             if let Some(fight)=story.fight {assert!(world.fights.iter().any(|kept|kept.id==fight&&kept.players.contains(&player.id)));}
             // What they believed of the place is their own belief, and what it was is the world's.
             let key=FactKey {kind:content.runtime.fact(FactName::ZoneDanger).unwrap(),a:u32::from(story.place.0),b:0};

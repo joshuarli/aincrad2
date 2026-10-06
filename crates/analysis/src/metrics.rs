@@ -144,6 +144,19 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if let Some(value) = percentile(&counts, 50) { values.insert(format!("{name}_p50"), i64::from(value)); }
         if let Some(value) = percentile(&counts, 99) { values.insert(format!("{name}_p99"), i64::from(value)); }
     }
+    // What the living hold at the end: how full their memory is, and of what.
+    let living:Vec<_>=world.players.iter().filter(|player|player.is_alive()).collect();
+    for share in [50,90,99] {if let Some(value)=percentile(&living.iter().map(|player|player.beliefs.len() as u32).collect::<Vec<_>>(),share) {values.insert(format!("beliefs.living_p{share}"),i64::from(value));}}
+    if !living.is_empty() {
+        values.insert("beliefs.living_max".into(),living.iter().map(|player|player.beliefs.len() as i64).max().unwrap_or(0));
+        values.insert("beliefs.at_limit_permille".into(),mul_div(living.iter().filter(|player|player.beliefs.len()>=world.belief_limit(player.id)).count() as i64,1000,living.len() as i64));
+        for kind in &content.facts {
+            let held=|player:&&a2_sim::Player|player.beliefs.iter().filter(|belief|belief.key.kind==kind.id).count() as i64;
+            values.insert(format!("beliefs.kind.{}",kind.name),living.iter().map(held).sum());
+            // The most of the kind any one of them holds, against its cap.
+            values.insert(format!("beliefs.kind_most.{}",kind.name),living.iter().map(held).max().unwrap_or(0));
+        }
+    }
     let chronicle_bytes = postcard::to_allocvec(&world.chronicle).expect("chronicle serializes").len() as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
@@ -444,11 +457,10 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     let draughts_bought:i64=world.players.iter().map(|player|i64::from(player.apothecary.shelf.bought)).sum();
     values.insert("draughts.made".into(),draughts_made);values.insert("draughts.bought".into(),draughts_bought);
     if draughts_made+draughts_bought>0 {values.insert("draughts.made_share_permille".into(),mul_div(draughts_made,1000,draughts_made+draughts_bought));}
-    // Who is known for a craft: a living maker whom enough other living people believe to follow it.
-    let occupation=content.runtime.fact(a2_content::runtime::FactName::PlayerOccupation);
+    // Who is known for a craft: a living maker whom enough other living people know to follow it.
     for career in content.careers.iter().filter(|career|career.slot.is_some_and(|slot|a2_sim::life::crafting::CRAFTS.iter().any(|craft|content.runtime.skill(*craft)==Some(slot)))) {
         let known=world.players.iter().filter(|maker|maker.is_alive()&&maker.mind.career==Some(career.id)).filter(|maker|world.players.iter().filter(|other|other.id!=maker.id&&other.is_alive()
-            &&other.beliefs.iter().any(|belief|Some(belief.key.kind)==occupation&&belief.key.a==maker.id.0&&belief.value==i32::from(career.id.0))).count()>=KNOWN_BY).count();
+            &&other.relations.iter().any(|known|known.to==maker.id&&known.occupation==Some(career.id))).count()>=KNOWN_BY).count();
         values.insert(format!("known.{}",career.name),known as i64);
     }
 }

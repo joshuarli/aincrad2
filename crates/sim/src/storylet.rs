@@ -25,9 +25,7 @@ fn now(view: &AgentView<'_>) -> SimTime {
 // Observation preserves the belief table's ascending key order.
 fn fact(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
     let kind = content.runtime.fact(name)?;
-    let index = view.beliefs.binary_search_by_key(&(kind, a, b), |belief| (belief.fact.kind, belief.fact.a, belief.fact.b)).ok()?;
-    let belief = view.beliefs.get(index).expect("belief key was found");
-    (belief.confidence.get() >= content.tuning.assumption_confidence).then_some(belief)
+    view.knowledge_of(content, &FactRef { kind, a, b }).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
 }
 
 fn occupation(view: &AgentView<'_>, content: &Content, player: PlayerId, name: CareerName) -> bool {
@@ -35,7 +33,7 @@ fn occupation(view: &AgentView<'_>, content: &Content, player: PlayerId, name: C
     if player == view.me.id {
         return view.mind.career == Some(career);
     }
-    fact(view, content, FactName::PlayerOccupation, player.0, 0).is_some_and(|belief| belief.value == i32::from(career.0))
+    view.relationships.with(player).is_some_and(|known| known.occupation == Some(career))
 }
 
 /// The boss a person would raise or join a raid against: the one their climb stands
@@ -65,7 +63,7 @@ fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16
 }
 
 fn valuable_facts(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
-    let mut facts: Vec<_> = view.beliefs.iter().filter(|belief| {
+    let mut facts: Vec<_> = view.knowledge(content).filter(|belief| {
         let kind = &content.facts[belief.fact.kind.index()];
         kind.price > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
     }).collect();
@@ -103,7 +101,7 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
         Predicate::NeedsParty => planned_group_work(view, content) && view.me.raid.is_none() && view.me.party.as_ref().is_none_or(|party|
             party.leader == view.me.id && !party.suspended && party.members.len() < 6),
         Predicate::HasMaterials => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material) || stock_spare(view, content).iter().any(|spare| *spare > 0),
-        Predicate::KnowsValuableFact => view.beliefs.iter().any(|belief| content.facts[belief.fact.kind.index()].price > 0
+        Predicate::KnowsValuableFact => view.knowledge(content).any(|belief| content.facts[belief.fact.kind.index()].price > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence),
         Predicate::KnowsBoss => known_boss(view, content).is_some(),
         Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::new(view, content), content, boss))
@@ -135,6 +133,8 @@ struct RelationshipCandidate {
     player: PlayerId,
     trust: i16,
     friend: bool,
+    dead: bool,
+    occupation: Option<CareerId>,
 }
 
 // Each neighborhood is built only when a matching role needs it. Friendship selectors
@@ -152,8 +152,7 @@ impl<'a, 'v> CandidateIndex<'a, 'v> {
     }
 
     fn eligible(&self, player: PlayerId) -> bool {
-        player != self.view.me.id
-            && !fact(self.view, self.content, FactName::PlayerAlive, player.0, 0).is_some_and(|belief| belief.value == 0)
+        player != self.view.me.id && !self.relationships().binary_search_by_key(&player, |edge| edge.player).is_ok_and(|index| self.relationships()[index].dead)
     }
 
     fn known(&self) -> &[Candidate] {
@@ -178,13 +177,14 @@ impl<'a, 'v> CandidateIndex<'a, 'v> {
     fn relationships(&self) -> &[RelationshipCandidate] {
         self.relationships.get_or_init(|| {
             let mut relationships: Vec<_> = self.view.relationships.iter().map(|edge| RelationshipCandidate {
-                player: edge.player, trust: edge.trust, friend: edge.friend,
+                player: edge.player, trust: edge.trust, friend: edge.friend, dead: edge.dead, occupation: edge.occupation,
             }).collect();
             relationships.sort_by_key(|edge| edge.player);
-            // Trust reads the first edge, while friendship accepts any retained friend edge.
+            // Trust and trade read the first edge, while friendship and a death are taken from any edge retained.
             relationships.dedup_by(|later, earlier| {
                 if later.player != earlier.player { return false; }
                 earlier.friend |= later.friend;
+                earlier.dead |= later.dead;
                 true
             });
             relationships
@@ -202,11 +202,8 @@ impl<'a, 'v> CandidateIndex<'a, 'v> {
     }
 
     fn occupations(&self, careers: &[Option<CareerId>]) -> Vec<&PlayerId> {
-        let Some(kind) = self.content.runtime.fact(FactName::PlayerOccupation) else { return Vec::new(); };
-        self.view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.b == 0
-            && belief.confidence.get() >= self.content.tuning.assumption_confidence
-            && careers.iter().flatten().any(|career| belief.value == i32::from(career.0)))
-            .filter_map(|belief| self.known_player(PlayerId(belief.fact.a))).collect()
+        self.relationships().iter().filter(|edge| edge.occupation.is_some() && careers.contains(&edge.occupation))
+            .filter_map(|edge| self.known_player(edge.player)).collect()
     }
 
     fn candidates(&self, selector: Selector, seed: u64) -> Vec<&PlayerId> {
@@ -254,7 +251,7 @@ impl OfferFacts {
     fn for_storylet(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef) -> Self {
         match storylet.offer {
             Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => {
-                let mut shared: Vec<_> = view.beliefs.iter().filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
+                let mut shared: Vec<_> = view.knowledge(content).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
                     && content.facts[belief.fact.kind.index()].news.get() > 0).collect();
                 let context=crate::topics::TopicContext::from_agent_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
                 shared.sort_by_cached_key(|belief| (std::cmp::Reverse(scorer.score(&belief.fact,belief.value,belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b));
@@ -487,13 +484,13 @@ mod tests {
         let location = LocationId(0);
         let view = Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus { medicine: Default::default(), id: PlayerId(0), name: "speaker".into(), alive: true, level: 1, xp: 0, xp_next: 1000, hp: 240, hp_max: 240, fatigue: 0, col: 300, knowledge_sales_this_week: 0, sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() },
-                location, visited_locations: vec![location], explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
+                location, explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
                 policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX , conditions: Vec::new(), habits: Vec::new(), making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default()},
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], barred: vec![], life: LocalLife { care: Default::default(), weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
-            last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
+            last_outcome: None, map: MapStatus::default(), beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
         content.resolve_runtime().unwrap();
@@ -580,7 +577,7 @@ mod tests {
     #[test]
     fn party_offer_uses_own_relationship_willingness_and_can_recover_without_forgetting() {
         let (mut content,mut view)=fixture();content.storylets[0].offer=Some(OfferKind::InviteParty);content.storylets[0].roles[0].requires.push("trustworthy".into());
-        view.relationships.push(RelationshipStatus {player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}]});
+        view.relationships.push(RelationshipStatus {player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
         view.here.players.push(PerceivedPlayer { hurt: Default::default(), player:PlayerId(2),level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
         let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1],PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
         view.relationships[0].affinity=0;assert_eq!(offers(&view,&content,42).len(),2);assert_eq!(view.relationships[0].memories.len(),1);
@@ -598,12 +595,12 @@ mod tests {
     #[test]
     fn shared_topics_rank_generic_information_worth_above_routine_stranger_status() {
         let (mut content, mut view)=fixture();content.tuning.gossip_facts=1;content.facts[0].news=Permille::new(300);
-        content.facts.push(FactKindDef {id:FactKindId(1),name:"player-alive".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(800),decay_per_day:0,floor:100,cap:40,price:0,lie_allowed:false,truth:None,track:false});
+        content.facts.push(FactKindDef {id:FactKindId(1),name:"standing".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(800),decay_per_day:0,floor:100,cap:40,price:0,lie_allowed:false,truth:None,track:false});
         let mut status=view.beliefs[0].clone();status.fact=FactRef {kind:FactKindId(1),a:9,b:0};view.beliefs.push(status);
         let matches=offers(&view,&content,42);
         let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(0));
-        view.relationships.push(RelationshipStatus {player:PlayerId(9),affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}]});
+        view.relationships.push(RelationshipStatus {player:PlayerId(9),affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}],seen:None,dead:false,occupation:None});
         let matches=offers(&view,&content,42);let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(1));
     }
@@ -620,16 +617,13 @@ mod tests {
     #[test]
     fn candidate_membership_preserves_sampling_and_source_order_in_large_neighborhoods() {
         let (mut content, mut view) = fixture();
-        let mut alive = content.facts[0].clone();
-        alive.id = FactKindId(1);
-        alive.name = "player-alive".into();
-        content.facts.push(alive);
-        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 8, b: 0 }, value: 0, ..view.beliefs[0].clone() });
+        // Someone here is known to be dead: no offer is made to them.
+        view.relationships.push(RelationshipStatus { player: PlayerId(8), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer { hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         view.here.players.push(view.here.players[0].clone());
         for id in (500..=1500).rev() {
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
-                familiarity: Permille::ZERO, friend: id % 2 == 0, memories: vec![] });
+                familiarity: Permille::ZERO, friend: id % 2 == 0, memories: vec![], seen: None, dead: false, occupation: None });
         }
         content.resolve_runtime().unwrap();
         let borrowed = AgentView::from_observation(&view);
@@ -662,8 +656,7 @@ mod tests {
         known.extend(view.relationships.iter().filter(|edge| edge.friend).map(|edge| edge.player));
         known.sort();
         known.dedup();
-        known.retain(|player| *player != view.me.id
-            && !fact(view, content, FactName::PlayerAlive, player.0, 0).is_some_and(|belief| belief.value == 0));
+        known.retain(|player| *player != view.me.id && !view.relationships.iter().any(|edge| edge.player == *player && edge.dead));
         known.retain(|player| match selector {
             Selector::NearbyPlayer => view.here.players.iter().any(|present| present.player == *player),
             Selector::Friend => view.relationships.iter().any(|edge| edge.player == *player && edge.friend),
@@ -691,31 +684,27 @@ mod tests {
         for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
             content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
         }
-        for (id, name) in [(1, "player-occupation"), (2, "player-alive"), (3, "raid-organizer")] {
-            let mut definition = content.facts[0].clone();
-            definition.id = FactKindId(id);
-            definition.name = name.into();
-            content.facts.push(definition);
-        }
+        let mut organizer = content.facts[0].clone();
+        organizer.id = FactKindId(1);
+        organizer.name = "raid-organizer".into();
+        content.facts.push(organizer);
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer { hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in (4..=1200).step_by(17) {
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
-                familiarity: Permille::ZERO, friend: false, memories: vec![] });
+                familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
-                familiarity: Permille::ZERO, friend: true, memories: vec![] });
+                familiarity: Permille::ZERO, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         }
+        // Some of the crowd are known by their trade, some known and of no known trade, and some known to be dead.
         for (index, id) in (1..=1100).step_by(17).enumerate() {
-            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: id, b: 0 }, value: (index % 3) as i32,
-                confidence: if index % 5 == 0 { Permille::ZERO } else { Permille::ONE }, ..view.beliefs[0].clone() });
-            if index % 11 == 0 {
-                view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: id, b: 1 }, value: 0, ..view.beliefs[0].clone() });
-            }
+            view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![],
+                seen: None, dead: false, occupation: (index % 5 != 0).then_some(CareerId((index % 3) as u16)) });
         }
         for id in (1..=1100).step_by(101) {
-            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: id, b: 0 }, value: 0, ..view.beliefs[0].clone() });
+            view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         }
-        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(3), a: 0, b: 0 }, value: 37, ..view.beliefs[0].clone() });
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 0 }, value: 37, ..view.beliefs[0].clone() });
         view.beliefs.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
         content.resolve_runtime().unwrap();
         let borrowed = AgentView::from_observation(&view);
@@ -735,24 +724,18 @@ mod tests {
         for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
             content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
         }
-        let mut occupation = content.facts[0].clone();
-        occupation.id = FactKindId(1);
-        occupation.name = "player-occupation".into();
-        content.facts.push(occupation);
         let mut organizer = content.facts[0].clone();
-        organizer.id = FactKindId(2);
+        organizer.id = FactKindId(1);
         organizer.name = "raid-organizer".into();
         content.facts.push(organizer);
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=3).map(|id| PerceivedPlayer { hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
-        for id in 4..=5 {
-            view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
-                familiarity: Permille::ZERO, friend: true, memories: vec![] });
-        }
+        // Three people here are known by their trade, and two friends elsewhere by theirs.
         for (player, career) in [(1, 0), (2, 1), (3, 2), (4, 0), (5, 1)] {
-            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: player, b: 0 }, value: career, ..view.beliefs[0].clone() });
+            view.relationships.push(RelationshipStatus { player: PlayerId(player), trust: 0, affinity: 0, respect: 0,
+                familiarity: Permille::ZERO, friend: player >= 4, memories: vec![], seen: None, dead: false, occupation: Some(CareerId(career)) });
         }
-        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: 0, b: 0 }, value: 4, ..view.beliefs[0].clone() });
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 0 }, value: 4, ..view.beliefs[0].clone() });
         content.resolve_runtime().unwrap();
         let borrowed = AgentView::from_observation(&view);
         let index = CandidateIndex::new(&borrowed, &content);
@@ -776,7 +759,7 @@ mod tests {
         };
         for player in selected {
             view.relationships.push(RelationshipStatus { player, trust: -1, affinity: 0, respect: 0,
-                familiarity: Permille::ZERO, friend: false, memories: vec![] });
+                familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
         }
         assert!(offers(&view, &content, 42).is_empty());
         for relationship in &mut view.relationships { relationship.trust = 0; }

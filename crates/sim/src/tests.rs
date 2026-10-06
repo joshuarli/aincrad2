@@ -94,14 +94,18 @@ fn successful_multifact_tell_records_one_contact_in_each_direction() {
 }
 
 #[test]
-fn invalid_and_empty_tell_do_not_create_contact_or_partially_share_facts() {
+fn an_invalid_tell_shares_nothing_and_one_that_asserts_nothing_is_an_introduction() {
     for invalid in [true,false] {
         let mut w=tell_contact_fixture();
         let facts=if invalid {vec![Assertion {fact:w.players[0].beliefs[0].key.into(),value:None},Assertion {fact:w.players[0].beliefs[1].key.into(),value:Some(3)}]}else{Vec::new()};
         let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Tell {to:PlayerId(1),facts,via:None}],action:Action::Wait {minutes:10}});
         assert_eq!(report.act_failures,if invalid {vec![(0,Failure::LieNotAllowed)]}else{Vec::new()});
         assert_eq!(report.action_failure,None);assert!(w.players[1].beliefs.is_empty());
-        assert!(w.players.iter().all(|player|player.relations.is_empty()));assert!(w.chronicle.is_empty());
+        if invalid {assert!(w.players.iter().all(|player|player.relations.is_empty()));assert!(w.chronicle.is_empty());continue;}
+        // With nothing asserted the two have still spoken: each knows the other a little, and where they stood.
+        let contacts:Vec<_>=w.chronicle.iter().filter(|event|w.content.chronicle_kinds[event.kind.index()].name=="conversation").collect();
+        assert_eq!(contacts.len(),1);assert_eq!(contacts[0].actors,vec![PlayerId(0),PlayerId(1)]);
+        for (holder,of) in [(0,PlayerId(1)),(1,PlayerId(0))] {let known=&w.players[holder].relations[0];assert_eq!((known.to,known.seen,known.dead),(of,Some(a2_protocol::Sighting {at:LocationId(0),time:w.time}),false));}
     }
 }
 
@@ -298,6 +302,8 @@ fn every_player_starts_with_the_authored_trait_ranges() {
 fn taking_a_quest_teaches_only_its_authored_truth_keys() {
     let mut c=fixture();c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
     c.quests=vec![QuestDef {id:QuestId(0),name:"Find a source".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:vec![QuestFactDef {kind:FactKindId(0),a:1,b:0}]}];
+    // The way there is one nobody sees from the town, so the place is not on anyone's map and what the quest says of it is news.
+    c.edges[0].hidden=true;
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].beliefs.clear();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::TakeQuest {quest:QuestId(0)}],action:Action::Wait {minutes:10}});assert!(result.act_failures.is_empty());assert_eq!(w.players[0].quests,vec![QuestId(0)]);assert_eq!(w.players[0].beliefs.len(),1);let belief=&w.players[0].beliefs[0];assert_eq!(belief.key,crate::FactKey {kind:FactKindId(0),a:1,b:0});assert_eq!(belief.value,1);assert_eq!(belief.confidence,Permille::ONE);assert_eq!(belief.source,crate::Source::Observed);
 }
 
@@ -348,7 +354,7 @@ fn terminal_world_rejects_turns_without_mutation_or_new_offers() {
 fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
     let mut c=fixture();c.tuning.discovery_xp=10;c.tuning.explore_minutes=60;let mut hidden=c.locations[1].clone();hidden.id=LocationId(2);hidden.name="Hidden place".into();hidden.hidden=true;c.locations.push(hidden);c.edges.push(EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:20,hidden:true,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(80);w.complete_episode(PlayerId(0));
-    assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).me.visited_locations.clone(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.clone(),vec![LocationId(1)]);
+    assert!(w.locations[2].discovered);assert_eq!(w.players[0].body.xp,20);assert_eq!(w.observe(PlayerId(0)).map.places.clone(),vec![LocationId(0),LocationId(1)]);assert_eq!(w.observe(PlayerId(0)).me.explored_locations.clone(),vec![LocationId(1)]);
 }
 
 #[test]
@@ -397,7 +403,7 @@ fn searching_a_place_teaches_searching_for_all_the_time_spent_though_nothing_was
 #[test]
 fn visits_and_pending_searches_do_not_imply_completed_exploration() {
     let mut c=fixture();c.tuning.explore_minutes=60;let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.join_party(PlayerId(0),PlayerId(1)).unwrap();
-    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.me.visited_locations.contains(&LocationId(1)));assert!(view.me.explored_locations.is_empty());}
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.map.places.contains(&LocationId(1)));assert!(view.me.explored_locations.is_empty());}
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);assert!(w.observe(PlayerId(0)).me.explored_locations.is_empty());w.time=SimTime(80);w.complete_episode(PlayerId(0));
     for player in [PlayerId(0),PlayerId(1)]{assert_eq!(w.observe(player).me.explored_locations.clone(),vec![LocationId(1)]);}
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);w.time=SimTime(140);w.complete_episode(PlayerId(0));assert_eq!(w.players[0].explored_locations,vec![LocationId(1)]);
@@ -493,20 +499,23 @@ fn external_daily_observation_contains_applied_drift_before_input() {
 }
 
 fn profession_facts()->Vec<FactKindDef> {
-    vec![FactKindDef {id:FactKindId(0),name:"player-occupation".into(),args:vec![FactType::Player],value:FactType::Occupation,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:30,price:0,lie_allowed:false,truth:None,track:false,floor:100,cap:40},FactKindDef {id:FactKindId(1),name:"player-skill".into(),args:vec![FactType::Player,FactType::Skill],value:FactType::Proficiency,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:15,price:0,lie_allowed:false,truth:Some("player-skill".into()),track:false,floor:100,cap:40}]
+    vec![FactKindDef {id:FactKindId(0),name:"player-skill".into(),args:vec![FactType::Player,FactType::Skill],value:FactType::Proficiency,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:15,price:0,lie_allowed:false,truth:Some("player-skill".into()),track:false,floor:100,cap:40}]
 }
 
 #[test]
-fn chosen_profession_is_owned_then_shared_as_an_opinion_without_mind_access() {
-    let mut c=persistent_plan_fixture();c.facts=profession_facts();c.tuning.hop_decay=1000;c.verbs[0].name="wait".into();c.verbs[0].resolver="wait".into();c.verbs[0].min_minutes=30;c.verbs[0].max_minutes=30;
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),0).unwrap();w.run_until(SimTime(0));let view=w.observe(PlayerId(0));let occupation=view.beliefs.iter().find(|belief|belief.fact.kind==FactKindId(0)&&belief.fact.a==0).unwrap();assert_eq!(occupation.value,0);assert_eq!(occupation.source,BeliefSource::Observed);assert!(w.observe(PlayerId(1)).beliefs.iter().all(|belief|belief.fact.kind!=FactKindId(0)));assert_eq!(w.truth(&crate::FactKey::from(&occupation.fact)),None);
-    let private_mind=w.players[1].mind.clone();w.time=SimTime(30);w.complete_episode(PlayerId(0));let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Tell {to:PlayerId(1),facts:vec![Assertion {fact:occupation.fact.clone(),value:None}],via:None}],action:Action::Wait {minutes:30}});assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);assert_eq!(w.players[1].mind,private_mind);
-    let receiver=w.observe(PlayerId(1));let learned=receiver.beliefs.iter().find(|belief|belief.fact==occupation.fact).unwrap();assert_eq!(learned.value,0);assert_eq!(learned.source,BeliefSource::Told {source:PlayerId(0)});
+fn a_chosen_profession_is_said_in_an_introduction_and_kept_of_the_speaker_without_mind_access() {
+    let mut c=persistent_plan_fixture();c.facts=profession_facts();c.verbs[0].name="wait".into();c.verbs[0].resolver="wait".into();c.verbs[0].min_minutes=30;c.verbs[0].max_minutes=30;
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),0).unwrap();w.run_until(SimTime(0));
+    assert_eq!(w.observe(PlayerId(0)).mind.career,Some(CareerId(0)));assert!(w.observe(PlayerId(1)).relationships.is_empty(),"nobody knows what a stranger does");
+    let private_mind=w.players[1].mind.clone();w.time=SimTime(30);w.complete_episode(PlayerId(0));let report=w.apply(PlayerId(0),Turn {acts:vec![Act::Tell {to:PlayerId(1),facts:Vec::new(),via:None}],action:Action::Wait {minutes:30}});assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);assert_eq!(w.players[1].mind,private_mind);
+    let receiver=w.observe(PlayerId(1));let [known]=&receiver.relationships[..] else {panic!("they know the one who spoke: {:?}",receiver.relationships);};
+    assert_eq!((known.player,known.occupation,known.seen,known.dead),(PlayerId(0),Some(CareerId(0)),Some(a2_protocol::Sighting {at:LocationId(0),time:SimTime(30)}),false));
+    assert!(receiver.beliefs.iter().all(|belief|belief.fact.a!=0),"what someone does is no belief: {:?}",receiver.beliefs);
 }
 
 #[test]
 fn either_controller_can_observe_and_tell_its_own_slotted_skill() {
-    for external in [false,true] {let mut c=fixture();c.facts=profession_facts();c.tuning.hop_decay=1000;let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);if external{w.setup_external(PlayerId(0),0).unwrap();}let receiver_mind=w.players[1].mind.clone();let fact=FactRef {kind:FactKindId(1),a:0,b:1};
+    for external in [false,true] {let mut c=fixture();c.facts=profession_facts();c.tuning.hop_decay=1000;let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);if external{w.setup_external(PlayerId(0),0).unwrap();}let receiver_mind=w.players[1].mind.clone();let fact=FactRef {kind:FactKindId(0),a:0,b:1};
         let report=w.apply(PlayerId(0),Turn {acts:vec![Act::SetSkillSlot {slot:1,skill:SkillId(1)},Act::Tell {to:PlayerId(1),facts:vec![Assertion {fact:fact.clone(),value:None}],via:None}],action:Action::Wait {minutes:30}});assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);let self_view=w.observe(PlayerId(0));assert!(self_view.beliefs.iter().any(|belief|belief.fact==fact&&belief.value==0&&belief.source==BeliefSource::Observed));assert!(w.observe(PlayerId(1)).beliefs.iter().any(|belief|belief.fact==fact&&belief.value==0));assert_eq!(w.players[1].mind,receiver_mind);
     }
 }

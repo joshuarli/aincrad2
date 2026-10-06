@@ -33,9 +33,6 @@ names!(FactName {
     LocationExists => "location-exists",
     MarketPrice => "market-price",
     MonsterTechnique => "monster-technique",
-    PlayerAlive => "player-alive",
-    PlayerLocation => "player-location",
-    PlayerOccupation => "player-occupation",
     PlayerSkill => "player-skill",
     QuestAvailable => "quest-available",
     RaidMeeting => "raid-meeting",
@@ -576,8 +573,6 @@ names!(Truth {
     LocationExists => "location-exists",
     MarketPrice => "market-price",
     MonsterTechnique => "monster-technique",
-    PlayerAlive => "player-alive",
-    PlayerLocation => "player-location",
     PlayerSkill => "player-skill",
     QuestAvailable => "quest-available",
     RaidMeeting => "raid-meeting",
@@ -886,7 +881,7 @@ impl Content {
     /// Compiled playable packs must supply the names implemented by the runtime.
     pub fn validate_runtime(&self) -> Result<(), String> {
         if self.runtime.commitment(CommitmentName::RaidSignUp).is_none() { return Err("missing runtime commitment raid-sign-up".into()); }
-        for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerAlive, FactName::PlayerLocation, FactName::PlayerOccupation, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidOrganizer, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
+        for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidOrganizer, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
         for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossClear, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart, ChronicleName::FinestYet,
             ChronicleName::FeastAlone, ChronicleName::FeastKept, ChronicleName::Grief, ChronicleName::LifestyleEarned, ChronicleName::LifestyleLost, ChronicleName::NerveBroken, ChronicleName::NerveMended, ChronicleName::OutingBroken, ChronicleName::OutingKept, ChronicleName::Spar, ChronicleName::VistaFound] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         for name in &[CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
@@ -931,11 +926,11 @@ mod tests {
     #[test]
     fn loading_rebuilds_references_without_changing_pack_bytes() {
         let mut content = Content::empty("runtime");
-        content.facts.push(fact("player-alive", Some("player-alive")));
+        content.facts.push(fact("player-skill", Some("player-skill")));
         let bytes = content.to_bytes();
         content.resolve_runtime().unwrap();
-        assert_eq!(content.runtime.fact(FactName::PlayerAlive), Some(FactKindId(0)));
-        assert_eq!(content.runtime.truth(FactKindId(0)), Some(Truth::PlayerAlive));
+        assert_eq!(content.runtime.fact(FactName::PlayerSkill), Some(FactKindId(0)));
+        assert_eq!(content.runtime.truth(FactKindId(0)), Some(Truth::PlayerSkill));
         assert_eq!(content.to_bytes(), bytes);
         assert_eq!(Content::from_bytes(&bytes).unwrap(), content);
     }
@@ -943,22 +938,22 @@ mod tests {
     #[test]
     fn edits_require_rebuilding_before_a_pack_is_shared() {
         let mut content = Content::empty("runtime");
-        content.facts.push(fact("player-alive", Some("player-alive")));
+        content.facts.push(fact("player-skill", Some("player-skill")));
         assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
         content.resolve_runtime().unwrap();
         content.validate_runtime_cache().unwrap();
-        content.facts[0].truth = Some("player-location".into());
+        content.facts[0].truth = Some("route".into());
         assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
         content.resolve_runtime().unwrap();
         content.validate_runtime_cache().unwrap();
-        assert_eq!(content.runtime.truth(FactKindId(0)), Some(Truth::PlayerLocation));
+        assert_eq!(content.runtime.truth(FactKindId(0)), Some(Truth::Route));
     }
 
     #[test]
     fn unknown_executable_name_is_a_load_error() {
         let mut content = Content::empty("runtime");
-        content.facts.push(fact("player-alive", Some("player-alvie")));
-        assert!(matches!(Content::from_bytes(&content.to_bytes()), Err(LoadError::Runtime(message)) if message.contains("player-alvie")));
+        content.facts.push(fact("player-skill", Some("player-skil")));
+        assert!(matches!(Content::from_bytes(&content.to_bytes()), Err(LoadError::Runtime(message)) if message.contains("player-skil")));
     }
 
     #[test]
@@ -982,17 +977,17 @@ mod tests {
     #[test]
     fn required_definition_typo_is_rejected_before_execution() {
         let mut content = Content::empty("runtime");
-        content.facts.push(fact("player-alvie", Some("player-alive")));
+        content.facts.push(fact("player-skil", Some("player-skill")));
         content.resolve_runtime().unwrap();
         assert!(content.validate_runtime().is_err());
-        assert_eq!(content.runtime.fact(FactName::PlayerAlive), None);
+        assert_eq!(content.runtime.fact(FactName::PlayerSkill), None);
     }
 
     #[test]
     fn duplicate_known_names_and_invalid_table_ids_are_rejected() {
         let mut content = Content::empty("runtime");
-        content.facts.push(fact("player-alive", None));
-        let mut duplicate = fact("player-alive", None);
+        content.facts.push(fact("player-skill", None));
+        let mut duplicate = fact("player-skill", None);
         duplicate.id = FactKindId(1);
         content.facts.push(duplicate);
         assert!(content.resolve_runtime().unwrap_err().contains("duplicate runtime name"));

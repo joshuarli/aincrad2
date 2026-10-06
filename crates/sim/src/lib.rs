@@ -17,6 +17,8 @@ mod combat;
 pub mod bridge;
 mod boss;
 mod floors;
+pub mod map;
+mod people;
 mod social;
 mod conditions;
 mod fighting;

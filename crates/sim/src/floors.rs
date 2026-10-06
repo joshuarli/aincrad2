@@ -171,6 +171,7 @@ mod tests {
         assert_eq!((route(&world,ROOM,ABOVE),route(&world,BELOW,ABOVE)),(None,None));
         world.observe_facts(first);
         assert!(world.players[0].beliefs.iter().all(|belief|belief.key!=FactKey {kind:ROUTE,a:0,b:2}),"nobody comes to believe in a way by standing at its shut door");
+        assert!(world.players[0].map.shut(EdgeId(1))&&!world.players[0].map.open(EdgeId(1)),"their map shows the stair, and shows it barred");
         // The lord falls: the stair is a way for whoever stands at its foot, and the gate below is still shut.
         world.boss_fell(LORD,first);
         assert_eq!(world.ended,None,"a lower floor's clear ends nothing");
@@ -220,7 +221,7 @@ mod tests {
         assert_eq!(world.floors[1],FloorState {opened:Some(Opening {at,by:Some(winner)}),reached:None});
         for player in world.players.iter().filter(|player|player.is_alive()) {
             assert!(holds_fallen(&world,player.id,LORD));
-            assert!(player.beliefs.iter().any(|belief|belief.key==FactKey {kind:ROUTE,a:0,b:2}&&belief.value==30),"whoever saw it fall sees the stair open");
+            assert!(player.map.open(EdgeId(1)),"whoever saw it fall sees the stair open");
         }
         world.validate_invariants().unwrap();
         let mut world=world;let survivor=world.players.iter().find(|player|player.is_alive()).unwrap().id;

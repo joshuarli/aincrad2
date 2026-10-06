@@ -603,7 +603,7 @@ mod tests {
         assert_eq!(events(&world,"lifestyle-earned"),1);
         // Someone warm fishing the same bank is company.
         world.players[OTHER.index()].stress=60;
-        world.players[OTHER.index()].relations.push(Relationship {to:ME,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new()});
+        world.players[OTHER.index()].relations.push(Relationship {to:ME,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         fish(&mut world,ME,BANK,1).unwrap();
         fish(&mut world,OTHER,BANK,1).unwrap();
         assert_eq!(world.players[OTHER.index()].stress,48,"eight an hour and half again for the company");

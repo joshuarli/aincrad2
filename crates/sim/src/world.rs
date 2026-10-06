@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=30;
+pub const SAVE_FORMAT:u32=31;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -73,6 +73,9 @@ const HISTORY_STEP:usize=1024;
 /// allocation empty, which a world of a hundred people pays for in megabytes.
 pub(crate) fn room_for_one<T>(history:&mut Vec<T>) {if history.len()==history.capacity() {history.reserve_exact(HISTORY_STEP);}}
 
+/// More decisions than this for each person in one minute of the clock is no crowd's
+/// doing: it is people waking each other without end. A structural bound, not a rule.
+const DECISIONS_A_MINUTE_EACH:usize=64;
 impl World {
     pub fn new(content:&Content,battle:&BattlePack,seed:u64)->Self {
         let mut content=content.clone();content.resolve_runtime().expect("content runtime references must resolve");
@@ -134,7 +137,7 @@ impl World {
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),visited:vec![population.start],explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
             let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id); self.players[id.index()].weapon=Some(weapon);
@@ -193,10 +196,18 @@ impl World {
     pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX));self.pending.as_ref().map(|p|p.player)}
     fn advance_to(&mut self,until:SimTime) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        // Decisions made since the clock last moved. People who wake each other as fast as
+        // they decide would never let it move again, so past any number a crowd could
+        // honestly reach in one minute the run stops and says so.
+        let (mut minute,mut decided)=(self.time,0usize);
         loop {
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
-            if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);self.decide_player(player);continue;}
+            if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);
+                if minute!=self.time {(minute,decided)=(self.time,0);}
+                decided+=1;
+                assert!(decided<=DECISIONS_A_MINUTE_EACH*self.players.len().max(1),"minute {} does not end: {} decisions in it, the last one {}'s",self.time.0,decided,self.player_name(player));
+                self.decide_player(player);continue;}
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.time=until;}break;};
             if time>until {self.time=until;break;}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -260,13 +271,10 @@ impl World {
                 (kind,goal.kind,reasons)
             }).collect();
             // Preserve derived perception across the review's mutations. Subjective sets
-            // are borrowed again afterwards, so learning the new occupation is visible.
+            // are borrowed again afterwards.
             let mut projection=view.into_projection();
             crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&projection,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             self.players[player.index()].mind=mind;
-            if let Some(career)=self.players[player.index()].mind.career.as_ref() && let Some(kind)=self.content.runtime.fact(FactName::PlayerOccupation) {
-                self.learn(player,Belief {key:FactKey {kind,a:player.0,b:0},value:i32::from(career.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
-            }
             if let Some(reasons)=career_reasons {
                 let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career");
                 let event=self.record(ChronicleName::CareerChange,vec![player],self.players[player.index()].body.location,None,None,i32::from(career.0));self.chronicle[event.index()].reasons=reasons;
@@ -440,7 +448,9 @@ impl World {
             crate::sheet::validate(&self.content,&p.sheet)?;
             if i64::try_from(p.inventory.len()).expect("stacks fit")>MAX_STACK_KINDS||p.unique_items.len()>16||p.commitments.len()>8||p.inbox.len()>32||p.beliefs.len()>self.belief_limit(p.id)||p.relations.len()>usize::from(self.content.tuning.relationship_limit).min(64) {return Err("per-player state budget violated".into());}
             if p.inventory.iter().any(|(kind,quantity)|kind.index()>=self.content.items.len()||*quantity==0)||p.unique_items.windows(2).any(|ids|ids[0]>=ids[1]) {return Err("inventory invariant violated".into());}
-            if p.visited.windows(2).any(|ids|ids[0]>=ids[1])||p.explored_locations.windows(2).any(|ids|ids[0]>=ids[1])||p.rewarded_discoveries.windows(2).any(|ids|ids[0]>=ids[1])||p.visited.iter().chain(&p.explored_locations).chain(&p.rewarded_discoveries).any(|id|id.index()>=self.locations.len()) {return Err("personal location history violated".into());}
+            if p.explored_locations.windows(2).any(|ids|ids[0]>=ids[1])||p.rewarded_discoveries.windows(2).any(|ids|ids[0]>=ids[1])||p.explored_locations.iter().chain(&p.rewarded_discoveries).any(|id|id.index()>=self.locations.len()) {return Err("personal location history violated".into());}
+            // A map is of this pack and of what was seen: nothing past the pack's last place or way, and no way barred that is not on it.
+            if !p.map.within(self.locations.len(),self.content.edges.len()) {return Err("map violated".into());}
             if p.days.windows(2).any(|pair|pair[0].day>=pair[1].day)||p.days.last().is_some_and(|mark|u32::from(mark.day)>self.time.day()) {return Err("day marks out of order".into());}
             if p.beliefs.windows(2).any(|pair|pair[0].key>=pair[1].key)||p.beliefs.iter().any(|b|b.key.kind.index()>=self.content.facts.len()) {return Err("belief ordering violated".into());}
             if p.relations.windows(2).any(|pair|pair[0].to>=pair[1].to)||p.relations.iter().any(|r|r.to.index()>=self.players.len()||r.memories.len()>4)||p.relations.iter().filter(|r|r.friend).count()>32 {return Err("relationship budget or ordering violated".into());}
@@ -481,7 +491,7 @@ fn validate_content_functions(content:&Content)->Result<(),String> {
 }
 
 /// The tie to someone who was a friend before the game began.
-fn friend_from_before(to:PlayerId)->Relationship {Relationship {to,familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()}}
+fn friend_from_before(to:PlayerId)->Relationship {Relationship {to,familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
 
 
 fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {assert!(lo<=mode&&mode<=hi,"invalid trait distribution");let weights:Vec<(u32,u32)>=(u32::from(lo)..=u32::from(hi)).map(|v|{let w=if v<=u32::from(mode){u32::try_from(a2_base::fixed::mul_div(i64::from(v-u32::from(lo)+1),1000,i64::from(mode-lo)+1)).expect("weight fits")}else{u32::try_from(a2_base::fixed::mul_div(i64::from(u32::from(hi)-v+1),1000,i64::from(hi-mode)+1)).expect("weight fits")};(v,w)}).collect();let total:u32=weights.iter().map(|(_,w)|*w).sum();let roll=rng.range(0,total);let mut sum=0;weights.into_iter().find_map(|(v,w)|{sum+=w;(roll<sum).then_some(v)}).expect("weighted trait sample")}

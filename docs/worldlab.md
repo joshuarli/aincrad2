@@ -337,6 +337,7 @@ Keys in `metrics.csv` (`summary` prints them all):
 | Commitments | `commitments.<kind>.<state>`; `obligations.*`; `raid_attendance_rate_permille` |
 | Cognition | `voluntary_switches_per_player_day_milli`; `completed_intention_duration_*`; `career_aligned_waking_share_permille`; `method_5gram_diversity_permille` |
 | Cost | `elapsed_micros`; `decisions_per_second`; `ns_per_decision`; `beliefs_p50/p99`; `edges_p50/p99`; `chronicle_bytes_per_player_day`; `snapshot_bytes`; `peak_allocation_bound_bytes` |
+| Memory of the living | `beliefs.living_p50`, `_p90`, `_p99` and `_max`: beliefs held by those alive at the end; `beliefs.at_limit_permille`: the share of them at their limit; `beliefs.kind.<kind>`: beliefs of a kind held among them all; `beliefs.kind_most.<kind>`: the most of a kind one of them holds, to set against its cap |
 | Narration | `narration.kept_fights`, `narration.summaries_citing` |
 
 A metric a run cannot measure (no clear, no raids) is listed under `unavailable`,
@@ -1135,7 +1136,10 @@ fight, and back.
 A player sheet holds key facts (for the living, health, fatigue and stress as their
 scales' words), slotted skills each with its rank and word, the conditions carried
 (title, grade as a numeral where the condition is graded, hours left), habits with
-how far each has hold, injuries carried, the kinds of fact they hold beliefs in, who they
+how far each has hold, how many people they know and of how many they know their trade,
+where they were last seen and that they are dead, their map (the places they have stood
+in and the count of ways they know, with any barred when last seen), injuries carried,
+the kinds of fact they hold beliefs in, who they
 are, a work block and a living block (below), the people who mattered to them (above), the life
 lifeline (above) and the life
 story as a dated timeline, the things of note they made and carried (above), the equipment they have on (weapon, armor, a made part

@@ -173,6 +173,19 @@ fn trait_value(view: &AgentView<'_>, content: &Content, name: TraitName) -> i32 
 
 fn fact_kind(content: &Content, name: FactName) -> Option<FactKindId> { content.runtime.fact(name) }
 
+/// What the observer holds that `player` does: of themself their own career, and of
+/// anyone else what their relationship with them records.
+fn occupation_of(view: &AgentView<'_>, player: PlayerId) -> Option<CareerId> {
+    if player == view.me.id { return view.mind.career; }
+    view.relationships.with(player).and_then(|known| known.occupation)
+}
+
+/// Whether the observer knows `player` to be dead. Of someone they have no relationship with they know nothing.
+fn known_dead(view: &AgentView<'_>, player: PlayerId) -> bool { view.relationships.with(player).is_some_and(|known| known.dead) }
+
+/// Where the observer last saw `player`, or last heard they were.
+fn last_seen(view: &AgentView<'_>, player: PlayerId) -> Option<LocationId> { view.relationships.with(player).and_then(|known| known.seen).map(|seen| seen.at) }
+
 fn belief(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
     let kind = fact_kind(content, name)?;
     view.beliefs.iter().find(|f| f.fact.kind == kind && f.fact.a == a && f.fact.b == b)

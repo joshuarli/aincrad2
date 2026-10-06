@@ -62,11 +62,10 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         },
         Input::KnowsNpcSmith => i32::from(npc_smith_location(view, content).is_some()),
         Input::KnownSmithCount => {
-            let Some(kind) = fact_kind(content, FactName::PlayerOccupation) else { return 0; };
             let Some(smith) = content.runtime.career(CareerName::Smith) else { return 0; };
-            i32::try_from(view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value == i32::from(smith.0)).count()).expect("bounded beliefs")
+            i32::try_from(view.relationships.iter().filter(|known| known.occupation == Some(smith)).count() + usize::from(view.mind.career == Some(smith))).expect("bounded relationships")
         }
-        Input::UnsoldValuableFacts => i32::try_from(view.beliefs.iter().filter(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded beliefs"),
+        Input::UnsoldValuableFacts => i32::try_from(view.knowledge(content).filter(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded beliefs"),
         // What is held of the boss the person stands before; what they know of one long fallen prepares them for nothing.
         Input::BossPatternConfidence => fact_kind(content, FactName::BossPattern).zip(standing_boss(view, content)).map_or(0, |(kind, boss)| view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.a == u32::from(boss.id.0)).map(|b| i32::from(b.confidence.get())).min().unwrap_or(0)),
         Input::PartySize => view.me.party.as_ref().filter(|p| !p.suspended).map_or(1, |p| i32::try_from(p.members.len()).expect("bounded party")),
@@ -77,7 +76,7 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         }
         Input::FriendsInOccupation => {
             let Some(ConsiderationArgument::Career(occupation)) = argument else { panic!("occupation input requires a career argument"); };
-            i32::try_from(view.relationships.iter().filter(|r| r.friend && belief(view, content, FactName::PlayerOccupation, r.player.0, 0).is_some_and(|b| b.value == i32::from(occupation.0))).count()).expect("bounded friends")
+            i32::try_from(view.relationships.iter().filter(|r| r.friend && r.occupation == Some(*occupation)).count()).expect("bounded friends")
         }
         Input::MinutesUntilNextObligation => view.commitments.iter().filter_map(|c| c.window.as_ref()).map(|w| w.start.0.saturating_sub(now(view).0)).min().map_or(i32::MAX, |m| i32::try_from(m).expect("window fits")),
         Input::ObligationValue => view.commitments.iter().map(|c| proposal_value(view, content, &c.proposal)).max().unwrap_or(0),

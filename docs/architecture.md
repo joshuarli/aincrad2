@@ -233,8 +233,9 @@ pub struct Player {
     pub slots: [Option<SkillId>; 2],   // two skill slots
     pub proficiency: BTreeMap<SkillId, Permille>,
     pub mind: MindStatus,              // career, goals, intention, last review day
+    pub map: Map,                      // places stood in and ways seen: bits, kept for good, no belief
     pub beliefs: Vec<Belief>,          // bounded, see knowledge-and-social.md
-    pub relations: Vec<Relationship>,  // relationship edges and their memory rings
+    pub relations: Vec<Relationship>,  // relationship edges, what is known of each person, and their memory rings
     pub commitments: Vec<CommitmentId>, // bounded work and current-plan result references
     pub inbox: Vec<MessageId>,
 
@@ -243,7 +244,7 @@ pub struct Player {
     // what they are carrying for now, and what has hold of them
     pub conditions: Vec<ActiveCondition>, // kind, grade, until; in the order taken on; at most 8
     pub habits: Vec<HabitState>,          // kind, level, last use day; ascending by kind; at most 4
-    // ... plus quests, visited and explored locations, the last outcome, failures,
+    // ... plus quests, explored locations, the last outcome, failures,
     // drift bookkeeping and passive cognition metrics
 }
 ```
@@ -500,10 +501,11 @@ element size plus nested owned allocations.
 | Traits and drift | current and base traits, cumulative and pending drift (ordered maps) and per-trait weekly drift buckets; all tree backing counted. Each `DriftWeek` is 16 B (seven `i16` buckets and a flag). Review day 4 B and wealth-loss latch 1 B inline |
 | Skills and inventory | two inline skill slots; proficiency and stack-inventory ordered maps; unique item reference vector |
 | Mind | 1,080 B inline, including the optional 840 B intention. `FixedVec` stores at most 3 goals (176 B), 8 intention steps (584 B), 4 assumptions (104 B) and 3 reasons (128 B) inline, including slot discriminants and length fields, counted within `Player`. Careers, goals and methods hold IDs; repeat conditions are fixed `a2_base::Condition` values. Trait projections, goal abandonment records (up to 256 authored conditions) and consideration names in reasons retain counted backing |
-| Beliefs | bounded by the pack's `belief-limit` (128 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 4 KB at the limit. `monster-technique` takes at most 16 of them (its cap), inside that limit. Life perception retains deaths and refreshes held life reports without creating a positive claim for each unknown living player |
-| Relationships | bounded by `relationship-limit` (64 shipped); 48 B per edge, plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
+| Map | `Map`, 48 B inline: two word lists, two bits to a place (known to be there; stood in) and two to a way (on the map; barred when last seen), so 8 B of backing for every 32 places and every 32 ways of the pack, laid out when the world is made and no larger however far a person walks. The three built floors (42 places, 44 ways) take 32 B of backing a person. It replaced the list of places visited (24 B inline and 2 B a place) |
+| Beliefs | bounded by the pack's `belief-limit` (160 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 5 KB at the limit and about 2.2 KB at the median of 70 held. `monster-technique` takes at most 16 of them (its cap), inside that limit. Nothing of a person's whereabouts, life or trade and nothing a person has walked is among them |
+| Relationships | bounded by `relationship-limit` (64 shipped); 64 B per edge, 16 B of it what is known of the person (where and when they were last seen, 12 B; that they are dead; what they do, 4 B), so 4 KB at the limit; plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
 | Commitments and inbox | at most 8 refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned |
-| Quests, exploration and failures | active and completed quest refs, visited locations, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
+| Quests, exploration and failures | active and completed quest refs, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
 | Injuries, stress and build | `Vec<Wounding>` (28 B each, at most the battle pack's `injury-limit`, 12 shipped: 336 B plus the 24 B handle), `stress: u16`, and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). About 100 B inline and at most about 450 B with backing. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
 | Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 8 (one per slot and three unslotted): 64 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
