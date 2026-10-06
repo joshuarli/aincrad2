@@ -6,6 +6,7 @@ use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
+mod board;
 mod codex;
 mod fight;
 mod sheets;
@@ -375,6 +376,7 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     let saved=ctx.saved;let content=&saved.content;
     let mut out=String::from("<nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>Chapters</h3><ul>");
+    out.push_str(&board::nav(ctx,tab));
     for (index,chapter) in chapters.iter().enumerate() {
         let anchor=tab.anchor(index);
         write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",escape(chapter.title)).expect("string write");
@@ -435,6 +437,7 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
         write!(story,"<div class=\"vital\"><dt class=\"label\">{label}</dt><dd>{value}</dd></div>").expect("string write");
     }
     story.push_str("</dl></header><main class=\"column\">");
+    story.push_str(&ctx.board(&board::anchor(tab)));
     for (index,chapter) in chapters.iter().enumerate() {
         write!(story,"<section id=\"{}\"><p class=\"label\">Chapter {}</p><h2>{}</h2>",tab.anchor(index),index+1,escape(chapter.title)).expect("string write");
         let mut shown=BTreeSet::new();

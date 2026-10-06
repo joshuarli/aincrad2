@@ -8,6 +8,7 @@ pub mod cast;
 mod fare;
 pub mod metrics;
 pub mod stories;
+pub mod fields;
 pub mod fights;
 pub mod floors;
 pub mod told;

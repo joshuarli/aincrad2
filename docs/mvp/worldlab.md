@@ -458,8 +458,9 @@ with fallen players included and ascending player ID breaking ties. It also has
 the bestiary, places and floor bosses of the floors reached (with one built
 floor, the compiled world's full lists); each entry opens its existing sheet.
 With more than one built floor a boss is listed with its floor and whether it
-had fallen, and a place's sheet names its floor. The story starts with its
-chapters instead of a second top-ten board. On windows narrower than 900 px, the guide becomes a scrollable
+had fallen, and a place's sheet names its floor. The story starts with the board
+of the best in each field (below) and then its chapters; it does not repeat the
+leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
 panel above the story. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
 The seed is in the page title and nowhere else. A sheet shows only what says
@@ -540,6 +541,40 @@ differ, each distinct entry is stored once and names the tabs it serves in
 several tabs a player mention inside an entry does not carry it: the script
 gives it the standing of the shown tab's leaderboard. A page of one tab is
 written as it always was.
+
+### The best in each field
+
+Under the masthead, before the first chapter, each tab has a board: one card for
+every kind of work someone did by the tab's moment, naming the first five at it.
+A card says what its order is by and how many people worked at it; each row is
+the person (a link to their life), how practised they are where the field is a
+skill's (the proficiency scale's word), and the two to four figures that earn
+the place. `a2_analysis::fields` does the ranking, `report/board.rs` the card.
+Every figure is a tally the simulation kept on the person, a count of chronicle
+events, or a sum over kept exchanges; nothing is resolved again.
+
+| Field | Listed when | Ordered by | Read from |
+|---|---|---|---|
+| Fighting | experience or a fight won | cumulative XP, as the leaderboard | the standings; `hunt` events |
+| each craft | something made, tempered, laid down or filled to order | best grade made, how many at it, pieces made, rare pieces, orders | `making.works`, made items' maker and grade, `made-to-order`, `batch-laid`, `upgrade` |
+| Fishing | a fish landed | named fish landed, fish landed | `larder.angling`, `named-fish-landed` |
+| Hunting for keys | a key taken | keys taken, those to order | `key-taken` |
+| Trading | col from selling goods | col earned, biggest sale | `sell`, `angling.earned`, kept exchanges of goods for col |
+| Searching | a chest, hidden place, book or view found | in that order | `chest-opened`, `discovery`, `hidden-water-found`, `book-found`, `vista-found` |
+| Teaching and books | a lesson, copy, loan, sale or guide | in that order | `lesson-given`, `book-copied`, `book-lent`, `book-sold`, `guide-written` |
+| Selling knowledge | a fact or guide sold | col earned | `fact-sold`, `guide-sold` |
+| Keeping a home | a home, a night in one, or rent paid | nights at home, rent | `home` |
+| Rescue and care | someone saved, treated or fitted | in that order | `saved`, `treated`, `prosthetic-made` |
+| Company | an outing, feast or bout kept | outings and feasts, people | `outing-kept`, `feast-kept`, `spar` |
+
+A craft is any skill a recipe of the pack is worked by, under the pack's name
+for it, so a pack with another craft has another card; where the simulation
+keeps no tally for a craft, its made pieces are counted from the items that
+carry their maker. A skill of the pack that none of these fields is the practice
+of is listed by proficiency. Equal scores go to the lower player id. A field
+nobody worked in has no card, and a world in which nobody did anything has no
+board. The board's address is `#fields` (`#floor-1/fields` in an earlier tab)
+and the guide's chapter list links to it.
 
 ### Words before numbers
 
