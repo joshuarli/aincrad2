@@ -4,11 +4,11 @@ You are producing a **finished, plug-compatible graphics pack**, not a mood boar
 not a UI mockup, and not a folder of unrelated concept images.
 
 Read this entire request before generating anything. Your final output is one ZIP file
-whose directory structure, manifest, asset keys and image dimensions follow this
-request exactly. A program will validate the pack and the webgame will address art by
-the string keys defined here. Missing files, wrong dimensions, keys based on numeric
-runtime IDs, illegible small assets, inconsistent atlases or artwork baked together so
-that individual pieces cannot be replaced are failed output.
+whose directory structure, file names and image dimensions follow this request
+exactly. A program will validate the pack and the webgame will address art by the
+string keys defined here. Missing files, wrong dimensions, names based on numeric
+runtime IDs, illegible small assets, or artwork baked together so that individual
+pieces cannot be replaced are failed output.
 
 **This request is completely self-contained. Do not assume access to a source-code
 repository, private files, a design document, Sword Art Online reference sheets, or any
@@ -26,8 +26,9 @@ That identifier is metadata, not something you need to fetch.
 
 The pack is deliberately **Floor 1 first**. Do not attempt ten floors. Do not draw the
 canon cast. Do not create Kirito, Asuna, Klein, Agil, Argo, or any other named source
-character. The initial webgame uses one randomized player and needs monsters, objects,
-places, status/action language and a compact dungeon kit.
+character. The player is one generated person among about a hundred simulated ones.
+The game needs monsters, objects, places, status/action language, and the few marks a
+map of known places and a list of people need.
 
 ---
 
@@ -38,11 +39,17 @@ in a floating castle composed of floors that are lands of their own. Dying in th
 is dying. The human-controlled player is mechanically the same kind of player as every
 other simulated person.
 
-The webgame's normal surface is mostly **text and semantic HTML**: prose, links,
-character state, inventory, journal, compact actions and battle choices. It should feel
-closer to a very refined classic browser RPG than to a modern MMO HUD. A part of
-labyrinth exploration becomes a **small square tile-based dungeon board** inside that
-textual interface.
+About a hundred simulated people share the first floor with the player: they hunt,
+trade, form parties, send messages and die. The page shows who is here and what they
+have said. **No person in the game has a portrait.** People are a name, a sheet of
+text and a small generic mark.
+
+The webgame is a **server-rendered document**: pages of semantic HTML holding prose,
+links, character state, inventory, a journal, compact actions and battle choices. It
+should feel closer to a very refined classic browser RPG than to a modern MMO HUD.
+There is **no tile board, no dungeon grid and no sprite layer in this pack**. The one
+spatial surface is a **map of the places the player knows of**: a small graph whose
+nodes are the location vignettes of this pack and whose lines the game draws itself.
 
 Graphics therefore have four jobs:
 
@@ -52,16 +59,17 @@ Graphics therefore have four jobs:
    prose-heavy game acquires a visual identity.
 3. **Place.** Small location vignettes should make Tolbana, the Hidden Hollow and the
    Burrow Depths feel unlike one another without becoming cinematic splash screens.
-4. **Spatial clarity.** Dungeon cells must read immediately at 64 CSS pixels: floor,
-   wall, door, stairs, water, web, chest, monster, player and knowledge/fog state.
+4. **Orientation.** On the map, twelve places must be told apart at the size of a
+   large postage stamp, and a place the player has only heard of must look different
+   from one they have stood in.
 
 Graphics do **not** carry authoritative gameplay information. Text and structured
 state remain primary. A color-blind player or an agent with no image access must not
 lose game rules because an icon contained the only clue.
 
 Kingdom of Loathing is a useful interaction precedent only in this sense: a largely
-textual web game can suddenly expose a compact tiled exploration surface and still
-feel like one game. **Do not copy KoL's art, line style, compositions or assets.**
+textual web game made of ordinary pages can be a complete game with a strong visual
+personality. **Do not copy KoL's art, line style, compositions or assets.**
 
 The setting is plain grounded fantasy in the general register of early Aincrad:
 weapons, armor, stone roads, inns, taverns, mills, forests, fields and rough labyrinth
@@ -135,24 +143,20 @@ steps read better at runtime than tiny painterly noise.
 - enough safe margin that a card or sheet can place it without clipping;
 - no scenic background except a tiny grounding shadow if essential.
 
-**Dungeon sprites**
+**Map and person marks**
 
-- orthographic square-grid presentation, not isometric diamonds;
-- a slight three-quarter view of a creature is acceptable;
-- feet/contact point must be unambiguous;
-- consistent bottom-center anchor.
-
-**Dungeon terrain**
-
-- top-down square cells;
-- enough side/edge value to make walls read against floors;
-- no perspective that makes adjacency ambiguous.
+- one flat, frontal or three-quarter emblem per mark, centered on a transparent
+  background;
+- the simplified end of the same ink vocabulary as the UI glyphs;
+- no scene, no ground, no frame.
 
 **Location vignettes**
 
 - wide editorial miniatures;
 - a place, not a character portrait;
-- should still leave the page visually quiet beside prose.
+- should still leave the page visually quiet beside prose;
+- one dominant shape and two or three clear values, because the same picture is also
+  shown very small as a map node (§6.8).
 
 ### 2.5 Never bake these into game art
 
@@ -164,7 +168,7 @@ steps read better at runtime than tiny painterly noise.
 - rarity frames;
 - button chrome;
 - quest markers with letters;
-- long cast shadows that make atlas cropping ambiguous.
+- long cast shadows that make cropping ambiguous.
 
 Book covers may use abstract bands, marks, line drawings and symbols but **no legible
 title text**.
@@ -173,7 +177,7 @@ title text**.
 
 ## 3. Production method
 
-Do not generate 150 unrelated images independently and hope that they match.
+Do not generate 220 unrelated images independently and hope that they match.
 
 ### Pass A — style benchmark
 
@@ -189,11 +193,11 @@ Create a benchmark/contact sheet from actual candidate assets containing at mini
 8. `status/bleeding` — combat status icon.
 9. `status/guarding` — combat status icon.
 10. Town of Beginnings — location vignette.
-11. worked-stone floor/wall/door — dungeon terrain.
-12. generic player + Ruin Kobold Sentry — dungeon sprites at intended scale.
+11. `map/town` and `map/labyrinth` — map marks.
+12. `person/generic-01` — person mark.
 
 Use this to lock contour weight, color density, silhouette language and value structure.
-Critique it at actual runtime size before proceeding. Include the final board as:
+Critique it at the sizes the game shows (§11.1) before proceeding. Include the final board as:
 
 ```text
 proof/style-board.png
@@ -202,40 +206,16 @@ proof/style-board.png
 Do not wait for user approval during this task. Revise it yourself until the direction
 holds together.
 
-### Pass B — actual-size dungeon benchmark
+### Pass B — actual-size map benchmark
 
-Build a **9×7 room at exactly 64×64 runtime pixels per cell**, therefore exactly
-`576×448` pixels overall, using candidate runtime assets rather than painting a fake
-mockup.
+Build a mock of the known-world map from candidate assets at the sizes the game will
+show them, not from a separately painted picture. It is specified in §14
+(`proof/map-at-size.png`): all twelve vignettes at exactly 144×81, half of them in
+the "known only by report" treatment, with place marks, the "here" mark and person
+marks at 32×32 and 24×24.
 
-It must contain:
-
-- unknown cells;
-- remembered/dim cells;
-- visible floor;
-- exterior walls;
-- a wall corner;
-- closed door;
-- open door;
-- stairs;
-- rubble;
-- chest;
-- torch/sconce;
-- shallow water;
-- web;
-- generic player;
-- one ruin kobold;
-- one dropped-loot marker;
-- a target or selection overlay.
-
-If this board is not instantly readable at 100% browser scale, simplify the source art.
-Do not solve legibility by assuming zoom.
-
-Final file:
-
-```text
-proof/dungeon-9x7.png
-```
+If the twelve places cannot be told apart at that size, simplify the vignettes. Do
+not solve legibility by assuming zoom.
 
 ### Pass C — family production
 
@@ -247,8 +227,7 @@ shares the same visual reference. Useful families include:
 - location vignettes;
 - UI glyphs;
 - combat/world conditions;
-- dungeon terrain;
-- dungeon occupants.
+- map and person marks.
 
 Keep contact sheets in:
 
@@ -258,15 +237,11 @@ proof/contact-sheets/
 
 Contact sheets are QA artifacts. **Individual masters are canonical.**
 
-### Pass D — crop, clean, downsample, validate
+### Pass D — crop, clean, validate
 
-Every canonical asset must be its own image file. Clean alpha halos. Keep anchors
-consistent. Downsample with a high-quality deterministic filter.
-
-### Pass E — pack runtime atlases
-
-Produce the atlases and rectangle metadata in §11. Individual masters remain in the
-ZIP so any asset can be replaced later without regenerating a giant sheet.
+Every asset is its own image file at its master size. Clean alpha halos. The game
+makes the smaller display sizes itself; when you build proof sheets at display size,
+downsample with a high-quality filter so that what you judge is what the game shows.
 
 ---
 
@@ -287,7 +262,8 @@ or, for global families:
 ui/<slug>
 status/<slug>
 condition/<slug>
-dungeon/<slug>
+map/<slug>
+person/<slug>
 fallback/<slug>
 ```
 
@@ -295,17 +271,29 @@ Examples:
 
 ```text
 monster/frenzy-boar/illustration
-monster/frenzy-boar/dungeon-sprite
 item/herbal-draught/illustration
 gear/amber-set-rapier/illustration
 location/tolbana/vignette
 status/bleeding
 condition/well-fed
 ui/hunt
-dungeon/floor-worked-stone-01
+map/town
+person/generic-01
 ```
 
 Slugs are lowercase ASCII words separated by hyphens.
+
+**The file for a key is `art/<key>.png`**, and that is the only naming scheme in the
+pack:
+
+```text
+art/monster/frenzy-boar/illustration.png
+art/location/tolbana/vignette.png
+art/ui/hunt.png
+```
+
+There is no manifest file. The game derives its manifest from the directory, so a
+file's path is its identity and its size must be the one its key requires (§11).
 
 **This prompt is the authority for keys and content.** There is no external
 "repository wins" rule.
@@ -321,11 +309,10 @@ reference for the art.
 
 ### Frenzy Boar
 
-Keys:
+Key:
 
 ```text
 monster/frenzy-boar/illustration
-monster/frenzy-boar/dungeon-sprite
 ```
 
 A compact, low, aggressive boar. Its danger is concentrated in its head and tusks.
@@ -336,11 +323,10 @@ pig with red eyes.
 
 ### Little Nepent
 
-Keys:
+Key:
 
 ```text
 monster/little-nepent/illustration
-monster/little-nepent/dungeon-sprite
 ```
 
 A mobile carnivorous plant built from a central **stalk**, a bulb/maw near the top,
@@ -350,25 +336,24 @@ through a field, not a humanoid flower.
 
 ### Flowering Nepent
 
-Keys:
+Key:
 
 ```text
 monster/flowering-nepent/illustration
-monster/flowering-nepent/dungeon-sprite
 ```
 
 The same ecological/body family as Little Nepent, but visibly mature. A prominent
 **bloom sits above the maw**. The bloom is fragile and harvest-relevant: hunters trying
 to obtain a Nepent Ovule deliberately avoid destroying it. The Flowering version must
-read at dungeon size through silhouette, not merely a different petal color.
+read at thumbnail size (64 px) through silhouette, not merely a different petal
+color.
 
 ### Thornback Wasp
 
-Keys:
+Key:
 
 ```text
 monster/thornback-wasp/illustration
-monster/thornback-wasp/dungeon-sprite
 ```
 
 A large hostile wasp with head, compact thorax, distinct abdomen, two fragile wings and
@@ -379,11 +364,10 @@ leave venom behind.
 
 ### Warren Burrower
 
-Keys:
+Key:
 
 ```text
 monster/warren-burrower/illustration
-monster/warren-burrower/dungeon-sprite
 ```
 
 A long, low digging beast. Small blunt snout carried close to the ground, broad back,
@@ -393,11 +377,10 @@ Avoid making it a generic bear or mole. The huge digging forequarters are the id
 
 ### Dire Wolf
 
-Keys:
+Key:
 
 ```text
 monster/dire-wolf/illustration
-monster/dire-wolf/dungeon-sprite
 ```
 
 The lower-level field wolf: quadruped, strong jaws, quick rather than enormous. It is a
@@ -406,17 +389,16 @@ build; no supernatural glow.
 
 ### Hill Wolf
 
-Keys:
+Key:
 
 ```text
 monster/hill-wolf/illustration
-monster/hill-wolf/dungeon-sprite
 ```
 
 A more dangerous wolf of the East Hills. Larger/stronger than the Dire Wolf and built
 for coordinated pack pursuit. Its heavy bite commits at the legs to stop prey leaving.
-Differentiate it at sprite size by build, posture and head/coat silhouette, not by a
-simple hue shift. Exact coat coloration is not prescribed; choose a grounded natural
+Differentiate it at thumbnail size by build, posture and head/coat silhouette, not by
+a simple hue shift. Exact coat coloration is not prescribed; choose a grounded natural
 contrast that remains within one ecology.
 
 ### Ruin Kobold family
@@ -425,15 +407,15 @@ All ruin kobolds share one species grammar: compact humanoid canine/reptilian fa
 kobolds occupying old stone defenses. They are a garrison, not comedy goblins. Their
 rank is conveyed chiefly through weapon, armor mass and posture.
 
-Do not recolor one identical model. Make each rank recognizable at 64 px.
+Do not recolor one identical model. Make each rank recognizable when the illustration
+is shown as a 64 px thumbnail.
 
 #### Ruin Kobold Sentry
 
-Keys:
+Key:
 
 ```text
 monster/ruin-kobold-sentry/illustration
-monster/ruin-kobold-sentry/dungeon-sprite
 ```
 
 - early garrison rank;
@@ -444,11 +426,10 @@ monster/ruin-kobold-sentry/dungeon-sprite
 
 #### Ruin Kobold Guard
 
-Keys:
+Key:
 
 ```text
 monster/ruin-kobold-guard/illustration
-monster/ruin-kobold-guard/dungeon-sprite
 ```
 
 - one-handed **cleaver**;
@@ -458,11 +439,10 @@ monster/ruin-kobold-guard/dungeon-sprite
 
 #### Ruin Kobold Trooper
 
-Keys:
+Key:
 
 ```text
 monster/ruin-kobold-trooper/illustration
-monster/ruin-kobold-trooper/dungeon-sprite
 ```
 
 - one-handed **mace**;
@@ -472,11 +452,10 @@ monster/ruin-kobold-trooper/dungeon-sprite
 
 #### Ruin Kobold Vanguard
 
-Keys:
+Key:
 
 ```text
 monster/ruin-kobold-vanguard/illustration
-monster/ruin-kobold-vanguard/dungeon-sprite
 ```
 
 - one-handed **falchion**;
@@ -486,11 +465,10 @@ monster/ruin-kobold-vanguard/dungeon-sprite
 
 #### Ruin Kobold Sentinel
 
-Keys:
+Key:
 
 ```text
 monster/ruin-kobold-sentinel/illustration
-monster/ruin-kobold-sentinel/dungeon-sprite
 ```
 
 - elite Floor 1 kobold;
@@ -501,11 +479,10 @@ monster/ruin-kobold-sentinel/dungeon-sprite
 
 ### Illfang the Kobold Lord
 
-Keys:
+Key:
 
 ```text
 monster/illfang-the-kobold-lord/illustration
-monster/illfang-the-kobold-lord/dungeon-sprite
 ```
 
 Illfang is the Floor 1 boss. He is **about half again a man's height and several times
@@ -897,7 +874,7 @@ walls.
 Worked old defensive stone: watch posts, stairs, old doors and masonry. Outermost
 labyrinth layer tied to Tolbana's old defenses. One bricked-up old-mill cellar is
 reachable from this side through what looks like a roof fall. This is the cleanest/
-most human-built dungeon layer.
+most human-built labyrinth tier.
 
 ### `location/kobold-warrens/vignette`
 
@@ -907,9 +884,8 @@ Should look occupied and militarized rather than like a natural cave.
 
 ### `location/sunken-spider-den/vignette`
 
-Damp lower dungeon: black/shallow water, slick old stone, layered webs, drowned ledges
-and silk sacks. Do not add giant glowing crystals. The existing dungeon kit uses water
-and web overlays to distinguish this layer.
+Damp lower labyrinth tier: black/shallow water, slick old stone, layered webs, drowned ledges
+and silk sacks. Do not add giant glowing crystals.
 
 ### `location/burrow-depths/vignette`
 
@@ -924,18 +900,19 @@ traces and restrained rust/red accent. Enough empty floor to imagine a raid spre
 out. A rear/side doorway can imply summoned Sentinel guards. Do not cover the room in
 banners or make it a throne-room cliché.
 
-### Shared dungeon relationship
+### Shared labyrinth relationship
 
-Town Watch Beat, Kobold Warrens, Sunken Spider Den, Burrow Depths and Illfang's
-Chamber should visibly share one underlying dungeon construction language. Their
-identity comes from material/overlay changes:
+Town Watch Beat, Kobold Warrens, Sunken Spider Den and Burrow Depths are four tiers of
+one labyrinth, found in that order, and Illfang's Chamber lies beyond the last. Their
+vignettes should visibly share one underlying construction language. Their identity
+comes from material changes:
 
 ```text
 Town Watch Beat     worked stone, watch architecture
 Kobold Warrens      rough stone + timber + iron occupation
 Sunken Spider Den   wet stone + water + webs
 Burrow Depths       rough stone/earth + roots + claw marks
-Illfang's Chamber   worked/heavy stone + iron + boss mark
+Illfang's Chamber   worked/heavy stone + iron
 ```
 
 ---
@@ -946,11 +923,10 @@ Everything in this section is mandatory unless explicitly marked as an alias.
 
 ## 6.1 Monster assets
 
-For each creature below, create both roles:
+For each creature below, create one `entity-illustration`:
 
 ```text
-monster/<slug>/illustration      entity-illustration
-monster/<slug>/dungeon-sprite    dungeon-sprite
+monster/<slug>/illustration
 ```
 
 Required slugs:
@@ -971,33 +947,11 @@ hill-wolf
 illfang-the-kobold-lord
 ```
 
-Illfang's illustration may use the 768×768 boss master size. His dungeon sprite still
-resolves to one 64×64 marker/cell in this first pack.
+Illfang's illustration uses the 768×768 boss master size. Thirteen keys.
 
-## 6.2 Generic player dungeon set
+## 6.2 Current item assets
 
-The first player is randomized. Do not imply a canon protagonist.
-
-Create:
-
-```text
-player/generic/dungeon-sprite-north
-player/generic/dungeon-sprite-east
-player/generic/dungeon-sprite-south
-player/generic/dungeon-sprite-west
-player/unknown/dungeon-sprite
-```
-
-The generic adventurer should plausibly wear early Floor 1 traveling gear and carry an
-ordinary one-handed sword. Neutral dark/earth clothing is fine, but **do not create a
-Kirito-like black coat, hairstyle or silhouette**.
-
-The `unknown` sprite is a deliberately generic person silhouette for future cases where
-identity is known semantically but not visually specified.
-
-## 6.3 Current item assets
-
-Required keys:
+Eighteen keys:
 
 ```text
 item/boar-hide/illustration
@@ -1020,9 +974,9 @@ item/peg-leg/illustration
 item/lords-tail-spine/illustration
 ```
 
-## 6.4 Enrichment key assets
+## 6.3 Enrichment key assets
 
-New required masters:
+Five keys:
 
 ```text
 key/alpha-fang/illustration
@@ -1032,7 +986,8 @@ key/burrowers-claw/illustration
 key/old-kings-scale/illustration
 ```
 
-Aliases, not duplicate masters:
+Four more names are aliases. The game maps them onto the files below. **Do not create
+files for them**; they are listed so that you know one picture serves both names:
 
 ```text
 key/hollow-amber/illustration        -> item/hollow-amber/illustration
@@ -1041,7 +996,9 @@ key/lord-s-tail-spine/illustration   -> item/lords-tail-spine/illustration
 key/lords-tail-spike/illustration    -> item/lords-tail-spine/illustration
 ```
 
-## 6.5 Crafted gear and tools
+## 6.4 Crafted gear and tools
+
+Nine gear keys and two tool keys:
 
 ```text
 gear/amber-set-rapier/illustration
@@ -1058,7 +1015,9 @@ tool/trout-rod/illustration
 tool/pike-rod/illustration
 ```
 
-## 6.6 Important books
+## 6.5 Important books
+
+Ten keys:
 
 ```text
 book/the-apprentices-hammer/illustration
@@ -1073,14 +1032,18 @@ book/the-lords-armory/illustration
 book/the-anglers-almanac/illustration
 ```
 
-## 6.7 Named fish
+## 6.6 Named fish
+
+Two keys:
 
 ```text
 fish/old-king-of-the-mere/illustration
 fish/millrace-widow/illustration
 ```
 
-## 6.8 Location vignettes
+## 6.7 Location vignettes
+
+Twelve keys:
 
 ```text
 location/town-of-beginnings/vignette
@@ -1096,6 +1059,68 @@ location/sunken-spider-den/vignette
 location/burrow-depths/vignette
 location/illfang-s-chamber/vignette
 ```
+
+Each vignette is used twice: at 512×288 at the head of a place's page, and at
+**144×81 as that place's node on the map**. Compose for the small size first.
+
+## 6.8 Map marks
+
+The map is a graph of the places the player knows of. The game draws it: it lays the
+nodes out, draws the route lines and their ornaments in CSS, and writes every name.
+**Do not paint a world map, route lines, compass roses or borders.**
+
+A node is the place's vignette. Where there is no room for a picture, and beside a
+place's name in ordinary text, the game shows a small mark for the *kind* of place.
+Create six `mark` assets:
+
+| Key | Meaning / visual idea |
+|---|---|
+| `map/town` | a town: walls or a gate with several roofs |
+| `map/village` | a village: two or three low roofs, no wall |
+| `map/field` | open country where monsters are hunted: grass, a tree or a hill line |
+| `map/labyrinth` | one tier of the labyrinth: a stone doorway with a stair going down |
+| `map/boss-room` | the boss's chamber: one heavy closed double door |
+| `map/here` | where the player is now: a ring or standing marker that can sit on or beside a node; not a modern map-pin teardrop |
+
+The kinds of the twelve places, for your reference:
+
+```text
+town        Town of Beginnings, Tolbana
+village     Horunka
+field       West Field, Horunka Forest, Hidden Hollow, East Hills
+labyrinth   Town Watch Beat, Kobold Warrens, Sunken Spider Den, Burrow Depths
+boss-room   Illfang's Chamber
+```
+
+Marks are shown at 32×32 on the map and at 24×24 in text. The five kinds must be
+distinguishable from one another at 24×24 by silhouette.
+
+**Known only by report.** A place the player has been told of but has never visited
+is drawn from the *same* vignette or mark as a visited one, desaturated and dimmed by
+the game in CSS. Do not draw a second version of anything. The consequence for you:
+every vignette and every place mark must still be identifiable in greyscale at
+reduced contrast, so value structure has to carry it, not hue alone.
+
+## 6.9 Person marks
+
+Other people appear in lists ("who is here", a party, the sender of a message) and
+occasionally on the map. They have no portraits. Create four interchangeable `mark`
+assets that the game assigns arbitrarily:
+
+```text
+person/generic-01
+person/generic-02
+person/generic-03
+person/generic-04
+```
+
+Each is a neutral head-and-shoulders silhouette of an adventurer in early Floor 1
+traveling gear: for example a hood, a short cloak, a bare head with a pack strap, a
+light helm. Near-monochrome like the UI glyphs. No facial features detailed enough to
+be a likeness, no hairstyles or coats that suggest a canon character, no gendered
+caricature. The four must differ by silhouette and read at 24×24.
+
+`fallback/player` (§10) is the single mark used when none of these applies.
 
 ---
 
@@ -1172,12 +1197,17 @@ ui/warning
 ui/locked
 ui/hidden
 ui/unknown
-ui/visible
-ui/remembered
+ui/visited
+ui/reported
 ```
 
 `col` is the game's ordinary currency. Use a generic small coin/stack motif, no real
 currency symbol.
+
+`ui/world` opens the map of known places. `ui/visited` and `ui/reported` label the two
+ways a place can be known: the player has stood there, or has only been told of it.
+`ui/hidden` marks a concealed route the player has learned of; `ui/unknown` stands for
+something not yet identified.
 
 Enrichment will later add actions such as `make`, `fish` and `relax`; **do not invent
 those production glyphs in v1**. Generic fallbacks cover future additions.
@@ -1282,9 +1312,8 @@ These are longer-lived world states rather than moment-to-moment battle statuses
 | `condition/refreshed` | short useful nap cleared the edge of tiredness |
 
 If a world condition and a combat status are semantically the same (`hungry`,
-`grieving`, `slept-rough`), one canonical visual motif may be reused, but **both keys
-must exist in the manifest**. You may point both keys to one master/rect if your
-manifest implementation supports aliases cleanly.
+`grieving`, `slept-rough`), one visual motif may be reused, but **both files must
+exist**. They may be identical images.
 
 Do not reduce every good condition to a sparkle and every bad condition to an
 exclamation mark. Build meaningful subfamilies:
@@ -1299,186 +1328,9 @@ habit/craving    repeated-loop/empty-place motifs
 
 ---
 
-# 10. Dungeon graphics contract
+# 10. Generic fallbacks
 
-The initial crawler is an **orthographic square grid**. Runtime cell size is exactly
-`64×64` pixels. The webgame may show 7×7, 9×7, 9×9 or another viewport, but every
-canonical runtime tile/sprite is authored for one 64 px cell.
-
-Dungeon graphics are layered:
-
-```text
-base floor
-+ wall/feature as appropriate
-+ knowledge/fog treatment (mostly applied by CSS)
-+ occupant or loot sprite
-+ interaction/target overlay
-```
-
-Do not bake monster+floor combinations.
-
-## 10.1 Base floors
-
-Create three variants of each:
-
-```text
-dungeon/floor-worked-stone-01
-dungeon/floor-worked-stone-02
-dungeon/floor-worked-stone-03
-
-dungeon/floor-rough-stone-01
-dungeon/floor-rough-stone-02
-dungeon/floor-rough-stone-03
-
-dungeon/floor-wet-stone-01
-dungeon/floor-wet-stone-02
-dungeon/floor-wet-stone-03
-
-dungeon/floor-packed-earth-01
-dungeon/floor-packed-earth-02
-dungeon/floor-packed-earth-03
-```
-
-Variants must sit beside one another without obvious seams or giant repeated cracks.
-They are visual variation, not different mechanics.
-
-## 10.2 Wall autotiles
-
-Use one **16-mask cardinal connectivity convention** for each of three wall themes.
-This is mandatory so runtime selection is unambiguous.
-
-Bits:
-
-```text
-N = 1
-E = 2
-S = 4
-W = 8
-```
-
-The suffix is lowercase hexadecimal `0` through `f`; its bits indicate which cardinal
-neighbors are also wall cells. Example: `mask-5` connects north+south, `mask-a`
-connects east+west, `mask-f` connects all four.
-
-Create all 16 masks for each theme:
-
-```text
-dungeon/wall-worked-stone-mask-0 ... dungeon/wall-worked-stone-mask-f
-dungeon/wall-rough-kobold-stone-mask-0 ... dungeon/wall-rough-kobold-stone-mask-f
-dungeon/wall-packed-earth-mask-0 ... dungeon/wall-packed-earth-mask-f
-```
-
-The three themes mean:
-
-- **worked stone** — Town Watch Beat / boss architecture: cut masonry, old defensive
-  construction;
-- **rough kobold stone** — inherited masonry roughened/repaired by kobolds, crude
-  iron/timber traces but still fundamentally stone;
-- **packed earth** — Burrow Depths: compacted earth/root/rough excavation.
-
-A wall tile still occupies one square cell. Keep joins exact at runtime resolution.
-
-## 10.3 Doors and traversal
-
-Create:
-
-```text
-dungeon/door-stone-ns-closed
-dungeon/door-stone-ns-open
-dungeon/door-stone-ew-closed
-dungeon/door-stone-ew-open
-dungeon/gate-kobold-closed
-dungeon/gate-kobold-open
-dungeon/stairs-up
-dungeon/stairs-down
-dungeon/threshold-arch
-dungeon/boss-doorway
-```
-
-Open and closed must differ instantly at 64 px. `boss-doorway` should be heavier and
-more deliberate than an ordinary door but still compatible with the same masonry.
-
-## 10.4 Features/overlays
-
-Create transparent overlays unless the object logically replaces the base tile:
-
-```text
-dungeon/pillar
-dungeon/rubble
-dungeon/torch-sconce
-dungeon/chest-closed
-dungeon/chest-open
-dungeon/dropped-loot
-dungeon/shallow-water
-dungeon/web-light
-dungeon/web-heavy
-dungeon/root-overlay
-dungeon/clawed-earth-overlay
-dungeon/timber-brace
-dungeon/iron-barricade
-dungeon/boss-floor-mark
-```
-
-`boss-floor-mark` is a painted/carved floor sigil/mark with no text and no modern UI
-shape.
-
-Water/web/root/claw overlays must let the base terrain remain readable.
-
-## 10.5 Interaction overlays
-
-Create restrained transparent overlays:
-
-```text
-dungeon/selected-cell
-dungeon/reachable-path
-dungeon/hostile-target
-dungeon/inspectable
-dungeon/exit-route
-dungeon/danger
-dungeon/current-player-cell
-```
-
-Do not turn the dungeon into a neon tactics grid. These should be subtle enough that
-the art remains the dominant visual material.
-
-## 10.6 Fog/knowledge
-
-The simulation distinguishes what the player actually knows. The client may eventually
-render:
-
-```text
-UNKNOWN     never discovered
-REMEMBERED  mapped/known but not currently perceived
-VISIBLE     currently perceived
-```
-
-Do **not** produce duplicate terrain sets for each state. Provide only:
-
-```text
-dungeon/unknown-cell
-dungeon/unknown-edge-fade
-```
-
-`unknown-edge-fade` is optional in appearance but mandatory as a key; it may be a very
-subtle alpha fade. The web client will desaturate/dim remembered terrain with CSS or
-shader treatment.
-
-No hidden creature or loot may be faintly visible through `unknown-cell` in the proof
-board.
-
-## 10.7 Dungeon monster/player sprites
-
-All monster `dungeon-sprite` assets from §6.1 and all player sprites from §6.2 belong
-in the dungeon runtime atlas. They must share a consistent anchor and visual scale.
-
-Small monsters can occupy less of the cell; Illfang can fill it heavily. Do not let
-feet/roots float above the ground plane.
-
----
-
-# 11. Generic fallbacks
-
-Required assets:
+Seventeen keys:
 
 ```text
 fallback/item
@@ -1503,38 +1355,35 @@ fallback/action
 These must look intentional and compatible with the art direction, not like broken
 image placeholders. They should be generic enough not to assert false specifics.
 
+Each fallback has the role and size of the family it stands in for: `fallback/status`
+is a status icon, `fallback/action` a UI glyph, `fallback/player` a mark,
+`fallback/location` a vignette (a road and a horizon, no particular place), and the
+other thirteen are entity illustrations.
+
 ---
 
-# 12. Dimensions and raster rules
+# 11. Dimensions and raster rules
 
-## 12.1 Canonical master sizes
+## 11.1 Sizes
 
-| Role | Master size | Runtime target | Background |
-|---|---:|---:|---|
-| `ui-glyph` | 128×128 | 24×24 | transparent |
-| `status-icon` | 128×128 | 24×24 | transparent |
-| ordinary `entity-illustration` | 512×512 | usually 128×128 in UI | transparent |
-| boss `entity-illustration` | 768×768 | usually 160–192 px in UI | transparent |
-| `location-vignette` | 1024×576 | usually 512×288 | opaque |
-| `dungeon-sprite` | 256×256 | 64×64 cell | transparent |
-| `dungeon-tile` | 256×256 | 64×64 | opaque unless overlay |
-| `dungeon-overlay` | 256×256 | 64×64 | transparent |
+A file's key decides its role, and its role decides its size. Every file is delivered
+at exactly the master size.
 
-The runtime target is the actual readability target. Do not hide unusable detail in a
+| Role | Keys | Master size | Shown at | Background |
+|---|---|---:|---:|---|
+| `ui-glyph` | `ui/*`, `fallback/action` | 128×128 | 24×24 | transparent |
+| `status-icon` | `status/*`, `condition/*`, `fallback/status` | 128×128 | 24×24 | transparent |
+| `mark` | `map/*`, `person/*`, `fallback/player` | 128×128 | 32×32 and 24×24 | transparent |
+| `entity-illustration` | every `…/illustration` but the boss's, and the other thirteen `fallback/*` | 512×512 | 128×128; 64×64 in rosters and lists | transparent |
+| boss `entity-illustration` | `monster/illfang-the-kobold-lord/illustration` | 768×768 | 160–192 px; 64×64 in rosters | transparent |
+| `location-vignette` | `location/*/vignette`, `fallback/location` | 1024×576 | 512×288 on a page; 144×81 as a map node | opaque |
+
+The "shown at" size is the actual readability target. Do not hide unusable detail in a
 large master.
 
-Sprites use a consistent bottom-center anchor. Normal runtime anchor:
+## 11.2 Raster rules
 
-```text
-[32, 60]
-```
-
-Minor exceptions are allowed if the manifest records them and the sprite still rests
-naturally in the cell.
-
-## 12.2 Raster rules
-
-- PNG only for canonical game images in this pack.
+- PNG only.
 - sRGB.
 - RGBA for anything with transparency.
 - No premultiplied-alpha black/white fringe.
@@ -1551,34 +1400,7 @@ Sword Art Online, Kingdom of Loathing or another game's assets.
 
 ---
 
-# 13. Runtime atlas strategy
-
-Canonical masters are individual files. Atlases are **derived runtime artifacts**.
-
-Required atlases:
-
-1. `ui` — all `ui/*` glyphs and `fallback/action` where appropriate.
-2. `status` — `status/*`, `condition/*`, and `fallback/status`.
-3. `dungeon` — dungeon terrain, dungeon overlays, all monster/player dungeon sprites,
-   `fallback/monster`, `fallback/player`, `fallback/chest` as useful.
-
-Entity illustrations and location vignettes remain individual optimized PNGs under
-`runtime/entities/`; do not force large paintings into one enormous atlas.
-
-Atlas rules:
-
-- maximum 4096×4096 each; split only if genuinely required;
-- no sprite rotation;
-- at least 2 physical pixels padding around packed runtime sprites;
-- edge extrusion is allowed/encouraged for opaque tiles if needed to prevent sampling
-  bleed;
-- rectangle coordinates must be exact physical pixels;
-- runtime dungeon tiles/sprites are exactly 64×64 rects;
-- runtime glyph/status rects are exactly 24×24.
-
----
-
-# 14. Output ZIP contract
+# 12. Output ZIP contract
 
 Return exactly one ZIP named:
 
@@ -1596,43 +1418,28 @@ Required structure:
 
 ```text
 aincrad2-webgame-graphics-v1/
-  PACK.json
   README.md
   PROVENANCE.md
 
-  masters/
-    ui/
-    status/
-    condition/
-    monsters/
-    player/
-    items/
-    enrichment/
-      keys/
-      gear/
-      tools/
-      books/
-      fish/
-    locations/
-    dungeon/
-      tiles/
-      overlays/
-      sprites/
-    fallback/
-
-  runtime/
-    ui.png
-    ui.json
-    status.png
-    status.json
-    dungeon.png
-    dungeon.json
-    entities/
-      ... individual optimized runtime illustrations and vignettes ...
+  art/
+    monster/<slug>/illustration.png
+    item/<slug>/illustration.png
+    key/<slug>/illustration.png
+    gear/<slug>/illustration.png
+    tool/<slug>/illustration.png
+    book/<slug>/illustration.png
+    fish/<slug>/illustration.png
+    location/<slug>/vignette.png
+    map/<slug>.png
+    person/<slug>.png
+    ui/<slug>.png
+    status/<slug>.png
+    condition/<slug>.png
+    fallback/<slug>.png
 
   proof/
     style-board.png
-    dungeon-9x7.png
+    map-at-size.png
     ui-at-size.png
     status-at-size.png
     monster-at-size.png
@@ -1640,117 +1447,13 @@ aincrad2-webgame-graphics-v1/
       ...
 ```
 
-You may add sensible subdirectories beneath these. Do not rename the top-level
+`art/` holds exactly the 220 files of §§6–10 and nothing else: no atlases, no sprite
+sheets, no JSON, no second copies at other sizes. Do not rename the top-level
 contract.
 
 ---
 
-# 15. `PACK.json`
-
-Use this exact top-level shape:
-
-```json
-{
-  "format": 1,
-  "pack": "aincrad2-webgame-graphics-v1",
-  "source": {
-    "project": "aincrad2",
-    "content_snapshot": "enrichment@dceb9fe064785a5f588158daef146f8ff5760954",
-    "contract": "WEBGAME-GRAPHICS-PROMPT self-contained v1"
-  },
-  "dungeon_cell_px": 64,
-  "assets": [],
-  "atlases": []
-}
-```
-
-Every asset entry follows:
-
-```ts
-type Asset = {
-  key: string,
-  role:
-    "ui-glyph" |
-    "status-icon" |
-    "entity-illustration" |
-    "location-vignette" |
-    "dungeon-tile" |
-    "dungeon-overlay" |
-    "dungeon-sprite",
-  master: string,
-  master_size: [number, number],
-  runtime: string | null,
-  runtime_size: [number, number] | null,
-  atlas: string | null,
-  rect: [number, number, number, number] | null,
-  anchor: [number, number] | null,
-  aliases: string[]
-}
-```
-
-Rules:
-
-- `key` is unique.
-- Paths are relative to ZIP root and use `/`.
-- `master` always exists.
-- If an asset is in an atlas, `atlas` names the atlas ID and `rect` is
-  `[x,y,width,height]` in physical pixels.
-- If an illustration/vignette remains an individual runtime PNG, `runtime` names the
-  file and `atlas`/`rect` are null.
-- Dungeon sprites include `anchor`.
-- Tiles usually have null anchor.
-- `aliases` contains alternative presentation keys, never numeric IDs.
-- Proof/contact sheets are not listed as game assets.
-
-For an alias-only identity such as `key/hollow-amber/illustration`, put that string in
-the `aliases` array of the canonical `item/hollow-amber/illustration` asset rather than
-creating duplicate pixels.
-
-Atlas entries follow:
-
-```ts
-type Atlas = {
-  id: string,
-  image: string,
-  metadata: string,
-  width: number,
-  height: number,
-  padding: number
-}
-```
-
-The separate runtime metadata files must agree exactly with `PACK.json`.
-
----
-
-# 16. Runtime atlas JSON
-
-Use this shape for each atlas metadata file:
-
-```json
-{
-  "atlas": "dungeon",
-  "image": "runtime/dungeon.png",
-  "sprites": {
-    "dungeon/floor-worked-stone-01": {
-      "x": 0,
-      "y": 0,
-      "w": 64,
-      "h": 64,
-      "anchor": null
-    }
-  }
-}
-```
-
-For dungeon sprites, `anchor` is normally `[32,60]`.
-
-Keys must match `PACK.json`; aliases do not need duplicate atlas entries unless your
-packer makes that convenient.
-
----
-
-# 17. README and provenance
+# 13. README and provenance
 
 ## `README.md`
 
@@ -1760,12 +1463,10 @@ Keep it practical and short. It must state:
 - that the content specification was embedded in this request and required no source
   repository access;
 - target content snapshot string;
-- master/runtime dimensions;
-- dungeon projection and 64 px cell size;
-- the 16-mask wall convention and bit meanings;
-- atlas padding convention;
-- alias behavior;
-- that individual masters are canonical and atlases are derived;
+- that a file's key is its path under `art/` without `.png`, and the size each kind
+  of key has;
+- the four alias names of §6.3 and the files they stand for;
+- that the "known only by report" look is a CSS treatment of the same image;
 - any genuinely necessary caveat.
 
 Do not write an art essay.
@@ -1782,12 +1483,37 @@ Do not claim a license on the game/project itself.
 
 ---
 
-# 18. Required proof sheets
+# 14. Required proof sheets
+
+Proof sheets are QA artifacts and are not game assets. Render their labels with a
+normal clean font after generation.
+
+## `proof/style-board.png`
+
+The benchmark of Pass A.
+
+## `proof/map-at-size.png`
+
+A mock of the known-world map on a warm off-white ground, exactly 672 pixels wide,
+built from the final files:
+
+- all twelve vignettes at exactly 144×81, each with its name beneath it and its kind
+  mark at 24×24 beside the name;
+- six of the twelve in the "known only by report" treatment: fully desaturated and at
+  60% opacity over the ground. Include Hidden Hollow and at least two labyrinth tiers
+  among those six;
+- plain thin lines between neighbouring places (the game draws its own; these are
+  only to make the sheet read as a map);
+- `map/here` at 32×32 on one visited place;
+- a legend row showing all six `map/*` marks, the four `person/*` marks and
+  `fallback/player` at 32×32 and again at 24×24.
+
+If two places cannot be told apart at this size, in color or in the greyed
+treatment, revise the vignettes.
 
 ## `proof/ui-at-size.png`
 
-Show every `ui/*` glyph at exactly 24×24 beside its real text label. Proof labels are
-not game assets; render labels with a normal clean font after generation.
+Show every `ui/*` glyph at exactly 24×24 beside its real text label.
 
 If two adjacent glyphs are indistinguishable at 24 px, revise one.
 
@@ -1798,19 +1524,14 @@ Keep world conditions and combat statuses in visibly separate sections.
 
 ## `proof/monster-at-size.png`
 
-Show all 13 monster dungeon sprites at 64×64 on the same neutral floor tile, with text
-labels outside the cells. This proof exists specifically to verify:
+Show all 13 monster illustrations at 128×128 and again at 64×64, with text labels
+outside the images. This proof exists specifically to verify, at the smaller size:
 
 - Little vs Flowering Nepent;
 - Dire vs Hill Wolf;
 - all five kobold ranks;
 - ordinary kobold vs Illfang;
 - Wasp and Burrower silhouette clarity.
-
-## `proof/dungeon-9x7.png`
-
-Must be built from final runtime atlas rectangles, not separately painted. Exact size
-`576×448`.
 
 ## Contact sheets
 
@@ -1819,37 +1540,53 @@ At minimum include:
 - all monster illustrations;
 - all item/key/gear/tool/book/fish illustrations;
 - all location vignettes;
-- dungeon terrain themes;
-- dungeon occupants.
+- all marks and fallbacks.
 
 ---
 
-# 19. Quality gates
+# 15. Quality gates
 
 Run these checks before zipping.
 
-## 19.1 Completeness
+## 15.1 Completeness
 
-- every required key in §§6–11 exists in `PACK.json` or is explicitly present as an
-  alias to a canonical asset;
-- every `master` path exists;
-- every runtime path exists where specified;
-- every required atlas exists;
-- no duplicate canonical key;
-- no numeric runtime ID appears in any key;
-- no named canon cast portrait appears;
-- all required proof files exist.
+`art/` contains exactly these files, one per key:
 
-## 19.2 Dimensions
+| Section | Family | Files |
+|---|---|---:|
+| §6.1 | monster illustrations | 13 |
+| §6.2 | item illustrations | 18 |
+| §6.3 | enrichment key illustrations | 5 |
+| §6.4 | gear illustrations | 9 |
+| §6.4 | tool illustrations | 2 |
+| §6.5 | book illustrations | 10 |
+| §6.6 | fish illustrations | 2 |
+| §6.7 | location vignettes | 12 |
+| §6.8 | map marks | 6 |
+| §6.9 | person marks | 4 |
+| §7.1 | action glyphs | 31 |
+| §7.2 | system/navigation glyphs | 23 |
+| §8 | combat status icons | 39 |
+| §9 | world condition icons | 29 |
+| §10 | fallbacks | 17 |
+| | **total** | **220** |
 
-- every master exactly matches an allowed role dimension;
-- every atlas rect lies inside the image;
-- no packed rect overlaps another including configured padding;
-- dungeon runtime rects are 64×64;
-- UI/status runtime rects are 24×24;
-- `proof/dungeon-9x7.png` is exactly 576×448.
+Also:
 
-## 19.3 Alpha
+- no file exists for any of the four alias names of §6.3;
+- no file path contains a numeric runtime ID;
+- no named canon character appears anywhere;
+- all five required proof files exist.
+
+## 15.2 Dimensions
+
+- every file is exactly the master size its key requires (§11.1). By size: 135 files
+  at 128×128 (55 UI glyphs, 69 status icons, 11 marks), 71 illustrations at 512×512,
+  the boss at 768×768, and 13 vignettes at 1024×576;
+- `proof/map-at-size.png` is exactly 672 pixels wide and its vignettes are exactly
+  144×81.
+
+## 15.3 Alpha
 
 For transparent assets:
 
@@ -1858,10 +1595,10 @@ For transparent assets:
 - silhouette is not cropped;
 - no accidental opaque background patch.
 
-## 19.4 Monster specificity
+## 15.4 Monster specificity
 
 The following pairs/groups must be distinguishable **by shape/equipment**, not only
-color:
+color, at 64×64:
 
 - Little Nepent / Flowering Nepent;
 - Dire Wolf / Hill Wolf;
@@ -1879,7 +1616,7 @@ Sentinel   poleaxe + plate
 Illfang    huge lord + mail + bone axe + tail + long blade on back
 ```
 
-## 19.5 Object specificity
+## 15.5 Object specificity
 
 - Hollow Amber reads as yellow resin, not generic faceted crystal.
 - Nepent Ovule reads as a pale plant seed-bulb, not an egg/gem.
@@ -1892,12 +1629,12 @@ Illfang    huge lord + mail + bone axe + tail + long blade on back
   glowing magical sword.
 - The Lord's Armory is a hide roll, not a bound book.
 
-## 19.6 Location specificity
+## 15.6 Location specificity
 
 Town of Beginnings, Horunka and Tolbana may share Floor 1 materials but cannot be the
 same generic fantasy town with roof colors swapped.
 
-Dungeon layers must share one construction grammar while remaining distinct:
+The labyrinth's tiers must share one construction grammar while remaining distinct:
 
 ```text
 Watch Beat     clean worked defense masonry
@@ -1907,28 +1644,26 @@ Burrow Depths  earth/root/claw intrusion
 Boss Chamber   broad worked/heavy stone + restrained rust/iron
 ```
 
-## 19.7 Dungeon readability
+## 15.7 Map readability
 
-At native 576×448 proof size:
+At the native size of `proof/map-at-size.png`:
 
-- player obvious;
-- kobold obvious;
-- wall vs floor obvious;
-- open vs closed door obvious;
-- stairs obvious;
-- chest reads as a feature;
-- water/web do not erase terrain;
-- selection/target overlay does not cover occupant;
-- unknown cells reveal nothing below;
-- remembered treatment is visibly different but still readable;
-- wall masks join correctly without seams.
+- each of the twelve places is identifiable from its 144×81 vignette without reading
+  its label;
+- the four labyrinth tiers are distinguishable from one another;
+- a greyed, dimmed vignette is still identifiable, and is unmistakably different from
+  a visited one;
+- the five kind marks are distinguishable at 24×24, in color and greyed;
+- `map/here` is obvious and does not hide the vignette it sits on;
+- the four person marks differ by silhouette at 24×24 and none suggests a known
+  character.
 
-## 19.8 Cohesion
+## 15.8 Cohesion
 
 If one monster, location or item looks as if it came from a different game or model
 session, revise it. Family consistency matters more than microscopic detail.
 
-## 19.9 Restraint
+## 15.9 Restraint
 
 The webgame remains a document. Avoid filling every asset with:
 
@@ -1938,17 +1673,20 @@ The webgame remains a document. Avoid filling every asset with:
 - high-frequency surface texture;
 - extreme cinematic perspective.
 
-A quiet, specific asset that reads at runtime is better than a dramatic painting that
-demands half the screen.
+A quiet, specific asset that reads at the size it is shown is better than a dramatic
+painting that demands half the screen.
 
 ---
 
-# 20. What not to draw in v1
+# 16. What not to draw in v1
 
 Do not spend this pack on:
 
-- canon character portraits;
+- canon character portraits, or portraits of anyone;
 - procedural/random player portrait generators;
+- dungeon tiles, wall sets, tile boards, or sprites of monsters or people for a grid;
+- atlases, sprite sheets or any packed image;
+- a painted world map, route lines or map ornament;
 - Floors 2–10;
 - all ordinary Floor 1 fish;
 - all dishes and drinks;
@@ -1959,7 +1697,6 @@ Do not spend this pack on:
 - VFX sheets;
 - audio;
 - logos/marketing art;
-- a giant world map;
 - isometric maps;
 - UI mockups in place of actual assets.
 
@@ -1967,19 +1704,19 @@ The generic fallbacks and semantic text cover everything else initially.
 
 ---
 
-# 21. Final use-case check
+# 17. Final use-case check
 
-Imagine the assets on this page:
+Imagine the assets on these two pages:
 
 ```text
 AINCRAD                                  Floor 1 · Day 3 · 16:20
 
 HARUTO                 HORUNKA FOREST
-Level 4                [small location vignette]
+Level 4                [location vignette, 512×288]
 HP ...
 Anneal Blade           The trees close over the old road...
 
-[conditions]            You hear movement ahead.
+[conditions]            Here: [person mark] Mei   [person mark] Sora
 
                         [Ruin Kobold Sentry illustration]
                         Ruin Kobold Sentry
@@ -1987,20 +1724,26 @@ Anneal Blade           The trees close over the old road...
                         preparing: Low Sweep
 
                         [Horizontal Slash] [Guard] [Withdraw]
-
-                        ┌ small tile dungeon when spatial play applies ┐
-                        │ ...                                           │
-                        └───────────────────────────────────────────────┘
 ```
 
-The artwork should make this richer without turning it into a collage. If a 512 px
+```text
+WHAT YOU KNOW OF THE FIRST FLOOR
+
+[Town of Beginnings]───[West Field]───[Horunka]───[Horunka Forest]
+     visited              visited        here         visited
+
+[East Hills]───[Tolbana]───[Town Watch Beat]
+   visited     by report      by report (greyed)
+```
+
+The artwork should make these richer without turning them into a collage. If a 512 px
 monster painting only works when displayed at 500 px tall, it is wrong for this pack.
-If a dungeon sprite needs a tooltip to tell Sentry from Sentinel, it is wrong for this
-pack.
+If a 64 px thumbnail needs a tooltip to tell Sentry from Sentinel, it is wrong for
+this pack. If two towns look alike at 144×81, they are wrong for this pack.
 
 ---
 
-# 22. Deliverable
+# 18. Deliverable
 
 Return **only the final ZIP file**:
 
@@ -2012,5 +1755,5 @@ Do not substitute a prose explanation, mood board, external gallery or list of i
 prompts.
 
 The ZIP must be usable without contacting you again and without access to any private
-repository: canonical masters, runtime atlases, `PACK.json`, atlas metadata, proof
-sheets, `README.md` and `PROVENANCE.md` must all be included.
+repository: the 220 files under `art/`, the proof sheets, `README.md` and
+`PROVENANCE.md` must all be included.
