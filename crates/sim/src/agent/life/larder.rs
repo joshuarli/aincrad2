@@ -27,8 +27,8 @@ impl Serving {
         if let Some(vendor) = self.vendor { acts.push(Act::Buy { vendor, item: self.kind, qty }); }
         acts.extend((0..qty).map(|_| Act::Consume { kind: self.kind, grade: self.grade }));
     }
-    /// Later in this order is preferred between equals, so the lowest ids win a tie.
-    fn tie(&self) -> (Reverse<ItemKindId>, Reverse<u8>, Reverse<Option<VendorId>>) { (Reverse(self.kind), Reverse(self.grade), Reverse(self.vendor)) }
+    /// Later in this order is preferred between equals: what it takes fewer of, then the lowest ids.
+    fn tie(&self) -> (Reverse<u16>, Reverse<ItemKindId>, Reverse<u8>, Reverse<Option<VendorId>>) { (Reverse(self.qty), Reverse(self.kind), Reverse(self.grade), Reverse(self.vendor)) }
 }
 
 /// Everything `wanted` in the pantry and on the shelves here.
@@ -112,11 +112,14 @@ fn cup(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32) -> Op
     best(&cups, |serving| serving.grade, share(free, fare.cup_budget), free, wanting || regular)
 }
 
-/// An evening's drinking: the drinks and the session they are drunk at, for someone of
-/// age who is where a tavern's evening session can be joined now. The strained drink to
-/// be drunk; the sociable, and those the habit has hold of, until they are tipsy. Only
-/// someone in want of it pays more than they think an evening is worth.
-fn evening(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, acts: &mut Vec<Act>) -> Option<Action> {
+/// An evening's drinking, for someone of age who is where a tavern's evening session can
+/// be joined now: the drinks, and the session if they would leave what they were about
+/// for it. The strained drink to be drunk and whoever is in want of it until they are
+/// tipsy, and these sit down whatever else they had in hand. The sociable, and those the
+/// habit has hold of, drink until they are tipsy only when the tavern is where the
+/// evening was taking them anyway. Only someone in want of it pays more than they think
+/// an evening is worth.
+fn evening(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, acts: &mut Vec<Act>) -> Option<Option<Action>> {
     if view.me.sheet.age() < fare.drinking_age || super::super::group_follower(view) || holds(view, fare.drunk) { return None; }
     let (slot, action) = super::super::tavern_attendance(view, content)?;
     if !matches!(action, Action::HangOut { .. }) || content.locations[view.me.location.index()].tavern_sessions[usize::from(slot)].0 < fare.evening_from { return None; }
@@ -124,8 +127,11 @@ fn evening(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, a
     let level = habit_level(view, fare.alcohol);
     let wanting = holds(view, habit.without);
     let own = drunk_at(content, fare, view.stat(content, Stat::AlcoholTolerance, i32::from(fare.tolerance)), level);
-    let target = if i32::from(view.me.stress) >= i32::from(fare.drink_stress) { own }
-        else if wanting || level >= habit.tolerance_at || super::super::trait_value(view, content, TraitName::Sociability) >= i32::from(fare.drink_sociability) { fare.tipsy_at(own).max(1) }
+    let strained = i32::from(view.me.stress) >= i32::from(fare.drink_stress);
+    let step = view.mind.intention.as_ref().map(|intention| intention.steps.get(usize::from(intention.step)));
+    let bound_there = matches!(step, None | Some(Some(BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. })));
+    let target = if strained { own }
+        else if wanting || bound_there && (level >= habit.tolerance_at || super::super::trait_value(view, content, TraitName::Sociability) >= i32::from(fare.drink_sociability)) { fare.tipsy_at(own).max(1) }
         else { return None; };
     let need = target - i64::from(view.me.larder.drunk_today);
     if need <= 0 { return None; }
@@ -138,14 +144,15 @@ fn evening(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, a
     }).collect();
     let round = best(&rounds, |serving| (strength(serving.kind) * i64::from(serving.qty) >= need, serving.grade), share(free, fare.drink_budget), free, wanting)?;
     round.take(round.qty, acts);
-    Some(action)
+    Some((strained || wanting).then_some(action))
 }
 
 /// What the larder offers a decision: what is eaten and drunk in passing, and with it an
-/// evening at the tavern when there is one to be had.
+/// evening's drink at the tavern when there is one to be had.
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
     let Some(fare) = content.fare.as_ref() else { return Vec::new(); };
-    let mut free = super::super::uncommitted_col(view);
+    // The price of a bed where they stand is kept back: a night's rest comes before supper.
+    let mut free = super::super::uncommitted_col(view).saturating_sub(view.here.inn.as_ref().map_or(0, |quote| quote.fee));
     let (mut acts, mut score) = (Vec::new(), 0);
     let eaten = meal(view, content, fare, free);
     if let Some(dish) = eaten { dish.take(1, &mut acts); free -= dish.price; score = i32::from(fare.eat_score); }
@@ -162,7 +169,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if let Some(drink) = cup(view, content, fare, free) { drink.take(1, &mut acts); free -= drink.price; score = score.max(i32::from(fare.cup_score)); }
     let mut found = Vec::new();
     let mut round = acts.clone();
-    if let Some(action) = evening(view, content, fare, free, &mut round) { found.push(Candidate { score: score.max(i32::from(fare.drink_score)), acts: round, action: Some(action) }); }
+    if let Some(action) = evening(view, content, fare, free, &mut round) { found.push(Candidate { score: score.max(i32::from(fare.drink_score)), acts: round, action }); }
     if !acts.is_empty() { found.push(Candidate { score, acts, action: None }); }
     found
 }
@@ -230,6 +237,12 @@ mod tests {
         assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 3), eat(table.bread, 2)], "a hundred col are free");
         rich.me.col = 902;
         assert_eq!(offered(&rich, &content), [], "and with two free there is nothing to be had");
+        // Nor the price of a bed where they stand: a night's rest comes before supper.
+        rich.me.col = 1000;
+        rich.here.inn = Some(InnQuote { fee: 97, minutes: 360 });
+        assert_eq!(offered(&rich, &content), [], "three free");
+        rich.here.inn = Some(InnQuote { fee: 90, minutes: 360 });
+        assert_eq!(offered(&rich, &content)[0].acts, [buy(&table, table.bread, 1), eat(table.bread, 2)], "ten free: supper, and nothing put by");
     }
 
     #[test]
@@ -323,7 +336,11 @@ mod tests {
         actor.me.larder.drunk_today = 0;
         actor.me.stress = 0;
         actor.mind.traits[1].value = Permille::new(600);
-        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.cider, 3, 1), "for the company, one");
+        assert_eq!(offered(&actor, &content), [Candidate { score: 400, acts: round(&table, table.cider, 3, 1), action: None }], "for the company, one, with nothing else in hand: the evening goes on as it would have");
+        // Where no drink is the house's own, one ale is taken before three small beers at the same price.
+        let mut plain = content.clone();
+        plain.towns.clear();
+        assert_eq!(offered(&actor, &plain)[0].acts, round(&table, table.ale, 2, 1));
         // The habit past its tolerance drinks without being sociable, and it takes more.
         actor.mind.traits[1].value = Permille::new(500);
         actor.me.habits = vec![HabitStatus { kind: table.alcohol, level: 400 }];
@@ -333,15 +350,33 @@ mod tests {
         actor.me.stress = 40;
         actor.me.col = 400;
         assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.beer, 2, 8), "small beer all evening, which will not quite do it, when forty col buy nothing that would");
+        actor.me.col = 300;
+        assert_eq!(offered(&actor, &content), [], "and at thirty, nothing");
         actor.me.col = 200;
-        assert_eq!(offered(&actor, &content), [], "and at twenty, nothing");
         actor.me.conditions.push(holding(table.craving, 5000));
-        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.beer, 2, 8), "in want of it, the cheapest round there is");
+        assert_eq!(offered(&actor, &content), [Candidate { score: 400, acts: round(&table, table.beer, 2, 8), action: Some(Action::HangOut { slot: 0 }) }], "in want of it, the cheapest round there is");
         actor.me.col = 400;
         // What is in the pantry is drunk first when it will do.
         actor.me.conditions.pop();
         actor.me.larder.pantry.push(kept(table.ale, 2, 8));
         assert_eq!(offered(&actor, &content)[0].acts, vec![eat(table.ale, 2); 4], "four ales do it and cost nothing more");
+    }
+
+    #[test]
+    fn only_the_strained_and_those_in_want_leave_what_they_had_in_hand_to_drink() {
+        let (content, table, mut actor) = evening_at_the_table();
+        let plan = |step: BoundStep| Some(IntentionStatus { goal: 0, method: MethodId(0), step: 1, steps: [BoundStep::Action(Action::Wait { minutes: 1 }), step].into(), last_step_at: SimTime::ZERO, assumptions: [].into(), utility: 0, started: SimTime::ZERO, protected_until: SimTime::ZERO, failures: 0, reasons: [].into() });
+        actor.mind.traits[1].value = Permille::new(900);
+        actor.mind.intention = plan(BoundStep::Action(Action::Hunt { hours: 2 }));
+        assert_eq!(offered(&actor, &content), [], "however sociable, with a hunt next");
+        actor.mind.intention = plan(BoundStep::Action(Action::HangOut { slot: 0 }));
+        assert_eq!(offered(&actor, &content), [Candidate { score: 400, acts: round(&table, table.cider, 3, 1), action: None }], "bound for the session, a drink at it");
+        actor.mind.intention = plan(BoundStep::Action(Action::Hunt { hours: 2 }));
+        actor.me.stress = 40;
+        assert_eq!(offered(&actor, &content)[0].action, Some(Action::HangOut { slot: 0 }));
+        actor.me.stress = 0;
+        actor.me.conditions.push(holding(table.craving, 5000));
+        assert_eq!(offered(&actor, &content), [Candidate { score: 400, acts: round(&table, table.cider, 3, 1), action: Some(Action::HangOut { slot: 0 }) }]);
     }
 
     #[test]

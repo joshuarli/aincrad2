@@ -325,7 +325,7 @@ pub(crate) mod fixture {
         pub loin:ItemKindId, pub cress:ItemKindId,
         pub tavern:VendorId,
     }
-    pub(crate) const PRICES:[(u16,u16);8]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3),(8,3)];
+    pub(crate) const PRICES:[(u16,u16);8]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3),(8,4)];
 
     /// What a tavern laid in `at` sells, and two ingredients it does not.
     pub(crate) struct Served { pub bread:ItemKindId, pub chowder:ItemKindId, pub feast:ItemKindId, pub coffee:ItemKindId, pub ale:ItemKindId, pub cider:ItemKindId, pub loin:ItemKindId, pub cress:ItemKindId, pub beer:ItemKindId, pub tavern:VendorId }

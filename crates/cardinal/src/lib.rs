@@ -399,9 +399,7 @@ mod tests {
     fn an_accepted_quest_teaches_its_source_and_earned_weapon_is_equipped() {
         use a2_base::ids::PlayerId;
         use a2_sim::World;
-        // Nothing is eaten or drunk here: the quest is handed in at seven in the evening, when
-        // someone with the tavern's session before them would sit down to it first.
-        let fixture=Fixture::new();let mut pack=compile(&fixture.dir).unwrap();pack.fare=None;let mut world=World::new(&pack,&a2_battle::BattlePack::default(),1);
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let mut world=World::new(&pack,&a2_battle::BattlePack::default(),1);
         let player=PlayerId(0);let quest=&pack.quests[0];world.setup_external(player,0).unwrap();
         world.players[player.index()].body.location=quest.location;world.players[player.index()].visited.push(quest.location);
         assert_eq!(world.advance_until_external(),Some(player));world.queue.clear();
