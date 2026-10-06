@@ -3,10 +3,10 @@
 //! These run on the shipped rules of lodging and keeping house, with a handful of places
 //! and furnishings of the tests' own in place of the shipped ones: a let room with a
 //! bath, a lease with a kitchen and a forge, a nearly free dormitory, a deed, a room in
-//! another town, a bed and a lamp.
+//! another town, a bed, a lamp, a chest, a shelf and a loaf.
 
 use std::sync::OnceLock;
-use a2_base::{Lodging, Permille, Signed, SimTime, Stock};
+use a2_base::{Lodging, Part, Permille, Signed, SimTime, Stock};
 use a2_battle::BattlePack;
 use a2_content::{DwellingDef, DwellingFeature, DwellingRung, FurnishingDef, FurnishingKind, ItemKindDef, ItemRarity};
 use a2_protocol::{Act, Action, Turn};
@@ -22,7 +22,7 @@ const A:PlayerId=PlayerId(0);
 const B:PlayerId=PlayerId(1);
 const C:PlayerId=PlayerId(2);
 
-struct Fixture { content:Content, bed:ItemKindId, lamp:ItemKindId, weapon:ItemKindId }
+struct Fixture { content:Content, bed:ItemKindId, lamp:ItemKindId, chest:ItemKindId, shelf:ItemKindId, loaf:ItemKindId, weapon:ItemKindId }
 
 fn fixture()->Fixture {
     static SHIPPED:OnceLock<Content>=OnceLock::new();
@@ -35,7 +35,7 @@ fn fixture()->Fixture {
         place(0,"Loft",town,DwellingRung::LetRoom,Some(420),None,2,3,&[DwellingFeature::Bath],2),
         place(1,"Mill",town,DwellingRung::Lease,Some(900),None,3,2,&[DwellingFeature::Kitchen,DwellingFeature::Forge],4),
         place(2,"Dormitory",town,DwellingRung::LetRoom,Some(30),None,3,1,&[],1),
-        place(3,"Farm",town,DwellingRung::Deed,None,Some(5000),2,4,&[DwellingFeature::Garden],4),
+        place(3,"Farm",town,DwellingRung::Deed,None,Some(5000),2,4,&[DwellingFeature::Garden,DwellingFeature::Larder],4),
         place(4,"Garret",other,DwellingRung::LetRoom,Some(150),None,1,1,&[],1),
     ];
     let mut kind=|name:&str,kind,buy_price|{
@@ -43,10 +43,11 @@ fn fixture()->Fixture {
         content.items.push(ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price,sell_price:buy_price/4,weapon_type:None});
         id
     };
-    let (bed,lamp)=(kind("Fixture Bed",ItemKind::Furnishing,400),kind("Fixture Lamp",ItemKind::Furnishing,120));
-    content.furnishings=vec![FurnishingDef {item:bed,kind:FurnishingKind::Bed,comfort:2,describe:String::new()},FurnishingDef {item:lamp,kind:FurnishingKind::Lamp,comfort:1,describe:String::new()}];
+    let (bed,lamp,chest,shelf)=(kind("Fixture Bed",ItemKind::Furnishing,400),kind("Fixture Lamp",ItemKind::Furnishing,120),kind("Fixture Chest",ItemKind::Furnishing,200),kind("Fixture Shelf",ItemKind::Furnishing,80));
+    let loaf=kind("Fixture Loaf",ItemKind::Food,10);
+    content.furnishings=[(bed,FurnishingKind::Bed,2),(lamp,FurnishingKind::Lamp,1),(chest,FurnishingKind::Chest,0),(shelf,FurnishingKind::Shelf,0)].into_iter().map(|(item,kind,comfort)|FurnishingDef {item,kind,comfort,describe:String::new()}).collect();
     let weapon=content.items.iter().find(|item|item.kind==ItemKind::Weapon&&item.buy_price>0).unwrap().id;
-    Fixture {content,bed,lamp,weapon}
+    Fixture {content,bed,lamp,chest,shelf,loaf,weapon}
 }
 /// A world of four strangers with nothing scheduled.
 fn world(fixture:&Fixture)->World {
@@ -514,4 +515,86 @@ fn a_snapshot_keeps_a_household_whole() {
     let restored=World::restore(&fixture.content,&BattlePack::default(),&world.snapshot()).unwrap();
     assert_eq!((restored.hash(),&restored.dwellings),(world.hash(),&world.dwellings));
     restored.validate_invariants().unwrap();
+}
+
+#[test]
+fn what_is_kept_is_measured_in_places() {
+    let fixture=fixture();
+    let rule=&fixture.content.household.places;
+    let (stack,stock,parts)=(rule.stack,rule.stock,rule.parts);
+    assert!(stack>1&&stock>1&&parts>1);
+    let potion=fixture.content.population.potion;
+    let each=[Good::Item {item:ItemId(0)},Good::Items {kind:potion,qty:1},Good::Items {kind:potion,qty:stack},Good::Graded {kind:fixture.loaf,grade:3,qty:stack+1},
+        Good::Stock {stock:Stock::Metal,amount:stock},Good::Stock {stock:Stock::Metal,amount:stock+1},Good::Parts {part:Part::Haft,qty:parts},Good::Parts {part:Part::Haft,qty:parts+1},
+        Good::Col {amount:500}];
+    assert_eq!(each.iter().map(|good|places(rule,good)).collect::<Vec<_>>(),[1,1,1,2,1,2,1,2,0]);
+    assert_eq!(places_of(rule,&each),11);
+}
+
+#[test]
+fn a_store_holds_the_places_of_its_rung_and_a_chest_or_a_shelf_adds_to_them() {
+    let fixture=fixture();let mut world=world(&fixture);
+    for id in [A,B] {fund(&mut world,id,1_000);world.rent(id,LOFT).unwrap();}
+    let rules=fixture.content.household.clone();
+    let base=u32::from(rules.tenure(DwellingRung::LetRoom).unwrap().places);
+    let adds=|kind:FurnishingKind,grade:u32|rules.storing.iter().find(|storing|storing.kind==kind).map(|storing|u32::from(storing.places)+u32::from(storing.per_grade)*(grade-1)).unwrap();
+    assert!(base>0&&adds(FurnishingKind::Chest,1)>0&&adds(FurnishingKind::Shelf,1)>0&&adds(FurnishingKind::Chest,3)>adds(FurnishingKind::Chest,1));
+    assert!(base<u32::from(rules.tenure(DwellingRung::Lease).unwrap().places)&&u32::from(rules.tenure(DwellingRung::Lease).unwrap().places)<u32::from(rules.tenure(DwellingRung::Deed).unwrap().places));
+    // The household's store is one store: what one keeps there leaves less room for the other.
+    let swords:Vec<ItemId>=(0..base).map(|_|world.create_item(fixture.weapon,B)).collect();
+    world.stow(B,&Bundle {goods:swords.iter().map(|sword|Good::Item {item:*sword}).collect()}).unwrap();
+    let home=world.observe(A).me.home.unwrap();
+    assert_eq!((u32::from(home.places),u32::from(home.places_used)),(base,base));
+    // A full store takes nothing more, and says so.
+    let (last,keeper)=(world.create_item(fixture.weapon,A),A);
+    let report=world.apply(keeper,Turn {acts:vec![Act::Stow {goods:Bundle {goods:vec![Good::Item {item:last}]}}],action:Action::Wait {minutes:10}});
+    assert_eq!(report.act_failures,[(0,Failure::NoRoom)]);
+    assert_eq!((world.items[last.index()].owner.clone(),world.dwellings[LOFT.index()].stows_refused,world.dwellings[LOFT.index()].store.len()),(ItemOwner::Player(A),1,swords.len()));
+    // A chest stood in the place gives the store its places, at the cost of a slot.
+    let chest=world.create_item(fixture.chest,A);
+    world.furnish(A,chest).unwrap();
+    assert_eq!((world.store_places(LOFT),world.home_comfort(A),world.dwellings[LOFT.index()].storage_added),(base+adds(FurnishingKind::Chest,1),3,1));
+    let more=world.create_item(fixture.weapon,B);
+    world.stow(B,&Bundle {goods:vec![Good::Item {item:more}]}).unwrap();
+    // It cannot be taken down while the store needs it, by taking or by leaving.
+    assert_eq!(world.take_stowed(A,&Bundle {goods:vec![Good::Item {item:chest}]}),Err(Failure::NoRoom));
+    assert!(world.dwellings[LOFT.index()].furnishings.contains(&chest));
+    let mut left=world.clone();
+    left.move_out(A).unwrap();
+    assert_eq!((left.dwellings[LOFT.index()].furnishings.clone(),left.items[chest.index()].owner.clone()),(vec![chest],ItemOwner::Dwelling(LOFT)),"the chest stays with what the other keeps in it");
+    left.validate_invariants().unwrap();
+    world.take_stowed(B,&Bundle {goods:vec![Good::Item {item:more}]}).unwrap();
+    world.take_stowed(A,&Bundle {goods:vec![Good::Item {item:chest}]}).unwrap();
+    assert_eq!((world.store_places(LOFT),world.items[chest.index()].owner.clone()),(base,ItemOwner::Player(A)));
+    // A better-made one keeps more, and a shelf keeps some.
+    world.items[chest.index()].grade=3;
+    let shelf=world.create_item(fixture.shelf,A);
+    world.furnish(A,chest).unwrap();world.furnish(A,shelf).unwrap();
+    assert_eq!(world.store_places(LOFT),base+adds(FurnishingKind::Chest,3)+adds(FurnishingKind::Shelf,1));
+    world.validate_invariants().unwrap();
+    let counts=world.home_counts();
+    assert_eq!((counts.places,counts.places_used,counts.stores_enlarged,counts.stows_refused),(world.store_places(LOFT),base,1,1));
+}
+
+#[test]
+fn a_larder_keeps_food_without_the_store_being_touched() {
+    let fixture=fixture();let mut world=world(&fixture);
+    fund(&mut world,A,6_000);fund(&mut world,B,1_000);
+    world.rent(A,FARM).unwrap();world.rent(B,LOFT).unwrap();
+    let rules=&fixture.content.household;
+    let larder=u32::from(rules.keeps.iter().find(|keeps|keeps.feature==DwellingFeature::Larder).unwrap().places);
+    let stack=rules.places.stack;
+    assert!(larder>0);
+    // Each grade of loaf is a stack of its own: a larder's worth of them takes none of the store's places.
+    for id in [A,B] {for grade in 1..=2u8 {world.add_graded(id,fixture.loaf,grade,stack).unwrap();}}
+    let loaves=|grade:u8|Bundle {goods:vec![Good::Graded {kind:fixture.loaf,grade,qty:stack}]};
+    world.stow(A,&loaves(1)).unwrap();world.stow(B,&loaves(1)).unwrap();
+    assert_eq!((world.store_used(FARM),world.store_used(LOFT)),(0,1),"the same loaves take a place where there is no larder");
+    world.stow(A,&loaves(2)).unwrap();
+    assert_eq!(world.store_used(FARM),2u32.saturating_sub(larder));
+    // Anything else takes its place as it would anywhere.
+    let sword=world.create_item(fixture.weapon,A);
+    world.stow(A,&Bundle {goods:vec![Good::Item {item:sword}]}).unwrap();
+    assert_eq!(world.store_used(FARM),2u32.saturating_sub(larder)+1);
+    world.validate_invariants().unwrap();
 }

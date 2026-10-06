@@ -21,6 +21,7 @@ const BEQUEST:i32=55;
 const BED:i32=50;
 const ARM:i32=45;
 const FURNISH:i32=40;
+const CHEST:i32=35;
 const ASK_IN:i32=30;
 const HEIR:i32=20;
 const STOW:i32=10;
@@ -62,6 +63,17 @@ pub(in crate::agent) fn tenancy_value(view:&AgentView<'_>,content:&Content,dwell
     if i64::from(uncommitted_col(view))<i64::from(weekly)*i64::from(content.household.reserve_weeks) {return refused;}
     if let Some(home)=&view.me.home && (home.comfort>=def.comfort&&home.share<=weekly) {return refused;}
     trait_value(view,content,TraitName::Sociability)
+}
+
+/// Whether a kind of thing is a furnishing that adds places to the store of a home it stands in.
+fn keeps_things(content:&Content,kind:ItemKindId)->bool {
+    content.furnishings.iter().find(|furnishing|furnishing.item==kind).is_some_and(|furnishing|content.household.storing.iter().any(|storing|storing.kind==furnishing.kind&&storing.places>0))
+}
+/// Whether the person's home has no place left in its store and a slot free for something
+/// that would give it more: they would stand a chest or a shelf there if they had one,
+/// and anyone who makes such things has a buyer in them.
+pub(in crate::agent) fn wants_storage(view:&AgentView<'_>,content:&Content)->bool {
+    view.me.home.as_deref().is_some_and(|home|home.places_used>=home.places&&home.furnishings.len()<usize::from(content.dwellings[home.dwelling.index()].furnish_slots))
 }
 
 fn slotted(view:&AgentView<'_>,content:&Content,name:SkillName)->bool {content.runtime.skill(name).is_some_and(|skill|view.me.skills.iter().any(|held|held.skill==skill))}
@@ -137,15 +149,26 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
             && let Some(lot)=home.store.iter().find(|lot|lot.by==view.me.id&&matches!(lot.good,Good::Item {..})) {
             offered.push(passing(ARM,vec![Act::Take {goods:Bundle {goods:vec![lot.good.clone()]}}]));
         }
-        if home.furnishings.len()<usize::from(def.furnish_slots) && let Some(entry)=unique().find(|entry|kind(entry)==ItemKind::Furnishing) {
+        // A furnishing they hold is stood in a free slot: one that keeps things first when
+        // the store has no place left, and otherwise whatever they have.
+        let full=wants_storage(view,content);
+        if home.furnishings.len()<usize::from(def.furnish_slots) && let Some(entry)=unique().filter(|entry|kind(entry)==ItemKind::Furnishing).min_by_key(|entry|(!(full&&keeps_things(content,entry.kind)),entry.item)) {
             offered.push(passing(FURNISH,vec![Act::Furnish {item:entry.item.expect("a thing of a kind")}]));
+        }
+        // With no place left and nothing to stand, a chest or shelf from a cleared home is
+        // bought if the purse still covers the weeks of rent a home is taken on.
+        let reserve=u64::from(home.share)*u64::from(rules.reserve_weeks)+u64::from(home.owed);
+        if full&&unique().count()<16&&!unique().any(|entry|keeps_things(content,entry.kind))
+            && let Some(lot)=housing.estate.iter().filter(|lot|lot.item.is_some()&&keeps_things(content,lot.kind)&&u64::from(lot.price)+reserve<=u64::from(spare)).min_by_key(|lot|(lot.price,lot.item)) {
+            offered.push(passing(CHEST,vec![Act::Buy {vendor:lot.vendor,item:lot.kind,qty:1}]));
         }
         // Gear that is not worn is left at home, but for one weapon to fall back on.
         let promised=|item:ItemId|view.commitments.iter().flat_map(|commitment|&commitment.offered_items).any(|offered|offered.item==item);
         let worn=|item:ItemId|view.me.weapon.as_ref().is_some_and(|weapon|weapon.item==item)||view.me.armor.as_ref().is_some_and(|armor|armor.item==item);
         let spares:Vec<_>=unique().filter(|entry|matches!(kind(entry),ItemKind::Weapon|ItemKind::Armor)).filter_map(|entry|entry.item.map(|item|(kind(&entry),item))).filter(|(_,item)|!worn(*item)&&!promised(*item)).collect();
         let kept=spares.iter().find(|(kind,_)|*kind==ItemKind::Weapon).map(|(_,item)|*item);
-        let goods:Vec<Good>=spares.iter().filter(|(_,item)|Some(*item)!=kept).map(|(_,item)|Good::Item {item:*item}).take(crate::life::home::MAX_STORE.saturating_sub(home.store.len())).collect();
+        let room=usize::from(home.places.saturating_sub(home.places_used)).min(crate::life::home::MAX_STORE.saturating_sub(home.store.len()));
+        let goods:Vec<Good>=spares.iter().filter(|(_,item)|Some(*item)!=kept).map(|(_,item)|Good::Item {item:*item}).take(room).collect();
         if !goods.is_empty() {offered.push(passing(STOW,vec![Act::Stow {goods:Bundle {goods}}]));}
         // A friend who is here and has no place in this town is asked in, where a bed is
         // free and the place is not open to all: on the day a week of rent begins, so that

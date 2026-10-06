@@ -157,7 +157,7 @@ impl Reader<'_> {
                 if home.housemates.is_empty() {String::new()} else {format!(", shared with {}",each(&home.housemates,|other|self.who(*other)))},home.paid_through_day,home.share,
                 if home.missed>0 {format!(" · {} col owed for {} missed",home.owed,home.missed)} else {String::new()}));
             if !home.furnishings.is_empty() {lines.push(format!("  furnished with: {}",each(&home.furnishings,|item|format!("item {}",item.0))));}
-            if !home.store.is_empty() {lines.push(format!("  in the store: {}",each(&home.store,|lot|format!("{} ({})",self.good(&lot.good),self.who(lot.by)))));}
+            lines.push(format!("  store: {} of {} places taken{}",home.places_used,home.places,if home.store.is_empty() {String::new()} else {format!(": {}",each(&home.store,|lot|format!("{} ({})",self.good(&lot.good),self.who(lot.by))))}));
         }
         if let Some(heir)=me.heir {lines.push(format!("Heir: {}",self.who(heir)));}
         if !me.injuries.is_empty() {

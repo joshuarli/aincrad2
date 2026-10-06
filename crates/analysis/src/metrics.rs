@@ -230,6 +230,11 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         values.insert("home.rent_share_of_spending_permille".into(),mul_div(i64::try_from(homes.rent_paid).expect("rent fits"),1000,i64::try_from(world.money_sinks).expect("spending fits")));
         values.insert("home.inn_share_of_spending_permille".into(),mul_div(i64::try_from(homes.inn_paid).expect("inn fees fit"),1000,i64::try_from(world.money_sinks).expect("spending fits")));
     }
+    values.insert("home.store.places".into(),i64::from(homes.places));
+    values.insert("home.store.places_used".into(),i64::from(homes.places_used));
+    if homes.places>0 {values.insert("home.store.used_share_permille".into(),share(homes.places_used,homes.places));}
+    values.insert("home.store.enlarged".into(),i64::from(homes.stores_enlarged));
+    values.insert("home.store.stows_refused".into(),i64::from(homes.stows_refused));
     values.insert("home.heirs_named".into(),world.players.iter().filter(|player|player.home.heir.is_some()).count() as i64);
     let mut held=0i64;let mut ever=0i64;
     for definition in &content.dwellings {

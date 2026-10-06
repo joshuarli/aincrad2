@@ -68,12 +68,13 @@ contract! {
     /// Where the person lives, who with, and the last day the rent is paid for; what their
     /// share of the next week's rent is, how many weeks they are behind and what they owe
     /// for them; how many nights in a row they have slept somewhere else; how comfortable
-    /// the place is with what stands in it; and what is kept in its store, in the order it
-    /// was put there.
+    /// the place is with what stands in it; what is kept in its store, in the order it was
+    /// put there; and how many places the store has and how many of them are taken.
     pub struct HomeStatus {
         pub dwelling: DwellingId, pub housemates: Vec<PlayerId>, pub paid_through_day: u32,
         pub share: u32, pub missed: u8, pub owed: u32, pub nights_away: u8,
         pub comfort: u8, pub furnishings: Vec<ItemId>, pub store: Vec<Lot>,
+        pub places: u16, pub places_used: u16,
     }
 
     /// A bed for a night at the inn of a place, or the ground outside it: what a stay costs

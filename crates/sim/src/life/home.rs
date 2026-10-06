@@ -12,7 +12,8 @@ use a2_base::ids::*;
 use a2_base::Lodging;
 use a2_content::runtime::{ChronicleName, FactName, RelRuleName, ScaleName};
 use a2_content::stats::{Stat, StressCause};
-use a2_content::{Bearing, Content, Dues, DwellingDef, Entry, ItemKind, Station, TenureDef};
+use a2_base::Part;
+use a2_content::{Bearing, Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind, PlacesDef, Station, TenureDef};
 use a2_protocol::{BedQuote, Bundle, DwellingQuote, EstateQuote, Failure, Good, HomeStatus, InnQuote, LocalHousing, Proposal, Window};
 use serde::{Deserialize, Serialize};
 use crate::state::{CPhase, Commitment, Duty, EventKind, FactKey, ItemOwner, OStatus, Player};
@@ -70,11 +71,15 @@ pub struct SaleLot { pub of:PlayerId, pub good:Good, pub price:u32 }
 /// the place. `bequests` are the heirs with first call on a bed until the paid week ends,
 /// and `estate_of` is the last tenant, dead, whose home stands shut until then. `sale` is
 /// what was cleared out of it and is on sale in its town through `sale_until_day`.
+/// `stows_refused` and `storage_added` count, over the whole run and whoever lived
+/// there, the times the store had no room for what someone brought and the furnishings
+/// stood in the place to give it more.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct DwellingState {
     pub tenants:Vec<PlayerId>, pub paid_through_day:u32, pub furnishings:Vec<ItemId>,
     pub arrears:Vec<Arrears>, pub store:Vec<Lot>, pub takings:Vec<Taking>,
     pub bequests:Vec<Bequest>, pub estate_of:Option<PlayerId>, pub sale:Vec<SaleLot>, pub sale_until_day:u32,
+    pub stows_refused:u32, pub storage_added:u16,
 }
 impl DwellingState {
     /// Whether a one-of-a-kind thing is in this place: standing in it, kept in it, or on sale from it.
@@ -91,8 +96,22 @@ pub struct StationAccess { pub fee:u32, pub shift:i8 }
 pub(crate) fn dwellings(content:&Content)->Vec<DwellingState> {vec![DwellingState::default();content.dwellings.len()]}
 pub(crate) fn dwellings_backing(dwellings:&Vec<DwellingState>)->u64 {
     use crate::memory::vec_backing;
-    vec_backing(dwellings)+dwellings.iter().map(|DwellingState {tenants,paid_through_day:_,furnishings,arrears,store,takings,bequests,estate_of:_,sale,sale_until_day:_}|vec_backing(tenants)+vec_backing(furnishings)+vec_backing(arrears)+vec_backing(store)+vec_backing(takings)+vec_backing(bequests)+vec_backing(sale)).sum::<u64>()
+    vec_backing(dwellings)+dwellings.iter().map(|DwellingState {tenants,paid_through_day:_,furnishings,arrears,store,takings,bequests,estate_of:_,sale,sale_until_day:_,stows_refused:_,storage_added:_}|vec_backing(tenants)+vec_backing(furnishings)+vec_backing(arrears)+vec_backing(store)+vec_backing(takings)+vec_backing(bequests)+vec_backing(sale)).sum::<u64>()
 }
+
+/// The places one good takes where it is kept. Col and knowledge are kept nowhere.
+pub fn places(rule:&PlacesDef,good:&Good)->u32 {
+    match good {
+        Good::Item {..}=>1,
+        Good::Items {qty,..}|Good::Graded {qty,..}=>rule.stacked(*qty),
+        Good::Stock {amount,..}=>rule.bulk(*amount),
+        Good::Parts {qty,..}=>rule.made(*qty),
+        Good::Col {..}|Good::Fact {..}=>0,
+    }
+}
+/// The places goods take where they are kept, each counted as it stands: two lots of
+/// one kind are two stacks.
+pub fn places_of<'a>(rule:&PlacesDef,goods:impl IntoIterator<Item=&'a Good>)->u32 {goods.into_iter().map(|good|places(rule,good)).sum()}
 
 /// Whether two goods are the same thing, however many of it each is.
 fn same(a:&Good,b:&Good)->bool {
@@ -126,7 +145,7 @@ fn put(store:&mut Vec<Lot>,by:PlayerId,good:&Good)->Result<(),Failure> {
         lot.good=counted(good,count(&lot.good)+count(good)).ok_or(Failure::InvalidParams)?;
         return Ok(());
     }
-    if store.len()>=MAX_STORE {return Err(Failure::InvalidParams);}
+    if store.len()>=MAX_STORE {return Err(Failure::NoRoom);}
     store.push(Lot {by,good:good.clone()});
     Ok(())
 }
@@ -237,6 +256,37 @@ impl World {
         let cap=self.tenure(def).map_or(u8::MAX,|tenure|tenure.comfort_cap);
         u8::try_from((u32::from(def.comfort)+furnished).min(u32::from(cap))).expect("capped to fit")
     }
+    /// The places a dwelling's store has: those of its rung and those of every chest and
+    /// shelf standing in it, a better-made one adding more.
+    pub fn store_places(&self,dwelling:DwellingId)->u32 {
+        let def=&self.content.dwellings[dwelling.index()];
+        let stood:u32=self.dwellings[dwelling.index()].furnishings.iter().map(|item|self.storing(*item)).sum();
+        self.tenure(def).map_or(0,|tenure|u32::from(tenure.places))+stood
+    }
+    /// The places a furnishing adds to a store it stands in; none for one that keeps nothing.
+    fn storing(&self,item:ItemId)->u32 {
+        let held=&self.items[item.index()];
+        let Some(furnishing)=self.content.furnishings.iter().find(|furnishing|furnishing.item==held.kind) else {return 0;};
+        self.content.household.storing.iter().find(|storing|storing.kind==furnishing.kind).map_or(0,|storing|u32::from(storing.places)+u32::from(storing.per_grade)*u32::from(held.grade.saturating_sub(1)))
+    }
+    /// The places of a dwelling's store that are taken. Food in a place with a larder, and
+    /// drink and casks in one with a cellar, take none until that is full.
+    pub fn store_used(&self,dwelling:DwellingId)->u32 {
+        let def=&self.content.dwellings[dwelling.index()];
+        let rules=&self.content.household;
+        let kept=|feature:DwellingFeature|if def.features.contains(&feature) {rules.keeps.iter().find(|keeps|keeps.feature==feature).map_or(0,|keeps|u32::from(keeps.places))} else {0};
+        let (mut food,mut drink,mut other)=(0u32,0u32,0u32);
+        for lot in &self.dwellings[dwelling.index()].store {
+            let taken=places(&rules.places,&lot.good);
+            let kind=match &lot.good {Good::Items {kind,..}|Good::Graded {kind,..}=>Some(self.content.items[kind.index()].kind),_=>None};
+            match (kind,&lot.good) {
+                (Some(ItemKind::Ingredient|ItemKind::Food),_)=>food+=taken,
+                (Some(ItemKind::Drink),_)|(_,Good::Parts {part:Part::Cask,..})=>drink+=taken,
+                _=>other+=taken,
+            }
+        }
+        other+food.saturating_sub(kept(DwellingFeature::Larder))+drink.saturating_sub(kept(DwellingFeature::Cellar))
+    }
     /// How comfortable someone's home is, 0 for someone without one.
     pub fn home_comfort(&self,player:PlayerId)->u8 {self.players[player.index()].home.dwelling.map_or(0,|dwelling|self.dwelling_comfort(dwelling))}
     /// The comfort a person needs of a bed to sleep well in it.
@@ -327,7 +377,8 @@ impl World {
         let behind=state.arrears.iter().find(|arrears|arrears.who==player.id);
         Some(HomeStatus {dwelling,housemates:state.tenants.iter().copied().filter(|tenant|*tenant!=player.id).collect(),paid_through_day:state.paid_through_day,
             share:self.share(dwelling,state.tenants.len()),missed:behind.map_or(0,|arrears|arrears.missed),owed:behind.map_or(0,|arrears|arrears.owed),nights_away:player.home.away,
-            comfort:self.dwelling_comfort(dwelling),furnishings:state.furnishings.clone(),store:state.store.clone()})
+            comfort:self.dwelling_comfort(dwelling),furnishings:state.furnishings.clone(),store:state.store.clone(),
+            places:u16::try_from(self.store_places(dwelling)).expect("a store's places fit"),places_used:u16::try_from(self.store_used(dwelling)).expect("no more than its places")})
     }
     /// The beds, the named places and the cleared homes' goods of the place someone is in.
     pub(crate) fn observe_housing(&self,player:&Player)->LocalHousing {
@@ -447,8 +498,9 @@ impl World {
 
     /// Takes someone out of the household they live in. What they kept in the store and
     /// stood in the place goes with them as far as they can carry it, if they are there
-    /// and owe nothing; what is `held` against a debt, or cannot be carried, stays, and
-    /// is sold if nobody lives there any more.
+    /// and owe nothing; what is `held` against a debt, or cannot be carried, or is a chest
+    /// or shelf the store would not fit without, stays, and is sold if nobody lives there
+    /// any more.
     fn leave(&mut self,who:PlayerId,dwelling:DwellingId,held:bool) {
         let location=self.dwelling_place(dwelling);
         let state=&mut self.dwellings[dwelling.index()];
@@ -459,7 +511,13 @@ impl World {
             let own:Vec<Good>=self.dwellings[dwelling.index()].store.iter().filter(|lot|lot.by==who).map(|lot|lot.good.clone()).collect();
             for good in own {if self.receive(who,&good).is_ok() {self.dwellings[dwelling.index()].store.retain(|lot|!(lot.by==who&&same(&lot.good,&good)));}}
             let stood:Vec<ItemId>=self.dwellings[dwelling.index()].furnishings.iter().copied().filter(|item|self.items[item.index()].owners.last()==Some(&who)).collect();
-            for item in stood {if self.players[who.index()].unique_items.len()<16 {self.dwellings[dwelling.index()].furnishings.retain(|held|*held!=item);self.transfer_item(item,ItemOwner::Player(who));}}
+            for item in stood {
+                if self.players[who.index()].unique_items.len()>=16 {continue;}
+                let at=self.dwellings[dwelling.index()].furnishings.iter().position(|held|*held==item).expect("it stands there");
+                self.dwellings[dwelling.index()].furnishings.remove(at);
+                // What the others keep needs somewhere to be kept: a chest it would not fit without stays.
+                if self.store_used(dwelling)>self.store_places(dwelling) {self.dwellings[dwelling.index()].furnishings.insert(at,item);} else {self.transfer_item(item,ItemOwner::Player(who));}
+            }
         }
         if self.dwellings[dwelling.index()].tenants.is_empty() {self.clear_out(dwelling,who,None,false);}
         else if held {self.clear_out(dwelling,who,Some(who),false);}
@@ -584,10 +642,11 @@ impl World {
             if let Good::Item {item}=good {if moved.contains(item) {return Err(Failure::MissingItems);}moved.push(*item);}
             self.give_up(id,good)?;
             put(&mut self.dwellings[dwelling.index()].store,id,good)
-        });
+        }).and_then(|()|if self.store_used(dwelling)>self.store_places(dwelling) {Err(Failure::NoRoom)} else {Ok(())});
         if let Err(failure)=done {
             let person=&mut self.players[id.index()];
             (person.inventory,person.making,person.larder,self.dwellings[dwelling.index()].store)=before;
+            if failure==Failure::NoRoom {let refused=&mut self.dwellings[dwelling.index()].stows_refused;*refused=refused.saturating_add(1);}
             return Err(failure);
         }
         for item in moved {self.transfer_item(item,ItemOwner::Dwelling(dwelling));}
@@ -595,7 +654,8 @@ impl World {
     }
     /// Takes goods out of the store of the taker's home, or out of what a dead friend
     /// left them in a place they are standing in. A furnishing of their home is taken
-    /// down the same way. What another member had put there is written in the record.
+    /// down the same way, unless the store would then hold more than it has places for.
+    /// What another member had put there is written in the record.
     pub(crate) fn take_stowed(&mut self,id:PlayerId,goods:&Bundle)->Result<(),Failure> {
         let location=self.players[id.index()].body.location;
         let (dwelling,member)=match self.home_here(id) {
@@ -621,7 +681,7 @@ impl World {
             if !matches!(good,Good::Item {..}) {self.receive(id,good)?;}
             taken.extend(drawn);
             Ok(())
-        })};
+        }).and_then(|()|if self.store_used(dwelling)>self.store_places(dwelling) {Err(Failure::NoRoom)} else {Ok(())})};
         if let Err(failure)=done {
             let person=&mut self.players[id.index()];
             (person.inventory,person.making,person.larder,self.dwellings[dwelling.index()])=before;
@@ -703,6 +763,7 @@ impl World {
         let before=self.comfort_band(dwelling);
         self.transfer_item(item,ItemOwner::Dwelling(dwelling));
         self.dwellings[dwelling.index()].furnishings.push(item);
+        if self.storing(item)>0 {let added=&mut self.dwellings[dwelling.index()].storage_added;*added=added.saturating_add(1);}
         if before.is_some()&&self.comfort_band(dwelling)!=before {
             let mut actors=vec![id];actors.extend(self.dwellings[dwelling.index()].tenants.iter().copied().filter(|tenant|*tenant!=id));
             self.record(ChronicleName::HomeFurnished,actors,location,Some(item),None,i32::from(dwelling.0));
@@ -830,6 +891,7 @@ impl World {
                 Good::Col {..}|Good::Fact {..}=>false,
             };
             if state.store.len()>MAX_STORE||state.store.iter().any(|lot|!known(&lot.by)||!sound(&lot.good)) {return Err("dwelling store violated".into());}
+            if self.store_used(id)>self.store_places(id) {return Err("dwelling store holds more than it has places for".into());}
             if state.takings.len()>MAX_TAKINGS||state.takings.iter().any(|taking|!known(&taking.who)||!known(&taking.of)) {return Err("dwelling takings violated".into());}
             if state.sale.len()>MAX_SALE||state.sale.iter().any(|lot|!known(&lot.of)||!sound(&lot.good)||matches!(lot.good,Good::Stock {..}|Good::Parts {..})) {return Err("dwelling sale violated".into());}
             if state.bequests.iter().any(|bequest|!known(&bequest.heir)||!known(&bequest.of))||state.estate_of.is_some_and(|dead|!known(&dead)||!state.tenants.is_empty()) {return Err("dwelling estate violated".into());}
@@ -842,12 +904,23 @@ impl World {
 }
 
 /// Counts kept for the metrics of a batch, read from the world as it stands.
-pub struct HomeCounts { pub living:u32, pub housed:u32, pub sharing:u32, pub living_when_counted:u32, pub counted:u32, pub counted_sharing:u32, pub rent_paid:u64, pub inn_paid:u64, pub nights:[u64;4] }
+pub struct HomeCounts {
+    pub living:u32, pub housed:u32, pub sharing:u32, pub living_when_counted:u32, pub counted:u32, pub counted_sharing:u32, pub rent_paid:u64, pub inn_paid:u64, pub nights:[u64;4],
+    /// Of the homes someone lives in: the places their stores have and those taken. Of
+    /// every place: how many had a chest or shelf stood in them, and how often a store had
+    /// no room for what was brought to it.
+    pub places:u32, pub places_used:u32, pub stores_enlarged:u32, pub stows_refused:u32,
+}
 impl World {
     /// How the living are housed now, how they were on the day addresses are counted,
     /// and what everyone has paid for a roof and where they slept.
     pub fn home_counts(&self)->HomeCounts {
-        let mut counts=HomeCounts {living:0,housed:0,sharing:0,living_when_counted:0,counted:0,counted_sharing:0,rent_paid:0,inn_paid:0,nights:[0;4]};
+        let mut counts=HomeCounts {living:0,housed:0,sharing:0,living_when_counted:0,counted:0,counted_sharing:0,rent_paid:0,inn_paid:0,nights:[0;4],places:0,places_used:0,stores_enlarged:0,stows_refused:0};
+        for (index,state) in self.dwellings.iter().enumerate() {
+            let dwelling=DwellingId(u16::try_from(index).expect("dwellings fit"));
+            if !state.tenants.is_empty() {counts.places+=self.store_places(dwelling);counts.places_used+=self.store_used(dwelling);}
+            counts.stores_enlarged+=u32::from(state.storage_added>0);counts.stows_refused+=state.stows_refused;
+        }
         let census=u32::from(self.content.household.census_day);
         let mut counted_in=BTreeMap::<DwellingId,u32>::new();
         for player in &self.players {if let Some(dwelling)=player.home.counted_at {*counted_in.entry(dwelling).or_default()+=1;}}

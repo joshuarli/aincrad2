@@ -207,6 +207,8 @@ contract! {
         BossEngaged,
         LieNotAllowed,
         InvalidParams,
+        /// There is no room left where the thing was to be kept.
+        NoRoom,
     }
 
     /// Result of applying a turn.

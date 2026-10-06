@@ -14,7 +14,7 @@ pub mod home;
 pub mod leisure;
 pub use making::{Batch, ChestState, Making};
 pub use larder::{Graded, Larder, WaterState, MAX_PANTRY};
-pub use home::{DwellingState, Home, StationAccess};
+pub use home::{places, places_of, DwellingState, Home, StationAccess};
 pub use leisure::Leisure;
 
 impl World {

@@ -13,9 +13,22 @@ household "rules" {
     // How a dwelling of each rung is held. A let room is let by the bed to whoever comes;
     // a lease is one rent between whoever its tenants ask in; a deed is bought once.
     // Furnishing can bring a place no further than its rung's cap.
-    tenure "let-room" comfort-cap=5 dues="each" entry="open"
-    tenure "lease" comfort-cap=8 dues="shared" entry="invited"
-    tenure "deed" comfort-cap=10 dues="once" entry="invited"
+    // A store has the places of its rung: a let room has a chest's worth, a house several.
+    tenure "let-room" comfort-cap=5 dues="each" entry="open" places=4
+    tenure "lease" comfort-cap=8 dues="shared" entry="invited" places=10
+    tenure "deed" comfort-cap=10 dues="once" entry="invited" places=16
+    // What takes a place. One of a kind is one. A stack of one kind and grade is a place
+    // for every ten of it, bulk a place for every twenty units, made parts one for every five.
+    places stack=10 stock=20 parts=5
+    // A chest and a shelf stood in a home add to its store, a better-made one more. They
+    // take a furnishing slot like anything else, so room to keep things is room not given
+    // to comfort.
+    storing "chest" places=4 per-grade=1
+    storing "shelf" places=2 per-grade=1
+    // A larder keeps that much food and a cellar that much drink and that many casks
+    // without the store's own places being touched.
+    keeps "larder" places=4
+    keeps "cellar" places=4
     // What an ordinary person needs of a bed to sleep well in it. A bed two short of a
     // person's need gives them a bad night; a rest under four hours is not a night.
     comfort-need 3
