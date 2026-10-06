@@ -8,6 +8,7 @@ use a2_base::Weather;
 use a2_content::{Content, PastimeDef, PastimeNeed};
 use a2_protocol::{Act, Action, CommitmentState, Proposal, Window};
 use super::Candidate;
+use crate::agent::social::can_propose;
 use crate::agent::{now, route, safe_town, Deliberation};
 use crate::life::leisure::{eases, enjoyment, freshness, shared};
 
@@ -62,10 +63,12 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         && view.here.life.leisure.pastimes.iter().any(|offer| offer.pastime == outing.pastime && offer.fee <= view.me.col) {
         return only(promise, have(&content.pastimes[outing.pastime.index()]));
     }
-    // A broken nerve keeps a person in town: they go to the nearest one and do there what eases most, or nothing.
+    // A broken nerve keeps a person in town. They go to the nearest one, and there they do
+    // what eases most; with nothing to be had they only stay, which gives way to whatever
+    // else daily life asks of them and to nothing that would take them out again.
     if leisure.withdrawn_until.is_some() {
         if !safe { return safe_town(view, content, false).and_then(|town| route(view, content, town)).map_or(Vec::new(), |(to, _)| only(promise + urge, Some(Action::Travel { to }))); }
-        return only(promise + urge, best(view, content, session).map_or(Some(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }), |(pastime, _)| have(pastime)));
+        return match best(view, content, session) { Some((pastime, _)) => only(urge, have(pastime)), None => only(0, Some(Action::Wait { minutes: u16::try_from(session).expect("a session is a few hours") })) };
     }
     // A plan made with someone and taken up is kept before anything else is begun here; attending sees to it.
     if view.commitments.iter().any(|plan| matches!(plan.proposal, Proposal::Outing { .. } | Proposal::Spar { .. }) && matches!(plan.state, CommitmentState::Accepted | CommitmentState::Active)) { return Vec::new(); }
@@ -92,7 +95,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         let bout = content.pastimes.iter().find(|bout| bout.needs == Some(PastimeNeed::Partner));
         let proposal = if stress < rules.spar_below && bout.is_some_and(|bout| worth(view, content, bout, 0, session, true) > value) { Some(Proposal::Spar { at: here, window }) }
             else if shared(pastime) { Some(Proposal::Outing { pastime: pastime.id, at: here, window }) } else { None };
-        if let Some(proposal) = proposal {
+        if let Some(proposal) = proposal.filter(|proposal| can_propose(view, content, friend.player, proposal)) {
             return vec![Candidate { score, acts: vec![Act::Propose { to: friend.player, proposal, via: None }], action: Some(Action::Wait { minutes: rules.outing_notice_minutes.max(1) }) }];
         }
     }

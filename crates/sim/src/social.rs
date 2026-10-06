@@ -457,6 +457,7 @@ impl World {
         // Final-grace attendance precedes no-show penalties even when the
         // deadline event was queued before the formation event at this time.
         if matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
+        if matches!(self.commitments[id.index()].proposal,Proposal::Outing {..}|Proposal::Spar {..}) {self.leisure_deadline(id);}
         let c=self.commitments[id.index()].clone();
         if c.phase!=CPhase::Open{return;}
         for (i,o) in c.obligations.iter().enumerate() {

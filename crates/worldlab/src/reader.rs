@@ -156,6 +156,19 @@ impl Reader<'_> {
         lines.push(format!("Policy: drinks below {} of health · leaves a fight below {} · tavern talk {} · shares: {} · fights: {}",percent(i64::from(me.policy.potion_below.get())),percent(i64::from(me.policy.retreat_below.get())),me.policy.tavern_talk,
             wire(&me.policy.share),wire(&me.policy.fights)));
         if me.knowledge_sales_this_week>0 {lines.push(format!("Knowledge sold this week: {}",me.knowledge_sales_this_week));}
+        lines.extend(self.leisure());
+        lines
+    }
+    /// What the person's leisure has made of them and what it holds them to.
+    fn leisure(&self)->Vec<String> {
+        let (leisure,content)=(&self.view.me.leisure,self.content());
+        let pastime=|id:PastimeId|format!("{} ({})",content.pastimes[id.index()].title,id.0);
+        let mut lines=Vec::new();
+        if !leisure.lifestyle.is_empty() {lines.push(format!("Ways of life: {}",each(&leisure.lifestyle,|held|character::held(content,held.kind,held.level))));}
+        if let Some(until)=leisure.withdrawn_until {lines.push(format!("Nerve broken: will not leave town before day {until}"));}
+        if let Some(until)=leisure.mourning_until {lines.push(format!("Mourning until day {until}: stress does not fade"));}
+        if let Some(outing)=&leisure.outing {lines.push(format!("Outing kept with {}: {}, to be had before {}",self.who(outing.with),pastime(outing.pastime),Self::clock(outing.until)));}
+        if !leisure.recent.is_empty() {lines.push(format!("Lately: {}{}",each(&leisure.recent,|had|format!("{} on day {}",pastime(had.pastime),had.day)),if leisure.minutes_today>0 {format!("; {} today",scales::duration(u32::from(leisure.minutes_today)))} else {String::new()}));}
         lines
     }
     /// The character sheet: the life the person had outside, then what they hold, family by family.
@@ -223,7 +236,12 @@ impl Reader<'_> {
     }
     fn here(&self)->Vec<String> {
         let here=&self.view.here;
-        let mut lines=Vec::new();
+        let (content,leisure)=(self.content(),&here.life.leisure);
+        let pastime=|id:PastimeId|format!("{} ({})",content.pastimes[id.index()].title,id.0);
+        let mut lines=vec![format!("Weather: {}{}{}",here.life.weather.name(),if leisure.market_day {" · market day"} else {""},leisure.feast.map_or(String::new(),|feast|format!(" · {}",content.feast_days[feast.index()].title)))];
+        if !leisure.pastimes.is_empty() {lines.push(format!("Pastimes: {}",each(&leisure.pastimes,|offer|format!("{}{}",pastime(offer.pastime),if offer.fee>0 {format!(" {} col",offer.fee)} else {String::new()}))));}
+        if !leisure.at_leisure.is_empty() {lines.push(format!("At leisure: {}",each(&leisure.at_leisure,|other|format!("{}, {}",self.who(other.player),pastime(other.pastime)))));}
+        if !leisure.withdrawn.is_empty() {lines.push(format!("Keeping to themselves, their nerve broken: {}",each(&leisure.withdrawn,|id|self.who(*id))));}
         if let Some(inn)=&here.inn {lines.push(format!("Inn: {} col for {}",inn.fee,scales::duration(u32::from(inn.minutes))));}
         if !here.players.is_empty() {lines.push(format!("People: {}",each(&here.players,|seen|format!("{} level {}{}{}",self.who(seen.player),seen.level,seen.weapon.as_ref().map_or(String::new(),|weapon|format!(" with {}{}",self.kind(weapon.kind),if weapon.plus>0 {format!(" +{}",weapon.plus)} else {String::new()})),
             if seen.missing_parts.is_empty() {String::new()} else {format!(", missing part {}",seen.missing_parts.iter().map(u8::to_string).collect::<Vec<_>>().join(" and "))}))));}
