@@ -166,12 +166,17 @@ fn the_battle_sheet_has_one_article_tier_switches_and_strikes_that_expand_in_pla
     let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain);
     assert_eq!(sheet.matches("<article class=\"battle-sheet\"").count(), 1);
     assert_eq!(sheet.matches("</article>").count(), 1);
-    for hook in ["data-battle-sheet", "data-tier=\"summary\"", "data-tier=\"full\"", "data-tier-panel=\"summary\"", "data-tier-panel=\"full\"", "data-tier-text=\"headline\""] { assert!(sheet.contains(hook), "missing {hook}"); }
+    for hook in ["data-battle-sheet", "data-tier=\"summary\"", "data-tier=\"full\"", "data-tier-panel=\"summary\"", "data-tier-panel=\"full\""] { assert!(sheet.contains(hook), "missing {hook}"); }
+    // The headline stands over the sheet unless the telling below already says the same sentence.
+    let narrated = |tier| a2_battle_text::narrate::narrate(&reading, tier, Viewpoint::Omniscient);
+    let headline = narrated(a2_battle_text::narrate::Tier::Headline);
+    let repeats = headline.sentences.iter().any(|said| narrated(a2_battle_text::narrate::Tier::Summary).sentences.iter().chain(narrated(a2_battle_text::narrate::Tier::Full).sentences.iter()).any(|sentence| sentence.text == said.text));
+    assert_eq!(sheet.contains("data-tier-text=\"headline\""), !repeats);
     // A strike opens onto its recorded calculation where it stands; nothing is computed in the page.
     let strikes = sheet.matches("<details class=\"hit\"").count();
     assert!(strikes > 0 && strikes == sheet.matches("<div class=\"calc\">").count());
     assert!(sheet.contains("data-stage=\"margin\"") && sheet.contains("data-stage=\"location\"") && sheet.contains("data-stage=\"damage\""));
-    assert_eq!(sheet.matches("<section class=\"round\">").count(), sheet.matches("<ol class=\"steps\">").count());
+    assert_eq!(sheet.matches("<ol class=\"steps\">").count(), 1, "the blow by blow is one list, each step placed by when it happened");
     let page = crate::tell::html(&lab, &told, Viewpoint::Omniscient, "duel <mirror>");
     assert!(page.starts_with("<!doctype html>") && page.contains("duel &lt;mirror&gt;") && !page.contains("duel <mirror>"));
     assert!(page.contains("--font-serif"), "the page embeds the shared stylesheet");
@@ -304,7 +309,7 @@ fn a_technique_that_strikes_several_at_once_is_told_as_one_move_with_a_calculati
                 missed += u32::from(degree == a2_battle::Degree::Miss);
             }
             // The step opens onto one calculation for each blow.
-            let step = sheet.split("<details class=\"hit\"").find(|step| step.contains(&format!(" data-beat=\"{}\" data-blows=\"{}\"", sentence.beat, blows.len()))).unwrap_or_else(|| panic!("seed {seed}: no step of {} blows for `{}`", blows.len(), sentence.text));
+            let step = sheet.split("<details class=\"hit\"").find(|step| { let opening = &step[..step.find('>').unwrap_or(step.len())]; opening.contains(&format!(" data-beat=\"{}\"", sentence.beat)) && opening.contains(&format!(" data-blows=\"{}\"", blows.len())) }).unwrap_or_else(|| panic!("seed {seed}: no step of {} blows for `{}`", blows.len(), sentence.text));
             let step = &step[..step.find("</details>").unwrap()];
             assert_eq!(step.matches("<section class=\"blow\"").count(), blows.len(), "seed {seed}");
             assert_eq!(step.matches("data-stage=\"margin\"").count(), blows.len(), "seed {seed}: each blow has its own margin");
