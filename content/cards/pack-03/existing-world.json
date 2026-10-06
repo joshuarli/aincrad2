@@ -1,0 +1,4971 @@
+{
+  "weapon_types": [
+    "curved-sword",
+    "greataxe",
+    "greatsword",
+    "halberd",
+    "hammer",
+    "hand-axe",
+    "katana",
+    "knife",
+    "mace",
+    "rapier",
+    "spear",
+    "staff",
+    "sword",
+    "unarmed",
+    "war-pick"
+  ],
+  "body_plans": {
+    "humanoid": [
+      "torso",
+      "head",
+      "left-arm*",
+      "left-hand*",
+      "right-arm*",
+      "right-hand*",
+      "left-leg*",
+      "right-leg*"
+    ],
+    "quadruped": [
+      "body",
+      "head",
+      "left-foreleg*",
+      "right-foreleg*",
+      "left-hindleg*",
+      "right-hindleg*"
+    ],
+    "plant": [
+      "stalk",
+      "bulb",
+      "left-vine*",
+      "right-vine*",
+      "roots"
+    ],
+    "flowering-plant": [
+      "stalk",
+      "bulb",
+      "bloom*",
+      "left-vine*",
+      "right-vine*",
+      "roots"
+    ],
+    "insect": [
+      "thorax",
+      "head",
+      "abdomen",
+      "left-wing*",
+      "right-wing*"
+    ],
+    "tusker": [
+      "body",
+      "head",
+      "left-foreleg*",
+      "right-foreleg*",
+      "left-hindleg*",
+      "right-hindleg*"
+    ],
+    "burrower": [
+      "back",
+      "snout",
+      "left-digger*",
+      "right-digger*",
+      "left-hindleg*",
+      "right-hindleg*"
+    ],
+    "serpent": [
+      "body",
+      "head",
+      "neck",
+      "tail*"
+    ],
+    "bird": [
+      "body",
+      "head",
+      "left-wing*",
+      "right-wing*",
+      "legs"
+    ],
+    "giant": [
+      "torso",
+      "head",
+      "left-arm*",
+      "right-arm*",
+      "left-leg",
+      "right-leg"
+    ],
+    "ox": [
+      "body",
+      "head",
+      "horns*",
+      "forelegs",
+      "hindlegs",
+      "tail*"
+    ],
+    "spider": [
+      "abdomen",
+      "thorax",
+      "head",
+      "left-legs",
+      "right-legs",
+      "spinnerets*"
+    ],
+    "fish": [
+      "body",
+      "head",
+      "fins*",
+      "tail*"
+    ],
+    "bat": [
+      "body",
+      "head",
+      "left-wing*",
+      "right-wing*",
+      "legs"
+    ],
+    "turtle": [
+      "body",
+      "shell",
+      "head",
+      "forelegs",
+      "hindlegs"
+    ],
+    "lizard": [
+      "body",
+      "head",
+      "forelegs",
+      "hindlegs",
+      "tail*"
+    ],
+    "ooze": [
+      "body",
+      "core",
+      "pseudopods"
+    ],
+    "kobold-lord": [
+      "torso",
+      "head",
+      "left-arm*",
+      "left-hand*",
+      "right-arm*",
+      "right-hand*",
+      "left-leg*",
+      "right-leg*",
+      "tail*"
+    ]
+  },
+  "statuses": [
+    "armor-cracked",
+    "berserk",
+    "bleeding",
+    "braced",
+    "broken",
+    "burning",
+    "coated-venom",
+    "collapsed",
+    "constricted",
+    "dazed",
+    "disarmed",
+    "dodging",
+    "downed",
+    "faint",
+    "flowing",
+    "guarding",
+    "hamstrung",
+    "hasted",
+    "netted",
+    "off-balance",
+    "parrying",
+    "pinned",
+    "poisoned",
+    "protecting",
+    "reeling",
+    "shaken",
+    "slowed",
+    "smoke-blind",
+    "stabilized",
+    "staggered",
+    "stunned",
+    "taunted",
+    "winded"
+  ],
+  "skills_now": [
+    "combat",
+    "smithing",
+    "searching"
+  ],
+  "floors": [
+    {
+      "floor": 1,
+      "name": "The First Floor",
+      "environment": "grassland, woods and kobold ruins",
+      "climate": "mild, temperate; early winter when the game begins",
+      "level": [
+        1,
+        10
+      ],
+      "zones": [
+        {
+          "id": "town-of-beginnings",
+          "name": "Town of Beginnings",
+          "kind": "town",
+          "inn_price": 10
+        },
+        {
+          "id": "west-field",
+          "name": "West Field",
+          "kind": "field"
+        },
+        {
+          "id": "horunka",
+          "name": "Horunka",
+          "kind": "village",
+          "inn_price": 30
+        },
+        {
+          "id": "horunka-forest",
+          "name": "Horunka Forest",
+          "kind": "field"
+        },
+        {
+          "id": "hidden-hollow",
+          "name": "Hidden Hollow",
+          "kind": "field",
+          "hidden": true
+        },
+        {
+          "id": "east-hills",
+          "name": "East Hills",
+          "kind": "field"
+        },
+        {
+          "id": "tolbana",
+          "name": "Tolbana",
+          "kind": "town",
+          "inn_price": 60
+        },
+        {
+          "id": "town-watch-beat",
+          "name": "Town Watch Beat",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "kobold-warrens",
+          "name": "Kobold Warrens",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "sunken-spider-den",
+          "name": "Sunken Spider Den",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "burrow-depths",
+          "name": "Burrow Depths",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "illfang-s-chamber",
+          "name": "Illfang's Chamber",
+          "kind": "boss"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "frenzy-boar",
+          "name": "Frenzy Boar",
+          "level": 1,
+          "body": "tusker",
+          "drops": [
+            "boar-hide"
+          ]
+        },
+        {
+          "id": "little-nepent",
+          "name": "Little Nepent",
+          "level": 4,
+          "body": "plant",
+          "drops": [
+            "wolf-fang"
+          ]
+        },
+        {
+          "id": "flowering-nepent",
+          "name": "Flowering Nepent",
+          "level": 5,
+          "body": "flowering-plant",
+          "drops": [
+            "nepent-ovule"
+          ]
+        },
+        {
+          "id": "ruin-kobold-sentry",
+          "name": "Ruin Kobold Sentry",
+          "level": 6,
+          "body": "humanoid",
+          "drops": [
+            "kobold-iron"
+          ]
+        },
+        {
+          "id": "ruin-kobold-guard",
+          "name": "Ruin Kobold Guard",
+          "level": 7,
+          "body": "humanoid",
+          "drops": [
+            "kobold-iron"
+          ]
+        },
+        {
+          "id": "ruin-kobold-trooper",
+          "name": "Ruin Kobold Trooper",
+          "level": 8,
+          "body": "humanoid",
+          "drops": [
+            "kobold-iron"
+          ]
+        },
+        {
+          "id": "ruin-kobold-vanguard",
+          "name": "Ruin Kobold Vanguard",
+          "level": 9,
+          "body": "humanoid",
+          "drops": [
+            "kobold-iron"
+          ]
+        },
+        {
+          "id": "ruin-kobold-sentinel",
+          "name": "Ruin Kobold Sentinel",
+          "level": 10,
+          "body": "humanoid",
+          "drops": [
+            "kobold-iron"
+          ]
+        },
+        {
+          "id": "thornback-wasp",
+          "name": "Thornback Wasp",
+          "level": 6,
+          "body": "insect",
+          "drops": [
+            "wolf-fang"
+          ]
+        },
+        {
+          "id": "warren-burrower",
+          "name": "Warren Burrower",
+          "level": 6,
+          "body": "burrower",
+          "drops": [
+            "hollow-amber"
+          ]
+        },
+        {
+          "id": "dire-wolf",
+          "name": "Dire Wolf",
+          "level": 3,
+          "body": "quadruped",
+          "drops": [
+            "wolf-fang"
+          ]
+        },
+        {
+          "id": "hill-wolf",
+          "name": "Hill Wolf",
+          "level": 7,
+          "body": "quadruped",
+          "drops": [
+            "wolf-fang"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "illfang-the-kobold-lord",
+        "name": "Illfang the Kobold Lord",
+        "body": "kobold-lord",
+        "room": "illfang-s-chamber",
+        "reward": "coat-of-midnight",
+        "breakable": [
+          {
+            "part": "tail",
+            "disables": [
+              "tail-sweep"
+            ],
+            "drop": "lord-s-tail-spine"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "boar-hide",
+          "name": "Boar Hide",
+          "rarity": "common",
+          "from": [
+            "frenzy-boar"
+          ]
+        },
+        {
+          "id": "wolf-fang",
+          "name": "Wolf Fang",
+          "rarity": "common",
+          "from": [
+            "little-nepent",
+            "thornback-wasp",
+            "dire-wolf",
+            "hill-wolf"
+          ]
+        },
+        {
+          "id": "nepent-ovule",
+          "name": "Nepent Ovule",
+          "rarity": "uncommon",
+          "from": [
+            "flowering-nepent"
+          ]
+        },
+        {
+          "id": "hollow-amber",
+          "name": "Hollow Amber",
+          "rarity": "rare",
+          "from": [
+            "warren-burrower"
+          ]
+        },
+        {
+          "id": "kobold-iron",
+          "name": "Kobold Iron",
+          "rarity": "uncommon",
+          "from": [
+            "ruin-kobold-sentry",
+            "ruin-kobold-guard",
+            "ruin-kobold-trooper",
+            "ruin-kobold-vanguard",
+            "ruin-kobold-sentinel"
+          ]
+        },
+        {
+          "id": "lord-s-tail-spine",
+          "name": "Lord's Tail Spine",
+          "rarity": "rare",
+          "from": [
+            "illfang-the-kobold-lord"
+          ]
+        }
+      ],
+      "gear": [
+        {
+          "id": "recruit-s-practice-blade",
+          "name": "Recruit's Practice Blade",
+          "rarity": "poor",
+          "kind": "weapon"
+        },
+        {
+          "id": "anneal-blade",
+          "name": "Anneal Blade",
+          "rarity": "rare",
+          "kind": "weapon"
+        },
+        {
+          "id": "tolbana-iron-sword",
+          "name": "Tolbana Iron Sword",
+          "rarity": "uncommon",
+          "kind": "weapon"
+        },
+        {
+          "id": "novice-s-traveling-cloak",
+          "name": "Novice's Traveling Cloak",
+          "rarity": "common",
+          "kind": "armor"
+        },
+        {
+          "id": "kobold-hide-vest",
+          "name": "Kobold Hide Vest",
+          "rarity": "uncommon",
+          "kind": "armor"
+        },
+        {
+          "id": "coat-of-midnight",
+          "name": "Coat of Midnight",
+          "rarity": "epic",
+          "kind": "armor"
+        }
+      ],
+      "consumables": [
+        {
+          "id": "herbal-draught",
+          "name": "Herbal Draught",
+          "rarity": "common"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "tob-general",
+          "zone": "town-of-beginnings",
+          "smith": false
+        },
+        {
+          "id": "horunka-potions",
+          "zone": "horunka",
+          "smith": false
+        },
+        {
+          "id": "tolbana-general",
+          "zone": "tolbana",
+          "smith": false
+        },
+        {
+          "id": "tolbana-smith",
+          "zone": "tolbana",
+          "smith": true
+        }
+      ],
+      "quests": [
+        {
+          "id": "secret-medicine-of-the-forest",
+          "name": "Secret Medicine of the Forest",
+          "giver": "horunka",
+          "needs": "nepent-ovule",
+          "reward": "anneal-blade"
+        }
+      ]
+    },
+    {
+      "floor": 2,
+      "name": "The Table Mountains",
+      "environment": "table mountains and highland pasture",
+      "climate": "dry, windy, warm by day",
+      "level": [
+        9,
+        15
+      ],
+      "zones": [
+        {
+          "id": "urbus",
+          "name": "Urbus",
+          "kind": "town",
+          "inn_price": 40
+        },
+        {
+          "id": "taran",
+          "name": "Taran",
+          "kind": "village",
+          "inn_price": 40
+        },
+        {
+          "id": "south-pasture",
+          "name": "South Pasture",
+          "kind": "field"
+        },
+        {
+          "id": "windcut-shelf",
+          "name": "Windcut Shelf",
+          "kind": "mountain"
+        },
+        {
+          "id": "redstone-gully",
+          "name": "Redstone Gully",
+          "kind": "mountain"
+        },
+        {
+          "id": "north-table",
+          "name": "North Table",
+          "kind": "field"
+        },
+        {
+          "id": "hornet-cave",
+          "name": "Hornet Cave",
+          "kind": "cave"
+        },
+        {
+          "id": "bullbous-den",
+          "name": "Bullbous Den",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "lapis-labyrinth",
+          "name": "Lapis Labyrinth",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "taurus-throne",
+          "name": "Taurus Throne",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "trembling-ox",
+          "name": "Trembling Ox",
+          "level": 10,
+          "role": "bruiser",
+          "body": "ox",
+          "zones": [
+            "south-pasture",
+            "redstone-gully"
+          ],
+          "drops": [
+            "highland-hide"
+          ]
+        },
+        {
+          "id": "rocky-cow",
+          "name": "Rocky Cow",
+          "level": 9,
+          "role": "fodder",
+          "body": "ox",
+          "zones": [
+            "south-pasture",
+            "redstone-gully"
+          ],
+          "drops": [
+            "highland-hide",
+            "ox-horn"
+          ]
+        },
+        {
+          "id": "mesa-goat",
+          "name": "Mesa Goat",
+          "level": 10,
+          "role": "skirmisher",
+          "body": "quadruped",
+          "zones": [
+            "south-pasture",
+            "redstone-gully"
+          ],
+          "drops": [
+            "highland-hide",
+            "wasp-wing"
+          ]
+        },
+        {
+          "id": "windwasp",
+          "name": "Windwasp",
+          "level": 10,
+          "role": "swarm",
+          "body": "insect",
+          "zones": [
+            "windcut-shelf",
+            "north-table"
+          ],
+          "drops": [
+            "hornet-venom-sac",
+            "ox-horn"
+          ]
+        },
+        {
+          "id": "storm-hornet",
+          "name": "Storm Hornet",
+          "level": 12,
+          "role": "ambusher",
+          "body": "insect",
+          "zones": [
+            "windcut-shelf",
+            "north-table"
+          ],
+          "drops": [
+            "ox-horn",
+            "taurus-iron-ring"
+          ]
+        },
+        {
+          "id": "jagged-worm",
+          "name": "Jagged Worm",
+          "level": 11,
+          "role": "ambusher",
+          "body": "serpent",
+          "zones": [
+            "north-table",
+            "lapis-labyrinth"
+          ],
+          "drops": [
+            "hornet-venom-sac",
+            "redstone-core"
+          ]
+        },
+        {
+          "id": "lesser-taurus-striker",
+          "name": "Lesser Taurus Striker",
+          "level": 12,
+          "role": "bruiser",
+          "body": "humanoid",
+          "zones": [
+            "redstone-gully",
+            "hornet-cave"
+          ],
+          "drops": [
+            "wasp-wing"
+          ]
+        },
+        {
+          "id": "taurus-ringhurler",
+          "name": "Taurus Ringhurler",
+          "level": 13,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "redstone-gully",
+            "hornet-cave"
+          ],
+          "drops": [
+            "wasp-wing"
+          ]
+        },
+        {
+          "id": "taurus-ironguard",
+          "name": "Taurus Ironguard",
+          "level": 14,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "redstone-gully",
+            "hornet-cave"
+          ],
+          "drops": [
+            "wasp-wing"
+          ]
+        },
+        {
+          "id": "crag-bull",
+          "name": "Crag Bull",
+          "level": 14,
+          "role": "elite",
+          "body": "ox",
+          "zones": [
+            "south-pasture",
+            "redstone-gully"
+          ],
+          "drops": [
+            "highland-hide"
+          ]
+        },
+        {
+          "id": "redstone-burrower",
+          "name": "Redstone Burrower",
+          "level": 13,
+          "role": "guardian",
+          "body": "tusker",
+          "zones": [
+            "north-table",
+            "lapis-labyrinth"
+          ],
+          "drops": [
+            "hornet-venom-sac"
+          ]
+        },
+        {
+          "id": "bullbous-bow",
+          "name": "Bullbous Bow",
+          "level": 15,
+          "role": "field-boss",
+          "body": "ox",
+          "zones": [
+            "bullbous-den"
+          ],
+          "drops": [
+            "bullbous-horn",
+            "highland-hide"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "asterius-the-taurus-king",
+        "name": "Asterius The Taurus King",
+        "body": "giant",
+        "room": "taurus-throne",
+        "reward": "kingbreaker-axe",
+        "breakable": [
+          {
+            "part": "left-arm",
+            "disables": [
+              "asterius-butt-strike"
+            ],
+            "drop": "asterius-king-horn"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "highland-hide",
+          "name": "Highland Hide",
+          "rarity": "common",
+          "from": [
+            "trembling-ox"
+          ]
+        },
+        {
+          "id": "ox-horn",
+          "name": "Ox Horn",
+          "rarity": "common",
+          "from": [
+            "rocky-cow"
+          ]
+        },
+        {
+          "id": "wasp-wing",
+          "name": "Windwasp Wing",
+          "rarity": "common",
+          "from": [
+            "mesa-goat"
+          ]
+        },
+        {
+          "id": "hornet-venom-sac",
+          "name": "Hornet Venom Sac",
+          "rarity": "uncommon",
+          "from": [
+            "windwasp"
+          ]
+        },
+        {
+          "id": "taurus-iron-ring",
+          "name": "Taurus Iron Ring",
+          "rarity": "uncommon",
+          "from": [
+            "storm-hornet"
+          ]
+        },
+        {
+          "id": "redstone-core",
+          "name": "Redstone Core",
+          "rarity": "uncommon",
+          "from": [
+            "jagged-worm"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "highland-draught",
+          "name": "Highland Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "sting-salve",
+          "name": "Sting Salve",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "wind-tonic",
+          "name": "Wind Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "cracked-taurus-seal",
+          "name": "Cracked Taurus Seal",
+          "kind": "quest"
+        },
+        {
+          "id": "bullbous-horn",
+          "name": "Bullbous Horn",
+          "kind": "trophy"
+        },
+        {
+          "id": "asterius-king-horn",
+          "name": "Asterius King Horn",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "mesa-fleuret",
+          "name": "Mesa Fleuret",
+          "kind": "weapon",
+          "type": "rapier",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "wind-hook",
+          "name": "Wind Hook",
+          "kind": "weapon",
+          "type": "hand-axe",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "herdsman-mace",
+          "name": "Herdsman Mace",
+          "kind": "weapon",
+          "type": "mace",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "redstone-spear",
+          "name": "Redstone Spear",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "ur-broadblade",
+          "name": "Ur Broadblade",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "taurus-pick",
+          "name": "Taurus Pick",
+          "kind": "weapon",
+          "type": "war-pick",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "gale-staff",
+          "name": "Gale Staff",
+          "kind": "weapon",
+          "type": "staff",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "kingbreaker-axe",
+          "name": "Kingbreaker Axe",
+          "kind": "weapon",
+          "type": "greataxe",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "windward-cap",
+          "name": "Windward Cap",
+          "kind": "armor",
+          "slot": "head",
+          "class": "leather",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "highland-jerkin",
+          "name": "Highland Jerkin",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "hide",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "taurus-mail-sleeves",
+          "name": "Taurus Mail Sleeves",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "mail",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "redstone-greaves",
+          "name": "Redstone Greaves",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "mail",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "mesa-guard",
+          "name": "Mesa Guard",
+          "kind": "armor",
+          "slot": "shield",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "urbus-smith",
+          "zone": "urbus",
+          "kind": "smith"
+        },
+        {
+          "id": "urbus-armorer",
+          "zone": "urbus",
+          "kind": "armorer"
+        },
+        {
+          "id": "urbus-general",
+          "zone": "urbus",
+          "kind": "general"
+        },
+        {
+          "id": "urbus-apothecary",
+          "zone": "urbus",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "horns-for-the-smith",
+          "name": "Horns for the Smith",
+          "giver": "urbus",
+          "reward": "gale-staff"
+        },
+        {
+          "id": "venom-on-the-wind",
+          "name": "Venom on the Wind",
+          "giver": "urbus",
+          "reward": null
+        },
+        {
+          "id": "the-broken-seal",
+          "name": "The Broken Seal",
+          "giver": "urbus",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 3,
+      "name": "The Wavering Mists",
+      "environment": "great misty forest",
+      "climate": "cool, wet and still",
+      "level": [
+        13,
+        19
+      ],
+      "zones": [
+        {
+          "id": "zumfut",
+          "name": "Zumfut",
+          "kind": "town",
+          "inn_price": 64
+        },
+        {
+          "id": "dessel",
+          "name": "Dessel",
+          "kind": "village",
+          "inn_price": 64
+        },
+        {
+          "id": "south-mistwood",
+          "name": "South Mistwood",
+          "kind": "forest"
+        },
+        {
+          "id": "rootway",
+          "name": "Rootway",
+          "kind": "forest"
+        },
+        {
+          "id": "elf-frontier",
+          "name": "Elf Frontier",
+          "kind": "forest"
+        },
+        {
+          "id": "spider-glade",
+          "name": "Spider Glade",
+          "kind": "forest"
+        },
+        {
+          "id": "queen-spider-cave",
+          "name": "Queen Spider Cave",
+          "kind": "cave"
+        },
+        {
+          "id": "moonroot-grove",
+          "name": "Moonroot Grove",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "mist-labyrinth",
+          "name": "Mist Labyrinth",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "treant-sanctum",
+          "name": "Treant Sanctum",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "mist-wolf",
+          "name": "Mist Wolf",
+          "level": 14,
+          "role": "pack-hunter",
+          "body": "quadruped",
+          "zones": [
+            "south-mistwood",
+            "elf-frontier"
+          ],
+          "drops": [
+            "mist-wolf-pelt"
+          ]
+        },
+        {
+          "id": "greyback-wolf",
+          "name": "Greyback Wolf",
+          "level": 16,
+          "role": "bruiser",
+          "body": "quadruped",
+          "zones": [
+            "south-mistwood",
+            "elf-frontier"
+          ],
+          "drops": [
+            "greyback-fang",
+            "mist-wolf-pelt"
+          ]
+        },
+        {
+          "id": "glassweb-spider",
+          "name": "Glassweb Spider",
+          "level": 14,
+          "role": "ambusher",
+          "body": "spider",
+          "zones": [
+            "rootway",
+            "spider-glade"
+          ],
+          "drops": [
+            "glassweb-silk",
+            "greyback-fang"
+          ]
+        },
+        {
+          "id": "brood-spider",
+          "name": "Brood Spider",
+          "level": 15,
+          "role": "swarm",
+          "body": "spider",
+          "zones": [
+            "rootway",
+            "spider-glade"
+          ],
+          "drops": [
+            "greyback-fang",
+            "spider-venom-sac"
+          ]
+        },
+        {
+          "id": "walking-sapling",
+          "name": "Walking Sapling",
+          "level": 15,
+          "role": "fodder",
+          "body": "plant",
+          "zones": [
+            "elf-frontier",
+            "queen-spider-cave"
+          ],
+          "drops": [
+            "glassweb-silk",
+            "ironbark-knot"
+          ]
+        },
+        {
+          "id": "ironbark-treant",
+          "name": "Ironbark Treant",
+          "level": 18,
+          "role": "elite",
+          "body": "plant",
+          "zones": [
+            "elf-frontier",
+            "queen-spider-cave"
+          ],
+          "drops": [
+            "elf-tempered-rivet",
+            "glassweb-silk"
+          ]
+        },
+        {
+          "id": "forest-elf-scout",
+          "name": "Forest Elf Scout",
+          "level": 15,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "spider-glade",
+            "mist-labyrinth"
+          ],
+          "drops": [
+            "spider-venom-sac"
+          ]
+        },
+        {
+          "id": "forest-elf-lancer",
+          "name": "Forest Elf Lancer",
+          "level": 17,
+          "role": "guardian",
+          "body": "humanoid",
+          "zones": [
+            "spider-glade",
+            "mist-labyrinth"
+          ],
+          "drops": [
+            "spider-venom-sac"
+          ]
+        },
+        {
+          "id": "dark-elf-skirmisher",
+          "name": "Dark Elf Skirmisher",
+          "level": 16,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "spider-glade",
+            "mist-labyrinth"
+          ],
+          "drops": [
+            "spider-venom-sac"
+          ]
+        },
+        {
+          "id": "dark-elf-sentinel",
+          "name": "Dark Elf Sentinel",
+          "level": 18,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "spider-glade",
+            "mist-labyrinth"
+          ],
+          "drops": [
+            "spider-venom-sac"
+          ]
+        },
+        {
+          "id": "fog-bat",
+          "name": "Fog Bat",
+          "level": 13,
+          "role": "swarm",
+          "body": "bat",
+          "zones": [
+            "south-mistwood",
+            "elf-frontier"
+          ],
+          "drops": [
+            "mist-wolf-pelt"
+          ]
+        },
+        {
+          "id": "nephila-regina",
+          "name": "Nephila Regina",
+          "level": 19,
+          "role": "field-boss",
+          "body": "spider",
+          "zones": [
+            "moonroot-grove"
+          ],
+          "drops": [
+            "greyback-fang",
+            "regina-silk-heart"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "nerius-the-evil-treant",
+        "name": "Nerius The Evil Treant",
+        "body": "plant",
+        "room": "treant-sanctum",
+        "reward": "nerius-cleaver",
+        "breakable": [
+          {
+            "part": "left-vine",
+            "disables": [
+              "nerius-splinter-rake"
+            ],
+            "drop": "nerius-black-heartwood"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "mist-wolf-pelt",
+          "name": "Mist Wolf Pelt",
+          "rarity": "common",
+          "from": [
+            "mist-wolf"
+          ]
+        },
+        {
+          "id": "greyback-fang",
+          "name": "Greyback Fang",
+          "rarity": "common",
+          "from": [
+            "greyback-wolf"
+          ]
+        },
+        {
+          "id": "glassweb-silk",
+          "name": "Glassweb Silk",
+          "rarity": "common",
+          "from": [
+            "glassweb-spider"
+          ]
+        },
+        {
+          "id": "spider-venom-sac",
+          "name": "Spider Venom Sac",
+          "rarity": "uncommon",
+          "from": [
+            "brood-spider"
+          ]
+        },
+        {
+          "id": "ironbark-knot",
+          "name": "Ironbark Knot",
+          "rarity": "uncommon",
+          "from": [
+            "walking-sapling"
+          ]
+        },
+        {
+          "id": "elf-tempered-rivet",
+          "name": "Elf-Tempered Rivet",
+          "rarity": "uncommon",
+          "from": [
+            "ironbark-treant"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "mist-draught",
+          "name": "Mist Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "antivenom-paste",
+          "name": "Antivenom Paste",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "clear-sight-tonic",
+          "name": "Clear-Sight Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "split-banner-token",
+          "name": "Split Banner Token",
+          "kind": "quest"
+        },
+        {
+          "id": "regina-silk-heart",
+          "name": "Regina Silk Heart",
+          "kind": "trophy"
+        },
+        {
+          "id": "nerius-black-heartwood",
+          "name": "Nerius Black Heartwood",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "fog-needle",
+          "name": "Fog Needle",
+          "kind": "weapon",
+          "type": "rapier",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "root-crescent",
+          "name": "Root Crescent",
+          "kind": "weapon",
+          "type": "curved-sword",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "mistwood-staff",
+          "name": "Mistwood Staff",
+          "kind": "weapon",
+          "type": "staff",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "silk-cutter",
+          "name": "Silk Cutter",
+          "kind": "weapon",
+          "type": "hand-axe",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "elf-pike",
+          "name": "Elf Pike",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "blackbark-maul",
+          "name": "Blackbark Maul",
+          "kind": "weapon",
+          "type": "hammer",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "sentinel-greatsword",
+          "name": "Sentinel Greatsword",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "nerius-cleaver",
+          "name": "Nerius Cleaver",
+          "kind": "weapon",
+          "type": "greataxe",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "mist-hood",
+          "name": "Mist Hood",
+          "kind": "armor",
+          "slot": "head",
+          "class": "cloth",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "wolfhide-coat",
+          "name": "Wolfhide Coat",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "hide",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "glassweb-bracers",
+          "name": "Glassweb Bracers",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "elf-mail-chausses",
+          "name": "Elf Mail Chausses",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "mail",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "barkward-cloak",
+          "name": "Barkward Cloak",
+          "kind": "armor",
+          "slot": "cloak",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "zumfut-smith",
+          "zone": "zumfut",
+          "kind": "smith"
+        },
+        {
+          "id": "zumfut-armorer",
+          "zone": "zumfut",
+          "kind": "armorer"
+        },
+        {
+          "id": "zumfut-general",
+          "zone": "zumfut",
+          "kind": "general"
+        },
+        {
+          "id": "zumfut-apothecary",
+          "zone": "zumfut",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "silk-for-the-weaver",
+          "name": "Silk for the Weaver",
+          "giver": "zumfut",
+          "reward": "sentinel-greatsword"
+        },
+        {
+          "id": "between-two-banners",
+          "name": "Between Two Banners",
+          "giver": "zumfut",
+          "reward": null
+        },
+        {
+          "id": "black-heartwood",
+          "name": "Black Heartwood",
+          "giver": "zumfut",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 4,
+      "name": "The Waterways",
+      "environment": "canals, lakes and reed marsh",
+      "climate": "mild, humid and bright",
+      "level": [
+        17,
+        23
+      ],
+      "zones": [
+        {
+          "id": "rovia",
+          "name": "Rovia",
+          "kind": "town",
+          "inn_price": 102
+        },
+        {
+          "id": "usco",
+          "name": "Usco",
+          "kind": "village",
+          "inn_price": 102
+        },
+        {
+          "id": "canal-reach",
+          "name": "Canal Reach",
+          "kind": "water"
+        },
+        {
+          "id": "caldera-lake",
+          "name": "Caldera Lake",
+          "kind": "water"
+        },
+        {
+          "id": "reed-marsh",
+          "name": "Reed Marsh",
+          "kind": "swamp"
+        },
+        {
+          "id": "drowned-orchard",
+          "name": "Drowned Orchard",
+          "kind": "swamp"
+        },
+        {
+          "id": "crab-pot-grotto",
+          "name": "Crab-Pot Grotto",
+          "kind": "cave"
+        },
+        {
+          "id": "sunken-chapel",
+          "name": "Sunken Chapel",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "floodgate-labyrinth",
+          "name": "Floodgate Labyrinth",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "hippocampus-basin",
+          "name": "Hippocampus Basin",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "reed-crab",
+          "name": "Reed Crab",
+          "level": 18,
+          "role": "fodder",
+          "body": "turtle",
+          "zones": [
+            "canal-reach",
+            "reed-marsh"
+          ],
+          "drops": [
+            "reed-crab-shell"
+          ]
+        },
+        {
+          "id": "iron-shell-crab",
+          "name": "Iron-Shell Crab",
+          "level": 21,
+          "role": "guardian",
+          "body": "turtle",
+          "zones": [
+            "canal-reach",
+            "reed-marsh"
+          ],
+          "drops": [
+            "iron-shell-plate",
+            "reed-crab-shell"
+          ]
+        },
+        {
+          "id": "marsh-serpent",
+          "name": "Marsh Serpent",
+          "level": 18,
+          "role": "ambusher",
+          "body": "serpent",
+          "zones": [
+            "caldera-lake",
+            "drowned-orchard"
+          ],
+          "drops": [
+            "iron-shell-plate",
+            "serpent-scale"
+          ]
+        },
+        {
+          "id": "lake-serpent",
+          "name": "Lake Serpent",
+          "level": 22,
+          "role": "elite",
+          "body": "serpent",
+          "zones": [
+            "caldera-lake",
+            "drowned-orchard"
+          ],
+          "drops": [
+            "iron-shell-plate",
+            "lake-serpent-fang"
+          ]
+        },
+        {
+          "id": "reed-fishman",
+          "name": "Reed Fishman",
+          "level": 18,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "reed-marsh",
+            "crab-pot-grotto"
+          ],
+          "drops": [
+            "fishman-cord",
+            "serpent-scale"
+          ]
+        },
+        {
+          "id": "fishman-netter",
+          "name": "Fishman Netter",
+          "level": 19,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "reed-marsh",
+            "crab-pot-grotto"
+          ],
+          "drops": [
+            "marsh-oil",
+            "serpent-scale"
+          ]
+        },
+        {
+          "id": "fishman-spearman",
+          "name": "Fishman Spearman",
+          "level": 20,
+          "role": "guardian",
+          "body": "humanoid",
+          "zones": [
+            "reed-marsh",
+            "crab-pot-grotto"
+          ],
+          "drops": [
+            "serpent-scale"
+          ]
+        },
+        {
+          "id": "fishman-captain",
+          "name": "Fishman Captain",
+          "level": 22,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "reed-marsh",
+            "crab-pot-grotto"
+          ],
+          "drops": [
+            "serpent-scale"
+          ]
+        },
+        {
+          "id": "mud-turtle",
+          "name": "Mud Turtle",
+          "level": 19,
+          "role": "bruiser",
+          "body": "turtle",
+          "zones": [
+            "drowned-orchard",
+            "floodgate-labyrinth"
+          ],
+          "drops": [
+            "lake-serpent-fang"
+          ]
+        },
+        {
+          "id": "reed-heron",
+          "name": "Reed Heron",
+          "level": 17,
+          "role": "skirmisher",
+          "body": "bird",
+          "zones": [
+            "drowned-orchard",
+            "floodgate-labyrinth"
+          ],
+          "drops": [
+            "lake-serpent-fang"
+          ]
+        },
+        {
+          "id": "canal-leech",
+          "name": "Canal Leech",
+          "level": 20,
+          "role": "ambusher",
+          "body": "serpent",
+          "zones": [
+            "drowned-orchard",
+            "floodgate-labyrinth"
+          ],
+          "drops": [
+            "lake-serpent-fang"
+          ]
+        },
+        {
+          "id": "great-shellback",
+          "name": "Great Shellback",
+          "level": 23,
+          "role": "field-boss",
+          "body": "turtle",
+          "zones": [
+            "sunken-chapel"
+          ],
+          "drops": [
+            "reed-crab-shell",
+            "shellback-keel"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "wythege-the-hippocampus",
+        "name": "Wythege The Hippocampus",
+        "body": "serpent",
+        "room": "hippocampus-basin",
+        "reward": "hippocampus-glaive",
+        "breakable": [
+          {
+            "part": "tail",
+            "disables": [
+              "wythege-platform-charge"
+            ],
+            "drop": "wythege-fin-spine"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "reed-crab-shell",
+          "name": "Reed Crab Shell",
+          "rarity": "common",
+          "from": [
+            "reed-crab"
+          ]
+        },
+        {
+          "id": "iron-shell-plate",
+          "name": "Iron-Shell Plate",
+          "rarity": "common",
+          "from": [
+            "iron-shell-crab"
+          ]
+        },
+        {
+          "id": "serpent-scale",
+          "name": "Marsh Serpent Scale",
+          "rarity": "common",
+          "from": [
+            "marsh-serpent"
+          ]
+        },
+        {
+          "id": "lake-serpent-fang",
+          "name": "Lake Serpent Fang",
+          "rarity": "uncommon",
+          "from": [
+            "lake-serpent"
+          ]
+        },
+        {
+          "id": "fishman-cord",
+          "name": "Fishman Cord",
+          "rarity": "uncommon",
+          "from": [
+            "reed-fishman"
+          ]
+        },
+        {
+          "id": "marsh-oil",
+          "name": "Marsh Oil",
+          "rarity": "uncommon",
+          "from": [
+            "fishman-netter"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "canal-draught",
+          "name": "Canal Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "marsh-antivenom",
+          "name": "Marsh Antivenom",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "boatmans-tonic",
+          "name": "Boatman's Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "floodgate-key-tooth",
+          "name": "Floodgate Key Tooth",
+          "kind": "quest"
+        },
+        {
+          "id": "shellback-keel",
+          "name": "Shellback Keel",
+          "kind": "trophy"
+        },
+        {
+          "id": "wythege-fin-spine",
+          "name": "Wythege Fin Spine",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "rovia-rapier",
+          "name": "Rovia Rapier",
+          "kind": "weapon",
+          "type": "rapier",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "reed-sabre",
+          "name": "Reed Sabre",
+          "kind": "weapon",
+          "type": "curved-sword",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "boat-hook-axe",
+          "name": "Boat-Hook Axe",
+          "kind": "weapon",
+          "type": "hand-axe",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "floodgate-mace",
+          "name": "Floodgate Mace",
+          "kind": "weapon",
+          "type": "mace",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "long-channel-spear",
+          "name": "Long-Channel Spear",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "shell-pick",
+          "name": "Shell Pick",
+          "kind": "weapon",
+          "type": "war-pick",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "quay-halberd",
+          "name": "Quay Halberd",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "hippocampus-glaive",
+          "name": "Hippocampus Glaive",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "reed-cap",
+          "name": "Reed Cap",
+          "kind": "armor",
+          "slot": "head",
+          "class": "leather",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "shell-lamellar",
+          "name": "Shell Lamellar",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "scale",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "canal-mail-sleeves",
+          "name": "Canal Mail Sleeves",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "mail",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "boatmans-leggings",
+          "name": "Boatman's Leggings",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "floodgate-buckler",
+          "name": "Floodgate Buckler",
+          "kind": "armor",
+          "slot": "shield",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "rovia-smith",
+          "zone": "rovia",
+          "kind": "smith"
+        },
+        {
+          "id": "rovia-armorer",
+          "zone": "rovia",
+          "kind": "armorer"
+        },
+        {
+          "id": "rovia-general",
+          "zone": "rovia",
+          "kind": "general"
+        },
+        {
+          "id": "rovia-apothecary",
+          "zone": "rovia",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "shells-for-the-quay",
+          "name": "Shells for the Quay",
+          "giver": "rovia",
+          "reward": "quay-halberd"
+        },
+        {
+          "id": "teeth-of-the-gate",
+          "name": "Teeth of the Gate",
+          "giver": "rovia",
+          "reward": null
+        },
+        {
+          "id": "venom-in-the-reeds",
+          "name": "Venom in the Reeds",
+          "giver": "rovia",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 5,
+      "name": "The Dry Ruins",
+      "environment": "old ruins and catacombs under dry hills",
+      "climate": "hot, dry and dusty",
+      "level": [
+        21,
+        27
+      ],
+      "zones": [
+        {
+          "id": "karluin",
+          "name": "Karluin",
+          "kind": "town",
+          "inn_price": 164
+        },
+        {
+          "id": "shiyaya",
+          "name": "Shiyaya",
+          "kind": "village",
+          "inn_price": 164
+        },
+        {
+          "id": "ash-hills",
+          "name": "Ash Hills",
+          "kind": "field"
+        },
+        {
+          "id": "broken-forum",
+          "name": "Broken Forum",
+          "kind": "ruin"
+        },
+        {
+          "id": "dry-wash",
+          "name": "Dry Wash",
+          "kind": "field"
+        },
+        {
+          "id": "grave-field",
+          "name": "Grave Field",
+          "kind": "ruin"
+        },
+        {
+          "id": "lower-catacombs",
+          "name": "Lower Catacombs",
+          "kind": "dungeon"
+        },
+        {
+          "id": "sealed-ossuary",
+          "name": "Sealed Ossuary",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "colossus-labyrinth",
+          "name": "Colossus Labyrinth",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "vacant-court",
+          "name": "Vacant Court",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "dust-skeleton",
+          "name": "Dust Skeleton",
+          "level": 21,
+          "role": "fodder",
+          "body": "humanoid",
+          "zones": [
+            "ash-hills",
+            "dry-wash"
+          ],
+          "drops": [
+            "grave-bone"
+          ]
+        },
+        {
+          "id": "grave-soldier",
+          "name": "Grave Soldier",
+          "level": 23,
+          "role": "guardian",
+          "body": "humanoid",
+          "zones": [
+            "ash-hills",
+            "dry-wash"
+          ],
+          "drops": [
+            "grave-bone",
+            "old-bronze-clasp"
+          ]
+        },
+        {
+          "id": "ossuary-hound",
+          "name": "Ossuary Hound",
+          "level": 22,
+          "role": "pack-hunter",
+          "body": "quadruped",
+          "zones": [
+            "ash-hills",
+            "dry-wash"
+          ],
+          "drops": [
+            "gargoyle-stone",
+            "grave-bone"
+          ]
+        },
+        {
+          "id": "stone-page",
+          "name": "Stone Page",
+          "level": 22,
+          "role": "bruiser",
+          "body": "humanoid",
+          "zones": [
+            "broken-forum",
+            "grave-field"
+          ],
+          "drops": [
+            "guardian-core",
+            "old-bronze-clasp"
+          ]
+        },
+        {
+          "id": "ruin-gargoyle",
+          "name": "Ruin Gargoyle",
+          "level": 24,
+          "role": "ambusher",
+          "body": "bird",
+          "zones": [
+            "broken-forum",
+            "grave-field"
+          ],
+          "drops": [
+            "old-bronze-clasp",
+            "scorpion-stinger"
+          ]
+        },
+        {
+          "id": "catacomb-guardian",
+          "name": "Catacomb Guardian",
+          "level": 26,
+          "role": "elite",
+          "body": "giant",
+          "zones": [
+            "broken-forum",
+            "grave-field"
+          ],
+          "drops": [
+            "old-bronze-clasp",
+            "reaver-buckle"
+          ]
+        },
+        {
+          "id": "ash-scorpion",
+          "name": "Ash Scorpion",
+          "level": 22,
+          "role": "ambusher",
+          "body": "insect",
+          "zones": [
+            "dry-wash",
+            "lower-catacombs"
+          ],
+          "drops": [
+            "gargoyle-stone"
+          ]
+        },
+        {
+          "id": "tomb-beetle",
+          "name": "Tomb Beetle",
+          "level": 21,
+          "role": "swarm",
+          "body": "insect",
+          "zones": [
+            "dry-wash",
+            "lower-catacombs"
+          ],
+          "drops": [
+            "gargoyle-stone"
+          ]
+        },
+        {
+          "id": "ruin-jackal",
+          "name": "Ruin Jackal",
+          "level": 23,
+          "role": "pack-hunter",
+          "body": "quadruped",
+          "zones": [
+            "dry-wash",
+            "lower-catacombs"
+          ],
+          "drops": [
+            "gargoyle-stone"
+          ]
+        },
+        {
+          "id": "dry-hill-reaver",
+          "name": "Dry-Hill Reaver",
+          "level": 24,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "grave-field",
+            "colossus-labyrinth"
+          ],
+          "drops": [
+            "guardian-core"
+          ]
+        },
+        {
+          "id": "reaver-champion",
+          "name": "Reaver Champion",
+          "level": 26,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "grave-field",
+            "colossus-labyrinth"
+          ],
+          "drops": [
+            "guardian-core"
+          ]
+        },
+        {
+          "id": "the-buried-centurion",
+          "name": "The Buried Centurion",
+          "level": 27,
+          "role": "field-boss",
+          "body": "giant",
+          "zones": [
+            "sealed-ossuary"
+          ],
+          "drops": [
+            "centurion-crested-helm",
+            "grave-bone"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "fuscus-the-vacant-colossus",
+        "name": "Fuscus The Vacant Colossus",
+        "body": "giant",
+        "room": "vacant-court",
+        "reward": "vacant-edge",
+        "breakable": [
+          {
+            "part": "left-arm",
+            "disables": [
+              "fuscus-headbutt"
+            ],
+            "drop": "fuscus-empty-mask"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "grave-bone",
+          "name": "Grave Bone",
+          "rarity": "common",
+          "from": [
+            "dust-skeleton"
+          ]
+        },
+        {
+          "id": "old-bronze-clasp",
+          "name": "Old Bronze Clasp",
+          "rarity": "common",
+          "from": [
+            "grave-soldier"
+          ]
+        },
+        {
+          "id": "gargoyle-stone",
+          "name": "Gargoyle Stone",
+          "rarity": "common",
+          "from": [
+            "ossuary-hound"
+          ]
+        },
+        {
+          "id": "guardian-core",
+          "name": "Guardian Core",
+          "rarity": "uncommon",
+          "from": [
+            "stone-page"
+          ]
+        },
+        {
+          "id": "scorpion-stinger",
+          "name": "Ash Scorpion Stinger",
+          "rarity": "uncommon",
+          "from": [
+            "ruin-gargoyle"
+          ]
+        },
+        {
+          "id": "reaver-buckle",
+          "name": "Reaver Buckle",
+          "rarity": "uncommon",
+          "from": [
+            "catacomb-guardian"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "dust-draught",
+          "name": "Dust Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "shock-salts",
+          "name": "Shock Salts",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "stoneguard-tonic",
+          "name": "Stoneguard Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "ossuary-tablet",
+          "name": "Ossuary Tablet",
+          "kind": "quest"
+        },
+        {
+          "id": "centurion-crested-helm",
+          "name": "Centurion Crested Helm",
+          "kind": "trophy"
+        },
+        {
+          "id": "fuscus-empty-mask",
+          "name": "Fuscus Empty Mask",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "karluin-pick",
+          "name": "Karluin Pick",
+          "kind": "weapon",
+          "type": "war-pick",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "grave-mace",
+          "name": "Grave Mace",
+          "kind": "weapon",
+          "type": "mace",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "reaver-sabre",
+          "name": "Reaver Sabre",
+          "kind": "weapon",
+          "type": "curved-sword",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "bronze-leaf-spear",
+          "name": "Bronze-Leaf Spear",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "catacomb-greatsword",
+          "name": "Catacomb Greatsword",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "ash-halberd",
+          "name": "Ash Halberd",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "ossuary-hammer",
+          "name": "Ossuary Hammer",
+          "kind": "weapon",
+          "type": "hammer",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "vacant-edge",
+          "name": "Vacant Edge",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "dust-veil",
+          "name": "Dust Veil",
+          "kind": "armor",
+          "slot": "head",
+          "class": "cloth",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "grave-mail",
+          "name": "Grave Mail",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "mail",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "stoneguard-vambraces",
+          "name": "Stoneguard Vambraces",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "reaver-greaves",
+          "name": "Reaver Greaves",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "mail",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "ossuary-shield",
+          "name": "Ossuary Shield",
+          "kind": "armor",
+          "slot": "shield",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "karluin-smith",
+          "zone": "karluin",
+          "kind": "smith"
+        },
+        {
+          "id": "karluin-armorer",
+          "zone": "karluin",
+          "kind": "armorer"
+        },
+        {
+          "id": "karluin-general",
+          "zone": "karluin",
+          "kind": "general"
+        },
+        {
+          "id": "karluin-apothecary",
+          "zone": "karluin",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "names-on-the-tablet",
+          "name": "Names on the Tablet",
+          "giver": "karluin",
+          "reward": "ossuary-hammer"
+        },
+        {
+          "id": "cores-for-the-masons",
+          "name": "Cores for the Masons",
+          "giver": "karluin",
+          "reward": null
+        },
+        {
+          "id": "sting-under-stone",
+          "name": "Sting Under Stone",
+          "giver": "karluin",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 6,
+      "name": "The Stone Canyons",
+      "environment": "stone canyons and quarries",
+      "climate": "hot by day, cold in shadow",
+      "level": [
+        25,
+        31
+      ],
+      "zones": [
+        {
+          "id": "stachion",
+          "name": "Stachion",
+          "kind": "town",
+          "inn_price": 262
+        },
+        {
+          "id": "gosukai",
+          "name": "Gosukai",
+          "kind": "village",
+          "inn_price": 262
+        },
+        {
+          "id": "sun-quarry",
+          "name": "Sun Quarry",
+          "kind": "mountain"
+        },
+        {
+          "id": "split-ravine",
+          "name": "Split Ravine",
+          "kind": "mountain"
+        },
+        {
+          "id": "red-canyon",
+          "name": "Red Canyon",
+          "kind": "mountain"
+        },
+        {
+          "id": "cliff-road",
+          "name": "Cliff Road",
+          "kind": "mountain"
+        },
+        {
+          "id": "mason-vault",
+          "name": "Mason Vault",
+          "kind": "dungeon"
+        },
+        {
+          "id": "gale-cleft",
+          "name": "Gale Cleft",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "pentagonal-labyrinth",
+          "name": "Pentagonal Labyrinth",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "cube-court",
+          "name": "Cube Court",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "quarry-lizard",
+          "name": "Quarry Lizard",
+          "level": 25,
+          "role": "skirmisher",
+          "body": "lizard",
+          "zones": [
+            "sun-quarry",
+            "red-canyon"
+          ],
+          "drops": [
+            "quarry-scale"
+          ]
+        },
+        {
+          "id": "redscale-lizard",
+          "name": "Redscale Lizard",
+          "level": 27,
+          "role": "bruiser",
+          "body": "lizard",
+          "zones": [
+            "sun-quarry",
+            "red-canyon"
+          ],
+          "drops": [
+            "quarry-scale",
+            "redscale-plate"
+          ]
+        },
+        {
+          "id": "stoneback-gecko",
+          "name": "Stoneback Gecko",
+          "level": 29,
+          "role": "guardian",
+          "body": "lizard",
+          "zones": [
+            "sun-quarry",
+            "red-canyon"
+          ],
+          "drops": [
+            "quarry-scale",
+            "vulture-quill"
+          ]
+        },
+        {
+          "id": "cliff-vulture",
+          "name": "Cliff Vulture",
+          "level": 26,
+          "role": "ambusher",
+          "body": "bird",
+          "zones": [
+            "split-ravine",
+            "cliff-road"
+          ],
+          "drops": [
+            "golem-chiselstone",
+            "redscale-plate"
+          ]
+        },
+        {
+          "id": "razor-kite",
+          "name": "Razor Kite",
+          "level": 28,
+          "role": "skirmisher",
+          "body": "bird",
+          "zones": [
+            "split-ravine",
+            "cliff-road"
+          ],
+          "drops": [
+            "redscale-plate",
+            "warden-joint-pin"
+          ]
+        },
+        {
+          "id": "quarry-golem",
+          "name": "Quarry Golem",
+          "level": 27,
+          "role": "bruiser",
+          "body": "giant",
+          "zones": [
+            "red-canyon",
+            "mason-vault"
+          ],
+          "drops": [
+            "scree-chitin",
+            "vulture-quill"
+          ]
+        },
+        {
+          "id": "chisel-golem",
+          "name": "Chisel Golem",
+          "level": 30,
+          "role": "elite",
+          "body": "giant",
+          "zones": [
+            "red-canyon",
+            "mason-vault"
+          ],
+          "drops": [
+            "vulture-quill"
+          ]
+        },
+        {
+          "id": "block-warden",
+          "name": "Block Warden",
+          "level": 30,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "red-canyon",
+            "mason-vault"
+          ],
+          "drops": [
+            "vulture-quill"
+          ]
+        },
+        {
+          "id": "scree-centipede",
+          "name": "Scree Centipede",
+          "level": 26,
+          "role": "swarm",
+          "body": "insect",
+          "zones": [
+            "cliff-road",
+            "pentagonal-labyrinth"
+          ],
+          "drops": [
+            "golem-chiselstone"
+          ]
+        },
+        {
+          "id": "canyon-bat",
+          "name": "Canyon Bat",
+          "level": 25,
+          "role": "swarm",
+          "body": "bat",
+          "zones": [
+            "cliff-road",
+            "pentagonal-labyrinth"
+          ],
+          "drops": [
+            "golem-chiselstone"
+          ]
+        },
+        {
+          "id": "stone-tick",
+          "name": "Stone Tick",
+          "level": 28,
+          "role": "ambusher",
+          "body": "insect",
+          "zones": [
+            "cliff-road",
+            "pentagonal-labyrinth"
+          ],
+          "drops": [
+            "golem-chiselstone"
+          ]
+        },
+        {
+          "id": "great-stoneback",
+          "name": "Great Stoneback",
+          "level": 31,
+          "role": "field-boss",
+          "body": "lizard",
+          "zones": [
+            "gale-cleft"
+          ],
+          "drops": [
+            "quarry-scale",
+            "stoneback-crown-scale"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "the-irrational-cube",
+        "name": "The Irrational Cube",
+        "body": "giant",
+        "room": "cube-court",
+        "reward": "right-angle-blade",
+        "breakable": [
+          {
+            "part": "left-arm",
+            "disables": [
+              "cube-floor-slam"
+            ],
+            "drop": "irrational-cornerstone"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "quarry-scale",
+          "name": "Quarry Scale",
+          "rarity": "common",
+          "from": [
+            "quarry-lizard"
+          ]
+        },
+        {
+          "id": "redscale-plate",
+          "name": "Redscale Plate",
+          "rarity": "common",
+          "from": [
+            "redscale-lizard"
+          ]
+        },
+        {
+          "id": "vulture-quill",
+          "name": "Cliff Vulture Quill",
+          "rarity": "common",
+          "from": [
+            "stoneback-gecko"
+          ]
+        },
+        {
+          "id": "golem-chiselstone",
+          "name": "Golem Chiselstone",
+          "rarity": "uncommon",
+          "from": [
+            "cliff-vulture"
+          ]
+        },
+        {
+          "id": "warden-joint-pin",
+          "name": "Warden Joint Pin",
+          "rarity": "uncommon",
+          "from": [
+            "razor-kite"
+          ]
+        },
+        {
+          "id": "scree-chitin",
+          "name": "Scree Chitin",
+          "rarity": "uncommon",
+          "from": [
+            "quarry-golem"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "quarry-draught",
+          "name": "Quarry Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "dust-eye-wash",
+          "name": "Dust Eye Wash",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "surefoot-tonic",
+          "name": "Surefoot Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "mason-mark",
+          "name": "Mason Mark",
+          "kind": "quest"
+        },
+        {
+          "id": "stoneback-crown-scale",
+          "name": "Stoneback Crown Scale",
+          "kind": "trophy"
+        },
+        {
+          "id": "irrational-cornerstone",
+          "name": "Irrational Cornerstone",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "stachion-war-pick",
+          "name": "Stachion War Pick",
+          "kind": "weapon",
+          "type": "war-pick",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "quarry-maul",
+          "name": "Quarry Maul",
+          "kind": "weapon",
+          "type": "hammer",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "redscale-sabre",
+          "name": "Redscale Sabre",
+          "kind": "weapon",
+          "type": "curved-sword",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "cliff-pike",
+          "name": "Cliff Pike",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "mason-staff",
+          "name": "Mason Staff",
+          "kind": "weapon",
+          "type": "staff",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "block-halberd",
+          "name": "Block Halberd",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "golem-splitter",
+          "name": "Golem Splitter",
+          "kind": "weapon",
+          "type": "greataxe",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "right-angle-blade",
+          "name": "Right-Angle Blade",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "quarry-helm",
+          "name": "Quarry Helm",
+          "kind": "armor",
+          "slot": "head",
+          "class": "plate",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "redscale-vest",
+          "name": "Redscale Vest",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "scale",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "mason-bracers",
+          "name": "Mason Bracers",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "cliffwalker-greaves",
+          "name": "Cliffwalker Greaves",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "block-ward-shield",
+          "name": "Block-Ward Shield",
+          "kind": "armor",
+          "slot": "shield",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "stachion-smith",
+          "zone": "stachion",
+          "kind": "smith"
+        },
+        {
+          "id": "stachion-armorer",
+          "zone": "stachion",
+          "kind": "armorer"
+        },
+        {
+          "id": "stachion-general",
+          "zone": "stachion",
+          "kind": "general"
+        },
+        {
+          "id": "stachion-apothecary",
+          "zone": "stachion",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "marks-of-the-masons",
+          "name": "Marks of the Masons",
+          "giver": "stachion",
+          "reward": "golem-splitter"
+        },
+        {
+          "id": "pins-from-the-wardens",
+          "name": "Pins from the Wardens",
+          "giver": "stachion",
+          "reward": null
+        },
+        {
+          "id": "quills-on-the-cliff",
+          "name": "Quills on the Cliff",
+          "giver": "stachion",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 7,
+      "name": "The Warm Coast",
+      "environment": "warm coast and river plain",
+      "climate": "hot, humid and salt-bright",
+      "level": [
+        29,
+        35
+      ],
+      "zones": [
+        {
+          "id": "rixio",
+          "name": "Rixio",
+          "kind": "town",
+          "inn_price": 419
+        },
+        {
+          "id": "volupta",
+          "name": "Volupta",
+          "kind": "town",
+          "inn_price": 419
+        },
+        {
+          "id": "river-levee",
+          "name": "River Levee",
+          "kind": "field"
+        },
+        {
+          "id": "salt-marsh",
+          "name": "Salt Marsh",
+          "kind": "swamp"
+        },
+        {
+          "id": "palm-shore",
+          "name": "Palm Shore",
+          "kind": "field"
+        },
+        {
+          "id": "red-dune-estuary",
+          "name": "Red-Dune Estuary",
+          "kind": "field"
+        },
+        {
+          "id": "tide-cave",
+          "name": "Tide Cave",
+          "kind": "cave"
+        },
+        {
+          "id": "smugglers-cove",
+          "name": "Smuggler's Cove",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "wyrm-labyrinth",
+          "name": "Wyrm Labyrinth",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "wyrm-crucible",
+          "name": "Wyrm Crucible",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "river-lizardman",
+          "name": "River Lizardman",
+          "level": 29,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "river-levee",
+            "palm-shore"
+          ],
+          "drops": [
+            "lizardman-scale"
+          ]
+        },
+        {
+          "id": "lizardman-spearman",
+          "name": "Lizardman Spearman",
+          "level": 31,
+          "role": "guardian",
+          "body": "humanoid",
+          "zones": [
+            "river-levee",
+            "palm-shore"
+          ],
+          "drops": [
+            "lizardman-scale",
+            "shieldbearer-rivet"
+          ]
+        },
+        {
+          "id": "lizardman-shieldbearer",
+          "name": "Lizardman Shieldbearer",
+          "level": 34,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "river-levee",
+            "palm-shore"
+          ],
+          "drops": [
+            "lizardman-scale",
+            "palm-ape-sinew"
+          ]
+        },
+        {
+          "id": "shore-jackal",
+          "name": "Shore Jackal",
+          "level": 29,
+          "role": "pack-hunter",
+          "body": "quadruped",
+          "zones": [
+            "salt-marsh",
+            "red-dune-estuary"
+          ],
+          "drops": [
+            "crocodile-tooth",
+            "shieldbearer-rivet"
+          ]
+        },
+        {
+          "id": "palm-ape",
+          "name": "Palm Ape",
+          "level": 31,
+          "role": "bruiser",
+          "body": "giant",
+          "zones": [
+            "salt-marsh",
+            "red-dune-estuary"
+          ],
+          "drops": [
+            "shieldbearer-rivet",
+            "tide-shell"
+          ]
+        },
+        {
+          "id": "surf-turtle",
+          "name": "Surf Turtle",
+          "level": 32,
+          "role": "guardian",
+          "body": "turtle",
+          "zones": [
+            "salt-marsh",
+            "red-dune-estuary"
+          ],
+          "drops": [
+            "red-dune-hide",
+            "shieldbearer-rivet"
+          ]
+        },
+        {
+          "id": "river-crocodile",
+          "name": "River Crocodile",
+          "level": 31,
+          "role": "ambusher",
+          "body": "lizard",
+          "zones": [
+            "palm-shore",
+            "tide-cave"
+          ],
+          "drops": [
+            "palm-ape-sinew"
+          ]
+        },
+        {
+          "id": "red-dune-monitor",
+          "name": "Red-Dune Monitor",
+          "level": 32,
+          "role": "skirmisher",
+          "body": "lizard",
+          "zones": [
+            "palm-shore",
+            "tide-cave"
+          ],
+          "drops": [
+            "palm-ape-sinew"
+          ]
+        },
+        {
+          "id": "mudjaw-crocodile",
+          "name": "Mudjaw Crocodile",
+          "level": 34,
+          "role": "elite",
+          "body": "lizard",
+          "zones": [
+            "palm-shore",
+            "tide-cave"
+          ],
+          "drops": [
+            "palm-ape-sinew"
+          ]
+        },
+        {
+          "id": "tide-crab",
+          "name": "Tide Crab",
+          "level": 30,
+          "role": "fodder",
+          "body": "turtle",
+          "zones": [
+            "red-dune-estuary",
+            "wyrm-labyrinth"
+          ],
+          "drops": [
+            "crocodile-tooth"
+          ]
+        },
+        {
+          "id": "razor-claw-crab",
+          "name": "Razor-Claw Crab",
+          "level": 33,
+          "role": "bruiser",
+          "body": "turtle",
+          "zones": [
+            "red-dune-estuary",
+            "wyrm-labyrinth"
+          ],
+          "drops": [
+            "crocodile-tooth"
+          ]
+        },
+        {
+          "id": "sunscale-crocodile",
+          "name": "Sunscale Crocodile",
+          "level": 35,
+          "role": "field-boss",
+          "body": "lizard",
+          "zones": [
+            "smugglers-cove"
+          ],
+          "drops": [
+            "palm-ape-sinew",
+            "sunscale-jawplate"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "aghiera-the-igneous-wyrm",
+        "name": "Aghiera The Igneous Wyrm",
+        "body": "bird",
+        "room": "wyrm-crucible",
+        "reward": "igneous-greatblade",
+        "breakable": [
+          {
+            "part": "left-wing",
+            "disables": [
+              "aghiera-tail-hammer"
+            ],
+            "drop": "aghiera-ember-scale"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "lizardman-scale",
+          "name": "Lizardman Scale",
+          "rarity": "common",
+          "from": [
+            "river-lizardman"
+          ]
+        },
+        {
+          "id": "shieldbearer-rivet",
+          "name": "Shieldbearer Rivet",
+          "rarity": "common",
+          "from": [
+            "lizardman-spearman"
+          ]
+        },
+        {
+          "id": "palm-ape-sinew",
+          "name": "Palm Ape Sinew",
+          "rarity": "common",
+          "from": [
+            "lizardman-shieldbearer"
+          ]
+        },
+        {
+          "id": "crocodile-tooth",
+          "name": "Crocodile Tooth",
+          "rarity": "uncommon",
+          "from": [
+            "shore-jackal"
+          ]
+        },
+        {
+          "id": "tide-shell",
+          "name": "Tide Shell",
+          "rarity": "uncommon",
+          "from": [
+            "palm-ape"
+          ]
+        },
+        {
+          "id": "red-dune-hide",
+          "name": "Red-Dune Hide",
+          "rarity": "uncommon",
+          "from": [
+            "surf-turtle"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "coast-draught",
+          "name": "Coast Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "salt-bite-salve",
+          "name": "Salt-Bite Salve",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "riverwind-tonic",
+          "name": "Riverwind Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "volupta-gaming-token",
+          "name": "Volupta Gaming Token",
+          "kind": "quest"
+        },
+        {
+          "id": "sunscale-jawplate",
+          "name": "Sunscale Jawplate",
+          "kind": "trophy"
+        },
+        {
+          "id": "aghiera-ember-scale",
+          "name": "Aghiera Ember Scale",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "rixio-sabre",
+          "name": "Rixio Sabre",
+          "kind": "weapon",
+          "type": "curved-sword",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "river-pike",
+          "name": "River Pike",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "volupta-rapier",
+          "name": "Volupta Rapier",
+          "kind": "weapon",
+          "type": "rapier",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "tide-mace",
+          "name": "Tide Mace",
+          "kind": "weapon",
+          "type": "mace",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "crocodile-pick",
+          "name": "Crocodile Pick",
+          "kind": "weapon",
+          "type": "war-pick",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "palmwood-staff",
+          "name": "Palmwood Staff",
+          "kind": "weapon",
+          "type": "staff",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "estuary-halberd",
+          "name": "Estuary Halberd",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "igneous-greatblade",
+          "name": "Igneous Greatblade",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "riverguard-helm",
+          "name": "Riverguard Helm",
+          "kind": "armor",
+          "slot": "head",
+          "class": "mail",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "lizard-scale-coat",
+          "name": "Lizard Scale Coat",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "scale",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "tide-bracers",
+          "name": "Tide Bracers",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "dune-greaves",
+          "name": "Dune Greaves",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "hide",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "sunscale-shield",
+          "name": "Sunscale Shield",
+          "kind": "armor",
+          "slot": "shield",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "rixio-smith",
+          "zone": "rixio",
+          "kind": "smith"
+        },
+        {
+          "id": "rixio-armorer",
+          "zone": "rixio",
+          "kind": "armorer"
+        },
+        {
+          "id": "rixio-general",
+          "zone": "rixio",
+          "kind": "general"
+        },
+        {
+          "id": "rixio-apothecary",
+          "zone": "rixio",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "tokens-on-the-water",
+          "name": "Tokens on the Water",
+          "giver": "rixio",
+          "reward": "estuary-halberd"
+        },
+        {
+          "id": "teeth-for-the-cutler",
+          "name": "Teeth for the Cutler",
+          "giver": "rixio",
+          "reward": null
+        },
+        {
+          "id": "rivets-from-the-riverguard",
+          "name": "Rivets from the Riverguard",
+          "giver": "rixio",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 8,
+      "name": "The Giant Trees",
+      "environment": "giant trees above a flooded forest floor",
+      "climate": "warm, wet and green",
+      "level": [
+        33,
+        39
+      ],
+      "zones": [
+        {
+          "id": "frieven",
+          "name": "Frieven",
+          "kind": "town",
+          "inn_price": 671
+        },
+        {
+          "id": "sluve",
+          "name": "Sluve",
+          "kind": "village",
+          "inn_price": 671
+        },
+        {
+          "id": "canopy-road",
+          "name": "Canopy Road",
+          "kind": "forest"
+        },
+        {
+          "id": "bridge-grove",
+          "name": "Bridge Grove",
+          "kind": "forest"
+        },
+        {
+          "id": "flooded-roots",
+          "name": "Flooded Roots",
+          "kind": "water"
+        },
+        {
+          "id": "resin-glade",
+          "name": "Resin Glade",
+          "kind": "forest"
+        },
+        {
+          "id": "hollow-trunk",
+          "name": "Hollow Trunk",
+          "kind": "dungeon"
+        },
+        {
+          "id": "high-nest",
+          "name": "High Nest",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "black-crown-tree",
+          "name": "Black Crown Tree",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "crown-heart",
+          "name": "Crown Heart",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "branch-ape",
+          "name": "Branch Ape",
+          "level": 33,
+          "role": "bruiser",
+          "body": "giant",
+          "zones": [
+            "canopy-road",
+            "flooded-roots"
+          ],
+          "drops": [
+            "ape-sinew"
+          ]
+        },
+        {
+          "id": "red-faced-ape",
+          "name": "Red-Faced Ape",
+          "level": 35,
+          "role": "skirmisher",
+          "body": "giant",
+          "zones": [
+            "canopy-road",
+            "flooded-roots"
+          ],
+          "drops": [
+            "ape-sinew",
+            "ironarm-knuckle"
+          ]
+        },
+        {
+          "id": "ironarm-ape",
+          "name": "Ironarm Ape",
+          "level": 38,
+          "role": "elite",
+          "body": "giant",
+          "zones": [
+            "canopy-road",
+            "flooded-roots"
+          ],
+          "drops": [
+            "ape-sinew",
+            "resin-shell"
+          ]
+        },
+        {
+          "id": "resin-beetle",
+          "name": "Resin Beetle",
+          "level": 34,
+          "role": "guardian",
+          "body": "insect",
+          "zones": [
+            "bridge-grove",
+            "resin-glade"
+          ],
+          "drops": [
+            "ironarm-knuckle",
+            "mantis-blade"
+          ]
+        },
+        {
+          "id": "saw-wing-cicada",
+          "name": "Saw-Wing Cicada",
+          "level": 35,
+          "role": "swarm",
+          "body": "insect",
+          "zones": [
+            "bridge-grove",
+            "resin-glade"
+          ],
+          "drops": [
+            "ironarm-knuckle",
+            "tree-serpent-scale"
+          ]
+        },
+        {
+          "id": "bridge-mantis",
+          "name": "Bridge Mantis",
+          "level": 38,
+          "role": "elite",
+          "body": "insect",
+          "zones": [
+            "bridge-grove",
+            "resin-glade"
+          ],
+          "drops": [
+            "canopy-feather",
+            "ironarm-knuckle"
+          ]
+        },
+        {
+          "id": "green-tree-serpent",
+          "name": "Green Tree Serpent",
+          "level": 34,
+          "role": "ambusher",
+          "body": "serpent",
+          "zones": [
+            "flooded-roots",
+            "hollow-trunk"
+          ],
+          "drops": [
+            "resin-shell"
+          ]
+        },
+        {
+          "id": "ringed-tree-serpent",
+          "name": "Ringed Tree Serpent",
+          "level": 36,
+          "role": "pack-hunter",
+          "body": "serpent",
+          "zones": [
+            "flooded-roots",
+            "hollow-trunk"
+          ],
+          "drops": [
+            "resin-shell"
+          ]
+        },
+        {
+          "id": "bark-viper",
+          "name": "Bark Viper",
+          "level": 37,
+          "role": "ambusher",
+          "body": "serpent",
+          "zones": [
+            "flooded-roots",
+            "hollow-trunk"
+          ],
+          "drops": [
+            "resin-shell"
+          ]
+        },
+        {
+          "id": "canopy-hornbill",
+          "name": "Canopy Hornbill",
+          "level": 33,
+          "role": "skirmisher",
+          "body": "bird",
+          "zones": [
+            "resin-glade",
+            "black-crown-tree"
+          ],
+          "drops": [
+            "mantis-blade"
+          ]
+        },
+        {
+          "id": "root-turtle",
+          "name": "Root Turtle",
+          "level": 36,
+          "role": "guardian",
+          "body": "turtle",
+          "zones": [
+            "resin-glade",
+            "black-crown-tree"
+          ],
+          "drops": [
+            "mantis-blade"
+          ]
+        },
+        {
+          "id": "silk-matron",
+          "name": "Silk Matron",
+          "level": 39,
+          "role": "field-boss",
+          "body": "spider",
+          "zones": [
+            "high-nest"
+          ],
+          "drops": [
+            "ironarm-knuckle",
+            "matron-silk-bundle"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "orun-the-canopy-king",
+        "name": "Orun The Canopy King",
+        "body": "giant",
+        "room": "crown-heart",
+        "reward": "canopy-kings-axe",
+        "breakable": [
+          {
+            "part": "left-arm",
+            "disables": [
+              "orun-bite-crush"
+            ],
+            "drop": "orun-crown-tooth"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "ape-sinew",
+          "name": "Ape Sinew",
+          "rarity": "common",
+          "from": [
+            "branch-ape"
+          ]
+        },
+        {
+          "id": "ironarm-knuckle",
+          "name": "Ironarm Knuckle",
+          "rarity": "common",
+          "from": [
+            "red-faced-ape"
+          ]
+        },
+        {
+          "id": "resin-shell",
+          "name": "Resin Shell",
+          "rarity": "common",
+          "from": [
+            "ironarm-ape"
+          ]
+        },
+        {
+          "id": "mantis-blade",
+          "name": "Mantis Blade",
+          "rarity": "uncommon",
+          "from": [
+            "resin-beetle"
+          ]
+        },
+        {
+          "id": "tree-serpent-scale",
+          "name": "Tree Serpent Scale",
+          "rarity": "uncommon",
+          "from": [
+            "saw-wing-cicada"
+          ]
+        },
+        {
+          "id": "canopy-feather",
+          "name": "Canopy Feather",
+          "rarity": "uncommon",
+          "from": [
+            "bridge-mantis"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "canopy-draught",
+          "name": "Canopy Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "venom-leaf-paste",
+          "name": "Venom-Leaf Paste",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "bridgewalker-tonic",
+          "name": "Bridgewalker Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "sluve-bridge-mark",
+          "name": "Sluve Bridge Mark",
+          "kind": "quest"
+        },
+        {
+          "id": "matron-silk-bundle",
+          "name": "Matron Silk Bundle",
+          "kind": "trophy"
+        },
+        {
+          "id": "orun-crown-tooth",
+          "name": "Orun Crown Tooth",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "frieven-fleuret",
+          "name": "Frieven Fleuret",
+          "kind": "weapon",
+          "type": "rapier",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "branch-sabre",
+          "name": "Branch Sabre",
+          "kind": "weapon",
+          "type": "curved-sword",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "resin-mace",
+          "name": "Resin Mace",
+          "kind": "weapon",
+          "type": "mace",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "mantis-pick",
+          "name": "Mantis Pick",
+          "kind": "weapon",
+          "type": "war-pick",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "canopy-spear",
+          "name": "Canopy Spear",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "ironarm-staff",
+          "name": "Ironarm Staff",
+          "kind": "weapon",
+          "type": "staff",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "crown-halberd",
+          "name": "Crown Halberd",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "canopy-kings-axe",
+          "name": "Canopy King's Axe",
+          "kind": "weapon",
+          "type": "greataxe",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "canopy-cap",
+          "name": "Canopy Cap",
+          "kind": "armor",
+          "slot": "head",
+          "class": "leather",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "resin-shell-vest",
+          "name": "Resin-Shell Vest",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "scale",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "ironarm-bracers",
+          "name": "Ironarm Bracers",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "hide",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "bridgewalker-greaves",
+          "name": "Bridgewalker Greaves",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "barkcloak",
+          "name": "Barkcloak",
+          "kind": "armor",
+          "slot": "cloak",
+          "class": "hide",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "frieven-smith",
+          "zone": "frieven",
+          "kind": "smith"
+        },
+        {
+          "id": "frieven-armorer",
+          "zone": "frieven",
+          "kind": "armorer"
+        },
+        {
+          "id": "frieven-general",
+          "zone": "frieven",
+          "kind": "general"
+        },
+        {
+          "id": "frieven-apothecary",
+          "zone": "frieven",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "marks-on-the-bridges",
+          "name": "Marks on the Bridges",
+          "giver": "frieven",
+          "reward": "crown-halberd"
+        },
+        {
+          "id": "blades-of-the-mantis",
+          "name": "Blades of the Mantis",
+          "giver": "frieven",
+          "reward": null
+        },
+        {
+          "id": "scales-in-the-canopy",
+          "name": "Scales in the Canopy",
+          "giver": "frieven",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 9,
+      "name": "The Black Highlands",
+      "environment": "black-rock highlands and a dark elf castle",
+      "climate": "cold, windy and overcast",
+      "level": [
+        37,
+        43
+      ],
+      "zones": [
+        {
+          "id": "karn",
+          "name": "Karn",
+          "kind": "town",
+          "inn_price": 1074
+        },
+        {
+          "id": "veld",
+          "name": "Veld",
+          "kind": "village",
+          "inn_price": 1074
+        },
+        {
+          "id": "black-moor",
+          "name": "Black Moor",
+          "kind": "field"
+        },
+        {
+          "id": "basalt-steps",
+          "name": "Basalt Steps",
+          "kind": "mountain"
+        },
+        {
+          "id": "hound-fields",
+          "name": "Hound Fields",
+          "kind": "field"
+        },
+        {
+          "id": "wyvern-crags",
+          "name": "Wyvern Crags",
+          "kind": "mountain"
+        },
+        {
+          "id": "old-watch-fort",
+          "name": "Old Watch Fort",
+          "kind": "dungeon"
+        },
+        {
+          "id": "queens-way",
+          "name": "Queen's Way",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "black-keep",
+          "name": "Black Keep",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "iron-audience",
+          "name": "Iron Audience",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "black-hound",
+          "name": "Black Hound",
+          "level": 37,
+          "role": "pack-hunter",
+          "body": "quadruped",
+          "zones": [
+            "black-moor",
+            "hound-fields"
+          ],
+          "drops": [
+            "black-hound-hide"
+          ]
+        },
+        {
+          "id": "iron-jaw-hound",
+          "name": "Iron-Jaw Hound",
+          "level": 39,
+          "role": "bruiser",
+          "body": "quadruped",
+          "zones": [
+            "black-moor",
+            "hound-fields"
+          ],
+          "drops": [
+            "black-hound-hide",
+            "iron-jaw-fang"
+          ]
+        },
+        {
+          "id": "castle-hound",
+          "name": "Castle Hound",
+          "level": 42,
+          "role": "elite",
+          "body": "quadruped",
+          "zones": [
+            "black-moor",
+            "hound-fields"
+          ],
+          "drops": [
+            "black-hound-hide",
+            "wyvern-membrane"
+          ]
+        },
+        {
+          "id": "crag-wyvern",
+          "name": "Crag Wyvern",
+          "level": 39,
+          "role": "ambusher",
+          "body": "bird",
+          "zones": [
+            "basalt-steps",
+            "wyvern-crags"
+          ],
+          "drops": [
+            "ash-wing-talon",
+            "iron-jaw-fang"
+          ]
+        },
+        {
+          "id": "ash-wing-wyvern",
+          "name": "Ash-Wing Wyvern",
+          "level": 41,
+          "role": "skirmisher",
+          "body": "bird",
+          "zones": [
+            "basalt-steps",
+            "wyvern-crags"
+          ],
+          "drops": [
+            "dark-elf-rivet",
+            "iron-jaw-fang"
+          ]
+        },
+        {
+          "id": "dark-elf-soldier",
+          "name": "Dark Elf Soldier",
+          "level": 38,
+          "role": "guardian",
+          "body": "humanoid",
+          "zones": [
+            "hound-fields",
+            "old-watch-fort"
+          ],
+          "drops": [
+            "basalt-horn",
+            "wyvern-membrane"
+          ]
+        },
+        {
+          "id": "dark-elf-lancer",
+          "name": "Dark Elf Lancer",
+          "level": 40,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "hound-fields",
+            "old-watch-fort"
+          ],
+          "drops": [
+            "wyvern-membrane"
+          ]
+        },
+        {
+          "id": "dark-elf-knight",
+          "name": "Dark Elf Knight",
+          "level": 42,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "hound-fields",
+            "old-watch-fort"
+          ],
+          "drops": [
+            "wyvern-membrane"
+          ]
+        },
+        {
+          "id": "basalt-ram",
+          "name": "Basalt Ram",
+          "level": 38,
+          "role": "bruiser",
+          "body": "ox",
+          "zones": [
+            "wyvern-crags",
+            "black-keep"
+          ],
+          "drops": [
+            "ash-wing-talon"
+          ]
+        },
+        {
+          "id": "blackrock-crawler",
+          "name": "Blackrock Crawler",
+          "level": 37,
+          "role": "swarm",
+          "body": "insect",
+          "zones": [
+            "wyvern-crags",
+            "black-keep"
+          ],
+          "drops": [
+            "ash-wing-talon"
+          ]
+        },
+        {
+          "id": "ridge-vulture",
+          "name": "Ridge Vulture",
+          "level": 40,
+          "role": "ambusher",
+          "body": "bird",
+          "zones": [
+            "wyvern-crags",
+            "black-keep"
+          ],
+          "drops": [
+            "ash-wing-talon"
+          ]
+        },
+        {
+          "id": "blackfang-wyvern",
+          "name": "Blackfang Wyvern",
+          "level": 43,
+          "role": "field-boss",
+          "body": "bird",
+          "zones": [
+            "queens-way"
+          ],
+          "drops": [
+            "blackfang-keelbone",
+            "iron-jaw-fang"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "varang-the-black-wyvern",
+        "name": "Varang The Black Wyvern",
+        "body": "bird",
+        "room": "iron-audience",
+        "reward": "wyvern-blackblade",
+        "breakable": [
+          {
+            "part": "left-wing",
+            "disables": [
+              "varang-crag-drop"
+            ],
+            "drop": "varang-wing-spur"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "black-hound-hide",
+          "name": "Black Hound Hide",
+          "rarity": "common",
+          "from": [
+            "black-hound"
+          ]
+        },
+        {
+          "id": "iron-jaw-fang",
+          "name": "Iron-Jaw Fang",
+          "rarity": "common",
+          "from": [
+            "iron-jaw-hound"
+          ]
+        },
+        {
+          "id": "wyvern-membrane",
+          "name": "Wyvern Membrane",
+          "rarity": "common",
+          "from": [
+            "castle-hound"
+          ]
+        },
+        {
+          "id": "ash-wing-talon",
+          "name": "Ash-Wing Talon",
+          "rarity": "uncommon",
+          "from": [
+            "crag-wyvern"
+          ]
+        },
+        {
+          "id": "dark-elf-rivet",
+          "name": "Dark Elf Rivet",
+          "rarity": "uncommon",
+          "from": [
+            "ash-wing-wyvern"
+          ]
+        },
+        {
+          "id": "basalt-horn",
+          "name": "Basalt Horn",
+          "rarity": "uncommon",
+          "from": [
+            "dark-elf-soldier"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "highland-draught-nine",
+          "name": "Blackland Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "wyvern-burn-salve",
+          "name": "Wyvern Burn Salve",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "ridge-tonic",
+          "name": "Ridge Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "queens-road-seal",
+          "name": "Queen's Road Seal",
+          "kind": "quest"
+        },
+        {
+          "id": "blackfang-keelbone",
+          "name": "Blackfang Keelbone",
+          "kind": "trophy"
+        },
+        {
+          "id": "varang-wing-spur",
+          "name": "Varang Wing Spur",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "karn-greatsword",
+          "name": "Karn Greatsword",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "blackland-pick",
+          "name": "Blackland Pick",
+          "kind": "weapon",
+          "type": "war-pick",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "dark-elf-rapier",
+          "name": "Dark Elf Rapier",
+          "kind": "weapon",
+          "type": "rapier",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "castle-halberd",
+          "name": "Castle Halberd",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "hound-mace",
+          "name": "Hound Mace",
+          "kind": "weapon",
+          "type": "mace",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "basalt-axe",
+          "name": "Basalt Axe",
+          "kind": "weapon",
+          "type": "greataxe",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "ridge-spear",
+          "name": "Ridge Spear",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "wyvern-blackblade",
+          "name": "Wyvern Blackblade",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "black-iron-coif",
+          "name": "Black-Iron Coif",
+          "kind": "armor",
+          "slot": "head",
+          "class": "mail",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "dark-elf-cuirass",
+          "name": "Dark Elf Cuirass",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "plate",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "ridge-vambraces",
+          "name": "Ridge Vambraces",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "houndskin-greaves",
+          "name": "Houndskin Greaves",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "hide",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "queens-road-cloak",
+          "name": "Queen's Road Cloak",
+          "kind": "armor",
+          "slot": "cloak",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "karn-smith",
+          "zone": "karn",
+          "kind": "smith"
+        },
+        {
+          "id": "karn-armorer",
+          "zone": "karn",
+          "kind": "armorer"
+        },
+        {
+          "id": "karn-general",
+          "zone": "karn",
+          "kind": "general"
+        },
+        {
+          "id": "karn-apothecary",
+          "zone": "karn",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "seals-on-the-old-road",
+          "name": "Seals on the Old Road",
+          "giver": "karn",
+          "reward": "ridge-spear"
+        },
+        {
+          "id": "talons-over-the-crags",
+          "name": "Talons over the Crags",
+          "giver": "karn",
+          "reward": null
+        },
+        {
+          "id": "rivets-from-the-knights",
+          "name": "Rivets from the Knights",
+          "giver": "karn",
+          "reward": null
+        }
+      ]
+    },
+    {
+      "floor": 10,
+      "name": "The Thousand Serpents",
+      "environment": "eastern hills and a serpent castle",
+      "climate": "cool, clear and breezy",
+      "level": [
+        41,
+        48
+      ],
+      "zones": [
+        {
+          "id": "sazanka",
+          "name": "Sazanka",
+          "kind": "town",
+          "inn_price": 1718
+        },
+        {
+          "id": "kuroe",
+          "name": "Kuroe",
+          "kind": "village",
+          "inn_price": 1718
+        },
+        {
+          "id": "bamboo-hills",
+          "name": "Bamboo Hills",
+          "kind": "forest"
+        },
+        {
+          "id": "stone-terraces",
+          "name": "Stone Terraces",
+          "kind": "field"
+        },
+        {
+          "id": "serpent-road",
+          "name": "Serpent Road",
+          "kind": "mountain"
+        },
+        {
+          "id": "red-gate-pass",
+          "name": "Red Gate Pass",
+          "kind": "mountain"
+        },
+        {
+          "id": "ronin-shrine",
+          "name": "Ronin Shrine",
+          "kind": "dungeon"
+        },
+        {
+          "id": "hidden-forge",
+          "name": "Hidden Forge",
+          "kind": "hidden",
+          "hidden": true
+        },
+        {
+          "id": "thousand-snake-castle",
+          "name": "Thousand Snake Castle",
+          "kind": "labyrinth"
+        },
+        {
+          "id": "serpent-banner-hall",
+          "name": "Serpent Banner Hall",
+          "kind": "boss-room"
+        }
+      ],
+      "monsters": [
+        {
+          "id": "green-scale-snakefolk",
+          "name": "Green-Scale Snakefolk",
+          "level": 41,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "bamboo-hills",
+            "serpent-road"
+          ],
+          "drops": [
+            "green-scale-plate"
+          ]
+        },
+        {
+          "id": "snakefolk-spearman",
+          "name": "Snakefolk Spearman",
+          "level": 43,
+          "role": "guardian",
+          "body": "humanoid",
+          "zones": [
+            "bamboo-hills",
+            "serpent-road"
+          ],
+          "drops": [
+            "green-scale-plate",
+            "white-coil-fang"
+          ]
+        },
+        {
+          "id": "white-coil-sentinel",
+          "name": "White-Coil Sentinel",
+          "level": 47,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "bamboo-hills",
+            "serpent-road"
+          ],
+          "drops": [
+            "castle-rivet",
+            "green-scale-plate"
+          ]
+        },
+        {
+          "id": "castle-ashigaru",
+          "name": "Castle Ashigaru",
+          "level": 42,
+          "role": "guardian",
+          "body": "humanoid",
+          "zones": [
+            "stone-terraces",
+            "red-gate-pass"
+          ],
+          "drops": [
+            "samurai-mask-shard",
+            "white-coil-fang"
+          ]
+        },
+        {
+          "id": "serpent-castle-duelist",
+          "name": "Serpent Castle Duelist",
+          "level": 45,
+          "role": "skirmisher",
+          "body": "humanoid",
+          "zones": [
+            "stone-terraces",
+            "red-gate-pass"
+          ],
+          "drops": [
+            "bamboo-viper-venom",
+            "white-coil-fang"
+          ]
+        },
+        {
+          "id": "iron-mask-samurai",
+          "name": "Iron-Mask Samurai",
+          "level": 47,
+          "role": "elite",
+          "body": "humanoid",
+          "zones": [
+            "stone-terraces",
+            "red-gate-pass"
+          ],
+          "drops": [
+            "razorback-tusk",
+            "white-coil-fang"
+          ]
+        },
+        {
+          "id": "bamboo-viper",
+          "name": "Bamboo Viper",
+          "level": 41,
+          "role": "ambusher",
+          "body": "serpent",
+          "zones": [
+            "serpent-road",
+            "ronin-shrine"
+          ],
+          "drops": [
+            "castle-rivet"
+          ]
+        },
+        {
+          "id": "red-ring-serpent",
+          "name": "Red-Ring Serpent",
+          "level": 44,
+          "role": "pack-hunter",
+          "body": "serpent",
+          "zones": [
+            "serpent-road",
+            "ronin-shrine"
+          ],
+          "drops": [
+            "castle-rivet"
+          ]
+        },
+        {
+          "id": "castle-constrictor",
+          "name": "Castle Constrictor",
+          "level": 46,
+          "role": "bruiser",
+          "body": "serpent",
+          "zones": [
+            "serpent-road",
+            "ronin-shrine"
+          ],
+          "drops": [
+            "castle-rivet"
+          ]
+        },
+        {
+          "id": "hill-boar",
+          "name": "Hill Boar",
+          "level": 42,
+          "role": "bruiser",
+          "body": "tusker",
+          "zones": [
+            "red-gate-pass",
+            "thousand-snake-castle"
+          ],
+          "drops": [
+            "samurai-mask-shard"
+          ]
+        },
+        {
+          "id": "razorback-boar",
+          "name": "Razorback Boar",
+          "level": 45,
+          "role": "bruiser",
+          "body": "tusker",
+          "zones": [
+            "red-gate-pass",
+            "thousand-snake-castle"
+          ],
+          "drops": [
+            "samurai-mask-shard"
+          ]
+        },
+        {
+          "id": "white-coil-general",
+          "name": "White-Coil General",
+          "level": 48,
+          "role": "field-boss",
+          "body": "humanoid",
+          "zones": [
+            "hidden-forge"
+          ],
+          "drops": [
+            "green-scale-plate",
+            "white-coil-crest"
+          ]
+        }
+      ],
+      "boss": {
+        "id": "kagachi-the-samurai-lord",
+        "name": "Kagachi The Samurai Lord",
+        "body": "humanoid",
+        "room": "serpent-banner-hall",
+        "reward": "kagachi-katana",
+        "breakable": [
+          {
+            "part": "right-arm",
+            "disables": [
+              "kagachi-hilt-crush"
+            ],
+            "drop": "kagachi-serpent-crest"
+          }
+        ]
+      },
+      "materials": [
+        {
+          "id": "green-scale-plate",
+          "name": "Green-Scale Plate",
+          "rarity": "common",
+          "from": [
+            "green-scale-snakefolk"
+          ]
+        },
+        {
+          "id": "white-coil-fang",
+          "name": "White-Coil Fang",
+          "rarity": "common",
+          "from": [
+            "snakefolk-spearman"
+          ]
+        },
+        {
+          "id": "castle-rivet",
+          "name": "Castle Rivet",
+          "rarity": "common",
+          "from": [
+            "white-coil-sentinel"
+          ]
+        },
+        {
+          "id": "samurai-mask-shard",
+          "name": "Samurai Mask Shard",
+          "rarity": "uncommon",
+          "from": [
+            "castle-ashigaru"
+          ]
+        },
+        {
+          "id": "bamboo-viper-venom",
+          "name": "Bamboo Viper Venom",
+          "rarity": "uncommon",
+          "from": [
+            "serpent-castle-duelist"
+          ]
+        },
+        {
+          "id": "razorback-tusk",
+          "name": "Razorback Tusk",
+          "rarity": "uncommon",
+          "from": [
+            "iron-mask-samurai"
+          ]
+        }
+      ],
+      "consumables": [
+        {
+          "id": "eastern-draught",
+          "name": "Eastern Draught",
+          "rarity": "common"
+        },
+        {
+          "id": "viper-antidote",
+          "name": "Viper Antidote",
+          "rarity": "uncommon"
+        },
+        {
+          "id": "steady-hand-tonic",
+          "name": "Steady-Hand Tonic",
+          "rarity": "uncommon"
+        }
+      ],
+      "other_items": [
+        {
+          "id": "forge-seal",
+          "name": "Hidden Forge Seal",
+          "kind": "quest"
+        },
+        {
+          "id": "white-coil-crest",
+          "name": "White-Coil Crest",
+          "kind": "trophy"
+        },
+        {
+          "id": "kagachi-serpent-crest",
+          "name": "Kagachi Serpent Crest",
+          "kind": "trophy"
+        }
+      ],
+      "gear": [
+        {
+          "id": "sazanka-rapier",
+          "name": "Sazanka Rapier",
+          "kind": "weapon",
+          "type": "rapier",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "kuroe-spear",
+          "name": "Kuroe Spear",
+          "kind": "weapon",
+          "type": "spear",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "serpent-guard-mace",
+          "name": "Serpent-Guard Mace",
+          "kind": "weapon",
+          "type": "mace",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "red-gate-halberd",
+          "name": "Red-Gate Halberd",
+          "kind": "weapon",
+          "type": "halberd",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "hidden-forge-katana",
+          "name": "Hidden Forge Katana",
+          "kind": "weapon",
+          "type": "katana",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "iron-mask-katana",
+          "name": "Iron-Mask Katana",
+          "kind": "weapon",
+          "type": "katana",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "white-coil-nodachi",
+          "name": "White-Coil Nodachi",
+          "kind": "weapon",
+          "type": "greatsword",
+          "rarity": "rare",
+          "source": "quest"
+        },
+        {
+          "id": "kagachi-katana",
+          "name": "Kagachi Katana",
+          "kind": "weapon",
+          "type": "katana",
+          "rarity": "epic",
+          "source": "boss-reward"
+        },
+        {
+          "id": "sazanka-headguard",
+          "name": "Sazanka Headguard",
+          "kind": "armor",
+          "slot": "head",
+          "class": "plate",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "serpent-scale-do",
+          "name": "Serpent Scale Do",
+          "kind": "armor",
+          "slot": "torso",
+          "class": "scale",
+          "rarity": "common",
+          "source": "shop"
+        },
+        {
+          "id": "castle-kote",
+          "name": "Castle Kote",
+          "kind": "armor",
+          "slot": "arms",
+          "class": "plate",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "hill-traveler-greaves",
+          "name": "Hill Traveler Greaves",
+          "kind": "armor",
+          "slot": "legs",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        },
+        {
+          "id": "white-coil-cloak",
+          "name": "White-Coil Cloak",
+          "kind": "armor",
+          "slot": "cloak",
+          "class": "leather",
+          "rarity": "uncommon",
+          "source": "shop"
+        }
+      ],
+      "vendors": [
+        {
+          "id": "sazanka-smith",
+          "zone": "sazanka",
+          "kind": "smith"
+        },
+        {
+          "id": "sazanka-armorer",
+          "zone": "sazanka",
+          "kind": "armorer"
+        },
+        {
+          "id": "sazanka-general",
+          "zone": "sazanka",
+          "kind": "general"
+        },
+        {
+          "id": "sazanka-apothecary",
+          "zone": "sazanka",
+          "kind": "apothecary"
+        }
+      ],
+      "quests": [
+        {
+          "id": "seal-of-the-hidden-forge",
+          "name": "Seal of the Hidden Forge",
+          "giver": "sazanka",
+          "reward": "white-coil-nodachi"
+        },
+        {
+          "id": "venom-under-bamboo",
+          "name": "Venom under Bamboo",
+          "giver": "sazanka",
+          "reward": null
+        },
+        {
+          "id": "fragments-of-the-mask",
+          "name": "Fragments of the Mask",
+          "giver": "sazanka",
+          "reward": null
+        }
+      ]
+    }
+  ]
+}

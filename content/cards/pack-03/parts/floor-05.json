@@ -1,0 +1,3239 @@
+{
+  "part": "floor-05",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 5,
+      "weather": [
+        {
+          "kind": "clear",
+          "weight": 430
+        },
+        {
+          "kind": "heat",
+          "weight": 300
+        },
+        {
+          "kind": "wind",
+          "weight": 180
+        },
+        {
+          "kind": "overcast",
+          "weight": 70
+        },
+        {
+          "kind": "rain",
+          "weight": 20
+        }
+      ],
+      "weather_note": "Dust settles into the old inscriptions by noon, and the little shade under a broken arch becomes worth crossing a street for.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "scorpion-amber-barb",
+        "reaver-thumb-guard",
+        "karluin-mason-s-square"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "grave-bone",
+      "floor": 5,
+      "stock": "bone",
+      "worth": 6
+    },
+    {
+      "card": "material",
+      "id": "old-bronze-clasp",
+      "floor": 5,
+      "stock": "metal",
+      "worth": 8
+    },
+    {
+      "card": "material",
+      "id": "gargoyle-stone",
+      "floor": 5,
+      "stock": "bone",
+      "worth": 7
+    },
+    {
+      "card": "material",
+      "id": "guardian-core",
+      "floor": 5,
+      "stock": "metal",
+      "worth": 18
+    },
+    {
+      "card": "material",
+      "id": "scorpion-stinger",
+      "floor": 5,
+      "stock": "bone",
+      "worth": 16
+    },
+    {
+      "card": "material",
+      "id": "reaver-buckle",
+      "floor": 5,
+      "stock": "metal",
+      "worth": 20
+    },
+    {
+      "card": "key",
+      "id": "fuscus-empty-mask",
+      "name": "Fuscus Empty Mask",
+      "floor": 5,
+      "rarity": "epic",
+      "describe": "The empty faceplate carried against the colossus's left arm is released whole when that arm is cut away, rather than smashed into rubble.",
+      "from": {
+        "how": "boss-part",
+        "id": "fuscus-the-vacant-colossus"
+      },
+      "harvest": {
+        "part": "left-arm",
+        "state": "severed"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-stonemason-greatblade",
+        "make-vacant-edge"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "centurion-crested-helm",
+      "name": "Centurion Crested Helm",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A complete crest channel survives only if the centurion's head remains uncrippled, denying the hunter the usual head-stunning opening.",
+      "from": {
+        "how": "boss-part",
+        "id": "the-buried-centurion"
+      },
+      "harvest": {
+        "part": "head",
+        "state": "intact"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-crest-channel-mace",
+        "make-linen-crest-hammer"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "scorpion-amber-barb",
+      "name": "Scorpion Amber Barb",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "The amber-coloured barb keeps its mounting root when the scorpion's working abdomen is left untouched by crippling blows.",
+      "from": {
+        "how": "drop",
+        "id": "ash-scorpion"
+      },
+      "harvest": {
+        "part": "abdomen",
+        "state": "intact"
+      },
+      "chance": 140,
+      "wanted_for": [
+        "make-amber-barb-pick"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "reaver-thumb-guard",
+      "name": "Reaver Thumb Guard",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A small bronze guard encloses the reaver's weapon thumb, and comes free with the hand before repeated strikes flatten its rim.",
+      "from": {
+        "how": "drop",
+        "id": "dry-hill-reaver"
+      },
+      "harvest": {
+        "part": "right-hand",
+        "state": "severed"
+      },
+      "chance": 100,
+      "wanted_for": [
+        "make-reaver-guard-sabre"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "stonemason-cheek-bone",
+      "name": "Stonemason Cheek Bone",
+      "floor": 5,
+      "rarity": "epic",
+      "describe": "The great cistern catfish has a flat cheek bone worn smooth by the old watercourse's dressed stone.",
+      "from": {
+        "how": "fish",
+        "id": "forum-cistern-mouth"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-stonemason-greatblade",
+        "make-vacant-edge"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "widow-spine-segment",
+      "name": "Widow Spine Segment",
+      "floor": 5,
+      "rarity": "epic",
+      "describe": "One pale vertebra from the hidden eel has a deep central bore that needs almost no further drilling.",
+      "from": {
+        "how": "fish",
+        "id": "ossuary-sump"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-linen-crest-hammer"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "ossuary-linen-roll",
+      "name": "Ossuary Linen Roll",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A tightly sealed roll holds linen that never touched the ossuary dust, its uncut width rare in the dry ruins.",
+      "from": {
+        "how": "chest",
+        "id": "ossuary-dry-coffer"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-ossuary-linen-veil",
+        "make-widow-bore-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "catacomb-bronze-eye",
+      "name": "Catacomb Bronze Eye",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "The pierced bronze eye from an old burial chest is thick on one side to take a sideways pull.",
+      "from": {
+        "how": "chest",
+        "id": "catacomb-eye-chest"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-bronze-eye-sleeves"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "karluin-mason-s-square",
+      "name": "Karluin Mason's Square",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A little bronze square with its point worn smooth is payment for supplying the mason's repair crew, not a thing his shop stocks.",
+      "from": {
+        "how": "quest",
+        "id": "food-for-the-stone-crew"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-mason-s-square-staff",
+        "make-ossuary-hammer"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "ruin-jackal-haunch",
+      "name": "Ruin Jackal Haunch",
+      "floor": 5,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "ruin-jackal"
+      },
+      "price": 33,
+      "raw_risk": "food-poisoned",
+      "describe": "Hard-running haunch comes with a tough outer membrane that is peeled away before the meat is diced."
+    },
+    {
+      "card": "ingredient",
+      "id": "ash-scorpion-meat",
+      "name": "Ash Scorpion Meat",
+      "floor": 5,
+      "rarity": "uncommon",
+      "group": "fish",
+      "from": {
+        "how": "drop",
+        "id": "ash-scorpion"
+      },
+      "price": 46,
+      "raw_risk": "food-poisoned",
+      "describe": "Small white portions lie inside the body casing, entirely separate from the bitter venom-bearing scraps."
+    },
+    {
+      "card": "ingredient",
+      "id": "tomb-beetle-grub",
+      "name": "Tomb Beetle Grub",
+      "floor": 5,
+      "rarity": "common",
+      "group": "fish",
+      "from": {
+        "how": "drop",
+        "id": "tomb-beetle"
+      },
+      "price": 20,
+      "raw_risk": "food-poisoned",
+      "describe": "A plump pale grub is found under the beetle's carried nesting shell and becomes nutty when toasted."
+    },
+    {
+      "card": "ingredient",
+      "id": "hill-lentils",
+      "name": "Hill Lentils",
+      "floor": 5,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "ash-hills"
+      },
+      "price": 20,
+      "raw_risk": null,
+      "describe": "Low dusty plants carry flat pods close to the ground, where a careful gatherer can miss them by looking too high."
+    },
+    {
+      "card": "ingredient",
+      "id": "wash-dates",
+      "name": "Wash Dates",
+      "floor": 5,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "dry-wash"
+      },
+      "price": 26,
+      "raw_risk": null,
+      "describe": "The dates hang in small dry bunches above the wash's last permanent seep."
+    },
+    {
+      "card": "ingredient",
+      "id": "ruin-fig",
+      "name": "Ruin Fig",
+      "floor": 5,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "broken-forum"
+      },
+      "price": 26,
+      "raw_risk": null,
+      "describe": "Fig roots have split the forum's old paving, leaving sweet fruit within reach from a fallen column."
+    },
+    {
+      "card": "ingredient",
+      "id": "grave-marjoram",
+      "name": "Grave Marjoram",
+      "floor": 5,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "grave-field"
+      },
+      "price": 20,
+      "raw_risk": null,
+      "describe": "Grey leaves grow in the lime-rich cracks between grave slabs and release their scent under a thumb."
+    },
+    {
+      "card": "ingredient",
+      "id": "wall-capers",
+      "name": "Wall Capers",
+      "floor": 5,
+      "rarity": "uncommon",
+      "group": "spice",
+      "from": {
+        "how": "forage",
+        "id": "broken-forum"
+      },
+      "price": 33,
+      "raw_risk": null,
+      "describe": "Unopened buds cling to a caper bush rooted high in a wall whose lower stones have vanished."
+    },
+    {
+      "card": "ingredient",
+      "id": "dry-shallot",
+      "name": "Dry Shallot",
+      "floor": 5,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "dry-wash"
+      },
+      "price": 13,
+      "raw_risk": null,
+      "describe": "The little bulbs sit deep beneath a papery neck, keeping their bite after the surface leaves wither."
+    },
+    {
+      "card": "ingredient",
+      "id": "date-paste-bait",
+      "name": "Date Paste Bait",
+      "floor": 5,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "karluin-general"
+      },
+      "price": 20,
+      "raw_risk": null,
+      "describe": "Crushed dates are stiffened into pellets for the cistern fish, with a clean portion kept for sweet pan bread."
+    },
+    {
+      "card": "ingredient",
+      "id": "lentil-dough-bait",
+      "name": "Lentil Dough Bait",
+      "floor": 5,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "karluin-general"
+      },
+      "price": 13,
+      "raw_risk": null,
+      "describe": "A coarse lentil dough withstands the small fish that would strip a softer hook paste."
+    },
+    {
+      "card": "ingredient",
+      "id": "sieved-lentil-meal",
+      "name": "Sieved Lentil Meal",
+      "floor": 5,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "quest",
+        "id": "the-fine-sieve"
+      },
+      "price": 39,
+      "raw_risk": null,
+      "describe": "The Karluin miller removes the dark skins before grinding, making a fine yellow meal reserved for favoured exchanges."
+    },
+    {
+      "card": "ingredient",
+      "id": "salted-mesa-goat",
+      "name": "Salted Mesa Goat",
+      "floor": 5,
+      "rarity": "uncommon",
+      "group": "red-meat",
+      "from": {
+        "how": "shop",
+        "id": "karluin-general"
+      },
+      "price": 66,
+      "raw_risk": "food-poisoned",
+      "describe": "Goat flank brought down the trade road from the second floor arrives tightly salted, a welcome change from jackal."
+    },
+    {
+      "card": "fish",
+      "id": "dust-minnow",
+      "name": "Dust Minnow",
+      "floor": 5,
+      "rarity": "poor",
+      "describe": "The minnow keeps to a thin clear band above the cistern's settled dust.",
+      "price": 7,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "blind-well-loach",
+      "name": "Blind Well Loach",
+      "floor": 5,
+      "rarity": "poor",
+      "describe": "Its eyes are pale pinpoints beneath the stone lip of the shallow well pool.",
+      "price": 7,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "sunscale-carp",
+      "name": "Sunscale Carp",
+      "floor": 5,
+      "rarity": "common",
+      "describe": "Copper scales brighten where the cistern shaft admits a square of midday light.",
+      "price": 46,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "clay-bream",
+      "name": "Clay Bream",
+      "floor": 5,
+      "rarity": "common",
+      "describe": "Fine red silt collects along the bream's lower fin and brushes off in the creel.",
+      "price": 39,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "well-barbel",
+      "name": "Well Barbel",
+      "floor": 5,
+      "rarity": "common",
+      "describe": "Short white feelers search the rubble dropped into the old wash well.",
+      "price": 46,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "stone-perch",
+      "name": "Stone Perch",
+      "floor": 5,
+      "rarity": "common",
+      "describe": "Broken dark bands match the alternating stone and shadow beneath the well edge.",
+      "price": 52,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "cistern-catfish",
+      "name": "Cistern Catfish",
+      "floor": 5,
+      "rarity": "uncommon",
+      "describe": "A flat head lets this catfish slide beneath the lowest surviving stone watercourse.",
+      "price": 157,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "longfin-well-loach",
+      "name": "Longfin Well Loach",
+      "floor": 5,
+      "rarity": "uncommon",
+      "describe": "Its long paired fins feel their way around a stone before the fish commits its body.",
+      "price": 144,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "bone-white-eel",
+      "name": "Bone White Eel",
+      "floor": 5,
+      "rarity": "uncommon",
+      "describe": "No dark stripe breaks the eel's colour in the lightless ossuary sump.",
+      "price": 197,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "oldhead-pike",
+      "name": "Oldhead Pike",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A pike from the cistern's cold bottom carries a squared old jaw and a scar across one gill cover.",
+      "price": 786,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "marbled-catfish",
+      "name": "Marbled Catfish",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "Brown islands mark the fish's pale skin, each outlined as sharply as a mosaic piece.",
+      "price": 852,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "the-stonemason",
+      "name": "The Stonemason",
+      "floor": 5,
+      "rarity": "epic",
+      "describe": "A massive catfish can rest its whole broad chin on the worn edge of a cistern step.",
+      "price": 5374,
+      "named": true,
+      "strength": 756,
+      "lore": "Searchers claim a fresh scrape on a dressed block means the Stonemason has moved another stone in the night."
+    },
+    {
+      "card": "fish",
+      "id": "the-widow",
+      "name": "The Widow",
+      "floor": 5,
+      "rarity": "epic",
+      "describe": "A long white eel has a dark ring around its head and no other mark from jaw to tail.",
+      "price": 5898,
+      "named": true,
+      "strength": 771,
+      "lore": "The ossuary water is said to rise by a finger's width when she uncoils beneath the lowest stair."
+    },
+    {
+      "card": "water",
+      "id": "forum-cistern-mouth",
+      "name": "Forum Cistern Mouth",
+      "floor": 5,
+      "zone": "broken-forum",
+      "hidden": false,
+      "describe": "A broken pavement shaft opens onto old stored water deep enough to remain cold beneath the hot forum.",
+      "stock_per_day": 120,
+      "named_fish": "the-stonemason",
+      "catch": [
+        {
+          "fish": "dust-minnow",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "sunscale-carp",
+          "weight": 300,
+          "min_proficiency": 140,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "clay-bream",
+          "weight": 230,
+          "min_proficiency": 160,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "cistern-catfish",
+          "weight": 150,
+          "min_proficiency": 310,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "oldhead-pike",
+          "weight": 39,
+          "min_proficiency": 560,
+          "hours": [
+            20,
+            23
+          ],
+          "weather": null,
+          "bait": "lentil-dough-bait"
+        },
+        {
+          "fish": "the-stonemason",
+          "weight": 1,
+          "min_proficiency": 870,
+          "hours": [
+            11,
+            13
+          ],
+          "weather": "clear",
+          "bait": "date-paste-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "wash-well-pool",
+      "name": "Wash Well Pool",
+      "floor": 5,
+      "zone": "dry-wash",
+      "hidden": false,
+      "describe": "The well has collapsed outward into a shallow pool, its remaining stone lip giving a low seat in the shade.",
+      "stock_per_day": 45,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "blind-well-loach",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "well-barbel",
+          "weight": 350,
+          "min_proficiency": 190,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "stone-perch",
+          "weight": 220,
+          "min_proficiency": 210,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "longfin-well-loach",
+          "weight": 130,
+          "min_proficiency": 370,
+          "hours": [
+            5,
+            9
+          ],
+          "weather": null,
+          "bait": "lentil-dough-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "ossuary-sump",
+      "name": "Ossuary Sump",
+      "floor": 5,
+      "zone": "sealed-ossuary",
+      "hidden": true,
+      "describe": "Behind the lowest sealed niche, a descending stair ends in clear black water rather than another burial room.",
+      "stock_per_day": 70,
+      "named_fish": "the-widow",
+      "catch": [
+        {
+          "fish": "cistern-catfish",
+          "weight": 400,
+          "min_proficiency": 310,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "bone-white-eel",
+          "weight": 420,
+          "min_proficiency": 440,
+          "hours": [
+            18,
+            23
+          ],
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "marbled-catfish",
+          "weight": 178,
+          "min_proficiency": 730,
+          "hours": null,
+          "weather": null,
+          "bait": "lentil-dough-bait"
+        },
+        {
+          "fish": "the-widow",
+          "weight": 2,
+          "min_proficiency": 950,
+          "hours": [
+            21,
+            23
+          ],
+          "weather": "overcast",
+          "bait": "date-paste-bait"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "jackal-and-caper-pot",
+      "name": "Jackal and Caper Pot",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Small jackal cubes simmer with capers until the sharp broth will soak into a heel of flatbread.",
+      "station": "kitchen",
+      "difficulty": 265,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "ruin-jackal-haunch",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wall-capers",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "dry-shallot",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 210,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "scorpion-with-fig-vinegar",
+      "name": "Scorpion with Fig Vinegar",
+      "floor": 5,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "The clean white meat is warmed briefly in oil, then dressed with a reduced fig-and-vinegar spoonful.",
+      "station": "kitchen",
+      "difficulty": 448,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "ash-scorpion-meat",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "ruin-fig",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 577,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "toasted-tomb-grubs",
+      "name": "Toasted Tomb Grubs",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "The grubs are stirred until their pale sides turn gold and the marjoram crumbles into the pan fat.",
+      "station": "campfire",
+      "difficulty": 271,
+      "minutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "tomb-beetle-grub",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "grave-marjoram",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 46,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "cistern-fish-flatbread",
+      "name": "Cistern Fish Flatbread",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Flaked carp and bream are spread across soft flatbread before a second brief baking fixes them in place.",
+      "station": "kitchen",
+      "difficulty": 274,
+      "minutes": 55,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "sunscale-carp",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "clay-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dry-shallot",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 203,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "well-fish-with-lentils",
+      "name": "Well Fish with Lentils",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Barbel and perch rest on a lentil bed that catches the juices without turning to paste.",
+      "station": "kitchen",
+      "difficulty": 242,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "well-barbel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "stone-perch",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "hill-lentils",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "grave-marjoram",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 223,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-three-depths-pot",
+      "name": "The Three Depths Pot",
+      "floor": 5,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Catfish, longfin loach and white eel represent three different dark waters in a pot lightened with a little traded cream.",
+      "station": "kitchen",
+      "difficulty": 425,
+      "minutes": 80,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "cistern-catfish",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "longfin-well-loach",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "bone-white-eel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "dry-shallot",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 786,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "pike-and-marble-under-salt",
+      "name": "Pike and Marble under Salt",
+      "floor": 5,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "The salt crust is cracked at the table, releasing two fish and the marjoram laid between their skins.",
+      "station": "kitchen",
+      "difficulty": 628,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "oldhead-pike",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "marbled-catfish",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "grave-marjoram",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 1245,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-cistern-feast",
+      "name": "The Cistern Feast",
+      "floor": 5,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "The Stonemason is cut into broad white portions; the Widow curls around a central dish of date-sweetened lentils.",
+      "station": "kitchen",
+      "difficulty": 791,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "the-stonemason",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "the-widow",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "hill-lentils",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "wash-dates",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 5505,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "shallot-and-well-broth",
+      "name": "Shallot and Well Broth",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "The little fish are strained out before the shallots soften, leaving an almost clear broth with a dry herb finish.",
+      "station": "campfire",
+      "difficulty": 254,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "dry-shallot",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "grave-marjoram",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "dust-minnow",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "blind-well-loach",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 39,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "fig-and-date-slab",
+      "name": "Fig and Date Slab",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Pressed fruit makes a thin sticky layer between two firm sheets of pastry that travel without a plate.",
+      "station": "kitchen",
+      "difficulty": 257,
+      "minutes": 60,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "wash-dates",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "ruin-fig",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 223,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "lentil-supper-curry",
+      "name": "Lentil Supper Curry",
+      "floor": 5,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "A player toasts lentil meal until brown and calls the resulting thick shallot sauce curry, despite its unfamiliar caper bite.",
+      "station": "kitchen",
+      "difficulty": 440,
+      "minutes": 80,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "sieved-lentil-meal",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "hill-lentils",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dry-shallot",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "wall-capers",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 623,
+      "home_food": "curry rice"
+    },
+    {
+      "card": "dish",
+      "id": "two-paste-griddle-bread",
+      "name": "Two-Paste Griddle Bread",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Sweet date paste is folded once through coarse lentil dough, leaving a dark seam in each hot wedge.",
+      "station": "kitchen",
+      "difficulty": 263,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "date-paste-bait",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "lentil-dough-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 46,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "karluin-goat-and-lentils",
+      "name": "Karluin Goat and Lentils",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Salted goat traded from the high pastures is soaked before it seasons a whole pot of local lentils.",
+      "station": "kitchen",
+      "difficulty": 266,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "salted-mesa-goat",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "hill-lentils",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "dry-shallot",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 249,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "shiyaya-thin-bread",
+      "name": "Shiyaya Thin Bread",
+      "floor": 5,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "The village baker stretches lentil bread so thin that marjoram leaves show through before it meets the oven wall.",
+      "station": "kitchen",
+      "difficulty": 269,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "sieved-lentil-meal",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "grave-marjoram",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 184,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "karluin-date-wine",
+      "name": "Karluin Date Wine",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "wine",
+      "strength": 400,
+      "heals": null,
+      "describe": "The tavern pours its date wine from a narrow-necked jar to leave the thick fruit sediment behind.",
+      "price": 262,
+      "station": "cellar",
+      "difficulty": 240,
+      "batch_days": 10,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "wash-dates",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "shiyaya-fig-water",
+      "name": "Shiyaya Fig Water",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Split figs steep overnight in cool water kept beneath the village's shaded bread counter.",
+      "price": 39,
+      "station": "kitchen",
+      "difficulty": 243,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "ruin-fig",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "lemons",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "dust-road-coffee",
+      "name": "Dust Road Coffee",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "One date is served beside bitter coffee, not dissolved in it, for travellers who want sweetness between sips.",
+      "price": 98,
+      "station": "kitchen",
+      "difficulty": 246,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "coffee-beans",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "wash-dates",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "dry-fig-spirit",
+      "name": "Dry Fig Spirit",
+      "floor": 5,
+      "rarity": "uncommon",
+      "kind": "spirit",
+      "strength": 800,
+      "heals": null,
+      "describe": "A small still draws a clear spirit from the fig ferment, kept in a short cask until its harsh first smell softens.",
+      "price": 459,
+      "station": "still",
+      "difficulty": 429,
+      "batch_days": 14,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "ruin-fig",
+          "group": null,
+          "qty": 5
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "marjoram-draught",
+      "name": "Marjoram Draught",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 759,
+      "describe": "Dust is washed from the marjoram before its leaves join the draught herbs in a covered pot.",
+      "price": 328,
+      "station": "kitchen",
+      "difficulty": 252,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "grave-marjoram",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-marjoram-draught",
+      "name": "Strong Marjoram Draught",
+      "floor": 5,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 1518,
+      "describe": "The concentrated cup leaves a warm herb smell on the cloth used to wipe its rim.",
+      "price": 655,
+      "station": "kitchen",
+      "difficulty": 435,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "grave-marjoram",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "cooled-lentil-water",
+      "name": "Cooled Lentil Water",
+      "floor": 5,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Clear water from the lentil pot is cooled and sharpened with lemon rather than thrown into the dry street.",
+      "price": 26,
+      "station": "kitchen",
+      "difficulty": 258,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "hill-lentils",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "lemons",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "karluin",
+      "tavern": "The Shaded Arch",
+      "describe": "The coolest table lies inside the surviving arch, where traded goat and local lentils are served with sediment-free date wine.",
+      "house_dish": "karluin-goat-and-lentils",
+      "house_drink": "karluin-date-wine",
+      "bathhouse_fee": 164,
+      "has_brewhouse": true,
+      "kitchen_fee": 39,
+      "market_day": 4,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "shiyaya",
+      "tavern": "The Thin Loaf",
+      "describe": "Bread is stretched against the oven wall in sight of the counter, and a fig-water jug waits beneath the shaded bench.",
+      "house_dish": "shiyaya-thin-bread",
+      "house_drink": "shiyaya-fig-water",
+      "bathhouse_fee": null,
+      "has_brewhouse": false,
+      "kitchen_fee": 26,
+      "market_day": 1,
+      "grocer_lacks": [
+        "cream"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "amber-barb-pick",
+      "name": "Amber Barb Pick",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A whole scorpion barb is bedded behind the iron point so its hard root supports the narrow striking face.",
+      "weapon": {
+        "type": "war-pick",
+        "power": 7,
+        "channel": "pierce",
+        "accuracy": -2,
+        "penetration": 265,
+        "durability": 150,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "reaver-guard-sabre",
+      "name": "Reaver Guard Sabre",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "The recovered thumb guard anchors an open half-basket without enclosing the entire sword hand.",
+      "weapon": {
+        "type": "curved-sword",
+        "power": 7,
+        "channel": "slash",
+        "accuracy": 3,
+        "penetration": 205,
+        "durability": 150,
+        "encumbrance": 4
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "ossuary-linen-veil",
+      "name": "Ossuary Linen Veil",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A folded strip of untouched linen hangs clear of the mouth, filtering dust without clinging to wet lips.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "cloth",
+        "protection": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 130
+      }
+    },
+    {
+      "card": "gear",
+      "id": "bronze-eye-sleeves",
+      "name": "Bronze Eye Sleeves",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "Offset bronze eyes carry the elbow ties on the outside, keeping their knots out of the joint crease.",
+      "weapon": null,
+      "armor": {
+        "slot": "arms",
+        "class": "leather",
+        "protection": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 1
+        },
+        "coverage": 800,
+        "encumbrance": 2,
+        "durability": 130
+      }
+    },
+    {
+      "card": "gear",
+      "id": "mason-s-square-staff",
+      "name": "Mason's Square Staff",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "A bronze square braces the lower joint where a staff is most often levered against stone.",
+      "weapon": {
+        "type": "staff",
+        "power": 7,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 205,
+        "durability": 150,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "crest-channel-mace",
+      "name": "Crest Channel Mace",
+      "floor": 5,
+      "rarity": "rare",
+      "describe": "The centurion's crest channel forms a rigid spine beneath three short striking flanges.",
+      "weapon": {
+        "type": "mace",
+        "power": 7,
+        "channel": "blunt",
+        "accuracy": -1,
+        "penetration": 205,
+        "durability": 150,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "stonemason-greatblade",
+      "name": "Stonemason Greatblade",
+      "floor": 5,
+      "rarity": "epic",
+      "describe": "A broad cheek-bone spacer separates two mask-metal guard plates, leaving room for both hands to change position.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 8,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 265,
+        "durability": 200,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "linen-crest-hammer",
+      "name": "Linen Crest Hammer",
+      "floor": 5,
+      "rarity": "epic",
+      "describe": "The centurion's crest channel holds the hammer socket over a bored vertebra from the Widow, with plain linen packed between bone and haft to soften the shock.",
+      "weapon": {
+        "type": "hammer",
+        "power": 8,
+        "channel": "blunt",
+        "accuracy": -2,
+        "penetration": 265,
+        "durability": 200,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "cistern-drop-rod",
+      "name": "Cistern Drop Rod",
+      "floor": 5,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "Its short straight tip lowers a baited line through a narrow shaft without scraping the stone mouth."
+    },
+    {
+      "card": "tool",
+      "id": "widow-bore-rod",
+      "name": "Widow Bore Rod",
+      "floor": 5,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 1,
+      "opens": [
+        "the-stonemason",
+        "the-widow"
+      ],
+      "describe": "Clean ossuary linen is wound wet around a narrow wooden joint and dried under tension, making a rod that still passes the cistern mouth."
+    },
+    {
+      "card": "furnishing",
+      "id": "karluin-shade-curtain",
+      "name": "Karluin Shade Curtain",
+      "floor": 5,
+      "kind": "curtains",
+      "comfort": 1,
+      "describe": "A pale outer layer faces the street while a darker inner one cuts the glare reflected from dusty paving."
+    },
+    {
+      "card": "furnishing",
+      "id": "shiyaya-bread-table",
+      "name": "Shiyaya Bread Table",
+      "floor": 5,
+      "kind": "table",
+      "comfort": 1,
+      "describe": "A removable smooth board covers the joints whenever thin dough is rolled across the table."
+    },
+    {
+      "card": "furnishing",
+      "id": "catacomb-bronze-lamp",
+      "name": "Catacomb Bronze Lamp",
+      "floor": 5,
+      "kind": "lamp",
+      "comfort": 1,
+      "describe": "A wide bronze foot keeps the small oil lamp steady on shelves cut unevenly into old stone."
+    },
+    {
+      "card": "recipe",
+      "id": "make-karluin-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "karluin-pick",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 84
+        },
+        {
+          "stock": "bone",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-grave-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "grave-mace",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 84
+        },
+        {
+          "stock": "bone",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-reaver-sabre",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "reaver-sabre",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 84
+        },
+        {
+          "stock": "bone",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bronze-leaf-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "bronze-leaf-spear",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 84
+        },
+        {
+          "stock": "bone",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-catacomb-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "catacomb-greatsword",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 84
+        },
+        {
+          "stock": "bone",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ash-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "ash-halberd",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 84
+        },
+        {
+          "stock": "bone",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-dust-veil",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "dust-veil",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 126
+        },
+        {
+          "stock": "hide",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-grave-mail",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "grave-mail",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 126
+        },
+        {
+          "stock": "hide",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-stoneguard-vambraces",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "stoneguard-vambraces",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 126
+        },
+        {
+          "stock": "hide",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-reaver-greaves",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "reaver-greaves",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 126
+        },
+        {
+          "stock": "hide",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ossuary-shield",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "ossuary-shield",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 126
+        },
+        {
+          "stock": "hide",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-amber-barb-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "amber-barb-pick",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 119
+        },
+        {
+          "stock": "bone",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "scorpion-amber-barb",
+          "qty": 1
+        }
+      ],
+      "book": "bronze-at-the-grip"
+    },
+    {
+      "card": "recipe",
+      "id": "make-reaver-guard-sabre",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "reaver-guard-sabre",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 119
+        },
+        {
+          "stock": "bone",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "reaver-thumb-guard",
+          "qty": 1
+        }
+      ],
+      "book": "bronze-at-the-grip"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ossuary-linen-veil",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "ossuary-linen-veil",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 168
+        },
+        {
+          "stock": "fibre",
+          "amount": 42
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "ossuary-linen-roll",
+          "qty": 1
+        }
+      ],
+      "book": "keeping-dust-outside"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bronze-eye-sleeves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "bronze-eye-sleeves",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 168
+        },
+        {
+          "stock": "fibre",
+          "amount": 42
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "catacomb-bronze-eye",
+          "qty": 1
+        }
+      ],
+      "book": "keeping-dust-outside"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mason-s-square-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "mason-s-square-staff",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 126
+        },
+        {
+          "stock": "fibre",
+          "amount": 21
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "karluin-mason-s-square",
+          "qty": 1
+        }
+      ],
+      "book": "down-the-cistern-mouth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-crest-channel-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "crest-channel-mace",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 119
+        },
+        {
+          "stock": "bone",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "centurion-crested-helm",
+          "qty": 1
+        }
+      ],
+      "book": "bronze-at-the-grip"
+    },
+    {
+      "card": "recipe",
+      "id": "make-stonemason-greatblade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "stonemason-greatblade",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 168
+        },
+        {
+          "stock": "bone",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "fuscus-empty-mask",
+          "qty": 1
+        },
+        {
+          "id": "stonemason-cheek-bone",
+          "qty": 1
+        }
+      ],
+      "book": "the-empty-court-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "make-linen-crest-hammer",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "linen-crest-hammer",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 168
+        },
+        {
+          "stock": "bone",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "centurion-crested-helm",
+          "qty": 1
+        },
+        {
+          "id": "widow-spine-segment",
+          "qty": 1
+        }
+      ],
+      "book": "the-empty-court-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cistern-drop-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "cistern-drop-rod",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 91
+        },
+        {
+          "stock": "fibre",
+          "amount": 21
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-widow-bore-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "widow-bore-rod",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 147
+        },
+        {
+          "stock": "fibre",
+          "amount": 21
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "ossuary-linen-roll",
+          "qty": 1
+        }
+      ],
+      "book": "down-the-cistern-mouth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-karluin-shade-curtain",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "karluin-shade-curtain",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 84
+        },
+        {
+          "stock": "hide",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-shiyaya-bread-table",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "shiyaya-bread-table",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 98
+        },
+        {
+          "stock": "fibre",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-catacomb-bronze-lamp",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "catacomb-bronze-lamp",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 98
+        },
+        {
+          "stock": "wood",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ossuary-hammer",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "ossuary-hammer",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 119
+        },
+        {
+          "stock": "bone",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "karluin-mason-s-square",
+          "qty": 1
+        }
+      ],
+      "book": "the-mason-s-heavy-hand"
+    },
+    {
+      "card": "recipe",
+      "id": "make-vacant-edge",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "vacant-edge",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 168
+        },
+        {
+          "stock": "bone",
+          "amount": 28
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "fuscus-empty-mask",
+          "qty": 1
+        },
+        {
+          "id": "stonemason-cheek-bone",
+          "qty": 1
+        }
+      ],
+      "book": "the-empty-court-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-ruins-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 35
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-ruins-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 420,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 42
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "tools-for-old-stone"
+    },
+    {
+      "card": "book",
+      "id": "tools-for-old-stone",
+      "title": "Tools for Old Stone",
+      "floor": 5,
+      "craft": "smithing",
+      "describe": "The compiler uses broken paving as a work surface and lists the imported wood and cloth that the ruins cannot supply.",
+      "teaches": [
+        "make-karluin-pick",
+        "make-grave-mace",
+        "make-reaver-sabre",
+        "make-bronze-leaf-spear",
+        "make-catacomb-greatsword",
+        "make-ash-halberd",
+        "make-dust-veil",
+        "make-grave-mail",
+        "make-stoneguard-vambraces",
+        "make-reaver-greaves",
+        "make-ossuary-shield",
+        "make-cistern-drop-rod",
+        "make-karluin-shade-curtain",
+        "make-shiyaya-bread-table",
+        "make-catacomb-bronze-lamp",
+        "shape-ruins-haft",
+        "fit-ruins-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karluin-general"
+      },
+      "copies": null,
+      "price": 655
+    },
+    {
+      "card": "book",
+      "id": "the-dry-kitchen",
+      "title": "The Dry Kitchen",
+      "floor": 5,
+      "craft": "cooking",
+      "describe": "A bread baker records how much soaking water can be saved for the next pot without carrying grit with it.",
+      "teaches": [
+        "jackal-and-caper-pot",
+        "scorpion-with-fig-vinegar",
+        "toasted-tomb-grubs",
+        "cistern-fish-flatbread",
+        "well-fish-with-lentils",
+        "the-three-depths-pot",
+        "pike-and-marble-under-salt",
+        "the-cistern-feast",
+        "shallot-and-well-broth",
+        "fig-and-date-slab",
+        "lentil-supper-curry",
+        "two-paste-griddle-bread",
+        "karluin-goat-and-lentils",
+        "shiyaya-thin-bread"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karluin-general"
+      },
+      "copies": null,
+      "price": 393
+    },
+    {
+      "card": "book",
+      "id": "wine-beneath-the-paving",
+      "title": "Wine beneath the Paving",
+      "floor": 5,
+      "craft": "mixing",
+      "describe": "The cellar notes compare hot street jars with casks lowered into shaded stone rooms.",
+      "teaches": [
+        "karluin-date-wine",
+        "shiyaya-fig-water",
+        "dust-road-coffee",
+        "dry-fig-spirit",
+        "marjoram-draught",
+        "strong-marjoram-draught",
+        "cooled-lentil-water"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karluin-general"
+      },
+      "copies": null,
+      "price": 459
+    },
+    {
+      "card": "book",
+      "id": "the-mason-s-heavy-hand",
+      "title": "The Mason's Heavy Hand",
+      "floor": 5,
+      "craft": "smithing",
+      "describe": "The Ossuary Hammer is drawn beside the ordinary square used to keep its striking face true.",
+      "teaches": [
+        "make-ossuary-hammer"
+      ],
+      "facts": [],
+      "min_proficiency": 560,
+      "source": {
+        "how": "quest",
+        "id": "square-faces"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "bronze-at-the-grip",
+      "title": "Bronze at the Grip",
+      "floor": 5,
+      "craft": "smithing",
+      "describe": "Old guards, crest channels and one preserved barb are treated as fittings to be measured, not trophies to display.",
+      "teaches": [
+        "make-amber-barb-pick",
+        "make-reaver-guard-sabre",
+        "make-crest-channel-mace"
+      ],
+      "facts": [],
+      "min_proficiency": 560,
+      "source": {
+        "how": "chest",
+        "id": "lower-catacomb-tool-chest"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "keeping-dust-outside",
+      "title": "Keeping Dust outside",
+      "floor": 5,
+      "craft": "tailoring",
+      "describe": "A veil pattern shares a page with sleeve ties whose knots are deliberately kept clear of bending arms.",
+      "teaches": [
+        "make-ossuary-linen-veil",
+        "make-bronze-eye-sleeves"
+      ],
+      "facts": [],
+      "min_proficiency": 560,
+      "source": {
+        "how": "chest",
+        "id": "labyrinth-linen-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "down-the-cistern-mouth",
+      "title": "Down the Cistern Mouth",
+      "floor": 5,
+      "craft": "carpentry",
+      "describe": "Viewed from the cistern mouth, the drawing shows exactly how much linen binding a lowered rod joint can carry without jamming.",
+      "teaches": [
+        "make-mason-s-square-staff",
+        "make-widow-bore-rod"
+      ],
+      "facts": [],
+      "min_proficiency": 560,
+      "source": {
+        "how": "chest",
+        "id": "cistern-sounder-s-box"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-empty-court-forge",
+      "title": "The Empty Court Forge",
+      "floor": 5,
+      "craft": "smithing",
+      "describe": "One thin bronze-covered volume lies beneath the fallen faceplate rack in the Vacant Court after Fuscus is defeated.",
+      "teaches": [
+        "make-stonemason-greatblade",
+        "make-linen-crest-hammer",
+        "make-vacant-edge"
+      ],
+      "facts": [],
+      "min_proficiency": 720,
+      "source": {
+        "how": "boss-part",
+        "id": "fuscus-the-vacant-colossus"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "water-under-karluin",
+      "title": "Water under Karluin",
+      "floor": 5,
+      "craft": null,
+      "describe": "A searcher's soundings trace three separate waters instead of assuming every old well reaches the same cistern.",
+      "teaches": [],
+      "facts": [
+        "Forum Cistern Mouth is entered from the Broken Forum.",
+        "The Stonemason takes date paste in clear weather between hours 11 and 13.",
+        "Oldhead pike takes lentil dough between hours 20 and 23.",
+        "Wash Well Pool begins a fresh day with forty-five catches.",
+        "Longfin well loach takes lentil dough there between hours 5 and 9.",
+        "The Ossuary Sump is hidden inside the Sealed Ossuary.",
+        "The Widow takes date paste between hours 21 and 23 in overcast weather.",
+        "The Widow Bore Rod holds both named fish of the ruins.",
+        "The listed ruins drops supply bone and metal stocks; wood, hide and fibre are obtained through trade.",
+        "Salted Mesa Goat in Karluin is an import from the second floor, not a local creature drop."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karluin-general"
+      },
+      "copies": null,
+      "price": 262
+    },
+    {
+      "card": "chest",
+      "id": "lower-catacomb-tool-chest",
+      "floor": 5,
+      "zone": "lower-catacombs",
+      "describe": "The tool chest is concealed under a stone lid left leaning against its own empty niche.",
+      "searching_min": 400,
+      "loot": {
+        "book": "bronze-at-the-grip",
+        "key": null,
+        "gear": null,
+        "col": 524
+      }
+    },
+    {
+      "card": "chest",
+      "id": "labyrinth-linen-case",
+      "floor": 5,
+      "zone": "colossus-labyrinth",
+      "describe": "A shallow linen case sits behind a plaster repair that follows an older crack in the wall.",
+      "searching_min": 570,
+      "loot": {
+        "book": "keeping-dust-outside",
+        "key": null,
+        "gear": null,
+        "col": 983
+      }
+    },
+    {
+      "card": "chest",
+      "id": "cistern-sounder-s-box",
+      "floor": 5,
+      "zone": "lower-catacombs",
+      "describe": "A line measurer's box rests above the water stain, inside a drain whose outer opening has collapsed.",
+      "searching_min": 660,
+      "loot": {
+        "book": "down-the-cistern-mouth",
+        "key": null,
+        "gear": null,
+        "col": 1442
+      }
+    },
+    {
+      "card": "chest",
+      "id": "ossuary-dry-coffer",
+      "floor": 5,
+      "zone": "sealed-ossuary",
+      "describe": "The linen coffer stands on little bronze feet inside a sealed side recess, untouched by the dust outside.",
+      "searching_min": 880,
+      "loot": {
+        "book": null,
+        "key": "ossuary-linen-roll",
+        "gear": null,
+        "col": 1901
+      }
+    },
+    {
+      "card": "chest",
+      "id": "catacomb-eye-chest",
+      "floor": 5,
+      "zone": "lower-catacombs",
+      "describe": "The chest's bronze eye fitting lies beneath a false tray filled with deliberately worthless stone chips.",
+      "searching_min": 760,
+      "loot": {
+        "book": null,
+        "key": "catacomb-bronze-eye",
+        "gear": null,
+        "col": 2359
+      }
+    },
+    {
+      "card": "chest",
+      "id": "colossus-spare-pattern-chest",
+      "floor": 5,
+      "zone": "colossus-labyrinth",
+      "describe": "A copied metalworking folio was packed flat beneath a stack of replacement crest channels.",
+      "searching_min": 610,
+      "loot": {
+        "book": "bronze-at-the-grip",
+        "key": null,
+        "gear": null,
+        "col": 2818
+      }
+    },
+    {
+      "card": "chest",
+      "id": "the-buried-pay-box",
+      "floor": 5,
+      "zone": "colossus-labyrinth",
+      "describe": "A narrow pay box is hidden in the hollow back of a fallen stone seat, reachable only after moving behind it.",
+      "searching_min": 910,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "amber-barb-pick",
+        "col": 3277
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-cool-niche",
+      "name": "The Cool Niche",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "let-room",
+      "rent_weekly": 52,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "An old wall niche has been widened just enough for a pallet and a curtain.",
+      "drawback": "The space has no window, and its cool stone feels clammy even on hot days."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-fig-courtyard-room",
+      "name": "The Fig Courtyard Room",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 1901,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "garden"
+      ],
+      "furnish_slots": 4,
+      "describe": "A low room opens onto a fig rooted in the courtyard's broken paving.",
+      "drawback": "Fallen fruit attracts insects unless it is gathered every evening."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bread-oven-loft",
+      "name": "The Bread Oven Loft",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "let-room",
+      "rent_weekly": 1245,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 3,
+      "describe": "The baker lets the loft with access to the oven after the village's thin bread is finished.",
+      "drawback": "Stored heat makes the upper room uncomfortable on still afternoons."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-cistern-bath-room",
+      "name": "The Cistern Bath Room",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 2818,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A private stone-lined tub is supplied from the household cistern rather than the crowded street well.",
+      "drawback": "The water must be warmed in carried pots, and the room offers little daylight."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-inscription-room",
+      "name": "The Inscription Room",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 1704,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "The window frames an old inscribed wall across the lane, its letters clear in low morning light.",
+      "drawback": "Dust from the lane gathers in every carved letter and on the tenant's sill."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-caper-landing",
+      "name": "The Caper Landing",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "let-room",
+      "rent_weekly": 1114,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "A shaded cupboard on the landing keeps jars cool against the buried half of the house.",
+      "drawback": "The outer stair has no roof and becomes slippery during the rare rain."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-cloth-mender-s-room",
+      "name": "The Cloth Mender's Room",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "let-room",
+      "rent_weekly": 2228,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room includes a loom fixed firmly into old stone sockets beneath a high opening.",
+      "drawback": "Replacement thread is imported and cannot be counted on at the nearest stall."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bronze-court",
+      "name": "The Bronze Court",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "lease",
+      "rent_weekly": 9830,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A small forge opens onto a court wide enough to dress long blades without blocking the shop door.",
+      "drawback": "Fuel must be carried in from the road because the court has no useful local wood supply."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-date-cellar-house",
+      "name": "The Date Cellar House",
+      "floor": 5,
+      "zone": "shiyaya",
+      "rung": "lease",
+      "rent_weekly": 9175,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "still"
+      ],
+      "furnish_slots": 6,
+      "describe": "The lower rooms were built for fruit jars and keep their cool beneath a thick paved roof.",
+      "drawback": "The cellar stair is steep enough that full casks require two people and a rope."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-broken-arch-house",
+      "name": "The Broken Arch House",
+      "floor": 5,
+      "zone": "karluin",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 589824,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "garden",
+        "view",
+        "larder"
+      ],
+      "furnish_slots": 8,
+      "describe": "A habitable house has been fitted into three standing bays of an old arcade around a private court.",
+      "drawback": "The fourth bay remains open to the weather and must be swept after every dusty wind."
+    },
+    {
+      "card": "vista",
+      "id": "the-forum-shadow-line",
+      "name": "The Forum Shadow Line",
+      "floor": 5,
+      "zone": "broken-forum",
+      "describe": "The surviving columns cast a complete colonnade of shadows across paving where their neighbours no longer stand.",
+      "best_at": "late afternoon"
+    },
+    {
+      "card": "vista",
+      "id": "the-last-wet-stone",
+      "name": "The Last Wet Stone",
+      "floor": 5,
+      "zone": "dry-wash",
+      "describe": "At the wash's seep, one dark stone holds enough water to reflect a sky otherwise absent from the ground.",
+      "best_at": "dawn"
+    },
+    {
+      "card": "errand",
+      "id": "square-faces",
+      "name": "Square Faces",
+      "floor": 5,
+      "giver": "karluin",
+      "summary": "The mason needs bronze and hard core stock for a repair bench; he teaches the Ossuary Hammer to the person who supplies it.",
+      "needs": [
+        {
+          "id": "old-bronze-clasp",
+          "qty": 5
+        },
+        {
+          "id": "guardian-core",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": "the-mason-s-heavy-hand",
+        "ingredient": null,
+        "key": null,
+        "col": 229
+      }
+    },
+    {
+      "card": "errand",
+      "id": "food-for-the-stone-crew",
+      "name": "Food for the Stone Crew",
+      "floor": 5,
+      "giver": "karluin",
+      "summary": "The crew rebuilding a cistern stair has worked through its food; their mason offers his small spare square for a proper supper.",
+      "needs": [
+        {
+          "id": "hill-lentils",
+          "qty": 5
+        },
+        {
+          "id": "dry-shallot",
+          "qty": 4
+        },
+        {
+          "id": "salted-mesa-goat",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "karluin-mason-s-square",
+        "col": 328
+      }
+    },
+    {
+      "card": "errand",
+      "id": "the-fine-sieve",
+      "name": "The Fine Sieve",
+      "floor": 5,
+      "giver": "shiyaya",
+      "summary": "Bring clean lentils and flour for the miller's household, and receive the skinless lentil meal he keeps behind the counter.",
+      "needs": [
+        {
+          "id": "hill-lentils",
+          "qty": 6
+        },
+        {
+          "id": "flour",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "sieved-lentil-meal",
+        "key": null,
+        "col": 131
+      }
+    }
+  ]
+}

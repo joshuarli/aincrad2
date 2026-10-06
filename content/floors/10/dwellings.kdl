@@ -1,0 +1,131 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 10 that can be lived in.
+
+dwelling "The Bamboo Eaves Cot" {
+    location "Kuroe"
+    rung "let-room"
+    rent-weekly 550
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A covered space beneath deep bamboo eaves holds a cot behind a plain reed screen."
+    drawback "The screen stops sight better than cold air, and rain splashes in when the wind turns."
+}
+
+dwelling "The Low Table Room" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 20616
+    beds 2
+    comfort 3
+    feature "kitchen"
+    furnish-slots 4
+    describe "The room has a broad clean floor and use of a kitchen whose shelves are all within reach while seated."
+    drawback "Tall tenants must duck under the lintel every time they carry a tray through."
+}
+
+dwelling "The Persimmon Landing" {
+    location "Kuroe"
+    rung "let-room"
+    rent-weekly 15118
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "Softening persimmons can be stored on the landing's high shelves without taking room beside the bed."
+    drawback "The household passes through to inspect the fruit each morning."
+}
+
+dwelling "The Cedar Bath Room" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 30924
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A deep wooden bath and a separate dry changing corner occupy the quiet rear of the house."
+    drawback "The water is carried from the lower well, so a full bath requires an unhurried evening."
+}
+
+dwelling "The Terrace View Room" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 22677
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "The window looks over successive terrace waterlines instead of the busy street below."
+    drawback "Dawn reflections brighten the ceiling long before the occupants may wish to wake."
+}
+
+dwelling "The Fitter's Spare Nook" {
+    location "Kuroe"
+    rung "let-room"
+    rent-weekly 19241
+    beds 1
+    comfort 3
+    feature "bench"
+    furnish-slots 3
+    describe "A narrow fitting bench has a smooth edge polished by years of checking small joints with a fingertip."
+    drawback "Long work must project into the passage and be cleared whenever the household uses it."
+}
+
+dwelling "The Coverlet Loft" {
+    location "Sazanka"
+    rung "let-room"
+    rent-weekly 24739
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A small loom faces an airing rail where separate bedding layers can hang without touching the floor."
+    drawback "The rail and loom compete for the best light when both are in use."
+}
+
+dwelling "The Copper Gate Smithy" {
+    location "Sazanka"
+    rung "lease"
+    rent-weekly 127131
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "The forge opens onto a little forecourt where finished fittings can be shown without inviting customers into the hot work area."
+    drawback "The shop is far enough from the main market that customers usually arrive by appointment or recommendation."
+}
+
+dwelling "The Bean Cellar House" {
+    location "Kuroe"
+    rung "lease"
+    rent-weekly 109951
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "Covered fermenting jars occupy a cool cellar beneath a kitchen designed around a wide washing shelf."
+    drawback "The household must keep strong-smelling ferments separate from bedding stored above the cellar stair."
+}
+
+dwelling "The Terrace Edge House" {
+    location "Sazanka"
+    rung "deed"
+    price 8108898
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "garden"
+    feature "view"
+    feature "bench"
+    furnish-slots 8
+    describe "A long veranda overlooks the terrace edge, with a bath at one end and a sheltered fitting bench at the other."
+    drawback "The veranda is also the route between rooms, so winter wind enters every ordinary household journey."
+}

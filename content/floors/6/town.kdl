@@ -1,0 +1,190 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 6: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "6" {
+    weather "clear" 430
+    weather "wind" 230
+    weather "heat" 170
+    weather "overcast" 120
+    weather "rain" 50
+    weather-note "Sun burns the open quarry faces while the narrow ravines hold a cold strip of shade even at midday."
+    scarce "wood"
+    tempering-key "Redscale Tail Collar"
+    tempering-key "Kite Wing Spar"
+    tempering-key "Stachion Gauge Plate"
+}
+
+town "Stachion" {
+    tavern "The Split Stone"
+    describe "Workers leave dusty outer wraps at the door before sitting down to split chickpeas and a measured cup of cumin ale."
+    house-dish "Stachion Split Pea Supper"
+    house-drink "Stachion Cumin Ale"
+    bathhouse-fee 273
+    brewhouse #true
+    kitchen-fee 63
+    market-day 4
+}
+
+town "Gosukai" {
+    tavern "The Cool Wall"
+    describe "The melon cup comes from the shaded cellar, while the curd bowl arrives warm enough to fog the spoon laid across it."
+    house-dish "Gosukai Melon Curd"
+    house-drink "Gosukai Melon Cup"
+    kitchen-fee 42
+    grocer-lacks "Cream"
+}
+
+vista "The Moving Sun Line" {
+    location "Split Ravine"
+    describe "A bright line descends the opposite wall while the stone underfoot remains cold enough to chill a hand."
+    best-at "noon"
+}
+
+vista "The Abandoned Cut" {
+    location "Sun Quarry"
+    describe "From the upper lip, the flooded steps make the quarry look deeper than the dry cut beside it."
+    best-at "clear"
+}
+
+errand "an-edge-for-the-measuring-crew" {
+    title "An Edge for the Measuring Crew"
+    giver "Stachion"
+    summary "Bring pins and hard stock for the crew's damaged straightedges, and the foreman copies his Golem Splitter instructions."
+    needs "Warden Joint Pin" 4
+    needs "Golem Chiselstone" 5
+    reward-book "A Splitter Kept Square"
+    reward-col 367
+}
+
+errand "the-spare-gauge" {
+    title "The Spare Gauge"
+    giver "Stachion"
+    summary "A proper chickpea-and-loin supper keeps the stone crew working through a repair; their foreman pays with the spare gauge plate."
+    needs "Canyon Chickpeas" 5
+    needs "Quarry Lizard Loin" 3
+    reward-key "Stachion Gauge Plate"
+    reward-col 524
+}
+
+errand "fruit-above-the-road" {
+    title "Fruit above the Road"
+    giver "Gosukai"
+    summary "The household cook needs cliff apricots and sugar before the ripe fruit falls onto the road; she trades a jar of her reserved preserve."
+    needs "Cliff Apricot" 6
+    needs "Sugar" 2
+    reward-ingredient "Gosukai Apricot Preserve"
+    reward-col 210
+}
+
+vendor "stachion-tavern" {
+    location "Stachion"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Stachion Split Pea Supper" price=398
+    stock "Stachion Cumin Ale" price=157
+}
+
+vendor "stachion-grocer" {
+    location "Stachion"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "gosukai-tavern" {
+    location "Gosukai"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Gosukai Melon Curd" price=357
+    stock "Gosukai Melon Cup" price=73
+}
+
+vendor "gosukai-grocer" {
+    location "Gosukai"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "stachion-general" {
+    stock "Chickpea Bait Paste" price=31
+    stock "The Quarry Bench" price=1049
+    stock "Supper in the Shade" price=629
+    stock "The Cool Side of the Wall" price=734
+    stock "Pools below the Sun Line" price=419
+}

@@ -1,0 +1,746 @@
+// Imported from content cards.
+// What is made on floor 2: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Highland Hide" {
+        stock "hide"
+        worth 2
+    }
+
+    material "Ox Horn" {
+        stock "bone"
+        worth 3
+    }
+
+    material "Windwasp Wing" {
+        stock "fibre"
+        worth 2
+    }
+
+    material "Hornet Venom Sac" {
+        stock "hide"
+        worth 5
+    }
+
+    material "Taurus Iron Ring" {
+        stock "metal"
+        worth 6
+    }
+
+    material "Redstone Core" {
+        stock "metal"
+        worth 5
+    }
+
+    key "Asterius King Horn" {
+        describe "The horn-shaped brace on Asterius's left arm comes away once that arm is broken; a king brought down with the arm still sound leaves only common scrap."
+        from how="boss-part" id="Asterius The Taurus King"
+        harvest part="left-arm" state="broken"
+        chance 1000
+    }
+
+    key "Bullbous Horn" {
+        describe "The matched sweep from Bullbous retains a broad collar at its base, but cutting it demands standing inside the charge."
+        from how="drop" id="Bullbous Bow"
+        harvest part="horns" state="severed"
+        chance 200
+    }
+
+    item "Uncracked Ox Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Uncracked Ox Horn" {
+        describe "A complete ox horn with no white stress line near the base; leaving both horns serviceable makes the last approach dangerous."
+        from how="drop" id="Trembling Ox"
+        harvest part="horns" state="intact"
+        chance 120
+    }
+
+    item "Storm Hornet Wing Rib" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Storm Hornet Wing Rib" {
+        describe "A single long rib must be cut free while the hornet is moving, before a crushed wing folds and snaps it."
+        from how="drop" id="Storm Hornet"
+        harvest part="right-wing" state="severed"
+        chance 90
+    }
+
+    item "Broadback Gill Bar" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Broadback Gill Bar" {
+        describe "The heavy gill bar of Broadback has two flat surfaces like a carefully planed wooden brace."
+        from how="fish" id="The Wind Tarn"
+        chance 1000
+    }
+
+    item "Copper Bell Otolith" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Copper Bell Otolith" {
+        describe "A small ear stone from Copper Bell carries a rust-coloured ring that is visible without polishing."
+        from how="fish" id="Bullbous Stone Basin"
+        chance 1000
+    }
+
+    item "Redstone Cooper Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Redstone Cooper Pin" {
+        describe "A tapered pin sealed in the hidden herders' store is hard enough to set a hoop without flattening at the tip."
+        from how="chest" id="bullbous-grain-chest"
+        chance 1000
+    }
+
+    item "Lapis Rivet Die" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lapis Rivet Die" {
+        describe "The old die has a shallow square recess that gives each rivet head four clean shoulders."
+        from how="chest" id="lapis-die-coffer"
+        chance 1000
+    }
+
+    item "Herd Ledger Seal" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Herd Ledger Seal" {
+        describe "The Taran herdsman releases an unused horn seal when his winter tally is complete; its uncut face is valuable stock."
+        from how="quest" id="seal-for-the-winter-herd"
+        chance 1000
+    }
+
+    item "Horn Ferrule Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 46
+        per-plus 4
+        max-plus 10
+        durability 114
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-ferrule-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Horn Ferrule Spear" qty=1
+        difficulty 500
+        minutes 270
+        fuel "metal" 34
+        fuel "bone" 8
+        part "haft" 1
+        part "grip" 1
+        key "Uncracked Ox Horn" 1
+        in-book "Horn at the Socket"
+    }
+
+    item "Wing Rib Fleuret" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 46
+        per-plus 4
+        max-plus 10
+        durability 114
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-rib-fleuret" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Wing Rib Fleuret" qty=1
+        difficulty 500
+        minutes 270
+        fuel "metal" 34
+        fuel "bone" 8
+        part "haft" 1
+        part "grip" 1
+        key "Storm Hornet Wing Rib" 1
+        in-book "Horn at the Socket"
+    }
+
+    item "Cooper's Cap" {
+        rarity "rare"
+        kind "armor"
+        defense 9
+        durability 100
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cooper-s-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Cooper's Cap" qty=1
+        difficulty 500
+        minutes 270
+        fuel "hide" 48
+        fuel "fibre" 12
+        part "fittings" 1
+        key "Redstone Cooper Pin" 1
+        in-book "Four Corners in Leather"
+    }
+
+    item "Square Rivet Jerkin" {
+        rarity "rare"
+        kind "armor"
+        defense 9
+        durability 100
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-square-rivet-jerkin" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Square Rivet Jerkin" qty=1
+        difficulty 500
+        minutes 270
+        fuel "hide" 48
+        fuel "fibre" 12
+        part "fittings" 1
+        key "Lapis Rivet Die" 1
+        in-book "Four Corners in Leather"
+    }
+
+    item "Seal Head Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 46
+        per-plus 4
+        max-plus 10
+        durability 114
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-seal-head-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Seal Head Staff" qty=1
+        difficulty 500
+        minutes 270
+        fuel "wood" 36
+        fuel "fibre" 6
+        part "fittings" 1
+        key "Herd Ledger Seal" 1
+        in-book "The Balanced Butt"
+    }
+
+    item "Bullbous Hook Axe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 46
+        per-plus 4
+        max-plus 10
+        durability 114
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bullbous-hook-axe" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Bullbous Hook Axe" qty=1
+        difficulty 500
+        minutes 270
+        fuel "metal" 34
+        fuel "bone" 8
+        part "haft" 1
+        part "grip" 1
+        key "Bullbous Horn" 1
+        in-book "Horn at the Socket"
+    }
+
+    item "Broadback War Pick" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 54
+        per-plus 4
+        max-plus 12
+        durability 164
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-broadback-war-pick" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Broadback War Pick" qty=1
+        difficulty 660
+        minutes 480
+        fuel "metal" 48
+        fuel "bone" 8
+        part "haft" 1
+        part "grip" 1
+        key "Asterius King Horn" 1
+        key "Broadback Gill Bar" 1
+        in-book "At the Taurus Throne"
+    }
+
+    item "Herd King Greataxe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 54
+        per-plus 4
+        max-plus 12
+        durability 164
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-herd-king-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Herd King Greataxe" qty=1
+        difficulty 660
+        minutes 480
+        fuel "metal" 48
+        fuel "bone" 8
+        part "haft" 1
+        part "grip" 1
+        key "Bullbous Horn" 1
+        key "Copper Bell Otolith" 1
+        in-book "At the Taurus Throne"
+    }
+
+    item "Pasture Switch Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pasture Switch Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "A low, stiff tip casts beneath the mesa wind, though its plain joint cannot survive either legendary fish."
+    }
+
+    recipe "make-pasture-switch-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pasture Switch Rod" qty=1
+        difficulty 300
+        minutes 160
+        fuel "wood" 26
+        fuel "fibre" 6
+        part "fittings" 1
+        in-book "A Staff for the Shelf Road"
+    }
+
+    item "Copper Ring Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Copper Ring Rod" {
+        kind "rod"
+        grade-shift 1
+        opens "Broadback"
+        opens "Copper Bell"
+        describe "A redstone cooper pin fixes the long lower joint against twisting in mesa gusts; a heavy butt cup steadies the bottom hand during a deep run."
+    }
+
+    recipe "make-copper-ring-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Copper Ring Rod" qty=1
+        difficulty 500
+        minutes 270
+        fuel "wood" 42
+        fuel "fibre" 6
+        part "fittings" 1
+        key "Redstone Cooper Pin" 1
+        in-book "The Balanced Butt"
+    }
+
+    item "Urbus Cream Cupboard" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Urbus Cream Cupboard" {
+        kind "shelf"
+        comfort 1
+        describe "Deep lipped shelves take covered dairy bowls without letting them creep forward on a windy upper floor."
+    }
+
+    recipe "make-urbus-cream-cupboard" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Urbus Cream Cupboard" qty=1
+        difficulty 300
+        minutes 160
+        fuel "wood" 28
+        fuel "fibre" 4
+        part "fittings" 1
+        in-book "A Staff for the Shelf Road"
+    }
+
+    item "Taran Hide Rug" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Taran Hide Rug" {
+        kind "rug"
+        comfort 2
+        describe "Two highland hides meet down the middle, leaving a warm sleeping strip wider than a single narrow bed."
+    }
+
+    recipe "make-taran-hide-rug" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Taran Hide Rug" qty=1
+        difficulty 300
+        minutes 160
+        fuel "fibre" 24
+        fuel "hide" 8
+        part "fittings" 1
+        in-book "Four Corners in Leather"
+    }
+
+    item "Mesa Window Bench" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Mesa Window Bench" {
+        kind "chairs"
+        comfort 1
+        describe "The seat narrows at one end to fit a window cut into the thick lip of a mesa house."
+    }
+
+    recipe "make-mesa-window-bench" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Mesa Window Bench" qty=1
+        difficulty 300
+        minutes 160
+        fuel "wood" 28
+        fuel "fibre" 4
+        part "fittings" 1
+        in-book "A Staff for the Shelf Road"
+    }
+
+    recipe "make-mesa-fleuret" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Mesa Fleuret" qty=1
+        difficulty 120
+        minutes 110
+        fuel "metal" 24
+        fuel "bone" 4
+        part "grip" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-wind-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Wind Hook" qty=1
+        difficulty 120
+        minutes 110
+        fuel "metal" 24
+        fuel "bone" 4
+        part "haft" 1
+        part "grip" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-herdsman-mace" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Herdsman Mace" qty=1
+        difficulty 120
+        minutes 110
+        fuel "metal" 24
+        fuel "bone" 4
+        part "haft" 1
+        part "grip" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-redstone-spear" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Redstone Spear" qty=1
+        difficulty 120
+        minutes 110
+        fuel "metal" 24
+        fuel "bone" 4
+        part "haft" 1
+        part "grip" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-ur-broadblade" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Ur Broadblade" qty=1
+        difficulty 300
+        minutes 160
+        fuel "metal" 24
+        fuel "bone" 4
+        part "grip" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-taurus-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Taurus Pick" qty=1
+        difficulty 300
+        minutes 160
+        fuel "metal" 24
+        fuel "bone" 4
+        part "haft" 1
+        part "grip" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-windward-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Windward Cap" qty=1
+        difficulty 120
+        minutes 110
+        fuel "hide" 28
+        fuel "fibre" 12
+        part "fittings" 1
+        in-book "Four Corners in Leather"
+    }
+
+    recipe "make-highland-jerkin" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Highland Jerkin" qty=1
+        difficulty 120
+        minutes 110
+        fuel "hide" 28
+        fuel "fibre" 12
+        part "fittings" 1
+        in-book "Four Corners in Leather"
+    }
+
+    recipe "make-taurus-mail-sleeves" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Taurus Mail Sleeves" qty=1
+        difficulty 300
+        minutes 160
+        fuel "metal" 36
+        fuel "hide" 4
+        part "fittings" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-redstone-greaves" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Redstone Greaves" qty=1
+        difficulty 300
+        minutes 160
+        fuel "metal" 36
+        fuel "hide" 4
+        part "fittings" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-mesa-guard" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Mesa Guard" qty=1
+        difficulty 300
+        minutes 160
+        fuel "metal" 36
+        fuel "hide" 4
+        part "fittings" 1
+        in-book "The Herdsman's Workshop"
+    }
+
+    recipe "make-gale-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Gale Staff" qty=1
+        difficulty 500
+        minutes 270
+        fuel "wood" 36
+        fuel "fibre" 6
+        part "fittings" 1
+        key "Herd Ledger Seal" 1
+        in-book "A Staff for the Shelf Road"
+    }
+
+    recipe "make-kingbreaker-axe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Kingbreaker Axe" qty=1
+        difficulty 660
+        minutes 480
+        fuel "metal" 48
+        fuel "bone" 8
+        part "haft" 1
+        part "grip" 1
+        key "Asterius King Horn" 1
+        key "Broadback Gill Bar" 1
+        in-book "At the Taurus Throne"
+    }
+
+    recipe "shape-mesa-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 300
+        minutes 50
+        fuel "wood" 10
+        part "fittings" 1
+        in-book "A Staff for the Shelf Road"
+    }
+
+    recipe "fit-mesa-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 300
+        minutes 60
+        fuel "metal" 12
+        in-book "The Herdsman's Workshop"
+    }
+}
+
+battle {
+    equipment "horn-ferrule-spear" slot="main-hand" integrity=114 encumbrance=5 tags="able-to-parry" mirrors-item="Horn Ferrule Spear" {
+        weapon family="spear" power=17 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "wing-rib-fleuret" slot="main-hand" integrity=114 encumbrance=2 tags="able-to-parry" mirrors-item="Wing Rib Fleuret" {
+        weapon family="rapier" power=15 channel="pierce" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cooper-s-cap" slot="head" integrity=100 encumbrance=2 mirrors-item="Cooper's Cap" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    equipment "square-rivet-jerkin" slot="torso" integrity=100 encumbrance=2 mirrors-item="Square Rivet Jerkin" {
+        armor layer=1 {
+            covers "torso" 950
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    equipment "seal-head-staff" slot="main-hand" integrity=114 encumbrance=3 tags="able-to-parry" mirrors-item="Seal Head Staff" {
+        weapon family="staff" power=19 channel="blunt" penetration=130 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "bullbous-hook-axe" slot="main-hand" integrity=114 encumbrance=3 tags="able-to-parry" mirrors-item="Bullbous Hook Axe" {
+        weapon family="hand-axe" power=17 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "broadback-war-pick" slot="main-hand" integrity=164 encumbrance=5 tags="able-to-parry" mirrors-item="Broadback War Pick" {
+        weapon family="war-pick" power=19 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "herd-king-greataxe" slot="main-hand" integrity=164 encumbrance=8 tags="able-to-parry" mirrors-item="Herd King Greataxe" {
+        weapon family="greataxe" power=23 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "horn-ferrule-spear" "Horn Ferrule Spear"
+    term "equipment" "wing-rib-fleuret" "Wing Rib Fleuret"
+    term "equipment" "cooper-s-cap" "Cooper's Cap"
+    term "equipment" "square-rivet-jerkin" "Square Rivet Jerkin"
+    term "equipment" "seal-head-staff" "Seal Head Staff"
+    term "equipment" "bullbous-hook-axe" "Bullbous Hook Axe"
+    term "equipment" "broadback-war-pick" "Broadback War Pick"
+    term "equipment" "herd-king-greataxe" "Herd King Greataxe"
+}

@@ -186,6 +186,10 @@ it is. A directory holds one pack; parts of both kinds together are an error.
 docs/content/pack-prompt.template.md --examples tests/cards/sample`), `a2-cards check-cards`
 lists everything wrong with a pack of either kind one line each, as
 `part / kind id: what`, and `a2-cards import-cards` writes a pack into the tree as source.
+Both take every directory a pack lies in and read them as one pack. A life pack is
+checked and imported against the tree with every floor it describes built, whether or
+not `pack.kdl` lists that floor, and any import is tried on a copy twice before the
+tree is touched: as the tree builds, and with every floor the tree holds.
 
 The request for an arsenal pack is printed, not kept: it is built from the template
 and from what the tree defines at that moment (`inventory`), so it is never stale.
@@ -252,10 +256,14 @@ Packs as received are kept under `content/cards/`:
   Imported; the notes on what the import left out or changed are in
   `IMPORT-NOTES.txt` beside it. Checking it again now reports its cards as already
   existing, which is expected.
-- `pack-02`: a life pack, so far its shared rules, larder and cast and its first floor
-  (442 cards). It checks clean, with twenty-two allowances. Its scales, conditions and
-  habits are imported; the rest describe things the game does not have yet and wait
-  for the work that builds them.
+- `pack-02`: a life pack: its shared rules, larder and cast and its first floor
+  (469 cards). Imported, but for the cast, whose files are kept by hand.
+- `pack-03`: a second answer to the request pack 02 answered, whole (1,695 cards).
+  Its floors 2 to 10 are imported, corrected (`corrected/`, 1,243 cards), and sit in
+  the tree unbuilt; its shared parts and its floor 1 are another version of pack 02's
+  and are kept as received, not imported. `pack-02` and `pack-03/corrected` are one
+  life pack in two directories, checked and imported together: it checks clean, with
+  twenty-four allowances.
 
 ## 2. Examples by category
 

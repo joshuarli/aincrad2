@@ -1,0 +1,243 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 2 and the chests it hides.
+
+item "The Herdsman's Workshop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 160
+    sell-price 40
+}
+
+book "The Herdsman's Workshop" {
+    craft "smithing"
+    describe "Tools, leather patterns and jointed window seats share a ledger first used to count winter cattle."
+    teaches "make-mesa-fleuret"
+    teaches "make-wind-hook"
+    teaches "make-herdsman-mace"
+    teaches "make-redstone-spear"
+    teaches "make-ur-broadblade"
+    teaches "make-taurus-pick"
+    teaches "make-taurus-mail-sleeves"
+    teaches "make-redstone-greaves"
+    teaches "make-mesa-guard"
+    teaches "fit-mesa-rivets"
+    min-proficiency 0
+    from how="shop" id="urbus-general"
+    price 160
+}
+
+item "Milk, Grain and the High Table" {
+    rarity "epic"
+    kind "book"
+    buy-price 96
+    sell-price 24
+}
+
+book "Milk, Grain and the High Table" {
+    craft "cooking"
+    describe "The shortcake page measures cream by the depth of the bowl, not by a cook's hopeful spoonful."
+    teaches "herder-s-milk-stew"
+    teaches "cress-rubbed-goat"
+    teaches "red-belly-and-rye"
+    teaches "tarn-fish-griddle"
+    teaches "gully-fish-dumplings"
+    teaches "tarn-and-spring-chowder"
+    teaches "hookjaw-and-slate-roast"
+    teaches "the-herdsmen-s-long-table"
+    teaches "clover-and-puffball-broth"
+    teaches "tremble-shortcake"
+    teaches "mesa-beef-bowl"
+    teaches "salted-curd-and-grubs"
+    teaches "taran-leek-pie"
+    teaches "windcut-rye-cakes"
+    min-proficiency 0
+    from how="shop" id="urbus-general"
+    price 96
+}
+
+item "Casks Above the Grass" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 112
+    sell-price 28
+}
+
+book "Casks Above the Grass" {
+    craft "mixing"
+    describe "Fermentation notes are marked with wind arrows to show which side of a mesa cellar stayed cool."
+    teaches "urbus-cream-tea"
+    teaches "taran-clover-milk"
+    teaches "juniper-small-beer"
+    teaches "pasture-mead"
+    teaches "cress-draught"
+    teaches "strong-cress-draught"
+    teaches "rye-water"
+    min-proficiency 0
+    from how="shop" id="urbus-general"
+    price 112
+}
+
+item "A Staff for the Shelf Road" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Staff for the Shelf Road" {
+    craft "carpentry"
+    describe "The herdsman's copy opens with a walking staff and ends with the making of the Gale Staff."
+    teaches "make-gale-staff"
+    teaches "make-pasture-switch-rod"
+    teaches "make-urbus-cream-cupboard"
+    teaches "make-mesa-window-bench"
+    teaches "shape-mesa-haft"
+    min-proficiency 440
+    from how="quest" id="the-missing-tally"
+}
+
+item "Horn at the Socket" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Horn at the Socket" {
+    craft "smithing"
+    describe "Paired diagrams show why a whole horn collar resists a sideways blow better than glued scraps."
+    teaches "make-horn-ferrule-spear"
+    teaches "make-wing-rib-fleuret"
+    teaches "make-bullbous-hook-axe"
+    min-proficiency 440
+    from how="chest" id="hornet-store-chest"
+    copies 2
+}
+
+item "Four Corners in Leather" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Four Corners in Leather" {
+    craft "tailoring"
+    describe "The writer pricked the square rivet pattern directly through the page into the leather beneath."
+    teaches "make-cooper-s-cap"
+    teaches "make-square-rivet-jerkin"
+    teaches "make-windward-cap"
+    teaches "make-highland-jerkin"
+    teaches "make-taran-hide-rug"
+    min-proficiency 440
+    from how="chest" id="lapis-sewing-box"
+    copies 1
+}
+
+item "The Balanced Butt" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Balanced Butt" {
+    craft "carpentry"
+    describe "The cooper's tapered pin appears twice: once under a wind-loaded rod joint and once beside the butt cup that balances it."
+    teaches "make-seal-head-staff"
+    teaches "make-copper-ring-rod"
+    min-proficiency 440
+    from how="chest" id="tarn-keeper-s-case"
+    copies 1
+}
+
+item "At the Taurus Throne" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "At the Taurus Throne" {
+    craft "smithing"
+    describe "One clasped volume rests behind the fallen king's throne, with horn braces drawn as carefully as blades."
+    teaches "make-broadback-war-pick"
+    teaches "make-herd-king-greataxe"
+    teaches "make-kingbreaker-axe"
+    min-proficiency 600
+    from how="find" id="Taurus Throne"
+    copies 1
+}
+
+item "Still Water on the Tables" {
+    rarity "common"
+    kind "book"
+    buy-price 64
+    sell-price 16
+}
+
+book "Still Water on the Tables" {
+    describe "A foldout marks the spring pool, the open tarn and the crawl beneath the field bull's stone den."
+    fact "The Wind Tarn is an exposed water in South Pasture."
+    fact "Saddle char take only when the tarn is under wind weather."
+    fact "Broadback appears between hours 6 and 8 in clear weather and takes curd bait."
+    fact "Redstone Spring Pool contains gully loach, stone dace, spring chub and redstone perch."
+    fact "The spring pool begins a fresh day with fifty-five catches."
+    fact "The hidden Bullbous Stone Basin is reached inside Bullbous Den."
+    fact "Copper Bell takes curd bait between hours 21 and 23 in wind."
+    fact "The Copper Ring Rod can hold both Broadback and Copper Bell; the Pasture Switch Rod cannot."
+    fact "Wood is the pasture floor's scarce crafting stock, despite the ordinary sale of finished wooden goods."
+    min-proficiency 0
+    from how="shop" id="urbus-general"
+    price 64
+}
+
+chest "hornet-store-chest" {
+    location "Lapis Labyrinth"
+    describe "A low store chest lies beyond a fallen nesting comb, its lid dusted the same grey as the stone."
+    searching-min 230
+    book "Horn at the Socket"
+    col 128
+}
+
+chest "lapis-sewing-box" {
+    location "Lapis Labyrinth"
+    describe "The sewing box occupies a bricked niche whose replacement stones were set without mortar."
+    searching-min 390
+    book "Four Corners in Leather"
+    col 240
+}
+
+chest "tarn-keeper-s-case" {
+    location "Lapis Labyrinth"
+    describe "An angler hid a slim case on a ledge too high to see from the main cave path."
+    searching-min 490
+    book "The Balanced Butt"
+    col 352
+}
+
+chest "bullbous-grain-chest" {
+    location "Bullbous Den"
+    describe "The grain chest is wedged behind the slab over the hidden basin, above the reach of floodwater."
+    searching-min 730
+    key "Redstone Cooper Pin"
+    col 464
+}
+
+chest "lapis-die-coffer" {
+    location "Lapis Labyrinth"
+    describe "A metalworker's die lies below a tray of useless cracked rings in the coffer's second compartment."
+    searching-min 620
+    key "Lapis Rivet Die"
+    col 576
+}
+
+chest "throneward-supply-box" {
+    location "Lapis Labyrinth"
+    describe "The last supply box before the throne passage sits behind a stone panel shaped like an ordinary buttress."
+    searching-min 790
+    gear "Horn Ferrule Spear"
+    col 800
+}

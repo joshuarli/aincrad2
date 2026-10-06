@@ -1,0 +1,3218 @@
+{
+  "part": "floor-10",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 10,
+      "weather": [
+        {
+          "kind": "clear",
+          "weight": 400
+        },
+        {
+          "kind": "wind",
+          "weight": 220
+        },
+        {
+          "kind": "overcast",
+          "weight": 160
+        },
+        {
+          "kind": "rain",
+          "weight": 110
+        },
+        {
+          "kind": "fog",
+          "weight": 80
+        },
+        {
+          "kind": "snow",
+          "weight": 30
+        }
+      ],
+      "weather_note": "Clear air carries the sound of bamboo knocking on the hills, with cool mist lingering in the terraces after dawn.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "razorback-root-tusk",
+        "duelist-s-palm-washer",
+        "kuroe-fitter-s-slip"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "green-scale-plate",
+      "floor": 10,
+      "stock": "hide",
+      "worth": 50
+    },
+    {
+      "card": "material",
+      "id": "white-coil-fang",
+      "floor": 10,
+      "stock": "bone",
+      "worth": 62
+    },
+    {
+      "card": "material",
+      "id": "castle-rivet",
+      "floor": 10,
+      "stock": "metal",
+      "worth": 58
+    },
+    {
+      "card": "material",
+      "id": "samurai-mask-shard",
+      "floor": 10,
+      "stock": "metal",
+      "worth": 130
+    },
+    {
+      "card": "material",
+      "id": "bamboo-viper-venom",
+      "floor": 10,
+      "stock": "hide",
+      "worth": 120
+    },
+    {
+      "card": "material",
+      "id": "razorback-tusk",
+      "floor": 10,
+      "stock": "bone",
+      "worth": 140
+    },
+    {
+      "card": "key",
+      "id": "kagachi-serpent-crest",
+      "name": "Kagachi Serpent Crest",
+      "floor": 10,
+      "rarity": "epic",
+      "describe": "The serpent crest is fixed to Kagachi's right arm guard and is taken by breaking the arm that keeps his weapon in motion.",
+      "from": {
+        "how": "boss-part",
+        "id": "kagachi-the-samurai-lord"
+      },
+      "harvest": {
+        "part": "right-arm",
+        "state": "broken"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-white-whisker-nodachi",
+        "make-kagachi-katana"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "white-coil-crest",
+      "name": "White-Coil Crest",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "The general's pale crest retains its narrow fixing tongue if the head stays uncrippled, leaving no safe head-stun shortcut.",
+      "from": {
+        "how": "drop",
+        "id": "white-coil-general"
+      },
+      "harvest": {
+        "part": "head",
+        "state": "intact"
+      },
+      "chance": 200,
+      "wanted_for": [
+        "make-white-coil-guard-spear",
+        "make-linen-coil-katana"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "razorback-root-tusk",
+      "name": "Razorback Root Tusk",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "A full-rooted tusk comes only from a head left functional, so the boar can keep driving its strongest charge until it falls.",
+      "from": {
+        "how": "drop",
+        "id": "razorback-boar"
+      },
+      "harvest": {
+        "part": "head",
+        "state": "intact"
+      },
+      "chance": 100,
+      "wanted_for": [
+        "make-root-tusk-katana"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "duelist-s-palm-washer",
+      "name": "Duelist's Palm Washer",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "The washer beneath the duelist's hilt can be recovered with the cut weapon hand before crushing blows distort its thin lip.",
+      "from": {
+        "how": "drop",
+        "id": "serpent-castle-duelist"
+      },
+      "harvest": {
+        "part": "right-hand",
+        "state": "severed"
+      },
+      "chance": 80,
+      "wanted_for": [
+        "make-palm-washer-fleuret"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "white-whisker-jaw-bar",
+      "name": "White Whisker Jaw Bar",
+      "floor": 10,
+      "rarity": "epic",
+      "describe": "The old terrace catfish has a long white jaw bar with a natural groove along its underside.",
+      "from": {
+        "how": "fish",
+        "id": "terrace-weir-reach"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-white-whisker-nodachi",
+        "make-kagachi-katana"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "red-sleeve-shoulder-scale",
+      "name": "Red Sleeve Shoulder Scale",
+      "floor": 10,
+      "rarity": "epic",
+      "describe": "A broad red-edged scale sits just behind the hidden trout's leading fin, thicker there than along the flank.",
+      "from": {
+        "how": "fish",
+        "id": "hidden-forge-spring-pool"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-linen-coil-katana"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "forge-linen-wrapping",
+      "name": "Forge Linen Wrapping",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "An untouched length of fine linen lies in a sealed drawer of the hidden forge's tool chest, separate from the scorched work cloths.",
+      "from": {
+        "how": "chest",
+        "id": "hidden-forge-clean-drawer"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-forge-linen-head-wrap",
+        "make-red-sleeve-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "shrine-copper-washer",
+      "name": "Shrine Copper Washer",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "The shrine store contains one wide copper washer with a slightly raised inner edge for seating a guard.",
+      "from": {
+        "how": "chest",
+        "id": "shrine-copper-store"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-copper-seat-arm-wraps"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "kuroe-fitter-s-slip",
+      "name": "Kuroe Fitter's Slip",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "A thin hard slip used to test a narrow joint is given away when a local fitter finally receives enough stock for a replacement set.",
+      "from": {
+        "how": "quest",
+        "id": "a-slip-still-true"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-fitter-s-bamboo-staff",
+        "make-white-coil-nodachi"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "hill-boar-loin",
+      "name": "Hill Boar Loin",
+      "floor": 10,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "hill-boar"
+      },
+      "price": 481,
+      "raw_risk": "food-poisoned",
+      "describe": "A thick loin carries a narrow clean fat cap, suited to slicing into cutlets rather than disappearing into stew."
+    },
+    {
+      "card": "ingredient",
+      "id": "bamboo-serpent-cut",
+      "name": "Bamboo Serpent Cut",
+      "floor": 10,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "bamboo-viper"
+      },
+      "price": 412,
+      "raw_risk": "food-poisoned",
+      "describe": "A pale strip is separated from the head and bitter organs before it reaches the kitchen basket."
+    },
+    {
+      "card": "ingredient",
+      "id": "castle-salted-fowl",
+      "name": "Castle Salted Fowl",
+      "floor": 10,
+      "rarity": "uncommon",
+      "group": "fowl",
+      "from": {
+        "how": "drop",
+        "id": "castle-ashigaru"
+      },
+      "price": 618,
+      "raw_risk": "food-poisoned",
+      "describe": "A wrapped ration carried by the castle soldier contains salted eighth-floor hornbill, not meat from its bearer."
+    },
+    {
+      "card": "ingredient",
+      "id": "terrace-buckwheat",
+      "name": "Terrace Buckwheat",
+      "floor": 10,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "stone-terraces"
+      },
+      "price": 275,
+      "raw_risk": null,
+      "describe": "Small triangular seeds fall from low plants along the dry terrace margins above the rice channels."
+    },
+    {
+      "card": "ingredient",
+      "id": "young-bamboo-shoots",
+      "name": "Young Bamboo Shoots",
+      "floor": 10,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "bamboo-hills"
+      },
+      "price": 206,
+      "raw_risk": null,
+      "describe": "The shoots are cut before their outer sheaths darken and are boiled after the tough layers are stripped away."
+    },
+    {
+      "card": "ingredient",
+      "id": "hill-maitake",
+      "name": "Hill Maitake",
+      "floor": 10,
+      "rarity": "uncommon",
+      "group": "mushroom",
+      "from": {
+        "how": "forage",
+        "id": "bamboo-hills"
+      },
+      "price": 412,
+      "raw_risk": "food-poisoned",
+      "describe": "Frilled grey clusters grow at the feet of the older hardwoods left between the bamboo stands."
+    },
+    {
+      "card": "ingredient",
+      "id": "red-gate-persimmon",
+      "name": "Red Gate Persimmon",
+      "floor": 10,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "red-gate-pass"
+      },
+      "price": 344,
+      "raw_risk": null,
+      "describe": "The fruit is picked firm and set aside until the last astringency leaves its deep orange flesh."
+    },
+    {
+      "card": "ingredient",
+      "id": "road-mugwort",
+      "name": "Road Mugwort",
+      "floor": 10,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "serpent-road"
+      },
+      "price": 206,
+      "raw_risk": null,
+      "describe": "Silver-backed leaves grow above the road dust on the sheltered side of the retaining bank."
+    },
+    {
+      "card": "ingredient",
+      "id": "mountain-adzuki",
+      "name": "Mountain Adzuki",
+      "floor": 10,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "stone-terraces"
+      },
+      "price": 344,
+      "raw_risk": null,
+      "describe": "Small red beans dry in narrow pods on plots above the wettest terrace steps."
+    },
+    {
+      "card": "ingredient",
+      "id": "millet-rice-bait",
+      "name": "Millet Rice Bait",
+      "floor": 10,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "sazanka-general"
+      },
+      "price": 206,
+      "raw_risk": null,
+      "describe": "A pressed mixture of millet meal and rice holds a hook well and can be cooked into plain travel cakes."
+    },
+    {
+      "card": "ingredient",
+      "id": "boar-fat-bait",
+      "name": "Boar Fat Bait",
+      "floor": 10,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "hill-boar"
+      },
+      "price": 206,
+      "raw_risk": "food-poisoned",
+      "describe": "Clean white fat from the loin is kept in small cubes for hooks or rendered for a frying pan."
+    },
+    {
+      "card": "ingredient",
+      "id": "sazanka-white-miso",
+      "name": "Sazanka White Miso",
+      "floor": 10,
+      "rarity": "uncommon",
+      "group": "spice",
+      "from": {
+        "how": "quest",
+        "id": "the-mild-bean-jar"
+      },
+      "price": 687,
+      "raw_risk": null,
+      "describe": "A player's mild bean-and-grain paste has the sweetness remembered from home, though each small game-made batch differs."
+    },
+    {
+      "card": "fish",
+      "id": "terrace-minnow",
+      "name": "Terrace Minnow",
+      "floor": 10,
+      "rarity": "poor",
+      "describe": "A little bronze fish travels between rice channels whenever the weir water rises over their lips.",
+      "price": 69,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "stone-spined-goby",
+      "name": "Stone Spined Goby",
+      "floor": 10,
+      "rarity": "poor",
+      "describe": "The goby wedges itself beneath bamboo-run pebbles, showing only its broad head.",
+      "price": 69,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "silver-hill-dace",
+      "name": "Silver Hill Dace",
+      "floor": 10,
+      "rarity": "common",
+      "describe": "Silver sides flash over the pale gravel above the terrace weir.",
+      "price": 550,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "ricefield-carp",
+      "name": "Ricefield Carp",
+      "floor": 10,
+      "rarity": "common",
+      "describe": "A round-bellied carp feeds along the flooded terrace edge without entering the narrow planting rows.",
+      "price": 687,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "bamboo-loach",
+      "name": "Bamboo Loach",
+      "floor": 10,
+      "rarity": "common",
+      "describe": "Long thin barbels feel along the roots binding the bamboo run's banks.",
+      "price": 550,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "redfin-crucian",
+      "name": "Redfin Crucian",
+      "floor": 10,
+      "rarity": "common",
+      "describe": "A bright red lower fin shows when the crucian tips to feed beneath drifting bamboo leaves.",
+      "price": 618,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "hill-ayu",
+      "name": "Hill Ayu",
+      "floor": 10,
+      "rarity": "uncommon",
+      "describe": "A small golden mark behind the gill stands out as the fish grazes stones in the weir current.",
+      "price": 2336,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "spotted-bamboo-char",
+      "name": "Spotted Bamboo Char",
+      "floor": 10,
+      "rarity": "uncommon",
+      "describe": "White spots are crowded near the tail of char holding beneath the run's deepest root shelf.",
+      "price": 2405,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "sazanka-spring-trout",
+      "name": "Sazanka Spring Trout",
+      "floor": 10,
+      "rarity": "uncommon",
+      "describe": "A clean pink flank marks trout from the cold spring feeding the hidden forge pool.",
+      "price": 2749,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "long-river-eel",
+      "name": "Long River Eel",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "Its thick tail curls against the terrace channel stones when it tries to hold position in a landing net.",
+      "price": 10995,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "red-gate-salmon",
+      "name": "Red Gate Salmon",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "A hooked lower jaw and reddish sides distinguish the large fish resting in the sheltered spring water.",
+      "price": 12370,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "old-white-whisker",
+      "name": "Old White Whisker",
+      "floor": 10,
+      "rarity": "epic",
+      "describe": "A huge catfish has two long pale barbels and a flat jaw scarred by the terrace weir.",
+      "price": 65535,
+      "named": true,
+      "strength": 950,
+      "lore": "The terrace keeper says the old fish has outlasted three replacement weir boards and will probably outlast the fourth."
+    },
+    {
+      "card": "fish",
+      "id": "red-sleeve",
+      "name": "Red Sleeve",
+      "floor": 10,
+      "rarity": "epic",
+      "describe": "A long trout bears a broad red patch just behind one leading fin, as though colour had run down its shoulder.",
+      "price": 65535,
+      "named": true,
+      "strength": 950,
+      "lore": "Forgers leave their first cup of spring water untouched when that red patch passes the intake stone."
+    },
+    {
+      "card": "water",
+      "id": "terrace-weir-reach",
+      "name": "Terrace Weir Reach",
+      "floor": 10,
+      "zone": "stone-terraces",
+      "hidden": false,
+      "describe": "Water gathers above a low timber weir before dividing into the terrace channels, leaving one deep hole beside its stone anchor.",
+      "stock_per_day": 165,
+      "named_fish": "old-white-whisker",
+      "catch": [
+        {
+          "fish": "terrace-minnow",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "silver-hill-dace",
+          "weight": 300,
+          "min_proficiency": 290,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "ricefield-carp",
+          "weight": 230,
+          "min_proficiency": 310,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "hill-ayu",
+          "weight": 150,
+          "min_proficiency": 460,
+          "hours": [
+            5,
+            10
+          ],
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "long-river-eel",
+          "weight": 39,
+          "min_proficiency": 710,
+          "hours": [
+            19,
+            23
+          ],
+          "weather": null,
+          "bait": "boar-fat-bait"
+        },
+        {
+          "fish": "old-white-whisker",
+          "weight": 1,
+          "min_proficiency": 950,
+          "hours": [
+            5,
+            7
+          ],
+          "weather": "fog",
+          "bait": "millet-rice-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "bamboo-root-run",
+      "name": "Bamboo Root Run",
+      "floor": 10,
+      "zone": "bamboo-hills",
+      "hidden": false,
+      "describe": "A narrow run threads roots beneath the bamboo, quiet enough to hear each leaf touch the surface.",
+      "stock_per_day": 70,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "stone-spined-goby",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "bamboo-loach",
+          "weight": 350,
+          "min_proficiency": 340,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "redfin-crucian",
+          "weight": 220,
+          "min_proficiency": 360,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "spotted-bamboo-char",
+          "weight": 130,
+          "min_proficiency": 520,
+          "hours": [
+            6,
+            9
+          ],
+          "weather": null,
+          "bait": "boar-fat-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "hidden-forge-spring-pool",
+      "name": "Hidden Forge Spring Pool",
+      "floor": 10,
+      "zone": "hidden-forge",
+      "hidden": true,
+      "describe": "The forge's clean spring collects in a secluded pool before a side channel carries water to the work yard.",
+      "stock_per_day": 90,
+      "named_fish": "red-sleeve",
+      "catch": [
+        {
+          "fish": "hill-ayu",
+          "weight": 400,
+          "min_proficiency": 460,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "sazanka-spring-trout",
+          "weight": 420,
+          "min_proficiency": 590,
+          "hours": null,
+          "weather": "clear",
+          "bait": null
+        },
+        {
+          "fish": "red-gate-salmon",
+          "weight": 178,
+          "min_proficiency": 880,
+          "hours": [
+            4,
+            8
+          ],
+          "weather": null,
+          "bait": "boar-fat-bait"
+        },
+        {
+          "fish": "red-sleeve",
+          "weight": 2,
+          "min_proficiency": 950,
+          "hours": [
+            6,
+            8
+          ],
+          "weather": "clear",
+          "bait": "millet-rice-bait"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "boar-and-bamboo-pot",
+      "name": "Boar and Bamboo Pot",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Thick boar slices cook between layers of boiled bamboo shoot that keep the meat from settling against the pot bottom.",
+      "station": "kitchen",
+      "difficulty": 465,
+      "minutes": 80,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "hill-boar-loin",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "young-bamboo-shoots",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 1
+        }
+      ],
+      "price": 2543,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "serpent-with-mugwort",
+      "name": "Serpent with Mugwort",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Short serpent strips are fried first, then turned through chopped mugwort and a little sharp vinegar.",
+      "station": "kitchen",
+      "difficulty": 468,
+      "minutes": 45,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "bamboo-serpent-cut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "road-mugwort",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2336,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "castle-fowl-mushroom-rice",
+      "name": "Castle Fowl Mushroom Rice",
+      "floor": 10,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "The soldier's imported fowl ration is soaked before it flavours local maitake and rice in a covered pot.",
+      "station": "kitchen",
+      "difficulty": 651,
+      "minutes": 75,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "castle-salted-fowl",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "hill-maitake",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        }
+      ],
+      "price": 7559,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "weir-fish-salt-grill",
+      "name": "Weir Fish Salt Grill",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Dace and carp are opened flat over the coals, with a mugwort sprig kept beside rather than inside the fish.",
+      "station": "campfire",
+      "difficulty": 474,
+      "minutes": 35,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "silver-hill-dace",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "ricefield-carp",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "road-mugwort",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2474,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "bamboo-run-fish-pot",
+      "name": "Bamboo Run Fish Pot",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Loach and crucian simmer beneath sliced bamboo shoots in a broth clouded with the player-made white paste.",
+      "station": "kitchen",
+      "difficulty": 442,
+      "minutes": 55,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "bamboo-loach",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "redfin-crucian",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "young-bamboo-shoots",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sazanka-white-miso",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2405,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "three-hill-fish-broth",
+      "name": "Three Hill Fish Broth",
+      "floor": 10,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Ayu, spotted char and spring trout are served in separate pieces above a clear mushroom-and-bamboo broth.",
+      "station": "kitchen",
+      "difficulty": 625,
+      "minutes": 80,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "hill-ayu",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "spotted-bamboo-char",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sazanka-spring-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "hill-maitake",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "young-bamboo-shoots",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 9964,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "eel-and-salmon-glaze",
+      "name": "Eel and Salmon Glaze",
+      "floor": 10,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "Imported fourth-floor soy sauce glazes river eel and red salmon, giving their different fats the same thin dark shine.",
+      "station": "kitchen",
+      "difficulty": 828,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "long-river-eel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "red-gate-salmon",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canal-soy-sauce",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 13744,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-terrace-homecoming-table",
+      "name": "The Terrace Homecoming Table",
+      "floor": 10,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Old White Whisker fills the central broth pot while Red Sleeve is carved over rice, enough for twelve people to linger after the plates are empty.",
+      "station": "kitchen",
+      "difficulty": 950,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "old-white-whisker",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "red-sleeve",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 5
+        },
+        {
+          "id": "young-bamboo-shoots",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "sazanka-white-miso",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 13744,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "mugwort-and-shoot-broth",
+      "name": "Mugwort and Shoot Broth",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Tiny fish are strained out before boiled shoots and a modest handful of mugwort enter the broth.",
+      "station": "campfire",
+      "difficulty": 454,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "road-mugwort",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "young-bamboo-shoots",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "terrace-minnow",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "stone-spined-goby",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 481,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "persimmon-bean-cakes",
+      "name": "Persimmon Bean Cakes",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Soft persimmon sweetens a red-bean filling wrapped in thin cakes browned on both sides.",
+      "station": "kitchen",
+      "difficulty": 457,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "red-gate-persimmon",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "mountain-adzuki",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2749,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "sazanka-boar-cutlet-bowl",
+      "name": "Sazanka Boar Cutlet Bowl",
+      "floor": 10,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "A boar cutlet is briefly covered with egg and traded soy broth before being slid intact over rice.",
+      "station": "kitchen",
+      "difficulty": 640,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "hill-boar-loin",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "canal-soy-sauce",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 8109,
+      "home_food": "katsudon"
+    },
+    {
+      "card": "dish",
+      "id": "millet-cakes-in-boar-fat",
+      "name": "Millet Cakes in Boar Fat",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Clean bait paste becomes firm travel cakes once fried through in rendered loin fat and cooled away from the tackle.",
+      "station": "kitchen",
+      "difficulty": 463,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "millet-rice-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "boar-fat-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 550,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "sazanka-buckwheat-supper",
+      "name": "Sazanka Buckwheat Supper",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Hand-cut buckwheat noodles are served with maitake and a mild miso dip, familiar in texture even when the flavour varies.",
+      "station": "kitchen",
+      "difficulty": 466,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "terrace-buckwheat",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "hill-maitake",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sazanka-white-miso",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2886,
+      "home_food": "soba"
+    },
+    {
+      "card": "dish",
+      "id": "kuroe-bean-milk-bowl",
+      "name": "Kuroe Bean Milk Bowl",
+      "floor": 10,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Soft red beans settle beneath warm milk, with ripe persimmon cut into the bowl only at the table.",
+      "station": "kitchen",
+      "difficulty": 469,
+      "minutes": 75,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "mountain-adzuki",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "red-gate-persimmon",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2611,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "sazanka-roasted-grain-tea",
+      "name": "Sazanka Roasted Grain Tea",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Roasted buckwheat and barley make a dark cup with no tea leaf, offered freely to diners avoiding another stimulant.",
+      "price": 481,
+      "station": "kitchen",
+      "difficulty": 440,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "terrace-buckwheat",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "kuroe-warm-bean-milk",
+      "name": "Kuroe Warm Bean Milk",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "The cooked red beans are strained before the milk is added, leaving a pale brown cup rather than a pudding.",
+      "price": 550,
+      "station": "kitchen",
+      "difficulty": 443,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "mountain-adzuki",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "terrace-rice-wine",
+      "name": "Terrace Rice Wine",
+      "floor": 10,
+      "rarity": "uncommon",
+      "kind": "wine",
+      "strength": 400,
+      "heals": null,
+      "describe": "A game-made grain ferment gives adults a pale rice wine whose dry finish comes closer to home than its rough first batches did.",
+      "price": 4123,
+      "station": "cellar",
+      "difficulty": 626,
+      "batch_days": 10,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 5
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "bamboo-hill-green-tea",
+      "name": "Bamboo Hill Green Tea",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "A very small mugwort tip is removed before the green tea is poured, leaving the tea itself easy to taste.",
+      "price": 1031,
+      "station": "kitchen",
+      "difficulty": 449,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "road-mugwort",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "road-mugwort-draught",
+      "name": "Road Mugwort Draught",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 5767,
+      "describe": "The silver leaf backs are washed carefully before the mugwort is steeped with the draught herbs.",
+      "price": 3436,
+      "station": "kitchen",
+      "difficulty": 452,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "road-mugwort",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-road-mugwort-draught",
+      "name": "Strong Road Mugwort Draught",
+      "floor": 10,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 11534,
+      "describe": "A reduced mugwort cup is strained through fresh cloth so its strong taste does not come with stray leaf hairs.",
+      "price": 6872,
+      "station": "kitchen",
+      "difficulty": 635,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "road-mugwort",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "ripe-persimmon-water",
+      "name": "Ripe Persimmon Water",
+      "floor": 10,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Only fully softened persimmon is pressed into this cool drink; firm astringent fruit is left on the kitchen shelf.",
+      "price": 412,
+      "station": "kitchen",
+      "difficulty": 458,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "red-gate-persimmon",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "fruit",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "sazanka",
+      "tavern": "The Buckwheat Room",
+      "describe": "Low tables face the noodle-cutting board, where diners can hear the knife before the buckwheat tea reaches them.",
+      "house_dish": "sazanka-buckwheat-supper",
+      "house_drink": "sazanka-roasted-grain-tea",
+      "bathhouse_fee": 2062,
+      "has_brewhouse": true,
+      "kitchen_fee": 481,
+      "market_day": 1,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "kuroe",
+      "tavern": "The Bean Bowl",
+      "describe": "Covered pots of red beans occupy the warm end of the counter; the household decides only at serving time which become a bowl and which a cup.",
+      "house_dish": "kuroe-bean-milk-bowl",
+      "house_drink": "kuroe-warm-bean-milk",
+      "bathhouse_fee": null,
+      "has_brewhouse": true,
+      "kitchen_fee": 344,
+      "market_day": 4,
+      "grocer_lacks": [
+        "cream"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "root-tusk-katana",
+      "name": "Root Tusk Katana",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "A full tusk root beds the guard against the tang without requiring a thick second iron collar.",
+      "weapon": {
+        "type": "katana",
+        "power": 12,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 330,
+        "durability": 210,
+        "encumbrance": 4
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "palm-washer-fleuret",
+      "name": "Palm Washer Fleuret",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "The duelist's thin washer supports an open guard that leaves the finger positions easy to change.",
+      "weapon": {
+        "type": "rapier",
+        "power": 12,
+        "channel": "pierce",
+        "accuracy": 3,
+        "penetration": 390,
+        "durability": 210,
+        "encumbrance": 2
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "forge-linen-head-wrap",
+      "name": "Forge Linen Head Wrap",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "An unscorched length of fine linen is folded so no cut edge rests against the brow.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "cloth",
+        "protection": {
+          "slash": 7,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 180
+      }
+    },
+    {
+      "card": "gear",
+      "id": "copper-seat-arm-wraps",
+      "name": "Copper Seat Arm Wraps",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "Raised copper washer seats keep the outer ties from pulling through the leather when the forearm turns.",
+      "weapon": null,
+      "armor": {
+        "slot": "arms",
+        "class": "leather",
+        "protection": {
+          "slash": 7,
+          "pierce": 6,
+          "blunt": 5,
+          "fire": 1
+        },
+        "coverage": 800,
+        "encumbrance": 2,
+        "durability": 180
+      }
+    },
+    {
+      "card": "gear",
+      "id": "fitter-s-bamboo-staff",
+      "name": "Fitter's Bamboo Staff",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "A hard fitting slip sets the long bamboo joint close enough that the palm cannot find a raised seam.",
+      "weapon": {
+        "type": "staff",
+        "power": 12,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 330,
+        "durability": 210,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "white-coil-guard-spear",
+      "name": "White Coil Guard Spear",
+      "floor": 10,
+      "rarity": "rare",
+      "describe": "The general's narrow crest tongue locks into the spear socket as a hidden brace behind the point.",
+      "weapon": {
+        "type": "spear",
+        "power": 12,
+        "channel": "pierce",
+        "accuracy": -1,
+        "penetration": 390,
+        "durability": 210,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "white-whisker-nodachi",
+      "name": "White Whisker Nodachi",
+      "floor": 10,
+      "rarity": "epic",
+      "describe": "A long jaw bar braces the serpent-crest guard, giving both hands room below the broad blade.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 13,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 390,
+        "durability": 260,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "linen-coil-katana",
+      "name": "Linen Coil Katana",
+      "floor": 10,
+      "rarity": "epic",
+      "describe": "A white-coil crest fitting closes the katana grip over Red Sleeve's broad shoulder scale; plain linen keeps the hard red edge from wearing through the outer wrap.",
+      "weapon": {
+        "type": "katana",
+        "power": 13,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 390,
+        "durability": 260,
+        "encumbrance": 4
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "terrace-bamboo-rod",
+      "name": "Terrace Bamboo Rod",
+      "floor": 10,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A light bamboo rod reaches across narrow planting channels but lacks the reinforced joint needed for the oldest fish."
+    },
+    {
+      "card": "tool",
+      "id": "red-sleeve-rod",
+      "name": "Red Sleeve Rod",
+      "floor": 10,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 2,
+      "opens": [
+        "old-white-whisker",
+        "red-sleeve"
+      ],
+      "describe": "Fine forge linen binds two overlapping bamboo lengths beneath a smooth outer wrap, keeping the split ends from opening under a great trout's pull."
+    },
+    {
+      "card": "furnishing",
+      "id": "sazanka-low-supper-table",
+      "name": "Sazanka Low Supper Table",
+      "floor": 10,
+      "kind": "table",
+      "comfort": 1,
+      "describe": "Short legs leave space for sitting on folded bedding while keeping bowls clear of the floor."
+    },
+    {
+      "card": "furnishing",
+      "id": "kuroe-layered-coverlet",
+      "name": "Kuroe Layered Coverlet",
+      "floor": 10,
+      "kind": "bedding",
+      "comfort": 2,
+      "describe": "Separate stitched layers can be aired one at a time without leaving the bed completely bare."
+    },
+    {
+      "card": "furnishing",
+      "id": "hidden-forge-copper-lamp",
+      "name": "Hidden Forge Copper Lamp",
+      "floor": 10,
+      "kind": "lamp",
+      "comfort": 1,
+      "describe": "A shallow copper shade directs the flame's light onto a low table instead of into the eyes across it."
+    },
+    {
+      "card": "recipe",
+      "id": "make-sazanka-rapier",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "sazanka-rapier",
+      "makes_qty": 1,
+      "difficulty": 440,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 618
+        },
+        {
+          "stock": "bone",
+          "amount": 102
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-kuroe-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "kuroe-spear",
+      "makes_qty": 1,
+      "difficulty": 440,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 618
+        },
+        {
+          "stock": "bone",
+          "amount": 102
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-serpent-guard-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "serpent-guard-mace",
+      "makes_qty": 1,
+      "difficulty": 440,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 618
+        },
+        {
+          "stock": "bone",
+          "amount": 102
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-red-gate-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "red-gate-halberd",
+      "makes_qty": 1,
+      "difficulty": 440,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 618
+        },
+        {
+          "stock": "bone",
+          "amount": 102
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-hidden-forge-katana",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "hidden-forge-katana",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 618
+        },
+        {
+          "stock": "bone",
+          "amount": 102
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-iron-mask-katana",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "iron-mask-katana",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 618
+        },
+        {
+          "stock": "bone",
+          "amount": 102
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sazanka-headguard",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "sazanka-headguard",
+      "makes_qty": 1,
+      "difficulty": 440,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 1008
+        },
+        {
+          "stock": "hide",
+          "amount": 112
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-serpent-scale-do",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "serpent-scale-do",
+      "makes_qty": 1,
+      "difficulty": 440,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 1008
+        },
+        {
+          "stock": "hide",
+          "amount": 112
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-castle-kote",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "castle-kote",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 1008
+        },
+        {
+          "stock": "hide",
+          "amount": 112
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-hill-traveler-greaves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "hill-traveler-greaves",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 784
+        },
+        {
+          "stock": "fibre",
+          "amount": 336
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-unscorched-fold"
+    },
+    {
+      "card": "recipe",
+      "id": "make-white-coil-cloak",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "white-coil-cloak",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 784
+        },
+        {
+          "stock": "fibre",
+          "amount": 336
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-unscorched-fold"
+    },
+    {
+      "card": "recipe",
+      "id": "make-root-tusk-katana",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "root-tusk-katana",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 875
+        },
+        {
+          "stock": "bone",
+          "amount": 205
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "razorback-root-tusk",
+          "qty": 1
+        }
+      ],
+      "book": "beneath-the-sword-guard"
+    },
+    {
+      "card": "recipe",
+      "id": "make-palm-washer-fleuret",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "palm-washer-fleuret",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 875
+        },
+        {
+          "stock": "bone",
+          "amount": 205
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "duelist-s-palm-washer",
+          "qty": 1
+        }
+      ],
+      "book": "beneath-the-sword-guard"
+    },
+    {
+      "card": "recipe",
+      "id": "make-forge-linen-head-wrap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "forge-linen-head-wrap",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 1344
+        },
+        {
+          "stock": "fibre",
+          "amount": 336
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "forge-linen-wrapping",
+          "qty": 1
+        }
+      ],
+      "book": "the-unscorched-fold"
+    },
+    {
+      "card": "recipe",
+      "id": "make-copper-seat-arm-wraps",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "copper-seat-arm-wraps",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 1344
+        },
+        {
+          "stock": "fibre",
+          "amount": 336
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "shrine-copper-washer",
+          "qty": 1
+        }
+      ],
+      "book": "the-unscorched-fold"
+    },
+    {
+      "card": "recipe",
+      "id": "make-fitter-s-bamboo-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "fitter-s-bamboo-staff",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 926
+        },
+        {
+          "stock": "fibre",
+          "amount": 154
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "kuroe-fitter-s-slip",
+          "qty": 1
+        }
+      ],
+      "book": "bamboo-without-a-raised-joint"
+    },
+    {
+      "card": "recipe",
+      "id": "make-white-coil-guard-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "white-coil-guard-spear",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 875
+        },
+        {
+          "stock": "bone",
+          "amount": 205
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "white-coil-crest",
+          "qty": 1
+        }
+      ],
+      "book": "beneath-the-sword-guard"
+    },
+    {
+      "card": "recipe",
+      "id": "make-white-whisker-nodachi",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "white-whisker-nodachi",
+      "makes_qty": 1,
+      "difficulty": 950,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 1235
+        },
+        {
+          "stock": "bone",
+          "amount": 205
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "kagachi-serpent-crest",
+          "qty": 1
+        },
+        {
+          "id": "white-whisker-jaw-bar",
+          "qty": 1
+        }
+      ],
+      "book": "the-serpent-banner-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "make-linen-coil-katana",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "linen-coil-katana",
+      "makes_qty": 1,
+      "difficulty": 950,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 1235
+        },
+        {
+          "stock": "bone",
+          "amount": 205
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "white-coil-crest",
+          "qty": 1
+        },
+        {
+          "id": "red-sleeve-shoulder-scale",
+          "qty": 1
+        }
+      ],
+      "book": "the-serpent-banner-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "make-terrace-bamboo-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "terrace-bamboo-rod",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 585
+        },
+        {
+          "stock": "fibre",
+          "amount": 135
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bamboo-without-a-raised-joint"
+    },
+    {
+      "card": "recipe",
+      "id": "make-red-sleeve-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "red-sleeve-rod",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 945
+        },
+        {
+          "stock": "fibre",
+          "amount": 135
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "forge-linen-wrapping",
+          "qty": 1
+        }
+      ],
+      "book": "bamboo-without-a-raised-joint"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sazanka-low-supper-table",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "sazanka-low-supper-table",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 784
+        },
+        {
+          "stock": "fibre",
+          "amount": 112
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bamboo-without-a-raised-joint"
+    },
+    {
+      "card": "recipe",
+      "id": "make-kuroe-layered-coverlet",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "kuroe-layered-coverlet",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 672
+        },
+        {
+          "stock": "hide",
+          "amount": 224
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-unscorched-fold"
+    },
+    {
+      "card": "recipe",
+      "id": "make-hidden-forge-copper-lamp",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "hidden-forge-copper-lamp",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 784
+        },
+        {
+          "stock": "wood",
+          "amount": 112
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-white-coil-nodachi",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "white-coil-nodachi",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 875
+        },
+        {
+          "stock": "bone",
+          "amount": 205
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "kuroe-fitter-s-slip",
+          "qty": 1
+        }
+      ],
+      "book": "the-fitter-s-long-blade"
+    },
+    {
+      "card": "recipe",
+      "id": "make-kagachi-katana",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "kagachi-katana",
+      "makes_qty": 1,
+      "difficulty": 950,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 1235
+        },
+        {
+          "stock": "bone",
+          "amount": 205
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "kagachi-serpent-crest",
+          "qty": 1
+        },
+        {
+          "id": "white-whisker-jaw-bar",
+          "qty": 1
+        }
+      ],
+      "book": "the-serpent-banner-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-eastern-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 270
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bamboo-without-a-raised-joint"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-eastern-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 270
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-hill-workshop"
+    },
+    {
+      "card": "book",
+      "id": "the-hill-workshop",
+      "title": "The Hill Workshop",
+      "floor": 10,
+      "craft": "smithing",
+      "describe": "The fitter records ordinary weapons, low household furniture and the small tolerances that make bamboo joints comfortable to hold.",
+      "teaches": [
+        "make-sazanka-rapier",
+        "make-kuroe-spear",
+        "make-serpent-guard-mace",
+        "make-red-gate-halberd",
+        "make-hidden-forge-katana",
+        "make-iron-mask-katana",
+        "make-sazanka-headguard",
+        "make-serpent-scale-do",
+        "make-castle-kote",
+        "make-hidden-forge-copper-lamp",
+        "fit-eastern-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "sazanka-general"
+      },
+      "copies": null,
+      "price": 6872
+    },
+    {
+      "card": "book",
+      "id": "a-table-almost-remembered",
+      "title": "A Table Almost Remembered",
+      "floor": 10,
+      "craft": "cooking",
+      "describe": "Players have added cutlet bowls and buckwheat noodles between the hill cook's older boar and bamboo recipes.",
+      "teaches": [
+        "boar-and-bamboo-pot",
+        "serpent-with-mugwort",
+        "castle-fowl-mushroom-rice",
+        "weir-fish-salt-grill",
+        "bamboo-run-fish-pot",
+        "three-hill-fish-broth",
+        "eel-and-salmon-glaze",
+        "the-terrace-homecoming-table",
+        "mugwort-and-shoot-broth",
+        "persimmon-bean-cakes",
+        "sazanka-boar-cutlet-bowl",
+        "millet-cakes-in-boar-fat",
+        "sazanka-buckwheat-supper",
+        "kuroe-bean-milk-bowl"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "sazanka-general"
+      },
+      "copies": null,
+      "price": 4123
+    },
+    {
+      "card": "book",
+      "id": "grain-in-the-cup",
+      "title": "Grain in the Cup",
+      "floor": 10,
+      "craft": "mixing",
+      "describe": "The writer separates grain tea from leaf tea and adult rice wine, even when all three use similar covered cups.",
+      "teaches": [
+        "sazanka-roasted-grain-tea",
+        "kuroe-warm-bean-milk",
+        "terrace-rice-wine",
+        "bamboo-hill-green-tea",
+        "road-mugwort-draught",
+        "strong-road-mugwort-draught",
+        "ripe-persimmon-water"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "sazanka-general"
+      },
+      "copies": null,
+      "price": 4810
+    },
+    {
+      "card": "book",
+      "id": "the-fitter-s-long-blade",
+      "title": "The Fitter's Long Blade",
+      "floor": 10,
+      "craft": "smithing",
+      "describe": "The White-Coil Nodachi drawing folds out beside a strip showing the fit of its guard and tang.",
+      "teaches": [
+        "make-white-coil-nodachi"
+      ],
+      "facts": [],
+      "min_proficiency": 760,
+      "source": {
+        "how": "quest",
+        "id": "the-long-blade-s-fit"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "beneath-the-sword-guard",
+      "title": "Beneath the Sword Guard",
+      "floor": 10,
+      "craft": "smithing",
+      "describe": "Full roots, narrow washers and crest tongues are shown hidden inside finished weapons rather than displayed beside them.",
+      "teaches": [
+        "make-root-tusk-katana",
+        "make-palm-washer-fleuret",
+        "make-white-coil-guard-spear"
+      ],
+      "facts": [],
+      "min_proficiency": 760,
+      "source": {
+        "how": "chest",
+        "id": "ronin-shrine-guard-box"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-unscorched-fold",
+      "title": "The Unscorched Fold",
+      "floor": 10,
+      "craft": "tailoring",
+      "describe": "The armour wraps are laid out on untouched forge linen with every skin-facing edge marked before cutting.",
+      "teaches": [
+        "make-forge-linen-head-wrap",
+        "make-copper-seat-arm-wraps",
+        "make-hill-traveler-greaves",
+        "make-white-coil-cloak",
+        "make-kuroe-layered-coverlet"
+      ],
+      "facts": [],
+      "min_proficiency": 760,
+      "source": {
+        "how": "chest",
+        "id": "snake-castle-linen-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "bamboo-without-a-raised-joint",
+      "title": "Bamboo without a Raised Joint",
+      "floor": 10,
+      "craft": "carpentry",
+      "describe": "Bamboo overlaps and fine linen turns are checked with a fingertip drawn along the seam before the outer binding is closed.",
+      "teaches": [
+        "make-fitter-s-bamboo-staff",
+        "make-red-sleeve-rod",
+        "make-terrace-bamboo-rod",
+        "make-sazanka-low-supper-table",
+        "shape-eastern-haft"
+      ],
+      "facts": [],
+      "min_proficiency": 760,
+      "source": {
+        "how": "chest",
+        "id": "shrine-bamboo-chest"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-serpent-banner-armourer",
+      "title": "The Serpent Banner Armourer",
+      "floor": 10,
+      "craft": "smithing",
+      "describe": "One bound set of sword patterns remains behind the banner stand in Serpent Banner Hall after Kagachi falls.",
+      "teaches": [
+        "make-white-whisker-nodachi",
+        "make-linen-coil-katana",
+        "make-kagachi-katana"
+      ],
+      "facts": [],
+      "min_proficiency": 890,
+      "source": {
+        "how": "find",
+        "id": "serpent-banner-hall"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "water-before-the-forge",
+      "title": "Water before the Forge",
+      "floor": 10,
+      "craft": null,
+      "describe": "The angler distinguishes the clean spring pool from the separate channel that supplies the work yard.",
+      "teaches": [],
+      "facts": [
+        "Terrace Weir Reach is in Stone Terraces and begins a fresh day with one hundred and sixty-five catches.",
+        "Old White Whisker takes millet rice bait in fog between hours 5 and 7.",
+        "Hill ayu bites between hours 5 and 10.",
+        "Bamboo Root Run contains bamboo loach, redfin crucian and spotted bamboo char alongside its poorest catch.",
+        "Spotted bamboo char takes boar fat between hours 6 and 9.",
+        "Hidden Forge Spring Pool is concealed within Hidden Forge and receives clean water before the work yard.",
+        "Clear mornings at the forge spring, hours 6 to 8, are when Red Sleeve will follow millet rice bait up from the stones.",
+        "Neither Old White Whisker nor Red Sleeve can be held on any rod but the one named for Red Sleeve.",
+        "Castle Salted Fowl is an imported provision carried by castle ashigaru, not flesh from a humanoid.",
+        "Sazanka's cooks buy their soy sauce up from the canals of the fourth floor; it goes into the cutlet bowl and the fish glaze."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "sazanka-general"
+      },
+      "copies": null,
+      "price": 2749
+    },
+    {
+      "card": "chest",
+      "id": "ronin-shrine-guard-box",
+      "floor": 10,
+      "zone": "thousand-snake-castle",
+      "describe": "The guard-pattern box is fitted behind a low offering shelf whose back panel can be lifted rather than swung open.",
+      "searching_min": 680,
+      "loot": {
+        "book": "beneath-the-sword-guard",
+        "key": null,
+        "gear": null,
+        "col": 5498
+      }
+    },
+    {
+      "card": "chest",
+      "id": "snake-castle-linen-case",
+      "floor": 10,
+      "zone": "thousand-snake-castle",
+      "describe": "A linen case is concealed in the broad lower rail of a folding room screen.",
+      "searching_min": 850,
+      "loot": {
+        "book": "the-unscorched-fold",
+        "key": null,
+        "gear": null,
+        "col": 10308
+      }
+    },
+    {
+      "card": "chest",
+      "id": "shrine-bamboo-chest",
+      "floor": 10,
+      "zone": "thousand-snake-castle",
+      "describe": "The bamboo worker's chest rests above a ceiling beam, hidden by spare lengths laid across it.",
+      "searching_min": 920,
+      "loot": {
+        "book": "bamboo-without-a-raised-joint",
+        "key": null,
+        "gear": null,
+        "col": 15118
+      }
+    },
+    {
+      "card": "chest",
+      "id": "hidden-forge-clean-drawer",
+      "floor": 10,
+      "zone": "hidden-forge",
+      "describe": "The tool chest's deepest drawer sits behind the ordinary work cloths, sealed against soot with a narrow waxed strip.",
+      "searching_min": 1060,
+      "loot": {
+        "book": null,
+        "key": "forge-linen-wrapping",
+        "gear": null,
+        "col": 19929
+      }
+    },
+    {
+      "card": "chest",
+      "id": "shrine-copper-store",
+      "floor": 10,
+      "zone": "thousand-snake-castle",
+      "describe": "One sound copper washer lies under a tray of bent ones inside the shrine store's false-bottomed box.",
+      "searching_min": 980,
+      "loot": {
+        "book": null,
+        "key": "shrine-copper-washer",
+        "gear": null,
+        "col": 24739
+      }
+    },
+    {
+      "card": "chest",
+      "id": "the-banner-road-pay-box",
+      "floor": 10,
+      "zone": "thousand-snake-castle",
+      "describe": "The pay box is hidden inside the solid-looking base of a corridor banner stand before the final hall.",
+      "searching_min": 1070,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "root-tusk-katana",
+        "col": 34360
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bamboo-eaves-cot",
+      "name": "The Bamboo Eaves Cot",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "let-room",
+      "rent_weekly": 550,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "A covered space beneath deep bamboo eaves holds a cot behind a plain reed screen.",
+      "drawback": "The screen stops sight better than cold air, and rain splashes in when the wind turns."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-low-table-room",
+      "name": "The Low Table Room",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 20616,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room has a broad clean floor and use of a kitchen whose shelves are all within reach while seated.",
+      "drawback": "Tall tenants must duck under the lintel every time they carry a tray through."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-persimmon-landing",
+      "name": "The Persimmon Landing",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "let-room",
+      "rent_weekly": 15118,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "Softening persimmons can be stored on the landing's high shelves without taking room beside the bed.",
+      "drawback": "The household passes through to inspect the fruit each morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-cedar-bath-room",
+      "name": "The Cedar Bath Room",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 30924,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A deep wooden bath and a separate dry changing corner occupy the quiet rear of the house.",
+      "drawback": "The water is carried from the lower well, so a full bath requires an unhurried evening."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-terrace-view-room",
+      "name": "The Terrace View Room",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 22677,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The window looks over successive terrace waterlines instead of the busy street below.",
+      "drawback": "Dawn reflections brighten the ceiling long before the occupants may wish to wake."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-fitter-s-spare-nook",
+      "name": "The Fitter's Spare Nook",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "let-room",
+      "rent_weekly": 19241,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A narrow fitting bench has a smooth edge polished by years of checking small joints with a fingertip.",
+      "drawback": "Long work must project into the passage and be cleared whenever the household uses it."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-coverlet-loft",
+      "name": "The Coverlet Loft",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "let-room",
+      "rent_weekly": 24739,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A small loom faces an airing rail where separate bedding layers can hang without touching the floor.",
+      "drawback": "The rail and loom compete for the best light when both are in use."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-copper-gate-smithy",
+      "name": "The Copper Gate Smithy",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "lease",
+      "rent_weekly": 127131,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "The forge opens onto a little forecourt where finished fittings can be shown without inviting customers into the hot work area.",
+      "drawback": "The shop is far enough from the main market that customers usually arrive by appointment or recommendation."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bean-cellar-house",
+      "name": "The Bean Cellar House",
+      "floor": 10,
+      "zone": "kuroe",
+      "rung": "lease",
+      "rent_weekly": 109951,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "Covered fermenting jars occupy a cool cellar beneath a kitchen designed around a wide washing shelf.",
+      "drawback": "The household must keep strong-smelling ferments separate from bedding stored above the cellar stair."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-terrace-edge-house",
+      "name": "The Terrace Edge House",
+      "floor": 10,
+      "zone": "sazanka",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 8108898,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "garden",
+        "view",
+        "bench"
+      ],
+      "furnish_slots": 8,
+      "describe": "A long veranda overlooks the terrace edge, with a bath at one end and a sheltered fitting bench at the other.",
+      "drawback": "The veranda is also the route between rooms, so winter wind enters every ordinary household journey."
+    },
+    {
+      "card": "vista",
+      "id": "the-bamboo-wind-gap",
+      "name": "The Bamboo Wind Gap",
+      "floor": 10,
+      "zone": "bamboo-hills",
+      "describe": "A narrow clearing lets the bamboo knock on one side while the other remains still enough to hear falling leaves.",
+      "best_at": "wind"
+    },
+    {
+      "card": "vista",
+      "id": "the-red-gate-terraces",
+      "name": "The Red Gate Terraces",
+      "floor": 10,
+      "zone": "red-gate-pass",
+      "describe": "From the pass, each flooded terrace catches a separate strip of the morning sky below the red gate.",
+      "best_at": "dawn"
+    },
+    {
+      "card": "errand",
+      "id": "the-long-blade-s-fit",
+      "name": "The Long Blade's Fit",
+      "floor": 10,
+      "giver": "kuroe",
+      "summary": "The fitter needs straight metal stock for a set of guard gauges; he shares the White-Coil Nodachi pattern after the set is finished.",
+      "needs": [
+        {
+          "id": "castle-rivet",
+          "qty": 5
+        },
+        {
+          "id": "samurai-mask-shard",
+          "qty": 4
+        }
+      ],
+      "reward": {
+        "book": "the-fitter-s-long-blade",
+        "ingredient": null,
+        "key": null,
+        "col": 2405
+      }
+    },
+    {
+      "card": "errand",
+      "id": "a-slip-still-true",
+      "name": "A Slip Still True",
+      "floor": 10,
+      "giver": "sazanka",
+      "summary": "Bring a boar-and-bamboo supper for the fitting crew, and their elder trades the one hard slip whose edge remains true.",
+      "needs": [
+        {
+          "id": "hill-boar-loin",
+          "qty": 3
+        },
+        {
+          "id": "young-bamboo-shoots",
+          "qty": 5
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "kuroe-fitter-s-slip",
+        "col": 3436
+      }
+    },
+    {
+      "card": "errand",
+      "id": "the-mild-bean-jar",
+      "name": "The Mild Bean Jar",
+      "floor": 10,
+      "giver": "sazanka",
+      "summary": "A player working on a mild bean paste exchanges a portion of the successful jar for supplies to repeat the experiment.",
+      "needs": [
+        {
+          "id": "dried-beans",
+          "qty": 6
+        },
+        {
+          "id": "rice",
+          "qty": 3
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "sazanka-white-miso",
+        "key": null,
+        "col": 1374
+      }
+    }
+  ]
+}

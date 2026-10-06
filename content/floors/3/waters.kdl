@@ -1,0 +1,188 @@
+pack "world"
+
+// Imported from content cards.
+// The fish of floor 3 and the waters they are caught in.
+
+item "Leaf Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 3
+    sell-price 3
+}
+
+fish "Leaf Minnow" {
+    describe "Its narrow brown stripe makes the minnow resemble a vein in a sunken leaf."
+}
+
+item "Root Gudgeon" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 3
+    sell-price 3
+}
+
+fish "Root Gudgeon" {
+    describe "A heavy little head keeps this fish facing into the weak run below the village roots."
+}
+
+item "Mist Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 15
+    sell-price 15
+}
+
+fish "Mist Roach" {
+    describe "Muted silver roach browse the rim of fallen leaves without breaking the surface."
+}
+
+item "Woodland Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 18
+}
+
+fish "Woodland Chub" {
+    describe "The chub takes insects from the pocket of still water behind each fallen branch."
+}
+
+item "Dessel Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 13
+    sell-price 13
+}
+
+fish "Dessel Dace" {
+    describe "These quick fish thread the gaps between the village's submerged stepping stones."
+}
+
+item "Russet Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20
+    sell-price 20
+}
+
+fish "Russet Perch" {
+    describe "A red-brown back and pale belly show the exact depth where the root run changes from mud to gravel."
+}
+
+item "Rain Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 49
+    sell-price 49
+}
+
+fish "Rain Trout" {
+    describe "Black freckles crowd around the gills of trout that leave cover when rain stipples the stream."
+}
+
+item "Moss Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 56
+    sell-price 56
+}
+
+fish "Moss Eel" {
+    describe "Greenish slime gives this eel the colour of the roots through which it knots itself."
+}
+
+item "Beech Bream" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 64
+    sell-price 64
+}
+
+fish "Beech Bream" {
+    describe "A broad, almost round bream feeds on nuts beneath the hidden grove's lowest bough."
+}
+
+item "Long Barbel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 256
+    sell-price 256
+}
+
+fish "Long Barbel" {
+    describe "Two long feelers trail below a fish strong enough to hold still in the flooded stream mouth."
+}
+
+item "Black Pool Char" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 307
+    sell-price 307
+}
+
+fish "Black Pool Char" {
+    describe "White-edged fins are the only clear outline of this fish under the grove's black water."
+}
+
+item "Rootfather" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1843
+    sell-price 1843
+}
+
+fish "Rootfather" {
+    named #true
+    strength 678
+    lore "The oldest camp cook claims the branch grows another leaf whenever Rootfather throws a hook."
+    describe "A vast barbel has wedged a branch fork permanently between the ridges behind its head."
+}
+
+item "Needle Rain" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2099
+    sell-price 2099
+}
+
+fish "Needle Rain" {
+    named #true
+    strength 693
+    lore "In the hidden pool, a row of little rings with no falling drops means Needle Rain has passed beneath them."
+    describe "A narrow silver fish carries a dorsal fin so long that separate rays touch the surface before its back appears."
+}
+
+water "Fallen Beech Reach" {
+    location "South Mistwood"
+    describe "A beech lies across the stream without quite blocking it, leaving a deep feeding lane beneath the trunk."
+    stock-per-day 150
+    named-fish "Rootfather"
+    catch "Leaf Minnow" weight=280 min-proficiency=0
+    catch "Mist Roach" weight=300 min-proficiency=80
+    catch "Woodland Chub" weight=230 min-proficiency=100
+    catch "Rain Trout" weight=150 min-proficiency=250 weather="rain"
+    catch "Long Barbel" weight=39 min-proficiency=500 from-hour=18 to-hour=22 bait="Silk Nest Grub"
+    catch "Rootfather" weight=1 min-proficiency=810 from-hour=4 to-hour=7 weather="fog" bait="Chestnut Paste Bait"
+}
+
+water "Dessel Root Run" {
+    location "Dessel"
+    describe "The village path steps over a run that threads living roots before emptying into a shallow washing basin."
+    stock-per-day 60
+    catch "Root Gudgeon" weight=300 min-proficiency=0
+    catch "Dessel Dace" weight=350 min-proficiency=130
+    catch "Russet Perch" weight=220 min-proficiency=150
+    catch "Moss Eel" weight=130 min-proficiency=310 from-hour=19 to-hour=23 bait="Silk Nest Grub"
+}
+
+water "Moonroot Black Pool" {
+    location "Moonroot Grove"
+    hidden #true
+    describe "A curtain of beech leaves conceals still water whose far edge cannot be picked out from the roots."
+    stock-per-day 85
+    named-fish "Needle Rain"
+    catch "Rain Trout" weight=400 min-proficiency=250
+    catch "Beech Bream" weight=420 min-proficiency=380 bait="Chestnut Paste Bait"
+    catch "Black Pool Char" weight=178 min-proficiency=670 from-hour=3 to-hour=6 weather="overcast"
+    catch "Needle Rain" weight=2 min-proficiency=890 from-hour=5 to-hour=7 weather="rain" bait="Silk Nest Grub"
+}

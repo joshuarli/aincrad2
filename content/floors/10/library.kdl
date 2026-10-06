@@ -1,0 +1,244 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 10 and the chests it hides.
+
+item "The Hill Workshop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6872
+    sell-price 1718
+}
+
+book "The Hill Workshop" {
+    craft "smithing"
+    describe "The fitter records ordinary weapons, low household furniture and the small tolerances that make bamboo joints comfortable to hold."
+    teaches "make-sazanka-rapier"
+    teaches "make-kuroe-spear"
+    teaches "make-serpent-guard-mace"
+    teaches "make-red-gate-halberd"
+    teaches "make-hidden-forge-katana"
+    teaches "make-iron-mask-katana"
+    teaches "make-sazanka-headguard"
+    teaches "make-serpent-scale-do"
+    teaches "make-castle-kote"
+    teaches "make-hidden-forge-copper-lamp"
+    teaches "fit-eastern-rivets"
+    min-proficiency 0
+    from how="shop" id="sazanka-general"
+    price 6872
+}
+
+item "A Table Almost Remembered" {
+    rarity "epic"
+    kind "book"
+    buy-price 4123
+    sell-price 1030
+}
+
+book "A Table Almost Remembered" {
+    craft "cooking"
+    describe "Players have added cutlet bowls and buckwheat noodles between the hill cook's older boar and bamboo recipes."
+    teaches "boar-and-bamboo-pot"
+    teaches "serpent-with-mugwort"
+    teaches "castle-fowl-mushroom-rice"
+    teaches "weir-fish-salt-grill"
+    teaches "bamboo-run-fish-pot"
+    teaches "three-hill-fish-broth"
+    teaches "eel-and-salmon-glaze"
+    teaches "the-terrace-homecoming-table"
+    teaches "mugwort-and-shoot-broth"
+    teaches "persimmon-bean-cakes"
+    teaches "sazanka-boar-cutlet-bowl"
+    teaches "millet-cakes-in-boar-fat"
+    teaches "sazanka-buckwheat-supper"
+    teaches "kuroe-bean-milk-bowl"
+    min-proficiency 0
+    from how="shop" id="sazanka-general"
+    price 4123
+}
+
+item "Grain in the Cup" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 4810
+    sell-price 1202
+}
+
+book "Grain in the Cup" {
+    craft "mixing"
+    describe "The writer separates grain tea from leaf tea and adult rice wine, even when all three use similar covered cups."
+    teaches "sazanka-roasted-grain-tea"
+    teaches "kuroe-warm-bean-milk"
+    teaches "terrace-rice-wine"
+    teaches "bamboo-hill-green-tea"
+    teaches "road-mugwort-draught"
+    teaches "strong-road-mugwort-draught"
+    teaches "ripe-persimmon-water"
+    min-proficiency 0
+    from how="shop" id="sazanka-general"
+    price 4810
+}
+
+item "The Fitter's Long Blade" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Fitter's Long Blade" {
+    craft "smithing"
+    describe "The White-Coil Nodachi drawing folds out beside a strip showing the fit of its guard and tang."
+    teaches "make-white-coil-nodachi"
+    min-proficiency 760
+    from how="quest" id="the-long-blade-s-fit"
+}
+
+item "Beneath the Sword Guard" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beneath the Sword Guard" {
+    craft "smithing"
+    describe "Full roots, narrow washers and crest tongues are shown hidden inside finished weapons rather than displayed beside them."
+    teaches "make-root-tusk-katana"
+    teaches "make-palm-washer-fleuret"
+    teaches "make-white-coil-guard-spear"
+    min-proficiency 760
+    from how="chest" id="ronin-shrine-guard-box"
+    copies 2
+}
+
+item "The Unscorched Fold" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Unscorched Fold" {
+    craft "tailoring"
+    describe "The armour wraps are laid out on untouched forge linen with every skin-facing edge marked before cutting."
+    teaches "make-forge-linen-head-wrap"
+    teaches "make-copper-seat-arm-wraps"
+    teaches "make-hill-traveler-greaves"
+    teaches "make-white-coil-cloak"
+    teaches "make-kuroe-layered-coverlet"
+    min-proficiency 760
+    from how="chest" id="snake-castle-linen-case"
+    copies 1
+}
+
+item "Bamboo without a Raised Joint" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Bamboo without a Raised Joint" {
+    craft "carpentry"
+    describe "Bamboo overlaps and fine linen turns are checked with a fingertip drawn along the seam before the outer binding is closed."
+    teaches "make-fitter-s-bamboo-staff"
+    teaches "make-red-sleeve-rod"
+    teaches "make-terrace-bamboo-rod"
+    teaches "make-sazanka-low-supper-table"
+    teaches "shape-eastern-haft"
+    min-proficiency 760
+    from how="chest" id="shrine-bamboo-chest"
+    copies 1
+}
+
+item "The Serpent Banner Armourer" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Serpent Banner Armourer" {
+    craft "smithing"
+    describe "One bound set of sword patterns remains behind the banner stand in Serpent Banner Hall after Kagachi falls."
+    teaches "make-white-whisker-nodachi"
+    teaches "make-linen-coil-katana"
+    teaches "make-kagachi-katana"
+    min-proficiency 890
+    from how="find" id="Serpent Banner Hall"
+    copies 1
+}
+
+item "Water before the Forge" {
+    rarity "common"
+    kind "book"
+    buy-price 2749
+    sell-price 687
+}
+
+book "Water before the Forge" {
+    describe "The angler distinguishes the clean spring pool from the separate channel that supplies the work yard."
+    fact "Terrace Weir Reach is in Stone Terraces and begins a fresh day with one hundred and sixty-five catches."
+    fact "Old White Whisker takes millet rice bait in fog between hours 5 and 7."
+    fact "Hill ayu bites between hours 5 and 10."
+    fact "Bamboo Root Run contains bamboo loach, redfin crucian and spotted bamboo char alongside its poorest catch."
+    fact "Spotted bamboo char takes boar fat between hours 6 and 9."
+    fact "Hidden Forge Spring Pool is concealed within Hidden Forge and receives clean water before the work yard."
+    fact "Clear mornings at the forge spring, hours 6 to 8, are when Red Sleeve will follow millet rice bait up from the stones."
+    fact "Neither Old White Whisker nor Red Sleeve can be held on any rod but the one named for Red Sleeve."
+    fact "Castle Salted Fowl is an imported provision carried by castle ashigaru, not flesh from a humanoid."
+    fact "Sazanka's cooks buy their soy sauce up from the canals of the fourth floor; it goes into the cutlet bowl and the fish glaze."
+    min-proficiency 0
+    from how="shop" id="sazanka-general"
+    price 2749
+}
+
+chest "ronin-shrine-guard-box" {
+    location "Thousand Snake Castle"
+    describe "The guard-pattern box is fitted behind a low offering shelf whose back panel can be lifted rather than swung open."
+    searching-min 680
+    book "Beneath the Sword Guard"
+    col 5498
+}
+
+chest "snake-castle-linen-case" {
+    location "Thousand Snake Castle"
+    describe "A linen case is concealed in the broad lower rail of a folding room screen."
+    searching-min 850
+    book "The Unscorched Fold"
+    col 10308
+}
+
+chest "shrine-bamboo-chest" {
+    location "Thousand Snake Castle"
+    describe "The bamboo worker's chest rests above a ceiling beam, hidden by spare lengths laid across it."
+    searching-min 920
+    book "Bamboo without a Raised Joint"
+    col 15118
+}
+
+chest "hidden-forge-clean-drawer" {
+    location "Hidden Forge"
+    describe "The tool chest's deepest drawer sits behind the ordinary work cloths, sealed against soot with a narrow waxed strip."
+    searching-min 1060
+    key "Forge Linen Wrapping"
+    col 19929
+}
+
+chest "shrine-copper-store" {
+    location "Thousand Snake Castle"
+    describe "One sound copper washer lies under a tray of bent ones inside the shrine store's false-bottomed box."
+    searching-min 980
+    key "Shrine Copper Washer"
+    col 24739
+}
+
+chest "the-banner-road-pay-box" {
+    location "Thousand Snake Castle"
+    describe "The pay box is hidden inside the solid-looking base of a corridor banner stand before the final hall."
+    searching-min 1070
+    gear "Root Tusk Katana"
+    col 34360
+}

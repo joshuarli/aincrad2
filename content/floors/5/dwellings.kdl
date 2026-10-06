@@ -1,0 +1,131 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 5 that can be lived in.
+
+dwelling "The Cool Niche" {
+    location "Shiyaya"
+    rung "let-room"
+    rent-weekly 52
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "An old wall niche has been widened just enough for a pallet and a curtain."
+    drawback "The space has no window, and its cool stone feels clammy even on hot days."
+}
+
+dwelling "The Fig Courtyard Room" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 1901
+    beds 2
+    comfort 3
+    feature "garden"
+    furnish-slots 4
+    describe "A low room opens onto a fig rooted in the courtyard's broken paving."
+    drawback "Fallen fruit attracts insects unless it is gathered every evening."
+}
+
+dwelling "The Bread Oven Loft" {
+    location "Shiyaya"
+    rung "let-room"
+    rent-weekly 1245
+    beds 1
+    comfort 2
+    feature "kitchen"
+    furnish-slots 3
+    describe "The baker lets the loft with access to the oven after the village's thin bread is finished."
+    drawback "Stored heat makes the upper room uncomfortable on still afternoons."
+}
+
+dwelling "The Cistern Bath Room" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 2818
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A private stone-lined tub is supplied from the household cistern rather than the crowded street well."
+    drawback "The water must be warmed in carried pots, and the room offers little daylight."
+}
+
+dwelling "The Inscription Room" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 1704
+    beds 1
+    comfort 3
+    feature "view"
+    furnish-slots 3
+    describe "The window frames an old inscribed wall across the lane, its letters clear in low morning light."
+    drawback "Dust from the lane gathers in every carved letter and on the tenant's sill."
+}
+
+dwelling "The Caper Landing" {
+    location "Shiyaya"
+    rung "let-room"
+    rent-weekly 1114
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A shaded cupboard on the landing keeps jars cool against the buried half of the house."
+    drawback "The outer stair has no roof and becomes slippery during the rare rain."
+}
+
+dwelling "The Cloth Mender's Room" {
+    location "Karluin"
+    rung "let-room"
+    rent-weekly 2228
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "The room includes a loom fixed firmly into old stone sockets beneath a high opening."
+    drawback "Replacement thread is imported and cannot be counted on at the nearest stall."
+}
+
+dwelling "The Bronze Court" {
+    location "Karluin"
+    rung "lease"
+    rent-weekly 9830
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A small forge opens onto a court wide enough to dress long blades without blocking the shop door."
+    drawback "Fuel must be carried in from the road because the court has no useful local wood supply."
+}
+
+dwelling "The Date Cellar House" {
+    location "Shiyaya"
+    rung "lease"
+    rent-weekly 9175
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "still"
+    furnish-slots 6
+    describe "The lower rooms were built for fruit jars and keep their cool beneath a thick paved roof."
+    drawback "The cellar stair is steep enough that full casks require two people and a rope."
+}
+
+dwelling "The Broken Arch House" {
+    location "Karluin"
+    rung "deed"
+    price 589824
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "garden"
+    feature "view"
+    feature "larder"
+    furnish-slots 8
+    describe "A habitable house has been fitted into three standing bays of an old arcade around a private court."
+    drawback "The fourth bay remains open to the weather and must be swept after every dusty wind."
+}

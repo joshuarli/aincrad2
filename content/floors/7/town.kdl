@@ -1,0 +1,195 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 7: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "7" {
+    weather "clear" 340
+    weather "heat" 240
+    weather "rain" 220
+    weather "wind" 100
+    weather "overcast" 70
+    weather "fog" 30
+    weather-note "Salt dries white on the quay by noon, then heavy showers send warm brown water out across the estuary."
+    scarce "wood"
+    tempering-key "Mudjaw Tail Ridge"
+    tempering-key "Shieldbearer Arm Loop"
+    tempering-key "Rixio Netmaker's Needle"
+}
+
+town "Rixio" {
+    tavern "The River Spoon"
+    describe "A back hearth keeps crab rice ready for the landing crews, and toasted coconut milk is as common on the tables as ale elsewhere."
+    house-dish "Rixio Crab Supper Rice"
+    house-drink "Rixio Toasted Coconut Milk"
+    bathhouse-fee 403
+    brewhouse #true
+    kitchen-fee 101
+    market-day 5
+}
+
+town "Volupta" {
+    tavern "The Lime Court"
+    describe "Dice sound through the next doorway, but this courtyard serves lime cream cake and a sugar-rubbed lime cup without requiring a wager or an alcoholic drink."
+    house-dish "Volupta Lime Cream Cake"
+    house-drink "Volupta Lime Crush"
+    bathhouse-fee 503
+    brewhouse #true
+    kitchen-fee 117
+    market-day 0
+}
+
+vista "The Two-Coloured Water" {
+    location "Red-Dune Estuary"
+    describe "From the dry dune, the river enters the sea as a brown ribbon whose edges unravel without ever quite disappearing."
+    best-at "clear"
+}
+
+vista "The Unlit Shore" {
+    location "Palm Shore"
+    describe "Looking away from Volupta leaves only pale surf and the dark spaces between palm trunks."
+    best-at "night"
+}
+
+errand "a-needle-for-the-long-net" {
+    title "A Needle for the Long Net"
+    giver "Rixio"
+    summary "Replace the netmaker's cord and frame fastenings, and he copies the Estuary Halberd pattern from his work book."
+    needs "Palm Ape Sinew" 5
+    needs "Shieldbearer Rivet" 4
+    reward-book "The Netmaker's Long Tool"
+    reward-col 587
+}
+
+errand "supper-before-the-tide" {
+    title "Supper before the Tide"
+    giver "Rixio"
+    summary "The net crew needs a meal before the next landing; the netmaker exchanges his old long-eyed needle for the supplies."
+    needs "Tide Crab Flesh" 4
+    needs "River Cucumber" 3
+    reward-key "Rixio Netmaker's Needle"
+    reward-col 839
+}
+
+errand "sugar-behind-the-counter" {
+    title "Sugar behind the Counter"
+    giver "Volupta"
+    summary "Bring fruit and eggs for the confectioner's quiet morning batch, and she trades a sack of the brown sugar kept off the public shelf."
+    needs "Coast Lime" 5
+    needs "River Papaya" 4
+    needs "Eggs" 3
+    reward-ingredient "Volupta Brown Sugar"
+    reward-col 336
+}
+
+vendor "rixio-tavern" {
+    location "Rixio"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Rixio Crab Supper Rice" price=654
+    stock "Rixio Toasted Coconut Milk" price=134
+}
+
+vendor "rixio-grocer" {
+    location "Rixio"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "volupta-tavern" {
+    location "Volupta"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Volupta Lime Cream Cake" price=638
+    stock "Volupta Lime Crush" price=151
+}
+
+vendor "volupta-grocer" {
+    location "Volupta"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "rixio-general" {
+    stock "Coconut Bait Paste" price=50
+    stock "The Salt Road Workshop" price=1678
+    stock "Fish at the River Mouth" price=1007
+    stock "Cool Cups, Warm Casks" price=1174
+    stock "The Fresh and Salt Seam" price=671
+}

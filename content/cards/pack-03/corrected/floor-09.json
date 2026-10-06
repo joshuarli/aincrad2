@@ -1,0 +1,3215 @@
+{
+  "part": "floor-09",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 9,
+      "weather": [
+        {
+          "kind": "overcast",
+          "weight": 360
+        },
+        {
+          "kind": "wind",
+          "weight": 270
+        },
+        {
+          "kind": "rain",
+          "weight": 160
+        },
+        {
+          "kind": "snow",
+          "weight": 100
+        },
+        {
+          "kind": "fog",
+          "weight": 80
+        },
+        {
+          "kind": "clear",
+          "weight": 30
+        }
+      ],
+      "weather_note": "Cloud hangs low over the black rock, and a wind cold enough for sleet finds every break between the highland walls.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "iron-jaw-socket-fang",
+        "knight-s-guard-rivet",
+        "karn-hearthmaker-s-rivet"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "black-hound-hide",
+      "floor": 9,
+      "stock": "hide",
+      "worth": 32
+    },
+    {
+      "card": "material",
+      "id": "iron-jaw-fang",
+      "floor": 9,
+      "stock": "bone",
+      "worth": 40
+    },
+    {
+      "card": "material",
+      "id": "wyvern-membrane",
+      "floor": 9,
+      "stock": "hide",
+      "worth": 36
+    },
+    {
+      "card": "material",
+      "id": "ash-wing-talon",
+      "floor": 9,
+      "stock": "bone",
+      "worth": 85
+    },
+    {
+      "card": "material",
+      "id": "dark-elf-rivet",
+      "floor": 9,
+      "stock": "metal",
+      "worth": 95
+    },
+    {
+      "card": "material",
+      "id": "basalt-horn",
+      "floor": 9,
+      "stock": "bone",
+      "worth": 80
+    },
+    {
+      "card": "key",
+      "id": "varang-wing-spur",
+      "name": "Varang Wing Spur",
+      "floor": 9,
+      "rarity": "epic",
+      "describe": "A thick spur projects from Varang's left wing joint and is released when that wing is broken.",
+      "from": {
+        "how": "boss-part",
+        "id": "varang-the-black-wyvern"
+      },
+      "harvest": {
+        "part": "left-wing",
+        "state": "broken"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-black-bell-wing-greatblade",
+        "make-wyvern-blackblade"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "blackfang-keelbone",
+      "name": "Blackfang Keelbone",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "The keel's clean right attachment survives only if that wing remains functional, allowing Blackfang to keep making dangerous airborne turns.",
+      "from": {
+        "how": "drop",
+        "id": "blackfang-wyvern"
+      },
+      "harvest": {
+        "part": "right-wing",
+        "state": "intact"
+      },
+      "chance": 200,
+      "wanted_for": [
+        "make-blackfang-keel-pick",
+        "make-queen-s-keel-axe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "iron-jaw-socket-fang",
+      "name": "Iron Jaw Socket Fang",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "The deep-rooted fang comes with its socket rim if the hound's biting head is never crippled.",
+      "from": {
+        "how": "drop",
+        "id": "iron-jaw-hound"
+      },
+      "harvest": {
+        "part": "head",
+        "state": "intact"
+      },
+      "chance": 110,
+      "wanted_for": [
+        "make-socket-fang-spear"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "knight-s-guard-rivet",
+      "name": "Knight's Guard Rivet",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "One long guard rivet sits beneath the knight's weapon arm plate, preserved by removing the limb instead of crushing its armour.",
+      "from": {
+        "how": "drop",
+        "id": "dark-elf-knight"
+      },
+      "harvest": {
+        "part": "right-arm",
+        "state": "severed"
+      },
+      "chance": 80,
+      "wanted_for": [
+        "make-guard-rivet-greatsword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "black-bell-jaw-stone",
+      "name": "Black Bell Jaw Stone",
+      "floor": 9,
+      "rarity": "epic",
+      "describe": "A hard jaw plate from the great moor burbot has a black outer surface and a pale freshly cut edge.",
+      "from": {
+        "how": "fish",
+        "id": "black-moor-loch"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-black-bell-wing-greatblade",
+        "make-wyvern-blackblade"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "ash-fin-leading-ray",
+      "name": "Ash Fin Leading Ray",
+      "floor": 9,
+      "rarity": "epic",
+      "describe": "The pale leading ray of Ash Fin's dorsal fin is broad at the root and flexible only towards its tip.",
+      "from": {
+        "how": "fish",
+        "id": "queen-s-road-water"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-queen-s-keel-axe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "queen-s-way-wool-fold",
+      "name": "Queen's Way Wool Fold",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "An old road chest kept this tightly folded wool dry beneath a waxed cover, far from the moor's wet stores.",
+      "from": {
+        "how": "chest",
+        "id": "queen-s-road-dry-chest"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-queen-s-wool-hood",
+        "make-ash-fin-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "watch-fort-iron-clasp",
+      "name": "Watch Fort Iron Clasp",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "The clasp from the fort's inner store closes with two opposed hooks rather than a pin that could freeze in its hole.",
+      "from": {
+        "how": "chest",
+        "id": "watch-fort-inner-store"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-watch-clasp-leggings"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "karn-hearthmaker-s-rivet",
+      "name": "Karn Hearthmaker's Rivet",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "A hearthmaker parts with one of his long square-shanked rivets after the communal stove has been repaired.",
+      "from": {
+        "how": "quest",
+        "id": "warmth-for-the-watch"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-hearth-rivet-staff",
+        "make-ridge-spear"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "black-hound-shoulder",
+      "name": "Black Hound Shoulder",
+      "floor": 9,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "black-hound"
+      },
+      "price": 258,
+      "raw_risk": "food-poisoned",
+      "describe": "A lean dark shoulder is cut into small pieces and cooked until its coarse fibres loosen."
+    },
+    {
+      "card": "ingredient",
+      "id": "basalt-ram-neck",
+      "name": "Basalt Ram Neck",
+      "floor": 9,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "basalt-ram"
+      },
+      "price": 301,
+      "raw_risk": "food-poisoned",
+      "describe": "A heavy neck joint carries enough connective tissue to set a cold bowl of broth overnight."
+    },
+    {
+      "card": "ingredient",
+      "id": "ridge-vulture-breast",
+      "name": "Ridge Vulture Breast",
+      "floor": 9,
+      "rarity": "uncommon",
+      "group": "fowl",
+      "from": {
+        "how": "drop",
+        "id": "ridge-vulture"
+      },
+      "price": 344,
+      "raw_risk": "food-poisoned",
+      "describe": "The breast is dark and firm, better under a close lid with berries than exposed to the dry wind."
+    },
+    {
+      "card": "ingredient",
+      "id": "moor-oats",
+      "name": "Moor Oats",
+      "floor": 9,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "black-moor"
+      },
+      "price": 129,
+      "raw_risk": null,
+      "describe": "Short oat heads bend close to the wet ground, keeping their grain below the worst of the wind."
+    },
+    {
+      "card": "ingredient",
+      "id": "highland-bilberry",
+      "name": "Highland Bilberry",
+      "floor": 9,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "hound-fields"
+      },
+      "price": 172,
+      "raw_risk": null,
+      "describe": "Blue-black berries stain fingertips even through the thin frost that often coats the leaves."
+    },
+    {
+      "card": "ingredient",
+      "id": "bog-myrtle-tips",
+      "name": "Bog Myrtle Tips",
+      "floor": 9,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "black-moor"
+      },
+      "price": 129,
+      "raw_risk": null,
+      "describe": "The aromatic young tips grow at the dry edge of the bog and are used sparingly because their bitterness lasts."
+    },
+    {
+      "card": "ingredient",
+      "id": "ridge-kale",
+      "name": "Ridge Kale",
+      "floor": 9,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "basalt-steps"
+      },
+      "price": 129,
+      "raw_risk": null,
+      "describe": "Thick crumpled leaves survive in the lee of basalt blocks, sweetened by the cold."
+    },
+    {
+      "card": "ingredient",
+      "id": "yellow-cloudberry",
+      "name": "Yellow Cloudberry",
+      "floor": 9,
+      "rarity": "uncommon",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "queen-s-way"
+      },
+      "price": 258,
+      "raw_risk": null,
+      "describe": "Amber berries gather low beside the hidden road's old drainage stones, easily overlooked among yellowing leaves."
+    },
+    {
+      "card": "ingredient",
+      "id": "black-heather-tips",
+      "name": "Black Heather Tips",
+      "floor": 9,
+      "rarity": "uncommon",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "wyvern-crags"
+      },
+      "price": 172,
+      "raw_risk": null,
+      "describe": "The tender ends of dark heather are gathered from sheltered cracks rather than the woody windward stems."
+    },
+    {
+      "card": "ingredient",
+      "id": "oat-bait-paste",
+      "name": "Oat Bait Paste",
+      "floor": 9,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "karn-general"
+      },
+      "price": 129,
+      "raw_risk": null,
+      "describe": "A dense oat paste can be kept in a covered pocket without crumbling before the cold bank is reached."
+    },
+    {
+      "card": "ingredient",
+      "id": "ram-fat-bait",
+      "name": "Ram Fat Bait",
+      "floor": 9,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "basalt-ram"
+      },
+      "price": 129,
+      "raw_risk": "food-poisoned",
+      "describe": "Clean neck fat is cut into white cubes that soften slowly in cold water and render quickly over the hearth."
+    },
+    {
+      "card": "ingredient",
+      "id": "veld-stoneground-oatmeal",
+      "name": "Veld Stoneground Oatmeal",
+      "floor": 9,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "quest",
+        "id": "the-second-grinding"
+      },
+      "price": 301,
+      "raw_risk": null,
+      "describe": "The mill household grinds selected moor oats twice, producing a meal smooth enough for its best winter cakes."
+    },
+    {
+      "card": "fish",
+      "id": "moor-minnow",
+      "name": "Moor Minnow",
+      "floor": 9,
+      "rarity": "poor",
+      "describe": "A dark little minnow collects under the grassy lip wherever the loch bank overhangs the water.",
+      "price": 43,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "basalt-loach",
+      "name": "Basalt Loach",
+      "floor": 9,
+      "rarity": "poor",
+      "describe": "Its flat spotted body fits the thin space beneath a broken basalt step.",
+      "price": 43,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "black-moor-roach",
+      "name": "Black Moor Roach",
+      "floor": 9,
+      "rarity": "common",
+      "describe": "Grey-backed roach browse the submerged grass around the loch's shallow eastern edge.",
+      "price": 344,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "highland-whitefish",
+      "name": "Highland Whitefish",
+      "floor": 9,
+      "rarity": "common",
+      "describe": "A small mouth and silver scales mark the whitefish feeding above the cold gravel.",
+      "price": 387,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "ridge-dace",
+      "name": "Ridge Dace",
+      "floor": 9,
+      "rarity": "common",
+      "describe": "The dace follows the narrow run between the step pool's two deepest hollows.",
+      "price": 301,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "coldwater-perch",
+      "name": "Coldwater Perch",
+      "floor": 9,
+      "rarity": "common",
+      "describe": "Dark fins and a pale belly flash beneath the step pool's clear wind-rippled surface.",
+      "price": 387,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "moor-brown-trout",
+      "name": "Moor Brown Trout",
+      "floor": 9,
+      "rarity": "uncommon",
+      "describe": "Large brown spots crowd the trout's flank, almost joining above the lateral line.",
+      "price": 1374,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "black-step-char",
+      "name": "Black Step Char",
+      "floor": 9,
+      "rarity": "uncommon",
+      "describe": "The char's back is as dark as wet basalt but its paired fins have thin white edges.",
+      "price": 1417,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "road-pool-grayling",
+      "name": "Road Pool Grayling",
+      "floor": 9,
+      "rarity": "uncommon",
+      "describe": "A high patterned dorsal fin opens when the fish turns over the hidden road pool's gravel.",
+      "price": 1632,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "long-moor-burbot",
+      "name": "Long Moor Burbot",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "A single chin barbel sweeps the loch bed ahead of a long mottled body.",
+      "price": 6442,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "silver-crown-trout",
+      "name": "Silver Crown Trout",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "Pale scales form a broken crown behind the head of trout from the sheltered road water.",
+      "price": 7087,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "black-bell",
+      "name": "Black Bell",
+      "floor": 9,
+      "rarity": "epic",
+      "describe": "A massive burbot has a broad dark jaw and one pale patch below the throat.",
+      "price": 41232,
+      "named": true,
+      "strength": 912,
+      "lore": "Moor anglers say a low knock under the bank precedes its arrival, though no one has found what it strikes."
+    },
+    {
+      "card": "fish",
+      "id": "ash-fin",
+      "name": "Ash Fin",
+      "floor": 9,
+      "rarity": "epic",
+      "describe": "An old trout carries one almost white dorsal fin above an otherwise smoke-coloured back.",
+      "price": 43809,
+      "named": true,
+      "strength": 927,
+      "lore": "A traveller once followed that pale fin along the hidden road for a whole dawn without finding where the pool ended."
+    },
+    {
+      "card": "water",
+      "id": "black-moor-loch",
+      "name": "Black Moor Loch",
+      "floor": 9,
+      "zone": "black-moor",
+      "hidden": false,
+      "describe": "The loch lies low behind a ring of black stones, leaving only one grassy bank comfortable enough for a long watch.",
+      "stock_per_day": 145,
+      "named_fish": "black-bell",
+      "catch": [
+        {
+          "fish": "moor-minnow",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "black-moor-roach",
+          "weight": 300,
+          "min_proficiency": 260,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "highland-whitefish",
+          "weight": 230,
+          "min_proficiency": 280,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "moor-brown-trout",
+          "weight": 150,
+          "min_proficiency": 430,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "long-moor-burbot",
+          "weight": 39,
+          "min_proficiency": 680,
+          "hours": [
+            20,
+            23
+          ],
+          "weather": null,
+          "bait": "ram-fat-bait"
+        },
+        {
+          "fish": "black-bell",
+          "weight": 1,
+          "min_proficiency": 950,
+          "hours": [
+            21,
+            23
+          ],
+          "weather": "overcast",
+          "bait": "ram-fat-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "basalt-step-pool",
+      "name": "Basalt Step Pool",
+      "floor": 9,
+      "zone": "basalt-steps",
+      "hidden": false,
+      "describe": "Cold water descends through a broken flight of stone steps and pauses in the deepest surviving tread.",
+      "stock_per_day": 55,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "basalt-loach",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "ridge-dace",
+          "weight": 350,
+          "min_proficiency": 310,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "coldwater-perch",
+          "weight": 220,
+          "min_proficiency": 330,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "black-step-char",
+          "weight": 130,
+          "min_proficiency": 490,
+          "hours": [
+            5,
+            8
+          ],
+          "weather": "wind",
+          "bait": "oat-bait-paste"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "queen-s-road-water",
+      "name": "Queen's Road Water",
+      "floor": 9,
+      "zone": "queen-s-way",
+      "hidden": true,
+      "describe": "A turn behind the hidden road's retaining wall reveals sheltered water flowing over pale gravel.",
+      "stock_per_day": 85,
+      "named_fish": "ash-fin",
+      "catch": [
+        {
+          "fish": "moor-brown-trout",
+          "weight": 400,
+          "min_proficiency": 430,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "road-pool-grayling",
+          "weight": 420,
+          "min_proficiency": 560,
+          "hours": null,
+          "weather": "overcast",
+          "bait": null
+        },
+        {
+          "fish": "silver-crown-trout",
+          "weight": 178,
+          "min_proficiency": 850,
+          "hours": [
+            5,
+            9
+          ],
+          "weather": null,
+          "bait": "oat-bait-paste"
+        },
+        {
+          "fish": "ash-fin",
+          "weight": 2,
+          "min_proficiency": 950,
+          "hours": [
+            4,
+            6
+          ],
+          "weather": "fog",
+          "bait": "oat-bait-paste"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "hound-shoulder-oat-pot",
+      "name": "Hound Shoulder Oat Pot",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Oats catch the shoulder's dark juices and thicken the pot enough to remain warm through a slow supper.",
+      "station": "kitchen",
+      "difficulty": 425,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "black-hound-shoulder",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "moor-oats",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 1
+        }
+      ],
+      "price": 1503,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "ram-neck-and-kale",
+      "name": "Ram Neck and Kale",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "The kale cooks beneath the neck joint, softening in broth that grows thicker as the meat loosens.",
+      "station": "kitchen",
+      "difficulty": 428,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "basalt-ram-neck",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "ridge-kale",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1589,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "bilberry-vulture-breast",
+      "name": "Bilberry Vulture Breast",
+      "floor": 9,
+      "rarity": "uncommon",
+      "savour": "red-meat",
+      "describe": "Bilberries burst under the closed lid and stain the firm breast slices nearly black at their edges.",
+      "station": "kitchen",
+      "difficulty": 611,
+      "minutes": 75,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "ridge-vulture-breast",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "highland-bilberry",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        }
+      ],
+      "price": 4510,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "moor-fish-oat-crust",
+      "name": "Moor Fish Oat Crust",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Roach and whitefish are pressed into a coarse oat crust that leaves their undersides free to brown.",
+      "station": "kitchen",
+      "difficulty": 434,
+      "minutes": 50,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "black-moor-roach",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "highland-whitefish",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "moor-oats",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1546,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "step-fish-with-melted-butter",
+      "name": "Step Fish with Melted Butter",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Dace and perch cook in a shallow butter pan beside kale already softened in the camp pot.",
+      "station": "campfire",
+      "difficulty": 402,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "ridge-dace",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "coldwater-perch",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "ridge-kale",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1417,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "three-highland-waters-chowder",
+      "name": "Three Highland Waters Chowder",
+      "floor": 9,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Brown trout, black char and road grayling enter a milk chowder carrying only a trace of bog myrtle.",
+      "station": "kitchen",
+      "difficulty": 585,
+      "minutes": 80,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "moor-brown-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "black-step-char",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "road-pool-grayling",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "bog-myrtle-tips",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 6013,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "burbot-and-crown-trout-pie",
+      "name": "Burbot and Crown Trout Pie",
+      "floor": 9,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "A thick pastry lid covers burbot and silver trout separated by folded kale leaves rather than mixed into one filling.",
+      "station": "kitchen",
+      "difficulty": 788,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "long-moor-burbot",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "silver-crown-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "ridge-kale",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 8590,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-long-night-fish-table",
+      "name": "The Long Night Fish Table",
+      "floor": 9,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Black Bell fills a cream pot while Ash Fin is carved on an oat-covered board, with cloudberries passed separately among twelve diners.",
+      "station": "kitchen",
+      "difficulty": 950,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "black-bell",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "ash-fin",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "moor-oats",
+          "group": null,
+          "qty": 5
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yellow-cloudberry",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 8590,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "kale-and-heather-broth",
+      "name": "Kale and Heather Broth",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Strained fish stock takes thick kale and only the tenderest heather tips, leaving no woody stems in the bowl.",
+      "station": "campfire",
+      "difficulty": 414,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "ridge-kale",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "black-heather-tips",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "moor-minnow",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "basalt-loach",
+          "group": null,
+          "qty": 3
+        }
+      ],
+      "price": 301,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "cloudberry-oat-shortbread",
+      "name": "Cloudberry Oat Shortbread",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Amber berries are pressed into a broad oat shortbread whose edges stay crumbly around the soft fruit.",
+      "station": "kitchen",
+      "difficulty": 417,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "yellow-cloudberry",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "veld-stoneground-oatmeal",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1675,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "veld-winter-rice-porridge",
+      "name": "Veld Winter Rice Porridge",
+      "floor": 9,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "Ram broth replaces the remembered stock in a soft rice porridge finished with egg and finely cut winter kale.",
+      "station": "kitchen",
+      "difficulty": 600,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "basalt-ram-neck",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "ridge-kale",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 4810,
+      "home_food": "zosui"
+    },
+    {
+      "card": "dish",
+      "id": "oat-and-ram-fat-cakes",
+      "name": "Oat and Ram Fat Cakes",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Rendered clean fat crisps the oat cakes, while a little chopped myrtle keeps their richness from becoming cloying.",
+      "station": "kitchen",
+      "difficulty": 423,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "oat-bait-paste",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "ram-fat-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "bog-myrtle-tips",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 344,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "karn-hearth-oat-supper",
+      "name": "Karn Hearth Oat Supper",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Twice-ground oatmeal makes a smooth hearth pot with a modest handful of hound shoulder and chopped kale.",
+      "station": "kitchen",
+      "difficulty": 426,
+      "minutes": 80,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "veld-stoneground-oatmeal",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "black-hound-shoulder",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "ridge-kale",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1761,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "veld-bilberry-milk-pudding",
+      "name": "Veld Bilberry Milk Pudding",
+      "floor": 9,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Bilberry juice runs into a milk pudding thickened with fine oatmeal, leaving purple streaks rather than a uniform colour.",
+      "station": "kitchen",
+      "difficulty": 429,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "highland-bilberry",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "veld-stoneground-oatmeal",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1589,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "karn-dark-oat-ale",
+      "name": "Karn Dark Oat Ale",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "The hearth tavern roasts part of the oats until dark, giving its ale a dry smell of browned grain.",
+      "price": 730,
+      "station": "cellar",
+      "difficulty": 400,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "moor-oats",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "veld-bilberry-milk",
+      "name": "Veld Bilberry Milk",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Warm milk is poured around a spoonful of cooked bilberry rather than boiled with the acidic fruit.",
+      "price": 344,
+      "station": "kitchen",
+      "difficulty": 403,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "highland-bilberry",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "cloudberry-mead",
+      "name": "Cloudberry Mead",
+      "floor": 9,
+      "rarity": "uncommon",
+      "kind": "mead",
+      "strength": 450,
+      "heals": null,
+      "describe": "The honey ferment takes its amber colour from cloudberries crushed and strained before the cask is closed.",
+      "price": 2491,
+      "station": "cellar",
+      "difficulty": 586,
+      "batch_days": 8,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "yellow-cloudberry",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 3
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "black-moor-strong-tea",
+      "name": "Black Moor Strong Tea",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "A trace of bog myrtle scents a strong tea that is poured before the leaves can turn harsh.",
+      "price": 644,
+      "station": "kitchen",
+      "difficulty": 409,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "bog-myrtle-tips",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "heather-leaf-draught",
+      "name": "Heather Leaf Draught",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 3844,
+      "describe": "Only the soft heather ends enter the draught; woody stems are sorted out on a white cloth first.",
+      "price": 2147,
+      "station": "kitchen",
+      "difficulty": 412,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "black-heather-tips",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-heather-leaf-draught",
+      "name": "Strong Heather Leaf Draught",
+      "floor": 9,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 7688,
+      "describe": "The concentrated herb cup is served warm because its bitterness is sharper after a cold walk.",
+      "price": 4295,
+      "station": "kitchen",
+      "difficulty": 595,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "black-heather-tips",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "cloudberry-warm-water",
+      "name": "Cloudberry Warm Water",
+      "floor": 9,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "A little cloudberry pulp is stirred into hot honey water for those who want neither alcohol nor another cup of tea.",
+      "price": 258,
+      "station": "kitchen",
+      "difficulty": 418,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "yellow-cloudberry",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "karn",
+      "tavern": "The Low Hearth",
+      "describe": "The oat pot stays just inside the hearth mouth, close enough that a second helping is still hot after a long account of the road.",
+      "house_dish": "karn-hearth-oat-supper",
+      "house_drink": "karn-dark-oat-ale",
+      "bathhouse_fee": 1203,
+      "has_brewhouse": true,
+      "kitchen_fee": 258,
+      "market_day": 0,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "veld",
+      "tavern": "The Bilberry Door",
+      "describe": "The door opens behind a wind screen before revealing warm bilberry milk and pudding streaked purple rather than dyed through.",
+      "house_dish": "veld-bilberry-milk-pudding",
+      "house_drink": "veld-bilberry-milk",
+      "bathhouse_fee": null,
+      "has_brewhouse": false,
+      "kitchen_fee": 172,
+      "market_day": 3,
+      "grocer_lacks": [
+        "coffee-beans"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "socket-fang-spear",
+      "name": "Socket Fang Spear",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "The preserved socket rim braces a narrow iron point so the fang's hard root can share the strain.",
+      "weapon": {
+        "type": "spear",
+        "power": 11,
+        "channel": "pierce",
+        "accuracy": -2,
+        "penetration": 365,
+        "durability": 198,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "guard-rivet-greatsword",
+      "name": "Guard Rivet Greatsword",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "A long knight's rivet passes through the guard and both tang shoulders, reducing the need for a heavy external collar.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 11,
+        "channel": "slash",
+        "accuracy": 3,
+        "penetration": 305,
+        "durability": 198,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "queen-s-wool-hood",
+      "name": "Queen's Wool Hood",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "An uncut fold of dry wool makes a double hood without a seam along the cold crown.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "cloth",
+        "protection": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 170
+      }
+    },
+    {
+      "card": "gear",
+      "id": "watch-clasp-leggings",
+      "name": "Watch Clasp Leggings",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "Opposed-hook clasps close the outer legs without small pins that numb fingers struggle to find.",
+      "weapon": null,
+      "armor": {
+        "slot": "legs",
+        "class": "leather",
+        "protection": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 1
+        },
+        "coverage": 900,
+        "encumbrance": 2,
+        "durability": 170
+      }
+    },
+    {
+      "card": "gear",
+      "id": "hearth-rivet-staff",
+      "name": "Hearth Rivet Staff",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "A square-shanked rivet stops the staff's grip shell from turning when gloves are wet.",
+      "weapon": {
+        "type": "staff",
+        "power": 11,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 305,
+        "durability": 198,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "blackfang-keel-pick",
+      "name": "Blackfang Keel Pick",
+      "floor": 9,
+      "rarity": "rare",
+      "describe": "The intact keel attachment supports the pick eye behind a short, steeply angled point.",
+      "weapon": {
+        "type": "war-pick",
+        "power": 11,
+        "channel": "pierce",
+        "accuracy": -1,
+        "penetration": 365,
+        "durability": 198,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "black-bell-wing-greatblade",
+      "name": "Black Bell Wing Greatblade",
+      "floor": 9,
+      "rarity": "epic",
+      "describe": "A dark jaw plate cushions the wing-spur guard, giving the long blade a broad but relatively light hand stop.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 12,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 365,
+        "durability": 248,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "queen-s-keel-axe",
+      "name": "Queen's Keel Axe",
+      "floor": 9,
+      "rarity": "epic",
+      "describe": "Blackfang keelbone supports the axe eye while Ash Fin's leading ray cushions its lower edge, leaving room for ordinary road wool beneath a gloved palm.",
+      "weapon": {
+        "type": "greataxe",
+        "power": 12,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 365,
+        "durability": 248,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "moor-bank-rod",
+      "name": "Moor Bank Rod",
+      "floor": 9,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "Its thick corkless wooden grip can be held through wool gloves, but the plain joint cannot stop the loch legends."
+    },
+    {
+      "card": "tool",
+      "id": "ash-fin-rod",
+      "name": "Ash Fin Rod",
+      "floor": 9,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 2,
+      "opens": [
+        "black-bell",
+        "ash-fin"
+      ],
+      "describe": "Waxed wool from the old road chest beds the reinforced joint and fills its grip, so a wet glove need not squeeze hard enough to numb the fingers."
+    },
+    {
+      "card": "furnishing",
+      "id": "karn-draught-curtain",
+      "name": "Karn Draught Curtain",
+      "floor": 9,
+      "kind": "curtains",
+      "comfort": 1,
+      "describe": "A weighted lower hem rests against the sill instead of lifting whenever wind presses through the window joints."
+    },
+    {
+      "card": "furnishing",
+      "id": "veld-hearth-bed",
+      "name": "Veld Hearth Bed",
+      "floor": 9,
+      "kind": "bed",
+      "comfort": 2,
+      "describe": "A solid footboard shields the sleeper from the cold air moving across the floor towards the hearth."
+    },
+    {
+      "card": "furnishing",
+      "id": "black-keep-coal-stove",
+      "name": "Black Keep Coal Stove",
+      "floor": 9,
+      "kind": "stove",
+      "comfort": 2,
+      "describe": "A deep ash pan lets the small stove keep a banked fire without scattering cinders across narrow floorboards."
+    },
+    {
+      "card": "recipe",
+      "id": "make-karn-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "karn-greatsword",
+      "makes_qty": 1,
+      "difficulty": 400,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 412
+        },
+        {
+          "stock": "bone",
+          "amount": 68
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-blackland-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "blackland-pick",
+      "makes_qty": 1,
+      "difficulty": 400,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 412
+        },
+        {
+          "stock": "bone",
+          "amount": 68
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-dark-elf-rapier",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "dark-elf-rapier",
+      "makes_qty": 1,
+      "difficulty": 400,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 412
+        },
+        {
+          "stock": "bone",
+          "amount": 68
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-castle-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "castle-halberd",
+      "makes_qty": 1,
+      "difficulty": 400,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 412
+        },
+        {
+          "stock": "bone",
+          "amount": 68
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-hound-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "hound-mace",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 412
+        },
+        {
+          "stock": "bone",
+          "amount": 68
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-basalt-axe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "basalt-axe",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 412
+        },
+        {
+          "stock": "bone",
+          "amount": 68
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-black-iron-coif",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "black-iron-coif",
+      "makes_qty": 1,
+      "difficulty": 400,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 666
+        },
+        {
+          "stock": "hide",
+          "amount": 74
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-dark-elf-cuirass",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "dark-elf-cuirass",
+      "makes_qty": 1,
+      "difficulty": 400,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 666
+        },
+        {
+          "stock": "hide",
+          "amount": 74
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ridge-vambraces",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "ridge-vambraces",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 666
+        },
+        {
+          "stock": "hide",
+          "amount": 74
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-houndskin-greaves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "houndskin-greaves",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 518
+        },
+        {
+          "stock": "fibre",
+          "amount": 222
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "hands-too-cold-for-pins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-queens-road-cloak",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "queen-s-road-cloak",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 518
+        },
+        {
+          "stock": "fibre",
+          "amount": 222
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "hands-too-cold-for-pins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-socket-fang-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "socket-fang-spear",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 583
+        },
+        {
+          "stock": "bone",
+          "amount": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "iron-jaw-socket-fang",
+          "qty": 1
+        }
+      ],
+      "book": "fang-keel-and-long-rivet"
+    },
+    {
+      "card": "recipe",
+      "id": "make-guard-rivet-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "guard-rivet-greatsword",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 583
+        },
+        {
+          "stock": "bone",
+          "amount": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "knight-s-guard-rivet",
+          "qty": 1
+        }
+      ],
+      "book": "fang-keel-and-long-rivet"
+    },
+    {
+      "card": "recipe",
+      "id": "make-queen-s-wool-hood",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "queen-s-wool-hood",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 888
+        },
+        {
+          "stock": "fibre",
+          "amount": 222
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "queen-s-way-wool-fold",
+          "qty": 1
+        }
+      ],
+      "book": "hands-too-cold-for-pins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-watch-clasp-leggings",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "watch-clasp-leggings",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 888
+        },
+        {
+          "stock": "fibre",
+          "amount": 222
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "watch-fort-iron-clasp",
+          "qty": 1
+        }
+      ],
+      "book": "hands-too-cold-for-pins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-hearth-rivet-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "hearth-rivet-staff",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 618
+        },
+        {
+          "stock": "fibre",
+          "amount": 102
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "karn-hearthmaker-s-rivet",
+          "qty": 1
+        }
+      ],
+      "book": "a-grip-through-wool"
+    },
+    {
+      "card": "recipe",
+      "id": "make-blackfang-keel-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "blackfang-keel-pick",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 583
+        },
+        {
+          "stock": "bone",
+          "amount": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "blackfang-keelbone",
+          "qty": 1
+        }
+      ],
+      "book": "fang-keel-and-long-rivet"
+    },
+    {
+      "card": "recipe",
+      "id": "make-black-bell-wing-greatblade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "black-bell-wing-greatblade",
+      "makes_qty": 1,
+      "difficulty": 940,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 823
+        },
+        {
+          "stock": "bone",
+          "amount": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "varang-wing-spur",
+          "qty": 1
+        },
+        {
+          "id": "black-bell-jaw-stone",
+          "qty": 1
+        }
+      ],
+      "book": "the-iron-audience-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "make-queen-s-keel-axe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "queen-s-keel-axe",
+      "makes_qty": 1,
+      "difficulty": 940,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 823
+        },
+        {
+          "stock": "bone",
+          "amount": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "blackfang-keelbone",
+          "qty": 1
+        },
+        {
+          "id": "ash-fin-leading-ray",
+          "qty": 1
+        }
+      ],
+      "book": "the-iron-audience-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "make-moor-bank-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "moor-bank-rod",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 390
+        },
+        {
+          "stock": "fibre",
+          "amount": 90
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "a-grip-through-wool"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ash-fin-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "ash-fin-rod",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 630
+        },
+        {
+          "stock": "fibre",
+          "amount": 90
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "queen-s-way-wool-fold",
+          "qty": 1
+        }
+      ],
+      "book": "a-grip-through-wool"
+    },
+    {
+      "card": "recipe",
+      "id": "make-karn-draught-curtain",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "karn-draught-curtain",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 444
+        },
+        {
+          "stock": "hide",
+          "amount": 148
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "hands-too-cold-for-pins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-veld-hearth-bed",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "veld-hearth-bed",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 518
+        },
+        {
+          "stock": "fibre",
+          "amount": 74
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "a-grip-through-wool"
+    },
+    {
+      "card": "recipe",
+      "id": "make-black-keep-coal-stove",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "black-keep-coal-stove",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 518
+        },
+        {
+          "stock": "wood",
+          "amount": 74
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ridge-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "ridge-spear",
+      "makes_qty": 1,
+      "difficulty": 780,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 583
+        },
+        {
+          "stock": "bone",
+          "amount": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "karn-hearthmaker-s-rivet",
+          "qty": 1
+        }
+      ],
+      "book": "the-old-road-spear"
+    },
+    {
+      "card": "recipe",
+      "id": "make-wyvern-blackblade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "wyvern-blackblade",
+      "makes_qty": 1,
+      "difficulty": 940,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 823
+        },
+        {
+          "stock": "bone",
+          "amount": 137
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "varang-wing-spur",
+          "qty": 1
+        },
+        {
+          "id": "black-bell-jaw-stone",
+          "qty": 1
+        }
+      ],
+      "book": "the-iron-audience-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-blackland-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 180
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "a-grip-through-wool"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-blackland-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 180
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "work-beside-the-hearth"
+    },
+    {
+      "card": "book",
+      "id": "work-beside-the-hearth",
+      "title": "Work beside the Hearth",
+      "floor": 9,
+      "craft": "smithing",
+      "describe": "The ordinary patterns are annotated for hands working in gloves and rooms with little daylight.",
+      "teaches": [
+        "make-karn-greatsword",
+        "make-blackland-pick",
+        "make-dark-elf-rapier",
+        "make-castle-halberd",
+        "make-hound-mace",
+        "make-basalt-axe",
+        "make-black-iron-coif",
+        "make-dark-elf-cuirass",
+        "make-ridge-vambraces",
+        "make-black-keep-coal-stove",
+        "fit-blackland-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karn-general"
+      },
+      "copies": null,
+      "price": 4295
+    },
+    {
+      "card": "book",
+      "id": "the-highland-winter-table",
+      "title": "The Highland Winter Table",
+      "floor": 9,
+      "craft": "cooking",
+      "describe": "Oats, kale and milk recur as ingredients, but the writer keeps the fish of each cold water distinct.",
+      "teaches": [
+        "hound-shoulder-oat-pot",
+        "ram-neck-and-kale",
+        "bilberry-vulture-breast",
+        "moor-fish-oat-crust",
+        "step-fish-with-melted-butter",
+        "three-highland-waters-chowder",
+        "burbot-and-crown-trout-pie",
+        "the-long-night-fish-table",
+        "kale-and-heather-broth",
+        "cloudberry-oat-shortbread",
+        "veld-winter-rice-porridge",
+        "oat-and-ram-fat-cakes",
+        "karn-hearth-oat-supper",
+        "veld-bilberry-milk-pudding"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karn-general"
+      },
+      "copies": null,
+      "price": 2577
+    },
+    {
+      "card": "book",
+      "id": "casks-behind-thick-walls",
+      "title": "Casks behind Thick Walls",
+      "floor": 9,
+      "craft": "mixing",
+      "describe": "Fermenting jars are drawn away from the fire even though the sleeping places in the same room are not.",
+      "teaches": [
+        "karn-dark-oat-ale",
+        "veld-bilberry-milk",
+        "cloudberry-mead",
+        "black-moor-strong-tea",
+        "heather-leaf-draught",
+        "strong-heather-leaf-draught",
+        "cloudberry-warm-water"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karn-general"
+      },
+      "copies": null,
+      "price": 3006
+    },
+    {
+      "card": "book",
+      "id": "the-old-road-spear",
+      "title": "The Old Road Spear",
+      "floor": 9,
+      "craft": "smithing",
+      "describe": "A traveller's Ridge Spear pattern was copied by a hearthmaker onto the back of a stove order.",
+      "teaches": [
+        "make-ridge-spear"
+      ],
+      "facts": [],
+      "min_proficiency": 720,
+      "source": {
+        "how": "quest",
+        "id": "the-road-hearth-repair"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "fang-keel-and-long-rivet",
+      "title": "Fang, Keel and Long Rivet",
+      "floor": 9,
+      "craft": "smithing",
+      "describe": "The smith measures each salvaged piece by the load it can carry before deciding where the iron should begin.",
+      "teaches": [
+        "make-socket-fang-spear",
+        "make-guard-rivet-greatsword",
+        "make-blackfang-keel-pick"
+      ],
+      "facts": [],
+      "min_proficiency": 720,
+      "source": {
+        "how": "chest",
+        "id": "watch-fort-rivet-chest"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "hands-too-cold-for-pins",
+      "title": "Hands Too Cold for Pins",
+      "floor": 9,
+      "craft": "tailoring",
+      "describe": "The tailor's closures use folds and opposed hooks, with no assumption that the wearer can feel a tiny buckle.",
+      "teaches": [
+        "make-queen-s-wool-hood",
+        "make-watch-clasp-leggings",
+        "make-houndskin-greaves",
+        "make-queens-road-cloak",
+        "make-karn-draught-curtain"
+      ],
+      "facts": [],
+      "min_proficiency": 720,
+      "source": {
+        "how": "chest",
+        "id": "black-keep-wool-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "a-grip-through-wool",
+      "title": "A Grip through Wool",
+      "floor": 9,
+      "craft": "carpentry",
+      "describe": "The author measures a rod grip over a winter glove and explains why wool bedding must stay inside its waxed cover.",
+      "teaches": [
+        "make-hearth-rivet-staff",
+        "make-ash-fin-rod",
+        "make-moor-bank-rod",
+        "make-veld-hearth-bed",
+        "shape-blackland-haft"
+      ],
+      "facts": [],
+      "min_proficiency": 720,
+      "source": {
+        "how": "chest",
+        "id": "fort-angler-s-box"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-iron-audience-armourer",
+      "title": "The Iron Audience Armourer",
+      "floor": 9,
+      "craft": "smithing",
+      "describe": "A single iron-clasped book is left on the dry inner step of Iron Audience after Varang falls.",
+      "teaches": [
+        "make-black-bell-wing-greatblade",
+        "make-queen-s-keel-axe",
+        "make-wyvern-blackblade"
+      ],
+      "facts": [],
+      "min_proficiency": 880,
+      "source": {
+        "how": "find",
+        "id": "iron-audience"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-loch-and-the-sheltered-road",
+      "title": "The Loch and the Sheltered Road",
+      "floor": 9,
+      "craft": null,
+      "describe": "A highland angler records where shelter changes the fishing more than the depth of the water does.",
+      "teaches": [],
+      "facts": [
+        "Black Moor Loch is the large public water of Black Moor.",
+        "On an overcast night the loch's Black Bell feeds late, hours 21 to 23, and ram fat is what it is taken on.",
+        "Long moor burbot takes ram fat between hours 20 and 23.",
+        "Fifty-five is the day's whole count at Basalt Step Pool; the fifty-sixth cast comes back empty.",
+        "Black step char takes oat paste in wind between hours 5 and 8.",
+        "Queen's Road Water is hidden along Queen's Way.",
+        "Along the hidden road, Ash Fin shows in fog during hours 4 to 6 and wants nothing but oat paste.",
+        "The Ash Fin Rod holds both named fish, unlike the Moor Bank Rod.",
+        "No creature of the black highlands leaves wood or fibre: what they drop is hide, bone and metal, and the rest is bought.",
+        "Veld's grocer lacks coffee beans, though its tavern still serves a non-stimulant bilberry milk."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "karn-general"
+      },
+      "copies": null,
+      "price": 1718
+    },
+    {
+      "card": "chest",
+      "id": "watch-fort-rivet-chest",
+      "floor": 9,
+      "zone": "black-keep",
+      "describe": "The rivet chest is hidden behind the lower boards of a disused guard bed, below the level of its mattress frame.",
+      "searching_min": 620,
+      "loot": {
+        "book": "fang-keel-and-long-rivet",
+        "key": null,
+        "gear": null,
+        "col": 3436
+      }
+    },
+    {
+      "card": "chest",
+      "id": "black-keep-wool-case",
+      "floor": 9,
+      "zone": "black-keep",
+      "describe": "A narrow wool-pattern case fits between a shutter frame and the thick stone wall outside it.",
+      "searching_min": 790,
+      "loot": {
+        "book": "hands-too-cold-for-pins",
+        "key": null,
+        "gear": null,
+        "col": 6442
+      }
+    },
+    {
+      "card": "chest",
+      "id": "fort-angler-s-box",
+      "floor": 9,
+      "zone": "black-keep",
+      "describe": "An old angler's box lies above the chimney breast, beyond the soot-darkened ledge visible from the room.",
+      "searching_min": 870,
+      "loot": {
+        "book": "a-grip-through-wool",
+        "key": null,
+        "gear": null,
+        "col": 9449
+      }
+    },
+    {
+      "card": "chest",
+      "id": "queen-s-road-dry-chest",
+      "floor": 9,
+      "zone": "queen-s-way",
+      "describe": "A wax-covered road chest is concealed behind a fallen drainage stone on the sheltered side of the hidden path.",
+      "searching_min": 1030,
+      "loot": {
+        "book": null,
+        "key": "queen-s-way-wool-fold",
+        "gear": null,
+        "col": 12455
+      }
+    },
+    {
+      "card": "chest",
+      "id": "watch-fort-inner-store",
+      "floor": 9,
+      "zone": "black-keep",
+      "describe": "The opposed-hook clasp rests in the inner store's shallow wall drawer beneath rows of ordinary rusted pins.",
+      "searching_min": 930,
+      "loot": {
+        "book": null,
+        "key": "watch-fort-iron-clasp",
+        "gear": null,
+        "col": 15462
+      }
+    },
+    {
+      "card": "chest",
+      "id": "the-cold-audience-pay-chest",
+      "floor": 9,
+      "zone": "black-keep",
+      "describe": "The pay chest stands behind a hollow stone screen whose outward face is solid with carved folds.",
+      "searching_min": 1040,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "socket-fang-spear",
+        "col": 21475
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-coal-stair-cot",
+      "name": "The Coal Stair Cot",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "let-room",
+      "rent_weekly": 344,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "A cot fits under the stair beside the household's empty fuel baskets.",
+      "drawback": "Coal dust follows every basket past the bedding, and the outer door admits the moor wind."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-hearth-end-room",
+      "name": "The Hearth End Room",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 14603,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room shares a thick wall with the household hearth and stays warm after the kitchen fire is banked.",
+      "drawback": "The warmth arrives with early chopping and pot sounds from the other side."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bilberry-window",
+      "name": "The Bilberry Window",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "let-room",
+      "rent_weekly": 9449,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "A narrow window looks over low berry ground sheltered by the village wall.",
+      "drawback": "The view is low enough that wind-driven rain strikes the glass directly."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-deep-bath-room",
+      "name": "The Deep Bath Room",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 19327,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A deep tub is enclosed by heavy shutters and a separate changing alcove beyond the wet floor.",
+      "drawback": "The shutters must remain closed for warmth, leaving the room dependent on lamplight."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-weaver-s-warm-loft",
+      "name": "The Weaver's Warm Loft",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 15891,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "The loom occupies a loft warmed by the chimney passing through its centre.",
+      "drawback": "Only narrow cloth can pass between the chimney and the sloping roof."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-veld-pantry-room",
+      "name": "The Veld Pantry Room",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "let-room",
+      "rent_weekly": 7731,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "A bed is tucked beside a cool pantry where jars can be stored without taking floor space.",
+      "drawback": "The pantry door is part of the household's daily route and cannot be kept locked all day."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-old-road-clerk-s-room",
+      "name": "The Old Road Clerk's Room",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "let-room",
+      "rent_weekly": 12026,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A stout writing bench faces the road gate through a high slit window.",
+      "drawback": "The gate watch calls arrivals at night, carrying every name into the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-square-rivet-smithy",
+      "name": "The Square Rivet Smithy",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "lease",
+      "rent_weekly": 75162,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "The forge chimney also warms a little drying room where gloves and work aprons can hang.",
+      "drawback": "Fuel deliveries consume much of the narrow forecourt and must be carried through the shop."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-oat-cellar-house",
+      "name": "The Oat Cellar House",
+      "floor": 9,
+      "zone": "veld",
+      "rung": "lease",
+      "rent_weekly": 64425,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low kitchen sits above a stone cellar that keeps grain dry beneath the windward roof.",
+      "drawback": "The low beams force taller tenants to stoop whenever they bring stores downstairs."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-sheltered-wall-house",
+      "name": "The Sheltered Wall House",
+      "floor": 9,
+      "zone": "karn",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 4810363,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "loom",
+        "garden",
+        "view"
+      ],
+      "furnish_slots": 8,
+      "describe": "A long house faces inward across its garden, using the old town wall as a windbreak.",
+      "drawback": "The wall that provides shelter also steals the winter afternoon sun."
+    },
+    {
+      "card": "vista",
+      "id": "the-white-water-gap",
+      "name": "The White Water Gap",
+      "floor": 9,
+      "zone": "basalt-steps",
+      "describe": "Wind lifts spray from the step pool into a pale line against the black rock behind it.",
+      "best_at": "wind"
+    },
+    {
+      "card": "vista",
+      "id": "the-last-castle-light",
+      "name": "The Last Castle Light",
+      "floor": 9,
+      "zone": "hound-fields",
+      "describe": "From beyond the last field wall, the castle's high windows appear one by one under the low cloud.",
+      "best_at": "dusk"
+    },
+    {
+      "card": "errand",
+      "id": "the-road-hearth-repair",
+      "name": "The Road Hearth Repair",
+      "floor": 9,
+      "giver": "karn",
+      "summary": "Bring fittings and hard stock for a communal hearth repair, and its maker copies the Ridge Spear pattern kept with his orders.",
+      "needs": [
+        {
+          "id": "dark-elf-rivet",
+          "qty": 5
+        },
+        {
+          "id": "iron-jaw-fang",
+          "qty": 4
+        }
+      ],
+      "reward": {
+        "book": "the-old-road-spear",
+        "ingredient": null,
+        "key": null,
+        "col": 1503
+      }
+    },
+    {
+      "card": "errand",
+      "id": "warmth-for-the-watch",
+      "name": "Warmth for the Watch",
+      "floor": 9,
+      "giver": "karn",
+      "summary": "The gate watch has been living on dry food; a pot of oats and ram neck earns a square-shanked hearth rivet.",
+      "needs": [
+        {
+          "id": "moor-oats",
+          "qty": 5
+        },
+        {
+          "id": "basalt-ram-neck",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "karn-hearthmaker-s-rivet",
+        "col": 2147
+      }
+    },
+    {
+      "card": "errand",
+      "id": "the-second-grinding",
+      "name": "The Second Grinding",
+      "floor": 9,
+      "giver": "veld",
+      "summary": "Supply selected oats and milk to the mill household, and receive some of its twice-ground meal before the market sacks are filled.",
+      "needs": [
+        {
+          "id": "moor-oats",
+          "qty": 6
+        },
+        {
+          "id": "milk",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "veld-stoneground-oatmeal",
+        "key": null,
+        "col": 859
+      }
+    }
+  ]
+}

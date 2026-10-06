@@ -1,0 +1,3225 @@
+{
+  "part": "floor-03",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 3,
+      "weather": [
+        {
+          "kind": "fog",
+          "weight": 380
+        },
+        {
+          "kind": "rain",
+          "weight": 300
+        },
+        {
+          "kind": "overcast",
+          "weight": 240
+        },
+        {
+          "kind": "clear",
+          "weight": 60
+        },
+        {
+          "kind": "wind",
+          "weight": 20
+        }
+      ],
+      "weather_note": "Mist collects beneath the great branches and drips long after the rain above them has stopped.",
+      "scarce": null,
+      "tempering_keys": [
+        "ironbark-root-crook",
+        "elf-sleeve-rivet",
+        "dessel-weaver-s-comb"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "mist-wolf-pelt",
+      "floor": 3,
+      "stock": "hide",
+      "worth": 3
+    },
+    {
+      "card": "material",
+      "id": "greyback-fang",
+      "floor": 3,
+      "stock": "bone",
+      "worth": 4
+    },
+    {
+      "card": "material",
+      "id": "glassweb-silk",
+      "floor": 3,
+      "stock": "fibre",
+      "worth": 3
+    },
+    {
+      "card": "material",
+      "id": "spider-venom-sac",
+      "floor": 3,
+      "stock": "hide",
+      "worth": 8
+    },
+    {
+      "card": "material",
+      "id": "ironbark-knot",
+      "floor": 3,
+      "stock": "wood",
+      "worth": 9
+    },
+    {
+      "card": "material",
+      "id": "elf-tempered-rivet",
+      "floor": 3,
+      "stock": "metal",
+      "worth": 7
+    },
+    {
+      "card": "key",
+      "id": "nerius-black-heartwood",
+      "name": "Nerius Black Heartwood",
+      "floor": 3,
+      "rarity": "epic",
+      "describe": "A black cord of dense wood runs through the severed left vine; chopping it into short lengths destroys the useful bend.",
+      "from": {
+        "how": "boss-part",
+        "id": "nerius-the-evil-treant"
+      },
+      "harvest": {
+        "part": "left-vine",
+        "state": "severed"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-rootfather-splitter",
+        "make-nerius-cleaver"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "regina-silk-heart",
+      "name": "Regina Silk Heart",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "The queen's silk reservoir stays joined to a clean spinning lip only while her web-making parts remain uncrippled.",
+      "from": {
+        "how": "boss-part",
+        "id": "nephila-regina"
+      },
+      "harvest": {
+        "part": "spinnerets",
+        "state": "intact"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-regina-thread-rapier",
+        "make-grove-silk-greatsword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "ironbark-root-crook",
+      "name": "Ironbark Root Crook",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "A root already grown around a right angle saves a carpenter a weak joint, but it must be taken without first anchoring the treant by crippling its roots.",
+      "from": {
+        "how": "drop",
+        "id": "ironbark-treant"
+      },
+      "harvest": {
+        "part": "roots",
+        "state": "intact"
+      },
+      "chance": 80,
+      "wanted_for": [
+        "make-root-crook-hammer"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "elf-sleeve-rivet",
+      "name": "Elf Sleeve Rivet",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "The lancer's sleeve bears one long rivet beneath the elbow, removable with the severed arm rather than from crushed armour scraps.",
+      "from": {
+        "how": "drop",
+        "id": "forest-elf-lancer"
+      },
+      "harvest": {
+        "part": "left-arm",
+        "state": "severed"
+      },
+      "chance": 120,
+      "wanted_for": [
+        "make-sleeve-rivet-sword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "rootfather-jaw-fork",
+      "name": "Rootfather Jaw Fork",
+      "floor": 3,
+      "rarity": "epic",
+      "describe": "Rootfather's lower jaw divides into two stout branches, each worn on the outside by rooting beneath submerged timber.",
+      "from": {
+        "how": "fish",
+        "id": "fallen-beech-reach"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-rootfather-splitter",
+        "make-nerius-cleaver"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "needle-rain-fin-ray",
+      "name": "Needle Rain Fin Ray",
+      "floor": 3,
+      "rarity": "epic",
+      "describe": "One unbroken ray from Needle Rain's long dorsal fin bends almost into a circle before resisting.",
+      "from": {
+        "how": "fish",
+        "id": "moonroot-black-pool"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-grove-silk-greatsword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "moonroot-spool",
+      "name": "Moonroot Spool",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "A sealed wooden spool from the grove's abandoned store still carries one continuous strand of dry, close-laid silk.",
+      "from": {
+        "how": "chest",
+        "id": "moonroot-thread-coffer"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-moonroot-silk-hood",
+        "make-needle-rain-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "frontier-shear-plate",
+      "name": "Frontier Shear Plate",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "This small steel plate was wrapped in waxed cloth with an elf camp's mending supplies; its pierced corners have never been used.",
+      "from": {
+        "how": "chest",
+        "id": "frontier-mending-cache"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-shear-plate-bracers"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "dessel-weaver-s-comb",
+      "name": "Dessel Weaver's Comb",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "The weaver gives away a worn comb only after cutting off its damaged teeth, leaving a short row of perfectly even ones.",
+      "from": {
+        "how": "quest",
+        "id": "the-last-good-teeth"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-weaver-s-beech-staff",
+        "make-sentinel-greatsword"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "mist-wolf-rib",
+      "name": "Mist Wolf Rib",
+      "floor": 3,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "mist-wolf"
+      },
+      "price": 15,
+      "raw_risk": "food-poisoned",
+      "describe": "A curved rack with very little surface fat, usually broken into two-rib pieces for a covered pot."
+    },
+    {
+      "card": "ingredient",
+      "id": "fog-bat-breast",
+      "name": "Fog Bat Breast",
+      "floor": 3,
+      "rarity": "common",
+      "group": "fowl",
+      "from": {
+        "how": "drop",
+        "id": "fog-bat"
+      },
+      "price": 10,
+      "raw_risk": "food-poisoned",
+      "describe": "Small dark breast portions come in pairs and need a sharp fruit sauce more than a long cooking time."
+    },
+    {
+      "card": "ingredient",
+      "id": "brood-spider-leg-meat",
+      "name": "Brood Spider Leg Meat",
+      "floor": 3,
+      "rarity": "uncommon",
+      "group": "fish",
+      "from": {
+        "how": "drop",
+        "id": "brood-spider"
+      },
+      "price": 23,
+      "raw_risk": "food-poisoned",
+      "describe": "The pale strands pull out of the leg casing in one piece if warmed before peeling."
+    },
+    {
+      "card": "ingredient",
+      "id": "forest-chestnut",
+      "name": "Forest Chestnut",
+      "floor": 3,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "south-mistwood"
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "Thick burrs lie where branches funnel the mist into the leaf litter; the nuts inside have smooth brown cheeks."
+    },
+    {
+      "card": "ingredient",
+      "id": "velvet-mushroom",
+      "name": "Velvet Mushroom",
+      "floor": 3,
+      "rarity": "uncommon",
+      "group": "mushroom",
+      "from": {
+        "how": "forage",
+        "id": "rootway"
+      },
+      "price": 13,
+      "raw_risk": "food-poisoned",
+      "describe": "A soft brown pile covers the cap, while the underside is pale enough to show every bruise."
+    },
+    {
+      "card": "ingredient",
+      "id": "rowan-fruit",
+      "name": "Rowan Fruit",
+      "floor": 3,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "elf-frontier"
+      },
+      "price": 10,
+      "raw_risk": null,
+      "describe": "Small orange-red fruit hangs beyond the lower browsing branches and stays sharply sour after boiling."
+    },
+    {
+      "card": "ingredient",
+      "id": "fern-crozier",
+      "name": "Fern Crozier",
+      "floor": 3,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "rootway"
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "Tightly curled shoots push through the wet litter and must be boiled before their bitter water is poured away."
+    },
+    {
+      "card": "ingredient",
+      "id": "rain-nettle",
+      "name": "Rain Nettle",
+      "floor": 3,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "spider-glade"
+      },
+      "price": 5,
+      "raw_risk": null,
+      "describe": "The broad leaves sting through thin gloves, but collapse into a soft green handful in hot broth."
+    },
+    {
+      "card": "ingredient",
+      "id": "beech-nut",
+      "name": "Beech Nut",
+      "floor": 3,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "moonroot-grove"
+      },
+      "price": 10,
+      "raw_risk": null,
+      "describe": "Tiny three-cornered nuts collect in hollows between exposed roots, mixed with their papery husks."
+    },
+    {
+      "card": "ingredient",
+      "id": "chestnut-paste-bait",
+      "name": "Chestnut Paste Bait",
+      "floor": 3,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "zumfut-general"
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "A stiff, unsweetened paste holds on a hook in slow current and doubles as a dumpling filling."
+    },
+    {
+      "card": "ingredient",
+      "id": "silk-nest-grub",
+      "name": "Silk Nest Grub",
+      "floor": 3,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "glassweb-spider"
+      },
+      "price": 8,
+      "raw_risk": "food-poisoned",
+      "describe": "The spider carries a wrapped nest of edible larvae among its stored prey; each larva has a red head that cooks remove."
+    },
+    {
+      "card": "ingredient",
+      "id": "dessel-acorn-meal",
+      "name": "Dessel Acorn Meal",
+      "floor": 3,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "quest",
+        "id": "three-changes-of-water"
+      },
+      "price": 18,
+      "raw_risk": null,
+      "describe": "Repeated washing at the village mill has taken the bitterness out of this pale flour without making it tasteless."
+    },
+    {
+      "card": "fish",
+      "id": "leaf-minnow",
+      "name": "Leaf Minnow",
+      "floor": 3,
+      "rarity": "poor",
+      "describe": "Its narrow brown stripe makes the minnow resemble a vein in a sunken leaf.",
+      "price": 3,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "root-gudgeon",
+      "name": "Root Gudgeon",
+      "floor": 3,
+      "rarity": "poor",
+      "describe": "A heavy little head keeps this fish facing into the weak run below the village roots.",
+      "price": 3,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "mist-roach",
+      "name": "Mist Roach",
+      "floor": 3,
+      "rarity": "common",
+      "describe": "Muted silver roach browse the rim of fallen leaves without breaking the surface.",
+      "price": 15,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "woodland-chub",
+      "name": "Woodland Chub",
+      "floor": 3,
+      "rarity": "common",
+      "describe": "The chub takes insects from the pocket of still water behind each fallen branch.",
+      "price": 18,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "dessel-dace",
+      "name": "Dessel Dace",
+      "floor": 3,
+      "rarity": "common",
+      "describe": "These quick fish thread the gaps between the village's submerged stepping stones.",
+      "price": 13,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "russet-perch",
+      "name": "Russet Perch",
+      "floor": 3,
+      "rarity": "common",
+      "describe": "A red-brown back and pale belly show the exact depth where the root run changes from mud to gravel.",
+      "price": 20,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "rain-trout",
+      "name": "Rain Trout",
+      "floor": 3,
+      "rarity": "uncommon",
+      "describe": "Black freckles crowd around the gills of trout that leave cover when rain stipples the stream.",
+      "price": 49,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "moss-eel",
+      "name": "Moss Eel",
+      "floor": 3,
+      "rarity": "uncommon",
+      "describe": "Greenish slime gives this eel the colour of the roots through which it knots itself.",
+      "price": 56,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "beech-bream",
+      "name": "Beech Bream",
+      "floor": 3,
+      "rarity": "uncommon",
+      "describe": "A broad, almost round bream feeds on nuts beneath the hidden grove's lowest bough.",
+      "price": 64,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "long-barbel",
+      "name": "Long Barbel",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "Two long feelers trail below a fish strong enough to hold still in the flooded stream mouth.",
+      "price": 256,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "black-pool-char",
+      "name": "Black Pool Char",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "White-edged fins are the only clear outline of this fish under the grove's black water.",
+      "price": 307,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "rootfather",
+      "name": "Rootfather",
+      "floor": 3,
+      "rarity": "epic",
+      "describe": "A vast barbel has wedged a branch fork permanently between the ridges behind its head.",
+      "price": 1843,
+      "named": true,
+      "strength": 678,
+      "lore": "The oldest camp cook claims the branch grows another leaf whenever Rootfather throws a hook."
+    },
+    {
+      "card": "fish",
+      "id": "needle-rain",
+      "name": "Needle Rain",
+      "floor": 3,
+      "rarity": "epic",
+      "describe": "A narrow silver fish carries a dorsal fin so long that separate rays touch the surface before its back appears.",
+      "price": 2099,
+      "named": true,
+      "strength": 693,
+      "lore": "In the hidden pool, a row of little rings with no falling drops means Needle Rain has passed beneath them."
+    },
+    {
+      "card": "water",
+      "id": "fallen-beech-reach",
+      "name": "Fallen Beech Reach",
+      "floor": 3,
+      "zone": "south-mistwood",
+      "hidden": false,
+      "describe": "A beech lies across the stream without quite blocking it, leaving a deep feeding lane beneath the trunk.",
+      "stock_per_day": 150,
+      "named_fish": "rootfather",
+      "catch": [
+        {
+          "fish": "leaf-minnow",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "mist-roach",
+          "weight": 300,
+          "min_proficiency": 80,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "woodland-chub",
+          "weight": 230,
+          "min_proficiency": 100,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "rain-trout",
+          "weight": 150,
+          "min_proficiency": 250,
+          "hours": null,
+          "weather": "rain",
+          "bait": null
+        },
+        {
+          "fish": "long-barbel",
+          "weight": 39,
+          "min_proficiency": 500,
+          "hours": [
+            18,
+            22
+          ],
+          "weather": null,
+          "bait": "silk-nest-grub"
+        },
+        {
+          "fish": "rootfather",
+          "weight": 1,
+          "min_proficiency": 810,
+          "hours": [
+            4,
+            7
+          ],
+          "weather": "fog",
+          "bait": "chestnut-paste-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "dessel-root-run",
+      "name": "Dessel Root Run",
+      "floor": 3,
+      "zone": "dessel",
+      "hidden": false,
+      "describe": "The village path steps over a run that threads living roots before emptying into a shallow washing basin.",
+      "stock_per_day": 60,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "root-gudgeon",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "dessel-dace",
+          "weight": 350,
+          "min_proficiency": 130,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "russet-perch",
+          "weight": 220,
+          "min_proficiency": 150,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "moss-eel",
+          "weight": 130,
+          "min_proficiency": 310,
+          "hours": [
+            19,
+            23
+          ],
+          "weather": null,
+          "bait": "silk-nest-grub"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "moonroot-black-pool",
+      "name": "Moonroot Black Pool",
+      "floor": 3,
+      "zone": "moonroot-grove",
+      "hidden": true,
+      "describe": "A curtain of beech leaves conceals still water whose far edge cannot be picked out from the roots.",
+      "stock_per_day": 85,
+      "named_fish": "needle-rain",
+      "catch": [
+        {
+          "fish": "rain-trout",
+          "weight": 400,
+          "min_proficiency": 250,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "beech-bream",
+          "weight": 420,
+          "min_proficiency": 380,
+          "hours": null,
+          "weather": null,
+          "bait": "chestnut-paste-bait"
+        },
+        {
+          "fish": "black-pool-char",
+          "weight": 178,
+          "min_proficiency": 670,
+          "hours": [
+            3,
+            6
+          ],
+          "weather": "overcast",
+          "bait": null
+        },
+        {
+          "fish": "needle-rain",
+          "weight": 2,
+          "min_proficiency": 890,
+          "hours": [
+            5,
+            7
+          ],
+          "weather": "rain",
+          "bait": "silk-nest-grub"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "wolf-ribs-with-chestnuts",
+      "name": "Wolf Ribs with Chestnuts",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "The chestnuts break down between paired ribs, leaving the lid sweet-smelling when it is first lifted.",
+      "station": "kitchen",
+      "difficulty": 185,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "mist-wolf-rib",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "forest-chestnut",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 87,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "bat-breast-with-rowan",
+      "name": "Bat Breast with Rowan",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Quickly browned breast is sliced into the rowan sauce rather than left to toughen in it.",
+      "station": "kitchen",
+      "difficulty": 188,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "fog-bat-breast",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "rowan-fruit",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 74,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "spider-leg-cream-pan",
+      "name": "Spider Leg Cream Pan",
+      "floor": 3,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Peeled leg strands are turned once in cream and nettle, with the empty casings set aside before serving.",
+      "station": "kitchen",
+      "difficulty": 371,
+      "minutes": 40,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "brood-spider-leg-meat",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rain-nettle",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 230,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "beech-reach-fish-loaf",
+      "name": "Beech Reach Fish Loaf",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Roach and chub are layered with beaten egg in a narrow loaf pan, then cut into warm square slices.",
+      "station": "kitchen",
+      "difficulty": 194,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "mist-roach",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "woodland-chub",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 82,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "root-run-fry",
+      "name": "Root Run Fry",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "The little dace crisp beside larger perch pieces, while separately boiled fern curls catch the last pan juices.",
+      "station": "campfire",
+      "difficulty": 162,
+      "minutes": 30,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "dessel-dace",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "russet-perch",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "fern-crozier",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 72,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "forest-three-fish-pot",
+      "name": "Forest Three-Fish Pot",
+      "floor": 3,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Rain trout lies over eel coils and beech bream, keeping its skin above the mushroom-dark broth.",
+      "station": "kitchen",
+      "difficulty": 345,
+      "minutes": 80,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "rain-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "moss-eel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "beech-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "velvet-mushroom",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rain-nettle",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 294,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "char-and-barbel-under-leaves",
+      "name": "Char and Barbel under Leaves",
+      "floor": 3,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "Boiled fern shoots cover the two fish while they steam, then become the sharp green bed beneath them.",
+      "station": "kitchen",
+      "difficulty": 548,
+      "minutes": 85,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "long-barbel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "black-pool-char",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "fern-crozier",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 461,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-beech-feast",
+      "name": "The Beech Feast",
+      "floor": 3,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Rootfather fills the centre of the chestnut platter; Needle Rain is divided into twelve thin fillets laid along its rim.",
+      "station": "kitchen",
+      "difficulty": 711,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "rootfather",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "needle-rain",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "forest-chestnut",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "beech-nut",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 1894,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "nettle-root-broth",
+      "name": "Nettle Root Broth",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Strained little-fish broth darkens around chopped nettles, with one velvet mushroom sliced thin enough for every bowl.",
+      "station": "campfire",
+      "difficulty": 174,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "rain-nettle",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "velvet-mushroom",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "leaf-minnow",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "root-gudgeon",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 18,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "rowan-nut-tart",
+      "name": "Rowan Nut Tart",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Beech nuts keep the tart's bitter rowan filling from sinking into the thin pastry.",
+      "station": "kitchen",
+      "difficulty": 177,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "rowan-fruit",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "beech-nut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 84,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "dessel-mushroom-noodles",
+      "name": "Dessel Mushroom Noodles",
+      "floor": 3,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "Acorn meal darkens thick hand-cut noodles served beneath mushrooms and pale boiled fern curls.",
+      "station": "kitchen",
+      "difficulty": 360,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "dessel-acorn-meal",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "velvet-mushroom",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "fern-crozier",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 243,
+      "home_food": "mushroom udon"
+    },
+    {
+      "card": "dish",
+      "id": "forest-dumpling-skewers",
+      "name": "Forest Dumpling Skewers",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Headless nest grubs are chopped into chestnut filling; the cooked dumplings are skewered only to brown their edges.",
+      "station": "kitchen",
+      "difficulty": 183,
+      "minutes": 45,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "chestnut-paste-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "silk-nest-grub",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 20,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "zumfut-chestnut-supper",
+      "name": "Zumfut Chestnut Supper",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "A little rib meat seasons a whole pot of chestnuts and barley, served with the rib bones standing in the empty centre bowl.",
+      "station": "kitchen",
+      "difficulty": 186,
+      "minutes": 75,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "forest-chestnut",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "mist-wolf-rib",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rain-nettle",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 92,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "dessel-rowan-milk-cakes",
+      "name": "Dessel Rowan Milk Cakes",
+      "floor": 3,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "The cakes are stacked with a teaspoon of sharp fruit between each pair, so their milk-soft edges remain plain.",
+      "station": "kitchen",
+      "difficulty": 189,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "rowan-fruit",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 77,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "zumfut-nut-ale",
+      "name": "Zumfut Nut Ale",
+      "floor": 3,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "Chestnuts are roasted nearly black for this cask, which the Zumfut tavern serves below a narrow collar of foam.",
+      "price": 36,
+      "station": "cellar",
+      "difficulty": 160,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "forest-chestnut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "dessel-rowan-cup",
+      "name": "Dessel Rowan Cup",
+      "floor": 3,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "The village strains its rowan drink through folded cloth until no seed speck is left in the red cup.",
+      "price": 18,
+      "station": "kitchen",
+      "difficulty": 163,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "rowan-fruit",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "beech-milk-tea",
+      "name": "Beech Milk Tea",
+      "floor": 3,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "Crushed beech nuts steep beside the leaves, giving the milk a faint browned-butter smell.",
+      "price": 41,
+      "station": "kitchen",
+      "difficulty": 166,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "beech-nut",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "rowan-cellar-wine",
+      "name": "Rowan Cellar Wine",
+      "floor": 3,
+      "rarity": "uncommon",
+      "kind": "wine",
+      "strength": 400,
+      "heals": null,
+      "describe": "The sour fruit needs sugar to ferment well; the finished wine retains a dry orange colour.",
+      "price": 123,
+      "station": "cellar",
+      "difficulty": 349,
+      "batch_days": 10,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "rowan-fruit",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "rain-nettle-draught",
+      "name": "Rain Nettle Draught",
+      "floor": 3,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 338,
+      "describe": "Nettle leaves are lifted out before the medicinal herbs finish steeping, avoiding a gritty green sediment.",
+      "price": 128,
+      "station": "kitchen",
+      "difficulty": 172,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "rain-nettle",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-rain-nettle-draught",
+      "name": "Strong Rain Nettle Draught",
+      "floor": 3,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 676,
+      "describe": "The stronger cup has the colour of dark moss and is measured by spoonfuls rather than poured freely.",
+      "price": 256,
+      "station": "kitchen",
+      "difficulty": 355,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "rain-nettle",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "warm-chestnut-milk",
+      "name": "Warm Chestnut Milk",
+      "floor": 3,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Chestnuts are rubbed through a cloth into the milk, leaving a drink thick enough to coat a cold spoon.",
+      "price": 20,
+      "station": "kitchen",
+      "difficulty": 178,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "forest-chestnut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "zumfut",
+      "tavern": "The Beech Pot",
+      "describe": "Wet cloaks hang around the chestnut pot rather than over it, leaving the smell of supper stronger than the damp wool.",
+      "house_dish": "zumfut-chestnut-supper",
+      "house_drink": "zumfut-nut-ale",
+      "bathhouse_fee": 56,
+      "has_brewhouse": true,
+      "kitchen_fee": 13,
+      "market_day": 2,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "dessel",
+      "tavern": "The Rowan Window",
+      "describe": "A single window lights the milk cakes stacked on the counter, with a clear red rowan cup set beside each order.",
+      "house_dish": "dessel-rowan-milk-cakes",
+      "house_drink": "dessel-rowan-cup",
+      "bathhouse_fee": null,
+      "has_brewhouse": false,
+      "kitchen_fee": 10,
+      "market_day": 5,
+      "grocer_lacks": [
+        "coffee-beans"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "root-crook-hammer",
+      "name": "Root Crook Hammer",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "The iron head follows the crook of a living-grown root instead of forcing a straight haft into an angled socket.",
+      "weapon": {
+        "type": "hammer",
+        "power": 5,
+        "channel": "blunt",
+        "accuracy": -2,
+        "penetration": 155,
+        "durability": 126,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "sleeve-rivet-sword",
+      "name": "Sleeve Rivet Sword",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "One long elf rivet pins the guard through both tang shoulders without a projecting peened head.",
+      "weapon": {
+        "type": "sword",
+        "power": 5,
+        "channel": "slash",
+        "accuracy": 3,
+        "penetration": 155,
+        "durability": 126,
+        "encumbrance": 4
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "moonroot-silk-hood",
+      "name": "Moonroot Silk Hood",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "A continuous silk strand tightens the hood around the face without a knot where the cheek rests against bedding.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "cloth",
+        "protection": {
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 1,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 110
+      }
+    },
+    {
+      "card": "gear",
+      "id": "shear-plate-bracers",
+      "name": "Shear Plate Bracers",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "Thin steel plates ride inside slit leather pockets, leaving the wrist crease bare for close work.",
+      "weapon": null,
+      "armor": {
+        "slot": "arms",
+        "class": "leather",
+        "protection": {
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 1,
+          "fire": 1
+        },
+        "coverage": 800,
+        "encumbrance": 2,
+        "durability": 110
+      }
+    },
+    {
+      "card": "gear",
+      "id": "weaver-s-beech-staff",
+      "name": "Weaver's Beech Staff",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "Even grooves cut with the retired comb give wet hands purchase without a raised cord winding.",
+      "weapon": {
+        "type": "staff",
+        "power": 5,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 155,
+        "durability": 126,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "regina-thread-rapier",
+      "name": "Regina Thread Rapier",
+      "floor": 3,
+      "rarity": "rare",
+      "describe": "Unbroken queen silk binds the grip beneath a pierced iron shell, holding it firm without heavy leather layers.",
+      "weapon": {
+        "type": "rapier",
+        "power": 5,
+        "channel": "pierce",
+        "accuracy": -1,
+        "penetration": 215,
+        "durability": 126,
+        "encumbrance": 2
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "rootfather-splitter",
+      "name": "Rootfather Splitter",
+      "floor": 3,
+      "rarity": "epic",
+      "describe": "A forked jaw brace spreads the pull from the black-heartwood collar to both shoulders of the axe head.",
+      "weapon": {
+        "type": "greataxe",
+        "power": 6,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 215,
+        "durability": 176,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "grove-silk-greatsword",
+      "name": "Grove Silk Greatsword",
+      "floor": 3,
+      "rarity": "epic",
+      "describe": "Regina silk binds a long hilt over Needle Rain's flexible fin ray, which takes the small sideways movement that would otherwise loosen the lower grip.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 6,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 215,
+        "durability": 176,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "beech-run-rod",
+      "name": "Beech Run Rod",
+      "floor": 3,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A short beech rod passes beneath low branches easily, but its simple spliced tip must yield to the two legends."
+    },
+    {
+      "card": "tool",
+      "id": "needle-rain-rod",
+      "name": "Needle Rain Rod",
+      "floor": 3,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 1,
+      "opens": [
+        "rootfather",
+        "needle-rain"
+      ],
+      "describe": "One continuous strand from the moonroot spool binds a split-wood tip, leaving no knot for a submerged root to catch under strain."
+    },
+    {
+      "card": "furnishing",
+      "id": "rootway-drip-shelf",
+      "name": "Rootway Drip Shelf",
+      "floor": 3,
+      "kind": "shelf",
+      "comfort": 1,
+      "describe": "A shallow groove along the shelf's back drains wet jars towards one removable wooden cup."
+    },
+    {
+      "card": "furnishing",
+      "id": "zumfut-silk-curtain",
+      "name": "Zumfut Silk Curtain",
+      "floor": 3,
+      "kind": "curtains",
+      "comfort": 1,
+      "describe": "Close silk keeps the lamp from shining through the window while leaving enough slack to fit an uneven root wall."
+    },
+    {
+      "card": "furnishing",
+      "id": "dessel-chestnut-bed",
+      "name": "Dessel Chestnut Bed",
+      "floor": 3,
+      "kind": "bed",
+      "comfort": 2,
+      "describe": "A chestnut frame stands on broad feet that do not sink between the village's uneven floorboards."
+    },
+    {
+      "card": "recipe",
+      "id": "make-fog-needle",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "fog-needle",
+      "makes_qty": 1,
+      "difficulty": 160,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "bone",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-root-crescent",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "root-crescent",
+      "makes_qty": 1,
+      "difficulty": 160,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "bone",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mistwood-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "mistwood-staff",
+      "makes_qty": 1,
+      "difficulty": 160,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 36
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-silk-cutter",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "silk-cutter",
+      "makes_qty": 1,
+      "difficulty": 160,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "bone",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-elf-pike",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "elf-pike",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "bone",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-blackbark-maul",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "blackbark-maul",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "bone",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mist-hood",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "mist-hood",
+      "makes_qty": 1,
+      "difficulty": 160,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 54
+        },
+        {
+          "stock": "hide",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-wolfhide-coat",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "wolfhide-coat",
+      "makes_qty": 1,
+      "difficulty": 160,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 42
+        },
+        {
+          "stock": "fibre",
+          "amount": 18
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-glassweb-bracers",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "glassweb-bracers",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 42
+        },
+        {
+          "stock": "fibre",
+          "amount": 18
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-elf-mail-chausses",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "elf-mail-chausses",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 54
+        },
+        {
+          "stock": "hide",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-barkward-cloak",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "barkward-cloak",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 42
+        },
+        {
+          "stock": "fibre",
+          "amount": 18
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-root-crook-hammer",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "root-crook-hammer",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 51
+        },
+        {
+          "stock": "bone",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "ironbark-root-crook",
+          "qty": 1
+        }
+      ],
+      "book": "iron-around-living-wood"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sleeve-rivet-sword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "sleeve-rivet-sword",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 51
+        },
+        {
+          "stock": "bone",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "elf-sleeve-rivet",
+          "qty": 1
+        }
+      ],
+      "book": "iron-around-living-wood"
+    },
+    {
+      "card": "recipe",
+      "id": "make-moonroot-silk-hood",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "moonroot-silk-hood",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 72
+        },
+        {
+          "stock": "fibre",
+          "amount": 18
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "moonroot-spool",
+          "qty": 1
+        }
+      ],
+      "book": "the-dry-thread"
+    },
+    {
+      "card": "recipe",
+      "id": "make-shear-plate-bracers",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "shear-plate-bracers",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 72
+        },
+        {
+          "stock": "fibre",
+          "amount": 18
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "frontier-shear-plate",
+          "qty": 1
+        }
+      ],
+      "book": "the-dry-thread"
+    },
+    {
+      "card": "recipe",
+      "id": "make-weaver-s-beech-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "weaver-s-beech-staff",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 54
+        },
+        {
+          "stock": "fibre",
+          "amount": 9
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "dessel-weaver-s-comb",
+          "qty": 1
+        }
+      ],
+      "book": "grain-beneath-the-hand"
+    },
+    {
+      "card": "recipe",
+      "id": "make-regina-thread-rapier",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "regina-thread-rapier",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 51
+        },
+        {
+          "stock": "bone",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "regina-silk-heart",
+          "qty": 1
+        }
+      ],
+      "book": "iron-around-living-wood"
+    },
+    {
+      "card": "recipe",
+      "id": "make-rootfather-splitter",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "rootfather-splitter",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 72
+        },
+        {
+          "stock": "bone",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "nerius-black-heartwood",
+          "qty": 1
+        },
+        {
+          "id": "rootfather-jaw-fork",
+          "qty": 1
+        }
+      ],
+      "book": "nerius-cut-open"
+    },
+    {
+      "card": "recipe",
+      "id": "make-grove-silk-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "grove-silk-greatsword",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 72
+        },
+        {
+          "stock": "bone",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "regina-silk-heart",
+          "qty": 1
+        },
+        {
+          "id": "needle-rain-fin-ray",
+          "qty": 1
+        }
+      ],
+      "book": "nerius-cut-open"
+    },
+    {
+      "card": "recipe",
+      "id": "make-beech-run-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "beech-run-rod",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 39
+        },
+        {
+          "stock": "fibre",
+          "amount": 9
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-needle-rain-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "needle-rain-rod",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 63
+        },
+        {
+          "stock": "fibre",
+          "amount": 9
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "moonroot-spool",
+          "qty": 1
+        }
+      ],
+      "book": "grain-beneath-the-hand"
+    },
+    {
+      "card": "recipe",
+      "id": "make-rootway-drip-shelf",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "rootway-drip-shelf",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 42
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-zumfut-silk-curtain",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "zumfut-silk-curtain",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 36
+        },
+        {
+          "stock": "hide",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-dessel-chestnut-bed",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "dessel-chestnut-bed",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 42
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sentinel-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "sentinel-greatsword",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 51
+        },
+        {
+          "stock": "bone",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "dessel-weaver-s-comb",
+          "qty": 1
+        }
+      ],
+      "book": "the-frontier-blade"
+    },
+    {
+      "card": "recipe",
+      "id": "make-nerius-cleaver",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "nerius-cleaver",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 72
+        },
+        {
+          "stock": "bone",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "nerius-black-heartwood",
+          "qty": 1
+        },
+        {
+          "id": "rootfather-jaw-fork",
+          "qty": 1
+        }
+      ],
+      "book": "nerius-cut-open"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-mistwood-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 15
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-mistwood-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 340,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 18
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "bark-rivet-and-seam"
+    },
+    {
+      "card": "book",
+      "id": "bark-rivet-and-seam",
+      "title": "Bark, Rivet and Seam",
+      "floor": 3,
+      "craft": "smithing",
+      "describe": "The worktable drawings leave room for living roots, as though the workshop walls were expected to move.",
+      "teaches": [
+        "make-fog-needle",
+        "make-root-crescent",
+        "make-mistwood-staff",
+        "make-silk-cutter",
+        "make-elf-pike",
+        "make-blackbark-maul",
+        "make-mist-hood",
+        "make-wolfhide-coat",
+        "make-glassweb-bracers",
+        "make-elf-mail-chausses",
+        "make-barkward-cloak",
+        "make-beech-run-rod",
+        "make-rootway-drip-shelf",
+        "make-zumfut-silk-curtain",
+        "make-dessel-chestnut-bed",
+        "shape-mistwood-haft",
+        "fit-mistwood-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "zumfut-general"
+      },
+      "copies": null,
+      "price": 256
+    },
+    {
+      "card": "book",
+      "id": "a-forester-s-table",
+      "title": "A Forester's Table",
+      "floor": 3,
+      "craft": "cooking",
+      "describe": "A pressed nettle marks the broth page; the noodle chapter begins with three careful changes of acorn-washing water.",
+      "teaches": [
+        "wolf-ribs-with-chestnuts",
+        "bat-breast-with-rowan",
+        "spider-leg-cream-pan",
+        "beech-reach-fish-loaf",
+        "root-run-fry",
+        "forest-three-fish-pot",
+        "char-and-barbel-under-leaves",
+        "the-beech-feast",
+        "nettle-root-broth",
+        "rowan-nut-tart",
+        "dessel-mushroom-noodles",
+        "forest-dumpling-skewers",
+        "zumfut-chestnut-supper",
+        "dessel-rowan-milk-cakes"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "zumfut-general"
+      },
+      "copies": null,
+      "price": 154
+    },
+    {
+      "card": "book",
+      "id": "under-a-low-cellar-roof",
+      "title": "Under a Low Cellar Roof",
+      "floor": 3,
+      "craft": "mixing",
+      "describe": "The writer records which jars survived a damp season and which acquired the taste of their wooden lids.",
+      "teaches": [
+        "zumfut-nut-ale",
+        "dessel-rowan-cup",
+        "beech-milk-tea",
+        "rowan-cellar-wine",
+        "rain-nettle-draught",
+        "strong-rain-nettle-draught",
+        "warm-chestnut-milk"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "zumfut-general"
+      },
+      "copies": null,
+      "price": 179
+    },
+    {
+      "card": "book",
+      "id": "the-frontier-blade",
+      "title": "The Frontier Blade",
+      "floor": 3,
+      "craft": "smithing",
+      "describe": "A village weaver copied a sentinel's blade measurements into the margins of an old cloth order.",
+      "teaches": [
+        "make-sentinel-greatsword"
+      ],
+      "facts": [],
+      "min_proficiency": 480,
+      "source": {
+        "how": "quest",
+        "id": "cloth-for-a-straight-blade"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "iron-around-living-wood",
+      "title": "Iron around Living Wood",
+      "floor": 3,
+      "craft": "smithing",
+      "describe": "The hammer illustration follows a bent root all the way to its iron socket rather than straightening it on the page.",
+      "teaches": [
+        "make-root-crook-hammer",
+        "make-sleeve-rivet-sword",
+        "make-regina-thread-rapier"
+      ],
+      "facts": [],
+      "min_proficiency": 480,
+      "source": {
+        "how": "chest",
+        "id": "queen-cave-workbox"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-dry-thread",
+      "title": "The Dry Thread",
+      "floor": 3,
+      "craft": "tailoring",
+      "describe": "Each hood seam is shown from inside, where a bad knot would touch the wearer's face.",
+      "teaches": [
+        "make-moonroot-silk-hood",
+        "make-shear-plate-bracers"
+      ],
+      "facts": [],
+      "min_proficiency": 480,
+      "source": {
+        "how": "chest",
+        "id": "mistwall-sewing-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "grain-beneath-the-hand",
+      "title": "Grain beneath the Hand",
+      "floor": 3,
+      "craft": "carpentry",
+      "describe": "The weaver's comb dresses a staff grip; a facing page shows a knotless spool winding around a split rod tip.",
+      "teaches": [
+        "make-weaver-s-beech-staff",
+        "make-needle-rain-rod"
+      ],
+      "facts": [],
+      "min_proficiency": 480,
+      "source": {
+        "how": "chest",
+        "id": "root-hanger-chest"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "nerius-cut-open",
+      "title": "Nerius Cut Open",
+      "floor": 3,
+      "craft": "smithing",
+      "describe": "After Nerius falls, one waxed folio is exposed in the Treant Sanctum beside the split remnant of his vine.",
+      "teaches": [
+        "make-rootfather-splitter",
+        "make-grove-silk-greatsword",
+        "make-nerius-cleaver"
+      ],
+      "facts": [],
+      "min_proficiency": 640,
+      "source": {
+        "how": "boss-part",
+        "id": "nerius-the-evil-treant"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "where-the-beech-falls",
+      "title": "Where the Beech Falls",
+      "floor": 3,
+      "craft": null,
+      "describe": "The fishing notes use the fallen trunk, not a compass bearing, as the point from which every distance is measured.",
+      "teaches": [],
+      "facts": [
+        "Fallen Beech Reach belongs to South Mistwood.",
+        "Rain trout in that reach bite during rain.",
+        "Rootfather takes chestnut paste between hours 4 and 7 in fog.",
+        "Dessel Root Run begins a fresh day with sixty catches.",
+        "Moss eel there takes silk nest grub between hours 19 and 23.",
+        "Moonroot Black Pool is a hidden water inside Moonroot Grove.",
+        "Needle Rain takes silk nest grub in rain between hours 5 and 7.",
+        "Only the Needle Rain Rod holds either named fish from this floor.",
+        "Mist wolf pelt, greyback fang, glassweb silk, ironbark knot and elf-tempered rivet together supply all five crafting stocks."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "zumfut-general"
+      },
+      "copies": null,
+      "price": 102
+    },
+    {
+      "card": "chest",
+      "id": "queen-cave-workbox",
+      "floor": 3,
+      "zone": "queen-spider-cave",
+      "describe": "The workbox lies on its side beneath a collapsed cocoon rack, where its hinges resemble the rack's iron pegs.",
+      "searching_min": 290,
+      "loot": {
+        "book": "iron-around-living-wood",
+        "key": null,
+        "gear": null,
+        "col": 205
+      }
+    },
+    {
+      "card": "chest",
+      "id": "mistwall-sewing-case",
+      "floor": 3,
+      "zone": "mist-labyrinth",
+      "describe": "A sewing case was slid into the gap between an inner plank wall and the stone behind it.",
+      "searching_min": 450,
+      "loot": {
+        "book": "the-dry-thread",
+        "key": null,
+        "gear": null,
+        "col": 384
+      }
+    },
+    {
+      "card": "chest",
+      "id": "root-hanger-chest",
+      "floor": 3,
+      "zone": "queen-spider-cave",
+      "describe": "The chest hangs by old cord above a root tangle, high enough to escape the cave's wet floor.",
+      "searching_min": 570,
+      "loot": {
+        "book": "grain-beneath-the-hand",
+        "key": null,
+        "gear": null,
+        "col": 563
+      }
+    },
+    {
+      "card": "chest",
+      "id": "moonroot-thread-coffer",
+      "floor": 3,
+      "zone": "moonroot-grove",
+      "describe": "A sealed thread coffer rests in a dry root hollow visible only from behind the pool's leaf curtain.",
+      "searching_min": 780,
+      "loot": {
+        "book": null,
+        "key": "moonroot-spool",
+        "gear": null,
+        "col": 742
+      }
+    },
+    {
+      "card": "chest",
+      "id": "frontier-mending-cache",
+      "floor": 3,
+      "zone": "mist-labyrinth",
+      "describe": "The cache is tucked inside an overturned supply basket whose rotten bottom looks empty from above.",
+      "searching_min": 660,
+      "loot": {
+        "book": null,
+        "key": "frontier-shear-plate",
+        "gear": null,
+        "col": 922
+      }
+    },
+    {
+      "card": "chest",
+      "id": "lower-mist-iron-chest",
+      "floor": 3,
+      "zone": "mist-labyrinth",
+      "describe": "A spare ironworking folio lies under oiled head fittings in the narrowest store alcove.",
+      "searching_min": 510,
+      "loot": {
+        "book": "iron-around-living-wood",
+        "key": null,
+        "gear": null,
+        "col": 1101
+      }
+    },
+    {
+      "card": "chest",
+      "id": "cave-foreman-s-box",
+      "floor": 3,
+      "zone": "queen-spider-cave",
+      "describe": "The foreman's box is braced between two ceiling roots, beyond the easy sweep of a searcher's lamp.",
+      "searching_min": 830,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "root-crook-hammer",
+        "col": 1280
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-root-crawl",
+      "name": "The Root Crawl",
+      "floor": 3,
+      "zone": "dessel",
+      "rung": "let-room",
+      "rent_weekly": 26,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "A shuttered space between two roots contains a pallet and a stone dry enough for a folded shirt.",
+      "drawback": "The ceiling is too low to dress standing up, and the doorway gathers leaf litter."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-nettle-kitchen-room",
+      "name": "The Nettle Kitchen Room",
+      "floor": 3,
+      "zone": "dessel",
+      "rung": "let-room",
+      "rent_weekly": 512,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 3,
+      "describe": "A spare room behind the herb seller's kitchen includes the use of its boiling pot after supper.",
+      "drawback": "Bundles hung to dry brush the tenant's face whenever the passage is used."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-beech-window",
+      "name": "The Beech Window",
+      "floor": 3,
+      "zone": "zumfut",
+      "rung": "let-room",
+      "rent_weekly": 794,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A wide window faces the pale trunk of a beech that holds the morning light beneath the canopy.",
+      "drawback": "The window must close during rain or water runs down the trunk into the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-weaver-s-high-room",
+      "name": "The Weaver's High Room",
+      "floor": 3,
+      "zone": "zumfut",
+      "rung": "let-room",
+      "rent_weekly": 896,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "The loft loom stands where the roof is highest, leaving two beds tucked under opposing slopes.",
+      "drawback": "Working late keeps both beds in the loom's lamplight."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-still-bath-room",
+      "name": "The Still Bath Room",
+      "floor": 3,
+      "zone": "zumfut",
+      "rung": "let-room",
+      "rent_weekly": 1101,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "The private tub is sunk into a stone-ended room where the forest drip is barely audible.",
+      "drawback": "The enclosed room has no outdoor window, only a high opening onto the stair."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-mushroom-landing",
+      "name": "The Mushroom Landing",
+      "floor": 3,
+      "zone": "dessel",
+      "rung": "let-room",
+      "rent_weekly": 410,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "A cool landing cupboard is deep enough for several trays of cleaned mushrooms.",
+      "drawback": "The same cool wall makes the pillow damp unless it is aired every morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-frontier-clerk-s-room",
+      "name": "The Frontier Clerk's Room",
+      "floor": 3,
+      "zone": "zumfut",
+      "rung": "let-room",
+      "rent_weekly": 717,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A retired clerk's broad writing board makes a useful bench for quiet small work.",
+      "drawback": "The room fronts the route used by armed parties leaving for the frontier."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-rivet-court",
+      "name": "The Rivet Court",
+      "floor": 3,
+      "zone": "zumfut",
+      "rung": "lease",
+      "rent_weekly": 3712,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "An open square around a stone forge gives metalworkers a patch of sky above their smoke.",
+      "drawback": "Rain falls directly into the court, interrupting any work laid out beyond the roof edge."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-chestnut-cellar-house",
+      "name": "The Chestnut Cellar House",
+      "floor": 3,
+      "zone": "dessel",
+      "rung": "lease",
+      "rent_weekly": 3840,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "The raised kitchen drains away from a cellar lined with dry chestnut boards.",
+      "drawback": "The curing rack takes the household's only sunny wall and must be cleared before laundry can dry."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-beech-fork-house",
+      "name": "The Beech Fork House",
+      "floor": 3,
+      "zone": "zumfut",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 225280,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "loom",
+        "view",
+        "garden"
+      ],
+      "furnish_slots": 8,
+      "describe": "Rooms occupy both sides of a broad beech fork, joined by an enclosed landing with room for potted greens.",
+      "drawback": "The living trunk narrows the inner passage enough that wide furniture must be assembled inside."
+    },
+    {
+      "card": "vista",
+      "id": "the-pale-trunk-clearing",
+      "name": "The Pale Trunk Clearing",
+      "floor": 3,
+      "zone": "south-mistwood",
+      "describe": "Fog erases the branches first, leaving white beech trunks like a row of unfinished pillars.",
+      "best_at": "fog"
+    },
+    {
+      "card": "vista",
+      "id": "the-frontier-rain-gap",
+      "name": "The Frontier Rain Gap",
+      "floor": 3,
+      "zone": "elf-frontier",
+      "describe": "A break in the canopy shows rain descending in one bright shaft while the surrounding forest stays dark.",
+      "best_at": "rain"
+    },
+    {
+      "card": "errand",
+      "id": "cloth-for-a-straight-blade",
+      "name": "Cloth for a Straight Blade",
+      "floor": 3,
+      "giver": "dessel",
+      "summary": "The weaver needs silk and rivets for a traveller's reinforced cloak; she pays with her copied Sentinel Greatsword folio.",
+      "needs": [
+        {
+          "id": "glassweb-silk",
+          "qty": 6
+        },
+        {
+          "id": "elf-tempered-rivet",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": "the-frontier-blade",
+        "ingredient": null,
+        "key": null,
+        "col": 90
+      }
+    },
+    {
+      "card": "errand",
+      "id": "the-last-good-teeth",
+      "name": "The Last Good Teeth",
+      "floor": 3,
+      "giver": "zumfut",
+      "summary": "Supply the weaver's supper and repair thread so she can retire a damaged comb instead of keeping it for one more order.",
+      "needs": [
+        {
+          "id": "forest-chestnut",
+          "qty": 4
+        },
+        {
+          "id": "glassweb-silk",
+          "qty": 4
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "dessel-weaver-s-comb",
+        "col": 128
+      }
+    },
+    {
+      "card": "errand",
+      "id": "three-changes-of-water",
+      "name": "Three Changes of Water",
+      "floor": 3,
+      "giver": "dessel",
+      "summary": "Trade clean chestnuts and beech nuts for the miller's fully washed acorn meal, which is not sold in the open market.",
+      "needs": [
+        {
+          "id": "forest-chestnut",
+          "qty": 3
+        },
+        {
+          "id": "beech-nut",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "dessel-acorn-meal",
+        "key": null,
+        "col": 51
+      }
+    }
+  ]
+}

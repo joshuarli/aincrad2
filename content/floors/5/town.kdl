@@ -1,0 +1,194 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 5: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "5" {
+    weather "clear" 430
+    weather "heat" 300
+    weather "wind" 180
+    weather "overcast" 70
+    weather "rain" 20
+    weather-note "Dust settles into the old inscriptions by noon, and the little shade under a broken arch becomes worth crossing a street for."
+    scarce "wood"
+    tempering-key "Scorpion Amber Barb"
+    tempering-key "Reaver Thumb Guard"
+    tempering-key "Karluin Mason's Square"
+}
+
+town "Karluin" {
+    tavern "The Shaded Arch"
+    describe "The coolest table lies inside the surviving arch, where traded goat and local lentils are served with sediment-free date wine."
+    house-dish "Karluin Goat and Lentils"
+    house-drink "Karluin Date Wine"
+    bathhouse-fee 164
+    brewhouse #true
+    kitchen-fee 39
+    market-day 4
+}
+
+town "Shiyaya" {
+    tavern "The Thin Loaf"
+    describe "Bread is stretched against the oven wall in sight of the counter, and a fig-water jug waits beneath the shaded bench."
+    house-dish "Shiyaya Thin Bread"
+    house-drink "Shiyaya Fig Water"
+    kitchen-fee 26
+    market-day 1
+    grocer-lacks "Cream"
+}
+
+vista "The Forum Shadow Line" {
+    location "Broken Forum"
+    describe "The surviving columns cast a complete colonnade of shadows across paving where their neighbours no longer stand."
+    best-at "late afternoon"
+}
+
+vista "The Last Wet Stone" {
+    location "Dry Wash"
+    describe "At the wash's seep, one dark stone holds enough water to reflect a sky otherwise absent from the ground."
+    best-at "dawn"
+}
+
+errand "square-faces" {
+    title "Square Faces"
+    giver "Karluin"
+    summary "The mason needs bronze and hard core stock for a repair bench; he teaches the Ossuary Hammer to the person who supplies it."
+    needs "Old Bronze Clasp" 5
+    needs "Guardian Core" 3
+    reward-book "The Mason's Heavy Hand"
+    reward-col 229
+}
+
+errand "food-for-the-stone-crew" {
+    title "Food for the Stone Crew"
+    giver "Karluin"
+    summary "The crew rebuilding a cistern stair has worked through its food; their mason offers his small spare square for a proper supper."
+    needs "Hill Lentils" 5
+    needs "Dry Shallot" 4
+    needs "Salted Mesa Goat" 2
+    reward-key "Karluin Mason's Square"
+    reward-col 328
+}
+
+errand "the-fine-sieve" {
+    title "The Fine Sieve"
+    giver "Shiyaya"
+    summary "Bring clean lentils and flour for the miller's household, and receive the skinless lentil meal he keeps behind the counter."
+    needs "Hill Lentils" 6
+    needs "Flour" 2
+    reward-ingredient "Sieved Lentil Meal"
+    reward-col 131
+}
+
+vendor "karluin-tavern" {
+    location "Karluin"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Karluin Goat and Lentils" price=249
+    stock "Karluin Date Wine" price=262
+}
+
+vendor "karluin-grocer" {
+    location "Karluin"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "shiyaya-tavern" {
+    location "Shiyaya"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Shiyaya Thin Bread" price=184
+    stock "Shiyaya Fig Water" price=39
+}
+
+vendor "shiyaya-grocer" {
+    location "Shiyaya"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "karluin-general" {
+    stock "Date Paste Bait" price=20
+    stock "Lentil Dough Bait" price=13
+    stock "Salted Mesa Goat" price=66
+    stock "Tools for Old Stone" price=655
+    stock "The Dry Kitchen" price=393
+    stock "Wine beneath the Paving" price=459
+    stock "Water under Karluin" price=262
+}

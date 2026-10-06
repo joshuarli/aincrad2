@@ -1,0 +1,3235 @@
+{
+  "part": "floor-04",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 4,
+      "weather": [
+        {
+          "kind": "clear",
+          "weight": 380
+        },
+        {
+          "kind": "rain",
+          "weight": 220
+        },
+        {
+          "kind": "overcast",
+          "weight": 160
+        },
+        {
+          "kind": "fog",
+          "weight": 120
+        },
+        {
+          "kind": "heat",
+          "weight": 80
+        },
+        {
+          "kind": "wind",
+          "weight": 40
+        }
+      ],
+      "weather_note": "Bright mornings put a glare on the canals, then warm rain beads on the reeds without cooling the streets.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "lake-serpent-throat-plate",
+        "captain-s-net-ring",
+        "usco-boatwright-s-peg"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "reed-crab-shell",
+      "floor": 4,
+      "stock": "bone",
+      "worth": 4
+    },
+    {
+      "card": "material",
+      "id": "iron-shell-plate",
+      "floor": 4,
+      "stock": "metal",
+      "worth": 6
+    },
+    {
+      "card": "material",
+      "id": "serpent-scale",
+      "floor": 4,
+      "stock": "hide",
+      "worth": 5
+    },
+    {
+      "card": "material",
+      "id": "lake-serpent-fang",
+      "floor": 4,
+      "stock": "bone",
+      "worth": 12
+    },
+    {
+      "card": "material",
+      "id": "fishman-cord",
+      "floor": 4,
+      "stock": "fibre",
+      "worth": 11
+    },
+    {
+      "card": "material",
+      "id": "marsh-oil",
+      "floor": 4,
+      "stock": "hide",
+      "worth": 10
+    },
+    {
+      "card": "key",
+      "id": "wythege-fin-spine",
+      "name": "Wythege Fin Spine",
+      "floor": 4,
+      "rarity": "epic",
+      "describe": "The long supporting spine stays inside Wythege's tail when it is cut free, demanding a reach past the dangerous sweep.",
+      "from": {
+        "how": "boss-part",
+        "id": "wythege-the-hippocampus"
+      },
+      "harvest": {
+        "part": "tail",
+        "state": "severed"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-grandfather-glaive",
+        "make-hippocampus-glaive"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "shellback-keel",
+      "name": "Shellback Keel",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "The field beast's central keel is exposed only after its heavy shell has been broken, not merely after the soft body beneath is killed.",
+      "from": {
+        "how": "boss-part",
+        "id": "great-shellback"
+      },
+      "harvest": {
+        "part": "shell",
+        "state": "broken"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-shellback-quay-mace",
+        "make-chapel-keel-greatsword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "lake-serpent-throat-plate",
+      "name": "Lake Serpent Throat Plate",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A smooth plate under the jaw comes whole only if the serpent keeps its bending, striking neck until it falls.",
+      "from": {
+        "how": "drop",
+        "id": "lake-serpent"
+      },
+      "harvest": {
+        "part": "neck",
+        "state": "intact"
+      },
+      "chance": 80,
+      "wanted_for": [
+        "make-throat-plate-sabre"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "captain-s-net-ring",
+      "name": "Captain's Net Ring",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A small closed ring is trapped under the captain's left-hand grip; removing that hand preserves the ring's thin lashing groove.",
+      "from": {
+        "how": "drop",
+        "id": "fishman-captain"
+      },
+      "harvest": {
+        "part": "left-hand",
+        "state": "severed"
+      },
+      "chance": 120,
+      "wanted_for": [
+        "make-net-ring-quay-knife"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "caldera-grandfather-tooth",
+      "name": "Caldera Grandfather Tooth",
+      "floor": 4,
+      "rarity": "epic",
+      "describe": "A blunt tooth from Caldera Grandfather has a deep socket root broader than the exposed chewing face.",
+      "from": {
+        "how": "fish",
+        "id": "caldera-mooring-water"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-grandfather-glaive",
+        "make-hippocampus-glaive"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "chapel-bride-scale",
+      "name": "Chapel Bride Scale",
+      "floor": 4,
+      "rarity": "epic",
+      "describe": "The pale fish's largest scale retains a pink edge that ordinary bleaching never quite removes.",
+      "from": {
+        "how": "fish",
+        "id": "chapel-step-pool"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-chapel-keel-greatsword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "chapel-bronze-staple",
+      "name": "Chapel Bronze Staple",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "One uncorroded bronze staple held the lining of the chapel's submerged strongbox above its wet bottom.",
+      "from": {
+        "how": "chest",
+        "id": "chapel-lining-chest"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-bronze-staple-cap",
+        "make-chapel-scale-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "floodgate-hinge-leaf",
+      "name": "Floodgate Hinge Leaf",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A narrow hinge leaf from the gatekeepers' cache has offset screw seats suited to work that must fold close.",
+      "from": {
+        "how": "chest",
+        "id": "floodgate-hinge-coffer"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-floodgate-fold-sleeves"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "usco-boatwright-s-peg",
+      "name": "Usco Boatwright's Peg",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A boatwright shapes this peg from the straightest part of a salvaged root, then stores it dry until an apprentice earns it.",
+      "from": {
+        "how": "quest",
+        "id": "the-peg-kept-dry"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-boatwright-s-channel-staff",
+        "make-quay-halberd"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "reed-crab-meat",
+      "name": "Reed Crab Meat",
+      "floor": 4,
+      "rarity": "common",
+      "group": "fish",
+      "from": {
+        "how": "drop",
+        "id": "reed-crab"
+      },
+      "price": 25,
+      "raw_risk": "food-poisoned",
+      "describe": "The body meat lifts in small sweet clumps around a central ridge of thin shell."
+    },
+    {
+      "card": "ingredient",
+      "id": "marsh-serpent-cut",
+      "name": "Marsh Serpent Cut",
+      "floor": 4,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "marsh-serpent"
+      },
+      "price": 20,
+      "raw_risk": "food-poisoned",
+      "describe": "A long boneless strip shrinks sharply across its width when it first touches the pan."
+    },
+    {
+      "card": "ingredient",
+      "id": "heron-breast",
+      "name": "Heron Breast",
+      "floor": 4,
+      "rarity": "uncommon",
+      "group": "fowl",
+      "from": {
+        "how": "drop",
+        "id": "reed-heron"
+      },
+      "price": 33,
+      "raw_risk": "food-poisoned",
+      "describe": "The narrow breast is dark at its thick end and thin enough at the other to fold over itself."
+    },
+    {
+      "card": "ingredient",
+      "id": "river-rice",
+      "name": "River Rice",
+      "floor": 4,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "canal-reach"
+      },
+      "price": 12,
+      "raw_risk": null,
+      "describe": "Short rice heads grow along the shallow canal shelves where a boat's wake can wash the mud from their roots."
+    },
+    {
+      "card": "ingredient",
+      "id": "canal-watercress",
+      "name": "Canal Watercress",
+      "floor": 4,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "reed-marsh"
+      },
+      "price": 12,
+      "raw_risk": null,
+      "describe": "Round glossy leaves gather at the mouths of clear side channels rather than in the stagnant reed beds."
+    },
+    {
+      "card": "ingredient",
+      "id": "drowned-orchard-pear",
+      "name": "Drowned Orchard Pear",
+      "floor": 4,
+      "rarity": "uncommon",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "drowned-orchard"
+      },
+      "price": 20,
+      "raw_risk": null,
+      "describe": "The upper branches still bear hard green pears above trunks that now stand permanently in water."
+    },
+    {
+      "card": "ingredient",
+      "id": "reed-hearts",
+      "name": "Reed Hearts",
+      "floor": 4,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "reed-marsh"
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "The white inner stem snaps cleanly after the tough green layers have been stripped away."
+    },
+    {
+      "card": "ingredient",
+      "id": "canal-watermint",
+      "name": "Canal Watermint",
+      "floor": 4,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "canal-reach"
+      },
+      "price": 12,
+      "raw_risk": null,
+      "describe": "Square stems release a cool smell when bent against the warm stone edging."
+    },
+    {
+      "card": "ingredient",
+      "id": "lake-water-chestnut",
+      "name": "Lake Water Chestnut",
+      "floor": 4,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "caldera-lake"
+      },
+      "price": 20,
+      "raw_risk": null,
+      "describe": "A dark horned husk encloses a crisp white kernel gathered from floating mats at the lake edge."
+    },
+    {
+      "card": "ingredient",
+      "id": "rice-paste-bait",
+      "name": "Rice Paste Bait",
+      "floor": 4,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "rovia-general"
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "Pounded rice makes a smooth hook pellet or a small pan cake, depending on which bowl it goes into."
+    },
+    {
+      "card": "ingredient",
+      "id": "crab-offcut-bait",
+      "name": "Crab Offcut Bait",
+      "floor": 4,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "reed-crab"
+      },
+      "price": 12,
+      "raw_risk": "food-poisoned",
+      "describe": "Clean claw trimmings are set aside from the shell and sold quickly before their sweetness fades."
+    },
+    {
+      "card": "ingredient",
+      "id": "canal-soy-sauce",
+      "name": "Canal Soy Sauce",
+      "floor": 4,
+      "rarity": "uncommon",
+      "group": "spice",
+      "from": {
+        "how": "quest",
+        "id": "a-taste-nearly-remembered"
+      },
+      "price": 49,
+      "raw_risk": null,
+      "describe": "A player's first successful dark sauce tastes recognisably of home, though its bean-and-grain ferment is rougher than the remembered bottle."
+    },
+    {
+      "card": "fish",
+      "id": "canal-sprat",
+      "name": "Canal Sprat",
+      "floor": 4,
+      "rarity": "poor",
+      "describe": "Small translucent fish collect against the lake's outflow where the surface hardly seems to move.",
+      "price": 4,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "reed-goby",
+      "name": "Reed Goby",
+      "floor": 4,
+      "rarity": "poor",
+      "describe": "A speckled goby perches on the cut ends of drowned reeds along the canal shelf.",
+      "price": 4,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "lake-mullet",
+      "name": "Lake Mullet",
+      "floor": 4,
+      "rarity": "common",
+      "describe": "Broad silver mullet graze the silt film on stones just below the bright water.",
+      "price": 25,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "caldera-roach",
+      "name": "Caldera Roach",
+      "floor": 4,
+      "rarity": "common",
+      "describe": "A brass tint spreads across the sides of roach from the warm northern lake margin.",
+      "price": 29,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "canal-eel",
+      "name": "Canal Eel",
+      "floor": 4,
+      "rarity": "common",
+      "describe": "The eel noses along the mortar joints beneath Rovia's busiest boat steps.",
+      "price": 33,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "reed-bream",
+      "name": "Reed Bream",
+      "floor": 4,
+      "rarity": "common",
+      "describe": "This bream turns sideways to pass through gaps between the reed roots.",
+      "price": 29,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "blue-gill-bass",
+      "name": "Blue Gill Bass",
+      "floor": 4,
+      "rarity": "uncommon",
+      "describe": "A blue crescent behind each gill cover shows briefly before the fish slips under a floating leaf mat.",
+      "price": 94,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "gold-barbel",
+      "name": "Gold Barbel",
+      "floor": 4,
+      "rarity": "uncommon",
+      "describe": "The canal barbel's four feelers are bright yellow even in water stained by boat traffic.",
+      "price": 98,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "chapel-tench",
+      "name": "Chapel Tench",
+      "floor": 4,
+      "rarity": "uncommon",
+      "describe": "A pale belly and dark green back divide sharply along the fish's broad flank.",
+      "price": 115,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "deep-lake-pike",
+      "name": "Deep Lake Pike",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A long pike waits below the layer where the lake's bright colour changes to blue-black.",
+      "price": 451,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "pear-orchard-eel",
+      "name": "Pear Orchard Eel",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "The eel's thick tail is scarred by the forked roots beneath the flooded orchard.",
+      "price": 512,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "caldera-grandfather",
+      "name": "Caldera Grandfather",
+      "floor": 4,
+      "rarity": "epic",
+      "describe": "A huge bream rises almost vertically, showing a blunt head before the rest of its broad body.",
+      "price": 3195,
+      "named": true,
+      "strength": 717,
+      "lore": "Boatmen say the oldest stone mooring was built where this fish first broke a line."
+    },
+    {
+      "card": "fish",
+      "id": "chapel-bride",
+      "name": "Chapel Bride",
+      "floor": 4,
+      "rarity": "epic",
+      "describe": "A white tench with a pink-edged scale line circles the drowned chapel step without touching it.",
+      "price": 3523,
+      "named": true,
+      "strength": 732,
+      "lore": "Those who see a pale shape beside the submerged doorway disagree whether it entered the chapel or came out."
+    },
+    {
+      "card": "water",
+      "id": "caldera-mooring-water",
+      "name": "Caldera Mooring Water",
+      "floor": 4,
+      "zone": "caldera-lake",
+      "hidden": false,
+      "describe": "A stone mooring reaches beyond the shallow shelf, giving a line access to the lake's sudden blue drop.",
+      "stock_per_day": 180,
+      "named_fish": "caldera-grandfather",
+      "catch": [
+        {
+          "fish": "canal-sprat",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "lake-mullet",
+          "weight": 300,
+          "min_proficiency": 110,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "caldera-roach",
+          "weight": 230,
+          "min_proficiency": 130,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "blue-gill-bass",
+          "weight": 150,
+          "min_proficiency": 280,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "deep-lake-pike",
+          "weight": 39,
+          "min_proficiency": 530,
+          "hours": [
+            18,
+            22
+          ],
+          "weather": null,
+          "bait": "crab-offcut-bait"
+        },
+        {
+          "fish": "caldera-grandfather",
+          "weight": 1,
+          "min_proficiency": 840,
+          "hours": [
+            5,
+            7
+          ],
+          "weather": "clear",
+          "bait": "rice-paste-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "canal-reed-bend",
+      "name": "Canal Reed Bend",
+      "floor": 4,
+      "zone": "canal-reach",
+      "hidden": false,
+      "describe": "The bend below a low footbridge catches leaf litter, small fish and the wake of every passing gondola.",
+      "stock_per_day": 100,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "reed-goby",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "canal-eel",
+          "weight": 350,
+          "min_proficiency": 160,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "reed-bream",
+          "weight": 220,
+          "min_proficiency": 180,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "gold-barbel",
+          "weight": 130,
+          "min_proficiency": 340,
+          "hours": [
+            7,
+            11
+          ],
+          "weather": null,
+          "bait": "crab-offcut-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "chapel-step-pool",
+      "name": "Chapel Step Pool",
+      "floor": 4,
+      "zone": "sunken-chapel",
+      "hidden": true,
+      "describe": "A submerged stair leads into a sheltered pool concealed by the chapel's fallen outer wall.",
+      "stock_per_day": 95,
+      "named_fish": "chapel-bride",
+      "catch": [
+        {
+          "fish": "blue-gill-bass",
+          "weight": 400,
+          "min_proficiency": 280,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "chapel-tench",
+          "weight": 420,
+          "min_proficiency": 410,
+          "hours": null,
+          "weather": "overcast",
+          "bait": null
+        },
+        {
+          "fish": "pear-orchard-eel",
+          "weight": 178,
+          "min_proficiency": 700,
+          "hours": [
+            20,
+            23
+          ],
+          "weather": null,
+          "bait": "crab-offcut-bait"
+        },
+        {
+          "fish": "chapel-bride",
+          "weight": 2,
+          "min_proficiency": 920,
+          "hours": [
+            4,
+            6
+          ],
+          "weather": "fog",
+          "bait": "rice-paste-bait"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "crab-and-reed-heart-pot",
+      "name": "Crab and Reed Heart Pot",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "White reed hearts and small crab clumps sit above a little rice that thickens the bottom of the pot.",
+      "station": "kitchen",
+      "difficulty": 225,
+      "minutes": 50,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "reed-crab-meat",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "reed-hearts",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 139,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "serpent-with-watercress",
+      "name": "Serpent with Watercress",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Serpent strips are cut short after frying so each mouthful can carry its own sharp watercress leaf.",
+      "station": "kitchen",
+      "difficulty": 228,
+      "minutes": 40,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "marsh-serpent-cut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "canal-watercress",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 127,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "pear-braised-heron",
+      "name": "Pear-Braised Heron",
+      "floor": 4,
+      "rarity": "uncommon",
+      "savour": "red-meat",
+      "describe": "Hard orchard pear softens against the thin folded end of each heron breast while the thick end stays above the liquid.",
+      "station": "kitchen",
+      "difficulty": 411,
+      "minutes": 75,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "heron-breast",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "drowned-orchard-pear",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 377,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "mooring-fish-cutlets",
+      "name": "Mooring Fish Cutlets",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Mullet and roach are cut across the grain and fried in a coating thin enough to show which is which.",
+      "station": "kitchen",
+      "difficulty": 234,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "lake-mullet",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "caldera-roach",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 123,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "canal-eel-and-bream-rice",
+      "name": "Canal Eel and Bream Rice",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "The eel supplies fat to the river rice; bream is folded through at the end with a torn watermint leaf.",
+      "station": "kitchen",
+      "difficulty": 202,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "canal-eel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "reed-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "river-rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "canal-watermint",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 147,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "lake-bend-and-chapel-soup",
+      "name": "Lake, Bend and Chapel Soup",
+      "floor": 4,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Bass, barbel and tench leave three sizes of flake in a pale soup ladled over strips of tender reed.",
+      "station": "kitchen",
+      "difficulty": 385,
+      "minutes": 80,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "blue-gill-bass",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "gold-barbel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "chapel-tench",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "reed-hearts",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 492,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "deep-fish-in-pear-glaze",
+      "name": "Deep Fish in Pear Glaze",
+      "floor": 4,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "Reduced pear coats the pike and orchard eel without hiding the sharp contrast between lean and oily flesh.",
+      "station": "kitchen",
+      "difficulty": 588,
+      "minutes": 85,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "deep-lake-pike",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "pear-orchard-eel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "drowned-orchard-pear",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 758,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-chapel-wedding-table",
+      "name": "The Chapel Wedding Table",
+      "floor": 4,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Twelve bowls of lake rice surround two whole fish, one dark-backed and one pale, each carved from the head towards the tail.",
+      "station": "kitchen",
+      "difficulty": 751,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "caldera-grandfather",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "chapel-bride",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "river-rice",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "lake-water-chestnut",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 3236,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "reed-bank-clear-broth",
+      "name": "Reed Bank Clear Broth",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Sprat and goby are strained away before watercress and mint enter the clear broth.",
+      "station": "campfire",
+      "difficulty": 214,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "canal-sprat",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "reed-goby",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "canal-watercress",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "canal-watermint",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 29,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "pear-and-chestnut-custard",
+      "name": "Pear and Chestnut Custard",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Crisp water-chestnut pieces keep their bite under soft pear and a thin baked custard.",
+      "station": "kitchen",
+      "difficulty": 217,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "drowned-orchard-pear",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "lake-water-chestnut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 143,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "canal-glazed-fish-bowl",
+      "name": "Canal Glazed Fish Bowl",
+      "floor": 4,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "A little of the player-made sauce darkens eel over rice, bringing the bowl closer to home than its cook expected.",
+      "station": "kitchen",
+      "difficulty": 400,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "canal-eel",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "canal-soy-sauce",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "river-rice",
+          "group": null,
+          "qty": 3
+        }
+      ],
+      "price": 410,
+      "home_food": "unadon"
+    },
+    {
+      "card": "dish",
+      "id": "crab-bait-rice-cakes",
+      "name": "Crab Bait Rice Cakes",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Clean crab trimmings fill rice-paste cakes, which are browned before any hook or line comes near the kitchen bowl.",
+      "station": "kitchen",
+      "difficulty": 223,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "rice-paste-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "crab-offcut-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canal-watermint",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 33,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "rovia-boatman-s-rice",
+      "name": "Rovia Boatman's Rice",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "A shallow rice pot holds crab and reed hearts with just enough dark sauce to mark the bottom crust.",
+      "station": "kitchen",
+      "difficulty": 226,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "reed-crab-meat",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "river-rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "reed-hearts",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "canal-soy-sauce",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 156,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "usco-pear-curd",
+      "name": "Usco Pear Curd",
+      "floor": 4,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Fresh curd is drained in a cloth over the pear pan so its whey thins the warm fruit sauce.",
+      "station": "kitchen",
+      "difficulty": 229,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "drowned-orchard-pear",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 131,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "rovia-mint-rice-cup",
+      "name": "Rovia Mint Rice Cup",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "The gondoliers' cup is cooled rice water with mint caught beneath a small wooden lid.",
+      "price": 29,
+      "station": "kitchen",
+      "difficulty": 200,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "river-rice",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canal-watermint",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "usco-pear-cider",
+      "name": "Usco Pear Cider",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "cider",
+      "strength": 300,
+      "heals": null,
+      "describe": "The hard orchard pears make a dry cider whose last bubbles cling stubbornly to the cup.",
+      "price": 74,
+      "station": "cellar",
+      "difficulty": 203,
+      "batch_days": 6,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "drowned-orchard-pear",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "reed-bank-green-tea",
+      "name": "Reed Bank Green Tea",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "A fresh watermint tip is held over the steaming tea rather than crushed into it.",
+      "price": 61,
+      "station": "kitchen",
+      "difficulty": 206,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canal-watermint",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "lake-rice-ale",
+      "name": "Lake Rice Ale",
+      "floor": 4,
+      "rarity": "uncommon",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "River rice lightens the ale, though the cellar keeps a little barley in every batch to preserve its grain smell.",
+      "price": 98,
+      "station": "cellar",
+      "difficulty": 389,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "river-rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "watercress-draught",
+      "name": "Watercress Draught",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 506,
+      "describe": "The cress infusion is poured through a reed sieve and served before its peppery scent escapes.",
+      "price": 205,
+      "station": "kitchen",
+      "difficulty": 212,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "canal-watercress",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-watercress-draught",
+      "name": "Strong Watercress Draught",
+      "floor": 4,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 1012,
+      "describe": "Extra cress and a little mint sharpen a reduced draught whose steam catches in the nose.",
+      "price": 410,
+      "station": "kitchen",
+      "difficulty": 395,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "canal-watercress",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "canal-watermint",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "chilled-pear-water",
+      "name": "Chilled Pear Water",
+      "floor": 4,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Thin pear slices steep in a covered jug lowered into the cool canal before the lunch boats arrive.",
+      "price": 20,
+      "station": "kitchen",
+      "difficulty": 218,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "drowned-orchard-pear",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "lemons",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "rovia",
+      "tavern": "The Third Boat Step",
+      "describe": "Gondoliers tie up at the third step for a shallow crab-rice pot; the first two steps must stay clear for passing passengers.",
+      "house_dish": "rovia-boatman-s-rice",
+      "house_drink": "rovia-mint-rice-cup",
+      "bathhouse_fee": 98,
+      "has_brewhouse": true,
+      "kitchen_fee": 25,
+      "market_day": 3,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "usco",
+      "tavern": "The Pear Landing",
+      "describe": "The tavern's back door opens over the canal, where orchard boats unload pears for both the curd pan and the cider cellar.",
+      "house_dish": "usco-pear-curd",
+      "house_drink": "usco-pear-cider",
+      "bathhouse_fee": 74,
+      "has_brewhouse": true,
+      "kitchen_fee": 16,
+      "market_day": 6,
+      "grocer_lacks": [
+        "coffee-beans"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "throat-plate-sabre",
+      "name": "Throat Plate Sabre",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A serpent throat plate curves around the knuckles without the weight of a closed iron basket.",
+      "weapon": {
+        "type": "curved-sword",
+        "power": 6,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 180,
+        "durability": 138,
+        "encumbrance": 4
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "net-ring-quay-knife",
+      "name": "Net Ring Quay Knife",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "The captain's ring secures a short lanyard behind the pommel, where it cannot run over the cutting hand.",
+      "weapon": {
+        "type": "knife",
+        "power": 6,
+        "channel": "pierce",
+        "accuracy": 3,
+        "penetration": 240,
+        "durability": 138,
+        "encumbrance": 1
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "bronze-staple-cap",
+      "name": "Bronze Staple Cap",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A concealed bronze staple holds the cap's brow fold clear of rainwater running off its crown.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "leather",
+        "protection": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 120
+      }
+    },
+    {
+      "card": "gear",
+      "id": "floodgate-fold-sleeves",
+      "name": "Floodgate Fold Sleeves",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "Small hinge leaves articulate the outer elbow while the inside remains a soft leather fold.",
+      "weapon": null,
+      "armor": {
+        "slot": "arms",
+        "class": "leather",
+        "protection": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 1
+        },
+        "coverage": 800,
+        "encumbrance": 2,
+        "durability": 120
+      }
+    },
+    {
+      "card": "gear",
+      "id": "boatwright-s-channel-staff",
+      "name": "Boatwright's Channel Staff",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A dry root peg fixes the two long-grain sections without exposing a metal band to wet palms.",
+      "weapon": {
+        "type": "staff",
+        "power": 6,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 180,
+        "durability": 138,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "shellback-quay-mace",
+      "name": "Shellback Quay Mace",
+      "floor": 4,
+      "rarity": "rare",
+      "describe": "A shaped shell keel forms the core beneath four blunt iron striking strips.",
+      "weapon": {
+        "type": "mace",
+        "power": 6,
+        "channel": "blunt",
+        "accuracy": -1,
+        "penetration": 180,
+        "durability": 138,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "grandfather-glaive",
+      "name": "Grandfather Glaive",
+      "floor": 4,
+      "rarity": "epic",
+      "describe": "The broad tooth root counters a long fin-spine socket, balancing the blade above a narrow shaft.",
+      "weapon": {
+        "type": "halberd",
+        "power": 7,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 240,
+        "durability": 188,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "chapel-keel-greatsword",
+      "name": "Chapel Keel Greatsword",
+      "floor": 4,
+      "rarity": "epic",
+      "describe": "A shellback keel braces the greatsword guard; the Chapel Bride's pink-edged scale forms a yielding washer between hard shell and bronze.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 7,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 240,
+        "durability": 188,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "reed-bend-rod",
+      "name": "Reed Bend Rod",
+      "floor": 4,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A short butt keeps the rod from striking the opposite gondola seat, at the cost of leverage against the lake legends."
+    },
+    {
+      "card": "tool",
+      "id": "chapel-scale-rod",
+      "name": "Chapel Scale Rod",
+      "floor": 4,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 1,
+      "opens": [
+        "caldera-grandfather",
+        "chapel-bride"
+      ],
+      "describe": "The salvaged bronze staple closes the heel of a scarf joint; its two legs spread the pull along the rod rather than across a brittle drilled hole."
+    },
+    {
+      "card": "furnishing",
+      "id": "rovia-boat-chest",
+      "name": "Rovia Boat Chest",
+      "floor": 4,
+      "kind": "chest",
+      "comfort": 1,
+      "describe": "The low rounded lid sheds splashes and fits beneath a dockside bed without catching its ropes."
+    },
+    {
+      "card": "furnishing",
+      "id": "usco-reed-mat",
+      "name": "Usco Reed Mat",
+      "floor": 4,
+      "kind": "rug",
+      "comfort": 1,
+      "describe": "Reed strips are woven loosely enough to shake canal grit from between them each morning."
+    },
+    {
+      "card": "furnishing",
+      "id": "pearwood-bath-tub",
+      "name": "Pearwood Bath Tub",
+      "floor": 4,
+      "kind": "tub",
+      "comfort": 2,
+      "describe": "A narrow end leaves room to sit beside the tub in the little bath rooms built over the canal."
+    },
+    {
+      "card": "recipe",
+      "id": "make-rovia-rapier",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "rovia-rapier",
+      "makes_qty": 1,
+      "difficulty": 200,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 60
+        },
+        {
+          "stock": "bone",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-reed-sabre",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "reed-sabre",
+      "makes_qty": 1,
+      "difficulty": 200,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 60
+        },
+        {
+          "stock": "bone",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-boat-hook-axe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "boat-hook-axe",
+      "makes_qty": 1,
+      "difficulty": 200,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 60
+        },
+        {
+          "stock": "bone",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-floodgate-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "floodgate-mace",
+      "makes_qty": 1,
+      "difficulty": 200,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 60
+        },
+        {
+          "stock": "bone",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-long-channel-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "long-channel-spear",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 60
+        },
+        {
+          "stock": "bone",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-shell-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "shell-pick",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 60
+        },
+        {
+          "stock": "bone",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-reed-cap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "reed-cap",
+      "makes_qty": 1,
+      "difficulty": 200,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 70
+        },
+        {
+          "stock": "fibre",
+          "amount": 30
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-shell-lamellar",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "shell-lamellar",
+      "makes_qty": 1,
+      "difficulty": 200,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 90
+        },
+        {
+          "stock": "hide",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-canal-mail-sleeves",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "canal-mail-sleeves",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 90
+        },
+        {
+          "stock": "hide",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-boatmans-leggings",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "boatmans-leggings",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 70
+        },
+        {
+          "stock": "fibre",
+          "amount": 30
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-floodgate-buckler",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "floodgate-buckler",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 90
+        },
+        {
+          "stock": "hide",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-throat-plate-sabre",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "throat-plate-sabre",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 85
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "lake-serpent-throat-plate",
+          "qty": 1
+        }
+      ],
+      "book": "iron-above-water"
+    },
+    {
+      "card": "recipe",
+      "id": "make-net-ring-quay-knife",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "net-ring-quay-knife",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 85
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "captain-s-net-ring",
+          "qty": 1
+        }
+      ],
+      "book": "iron-above-water"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bronze-staple-cap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "bronze-staple-cap",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 120
+        },
+        {
+          "stock": "fibre",
+          "amount": 30
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "chapel-bronze-staple",
+          "qty": 1
+        }
+      ],
+      "book": "folds-that-drain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-floodgate-fold-sleeves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "floodgate-fold-sleeves",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 120
+        },
+        {
+          "stock": "fibre",
+          "amount": 30
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "floodgate-hinge-leaf",
+          "qty": 1
+        }
+      ],
+      "book": "folds-that-drain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-boatwright-s-channel-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "boatwright-s-channel-staff",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 90
+        },
+        {
+          "stock": "fibre",
+          "amount": 15
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "usco-boatwright-s-peg",
+          "qty": 1
+        }
+      ],
+      "book": "peg-scale-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-shellback-quay-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "shellback-quay-mace",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 85
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "shellback-keel",
+          "qty": 1
+        }
+      ],
+      "book": "iron-above-water"
+    },
+    {
+      "card": "recipe",
+      "id": "make-grandfather-glaive",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "grandfather-glaive",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 120
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "wythege-fin-spine",
+          "qty": 1
+        },
+        {
+          "id": "caldera-grandfather-tooth",
+          "qty": 1
+        }
+      ],
+      "book": "the-basin-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "make-chapel-keel-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "chapel-keel-greatsword",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 120
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "shellback-keel",
+          "qty": 1
+        },
+        {
+          "id": "chapel-bride-scale",
+          "qty": 1
+        }
+      ],
+      "book": "the-basin-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "make-reed-bend-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "reed-bend-rod",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 65
+        },
+        {
+          "stock": "fibre",
+          "amount": 15
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-chapel-scale-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "chapel-scale-rod",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 105
+        },
+        {
+          "stock": "fibre",
+          "amount": 15
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "chapel-bronze-staple",
+          "qty": 1
+        }
+      ],
+      "book": "peg-scale-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-rovia-boat-chest",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "rovia-boat-chest",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 70
+        },
+        {
+          "stock": "fibre",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-usco-reed-mat",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "usco-reed-mat",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 60
+        },
+        {
+          "stock": "hide",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-pearwood-bath-tub",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "pearwood-bath-tub",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 70
+        },
+        {
+          "stock": "fibre",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-quay-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "quay-halberd",
+      "makes_qty": 1,
+      "difficulty": 580,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 85
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "usco-boatwright-s-peg",
+          "qty": 1
+        }
+      ],
+      "book": "the-boatwright-s-long-edge"
+    },
+    {
+      "card": "recipe",
+      "id": "make-hippocampus-glaive",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "hippocampus-glaive",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 120
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "wythege-fin-spine",
+          "qty": 1
+        },
+        {
+          "id": "caldera-grandfather-tooth",
+          "qty": 1
+        }
+      ],
+      "book": "the-basin-armourer"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-canal-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 25
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-canal-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 380,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 30
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-quay-workshop"
+    },
+    {
+      "card": "book",
+      "id": "the-quay-workshop",
+      "title": "The Quay Workshop",
+      "floor": 4,
+      "craft": "smithing",
+      "describe": "Boat fittings and ordinary armour share a book that insists every wet-hand grip be tried with a bucket beside the bench.",
+      "teaches": [
+        "make-rovia-rapier",
+        "make-reed-sabre",
+        "make-boat-hook-axe",
+        "make-floodgate-mace",
+        "make-long-channel-spear",
+        "make-shell-pick",
+        "make-reed-cap",
+        "make-shell-lamellar",
+        "make-canal-mail-sleeves",
+        "make-boatmans-leggings",
+        "make-floodgate-buckler",
+        "make-reed-bend-rod",
+        "make-rovia-boat-chest",
+        "make-usco-reed-mat",
+        "make-pearwood-bath-tub",
+        "shape-canal-haft",
+        "fit-canal-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rovia-general"
+      },
+      "copies": null,
+      "price": 410
+    },
+    {
+      "card": "book",
+      "id": "lake-and-pan",
+      "title": "Lake and Pan",
+      "floor": 4,
+      "craft": "cooking",
+      "describe": "The pear chapter includes a pencilled fish-bowl sauce recipe credited only to a player who kept trying.",
+      "teaches": [
+        "crab-and-reed-heart-pot",
+        "serpent-with-watercress",
+        "pear-braised-heron",
+        "mooring-fish-cutlets",
+        "canal-eel-and-bream-rice",
+        "lake-bend-and-chapel-soup",
+        "deep-fish-in-pear-glaze",
+        "the-chapel-wedding-table",
+        "reed-bank-clear-broth",
+        "pear-and-chestnut-custard",
+        "canal-glazed-fish-bowl",
+        "crab-bait-rice-cakes",
+        "rovia-boatman-s-rice",
+        "usco-pear-curd"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rovia-general"
+      },
+      "copies": null,
+      "price": 246
+    },
+    {
+      "card": "book",
+      "id": "cups-at-the-boat-steps",
+      "title": "Cups at the Boat Steps",
+      "floor": 4,
+      "craft": "mixing",
+      "describe": "Water lines across the cover show how often the drinks book has travelled between tavern and cellar by boat.",
+      "teaches": [
+        "rovia-mint-rice-cup",
+        "usco-pear-cider",
+        "reed-bank-green-tea",
+        "lake-rice-ale",
+        "watercress-draught",
+        "strong-watercress-draught",
+        "chilled-pear-water"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rovia-general"
+      },
+      "copies": null,
+      "price": 287
+    },
+    {
+      "card": "book",
+      "id": "the-boatwright-s-long-edge",
+      "title": "The Boatwright's Long Edge",
+      "floor": 4,
+      "craft": "smithing",
+      "describe": "The Quay Halberd pattern is drawn along a page that unfolds to the length of a boat seat.",
+      "teaches": [
+        "make-quay-halberd"
+      ],
+      "facts": [],
+      "min_proficiency": 520,
+      "source": {
+        "how": "quest",
+        "id": "room-for-the-long-blade"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "iron-above-water",
+      "title": "Iron above Water",
+      "floor": 4,
+      "craft": "smithing",
+      "describe": "The cutler ties each blade drawing to the fitting that keeps it secure in a wet hand.",
+      "teaches": [
+        "make-throat-plate-sabre",
+        "make-net-ring-quay-knife",
+        "make-shellback-quay-mace"
+      ],
+      "facts": [],
+      "min_proficiency": 520,
+      "source": {
+        "how": "chest",
+        "id": "grotto-tool-locker"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "folds-that-drain",
+      "title": "Folds That Drain",
+      "floor": 4,
+      "craft": "tailoring",
+      "describe": "Rain arrows follow the cap seams and sleeve hinges, showing where water must not collect.",
+      "teaches": [
+        "make-bronze-staple-cap",
+        "make-floodgate-fold-sleeves"
+      ],
+      "facts": [],
+      "min_proficiency": 520,
+      "source": {
+        "how": "chest",
+        "id": "floodgate-oilcloth-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "peg-scale-and-grain",
+      "title": "Peg, Scale and Grain",
+      "floor": 4,
+      "craft": "carpentry",
+      "describe": "A boatwright distinguishes the peg that seats a staff ferrule from the bronze staple that closes a rod joint.",
+      "teaches": [
+        "make-boatwright-s-channel-staff",
+        "make-chapel-scale-rod"
+      ],
+      "facts": [],
+      "min_proficiency": 520,
+      "source": {
+        "how": "chest",
+        "id": "grotto-boatwright-box"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-basin-armourer",
+      "title": "The Basin Armourer",
+      "floor": 4,
+      "craft": "smithing",
+      "describe": "One oilcloth-bound book remains on the upper ledge of Hippocampus Basin after Wythege falls.",
+      "teaches": [
+        "make-grandfather-glaive",
+        "make-chapel-keel-greatsword",
+        "make-hippocampus-glaive"
+      ],
+      "facts": [],
+      "min_proficiency": 680,
+      "source": {
+        "how": "boss-part",
+        "id": "wythege-the-hippocampus"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-mooring-and-the-hidden-step",
+      "title": "The Mooring and the Hidden Step",
+      "floor": 4,
+      "craft": null,
+      "describe": "The angler distinguishes the open caldera drop from the reed bend and the little water behind the chapel wall.",
+      "teaches": [],
+      "facts": [
+        "Caldera Mooring Water lies in Caldera Lake and begins a fresh day with one hundred and eighty catches.",
+        "Caldera Grandfather takes rice paste in clear weather between hours 5 and 7.",
+        "Deep lake pike takes crab offcuts between hours 18 and 22.",
+        "Canal Reed Bend has no named fish of its own.",
+        "Gold barbel takes crab offcuts there between hours 7 and 11.",
+        "Chapel Step Pool is hidden within the Sunken Chapel.",
+        "Chapel Bride takes rice paste in fog between hours 4 and 6.",
+        "Both named fish need the Chapel Scale Rod rather than the Reed Bend Rod.",
+        "Rovia has a bathhouse, a brewhouse and a market on day 3 of the week."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rovia-general"
+      },
+      "copies": null,
+      "price": 164
+    },
+    {
+      "card": "chest",
+      "id": "grotto-tool-locker",
+      "floor": 4,
+      "zone": "crab-pot-grotto",
+      "describe": "A tool locker is trapped under an overturned crab rack, with its open-looking outer door concealing a closed inner one.",
+      "searching_min": 340,
+      "loot": {
+        "book": "iron-above-water",
+        "key": null,
+        "gear": null,
+        "col": 328
+      }
+    },
+    {
+      "card": "chest",
+      "id": "floodgate-oilcloth-case",
+      "floor": 4,
+      "zone": "floodgate-labyrinth",
+      "describe": "A book case wrapped in oilcloth rests inside the hollow base of a gatekeeper's stool.",
+      "searching_min": 510,
+      "loot": {
+        "book": "folds-that-drain",
+        "key": null,
+        "gear": null,
+        "col": 614
+      }
+    },
+    {
+      "card": "chest",
+      "id": "grotto-boatwright-box",
+      "floor": 4,
+      "zone": "crab-pot-grotto",
+      "describe": "A slim boatwright's box was pushed into a dry crack above the highest old water mark.",
+      "searching_min": 610,
+      "loot": {
+        "book": "peg-scale-and-grain",
+        "key": null,
+        "gear": null,
+        "col": 901
+      }
+    },
+    {
+      "card": "chest",
+      "id": "chapel-lining-chest",
+      "floor": 4,
+      "zone": "sunken-chapel",
+      "describe": "The bronze-lined chest sits on a submerged side shelf that cannot be seen from the chapel doorway.",
+      "searching_min": 830,
+      "loot": {
+        "book": null,
+        "key": "chapel-bronze-staple",
+        "gear": null,
+        "col": 1188
+      }
+    },
+    {
+      "card": "chest",
+      "id": "floodgate-hinge-coffer",
+      "floor": 4,
+      "zone": "floodgate-labyrinth",
+      "describe": "Spare hinges cover a narrow compartment at the bottom of the gatekeeper's maintenance coffer.",
+      "searching_min": 710,
+      "loot": {
+        "book": null,
+        "key": "floodgate-hinge-leaf",
+        "gear": null,
+        "col": 1475
+      }
+    },
+    {
+      "card": "chest",
+      "id": "lower-sluice-book-chest",
+      "floor": 4,
+      "zone": "floodgate-labyrinth",
+      "describe": "A second ironwork copy is wedged behind a sluice counterweight that no longer moves.",
+      "searching_min": 550,
+      "loot": {
+        "book": "iron-above-water",
+        "key": null,
+        "gear": null,
+        "col": 1761
+      }
+    },
+    {
+      "card": "chest",
+      "id": "grotto-cutler-chest",
+      "floor": 4,
+      "zone": "crab-pot-grotto",
+      "describe": "The cutler's chest faces the cave wall beneath a rotted boat stern, so its lock is invisible from the path.",
+      "searching_min": 870,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "throat-plate-sabre",
+        "col": 2048
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-dry-boat-shed",
+      "name": "The Dry Boat Shed",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "let-room",
+      "rent_weekly": 49,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [
+        "dock"
+      ],
+      "furnish_slots": 2,
+      "describe": "A retired boat shed offers a raised pallet and a short private step down to the canal.",
+      "drawback": "Water slaps beneath the boards all night, and the room has no proper inner door."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-gondola-room",
+      "name": "The Gondola Room",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 1311,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "dock"
+      ],
+      "furnish_slots": 4,
+      "describe": "Two beds face a landing where a gondola can tie without blocking the public boat steps.",
+      "drawback": "Every passing wake rocks the landing hard enough to rattle the window latch."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-pear-loft",
+      "name": "The Pear Loft",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "let-room",
+      "rent_weekly": 860,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "The orchard keeper's upper room includes a ventilated pear cupboard over the cool canal wall.",
+      "drawback": "Fruit baskets occupy the landing whenever boats return from the drowned orchard."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bridge-bath-room",
+      "name": "The Bridge Bath Room",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 1802,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A private tub sits behind a screen painted by generations of steam, beside the bridge's thick stone pier.",
+      "drawback": "The bridge stair brings footsteps past the room from the first ferry until late supper."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-net-mender-s-alcove",
+      "name": "The Net Mender's Alcove",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "let-room",
+      "rent_weekly": 696,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 3,
+      "describe": "A small frame loom stands beside the alcove's only window, already fitted for coarse cord work.",
+      "drawback": "Nets drying outside block the light on the busiest fishing days."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-water-door-room",
+      "name": "The Water Door Room",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 1188,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "The window opens at water level, where reflected light moves across the ceiling before breakfast.",
+      "drawback": "Opening it during boat traffic admits spray as well as air."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-rice-cook-s-landing",
+      "name": "The Rice Cook's Landing",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "let-room",
+      "rent_weekly": 1475,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 4,
+      "describe": "A spare landing room comes with evening use of a kitchen built around three broad rice pots.",
+      "drawback": "The tenants must wait until the last boat crew has eaten before using the hearth."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-quay-smith-house",
+      "name": "The Quay Smith House",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "lease",
+      "rent_weekly": 6349,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront",
+        "dock"
+      ],
+      "furnish_slots": 6,
+      "describe": "A forge and shop open onto the same stone quay, so deliveries never cross the sleeping rooms.",
+      "drawback": "The narrow frontage becomes impassable whenever customers tie two boats alongside."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-pear-cellar-house",
+      "name": "The Pear Cellar House",
+      "floor": 4,
+      "zone": "usco",
+      "rung": "lease",
+      "rent_weekly": 6758,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "still"
+      ],
+      "furnish_slots": 6,
+      "describe": "Its raised kitchen sits above a dry brick cellar designed for pear casks and covered fermenting jars.",
+      "drawback": "The cellar stays dry only while its drain grate is cleared after every heavy shower."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-three-bridges-house",
+      "name": "The Three Bridges House",
+      "floor": 4,
+      "zone": "rovia",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 385024,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "dock",
+        "view",
+        "larder"
+      ],
+      "furnish_slots": 8,
+      "describe": "A long house joins three little canal crossings, with a private landing hidden beneath its centre room.",
+      "drawback": "Visitors must choose the correct bridge; the others end at locked household doors."
+    },
+    {
+      "card": "vista",
+      "id": "the-gondola-turn",
+      "name": "The Gondola Turn",
+      "floor": 4,
+      "zone": "rovia",
+      "describe": "From the bridge crown, a gondola seems to pass through the orange reflection of a window before the water breaks behind it.",
+      "best_at": "sunset"
+    },
+    {
+      "card": "vista",
+      "id": "the-drowned-pear-row",
+      "name": "The Drowned Pear Row",
+      "floor": 4,
+      "zone": "drowned-orchard",
+      "describe": "Pear branches lean over their own submerged trunks, making two orchards until a boat disturbs the lower one.",
+      "best_at": "clear"
+    },
+    {
+      "card": "errand",
+      "id": "room-for-the-long-blade",
+      "name": "Room for the Long Blade",
+      "floor": 4,
+      "giver": "usco",
+      "summary": "Supply cord and plate for the boatwright's long-tool rack; he copies the Quay Halberd pattern once it is fitted.",
+      "needs": [
+        {
+          "id": "fishman-cord",
+          "qty": 5
+        },
+        {
+          "id": "iron-shell-plate",
+          "qty": 4
+        }
+      ],
+      "reward": {
+        "book": "the-boatwright-s-long-edge",
+        "ingredient": null,
+        "key": null,
+        "col": 143
+      }
+    },
+    {
+      "card": "errand",
+      "id": "the-peg-kept-dry",
+      "name": "The Peg Kept Dry",
+      "floor": 4,
+      "giver": "usco",
+      "summary": "Bring clean reed hearts and water chestnuts for the boatwright's household, and he gives the carefully stored root peg.",
+      "needs": [
+        {
+          "id": "reed-hearts",
+          "qty": 5
+        },
+        {
+          "id": "lake-water-chestnut",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "usco-boatwright-s-peg",
+        "col": 205
+      }
+    },
+    {
+      "card": "errand",
+      "id": "a-taste-nearly-remembered",
+      "name": "A Taste Nearly Remembered",
+      "floor": 4,
+      "giver": "rovia",
+      "summary": "A player testing bean-and-grain ferments trades a small portion of the first convincing soy sauce for supplies to begin another jar.",
+      "needs": [
+        {
+          "id": "dried-beans",
+          "qty": 6
+        },
+        {
+          "id": "barley",
+          "qty": 3
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "canal-soy-sauce",
+        "key": null,
+        "col": 82
+      }
+    }
+  ]
+}

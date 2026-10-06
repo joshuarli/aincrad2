@@ -1,0 +1,244 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 5 and the chests it hides.
+
+item "Tools for Old Stone" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 655
+    sell-price 163
+}
+
+book "Tools for Old Stone" {
+    craft "smithing"
+    describe "The compiler uses broken paving as a work surface and lists the imported wood and cloth that the ruins cannot supply."
+    teaches "make-karluin-pick"
+    teaches "make-grave-mace"
+    teaches "make-reaver-sabre"
+    teaches "make-bronze-leaf-spear"
+    teaches "make-catacomb-greatsword"
+    teaches "make-ash-halberd"
+    teaches "make-grave-mail"
+    teaches "make-stoneguard-vambraces"
+    teaches "make-reaver-greaves"
+    teaches "make-ossuary-shield"
+    teaches "make-catacomb-bronze-lamp"
+    teaches "fit-ruins-rivets"
+    min-proficiency 0
+    from how="shop" id="karluin-general"
+    price 655
+}
+
+item "The Dry Kitchen" {
+    rarity "epic"
+    kind "book"
+    buy-price 393
+    sell-price 98
+}
+
+book "The Dry Kitchen" {
+    craft "cooking"
+    describe "A bread baker records how much soaking water can be saved for the next pot without carrying grit with it."
+    teaches "jackal-and-caper-pot"
+    teaches "scorpion-with-fig-vinegar"
+    teaches "toasted-tomb-grubs"
+    teaches "cistern-fish-flatbread"
+    teaches "well-fish-with-lentils"
+    teaches "the-three-depths-pot"
+    teaches "pike-and-marble-under-salt"
+    teaches "the-cistern-feast"
+    teaches "shallot-and-well-broth"
+    teaches "fig-and-date-slab"
+    teaches "lentil-supper-curry"
+    teaches "two-paste-griddle-bread"
+    teaches "karluin-goat-and-lentils"
+    teaches "shiyaya-thin-bread"
+    min-proficiency 0
+    from how="shop" id="karluin-general"
+    price 393
+}
+
+item "Wine beneath the Paving" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 459
+    sell-price 114
+}
+
+book "Wine beneath the Paving" {
+    craft "mixing"
+    describe "The cellar notes compare hot street jars with casks lowered into shaded stone rooms."
+    teaches "karluin-date-wine"
+    teaches "shiyaya-fig-water"
+    teaches "dust-road-coffee"
+    teaches "dry-fig-spirit"
+    teaches "marjoram-draught"
+    teaches "strong-marjoram-draught"
+    teaches "cooled-lentil-water"
+    min-proficiency 0
+    from how="shop" id="karluin-general"
+    price 459
+}
+
+item "The Mason's Heavy Hand" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Mason's Heavy Hand" {
+    craft "smithing"
+    describe "The Ossuary Hammer is drawn beside the ordinary square used to keep its striking face true."
+    teaches "make-ossuary-hammer"
+    min-proficiency 560
+    from how="quest" id="square-faces"
+}
+
+item "Bronze at the Grip" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Bronze at the Grip" {
+    craft "smithing"
+    describe "Old guards, crest channels and one preserved barb are treated as fittings to be measured, not trophies to display."
+    teaches "make-amber-barb-pick"
+    teaches "make-reaver-guard-sabre"
+    teaches "make-crest-channel-mace"
+    min-proficiency 560
+    from how="chest" id="lower-catacomb-tool-chest"
+    copies 2
+}
+
+item "Keeping Dust outside" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Keeping Dust outside" {
+    craft "tailoring"
+    describe "A veil pattern shares a page with sleeve ties whose knots are deliberately kept clear of bending arms."
+    teaches "make-ossuary-linen-veil"
+    teaches "make-bronze-eye-sleeves"
+    teaches "make-dust-veil"
+    teaches "make-karluin-shade-curtain"
+    min-proficiency 560
+    from how="chest" id="labyrinth-linen-case"
+    copies 1
+}
+
+item "Down the Cistern Mouth" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Down the Cistern Mouth" {
+    craft "carpentry"
+    describe "Viewed from the cistern mouth, the drawing shows exactly how much linen binding a lowered rod joint can carry without jamming."
+    teaches "make-mason-s-square-staff"
+    teaches "make-widow-bore-rod"
+    teaches "make-cistern-drop-rod"
+    teaches "make-shiyaya-bread-table"
+    teaches "shape-ruins-haft"
+    min-proficiency 560
+    from how="chest" id="cistern-sounder-s-box"
+    copies 1
+}
+
+item "The Empty Court Forge" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Empty Court Forge" {
+    craft "smithing"
+    describe "One thin bronze-covered volume lies beneath the fallen faceplate rack in the Vacant Court after Fuscus is defeated."
+    teaches "make-stonemason-greatblade"
+    teaches "make-linen-crest-hammer"
+    teaches "make-vacant-edge"
+    min-proficiency 720
+    from how="find" id="Vacant Court"
+    copies 1
+}
+
+item "Water under Karluin" {
+    rarity "common"
+    kind "book"
+    buy-price 262
+    sell-price 65
+}
+
+book "Water under Karluin" {
+    describe "A searcher's soundings trace three separate waters instead of assuming every old well reaches the same cistern."
+    fact "Forum Cistern Mouth is entered from the Broken Forum."
+    fact "Under a clear noon sky, hours 11 to 13, date paste lowered into the forum cistern is what the Stonemason comes to."
+    fact "Oldhead pike takes lentil dough between hours 20 and 23."
+    fact "Count on no more than forty-five fish from the Wash Well Pool before it must rest until morning."
+    fact "Longfin well loach takes lentil dough there between hours 5 and 9."
+    fact "The Ossuary Sump is hidden inside the Sealed Ossuary."
+    fact "The Widow takes date paste between hours 21 and 23 in overcast weather."
+    fact "The Widow Bore Rod holds both named fish of the ruins."
+    fact "The listed ruins drops supply bone and metal stocks; wood, hide and fibre are obtained through trade."
+    fact "Salted Mesa Goat in Karluin is an import from the second floor, not a local creature drop."
+    min-proficiency 0
+    from how="shop" id="karluin-general"
+    price 262
+}
+
+chest "lower-catacomb-tool-chest" {
+    location "Colossus Labyrinth"
+    describe "The tool chest is concealed under a stone lid left leaning against its own empty niche."
+    searching-min 400
+    book "Bronze at the Grip"
+    col 524
+}
+
+chest "labyrinth-linen-case" {
+    location "Colossus Labyrinth"
+    describe "A shallow linen case sits behind a plaster repair that follows an older crack in the wall."
+    searching-min 570
+    book "Keeping Dust outside"
+    col 983
+}
+
+chest "cistern-sounder-s-box" {
+    location "Colossus Labyrinth"
+    describe "A line measurer's box rests above the water stain, inside a drain whose outer opening has collapsed."
+    searching-min 660
+    book "Down the Cistern Mouth"
+    col 1442
+}
+
+chest "ossuary-dry-coffer" {
+    location "Sealed Ossuary"
+    describe "The linen coffer stands on little bronze feet inside a sealed side recess, untouched by the dust outside."
+    searching-min 880
+    key "Ossuary Linen Roll"
+    col 1901
+}
+
+chest "catacomb-eye-chest" {
+    location "Colossus Labyrinth"
+    describe "The chest's bronze eye fitting lies beneath a false tray filled with deliberately worthless stone chips."
+    searching-min 760
+    key "Catacomb Bronze Eye"
+    col 2359
+}
+
+chest "the-buried-pay-box" {
+    location "Colossus Labyrinth"
+    describe "A narrow pay box is hidden in the hollow back of a fallen stone seat, reachable only after moving behind it."
+    searching-min 910
+    gear "Amber Barb Pick"
+    col 3277
+}

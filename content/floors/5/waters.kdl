@@ -1,0 +1,188 @@
+pack "world"
+
+// Imported from content cards.
+// The fish of floor 5 and the waters they are caught in.
+
+item "Dust Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 7
+    sell-price 7
+}
+
+fish "Dust Minnow" {
+    describe "The minnow keeps to a thin clear band above the cistern's settled dust."
+}
+
+item "Blind Well Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 7
+    sell-price 7
+}
+
+fish "Blind Well Loach" {
+    describe "Its eyes are pale pinpoints beneath the stone lip of the shallow well pool."
+}
+
+item "Sunscale Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 46
+    sell-price 46
+}
+
+fish "Sunscale Carp" {
+    describe "Copper scales brighten where the cistern shaft admits a square of midday light."
+}
+
+item "Clay Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 39
+    sell-price 39
+}
+
+fish "Clay Bream" {
+    describe "Fine red silt collects along the bream's lower fin and brushes off in the creel."
+}
+
+item "Well Barbel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 46
+    sell-price 46
+}
+
+fish "Well Barbel" {
+    describe "Short white feelers search the rubble dropped into the old wash well."
+}
+
+item "Stone Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 52
+    sell-price 52
+}
+
+fish "Stone Perch" {
+    describe "Broken dark bands match the alternating stone and shadow beneath the well edge."
+}
+
+item "Cistern Catfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 157
+    sell-price 157
+}
+
+fish "Cistern Catfish" {
+    describe "A flat head lets this catfish slide beneath the lowest surviving stone watercourse."
+}
+
+item "Longfin Well Loach" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 144
+    sell-price 144
+}
+
+fish "Longfin Well Loach" {
+    describe "Its long paired fins feel their way around a stone before the fish commits its body."
+}
+
+item "Bone White Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 197
+    sell-price 197
+}
+
+fish "Bone White Eel" {
+    describe "No dark stripe breaks the eel's colour in the lightless ossuary sump."
+}
+
+item "Oldhead Pike" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 786
+    sell-price 786
+}
+
+fish "Oldhead Pike" {
+    describe "A pike from the cistern's cold bottom carries a squared old jaw and a scar across one gill cover."
+}
+
+item "Marbled Catfish" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 852
+    sell-price 852
+}
+
+fish "Marbled Catfish" {
+    describe "Brown islands mark the fish's pale skin, each outlined as sharply as a mosaic piece."
+}
+
+item "The Stonemason" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 5374
+    sell-price 5374
+}
+
+fish "The Stonemason" {
+    named #true
+    strength 756
+    lore "Searchers claim a fresh scrape on a dressed block means the Stonemason has moved another stone in the night."
+    describe "A massive catfish can rest its whole broad chin on the worn edge of a cistern step."
+}
+
+item "The Widow" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 5898
+    sell-price 5898
+}
+
+fish "The Widow" {
+    named #true
+    strength 771
+    lore "The ossuary water is said to rise by a finger's width when she uncoils beneath the lowest stair."
+    describe "A long white eel has a dark ring around its head and no other mark from jaw to tail."
+}
+
+water "Forum Cistern Mouth" {
+    location "Broken Forum"
+    describe "A broken pavement shaft opens onto old stored water deep enough to remain cold beneath the hot forum."
+    stock-per-day 120
+    named-fish "The Stonemason"
+    catch "Dust Minnow" weight=280 min-proficiency=0
+    catch "Sunscale Carp" weight=300 min-proficiency=140
+    catch "Clay Bream" weight=230 min-proficiency=160
+    catch "Cistern Catfish" weight=150 min-proficiency=310
+    catch "Oldhead Pike" weight=39 min-proficiency=560 from-hour=20 to-hour=23 bait="Lentil Dough Bait"
+    catch "The Stonemason" weight=1 min-proficiency=870 from-hour=11 to-hour=13 weather="clear" bait="Date Paste Bait"
+}
+
+water "Wash Well Pool" {
+    location "Dry Wash"
+    describe "The well has collapsed outward into a shallow pool, its remaining stone lip giving a low seat in the shade."
+    stock-per-day 45
+    catch "Blind Well Loach" weight=300 min-proficiency=0
+    catch "Well Barbel" weight=350 min-proficiency=190
+    catch "Stone Perch" weight=220 min-proficiency=210
+    catch "Longfin Well Loach" weight=130 min-proficiency=370 from-hour=5 to-hour=9 bait="Lentil Dough Bait"
+}
+
+water "Ossuary Sump" {
+    location "Sealed Ossuary"
+    hidden #true
+    describe "Behind the lowest sealed niche, a descending stair ends in clear black water rather than another burial room."
+    stock-per-day 70
+    named-fish "The Widow"
+    catch "Cistern Catfish" weight=400 min-proficiency=310
+    catch "Bone White Eel" weight=420 min-proficiency=440 from-hour=18 to-hour=23
+    catch "Marbled Catfish" weight=178 min-proficiency=730 bait="Lentil Dough Bait"
+    catch "The Widow" weight=2 min-proficiency=950 from-hour=21 to-hour=23 weather="overcast" bait="Date Paste Bait"
+}

@@ -307,7 +307,9 @@ impl<'a> Writer<'a, '_> {
     fn gear(&mut self, number: u8, floor: &Floor<'a>) -> Written {
         let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
         for item in &floor.items {
-            let (kind, heal) = match (&item.kind, &item.effect) { (ItemKind::Consumable, Some(ItemUse::Heal { amount })) => ("consumable", Some(*amount)), _ => ("material", None) };
+            // A trophy is taken from one creature and nothing stands in for it, which is what
+            // the world calls a key: a recipe asks for it by name and it is never stock.
+            let (kind, heal) = match (&item.kind, &item.effect) { (ItemKind::Consumable, Some(ItemUse::Heal { amount })) => ("consumable", Some(*amount)), (ItemKind::Trophy, _) => ("key", None), _ => ("material", None) };
             let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind {kind:?}", item.used_for, item.name, rarity(item.rarity));
             if let Some(heal) = heal { let _ = writeln!(world, "        heal {heal}"); }
             let _ = writeln!(world, "        buy-price {}\n        sell-price {}\n    }}\n", item.buy_price.unwrap_or(0), item.sell_price);

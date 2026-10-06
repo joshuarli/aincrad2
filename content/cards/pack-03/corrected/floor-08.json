@@ -1,0 +1,3210 @@
+{
+  "part": "floor-08",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 8,
+      "weather": [
+        {
+          "kind": "rain",
+          "weight": 360
+        },
+        {
+          "kind": "overcast",
+          "weight": 250
+        },
+        {
+          "kind": "clear",
+          "weight": 190
+        },
+        {
+          "kind": "fog",
+          "weight": 140
+        },
+        {
+          "kind": "heat",
+          "weight": 40
+        },
+        {
+          "kind": "wind",
+          "weight": 20
+        }
+      ],
+      "weather_note": "Warm rain runs down the enormous trunks in separate streams, while the bridges dry much sooner than the flooded ground below.",
+      "scarce": "metal",
+      "tempering_keys": [
+        "ironarm-joint-crown",
+        "tree-serpent-tail-sheath",
+        "sluve-bridge-wedge"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "ape-sinew",
+      "floor": 8,
+      "stock": "fibre",
+      "worth": 22
+    },
+    {
+      "card": "material",
+      "id": "ironarm-knuckle",
+      "floor": 8,
+      "stock": "bone",
+      "worth": 28
+    },
+    {
+      "card": "material",
+      "id": "resin-shell",
+      "floor": 8,
+      "stock": "wood",
+      "worth": 25
+    },
+    {
+      "card": "material",
+      "id": "mantis-blade",
+      "floor": 8,
+      "stock": "bone",
+      "worth": 58
+    },
+    {
+      "card": "material",
+      "id": "tree-serpent-scale",
+      "floor": 8,
+      "stock": "hide",
+      "worth": 62
+    },
+    {
+      "card": "material",
+      "id": "canopy-feather",
+      "floor": 8,
+      "stock": "fibre",
+      "worth": 54
+    },
+    {
+      "card": "key",
+      "id": "orun-crown-tooth",
+      "name": "Orun Crown Tooth",
+      "floor": 8,
+      "rarity": "epic",
+      "describe": "The long tooth mounted on Orun's left arm brace comes free once that arm is broken, root and all.",
+      "from": {
+        "how": "boss-part",
+        "id": "orun-the-canopy-king"
+      },
+      "harvest": {
+        "part": "left-arm",
+        "state": "broken"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-bowlback-crown-axe",
+        "make-canopy-kings-axe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "matron-silk-bundle",
+      "name": "Matron Silk Bundle",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "The matron's close-laid silk can be drawn as one bundle only while her spinning parts remain whole and able to cast more web.",
+      "from": {
+        "how": "drop",
+        "id": "silk-matron"
+      },
+      "harvest": {
+        "part": "spinnerets",
+        "state": "intact"
+      },
+      "chance": 200,
+      "wanted_for": [
+        "make-matron-bound-halberd",
+        "make-high-nest-silk-greatsword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "ironarm-joint-crown",
+      "name": "Ironarm Joint Crown",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "A broad hard joint crown stays with the severed striking arm; taking it requires closing with the ape's stronger side.",
+      "from": {
+        "how": "drop",
+        "id": "ironarm-ape"
+      },
+      "harvest": {
+        "part": "right-arm",
+        "state": "severed"
+      },
+      "chance": 80,
+      "wanted_for": [
+        "make-ironarm-crown-mace"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "tree-serpent-tail-sheath",
+      "name": "Tree Serpent Tail Sheath",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "A long sleeve of joined scales can be stripped from the cut tail, but not from a tail crushed against a branch.",
+      "from": {
+        "how": "drop",
+        "id": "green-tree-serpent"
+      },
+      "harvest": {
+        "part": "tail",
+        "state": "severed"
+      },
+      "chance": 130,
+      "wanted_for": [
+        "make-tail-sheath-spear"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "bowlback-cheek-shield",
+      "name": "Bowlback Cheek Shield",
+      "floor": 8,
+      "rarity": "epic",
+      "describe": "The great nut-eating fish has a rounded cheek shield whose inner curve fits a palm without cutting.",
+      "from": {
+        "how": "fish",
+        "id": "floodroot-nut-reach"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-bowlback-crown-axe",
+        "make-canopy-kings-axe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "fallen-bough-fin-strut",
+      "name": "Fallen Bough Fin Strut",
+      "floor": 8,
+      "rarity": "epic",
+      "describe": "A long, flat strut supports the hidden fish's heavy rear fin and flexes most strongly near its broad root.",
+      "from": {
+        "how": "fish",
+        "id": "hollow-trunk-backwater"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-high-nest-silk-greatsword"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "high-nest-dry-silk",
+      "name": "High Nest Dry Silk",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "A folded silk sheet survives in a covered nest chest well above the damp that spoils ordinary stored cloth.",
+      "from": {
+        "how": "chest",
+        "id": "high-nest-silk-chest"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-high-nest-silk-cap",
+        "make-fallen-bough-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "trunk-keeper-s-bronze-loop",
+      "name": "Trunk Keeper's Bronze Loop",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "An old bronze loop from the hollow-trunk store has a wide bearing surface polished by a rope that is no longer there.",
+      "from": {
+        "how": "chest",
+        "id": "trunk-keeper-s-store"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-trunk-loop-vest"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "sluve-bridge-wedge",
+      "name": "Sluve Bridge Wedge",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "A bridge carpenter gives this resin-hardened wedge after a repair, its matched faces still bearing the marks of his fitting knife.",
+      "from": {
+        "how": "quest",
+        "id": "the-wedge-after-supper"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-bridge-wedge-staff",
+        "make-crown-halberd"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "branch-ape-shoulder",
+      "name": "Branch Ape Shoulder",
+      "floor": 8,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "branch-ape"
+      },
+      "price": 188,
+      "raw_risk": "food-poisoned",
+      "describe": "The heavy shoulder separates along thick white seams, yielding pieces for a long nut-thickened stew."
+    },
+    {
+      "card": "ingredient",
+      "id": "hornbill-breast",
+      "name": "Hornbill Breast",
+      "floor": 8,
+      "rarity": "common",
+      "group": "fowl",
+      "from": {
+        "how": "drop",
+        "id": "canopy-hornbill"
+      },
+      "price": 161,
+      "raw_risk": "food-poisoned",
+      "describe": "A broad pale breast has a thin darker strip along its outer edge where the wing muscles begin."
+    },
+    {
+      "card": "ingredient",
+      "id": "root-turtle-cut",
+      "name": "Root Turtle Cut",
+      "floor": 8,
+      "rarity": "uncommon",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "root-turtle"
+      },
+      "price": 242,
+      "raw_risk": "food-poisoned",
+      "describe": "Firm meat from beneath the shell comes in uneven pieces that cooks sort by how quickly they soften."
+    },
+    {
+      "card": "ingredient",
+      "id": "canopy-walnut",
+      "name": "Canopy Walnut",
+      "floor": 8,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "canopy-road"
+      },
+      "price": 107,
+      "raw_risk": null,
+      "describe": "Large ridged shells lodge in the bridge lashings after rain, with oily kernels inside."
+    },
+    {
+      "card": "ingredient",
+      "id": "green-breadfruit",
+      "name": "Green Breadfruit",
+      "floor": 8,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "bridge-grove"
+      },
+      "price": 107,
+      "raw_risk": null,
+      "describe": "The heavy green fruit hangs close to the trunk, and its pale interior becomes floury rather than sweet when cooked."
+    },
+    {
+      "card": "ingredient",
+      "id": "rose-apple",
+      "name": "Rose Apple",
+      "floor": 8,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "resin-glade"
+      },
+      "price": 107,
+      "raw_risk": null,
+      "describe": "A hollow-centred pink fruit has crisp flesh and a faint flower smell that survives only brief cooking."
+    },
+    {
+      "card": "ingredient",
+      "id": "trunk-oyster-mushroom",
+      "name": "Trunk Oyster Mushroom",
+      "floor": 8,
+      "rarity": "uncommon",
+      "group": "mushroom",
+      "from": {
+        "how": "forage",
+        "id": "canopy-road"
+      },
+      "price": 161,
+      "raw_risk": "food-poisoned",
+      "describe": "Overlapping grey shelves grow on a dead branch stub, their tender edges easiest to gather from the bridge."
+    },
+    {
+      "card": "ingredient",
+      "id": "flood-fern-tips",
+      "name": "Flood Fern Tips",
+      "floor": 8,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "flooded-roots"
+      },
+      "price": 81,
+      "raw_risk": null,
+      "describe": "The new tips rise above the floodwater on tall stalks and must be boiled before eating."
+    },
+    {
+      "card": "ingredient",
+      "id": "tree-lemongrass",
+      "name": "Tree Lemongrass",
+      "floor": 8,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "resin-glade"
+      },
+      "price": 81,
+      "raw_risk": null,
+      "describe": "A coarse grass fills pockets of soil between big roots, its lower stalk smelling of lemon when crushed."
+    },
+    {
+      "card": "ingredient",
+      "id": "resin-beetle-larva",
+      "name": "Resin Beetle Larva",
+      "floor": 8,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "resin-beetle"
+      },
+      "price": 81,
+      "raw_risk": "food-poisoned",
+      "describe": "A fat yellow larva comes from the beetle's dry nesting pocket, not from the bitter resin coating outside it."
+    },
+    {
+      "card": "ingredient",
+      "id": "rose-fruit-bait",
+      "name": "Rose Fruit Bait",
+      "floor": 8,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "frieven-general"
+      },
+      "price": 81,
+      "raw_risk": null,
+      "describe": "Rose-apple pulp is pressed into a firm grain paste that can be cooked into a snack before it is taken to the water."
+    },
+    {
+      "card": "ingredient",
+      "id": "sluve-smoked-nut-meal",
+      "name": "Sluve Smoked Nut Meal",
+      "floor": 8,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "quest",
+        "id": "meal-above-the-smoke"
+      },
+      "price": 215,
+      "raw_risk": null,
+      "describe": "The bridge household smokes walnut kernels before grinding them, keeping its dark meal for exchanges with helpers."
+    },
+    {
+      "card": "fish",
+      "id": "root-glassfish",
+      "name": "Root Glassfish",
+      "floor": 8,
+      "rarity": "poor",
+      "describe": "A transparent body makes the dark spine visible when the fish turns beneath a flooded root.",
+      "price": 27,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "log-pool-rasbora",
+      "name": "Log Pool Rasbora",
+      "floor": 8,
+      "rarity": "poor",
+      "describe": "A small copper stripe passes through the brown water collected behind a fallen log.",
+      "price": 27,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "flood-carp",
+      "name": "Flood Carp",
+      "floor": 8,
+      "rarity": "common",
+      "describe": "This deep-bodied carp pushes its blunt head among fallen breadfruit scraps.",
+      "price": 215,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "red-tail-bream",
+      "name": "Red Tail Bream",
+      "floor": 8,
+      "rarity": "common",
+      "describe": "A bright red tail flicks between submerged root fingers while the rest of the bream stays hidden.",
+      "price": 242,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "branch-perch",
+      "name": "Branch Perch",
+      "floor": 8,
+      "rarity": "common",
+      "describe": "The perch waits beneath a floating branch and moves with its shade when the current turns it.",
+      "price": 215,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "root-gourami",
+      "name": "Root Gourami",
+      "floor": 8,
+      "rarity": "common",
+      "describe": "Long thin feelers reach ahead of a flat-sided fish feeding beneath the log pool's floating leaves.",
+      "price": 242,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "nutwater-pacu",
+      "name": "Nutwater Pacu",
+      "floor": 8,
+      "rarity": "uncommon",
+      "describe": "Square teeth crush kernels that fall into the root water after a canopy storm.",
+      "price": 805,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "flooded-grove-snakehead",
+      "name": "Flooded Grove Snakehead",
+      "floor": 8,
+      "rarity": "uncommon",
+      "describe": "A long spotted fish holds close to the log pool's warm upper water.",
+      "price": 832,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "trunk-catfish",
+      "name": "Trunk Catfish",
+      "floor": 8,
+      "rarity": "uncommon",
+      "describe": "The catfish's barbels reach beyond its wide head into the dark underside of the hollow trunk.",
+      "price": 966,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "long-root-eel",
+      "name": "Long Root Eel",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "Its green-brown back is scratched where it forces through dense root fans.",
+      "price": 3758,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "bronze-back-bream",
+      "name": "Bronze Back Bream",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "The back is broad and metallic, while the sides fade to a dull brown beneath the trunk roof.",
+      "price": 4161,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "bowlback",
+      "name": "Bowlback",
+      "floor": 8,
+      "rarity": "epic",
+      "describe": "A vast nut-eating fish has a deep rounded body and a ragged notch in one cheek.",
+      "price": 24964,
+      "named": true,
+      "strength": 873,
+      "lore": "The bridge keeper says it returns to the same root after every hard rain, waiting for nuts that have not yet fallen."
+    },
+    {
+      "card": "fish",
+      "id": "the-fallen-bough",
+      "name": "The Fallen Bough",
+      "floor": 8,
+      "rarity": "epic",
+      "describe": "A long dark fish carries a pale scar along its back that resembles stripped bark.",
+      "price": 25770,
+      "named": true,
+      "strength": 888,
+      "lore": "One angler tied a line to what he thought was a drifting branch and was pulled off his sitting root before it turned."
+    },
+    {
+      "card": "water",
+      "id": "floodroot-nut-reach",
+      "name": "Floodroot Nut Reach",
+      "floor": 8,
+      "zone": "flooded-roots",
+      "hidden": false,
+      "describe": "Breadfruit and nuts drop between enormous buttress roots into a broad warm channel below the bridges.",
+      "stock_per_day": 200,
+      "named_fish": "bowlback",
+      "catch": [
+        {
+          "fish": "root-glassfish",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "flood-carp",
+          "weight": 300,
+          "min_proficiency": 230,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "red-tail-bream",
+          "weight": 230,
+          "min_proficiency": 250,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "nutwater-pacu",
+          "weight": 150,
+          "min_proficiency": 400,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "long-root-eel",
+          "weight": 39,
+          "min_proficiency": 650,
+          "hours": [
+            19,
+            23
+          ],
+          "weather": null,
+          "bait": "resin-beetle-larva"
+        },
+        {
+          "fish": "bowlback",
+          "weight": 1,
+          "min_proficiency": 950,
+          "hours": [
+            6,
+            9
+          ],
+          "weather": "rain",
+          "bait": "rose-fruit-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "bridge-grove-log-pool",
+      "name": "Bridge Grove Log Pool",
+      "floor": 8,
+      "zone": "bridge-grove",
+      "hidden": false,
+      "describe": "A fallen trunk holds back a shallow side pool reached by a stair from the lowest bridge.",
+      "stock_per_day": 85,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "log-pool-rasbora",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "branch-perch",
+          "weight": 350,
+          "min_proficiency": 280,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "root-gourami",
+          "weight": 220,
+          "min_proficiency": 300,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "flooded-grove-snakehead",
+          "weight": 130,
+          "min_proficiency": 460,
+          "hours": [
+            16,
+            20
+          ],
+          "weather": null,
+          "bait": "resin-beetle-larva"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "hollow-trunk-backwater",
+      "name": "Hollow Trunk Backwater",
+      "floor": 8,
+      "zone": "hollow-trunk",
+      "hidden": true,
+      "describe": "A crawl through the trunk's dry inner shelf opens onto a backwater invisible from the flooded forest path.",
+      "stock_per_day": 100,
+      "named_fish": "the-fallen-bough",
+      "catch": [
+        {
+          "fish": "nutwater-pacu",
+          "weight": 400,
+          "min_proficiency": 400,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "trunk-catfish",
+          "weight": 420,
+          "min_proficiency": 530,
+          "hours": [
+            18,
+            23
+          ],
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "bronze-back-bream",
+          "weight": 178,
+          "min_proficiency": 820,
+          "hours": null,
+          "weather": "overcast",
+          "bait": "rose-fruit-bait"
+        },
+        {
+          "fish": "the-fallen-bough",
+          "weight": 2,
+          "min_proficiency": 950,
+          "hours": [
+            4,
+            6
+          ],
+          "weather": "fog",
+          "bait": "resin-beetle-larva"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "ape-shoulder-and-walnuts",
+      "name": "Ape Shoulder and Walnuts",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Crushed walnuts thicken the shoulder pot until a spoon leaves a brief clear path through the sauce.",
+      "station": "kitchen",
+      "difficulty": 385,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "branch-ape-shoulder",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "canopy-walnut",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 1
+        }
+      ],
+      "price": 966,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "hornbill-on-breadfruit",
+      "name": "Hornbill on Breadfruit",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Slices of breadfruit catch the roasting breast's juices while crushed lemongrass scents the covered pan.",
+      "station": "kitchen",
+      "difficulty": 388,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "hornbill-breast",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "green-breadfruit",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "tree-lemongrass",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 913,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "root-turtle-fern-pot",
+      "name": "Root Turtle Fern Pot",
+      "floor": 8,
+      "rarity": "uncommon",
+      "savour": "red-meat",
+      "describe": "The firmest turtle pieces simmer first, joined near the end by softer cuts and separately boiled fern tips.",
+      "station": "kitchen",
+      "difficulty": 571,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "root-turtle-cut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flood-fern-tips",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "tree-lemongrass",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2684,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "flood-fish-nut-crust",
+      "name": "Flood Fish Nut Crust",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Crushed walnuts form an uneven crust over carp and bream, leaving the skins bare beneath.",
+      "station": "kitchen",
+      "difficulty": 394,
+      "minutes": 50,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "flood-carp",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "red-tail-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canopy-walnut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 940,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "log-pool-fish-broth",
+      "name": "Log Pool Fish Broth",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Branch perch and root gourami cook in mushroom broth strained clear of the tough lemongrass stalk.",
+      "station": "kitchen",
+      "difficulty": 362,
+      "minutes": 55,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "branch-perch",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "root-gourami",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "trunk-oyster-mushroom",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "tree-lemongrass",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 886,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "three-roots-supper-pot",
+      "name": "Three Roots Supper Pot",
+      "floor": 8,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Pacu, snakehead and catfish share a breadfruit-thickened pot without being chopped into indistinguishable pieces.",
+      "station": "kitchen",
+      "difficulty": 545,
+      "minutes": 80,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "nutwater-pacu",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flooded-grove-snakehead",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "trunk-catfish",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "green-breadfruit",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flood-fern-tips",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 3624,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "eel-and-bronze-back-bake",
+      "name": "Eel and Bronze Back Bake",
+      "floor": 8,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "Rose-apple slices lie between eel coils and broad bream portions, giving up their juice before losing their shape.",
+      "station": "kitchen",
+      "difficulty": 748,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "long-root-eel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "bronze-back-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rose-apple",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 5369,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-bridge-hanging-feast",
+      "name": "The Bridge Hanging Feast",
+      "floor": 8,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Bowlback fills the broad serving dish and the Fallen Bough is carved along a narrow board, both carried carefully across the bridge to twelve places.",
+      "station": "kitchen",
+      "difficulty": 911,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "bowlback",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "the-fallen-bough",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "green-breadfruit",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "canopy-walnut",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 4
+        }
+      ],
+      "price": 5369,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "fern-and-oyster-broth",
+      "name": "Fern and Oyster Broth",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "The small fish are strained away before the boiled fern tips and tender mushroom edges enter the broth.",
+      "station": "campfire",
+      "difficulty": 374,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "flood-fern-tips",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "trunk-oyster-mushroom",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "root-glassfish",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "log-pool-rasbora",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 188,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "rose-apple-nut-crumble",
+      "name": "Rose Apple Nut Crumble",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "The nut topping browns before the rose apples soften completely, keeping a little crispness under the crust.",
+      "station": "kitchen",
+      "difficulty": 377,
+      "minutes": 55,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "rose-apple",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "canopy-walnut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1020,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "smoked-walnut-rice",
+      "name": "Smoked Walnut Rice",
+      "floor": 8,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "Smoked walnut meal scents a pot of rice that its cook still calls chestnut rice, despite the missing chestnuts.",
+      "station": "kitchen",
+      "difficulty": 560,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "sluve-smoked-nut-meal",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "canopy-walnut",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2899,
+      "home_food": "kuri gohan"
+    },
+    {
+      "card": "dish",
+      "id": "larva-and-fruit-pan-cakes",
+      "name": "Larva and Fruit Pan Cakes",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Toasted larvae are folded into clean fruit paste, then pressed into thin cakes with a crisp outer ring.",
+      "station": "kitchen",
+      "difficulty": 383,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "resin-beetle-larva",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rose-fruit-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 215,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "frieven-breadfruit-pot",
+      "name": "Frieven Breadfruit Pot",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "A little ape shoulder and one sliced oyster cluster season enough breadfruit to fill the tavern's large serving pot.",
+      "station": "kitchen",
+      "difficulty": 386,
+      "minutes": 75,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "green-breadfruit",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "branch-ape-shoulder",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "trunk-oyster-mushroom",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1074,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "sluve-walnut-milk-bowl",
+      "name": "Sluve Walnut Milk Bowl",
+      "floor": 8,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Warm milk is whisked into smoked nut meal and served with cool rose-apple pieces at the edge of the bowl.",
+      "station": "kitchen",
+      "difficulty": 389,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "sluve-smoked-nut-meal",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        },
+        {
+          "id": "rose-apple",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 966,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "frieven-breadfruit-ale",
+      "name": "Frieven Breadfruit Ale",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "Cooked breadfruit joins the grain mash, giving the tavern ale a soft body beneath its dry surface foam.",
+      "price": 429,
+      "station": "cellar",
+      "difficulty": 360,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "green-breadfruit",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "sluve-smoked-nut-milk",
+      "name": "Sluve Smoked Nut Milk",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "The smoked meal is strained out only after it has given the milk a dark, warm scent.",
+      "price": 215,
+      "station": "kitchen",
+      "difficulty": 363,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "sluve-smoked-nut-meal",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "rose-apple-wine",
+      "name": "Rose Apple Wine",
+      "floor": 8,
+      "rarity": "uncommon",
+      "kind": "wine",
+      "strength": 400,
+      "heals": null,
+      "describe": "The light fruit wine is kept away from resin stores so its faint rose smell is not overwhelmed.",
+      "price": 1476,
+      "station": "cellar",
+      "difficulty": 546,
+      "batch_days": 10,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "rose-apple",
+          "group": null,
+          "qty": 5
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "bridge-lemongrass-tea",
+      "name": "Bridge Lemongrass Tea",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "A split lemongrass stalk rests across the cup while tea drains from a small cloth bag.",
+      "price": 403,
+      "station": "kitchen",
+      "difficulty": 369,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "tree-lemongrass",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "canopy-leaf-draught",
+      "name": "Canopy Leaf Draught",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 2563,
+      "describe": "Boiled fern liquid is discarded before the cleaned tips join the draught herbs and lemongrass.",
+      "price": 1342,
+      "station": "kitchen",
+      "difficulty": 372,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "flood-fern-tips",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 1
+        },
+        {
+          "id": "tree-lemongrass",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-canopy-leaf-draught",
+      "name": "Strong Canopy Leaf Draught",
+      "floor": 8,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 5126,
+      "describe": "The stronger infusion is reduced in a covered pot to keep the canopy's constant drip out of it.",
+      "price": 2684,
+      "station": "kitchen",
+      "difficulty": 555,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "flood-fern-tips",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 3
+        },
+        {
+          "id": "tree-lemongrass",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "rose-apple-rain-cup",
+      "name": "Rose Apple Rain Cup",
+      "floor": 8,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Pressed rose apple is diluted with freshly boiled, cooled water rather than water dipped from the flooded roots.",
+      "price": 134,
+      "station": "kitchen",
+      "difficulty": 378,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "rose-apple",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "fruit",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "frieven",
+      "tavern": "The Breadfruit Landing",
+      "describe": "The tavern hangs its breadfruit pot above a reinforced landing so a late crowd does not press around a narrow indoor hearth.",
+      "house_dish": "frieven-breadfruit-pot",
+      "house_drink": "frieven-breadfruit-ale",
+      "bathhouse_fee": 752,
+      "has_brewhouse": true,
+      "kitchen_fee": 161,
+      "market_day": 6,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "sluve",
+      "tavern": "The Smoked Nut Bowl",
+      "describe": "A covered bridge leads to the walnut bowls, and the household keeps the smoked meal dry on a high shelf behind the serving window.",
+      "house_dish": "sluve-walnut-milk-bowl",
+      "house_drink": "sluve-smoked-nut-milk",
+      "bathhouse_fee": null,
+      "has_brewhouse": false,
+      "kitchen_fee": 107,
+      "market_day": 2,
+      "grocer_lacks": [
+        "coffee-beans"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "ironarm-crown-mace",
+      "name": "Ironarm Crown Mace",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "The hard joint crown fits beneath a ring of blunt iron ribs, leaving a compact striking head.",
+      "weapon": {
+        "type": "mace",
+        "power": 10,
+        "channel": "blunt",
+        "accuracy": -2,
+        "penetration": 280,
+        "durability": 186,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "tail-sheath-spear",
+      "name": "Tail Sheath Spear",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "A continuous scale sleeve covers the vulnerable wooden length immediately behind the spear socket.",
+      "weapon": {
+        "type": "spear",
+        "power": 10,
+        "channel": "pierce",
+        "accuracy": 3,
+        "penetration": 340,
+        "durability": 186,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "high-nest-silk-cap",
+      "name": "High Nest Silk Cap",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "Dry close-woven silk makes a cap thin enough to fold into a pocket without losing its shaped brow.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "cloth",
+        "protection": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 160
+      }
+    },
+    {
+      "card": "gear",
+      "id": "trunk-loop-vest",
+      "name": "Trunk Loop Vest",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "Wide bronze loops distribute the side ties across reinforced panels rather than a single punched hole.",
+      "weapon": null,
+      "armor": {
+        "slot": "torso",
+        "class": "leather",
+        "protection": {
+          "slash": 6,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 1
+        },
+        "coverage": 950,
+        "encumbrance": 2,
+        "durability": 160
+      }
+    },
+    {
+      "card": "gear",
+      "id": "bridge-wedge-staff",
+      "name": "Bridge Wedge Staff",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "Matched resin-hard wedges secure the staff's outer grip panels without a raised metal collar.",
+      "weapon": {
+        "type": "staff",
+        "power": 10,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 280,
+        "durability": 186,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "matron-bound-halberd",
+      "name": "Matron Bound Halberd",
+      "floor": 8,
+      "rarity": "rare",
+      "describe": "One unbroken silk bundle binds the long socket into a shallow channel along the haft.",
+      "weapon": {
+        "type": "halberd",
+        "power": 10,
+        "channel": "slash",
+        "accuracy": -1,
+        "penetration": 280,
+        "durability": 186,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "bowlback-crown-axe",
+      "name": "Bowlback Crown Axe",
+      "floor": 8,
+      "rarity": "epic",
+      "describe": "A rounded cheek shield beds the tooth-braced axe eye, keeping the hard inner fittings from splitting the haft.",
+      "weapon": {
+        "type": "greataxe",
+        "power": 11,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 340,
+        "durability": 236,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "high-nest-silk-greatsword",
+      "name": "High Nest Silk Greatsword",
+      "floor": 8,
+      "rarity": "epic",
+      "describe": "Fresh matron silk binds a two-hand grip over the Fallen Bough's flat fin strut, which spreads the bend under the greatsword's long guard.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 11,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 340,
+        "durability": 236,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "floodroot-short-rod",
+      "name": "Floodroot Short Rod",
+      "floor": 8,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A short rod clears the roots behind a crouching angler, though its plain backbone cannot stop either great fish."
+    },
+    {
+      "card": "tool",
+      "id": "fallen-bough-rod",
+      "name": "Fallen Bough Rod",
+      "floor": 8,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 2,
+      "opens": [
+        "bowlback",
+        "the-fallen-bough"
+      ],
+      "describe": "A dry silk sheet from High Nest wraps the joint in alternating directions, taking the sideways pull when a large fish turns between flooded roots."
+    },
+    {
+      "card": "furnishing",
+      "id": "frieven-hanging-shelf",
+      "name": "Frieven Hanging Shelf",
+      "floor": 8,
+      "kind": "shelf",
+      "comfort": 1,
+      "describe": "Four short hangers keep the shelf level when the living wall behind it is not."
+    },
+    {
+      "card": "furnishing",
+      "id": "sluve-dry-silk-bedding",
+      "name": "Sluve Dry Silk Bedding",
+      "floor": 8,
+      "kind": "bedding",
+      "comfort": 2,
+      "describe": "A silk inner cover dries quickly enough to be folded before the next warm shower reaches the bridges."
+    },
+    {
+      "card": "furnishing",
+      "id": "canopy-lash-table",
+      "name": "Canopy Lash Table",
+      "floor": 8,
+      "kind": "table",
+      "comfort": 1,
+      "describe": "Replaceable lashings hold the table firmly while allowing its feet to sit on slightly moving bridge-house boards."
+    },
+    {
+      "card": "recipe",
+      "id": "make-frieven-fleuret",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "frieven-fleuret",
+      "makes_qty": 1,
+      "difficulty": 360,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 275
+        },
+        {
+          "stock": "bone",
+          "amount": 45
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-bridge-house-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-branch-sabre",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "branch-sabre",
+      "makes_qty": 1,
+      "difficulty": 360,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 275
+        },
+        {
+          "stock": "bone",
+          "amount": 45
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-bridge-house-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-resin-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "resin-mace",
+      "makes_qty": 1,
+      "difficulty": 360,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 275
+        },
+        {
+          "stock": "bone",
+          "amount": 45
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-bridge-house-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mantis-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "mantis-pick",
+      "makes_qty": 1,
+      "difficulty": 360,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 275
+        },
+        {
+          "stock": "bone",
+          "amount": 45
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-bridge-house-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-canopy-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "canopy-spear",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 275
+        },
+        {
+          "stock": "bone",
+          "amount": 45
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-bridge-house-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ironarm-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "ironarm-staff",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 275
+        },
+        {
+          "stock": "fibre",
+          "amount": 45
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "wedges-and-long-fins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-canopy-cap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "canopy-cap",
+      "makes_qty": 1,
+      "difficulty": 360,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 350
+        },
+        {
+          "stock": "fibre",
+          "amount": 150
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "cloth-kept-high"
+    },
+    {
+      "card": "recipe",
+      "id": "make-resin-shell-vest",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "resin-shell-vest",
+      "makes_qty": 1,
+      "difficulty": 360,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 450
+        },
+        {
+          "stock": "hide",
+          "amount": 50
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-bridge-house-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ironarm-bracers",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "ironarm-bracers",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 350
+        },
+        {
+          "stock": "fibre",
+          "amount": 150
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "cloth-kept-high"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bridgewalker-greaves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "bridgewalker-greaves",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 350
+        },
+        {
+          "stock": "fibre",
+          "amount": 150
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "cloth-kept-high"
+    },
+    {
+      "card": "recipe",
+      "id": "make-barkcloak",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "barkcloak",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 350
+        },
+        {
+          "stock": "fibre",
+          "amount": 150
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "cloth-kept-high"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ironarm-crown-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "ironarm-crown-mace",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 389
+        },
+        {
+          "stock": "bone",
+          "amount": 91
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "ironarm-joint-crown",
+          "qty": 1
+        }
+      ],
+      "book": "iron-in-a-narrow-crown"
+    },
+    {
+      "card": "recipe",
+      "id": "make-tail-sheath-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "tail-sheath-spear",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 389
+        },
+        {
+          "stock": "bone",
+          "amount": 91
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "tree-serpent-tail-sheath",
+          "qty": 1
+        }
+      ],
+      "book": "iron-in-a-narrow-crown"
+    },
+    {
+      "card": "recipe",
+      "id": "make-high-nest-silk-cap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "high-nest-silk-cap",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 600
+        },
+        {
+          "stock": "fibre",
+          "amount": 150
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "high-nest-dry-silk",
+          "qty": 1
+        }
+      ],
+      "book": "cloth-kept-high"
+    },
+    {
+      "card": "recipe",
+      "id": "make-trunk-loop-vest",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "trunk-loop-vest",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 600
+        },
+        {
+          "stock": "fibre",
+          "amount": 150
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "trunk-keeper-s-bronze-loop",
+          "qty": 1
+        }
+      ],
+      "book": "cloth-kept-high"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bridge-wedge-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "bridge-wedge-staff",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 412
+        },
+        {
+          "stock": "fibre",
+          "amount": 68
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "sluve-bridge-wedge",
+          "qty": 1
+        }
+      ],
+      "book": "wedges-and-long-fins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-matron-bound-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "matron-bound-halberd",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 389
+        },
+        {
+          "stock": "bone",
+          "amount": 91
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "matron-silk-bundle",
+          "qty": 1
+        }
+      ],
+      "book": "iron-in-a-narrow-crown"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bowlback-crown-axe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "bowlback-crown-axe",
+      "makes_qty": 1,
+      "difficulty": 900,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 549
+        },
+        {
+          "stock": "bone",
+          "amount": 91
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "orun-crown-tooth",
+          "qty": 1
+        },
+        {
+          "id": "bowlback-cheek-shield",
+          "qty": 1
+        }
+      ],
+      "book": "the-canopy-king-s-arm-brace"
+    },
+    {
+      "card": "recipe",
+      "id": "make-high-nest-silk-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "high-nest-silk-greatsword",
+      "makes_qty": 1,
+      "difficulty": 900,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 549
+        },
+        {
+          "stock": "bone",
+          "amount": 91
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "matron-silk-bundle",
+          "qty": 1
+        },
+        {
+          "id": "fallen-bough-fin-strut",
+          "qty": 1
+        }
+      ],
+      "book": "the-canopy-king-s-arm-brace"
+    },
+    {
+      "card": "recipe",
+      "id": "make-floodroot-short-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "floodroot-short-rod",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 260
+        },
+        {
+          "stock": "fibre",
+          "amount": 60
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "wedges-and-long-fins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-fallen-bough-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "fallen-bough-rod",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 420
+        },
+        {
+          "stock": "fibre",
+          "amount": 60
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "high-nest-dry-silk",
+          "qty": 1
+        }
+      ],
+      "book": "wedges-and-long-fins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-frieven-hanging-shelf",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "frieven-hanging-shelf",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 350
+        },
+        {
+          "stock": "fibre",
+          "amount": 50
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "wedges-and-long-fins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sluve-dry-silk-bedding",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "sluve-dry-silk-bedding",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 300
+        },
+        {
+          "stock": "hide",
+          "amount": 100
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "cloth-kept-high"
+    },
+    {
+      "card": "recipe",
+      "id": "make-canopy-lash-table",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "canopy-lash-table",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 350
+        },
+        {
+          "stock": "fibre",
+          "amount": 50
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "wedges-and-long-fins"
+    },
+    {
+      "card": "recipe",
+      "id": "make-crown-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "crown-halberd",
+      "makes_qty": 1,
+      "difficulty": 740,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 389
+        },
+        {
+          "stock": "bone",
+          "amount": 91
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "sluve-bridge-wedge",
+          "qty": 1
+        }
+      ],
+      "book": "the-bridge-carpenter-s-blade"
+    },
+    {
+      "card": "recipe",
+      "id": "make-canopy-kings-axe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "canopy-king-s-axe",
+      "makes_qty": 1,
+      "difficulty": 900,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 549
+        },
+        {
+          "stock": "bone",
+          "amount": 91
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "orun-crown-tooth",
+          "qty": 1
+        },
+        {
+          "id": "bowlback-cheek-shield",
+          "qty": 1
+        }
+      ],
+      "book": "the-canopy-king-s-arm-brace"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-canopy-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 120
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "wedges-and-long-fins"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-canopy-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 540,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 120
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-bridge-house-bench"
+    },
+    {
+      "card": "book",
+      "id": "the-bridge-house-bench",
+      "title": "The Bridge House Bench",
+      "floor": 8,
+      "craft": "smithing",
+      "describe": "Joinery notes allow for uneven living walls without treating every crooked surface as a fault to cut away.",
+      "teaches": [
+        "make-frieven-fleuret",
+        "make-branch-sabre",
+        "make-resin-mace",
+        "make-mantis-pick",
+        "make-canopy-spear",
+        "make-resin-shell-vest",
+        "fit-canopy-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "frieven-general"
+      },
+      "copies": null,
+      "price": 2684
+    },
+    {
+      "card": "book",
+      "id": "nuts-over-water",
+      "title": "Nuts over Water",
+      "floor": 8,
+      "craft": "cooking",
+      "describe": "The cook records which falling fruit becomes fish feed and which is worth catching before it reaches the flood.",
+      "teaches": [
+        "ape-shoulder-and-walnuts",
+        "hornbill-on-breadfruit",
+        "root-turtle-fern-pot",
+        "flood-fish-nut-crust",
+        "log-pool-fish-broth",
+        "three-roots-supper-pot",
+        "eel-and-bronze-back-bake",
+        "the-bridge-hanging-feast",
+        "fern-and-oyster-broth",
+        "rose-apple-nut-crumble",
+        "smoked-walnut-rice",
+        "larva-and-fruit-pan-cakes",
+        "frieven-breadfruit-pot",
+        "sluve-walnut-milk-bowl"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "frieven-general"
+      },
+      "copies": null,
+      "price": 1611
+    },
+    {
+      "card": "book",
+      "id": "casks-above-the-roots",
+      "title": "Casks above the Roots",
+      "floor": 8,
+      "craft": "mixing",
+      "describe": "Every storage sketch puts the cask above the highest remembered flood mark and away from resin bundles.",
+      "teaches": [
+        "frieven-breadfruit-ale",
+        "sluve-smoked-nut-milk",
+        "rose-apple-wine",
+        "bridge-lemongrass-tea",
+        "canopy-leaf-draught",
+        "strong-canopy-leaf-draught",
+        "rose-apple-rain-cup"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "frieven-general"
+      },
+      "copies": null,
+      "price": 1879
+    },
+    {
+      "card": "book",
+      "id": "the-bridge-carpenter-s-blade",
+      "title": "The Bridge Carpenter's Blade",
+      "floor": 8,
+      "craft": "smithing",
+      "describe": "The Crown Halberd pattern is measured against a bridge support, where a full-length line can be drawn.",
+      "teaches": [
+        "make-crown-halberd"
+      ],
+      "facts": [],
+      "min_proficiency": 680,
+      "source": {
+        "how": "quest",
+        "id": "a-straight-support"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "iron-in-a-narrow-crown",
+      "title": "Iron in a Narrow Crown",
+      "floor": 8,
+      "craft": "smithing",
+      "describe": "The weapon drawings keep their metal compact, using the forest's bone and binding materials where they carry strain well.",
+      "teaches": [
+        "make-ironarm-crown-mace",
+        "make-tail-sheath-spear",
+        "make-matron-bound-halberd"
+      ],
+      "facts": [],
+      "min_proficiency": 680,
+      "source": {
+        "how": "chest",
+        "id": "hollow-trunk-iron-box"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "cloth-kept-high",
+      "title": "Cloth Kept High",
+      "floor": 8,
+      "craft": "tailoring",
+      "describe": "A dry-storage chapter explains why an intact sheet from the high nest is worth more than many damp scraps.",
+      "teaches": [
+        "make-high-nest-silk-cap",
+        "make-trunk-loop-vest",
+        "make-canopy-cap",
+        "make-ironarm-bracers",
+        "make-bridgewalker-greaves",
+        "make-barkcloak",
+        "make-sluve-dry-silk-bedding"
+      ],
+      "facts": [],
+      "min_proficiency": 680,
+      "source": {
+        "how": "chest",
+        "id": "black-crown-cloth-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "wedges-and-long-fins",
+      "title": "Wedges and Long Fins",
+      "floor": 8,
+      "craft": "carpentry",
+      "describe": "Resin wedges belong at the staff heel; dry sheet silk belongs around the rod joint, with its weave crossed between layers.",
+      "teaches": [
+        "make-bridge-wedge-staff",
+        "make-fallen-bough-rod",
+        "make-ironarm-staff",
+        "make-floodroot-short-rod",
+        "make-frieven-hanging-shelf",
+        "make-canopy-lash-table",
+        "shape-canopy-haft"
+      ],
+      "facts": [],
+      "min_proficiency": 680,
+      "source": {
+        "how": "chest",
+        "id": "trunk-wedge-chest"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-canopy-king-s-arm-brace",
+      "title": "The Canopy King's Arm Brace",
+      "floor": 8,
+      "craft": "smithing",
+      "describe": "After Orun falls, a single ironwork book is uncovered beneath the broken brace stand in Crown Heart.",
+      "teaches": [
+        "make-bowlback-crown-axe",
+        "make-high-nest-silk-greatsword",
+        "make-canopy-kings-axe"
+      ],
+      "facts": [],
+      "min_proficiency": 840,
+      "source": {
+        "how": "find",
+        "id": "crown-heart"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "below-the-bridge-shadows",
+      "title": "Below the Bridge Shadows",
+      "floor": 8,
+      "craft": null,
+      "describe": "Fish are located by the roots beneath bridges, not by the easier paths a reader can see overhead.",
+      "teaches": [],
+      "facts": [
+        "Floodroot Nut Reach is a large water in Flooded Roots with two hundred catches at the start of a fresh day.",
+        "Bowlback takes rose fruit bait in rain between hours 6 and 9.",
+        "Long root eel takes resin beetle larva between hours 19 and 23.",
+        "Bridge Grove Log Pool is reached in Bridge Grove and has no named fish.",
+        "Late afternoon into dusk, hours 16 to 20, a resin beetle larva dropped by the log pool finds the flooded grove snakehead.",
+        "Hollow Trunk Backwater is hidden inside Hollow Trunk, not at High Nest.",
+        "Fog inside the trunk at hours 4 to 6 is the one time the Fallen Bough rises, and only for resin beetle larva.",
+        "Both named fish require the Fallen Bough Rod.",
+        "The listed canopy drops provide fibre, bone, wood and hide stocks; metal is scarce."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "frieven-general"
+      },
+      "copies": null,
+      "price": 1074
+    },
+    {
+      "card": "chest",
+      "id": "hollow-trunk-iron-box",
+      "floor": 8,
+      "zone": "black-crown-tree",
+      "describe": "A compact iron box sits behind a root shelf whose front is covered with fallen bark.",
+      "searching_min": 560,
+      "loot": {
+        "book": "iron-in-a-narrow-crown",
+        "key": null,
+        "gear": null,
+        "col": 2147
+      }
+    },
+    {
+      "card": "chest",
+      "id": "black-crown-cloth-case",
+      "floor": 8,
+      "zone": "black-crown-tree",
+      "describe": "The cloth case is tucked above a narrow interior doorway where a searcher's lamp does not naturally point.",
+      "searching_min": 730,
+      "loot": {
+        "book": "cloth-kept-high",
+        "key": null,
+        "gear": null,
+        "col": 4027
+      }
+    },
+    {
+      "card": "chest",
+      "id": "trunk-wedge-chest",
+      "floor": 8,
+      "zone": "black-crown-tree",
+      "describe": "A long wedge chest is hidden inside a split support timber, its lid grain aligned with the outer split.",
+      "searching_min": 820,
+      "loot": {
+        "book": "wedges-and-long-fins",
+        "key": null,
+        "gear": null,
+        "col": 5906
+      }
+    },
+    {
+      "card": "chest",
+      "id": "high-nest-silk-chest",
+      "floor": 8,
+      "zone": "high-nest",
+      "describe": "The silk chest occupies the covered back of the nest platform, protected by a second sloping bark roof.",
+      "searching_min": 990,
+      "loot": {
+        "book": null,
+        "key": "high-nest-dry-silk",
+        "gear": null,
+        "col": 7785
+      }
+    },
+    {
+      "card": "chest",
+      "id": "trunk-keeper-s-store",
+      "floor": 8,
+      "zone": "black-crown-tree",
+      "describe": "The keeper's store has a rope tray with a shallow false base concealing a single sound bronze loop.",
+      "searching_min": 890,
+      "loot": {
+        "book": null,
+        "key": "trunk-keeper-s-bronze-loop",
+        "gear": null,
+        "col": 9664
+      }
+    },
+    {
+      "card": "chest",
+      "id": "the-inner-bough-box",
+      "floor": 8,
+      "zone": "black-crown-tree",
+      "describe": "The finished weapon box is wedged inside a hollow side bough that looks solid from the main climbing route.",
+      "searching_min": 1010,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "ironarm-crown-mace",
+        "col": 13422
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-spare-bridge-cot",
+      "name": "The Spare Bridge Cot",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 268,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "A covered recess beside an unused bridge anchor holds a cot and two hooks.",
+      "drawback": "The bridge ropes transmit every heavy footfall into the wall behind the pillow."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-nut-catcher-s-loft",
+      "name": "The Nut Catcher's Loft",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "let-room",
+      "rent_weekly": 6174,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "A net under the outer eave catches falling nuts within reach of the loft's storage shelf.",
+      "drawback": "The net must be emptied after rain or its load pulls against the window frame."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-fork-window-room",
+      "name": "The Fork Window Room",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "let-room",
+      "rent_weekly": 8590,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room looks through a fork in the trunk onto several bridges at different heights.",
+      "drawback": "Anyone on the nearest bridge can look back unless the curtains are kept partly closed."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-raised-bath-room",
+      "name": "The Raised Bath Room",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 11543,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A broad tub stands over an extra set of support beams, with a dry changing ledge beside it.",
+      "drawback": "Bath water is carried up in small loads because the approach bridge will not take a full barrel."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-mushroom-shelf-room",
+      "name": "The Mushroom Shelf Room",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 4832,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 3,
+      "describe": "The kitchen window opens beside an oyster-mushroom shelf that can be tended without leaving the room.",
+      "drawback": "Steam must be vented carefully or it keeps the wall bedding damp."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-silk-drying-room",
+      "name": "The Silk Drying Room",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "let-room",
+      "rent_weekly": 9664,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A cloth frame stands in the only room of the house with a clear cross-breeze above the flood.",
+      "drawback": "The household expects drying space even when the tenant has a large piece on the loom."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-resin-carver-s-nook",
+      "name": "The Resin Carver's Nook",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "let-room",
+      "rent_weekly": 7248,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A little bench faces into a dry hollow where resin-hard work can be pared without losing chips through floor gaps.",
+      "drawback": "The resin smell lingers in clothes hung anywhere near the work surface."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-iron-landing-house",
+      "name": "The Iron Landing House",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "lease",
+      "rent_weekly": 46976,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "The forge sits on a stone-filled landing beside the timber house rather than inside it.",
+      "drawback": "Metal and fuel must be carried over two bridges before work can begin."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-upper-cask-house",
+      "name": "The Upper Cask House",
+      "floor": 8,
+      "zone": "sluve",
+      "rung": "lease",
+      "rent_weekly": 44292,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "An enclosed cool store beneath the kitchen serves as a raised cellar well above floodwater.",
+      "drawback": "The store has limited height, so tall casks cannot be stood upright."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-three-bough-house",
+      "name": "The Three Bough House",
+      "floor": 8,
+      "zone": "frieven",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 2899103,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "loom",
+        "view",
+        "garden"
+      ],
+      "furnish_slots": 8,
+      "describe": "Three broad boughs support separate sleeping, cooking and work rooms around a planted central platform.",
+      "drawback": "Each room has its own short bridge, making even an ordinary rainy morning a sequence of crossings."
+    },
+    {
+      "card": "vista",
+      "id": "the-open-canopy-slot",
+      "name": "The Open Canopy Slot",
+      "floor": 8,
+      "zone": "canopy-road",
+      "describe": "Through one gap in the upper leaves, the flooded forest below looks like a second darker canopy turned upside down.",
+      "best_at": "clear"
+    },
+    {
+      "card": "vista",
+      "id": "the-low-bridge-reflection",
+      "name": "The Low Bridge Reflection",
+      "floor": 8,
+      "zone": "bridge-grove",
+      "describe": "When no one crosses the lowest bridge, its reflection holds every rope in place until a fish moves beneath it.",
+      "best_at": "overcast"
+    },
+    {
+      "card": "errand",
+      "id": "a-straight-support",
+      "name": "A Straight Support",
+      "floor": 8,
+      "giver": "sluve",
+      "summary": "Supply bindings and resin stock for a bridge support, and the carpenter shares the Crown Halberd pattern measured on it.",
+      "needs": [
+        {
+          "id": "ape-sinew",
+          "qty": 5
+        },
+        {
+          "id": "resin-shell",
+          "qty": 4
+        }
+      ],
+      "reward": {
+        "book": "the-bridge-carpenter-s-blade",
+        "ingredient": null,
+        "key": null,
+        "col": 940
+      }
+    },
+    {
+      "card": "errand",
+      "id": "the-wedge-after-supper",
+      "name": "The Wedge after Supper",
+      "floor": 8,
+      "giver": "sluve",
+      "summary": "The repair crew needs a breadfruit-and-shoulder supper; their carpenter offers a matched resin wedge once the new support is secure.",
+      "needs": [
+        {
+          "id": "green-breadfruit",
+          "qty": 4
+        },
+        {
+          "id": "branch-ape-shoulder",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "sluve-bridge-wedge",
+        "col": 1342
+      }
+    },
+    {
+      "card": "errand",
+      "id": "meal-above-the-smoke",
+      "name": "Meal above the Smoke",
+      "floor": 8,
+      "giver": "frieven",
+      "summary": "Bring clean walnuts for a household's next smoking batch and take home some of the dark meal it never sells openly.",
+      "needs": [
+        {
+          "id": "canopy-walnut",
+          "qty": 6
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "sluve-smoked-nut-meal",
+        "key": null,
+        "col": 537
+      }
+    }
+  ]
+}

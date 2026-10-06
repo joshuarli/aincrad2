@@ -1,0 +1,244 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 9 and the chests it hides.
+
+item "Work beside the Hearth" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 4295
+    sell-price 1073
+}
+
+book "Work beside the Hearth" {
+    craft "smithing"
+    describe "The ordinary patterns are annotated for hands working in gloves and rooms with little daylight."
+    teaches "make-karn-greatsword"
+    teaches "make-blackland-pick"
+    teaches "make-dark-elf-rapier"
+    teaches "make-castle-halberd"
+    teaches "make-hound-mace"
+    teaches "make-basalt-axe"
+    teaches "make-black-iron-coif"
+    teaches "make-dark-elf-cuirass"
+    teaches "make-ridge-vambraces"
+    teaches "make-black-keep-coal-stove"
+    teaches "fit-blackland-rivets"
+    min-proficiency 0
+    from how="shop" id="karn-general"
+    price 4295
+}
+
+item "The Highland Winter Table" {
+    rarity "epic"
+    kind "book"
+    buy-price 2577
+    sell-price 644
+}
+
+book "The Highland Winter Table" {
+    craft "cooking"
+    describe "Oats, kale and milk recur as ingredients, but the writer keeps the fish of each cold water distinct."
+    teaches "hound-shoulder-oat-pot"
+    teaches "ram-neck-and-kale"
+    teaches "bilberry-vulture-breast"
+    teaches "moor-fish-oat-crust"
+    teaches "step-fish-with-melted-butter"
+    teaches "three-highland-waters-chowder"
+    teaches "burbot-and-crown-trout-pie"
+    teaches "the-long-night-fish-table"
+    teaches "kale-and-heather-broth"
+    teaches "cloudberry-oat-shortbread"
+    teaches "veld-winter-rice-porridge"
+    teaches "oat-and-ram-fat-cakes"
+    teaches "karn-hearth-oat-supper"
+    teaches "veld-bilberry-milk-pudding"
+    min-proficiency 0
+    from how="shop" id="karn-general"
+    price 2577
+}
+
+item "Casks behind Thick Walls" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 3006
+    sell-price 751
+}
+
+book "Casks behind Thick Walls" {
+    craft "mixing"
+    describe "Fermenting jars are drawn away from the fire even though the sleeping places in the same room are not."
+    teaches "karn-dark-oat-ale"
+    teaches "veld-bilberry-milk"
+    teaches "cloudberry-mead"
+    teaches "black-moor-strong-tea"
+    teaches "heather-leaf-draught"
+    teaches "strong-heather-leaf-draught"
+    teaches "cloudberry-warm-water"
+    min-proficiency 0
+    from how="shop" id="karn-general"
+    price 3006
+}
+
+item "The Old Road Spear" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Old Road Spear" {
+    craft "smithing"
+    describe "A traveller's Ridge Spear pattern was copied by a hearthmaker onto the back of a stove order."
+    teaches "make-ridge-spear"
+    min-proficiency 720
+    from how="quest" id="the-road-hearth-repair"
+}
+
+item "Fang, Keel and Long Rivet" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Fang, Keel and Long Rivet" {
+    craft "smithing"
+    describe "The smith measures each salvaged piece by the load it can carry before deciding where the iron should begin."
+    teaches "make-socket-fang-spear"
+    teaches "make-guard-rivet-greatsword"
+    teaches "make-blackfang-keel-pick"
+    min-proficiency 720
+    from how="chest" id="watch-fort-rivet-chest"
+    copies 2
+}
+
+item "Hands Too Cold for Pins" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Hands Too Cold for Pins" {
+    craft "tailoring"
+    describe "The tailor's closures use folds and opposed hooks, with no assumption that the wearer can feel a tiny buckle."
+    teaches "make-queen-s-wool-hood"
+    teaches "make-watch-clasp-leggings"
+    teaches "make-houndskin-greaves"
+    teaches "make-queens-road-cloak"
+    teaches "make-karn-draught-curtain"
+    min-proficiency 720
+    from how="chest" id="black-keep-wool-case"
+    copies 1
+}
+
+item "A Grip through Wool" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Grip through Wool" {
+    craft "carpentry"
+    describe "The author measures a rod grip over a winter glove and explains why wool bedding must stay inside its waxed cover."
+    teaches "make-hearth-rivet-staff"
+    teaches "make-ash-fin-rod"
+    teaches "make-moor-bank-rod"
+    teaches "make-veld-hearth-bed"
+    teaches "shape-blackland-haft"
+    min-proficiency 720
+    from how="chest" id="fort-angler-s-box"
+    copies 1
+}
+
+item "The Iron Audience Armourer" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Iron Audience Armourer" {
+    craft "smithing"
+    describe "A single iron-clasped book is left on the dry inner step of Iron Audience after Varang falls."
+    teaches "make-black-bell-wing-greatblade"
+    teaches "make-queen-s-keel-axe"
+    teaches "make-wyvern-blackblade"
+    min-proficiency 880
+    from how="find" id="Iron Audience"
+    copies 1
+}
+
+item "The Loch and the Sheltered Road" {
+    rarity "common"
+    kind "book"
+    buy-price 1718
+    sell-price 429
+}
+
+book "The Loch and the Sheltered Road" {
+    describe "A highland angler records where shelter changes the fishing more than the depth of the water does."
+    fact "Black Moor Loch is the large public water of Black Moor."
+    fact "On an overcast night the loch's Black Bell feeds late, hours 21 to 23, and ram fat is what it is taken on."
+    fact "Long moor burbot takes ram fat between hours 20 and 23."
+    fact "Fifty-five is the day's whole count at Basalt Step Pool; the fifty-sixth cast comes back empty."
+    fact "Black step char takes oat paste in wind between hours 5 and 8."
+    fact "Queen's Road Water is hidden along Queen's Way."
+    fact "Along the hidden road, Ash Fin shows in fog during hours 4 to 6 and wants nothing but oat paste."
+    fact "The Ash Fin Rod holds both named fish, unlike the Moor Bank Rod."
+    fact "No creature of the black highlands leaves wood or fibre: what they drop is hide, bone and metal, and the rest is bought."
+    fact "Veld's grocer lacks coffee beans, though its tavern still serves a non-stimulant bilberry milk."
+    min-proficiency 0
+    from how="shop" id="karn-general"
+    price 1718
+}
+
+chest "watch-fort-rivet-chest" {
+    location "Black Keep"
+    describe "The rivet chest is hidden behind the lower boards of a disused guard bed, below the level of its mattress frame."
+    searching-min 620
+    book "Fang, Keel and Long Rivet"
+    col 3436
+}
+
+chest "black-keep-wool-case" {
+    location "Black Keep"
+    describe "A narrow wool-pattern case fits between a shutter frame and the thick stone wall outside it."
+    searching-min 790
+    book "Hands Too Cold for Pins"
+    col 6442
+}
+
+chest "fort-angler-s-box" {
+    location "Black Keep"
+    describe "An old angler's box lies above the chimney breast, beyond the soot-darkened ledge visible from the room."
+    searching-min 870
+    book "A Grip through Wool"
+    col 9449
+}
+
+chest "queen-s-road-dry-chest" {
+    location "Queen's Way"
+    describe "A wax-covered road chest is concealed behind a fallen drainage stone on the sheltered side of the hidden path."
+    searching-min 1030
+    key "Queen's Way Wool Fold"
+    col 12455
+}
+
+chest "watch-fort-inner-store" {
+    location "Black Keep"
+    describe "The opposed-hook clasp rests in the inner store's shallow wall drawer beneath rows of ordinary rusted pins."
+    searching-min 930
+    key "Watch Fort Iron Clasp"
+    col 15462
+}
+
+chest "the-cold-audience-pay-chest" {
+    location "Black Keep"
+    describe "The pay chest stands behind a hollow stone screen whose outward face is solid with carved folds."
+    searching-min 1040
+    gear "Socket Fang Spear"
+    col 21475
+}

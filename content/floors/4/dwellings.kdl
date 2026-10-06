@@ -1,0 +1,133 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 4 that can be lived in.
+
+dwelling "The Dry Boat Shed" {
+    location "Usco"
+    rung "let-room"
+    rent-weekly 49
+    beds 1
+    comfort 1
+    feature "dock"
+    furnish-slots 2
+    describe "A retired boat shed offers a raised pallet and a short private step down to the canal."
+    drawback "Water slaps beneath the boards all night, and the room has no proper inner door."
+}
+
+dwelling "The Gondola Room" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 1311
+    beds 2
+    comfort 3
+    feature "dock"
+    furnish-slots 4
+    describe "Two beds face a landing where a gondola can tie without blocking the public boat steps."
+    drawback "Every passing wake rocks the landing hard enough to rattle the window latch."
+}
+
+dwelling "The Pear Loft" {
+    location "Usco"
+    rung "let-room"
+    rent-weekly 860
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "The orchard keeper's upper room includes a ventilated pear cupboard over the cool canal wall."
+    drawback "Fruit baskets occupy the landing whenever boats return from the drowned orchard."
+}
+
+dwelling "The Bridge Bath Room" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 1802
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A private tub sits behind a screen painted by generations of steam, beside the bridge's thick stone pier."
+    drawback "The bridge stair brings footsteps past the room from the first ferry until late supper."
+}
+
+dwelling "The Net Mender's Alcove" {
+    location "Usco"
+    rung "let-room"
+    rent-weekly 696
+    beds 1
+    comfort 2
+    feature "loom"
+    furnish-slots 3
+    describe "A small frame loom stands beside the alcove's only window, already fitted for coarse cord work."
+    drawback "Nets drying outside block the light on the busiest fishing days."
+}
+
+dwelling "The Water Door Room" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 1188
+    beds 1
+    comfort 3
+    feature "view"
+    furnish-slots 3
+    describe "The window opens at water level, where reflected light moves across the ceiling before breakfast."
+    drawback "Opening it during boat traffic admits spray as well as air."
+}
+
+dwelling "The Rice Cook's Landing" {
+    location "Rovia"
+    rung "let-room"
+    rent-weekly 1475
+    beds 2
+    comfort 3
+    feature "kitchen"
+    furnish-slots 4
+    describe "A spare landing room comes with evening use of a kitchen built around three broad rice pots."
+    drawback "The tenants must wait until the last boat crew has eaten before using the hearth."
+}
+
+dwelling "The Quay Smith House" {
+    location "Rovia"
+    rung "lease"
+    rent-weekly 6349
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    feature "dock"
+    furnish-slots 6
+    describe "A forge and shop open onto the same stone quay, so deliveries never cross the sleeping rooms."
+    drawback "The narrow frontage becomes impassable whenever customers tie two boats alongside."
+}
+
+dwelling "The Pear Cellar House" {
+    location "Usco"
+    rung "lease"
+    rent-weekly 6758
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "still"
+    furnish-slots 6
+    describe "Its raised kitchen sits above a dry brick cellar designed for pear casks and covered fermenting jars."
+    drawback "The cellar stays dry only while its drain grate is cleared after every heavy shower."
+}
+
+dwelling "The Three Bridges House" {
+    location "Rovia"
+    rung "deed"
+    price 385024
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "dock"
+    feature "view"
+    feature "larder"
+    furnish-slots 8
+    describe "A long house joins three little canal crossings, with a private landing hidden beneath its centre room."
+    drawback "Visitors must choose the correct bridge; the others end at locked household doors."
+}

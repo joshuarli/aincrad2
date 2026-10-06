@@ -1,0 +1,244 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 7 and the chests it hides.
+
+item "The Salt Road Workshop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 1678
+    sell-price 419
+}
+
+book "The Salt Road Workshop" {
+    craft "smithing"
+    describe "The work notes keep exposed metal fittings small and replaceable, from rod joints to ordinary armour ties."
+    teaches "make-rixio-sabre"
+    teaches "make-river-pike"
+    teaches "make-volupta-rapier"
+    teaches "make-tide-mace"
+    teaches "make-crocodile-pick"
+    teaches "make-riverguard-helm"
+    teaches "make-lizard-scale-coat"
+    teaches "make-sunscale-shield"
+    teaches "fit-coast-rivets"
+    min-proficiency 0
+    from how="shop" id="rixio-general"
+    price 1678
+}
+
+item "Fish at the River Mouth" {
+    rarity "epic"
+    kind "book"
+    buy-price 1007
+    sell-price 251
+}
+
+book "Fish at the River Mouth" {
+    craft "cooking"
+    describe "The tavern cook leaves a margin beside the imported soy sauce recipe for the next batch's differences."
+    teaches "ginger-crocodile-strips"
+    teaches "tide-crab-coconut-pot"
+    teaches "turtle-and-green-papaya"
+    teaches "river-mouth-fish-with-lime"
+    teaches "shore-fish-rice-pan"
+    teaches "three-water-coconut-soup"
+    teaches "tarpon-and-grouper-under-salt"
+    teaches "the-harbour-return-feast"
+    teaches "glasswort-shore-broth"
+    teaches "brown-sugar-papaya"
+    teaches "coast-crocodile-rice-bowl"
+    teaches "roe-and-coconut-cakes"
+    teaches "rixio-crab-supper-rice"
+    teaches "volupta-lime-cream-cake"
+    min-proficiency 0
+    from how="shop" id="rixio-general"
+    price 1007
+}
+
+item "Cool Cups, Warm Casks" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 1174
+    sell-price 293
+}
+
+book "Cool Cups, Warm Casks" {
+    craft "mixing"
+    describe "The book puts adult fermented drinks in a separate section from the coconut milk and lime cups served to everyone."
+    teaches "rixio-toasted-coconut-milk"
+    teaches "volupta-lime-crush"
+    teaches "shore-ginger-ale"
+    teaches "papaya-cellar-wine"
+    teaches "glasswort-herb-draught"
+    teaches "strong-glasswort-herb-draught"
+    teaches "coast-lime-tea"
+    min-proficiency 0
+    from how="shop" id="rixio-general"
+    price 1174
+}
+
+item "The Netmaker's Long Tool" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Netmaker's Long Tool" {
+    craft "smithing"
+    describe "A halberd pattern shares its binding diagram with the needles used on a river net."
+    teaches "make-estuary-halberd"
+    min-proficiency 640
+    from how="quest" id="a-needle-for-the-long-net"
+}
+
+item "The Guard against the Salt" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Guard against the Salt" {
+    craft "smithing"
+    describe "Each metal pattern includes the small corner where salt water would otherwise sit after a day on the quay."
+    teaches "make-tail-ridge-halberd"
+    teaches "make-arm-loop-rapier"
+    teaches "make-sunscale-jaw-mace"
+    min-proficiency 640
+    from how="chest" id="tide-cave-guard-chest"
+    copies 2
+}
+
+item "Sailcloth on the Brow" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Sailcloth on the Brow" {
+    craft "tailoring"
+    describe "The cap is drawn in cross-section to show why the cloth must project rather than merely cover the forehead."
+    teaches "make-sailcloth-brow-cap"
+    teaches "make-swivel-tie-bracers"
+    teaches "make-tide-bracers"
+    teaches "make-dune-greaves"
+    teaches "make-volupta-plain-screen-curtains"
+    min-proficiency 640
+    from how="chest" id="wyrm-passage-cloth-case"
+    copies 1
+}
+
+item "Palmwood under Strain" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Palmwood under Strain" {
+    craft "carpentry"
+    describe "Palmwood grain, the direction of a cloth weave, and the hand below the joint each receive a separate working drawing."
+    teaches "make-netmaker-s-palm-staff"
+    teaches "make-red-root-rod"
+    teaches "make-palmwood-staff"
+    teaches "make-estuary-palm-rod"
+    teaches "make-rixio-slatted-bed"
+    teaches "make-shore-washing-tub"
+    teaches "shape-coast-haft"
+    min-proficiency 640
+    from how="chest" id="tide-cave-rod-box"
+    copies 1
+}
+
+item "At the Wyrm's Rest" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "At the Wyrm's Rest" {
+    craft "smithing"
+    describe "One sealed ironwork folio is left on a dry ledge in the Wyrm Crucible after Aghiera is defeated."
+    teaches "make-harbour-gill-greatblade"
+    teaches "make-cove-jaw-greataxe"
+    teaches "make-igneous-greatblade"
+    min-proficiency 800
+    from how="find" id="Wyrm Crucible"
+    copies 1
+}
+
+item "The Fresh and Salt Seam" {
+    rarity "common"
+    kind "book"
+    buy-price 671
+    sell-price 167
+}
+
+book "The Fresh and Salt Seam" {
+    describe "An estuary angler records the fish of the river mouth separately from those beneath the shore landing."
+    fact "Red Dune River Mouth occupies the Red-Dune Estuary."
+    fact "Rain on the river mouth at hours 6 to 8 is when Old Harbour will come to a ball of coconut paste."
+    fact "Estuary tarpon takes crab roe between hours 5 and 9."
+    fact "Palm Shore Landing begins a fresh day with one hundred and ten catches."
+    fact "From the shore landing, mangrove jack is an evening catch on crab roe, hours 17 through 21."
+    fact "Smugglers' Red Pool is hidden within Smuggler's Cove."
+    fact "In the smugglers' pool Red Wake comes at dusk under a clear sky, hours 17 to 19, and crab roe is the only lure it follows."
+    fact "The Red Root Rod is required to hold either coastal named fish."
+    fact "Volupta's house drink is the alcohol-free Lime Crush; its gambling tables do not make every tavern cup alcoholic."
+    fact "Canal Soy Sauce used in the coast rice bowl is traded from the fourth floor."
+    min-proficiency 0
+    from how="shop" id="rixio-general"
+    price 671
+}
+
+chest "tide-cave-guard-chest" {
+    location "Wyrm Labyrinth"
+    describe "An ironwork chest is pushed beneath a rack of rotten net floats, where its lid resembles another shelf."
+    searching-min 510
+    book "The Guard against the Salt"
+    col 1342
+}
+
+chest "wyrm-passage-cloth-case" {
+    location "Wyrm Labyrinth"
+    describe "The cloth case lies in a dry wall recess sealed by a board blackened on only its exposed face."
+    searching-min 680
+    book "Sailcloth on the Brow"
+    col 2517
+}
+
+chest "tide-cave-rod-box" {
+    location "Wyrm Labyrinth"
+    describe "A long rod-pattern box is hidden inside the hollow stern of a stranded boat."
+    searching-min 770
+    book "Palmwood under Strain"
+    col 3691
+}
+
+chest "smugglers-tarred-chest" {
+    location "Smuggler's Cove"
+    describe "The sailcloth chest sits behind the cove's low rock lip, its tarred lid disguised by a layer of sand."
+    searching-min 950
+    key "Cove Sailcloth Fold"
+    col 4865
+}
+
+chest "tide-store-swivel-box" {
+    location "Wyrm Labyrinth"
+    describe "A drawer beneath the store box's rope tray contains the bronze swivel, separated from ordinary corroded eyes."
+    searching-min 840
+    key "Tide Bronze Swivel"
+    col 6040
+}
+
+chest "cove-runner-s-pay-chest" {
+    location "Wyrm Labyrinth"
+    describe "A courier's pay chest is wedged behind a false back in a wall niche too shallow for a person to hide in."
+    searching-min 980
+    gear "Tail Ridge Halberd"
+    col 8389
+}

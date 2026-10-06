@@ -1,0 +1,190 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 3: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "3" {
+    weather "fog" 380
+    weather "rain" 300
+    weather "overcast" 240
+    weather "clear" 60
+    weather "wind" 20
+    weather-note "Mist collects beneath the great branches and drips long after the rain above them has stopped."
+    tempering-key "Ironbark Root Crook"
+    tempering-key "Elf Sleeve Rivet"
+    tempering-key "Dessel Weaver's Comb"
+}
+
+town "Zumfut" {
+    tavern "The Beech Pot"
+    describe "Wet cloaks hang around the chestnut pot rather than over it, leaving the smell of supper stronger than the damp wool."
+    house-dish "Zumfut Chestnut Supper"
+    house-drink "Zumfut Nut Ale"
+    bathhouse-fee 56
+    brewhouse #true
+    kitchen-fee 13
+    market-day 2
+}
+
+town "Dessel" {
+    tavern "The Rowan Window"
+    describe "A single window lights the milk cakes stacked on the counter, with a clear red rowan cup set beside each order."
+    house-dish "Dessel Rowan Milk Cakes"
+    house-drink "Dessel Rowan Cup"
+    kitchen-fee 10
+    market-day 5
+    grocer-lacks "Coffee Beans"
+}
+
+vista "The Pale Trunk Clearing" {
+    location "South Mistwood"
+    describe "Fog erases the branches first, leaving white beech trunks like a row of unfinished pillars."
+    best-at "fog"
+}
+
+vista "The Frontier Rain Gap" {
+    location "Elf Frontier"
+    describe "A break in the canopy shows rain descending in one bright shaft while the surrounding forest stays dark."
+    best-at "rain"
+}
+
+errand "cloth-for-a-straight-blade" {
+    title "Cloth for a Straight Blade"
+    giver "Dessel"
+    summary "The weaver needs silk and rivets for a traveller's reinforced cloak; she pays with her copied Sentinel Greatsword folio."
+    needs "Glassweb Silk" 6
+    needs "Elf-Tempered Rivet" 3
+    reward-book "The Frontier Blade"
+    reward-col 90
+}
+
+errand "the-last-good-teeth" {
+    title "The Last Good Teeth"
+    giver "Zumfut"
+    summary "Supply the weaver's supper and repair thread so she can retire a damaged comb instead of keeping it for one more order."
+    needs "Forest Chestnut" 4
+    needs "Glassweb Silk" 4
+    reward-key "Dessel Weaver's Comb"
+    reward-col 128
+}
+
+errand "three-changes-of-water" {
+    title "Three Changes of Water"
+    giver "Dessel"
+    summary "Trade clean chestnuts and beech nuts for the miller's fully washed acorn meal, which is not sold in the open market."
+    needs "Forest Chestnut" 3
+    needs "Beech Nut" 3
+    reward-ingredient "Dessel Acorn Meal"
+    reward-col 51
+}
+
+vendor "zumfut-tavern" {
+    location "Zumfut"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Zumfut Chestnut Supper" price=92
+    stock "Zumfut Nut Ale" price=36
+}
+
+vendor "zumfut-grocer" {
+    location "Zumfut"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "dessel-tavern" {
+    location "Dessel"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Dessel Rowan Milk Cakes" price=77
+    stock "Dessel Rowan Cup" price=18
+}
+
+vendor "dessel-grocer" {
+    location "Dessel"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "zumfut-general" {
+    stock "Chestnut Paste Bait" price=8
+    stock "Bark, Rivet and Seam" price=256
+    stock "A Mistwood Forester's Table" price=154
+    stock "Under a Low Cellar Roof" price=179
+    stock "Where the Beech Falls" price=102
+}

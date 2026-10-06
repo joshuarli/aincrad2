@@ -1,0 +1,243 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 4 and the chests it hides.
+
+item "The Quay Workshop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 410
+    sell-price 102
+}
+
+book "The Quay Workshop" {
+    craft "smithing"
+    describe "Boat fittings and ordinary armour share a book that insists every wet-hand grip be tried with a bucket beside the bench."
+    teaches "make-rovia-rapier"
+    teaches "make-reed-sabre"
+    teaches "make-boat-hook-axe"
+    teaches "make-floodgate-mace"
+    teaches "make-long-channel-spear"
+    teaches "make-shell-pick"
+    teaches "make-shell-lamellar"
+    teaches "make-canal-mail-sleeves"
+    teaches "make-floodgate-buckler"
+    teaches "fit-canal-rivets"
+    min-proficiency 0
+    from how="shop" id="rovia-general"
+    price 410
+}
+
+item "Caldera Lake and Pan" {
+    rarity "epic"
+    kind "book"
+    buy-price 246
+    sell-price 61
+}
+
+book "Caldera Lake and Pan" {
+    craft "cooking"
+    describe "The pear chapter includes a pencilled fish-bowl sauce recipe credited only to a player who kept trying."
+    teaches "crab-and-reed-heart-pot"
+    teaches "serpent-with-watercress"
+    teaches "pear-braised-heron"
+    teaches "mooring-fish-cutlets"
+    teaches "canal-eel-and-bream-rice"
+    teaches "lake-bend-and-chapel-soup"
+    teaches "deep-fish-in-pear-glaze"
+    teaches "the-chapel-wedding-table"
+    teaches "reed-bank-clear-broth"
+    teaches "pear-and-chestnut-custard"
+    teaches "canal-glazed-fish-bowl"
+    teaches "crab-bait-rice-cakes"
+    teaches "rovia-boatman-s-rice"
+    teaches "usco-pear-curd"
+    min-proficiency 0
+    from how="shop" id="rovia-general"
+    price 246
+}
+
+item "Cups at the Boat Steps" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 287
+    sell-price 71
+}
+
+book "Cups at the Boat Steps" {
+    craft "mixing"
+    describe "Water lines across the cover show how often the drinks book has travelled between tavern and cellar by boat."
+    teaches "rovia-mint-rice-cup"
+    teaches "usco-pear-cider"
+    teaches "reed-bank-green-tea"
+    teaches "lake-rice-ale"
+    teaches "watercress-draught"
+    teaches "strong-watercress-draught"
+    teaches "chilled-pear-water"
+    min-proficiency 0
+    from how="shop" id="rovia-general"
+    price 287
+}
+
+item "The Boatwright's Long Edge" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Boatwright's Long Edge" {
+    craft "smithing"
+    describe "The Quay Halberd pattern is drawn along a page that unfolds to the length of a boat seat."
+    teaches "make-quay-halberd"
+    min-proficiency 520
+    from how="quest" id="room-for-the-long-blade"
+}
+
+item "Iron above Water" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Iron above Water" {
+    craft "smithing"
+    describe "The cutler ties each blade drawing to the fitting that keeps it secure in a wet hand."
+    teaches "make-throat-plate-sabre"
+    teaches "make-net-ring-quay-knife"
+    teaches "make-shellback-quay-mace"
+    min-proficiency 520
+    from how="chest" id="grotto-tool-locker"
+    copies 2
+}
+
+item "Folds That Drain" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Folds That Drain" {
+    craft "tailoring"
+    describe "Rain arrows follow the cap seams and sleeve hinges, showing where water must not collect."
+    teaches "make-bronze-staple-cap"
+    teaches "make-floodgate-fold-sleeves"
+    teaches "make-reed-cap"
+    teaches "make-boatmans-leggings"
+    teaches "make-usco-reed-mat"
+    min-proficiency 520
+    from how="chest" id="floodgate-oilcloth-case"
+    copies 1
+}
+
+item "Peg, Scale and Grain" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Peg, Scale and Grain" {
+    craft "carpentry"
+    describe "A boatwright distinguishes the peg that seats a staff ferrule from the bronze staple that closes a rod joint."
+    teaches "make-boatwright-s-channel-staff"
+    teaches "make-chapel-scale-rod"
+    teaches "make-reed-bend-rod"
+    teaches "make-rovia-boat-chest"
+    teaches "make-pearwood-bath-tub"
+    teaches "shape-canal-haft"
+    min-proficiency 520
+    from how="chest" id="grotto-boatwright-box"
+    copies 1
+}
+
+item "The Basin Armourer" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Basin Armourer" {
+    craft "smithing"
+    describe "One oilcloth-bound book remains on the upper ledge of Hippocampus Basin after Wythege falls."
+    teaches "make-grandfather-glaive"
+    teaches "make-chapel-keel-greatsword"
+    teaches "make-hippocampus-glaive"
+    min-proficiency 680
+    from how="find" id="Hippocampus Basin"
+    copies 1
+}
+
+item "The Mooring and the Hidden Step" {
+    rarity "common"
+    kind "book"
+    buy-price 164
+    sell-price 41
+}
+
+book "The Mooring and the Hidden Step" {
+    describe "The angler distinguishes the open caldera drop from the reed bend and the little water behind the chapel wall."
+    fact "Caldera Mooring Water lies in Caldera Lake and begins a fresh day with one hundred and eighty catches."
+    fact "Caldera Grandfather takes rice paste in clear weather between hours 5 and 7."
+    fact "Deep lake pike takes crab offcuts between hours 18 and 22."
+    fact "Canal Reed Bend has no named fish of its own."
+    fact "At the reed bend a gold barbel is a mid-morning fish, hours 7 to 11, and it is crab offcuts on the hook that bring it up."
+    fact "Chapel Step Pool is hidden within the Sunken Chapel."
+    fact "Chapel Bride takes rice paste in fog between hours 4 and 6."
+    fact "Both named fish need the Chapel Scale Rod rather than the Reed Bend Rod."
+    fact "Rovia has a bathhouse, a brewhouse and a market on day 3 of the week."
+    min-proficiency 0
+    from how="shop" id="rovia-general"
+    price 164
+}
+
+chest "grotto-tool-locker" {
+    location "Floodgate Labyrinth"
+    describe "A tool locker is trapped under an overturned crab rack, with its open-looking outer door concealing a closed inner one."
+    searching-min 340
+    book "Iron above Water"
+    col 328
+}
+
+chest "floodgate-oilcloth-case" {
+    location "Floodgate Labyrinth"
+    describe "A book case wrapped in oilcloth rests inside the hollow base of a gatekeeper's stool."
+    searching-min 510
+    book "Folds That Drain"
+    col 614
+}
+
+chest "grotto-boatwright-box" {
+    location "Floodgate Labyrinth"
+    describe "A slim boatwright's box was pushed into a dry crack above the highest old water mark."
+    searching-min 610
+    book "Peg, Scale and Grain"
+    col 901
+}
+
+chest "chapel-lining-chest" {
+    location "Sunken Chapel"
+    describe "The bronze-lined chest sits on a submerged side shelf that cannot be seen from the chapel doorway."
+    searching-min 830
+    key "Chapel Bronze Staple"
+    col 1188
+}
+
+chest "floodgate-hinge-coffer" {
+    location "Floodgate Labyrinth"
+    describe "Spare hinges cover a narrow compartment at the bottom of the gatekeeper's maintenance coffer."
+    searching-min 710
+    key "Floodgate Hinge Leaf"
+    col 1475
+}
+
+chest "grotto-cutler-chest" {
+    location "Floodgate Labyrinth"
+    describe "The cutler's chest faces the cave wall beneath a rotted boat stern, so its lock is invisible from the path."
+    searching-min 870
+    gear "Throat Plate Sabre"
+    col 2048
+}

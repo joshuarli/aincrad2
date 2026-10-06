@@ -282,8 +282,11 @@ impl<'a> Goods<'a, '_> {
     /// A made weapon. The world's attack follows the card's power as every imported
     /// weapon's does: 14 and 8 more a point, so a first-floor shop weapon's 2 is its 30.
     /// It can be tempered two steps further for each point. In a fight it starts from
-    /// the weapon of its type the floor's shops sell and gains two points of power for
-    /// each point of the card's above a shop weapon's.
+    /// the dearest weapon of its type its floor's shops sell, or else the nearest floor
+    /// below that sells one, and gains two points of power for each point of the card's
+    /// above that weapon's own. Where no shop so far up sells the type it starts from the
+    /// plain weapon of the type, taken for a shop weapon of the card's floor: one point
+    /// of power above the floor's number.
     fn weapon(&mut self, card: &Gear, weapon: &GearWeapon, draft: &mut Draft) {
         open(&mut draft.world, "item", &card.name);
         let out = &mut draft.world;
@@ -297,11 +300,12 @@ impl<'a> Goods<'a, '_> {
         number(out, "buy-price", 0);
         number(out, "sell-price", 0);
         close(out);
-        let Some(arm) = self.life.have.arms.iter().find(|arm| arm.weapon_type == weapon.weapon_type) else {
+        let of_type = || self.life.have.arms.iter().filter(|arm| arm.weapon_type == weapon.weapon_type);
+        let Some(arm) = of_type().filter(|arm| arm.floor.is_some_and(|floor| floor <= card.floor)).max_by_key(|arm| arm.floor).or_else(|| of_type().find(|arm| arm.floor.is_none())) else {
             self.notes.push(format!("gear {}: the tree has no weapon of type {} to measure it against; it has no counterpart in a fight", card.id, weapon.weapon_type));
             return;
         };
-        let shop = i32::from(card.floor) + 1;
+        let shop = arm.rank.unwrap_or(i32::from(card.floor) + 1);
         let power = arm.power + 2 * (i32::try_from(weapon.power).unwrap_or(shop) - shop);
         let channel = match weapon.channel { Channel::Slash => "slash", Channel::Pierce => "pierce", Channel::Blunt => "blunt" };
         if !draft.battle.is_empty() { draft.battle.push('\n'); }
@@ -622,6 +626,6 @@ pub(crate) fn import(life: &Life<'_>, files: &mut Vec<Written>, notes: &mut Vec<
         notes.push("items: one whose card gives a price costs that and sells back for a quarter of it, and a fish sells for the whole of its price; one whose card gives none (a key, made gear, a rod, a furnishing, a book no shop sells, a dish no tavern serves) is written with no price".to_owned());
     }
     if has(Kind::Drink) { notes.push("drink cards say no minutes: a cup made in a kitchen is written at 10 minutes, and a brew or a still's run at 60 minutes of work before it stands".to_owned()); }
-    if has(Kind::Gear) { notes.push("gear: a made weapon's attack is 14 and 8 more for each point of its card's power, and it tempers two steps for each point and two more; in a fight it starts from the dearest weapon of its type a shop of the tree sells (the plain weapon of the type where none does) and has two points of power more for each point above a shop weapon's; made armor follows the rules every imported armor does".to_owned()); }
+    if has(Kind::Gear) { notes.push("gear: a made weapon's attack is 14 and 8 more for each point of its card's power, and it tempers two steps for each point and two more; in a fight it starts from the dearest weapon of its type a shop of its floor sells, or of the nearest floor below that sells one (the plain weapon of the type where none does), and has two points of power more for each point above that weapon's own; made armor follows the rules every imported armor does".to_owned()); }
     if has(Kind::Town) { notes.push("towns: each town's tavern is a vendor selling the dishes and drinks of no floor that have a price (no draughts, and nothing a feast day is kept with) and its house dish and house drink; each town's grocer sells every staple the town does not lack and every book sold everywhere; an ingredient or a book whose card names one vendor goes on that vendor's shelf; no tool is sold, since no tool's card says a shop sells it".to_owned()); }
 }

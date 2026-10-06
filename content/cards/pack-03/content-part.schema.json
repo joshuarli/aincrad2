@@ -1,0 +1,2737 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aincrad-life:content-part:local-checks-v1",
+  "title": "Aincrad life content part — exact supplied card shapes",
+  "type": "object",
+  "properties": {
+    "part": {
+      "enum": [
+        "shared-rules",
+        "shared-larder",
+        "shared-cast",
+        "floor-01",
+        "floor-02",
+        "floor-03",
+        "floor-04",
+        "floor-05",
+        "floor-06",
+        "floor-07",
+        "floor-08",
+        "floor-09",
+        "floor-10"
+      ]
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/scale"
+          },
+          {
+            "$ref": "#/$defs/condition"
+          },
+          {
+            "$ref": "#/$defs/habit"
+          },
+          {
+            "$ref": "#/$defs/trait"
+          },
+          {
+            "$ref": "#/$defs/background"
+          },
+          {
+            "$ref": "#/$defs/pastime"
+          },
+          {
+            "$ref": "#/$defs/ingredient"
+          },
+          {
+            "$ref": "#/$defs/fish"
+          },
+          {
+            "$ref": "#/$defs/water"
+          },
+          {
+            "$ref": "#/$defs/dish"
+          },
+          {
+            "$ref": "#/$defs/drink"
+          },
+          {
+            "$ref": "#/$defs/feast-day"
+          },
+          {
+            "$ref": "#/$defs/material"
+          },
+          {
+            "$ref": "#/$defs/key"
+          },
+          {
+            "$ref": "#/$defs/gear"
+          },
+          {
+            "$ref": "#/$defs/tool"
+          },
+          {
+            "$ref": "#/$defs/furnishing"
+          },
+          {
+            "$ref": "#/$defs/recipe"
+          },
+          {
+            "$ref": "#/$defs/book"
+          },
+          {
+            "$ref": "#/$defs/chest"
+          },
+          {
+            "$ref": "#/$defs/floor-life"
+          },
+          {
+            "$ref": "#/$defs/town"
+          },
+          {
+            "$ref": "#/$defs/dwelling"
+          },
+          {
+            "$ref": "#/$defs/vista"
+          },
+          {
+            "$ref": "#/$defs/errand"
+          },
+          {
+            "$ref": "#/$defs/cast-member"
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "part",
+    "cards"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "modifier": {
+      "type": "object",
+      "properties": {
+        "stat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "flat",
+            "scale"
+          ]
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "per_level": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "stat",
+        "kind",
+        "amount",
+        "per_level"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "how": {
+          "enum": [
+            "drop",
+            "forage",
+            "shop",
+            "fish",
+            "find",
+            "boss-part",
+            "quest",
+            "chest"
+          ]
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "how",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "fuel": {
+      "type": "object",
+      "properties": {
+        "stock": {
+          "enum": [
+            "hide",
+            "metal",
+            "wood",
+            "fibre",
+            "bone"
+          ]
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "stock",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "need": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "food-need": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "group": {
+          "anyOf": [
+            {
+              "enum": [
+                "fish",
+                "red-meat",
+                "fowl",
+                "greens",
+                "mushroom",
+                "grain",
+                "dairy",
+                "sweet",
+                "fruit",
+                "spice",
+                "bait"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "group",
+        "qty"
+      ],
+      "additionalProperties": false
+    },
+    "temperament-pick": {
+      "type": "object",
+      "properties": {
+        "axis": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "end": {
+          "enum": [
+            "low",
+            "high"
+          ]
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "axis",
+        "end",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "trait-pick": {
+      "type": "object",
+      "properties": {
+        "trait": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "trait",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "weapon": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "curved-sword",
+            "greataxe",
+            "greatsword",
+            "halberd",
+            "hammer",
+            "hand-axe",
+            "katana",
+            "knife",
+            "mace",
+            "rapier",
+            "spear",
+            "staff",
+            "sword",
+            "unarmed",
+            "war-pick"
+          ]
+        },
+        "power": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channel": {
+          "enum": [
+            "slash",
+            "pierce",
+            "blunt"
+          ]
+        },
+        "accuracy": {
+          "type": "integer",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "penetration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "durability": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "encumbrance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        }
+      },
+      "required": [
+        "type",
+        "power",
+        "channel",
+        "accuracy",
+        "penetration",
+        "durability",
+        "encumbrance"
+      ],
+      "additionalProperties": false
+    },
+    "armor": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "enum": [
+            "head",
+            "torso",
+            "arms",
+            "legs"
+          ]
+        },
+        "class": {
+          "enum": [
+            "cloth",
+            "leather",
+            "mail",
+            "scale",
+            "plate"
+          ]
+        },
+        "protection": {
+          "type": "object",
+          "properties": {
+            "slash": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "pierce": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "blunt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "fire": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "slash",
+            "pierce",
+            "blunt",
+            "fire"
+          ],
+          "additionalProperties": false
+        },
+        "coverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "encumbrance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "durability": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "slot",
+        "class",
+        "protection",
+        "coverage",
+        "encumbrance",
+        "durability"
+      ],
+      "additionalProperties": false
+    },
+    "loot": {
+      "type": "object",
+      "properties": {
+        "book": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gear": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "col": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "book",
+        "key",
+        "gear",
+        "col"
+      ],
+      "additionalProperties": false
+    },
+    "reward": {
+      "type": "object",
+      "properties": {
+        "book": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ingredient": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "col": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "book",
+        "ingredient",
+        "key",
+        "col"
+      ],
+      "additionalProperties": false
+    },
+    "scale": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "scale"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "quantity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "below": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rungs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "rank": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "I",
+                      "II",
+                      "III",
+                      "IV",
+                      "V"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "at",
+              "rank",
+              "word"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 5,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "quantity",
+        "describe",
+        "below",
+        "rungs"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "condition"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot": {
+          "anyOf": [
+            {
+              "enum": [
+                "meal",
+                "drink",
+                "stimulant",
+                "mood",
+                "sleep"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lasts_minutes": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 1440
+        },
+        "graded": {
+          "type": "boolean"
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/modifier"
+          },
+          "minItems": 0
+        },
+        "in_a_fight": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "then": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "slot",
+        "describe",
+        "lasts_minutes",
+        "graded",
+        "modifiers",
+        "in_a_fight",
+        "then"
+      ],
+      "additionalProperties": false
+    },
+    "habit": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "habit"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gain_per_use": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fade_per_day": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "tolerance_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "dependence_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "without": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "dry_days_to_clear": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "describe",
+        "gain_per_use",
+        "fade_per_day",
+        "tolerance_at",
+        "dependence_at",
+        "without",
+        "dry_days_to_clear"
+      ],
+      "additionalProperties": false
+    },
+    "trait": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "trait"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "family": {
+          "enum": [
+            "temperament",
+            "gift",
+            "flaw",
+            "fear",
+            "aptitude",
+            "knack",
+            "appetite",
+            "keeping",
+            "lifestyle"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 3
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/modifier"
+          },
+          "minItems": 0
+        },
+        "opposite": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "about": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "earned_by": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "family",
+        "name",
+        "low",
+        "levels",
+        "weight",
+        "describe",
+        "modifiers",
+        "opposite",
+        "about",
+        "earned_by"
+      ],
+      "additionalProperties": false
+    },
+    "background": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "background"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "age_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "age_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trait-pick"
+          },
+          "minItems": 0
+        },
+        "comfort_foods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 4
+        },
+        "first_line": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "age_min",
+        "age_max",
+        "cost",
+        "grants",
+        "comfort_foods",
+        "first_line"
+      ],
+      "additionalProperties": false
+    },
+    "pastime": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "pastime"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "needs": {
+          "anyOf": [
+            {
+              "enum": [
+                "bath",
+                "kitchen",
+                "larder",
+                "cellar",
+                "forge",
+                "bench",
+                "loom",
+                "still",
+                "curing-rack",
+                "garden",
+                "shopfront",
+                "dock",
+                "view",
+                "stable",
+                "water",
+                "tavern",
+                "vista",
+                "partner"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fee": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eases_per_hour": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 18
+        },
+        "leaves": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "company": {
+          "enum": [
+            "alone",
+            "together",
+            "either"
+          ]
+        },
+        "liked_by": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "trait": {
+                "type": "string",
+                "pattern": "^[a-z]+(?:-[a-z]+)*$"
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "trait",
+              "amount"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "also_gives": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "describe",
+        "needs",
+        "fee",
+        "eases_per_hour",
+        "leaves",
+        "company",
+        "liked_by",
+        "also_gives"
+      ],
+      "additionalProperties": false
+    },
+    "ingredient": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "ingredient"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rarity": {
+          "enum": [
+            "poor",
+            "common",
+            "uncommon",
+            "rare",
+            "epic"
+          ]
+        },
+        "group": {
+          "enum": [
+            "fish",
+            "red-meat",
+            "fowl",
+            "greens",
+            "mushroom",
+            "grain",
+            "dairy",
+            "sweet",
+            "fruit",
+            "spice",
+            "bait"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/source"
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "raw_risk": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "rarity",
+        "group",
+        "from",
+        "price",
+        "raw_risk",
+        "describe"
+      ],
+      "additionalProperties": false
+    },
+    "fish": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "fish"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "rarity": {
+          "enum": [
+            "poor",
+            "common",
+            "uncommon",
+            "rare",
+            "epic"
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "named": {
+          "type": "boolean"
+        },
+        "strength": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lore": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "rarity",
+        "describe",
+        "price",
+        "named",
+        "strength",
+        "lore"
+      ],
+      "additionalProperties": false
+    },
+    "water": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "water"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "zone": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stock_per_day": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200
+        },
+        "named_fish": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(?:-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catch": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fish": {
+                "type": "string",
+                "pattern": "^[a-z]+(?:-[a-z]+)*$"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "min_proficiency": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 950
+              },
+              "hours": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "weather": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "clear",
+                      "overcast",
+                      "rain",
+                      "fog",
+                      "snow",
+                      "wind",
+                      "heat"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bait": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+(?:-[a-z]+)*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "fish",
+              "weight",
+              "min_proficiency",
+              "hours",
+              "weather",
+              "bait"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "zone",
+        "hidden",
+        "describe",
+        "stock_per_day",
+        "named_fish",
+        "catch"
+      ],
+      "additionalProperties": false
+    },
+    "dish": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "dish"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rarity": {
+          "enum": [
+            "poor",
+            "common",
+            "uncommon",
+            "rare",
+            "epic"
+          ]
+        },
+        "savour": {
+          "enum": [
+            "fish",
+            "red-meat",
+            "greens",
+            "sweet",
+            "grain",
+            "dairy"
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "station": {
+          "enum": [
+            "kitchen",
+            "campfire"
+          ]
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 950
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 90
+        },
+        "servings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/food-need"
+          },
+          "minItems": 1
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "home_food": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "rarity",
+        "savour",
+        "describe",
+        "station",
+        "difficulty",
+        "minutes",
+        "servings",
+        "ingredients",
+        "price",
+        "home_food"
+      ],
+      "additionalProperties": false
+    },
+    "drink": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "drink"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rarity": {
+          "enum": [
+            "poor",
+            "common",
+            "uncommon",
+            "rare",
+            "epic"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "soft",
+            "stimulant",
+            "ale",
+            "cider",
+            "wine",
+            "mead",
+            "spirit",
+            "draught"
+          ]
+        },
+        "strength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "heals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "station": {
+          "enum": [
+            "kitchen",
+            "still",
+            "cellar"
+          ]
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 950
+        },
+        "batch_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 14
+        },
+        "ages": {
+          "type": "boolean"
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/food-need"
+          },
+          "minItems": 1
+        },
+        "needs_cask": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "rarity",
+        "kind",
+        "strength",
+        "heals",
+        "describe",
+        "price",
+        "station",
+        "difficulty",
+        "batch_days",
+        "ages",
+        "ingredients",
+        "needs_cask"
+      ],
+      "additionalProperties": false
+    },
+    "feast-day": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "feast-day"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "day_of_year": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 364
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "served": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "day_of_year",
+        "describe",
+        "served"
+      ],
+      "additionalProperties": false
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "material"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "stock": {
+          "enum": [
+            "hide",
+            "metal",
+            "wood",
+            "fibre",
+            "bone"
+          ]
+        },
+        "worth": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "floor",
+        "stock",
+        "worth"
+      ],
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "key"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "rarity": {
+          "enum": [
+            "rare",
+            "epic"
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "$ref": "#/$defs/source"
+        },
+        "harvest": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "type": "string",
+                  "pattern": "^[a-z]+(?:-[a-z]+)*$"
+                },
+                "state": {
+                  "enum": [
+                    "intact",
+                    "broken",
+                    "severed"
+                  ]
+                }
+              },
+              "required": [
+                "part",
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "wanted_for": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(?:-[a-z]+)*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "rarity",
+        "describe",
+        "from",
+        "harvest",
+        "chance",
+        "wanted_for"
+      ],
+      "additionalProperties": false
+    },
+    "gear": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "gear"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "rarity": {
+          "enum": [
+            "rare",
+            "epic"
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weapon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/weapon"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "armor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/armor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "rarity",
+        "describe",
+        "weapon",
+        "armor"
+      ],
+      "additionalProperties": false
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "tool"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "rarity": {
+          "enum": [
+            "poor",
+            "common",
+            "uncommon",
+            "rare",
+            "epic"
+          ]
+        },
+        "kind": {
+          "const": "rod"
+        },
+        "grade_shift": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "opens": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(?:-[a-z]+)*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "rarity",
+        "kind",
+        "grade_shift",
+        "opens",
+        "describe"
+      ],
+      "additionalProperties": false
+    },
+    "furnishing": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "furnishing"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "bed",
+            "bedding",
+            "table",
+            "chairs",
+            "lamp",
+            "rug",
+            "shelf",
+            "stove",
+            "tub",
+            "curtains",
+            "chest",
+            "mantel-piece"
+          ]
+        },
+        "comfort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "kind",
+        "comfort",
+        "describe"
+      ],
+      "additionalProperties": false
+    },
+    "recipe": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "recipe"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "craft": {
+          "enum": [
+            "smithing",
+            "tailoring",
+            "carpentry",
+            "cooking",
+            "mixing"
+          ]
+        },
+        "station": {
+          "enum": [
+            "forge",
+            "bench",
+            "loom",
+            "curing-rack",
+            "kitchen",
+            "campfire",
+            "still",
+            "cellar"
+          ]
+        },
+        "tier": {
+          "enum": [
+            "poor",
+            "common",
+            "uncommon",
+            "rare",
+            "epic"
+          ]
+        },
+        "makes": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "makes_qty": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 950
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 600
+        },
+        "fuel": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fuel"
+          },
+          "minItems": 1
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/need"
+          },
+          "minItems": 0
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/need"
+          },
+          "minItems": 0
+        },
+        "book": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "craft",
+        "station",
+        "tier",
+        "makes",
+        "makes_qty",
+        "difficulty",
+        "minutes",
+        "fuel",
+        "parts",
+        "keys",
+        "book"
+      ],
+      "additionalProperties": false
+    },
+    "book": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "book"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "craft": {
+          "anyOf": [
+            {
+              "enum": [
+                "smithing",
+                "tailoring",
+                "carpentry",
+                "cooking",
+                "mixing"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "teaches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(?:-[a-z]+)*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "maxItems": 10
+        },
+        "min_proficiency": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 950
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "copies": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "title",
+        "floor",
+        "craft",
+        "describe",
+        "teaches",
+        "facts",
+        "min_proficiency",
+        "source",
+        "copies",
+        "price"
+      ],
+      "additionalProperties": false
+    },
+    "chest": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "chest"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "zone": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "searching_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1070
+        },
+        "loot": {
+          "$ref": "#/$defs/loot"
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "floor",
+        "zone",
+        "describe",
+        "searching_min",
+        "loot"
+      ],
+      "additionalProperties": false
+    },
+    "floor-life": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "floor-life"
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "weather": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "clear",
+                  "overcast",
+                  "rain",
+                  "fog",
+                  "snow",
+                  "wind",
+                  "heat"
+                ]
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "kind",
+              "weight"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 7
+        },
+        "weather_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scarce": {
+          "anyOf": [
+            {
+              "enum": [
+                "hide",
+                "metal",
+                "wood",
+                "fibre",
+                "bone"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tempering_keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(?:-[a-z]+)*$"
+          },
+          "minItems": 2,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "card",
+        "floor",
+        "weather",
+        "weather_note",
+        "scarce",
+        "tempering_keys"
+      ],
+      "additionalProperties": false
+    },
+    "town": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "town"
+        },
+        "zone": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "tavern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "house_dish": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "house_drink": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "bathhouse_fee": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "has_brewhouse": {
+          "type": "boolean"
+        },
+        "kitchen_fee": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "market_day": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grocer_lacks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(?:-[a-z]+)*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "card",
+        "zone",
+        "tavern",
+        "describe",
+        "house_dish",
+        "house_drink",
+        "bathhouse_fee",
+        "has_brewhouse",
+        "kitchen_fee",
+        "market_day",
+        "grocer_lacks"
+      ],
+      "additionalProperties": false
+    },
+    "dwelling": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "dwelling"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "zone": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "rung": {
+          "enum": [
+            "let-room",
+            "lease",
+            "deed"
+          ]
+        },
+        "rent_weekly": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "beds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "comfort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "bath",
+              "kitchen",
+              "larder",
+              "cellar",
+              "forge",
+              "bench",
+              "loom",
+              "still",
+              "curing-rack",
+              "garden",
+              "shopfront",
+              "dock",
+              "view",
+              "stable"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "furnish_slots": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drawback": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "zone",
+        "rung",
+        "rent_weekly",
+        "price",
+        "beds",
+        "comfort",
+        "features",
+        "furnish_slots",
+        "describe",
+        "drawback"
+      ],
+      "additionalProperties": false
+    },
+    "vista": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "vista"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "zone": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "describe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "best_at": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "zone",
+        "describe",
+        "best_at"
+      ],
+      "additionalProperties": false
+    },
+    "errand": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "errand"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "giver": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/need"
+          },
+          "minItems": 1
+        },
+        "reward": {
+          "$ref": "#/$defs/reward"
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "name",
+        "floor",
+        "giver",
+        "summary",
+        "needs",
+        "reward"
+      ],
+      "additionalProperties": false
+    },
+    "cast-member": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "const": "cast-member"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "tier": {
+          "enum": [
+            "core",
+            "extended"
+          ]
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "real_name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^[a-z]+(?:-[a-z]+)*$"
+        },
+        "budget": {
+          "enum": [
+            30,
+            40
+          ]
+        },
+        "temperament": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/temperament-pick"
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trait-pick"
+          },
+          "minItems": 0
+        },
+        "weapon": {
+          "enum": [
+            "curved-sword",
+            "greataxe",
+            "greatsword",
+            "halberd",
+            "hammer",
+            "hand-axe",
+            "katana",
+            "knife",
+            "mace",
+            "rapier",
+            "spear",
+            "staff",
+            "sword",
+            "unarmed",
+            "war-pick"
+          ]
+        },
+        "comfort_food": {
+          "type": "string",
+          "minLength": 1
+        },
+        "friends": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(?:-[a-z]+)*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "starts": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guessed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "card",
+        "id",
+        "tier",
+        "handle",
+        "real_name",
+        "age",
+        "background",
+        "budget",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts",
+        "guessed"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

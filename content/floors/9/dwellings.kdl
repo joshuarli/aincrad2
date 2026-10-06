@@ -1,0 +1,131 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 9 that can be lived in.
+
+dwelling "The Coal Stair Cot" {
+    location "Veld"
+    rung "let-room"
+    rent-weekly 344
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A cot fits under the stair beside the household's empty fuel baskets."
+    drawback "Coal dust follows every basket past the bedding, and the outer door admits the moor wind."
+}
+
+dwelling "The Hearth End Room" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 14603
+    beds 2
+    comfort 3
+    feature "kitchen"
+    furnish-slots 4
+    describe "The room shares a thick wall with the household hearth and stays warm after the kitchen fire is banked."
+    drawback "The warmth arrives with early chopping and pot sounds from the other side."
+}
+
+dwelling "The Bilberry Window" {
+    location "Veld"
+    rung "let-room"
+    rent-weekly 9449
+    beds 1
+    comfort 2
+    feature "view"
+    furnish-slots 3
+    describe "A narrow window looks over low berry ground sheltered by the village wall."
+    drawback "The view is low enough that wind-driven rain strikes the glass directly."
+}
+
+dwelling "The Deep Bath Room" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 19327
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A deep tub is enclosed by heavy shutters and a separate changing alcove beyond the wet floor."
+    drawback "The shutters must remain closed for warmth, leaving the room dependent on lamplight."
+}
+
+dwelling "The Weaver's Warm Loft" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 15891
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "The loom occupies a loft warmed by the chimney passing through its centre."
+    drawback "Only narrow cloth can pass between the chimney and the sloping roof."
+}
+
+dwelling "The Veld Pantry Room" {
+    location "Veld"
+    rung "let-room"
+    rent-weekly 7731
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A bed is tucked beside a cool pantry where jars can be stored without taking floor space."
+    drawback "The pantry door is part of the household's daily route and cannot be kept locked all day."
+}
+
+dwelling "The Old Road Clerk's Room" {
+    location "Karn"
+    rung "let-room"
+    rent-weekly 12026
+    beds 1
+    comfort 3
+    feature "bench"
+    furnish-slots 3
+    describe "A stout writing bench faces the road gate through a high slit window."
+    drawback "The gate watch calls arrivals at night, carrying every name into the room."
+}
+
+dwelling "The Square Rivet Smithy" {
+    location "Karn"
+    rung "lease"
+    rent-weekly 75162
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "The forge chimney also warms a little drying room where gloves and work aprons can hang."
+    drawback "Fuel deliveries consume much of the narrow forecourt and must be carried through the shop."
+}
+
+dwelling "The Oat Cellar House" {
+    location "Veld"
+    rung "lease"
+    rent-weekly 64425
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "A low kitchen sits above a stone cellar that keeps grain dry beneath the windward roof."
+    drawback "The low beams force taller tenants to stoop whenever they bring stores downstairs."
+}
+
+dwelling "The Sheltered Wall House" {
+    location "Karn"
+    rung "deed"
+    price 4810363
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "loom"
+    feature "garden"
+    feature "view"
+    furnish-slots 8
+    describe "A long house faces inward across its garden, using the old town wall as a windbreak."
+    drawback "The wall that provides shelter also steals the winter afternoon sun."
+}

@@ -33,9 +33,19 @@ whitespace is not the sender's.
 
 `floor-02` to `floor-10` (each floor's materials, keys, fish, waters, ingredients,
 dishes, drinks, towns, made gear, tools, recipes, books, chests, dwellings, vistas and
-errands). They were never written. The request that now stands in
-`docs/content/ENRICHMENT-PROMPT.md` asks for them again, amended by what is listed
-under "What to know before using it", and its answer will be a pack of its own.
+errands). They were never written for this pack. A second answer to the same request
+brought them: card pack 03, whose corrected floors 2 to 10 are in the tree beside
+this pack's floor 1 (`content/cards/pack-03/README.md`). The two directories are one
+life pack and are checked and imported together; importing this one by itself takes
+the upper floors' files out of the tree:
+
+```
+a2-cards import-cards content/cards/pack-02 content/cards/pack-03/corrected --into content
+```
+
+The request that now stands in `docs/content/ENRICHMENT-PROMPT.md` asks for the floors
+again, amended by what is listed under "What to know before using it", and its answer
+will be a pack of its own.
 
 ## How it was checked
 
@@ -55,10 +65,12 @@ tables and the weather add to 1000; every cast sheet adds up to its budget exact
 and no descriptive text is within 0.72 of another, each compared against every other
 in the pack.
 
-It reports no problem. Twenty-two places where the cards leave the request are
+It reports no problem. Twenty places where the cards leave the request are
 allowances in the checker, each for one problem by its exact words and with its
 reason; the command prints them as `allowed:`. All of them are listed under "What to
-know before using it".
+know before using it". Two more were allowances until the floors above arrived and
+are now rules for every floor: one let room a floor is nearly free, and a floor may
+hold furnishing cards.
 
 The writing is specific. No card's description would be true of another card.
 
@@ -299,8 +311,9 @@ backgrounds, pastimes, furnishings, parts, library, calendar) and `content/larde
 - **Made gear** is a world item, its battle equipment and its name. A weapon's attack
   is 14 and 8 more for each point of the card's power, and it tempers two steps for
   each point and two more. In a fight it starts from the dearest weapon of its type a
-  shop of the tree sells (the plain weapon of the type where none does) and has two
-  points of power more for each point of the card's above a shop weapon's; a main-hand weapon whose family can parry is able to. Armor
+  shop of its floor sells, or of the nearest floor below that sells one (the plain
+  weapon of the type where none does), and has two points of power more for each point
+  of the card's above that weapon's own; a main-hand weapon whose family can parry is able to. Armor
   follows the rules every imported armor does.
 - **Towns become shops.** Each town's tavern is a vendor (`<zone>-tavern`) selling the
   dishes and drinks of no floor that have a price, but for draughts and for what a

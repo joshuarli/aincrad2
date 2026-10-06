@@ -1,0 +1,4754 @@
+{
+  "part": "shared-rules",
+  "cards": [
+    {
+      "card": "scale",
+      "id": "skill-proficiency",
+      "quantity": "practical proficiency in a skill",
+      "describe": "A beginner follows the book; a master can tell from the sound where the work is going wrong.",
+      "below": "Untrained",
+      "rungs": [
+        {
+          "at": 100,
+          "rank": "I",
+          "word": "Novice"
+        },
+        {
+          "at": 250,
+          "rank": "II",
+          "word": "Journeyman"
+        },
+        {
+          "at": 450,
+          "rank": "III",
+          "word": "Adept"
+        },
+        {
+          "at": 650,
+          "rank": "IV",
+          "word": "Expert"
+        },
+        {
+          "at": 850,
+          "rank": "V",
+          "word": "Master"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "belief-confidence",
+      "quantity": "certainty that a belief is true",
+      "describe": "A rumour becomes something a person will stake a journey on, whether or not it deserves that trust.",
+      "below": "unformed",
+      "rungs": [
+        {
+          "at": 100,
+          "rank": null,
+          "word": "doubtful"
+        },
+        {
+          "at": 300,
+          "rank": null,
+          "word": "plausible"
+        },
+        {
+          "at": 500,
+          "rank": null,
+          "word": "likely"
+        },
+        {
+          "at": 750,
+          "rank": null,
+          "word": "convinced"
+        },
+        {
+          "at": 950,
+          "rank": null,
+          "word": "certain"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "belief-age",
+      "quantity": "days since a belief was last checked",
+      "describe": "The date belongs to the evidence, not to the last time someone repeated the story.",
+      "below": "today",
+      "rungs": [
+        {
+          "at": 1,
+          "rank": null,
+          "word": "yesterday"
+        },
+        {
+          "at": 3,
+          "rank": null,
+          "word": "recent"
+        },
+        {
+          "at": 7,
+          "rank": null,
+          "word": "a week old"
+        },
+        {
+          "at": 21,
+          "rank": null,
+          "word": "aging"
+        },
+        {
+          "at": 60,
+          "rank": null,
+          "word": "old"
+        },
+        {
+          "at": 180,
+          "rank": null,
+          "word": "long untested"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "warmth",
+      "quantity": "affection for another person",
+      "describe": "Recognising a familiar footstep and being glad of it need not mean agreeing with its owner.",
+      "below": "unacquainted",
+      "rungs": [
+        {
+          "at": 100,
+          "rank": null,
+          "word": "familiar"
+        },
+        {
+          "at": 300,
+          "rank": null,
+          "word": "friendly"
+        },
+        {
+          "at": 500,
+          "rank": null,
+          "word": "fond"
+        },
+        {
+          "at": 750,
+          "rank": null,
+          "word": "close"
+        },
+        {
+          "at": 950,
+          "rank": null,
+          "word": "dear"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "trust",
+      "quantity": "willingness to rely on another person",
+      "describe": "Lending a pot, lending a key, and putting your back within reach of a sword are different degrees of reliance.",
+      "below": "guarded",
+      "rungs": [
+        {
+          "at": 100,
+          "rank": null,
+          "word": "cautious"
+        },
+        {
+          "at": 300,
+          "rank": null,
+          "word": "willing"
+        },
+        {
+          "at": 500,
+          "rank": null,
+          "word": "reliable"
+        },
+        {
+          "at": 750,
+          "rank": null,
+          "word": "trusted"
+        },
+        {
+          "at": 950,
+          "rank": null,
+          "word": "unreserved"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "respect",
+      "quantity": "regard for another person's judgement",
+      "describe": "An enemy may be listened to more carefully than a friend who has never kept a promise.",
+      "below": "untried",
+      "rungs": [
+        {
+          "at": 100,
+          "rank": null,
+          "word": "noticed"
+        },
+        {
+          "at": 300,
+          "rank": null,
+          "word": "capable"
+        },
+        {
+          "at": 500,
+          "rank": null,
+          "word": "respected"
+        },
+        {
+          "at": 750,
+          "rank": null,
+          "word": "admired"
+        },
+        {
+          "at": 950,
+          "rank": null,
+          "word": "looked up to"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "stress",
+      "quantity": "accumulated fear and strain",
+      "describe": "A debt can remain in the shoulders after the creditor has left the room.",
+      "below": "calm",
+      "rungs": [
+        {
+          "at": 150,
+          "rank": null,
+          "word": "uneasy"
+        },
+        {
+          "at": 350,
+          "rank": null,
+          "word": "strained"
+        },
+        {
+          "at": 550,
+          "rank": null,
+          "word": "shaken"
+        },
+        {
+          "at": 750,
+          "rank": null,
+          "word": "overwhelmed"
+        },
+        {
+          "at": 950,
+          "rank": null,
+          "word": "at breaking point"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "health-between-fights",
+      "quantity": "current health as a fraction of full health",
+      "describe": "This is how well the body has recovered, not whether the person feels brave enough to leave the inn.",
+      "below": "at death's door",
+      "rungs": [
+        {
+          "at": 1,
+          "rank": null,
+          "word": "failing"
+        },
+        {
+          "at": 200,
+          "rank": null,
+          "word": "badly hurt"
+        },
+        {
+          "at": 450,
+          "rank": null,
+          "word": "hurt"
+        },
+        {
+          "at": 750,
+          "rank": null,
+          "word": "recovering"
+        },
+        {
+          "at": 1000,
+          "rank": null,
+          "word": "whole"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "fatigue",
+      "quantity": "weariness carried into the next hour",
+      "describe": "The same staircase becomes a different climb after a sleepless night.",
+      "below": "fresh",
+      "rungs": [
+        {
+          "at": 150,
+          "rank": null,
+          "word": "used"
+        },
+        {
+          "at": 350,
+          "rank": null,
+          "word": "tired"
+        },
+        {
+          "at": 550,
+          "rank": null,
+          "word": "weary"
+        },
+        {
+          "at": 750,
+          "rank": null,
+          "word": "spent"
+        },
+        {
+          "at": 950,
+          "rank": null,
+          "word": "exhausted"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "chance-of-success",
+      "quantity": "estimated chance out of a thousand",
+      "describe": "A prediction is a reason to prepare, never a promise that the attempt is safe.",
+      "below": "negligible",
+      "rungs": [
+        {
+          "at": 100,
+          "rank": null,
+          "word": "unlikely"
+        },
+        {
+          "at": 300,
+          "rank": null,
+          "word": "difficult"
+        },
+        {
+          "at": 500,
+          "rank": null,
+          "word": "uncertain"
+        },
+        {
+          "at": 700,
+          "rank": null,
+          "word": "promising"
+        },
+        {
+          "at": 900,
+          "rank": null,
+          "word": "very likely"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "home-comfort",
+      "quantity": "the comfort rating of a home",
+      "describe": "A dry bed is the first luxury; enough room to invite someone in is another.",
+      "below": "unsheltered",
+      "rungs": [
+        {
+          "at": 1,
+          "rank": null,
+          "word": "bare"
+        },
+        {
+          "at": 2,
+          "rank": null,
+          "word": "serviceable"
+        },
+        {
+          "at": 3,
+          "rank": null,
+          "word": "comfortable"
+        },
+        {
+          "at": 4,
+          "rank": null,
+          "word": "welcoming"
+        },
+        {
+          "at": 5,
+          "rank": null,
+          "word": "deeply restful"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "habit-strength",
+      "quantity": "attachment to a repeated indulgence",
+      "describe": "What began as an occasional stop becomes the place a person finds themselves walking toward.",
+      "below": "unaccustomed",
+      "rungs": [
+        {
+          "at": 100,
+          "rank": null,
+          "word": "occasional"
+        },
+        {
+          "at": 250,
+          "rank": null,
+          "word": "regular"
+        },
+        {
+          "at": 450,
+          "rank": null,
+          "word": "accustomed"
+        },
+        {
+          "at": 650,
+          "rank": null,
+          "word": "reliant"
+        },
+        {
+          "at": 850,
+          "rank": null,
+          "word": "entrenched"
+        }
+      ]
+    },
+    {
+      "card": "scale",
+      "id": "armor-protection",
+      "quantity": "resistance of armor to a particular harm",
+      "describe": "A coat may turn an edge yet do little against the weight behind a hammer.",
+      "below": "bare",
+      "rungs": [
+        {
+          "at": 1,
+          "rank": null,
+          "word": "slight"
+        },
+        {
+          "at": 3,
+          "rank": null,
+          "word": "light"
+        },
+        {
+          "at": 5,
+          "rank": null,
+          "word": "sound"
+        },
+        {
+          "at": 8,
+          "rank": null,
+          "word": "heavy"
+        },
+        {
+          "at": 11,
+          "rank": null,
+          "word": "exceptional"
+        }
+      ]
+    },
+    {
+      "card": "condition",
+      "id": "well-fed",
+      "name": "Well fed",
+      "slot": "meal",
+      "describe": "There is enough in the stomach to think beyond the next mouthful.",
+      "lasts_minutes": 600,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": -25,
+          "per_level": true
+        },
+        {
+          "stat": "mending-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": null,
+      "then": "peckish"
+    },
+    {
+      "card": "condition",
+      "id": "peckish",
+      "name": "Peckish",
+      "slot": "meal",
+      "describe": "The smell from a cookshop has begun to interrupt other thoughts.",
+      "lasts_minutes": 180,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": "hungry"
+    },
+    {
+      "card": "condition",
+      "id": "hungry",
+      "name": "Hungry",
+      "slot": "meal",
+      "describe": "An empty belly makes a small setback feel like the last thing a person can bear.",
+      "lasts_minutes": 1440,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": false
+        },
+        {
+          "stat": "stress-gain:unfed",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "The effort of holding a guard becomes harder to sustain.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "savour-fish",
+      "name": "Clear senses",
+      "slot": null,
+      "describe": "The clean finish of a fish meal leaves the eyes attending to small movements.",
+      "lasts_minutes": 600,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": "Feints are easier to notice before the weapon reaches them.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "savour-red-meat",
+      "name": "Meat strength",
+      "slot": null,
+      "describe": "A substantial meat meal leaves a reserve for work that cannot be put down halfway.",
+      "lasts_minutes": 600,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "endurance",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": "They have more endurance for a prolonged exchange.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "savour-greens",
+      "name": "Gentle nourishment",
+      "slot": null,
+      "describe": "Warm broth and greens sit lightly while bruises and cuts knit.",
+      "lasts_minutes": 600,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "mending-rate",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "savour-sweet",
+      "name": "Sweetened mood",
+      "slot": null,
+      "describe": "For a moment the last spoonful is more present than the worry waiting outside.",
+      "lasts_minutes": 600,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "savour-grain",
+      "name": "Lasting meal",
+      "slot": null,
+      "describe": "Bread or rice supplies the unremarkable steadiness that gets a long errand finished.",
+      "lasts_minutes": 600,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": -35,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "savour-dairy",
+      "name": "Settled nerves",
+      "slot": null,
+      "describe": "The mild fullness of milk or cream takes the edge off a startle.",
+      "lasts_minutes": 600,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "stress-gain",
+          "kind": "scale",
+          "amount": -25,
+          "per_level": true
+        },
+        {
+          "stat": "will",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": "A sudden rush is less likely to scatter their attention.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "alert",
+      "name": "Alert",
+      "slot": "stimulant",
+      "describe": "Sleep has retreated from the edges of sight after a single strong cup.",
+      "lasts_minutes": 240,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": false
+        },
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "They notice an opening sooner, but the cup has not repaid any lost sleep.",
+      "then": "caffeine-low"
+    },
+    {
+      "card": "condition",
+      "id": "jittery",
+      "name": "Jittery",
+      "slot": "stimulant",
+      "describe": "A second cup has made the fingers quicker than the care needed to guide them.",
+      "lasts_minutes": 180,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        },
+        {
+          "stat": "yield:smithing",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": false
+        },
+        {
+          "stat": "yield:tailoring",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "Fine corrections of the sword hand become unreliable.",
+      "then": "caffeine-low"
+    },
+    {
+      "card": "condition",
+      "id": "tipsy",
+      "name": "Tipsy",
+      "slot": "drink",
+      "describe": "Conversation comes without rehearsing each answer first.",
+      "lasts_minutes": 180,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "stress-gain",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": false
+        },
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "They are slower to read an opponent despite feeling less afraid.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "drunk",
+      "name": "Drunk",
+      "slot": "drink",
+      "describe": "Distances look manageable and private thoughts begin to sound worth announcing.",
+      "lasts_minutes": 240,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": false
+        },
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": false
+        },
+        {
+          "stat": "will",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        },
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "Their footing and judgement are impaired even when they insist otherwise.",
+      "then": "hungover"
+    },
+    {
+      "card": "condition",
+      "id": "hungover",
+      "name": "Hungover",
+      "slot": "drink",
+      "describe": "The room is too bright, the mouth is dry, and yesterday's promises are coming back one at a time.",
+      "lasts_minutes": 480,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": false
+        },
+        {
+          "stat": "stress-gain",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        },
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "A loud impact makes it harder to keep watching the next blow.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "craving",
+      "name": "Craving",
+      "slot": null,
+      "describe": "The expected drink is absent and every delay begins to feel like an obstruction.",
+      "lasts_minutes": 360,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "stress-gain:craving",
+          "kind": "scale",
+          "amount": 60,
+          "per_level": false
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        },
+        {
+          "stat": "will",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "Part of their attention remains on getting back to the tavern.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "grieving",
+      "name": "Grieving",
+      "slot": "mood",
+      "describe": "They turn to tell someone a small thing and remember why they cannot.",
+      "lasts_minutes": 1440,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "stress-gain:friend-died",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": false
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "homesick",
+      "name": "Homesick",
+      "slot": "mood",
+      "describe": "A familiar smell has made the distance to home suddenly exact.",
+      "lasts_minutes": 720,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "stress-gain:homesick",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": false
+        },
+        {
+          "stat": "comfort-need",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "in-good-spirits",
+      "name": "In good spirits",
+      "slot": "mood",
+      "describe": "A conversation has ended well enough that they are still answering it under their breath.",
+      "lasts_minutes": 360,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "worn-down",
+      "name": "Worn down",
+      "slot": null,
+      "describe": "There is no single hurt to point to, only the feeling that everything now takes persuading.",
+      "lasts_minutes": 720,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": false
+        },
+        {
+          "stat": "will",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "Another setback costs more resolve than it would after proper rest.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "broken-nerve",
+      "name": "Broken nerve",
+      "slot": "mood",
+      "describe": "The body tries to leave before a reason for staying can be formed.",
+      "lasts_minutes": 360,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "shaken-at",
+          "kind": "scale",
+          "amount": -50,
+          "per_level": false
+        },
+        {
+          "stat": "stress-gain:fear",
+          "kind": "scale",
+          "amount": 60,
+          "per_level": false
+        },
+        {
+          "stat": "will",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "A renewed threat can undo a guard they had just managed to recover.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "clean-and-rested",
+      "name": "Clean and rested",
+      "slot": null,
+      "describe": "Hot water has loosened the strap marks and taken the grit from behind the knees.",
+      "lasts_minutes": 480,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "slept-well",
+      "name": "Slept well",
+      "slot": "sleep",
+      "describe": "They remember shutting their eyes and then the light at the curtain, with nothing troublesome between.",
+      "lasts_minutes": 720,
+      "graded": true,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": -25,
+          "per_level": true
+        },
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "slept-badly",
+      "name": "Slept badly",
+      "slot": "sleep",
+      "describe": "Every footstep in the passage found its way into the night.",
+      "lasts_minutes": 480,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        },
+        {
+          "stat": "stress-gain",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "slept-rough",
+      "name": "Slept rough",
+      "slot": "sleep",
+      "describe": "One hip aches from the ground and the damp side of the blanket never quite warmed.",
+      "lasts_minutes": 720,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": false
+        },
+        {
+          "stat": "stress-gain:slept-rough",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "food-poisoned",
+      "name": "Food poisoned",
+      "slot": null,
+      "describe": "Stomach cramps keep interrupting the short stretches in which they think they can stand.",
+      "lasts_minutes": 720,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "mending-rate",
+          "kind": "scale",
+          "amount": -50,
+          "per_level": false
+        },
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 60,
+          "per_level": false
+        },
+        {
+          "stat": "endurance",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "A sudden cramp can make holding position impossible.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "caffeine-low",
+      "name": "Dull after coffee",
+      "slot": "stimulant",
+      "describe": "The borrowed sharpness has gone, leaving the quiet work disproportionately difficult.",
+      "lasts_minutes": 180,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "speed:smithing",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": false
+        },
+        {
+          "stat": "speed:tailoring",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": false
+        },
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "restless",
+      "name": "Restless",
+      "slot": "mood",
+      "describe": "With no dice on the table, the fingers keep searching for something to roll.",
+      "lasts_minutes": 240,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "stress-gain:craving",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "chilled",
+      "name": "Chilled",
+      "slot": null,
+      "describe": "Wet cloth has begun taking more warmth than walking can put back.",
+      "lasts_minutes": 180,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "Cold fingers do not close promptly around a shifted grip.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "overheated",
+      "name": "Overheated",
+      "slot": null,
+      "describe": "The shade looks far away and even an open collar feels close.",
+      "lasts_minutes": 120,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": false
+        },
+        {
+          "stat": "endurance",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": "Repeated rushes exhaust them unusually quickly.",
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "quietly-absorbed",
+      "name": "Quietly absorbed",
+      "slot": "mood",
+      "describe": "For an hour the page or the piece of wood has been enough to occupy both hands and thought.",
+      "lasts_minutes": 180,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "condition",
+      "id": "companionable",
+      "name": "Companionable",
+      "slot": "mood",
+      "describe": "They can sit beside someone without feeling obliged to fill the silence.",
+      "lasts_minutes": 240,
+      "graded": false,
+      "modifiers": [
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        },
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": false
+        }
+      ],
+      "in_a_fight": null,
+      "then": null
+    },
+    {
+      "card": "habit",
+      "id": "alcohol",
+      "name": "Alcohol",
+      "describe": "The evening cup becomes an expected part of getting through an evening.",
+      "gain_per_use": 40,
+      "fade_per_day": 10,
+      "tolerance_at": 250,
+      "dependence_at": 600,
+      "without": "craving",
+      "dry_days_to_clear": 21
+    },
+    {
+      "card": "habit",
+      "id": "caffeine",
+      "name": "Caffeine",
+      "describe": "Morning begins to be measured from the first cup rather than from waking.",
+      "gain_per_use": 30,
+      "fade_per_day": 15,
+      "tolerance_at": 200,
+      "dependence_at": 450,
+      "without": "caffeine-low",
+      "dry_days_to_clear": 7
+    },
+    {
+      "card": "habit",
+      "id": "dice",
+      "name": "Dice",
+      "describe": "A near win survives in the mind longer than the money that paid for it.",
+      "gain_per_use": 25,
+      "fade_per_day": 20,
+      "tolerance_at": 300,
+      "dependence_at": 650,
+      "without": "restless",
+      "dry_days_to_clear": 14
+    },
+    {
+      "card": "trait",
+      "id": "boldness",
+      "family": "temperament",
+      "name": "boldness",
+      "low": [
+        "Timid",
+        "Timid",
+        "Timid",
+        "Timid",
+        "Timid"
+      ],
+      "levels": [
+        "Brave",
+        "Brave",
+        "Brave",
+        "Brave",
+        "Brave"
+      ],
+      "weight": 0,
+      "describe": "A shout ahead makes one person look for shelter and another move toward whoever shouted.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:fear",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "ambition",
+      "family": "temperament",
+      "name": "ambition",
+      "low": [
+        "Content",
+        "Content",
+        "Content",
+        "Content",
+        "Content"
+      ],
+      "levels": [
+        "Driven",
+        "Driven",
+        "Driven",
+        "Driven",
+        "Driven"
+      ],
+      "weight": 0,
+      "describe": "One can finish a good day without gaining anything; the other keeps counting the distance still to go.",
+      "modifiers": [
+        {
+          "stat": "xp-gain",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "curiosity",
+      "family": "temperament",
+      "name": "curiosity",
+      "low": [
+        "Settled",
+        "Settled",
+        "Settled",
+        "Settled",
+        "Settled"
+      ],
+      "levels": [
+        "Curious",
+        "Curious",
+        "Curious",
+        "Curious",
+        "Curious"
+      ],
+      "weight": 0,
+      "describe": "The familiar road reassures one traveller while its unopened side gate troubles the other.",
+      "modifiers": [
+        {
+          "stat": "reach:searching",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "sociability",
+      "family": "temperament",
+      "name": "sociability",
+      "low": [
+        "Solitary",
+        "Solitary",
+        "Solitary",
+        "Solitary",
+        "Solitary"
+      ],
+      "levels": [
+        "Gregarious",
+        "Gregarious",
+        "Gregarious",
+        "Gregarious",
+        "Gregarious"
+      ],
+      "weight": 0,
+      "describe": "A crowded table either restores the energy spent outside or uses up what little remains.",
+      "modifiers": [
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:eating-together",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "steadiness",
+      "family": "temperament",
+      "name": "steadiness",
+      "low": [
+        "Fickle",
+        "Fickle",
+        "Fickle",
+        "Fickle",
+        "Fickle"
+      ],
+      "levels": [
+        "Steadfast",
+        "Steadfast",
+        "Steadfast",
+        "Steadfast",
+        "Steadfast"
+      ],
+      "weight": 0,
+      "describe": "An old promise may feel like yesterday's passing idea or like a task still waiting on the bench.",
+      "modifiers": [
+        {
+          "stat": "will",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "possessiveness",
+      "family": "temperament",
+      "name": "possessiveness",
+      "low": [
+        "Open-handed",
+        "Open-handed",
+        "Open-handed",
+        "Open-handed",
+        "Open-handed"
+      ],
+      "levels": [
+        "Grasping",
+        "Grasping",
+        "Grasping",
+        "Grasping",
+        "Grasping"
+      ],
+      "weight": 0,
+      "describe": "When the party divides its last loaf, their first thought is either who needs it or what share is theirs.",
+      "modifiers": [
+        {
+          "stat": "haggle",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "homesickness",
+      "family": "temperament",
+      "name": "homesickness",
+      "low": [
+        "At Home Here",
+        "At Home Here",
+        "At Home Here",
+        "At Home Here",
+        "At Home Here"
+      ],
+      "levels": [
+        "Longing",
+        "Longing",
+        "Longing",
+        "Longing",
+        "Longing"
+      ],
+      "weight": 0,
+      "describe": "One begins choosing curtains while the other cannot stop imagining the room beyond the hospital bed.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:homesick",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "strong",
+      "family": "gift",
+      "name": "Strong",
+      "low": null,
+      "levels": [
+        "Strong",
+        "Strong",
+        "Strong",
+        "Strong",
+        "Strong"
+      ],
+      "weight": 3,
+      "describe": "They take the heavy end of a load without turning the offer into a display.",
+      "modifiers": [
+        {
+          "stat": "might",
+          "kind": "flat",
+          "amount": 2,
+          "per_level": true
+        },
+        {
+          "stat": "carry",
+          "kind": "flat",
+          "amount": 2,
+          "per_level": true
+        }
+      ],
+      "opposite": "frail",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "light-footed",
+      "family": "gift",
+      "name": "Light-footed",
+      "low": null,
+      "levels": [
+        "Light-footed",
+        "Light-footed",
+        "Light-footed",
+        "Light-footed",
+        "Light-footed"
+      ],
+      "weight": 3,
+      "describe": "A loose board shifts under their heel and the next step is already on a sound one.",
+      "modifiers": [
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": 2,
+          "per_level": true
+        }
+      ],
+      "opposite": "clumsy",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "keen-eyed",
+      "family": "gift",
+      "name": "Keen-eyed",
+      "low": null,
+      "levels": [
+        "Keen-eyed",
+        "Keen-eyed",
+        "Keen-eyed",
+        "Keen-eyed",
+        "Keen-eyed"
+      ],
+      "weight": 3,
+      "describe": "They notice the second set of tracks before the party has finished admiring the first.",
+      "modifiers": [
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": 2,
+          "per_level": true
+        }
+      ],
+      "opposite": "dim-sighted",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "iron-will",
+      "family": "gift",
+      "name": "Iron will",
+      "low": null,
+      "levels": [
+        "Iron will",
+        "Iron will",
+        "Iron will",
+        "Iron will",
+        "Iron will"
+      ],
+      "weight": 3,
+      "describe": "Their voice stays usable when everyone else is trying not to hear their own breathing.",
+      "modifiers": [
+        {
+          "stat": "will",
+          "kind": "flat",
+          "amount": 2,
+          "per_level": true
+        },
+        {
+          "stat": "shaken-at",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": "thin-skinned",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "hardy",
+      "family": "gift",
+      "name": "Hardy",
+      "low": null,
+      "levels": [
+        "Hardy",
+        "Hardy",
+        "Hardy",
+        "Hardy",
+        "Hardy"
+      ],
+      "weight": 3,
+      "describe": "They can carry their share through the last unpleasant hour without borrowing strength from tomorrow.",
+      "modifiers": [
+        {
+          "stat": "endurance",
+          "kind": "flat",
+          "amount": 2,
+          "per_level": true
+        },
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "quick-healer",
+      "family": "gift",
+      "name": "Quick healer",
+      "low": null,
+      "levels": [
+        "Quick healer",
+        "Quick healer",
+        "Quick healer",
+        "Quick healer",
+        "Quick healer"
+      ],
+      "weight": 3,
+      "describe": "The bruise that made yesterday awkward is already changing colour by breakfast.",
+      "modifiers": [
+        {
+          "stat": "mending-rate",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "hp-recovery",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": "slow-healer",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "steady-hands",
+      "family": "gift",
+      "name": "Steady hands",
+      "low": null,
+      "levels": [
+        "Steady hands",
+        "Steady hands",
+        "Steady hands",
+        "Steady hands",
+        "Steady hands"
+      ],
+      "weight": 2,
+      "describe": "A seam remains straight even after the conversation around the workbench becomes heated.",
+      "modifiers": [
+        {
+          "stat": "yield:smithing",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "yield:tailoring",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        }
+      ],
+      "opposite": "unsteady-hands",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "quick-study",
+      "family": "gift",
+      "name": "Quick study",
+      "low": null,
+      "levels": [
+        "Quick study",
+        "Quick study",
+        "Quick study",
+        "Quick study",
+        "Quick study"
+      ],
+      "weight": 2,
+      "describe": "One failed attempt is usually enough to show them which part of the instructions they misunderstood.",
+      "modifiers": [
+        {
+          "stat": "xp-gain",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        }
+      ],
+      "opposite": "slow-study",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "long-memory",
+      "family": "gift",
+      "name": "Long memory",
+      "low": null,
+      "levels": [
+        "Long memory",
+        "Long memory",
+        "Long memory",
+        "Long memory",
+        "Long memory"
+      ],
+      "weight": 2,
+      "describe": "They remember who supplied a claim and the small qualification everyone else dropped from it.",
+      "modifiers": [
+        {
+          "stat": "belief-capacity",
+          "kind": "flat",
+          "amount": 2,
+          "per_level": true
+        }
+      ],
+      "opposite": "forgetful",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "soft-spoken",
+      "family": "gift",
+      "name": "Soft-spoken",
+      "low": null,
+      "levels": [
+        "Soft-spoken",
+        "Soft-spoken",
+        "Soft-spoken",
+        "Soft-spoken",
+        "Soft-spoken"
+      ],
+      "weight": 1,
+      "describe": "They can correct a mistake without making its owner feel cornered.",
+      "modifiers": [
+        {
+          "stat": "persuasion",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        }
+      ],
+      "opposite": "blunt-spoken",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "shrewd-trader",
+      "family": "gift",
+      "name": "Shrewd trader",
+      "low": null,
+      "levels": [
+        "Shrewd trader",
+        "Shrewd trader",
+        "Shrewd trader",
+        "Shrewd trader",
+        "Shrewd trader"
+      ],
+      "weight": 1,
+      "describe": "Before naming a price they have usually noticed what the other person needs to buy next.",
+      "modifiers": [
+        {
+          "stat": "haggle",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        }
+      ],
+      "opposite": "credulous",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "sound-sleeper",
+      "family": "gift",
+      "name": "Sound sleeper",
+      "low": null,
+      "levels": [
+        "Sound sleeper",
+        "Sound sleeper",
+        "Sound sleeper",
+        "Sound sleeper",
+        "Sound sleeper"
+      ],
+      "weight": 1,
+      "describe": "The late arrival can set down a pack beside their bed without ending the night.",
+      "modifiers": [
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        }
+      ],
+      "opposite": "light-sleeper",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "patient",
+      "family": "gift",
+      "name": "Patient",
+      "low": null,
+      "levels": [
+        "Patient",
+        "Patient",
+        "Patient",
+        "Patient",
+        "Patient"
+      ],
+      "weight": 1,
+      "describe": "They can wait for glue to set or for an embarrassed friend to finish speaking without hurrying either.",
+      "modifiers": [
+        {
+          "stat": "stress-gain",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:fishing",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        }
+      ],
+      "opposite": "impatient",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "good-listener",
+      "family": "gift",
+      "name": "Good listener",
+      "low": null,
+      "levels": [
+        "Good listener",
+        "Good listener",
+        "Good listener",
+        "Good listener",
+        "Good listener"
+      ],
+      "weight": 1,
+      "describe": "They leave enough room after an answer for the thing the speaker meant to say.",
+      "modifiers": [
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "persuasion",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "good-host",
+      "family": "gift",
+      "name": "Good host",
+      "low": null,
+      "levels": [
+        "Good host",
+        "Good host",
+        "Good host",
+        "Good host",
+        "Good host"
+      ],
+      "weight": 1,
+      "describe": "They remember which guest needs the chair nearest the hearth and which one needs an excuse to leave early.",
+      "modifiers": [
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:eating-together",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "sturdy-stomach",
+      "family": "gift",
+      "name": "Sturdy stomach",
+      "low": null,
+      "levels": [
+        "Sturdy stomach",
+        "Sturdy stomach",
+        "Sturdy stomach",
+        "Sturdy stomach",
+        "Sturdy stomach"
+      ],
+      "weight": 3,
+      "describe": "Unfamiliar meals rarely stop them from finishing the walk back to a bed.",
+      "modifiers": [
+        {
+          "stat": "mending-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "frail",
+      "family": "flaw",
+      "name": "Frail",
+      "low": null,
+      "levels": [
+        "Frail",
+        "Frail",
+        "Frail",
+        "Frail",
+        "Frail"
+      ],
+      "weight": -3,
+      "describe": "They plan the return load before agreeing to carry anything on the outward journey.",
+      "modifiers": [
+        {
+          "stat": "might",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": true
+        },
+        {
+          "stat": "carry",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": true
+        }
+      ],
+      "opposite": "strong",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "clumsy",
+      "family": "flaw",
+      "name": "Clumsy",
+      "low": null,
+      "levels": [
+        "Clumsy",
+        "Clumsy",
+        "Clumsy",
+        "Clumsy",
+        "Clumsy"
+      ],
+      "weight": -3,
+      "describe": "A narrow passage requires attention that other people can afford to spend talking.",
+      "modifiers": [
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": true
+        }
+      ],
+      "opposite": "light-footed",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "dim-sighted",
+      "family": "flaw",
+      "name": "Dim-sighted",
+      "low": null,
+      "levels": [
+        "Dim-sighted",
+        "Dim-sighted",
+        "Dim-sighted",
+        "Dim-sighted",
+        "Dim-sighted"
+      ],
+      "weight": -3,
+      "describe": "At a distance a raised hand and a raised weapon take too long to become different shapes.",
+      "modifiers": [
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": true
+        }
+      ],
+      "opposite": "keen-eyed",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "thin-skinned",
+      "family": "flaw",
+      "name": "Thin-skinned",
+      "low": null,
+      "levels": [
+        "Thin-skinned",
+        "Thin-skinned",
+        "Thin-skinned",
+        "Thin-skinned",
+        "Thin-skinned"
+      ],
+      "weight": -2,
+      "describe": "A careless remark keeps arriving again long after its speaker has forgotten making it.",
+      "modifiers": [
+        {
+          "stat": "stress-gain",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "shaken-at",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        }
+      ],
+      "opposite": "iron-will",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "slow-healer",
+      "family": "flaw",
+      "name": "Slow healer",
+      "low": null,
+      "levels": [
+        "Slow healer",
+        "Slow healer",
+        "Slow healer",
+        "Slow healer",
+        "Slow healer"
+      ],
+      "weight": -3,
+      "describe": "Friends have to ask whether the same bandage is covering a new injury or the old one.",
+      "modifiers": [
+        {
+          "stat": "mending-rate",
+          "kind": "scale",
+          "amount": -40,
+          "per_level": true
+        }
+      ],
+      "opposite": "quick-healer",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "unsteady-hands",
+      "family": "flaw",
+      "name": "Unsteady hands",
+      "low": null,
+      "levels": [
+        "Unsteady hands",
+        "Unsteady hands",
+        "Unsteady hands",
+        "Unsteady hands",
+        "Unsteady hands"
+      ],
+      "weight": -2,
+      "describe": "They brace a wrist against the table before attempting work that has no room for a second cut.",
+      "modifiers": [
+        {
+          "stat": "yield:smithing",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        },
+        {
+          "stat": "yield:tailoring",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        }
+      ],
+      "opposite": "steady-hands",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "slow-study",
+      "family": "flaw",
+      "name": "Slow study",
+      "low": null,
+      "levels": [
+        "Slow study",
+        "Slow study",
+        "Slow study",
+        "Slow study",
+        "Slow study"
+      ],
+      "weight": -2,
+      "describe": "They need to do a task several times after they can already explain it correctly.",
+      "modifiers": [
+        {
+          "stat": "xp-gain",
+          "kind": "scale",
+          "amount": -40,
+          "per_level": true
+        }
+      ],
+      "opposite": "quick-study",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "forgetful",
+      "family": "flaw",
+      "name": "Forgetful",
+      "low": null,
+      "levels": [
+        "Forgetful",
+        "Forgetful",
+        "Forgetful",
+        "Forgetful",
+        "Forgetful"
+      ],
+      "weight": -2,
+      "describe": "Without a written note, the useful warning survives but the name of the road it concerned does not.",
+      "modifiers": [
+        {
+          "stat": "belief-capacity",
+          "kind": "flat",
+          "amount": -2,
+          "per_level": true
+        }
+      ],
+      "opposite": "long-memory",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "blunt-spoken",
+      "family": "flaw",
+      "name": "Blunt-spoken",
+      "low": null,
+      "levels": [
+        "Blunt-spoken",
+        "Blunt-spoken",
+        "Blunt-spoken",
+        "Blunt-spoken",
+        "Blunt-spoken"
+      ],
+      "weight": -1,
+      "describe": "An accurate answer leaves their mouth before they have considered where it will land.",
+      "modifiers": [
+        {
+          "stat": "persuasion",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        }
+      ],
+      "opposite": "soft-spoken",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "credulous",
+      "family": "flaw",
+      "name": "Credulous",
+      "low": null,
+      "levels": [
+        "Credulous",
+        "Credulous",
+        "Credulous",
+        "Credulous",
+        "Credulous"
+      ],
+      "weight": -1,
+      "describe": "A confident explanation often feels like evidence to them until the purchase is already made.",
+      "modifiers": [
+        {
+          "stat": "haggle",
+          "kind": "scale",
+          "amount": -40,
+          "per_level": true
+        }
+      ],
+      "opposite": "shrewd-trader",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "light-sleeper",
+      "family": "flaw",
+      "name": "Light sleeper",
+      "low": null,
+      "levels": [
+        "Light sleeper",
+        "Light sleeper",
+        "Light sleeper",
+        "Light sleeper",
+        "Light sleeper"
+      ],
+      "weight": -1,
+      "describe": "They know which neighbour comes home last because they hear that key every night.",
+      "modifiers": [
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": -40,
+          "per_level": true
+        }
+      ],
+      "opposite": "sound-sleeper",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "impatient",
+      "family": "flaw",
+      "name": "Impatient",
+      "low": null,
+      "levels": [
+        "Impatient",
+        "Impatient",
+        "Impatient",
+        "Impatient",
+        "Impatient"
+      ],
+      "weight": -1,
+      "describe": "They would rather try a doubtful shortcut than stand still while the safe answer is checked.",
+      "modifiers": [
+        {
+          "stat": "stress-gain",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:fishing",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        }
+      ],
+      "opposite": "patient",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "brooding",
+      "family": "flaw",
+      "name": "Brooding",
+      "low": null,
+      "levels": [
+        "Brooding",
+        "Brooding",
+        "Brooding",
+        "Brooding",
+        "Brooding"
+      ],
+      "weight": -2,
+      "describe": "After an argument they keep improving the answer they should have given instead of beginning the next thing.",
+      "modifiers": [
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": -40,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "poor-sense-of-direction",
+      "family": "flaw",
+      "name": "Poor sense of direction",
+      "low": null,
+      "levels": [
+        "Poor sense of direction",
+        "Poor sense of direction",
+        "Poor sense of direction",
+        "Poor sense of direction",
+        "Poor sense of direction"
+      ],
+      "weight": -1,
+      "describe": "A road looks familiar chiefly because they have just walked it the wrong way.",
+      "modifiers": [
+        {
+          "stat": "reach:searching",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "afraid-of-deep-water",
+      "family": "fear",
+      "name": "Afraid of deep water",
+      "low": null,
+      "levels": [
+        "Afraid of deep water",
+        "Afraid of deep water",
+        "Afraid of deep water",
+        "Afraid of deep water",
+        "Afraid of deep water"
+      ],
+      "weight": -1,
+      "describe": "They will fish from a bank but decline a boat whose bottom they cannot see through the water.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:fear",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "lakes, broad canals, flooded rooms and water too deep to stand in",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "afraid-of-heights",
+      "family": "fear",
+      "name": "Afraid of heights",
+      "low": null,
+      "levels": [
+        "Afraid of heights",
+        "Afraid of heights",
+        "Afraid of heights",
+        "Afraid of heights",
+        "Afraid of heights"
+      ],
+      "weight": -1,
+      "describe": "They choose the longer road whenever the shorter one has daylight under its handrail.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:fear",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "unrailed cliffs, high bridges, exposed stairs and canopy edges",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "afraid-of-enclosed-spaces",
+      "family": "fear",
+      "name": "Afraid of enclosed spaces",
+      "low": null,
+      "levels": [
+        "Afraid of enclosed spaces",
+        "Afraid of enclosed spaces",
+        "Afraid of enclosed spaces",
+        "Afraid of enclosed spaces",
+        "Afraid of enclosed spaces"
+      ],
+      "weight": -2,
+      "describe": "At a low tunnel mouth they start measuring whether two people could pass each other on the way out.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:fear",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "tight caves, crawlways, sealed chambers and narrow underground passages",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "afraid-of-spiders",
+      "family": "fear",
+      "name": "Afraid of spiders",
+      "low": null,
+      "levels": [
+        "Afraid of spiders",
+        "Afraid of spiders",
+        "Afraid of spiders",
+        "Afraid of spiders",
+        "Afraid of spiders"
+      ],
+      "weight": -1,
+      "describe": "A web across a doorway is enough to make them ask somebody else to go through first.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:fear",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "spiders, occupied webs and spider dens",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "afraid-of-dying",
+      "family": "fear",
+      "name": "Afraid of dying",
+      "low": null,
+      "levels": [
+        "Afraid of dying",
+        "Afraid of dying",
+        "Afraid of dying",
+        "Afraid of dying",
+        "Afraid of dying"
+      ],
+      "weight": -3,
+      "describe": "They cannot treat a small chance of never going home as a small thing.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:fear",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "leisure-need",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "lethal combat, boss rooms and routes with no known retreat",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-curved-sword",
+      "family": "aptitude",
+      "name": "Curved Sword aptitude",
+      "low": null,
+      "levels": [
+        "Curved Sword aptitude",
+        "Curved Sword aptitude",
+        "Curved Sword aptitude",
+        "Curved Sword aptitude",
+        "Curved Sword aptitude"
+      ],
+      "weight": 1,
+      "describe": "The trailing edge of a draw-cut makes sense to their wrist before the footwork does.",
+      "modifiers": [
+        {
+          "stat": "family-gain:curved-sword",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "curved-sword",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-greataxe",
+      "family": "aptitude",
+      "name": "Greataxe aptitude",
+      "low": null,
+      "levels": [
+        "Greataxe aptitude",
+        "Greataxe aptitude",
+        "Greataxe aptitude",
+        "Greataxe aptitude",
+        "Greataxe aptitude"
+      ],
+      "weight": 1,
+      "describe": "They learn to let the axe finish its arc instead of trying to haul it back halfway.",
+      "modifiers": [
+        {
+          "stat": "family-gain:greataxe",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "greataxe",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-greatsword",
+      "family": "aptitude",
+      "name": "Greatsword aptitude",
+      "low": null,
+      "levels": [
+        "Greatsword aptitude",
+        "Greatsword aptitude",
+        "Greatsword aptitude",
+        "Greatsword aptitude",
+        "Greatsword aptitude"
+      ],
+      "weight": 1,
+      "describe": "Keeping both hands working toward the same cut comes naturally once they feel the balance.",
+      "modifiers": [
+        {
+          "stat": "family-gain:greatsword",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "greatsword",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-halberd",
+      "family": "aptitude",
+      "name": "Halberd aptitude",
+      "low": null,
+      "levels": [
+        "Halberd aptitude",
+        "Halberd aptitude",
+        "Halberd aptitude",
+        "Halberd aptitude",
+        "Halberd aptitude"
+      ],
+      "weight": 1,
+      "describe": "They recognise when a long head wants to hook rather than chop.",
+      "modifiers": [
+        {
+          "stat": "family-gain:halberd",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "halberd",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-hammer",
+      "family": "aptitude",
+      "name": "Hammer aptitude",
+      "low": null,
+      "levels": [
+        "Hammer aptitude",
+        "Hammer aptitude",
+        "Hammer aptitude",
+        "Hammer aptitude",
+        "Hammer aptitude"
+      ],
+      "weight": 1,
+      "describe": "The moment to stop pushing and let the head fall is easier for them to find.",
+      "modifiers": [
+        {
+          "stat": "family-gain:hammer",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "hammer",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-hand-axe",
+      "family": "aptitude",
+      "name": "Hand Axe aptitude",
+      "low": null,
+      "levels": [
+        "Hand Axe aptitude",
+        "Hand Axe aptitude",
+        "Hand Axe aptitude",
+        "Hand Axe aptitude",
+        "Hand Axe aptitude"
+      ],
+      "weight": 1,
+      "describe": "They pick up short, returning cuts without letting the little axe pull the shoulder open.",
+      "modifiers": [
+        {
+          "stat": "family-gain:hand-axe",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "hand-axe",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-katana",
+      "family": "aptitude",
+      "name": "Katana aptitude",
+      "low": null,
+      "levels": [
+        "Katana aptitude",
+        "Katana aptitude",
+        "Katana aptitude",
+        "Katana aptitude",
+        "Katana aptitude"
+      ],
+      "weight": 1,
+      "describe": "A joined movement of hands and hips is something they can improve a little with every repetition.",
+      "modifiers": [
+        {
+          "stat": "family-gain:katana",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "katana",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-knife",
+      "family": "aptitude",
+      "name": "Knife aptitude",
+      "low": null,
+      "levels": [
+        "Knife aptitude",
+        "Knife aptitude",
+        "Knife aptitude",
+        "Knife aptitude",
+        "Knife aptitude"
+      ],
+      "weight": 1,
+      "describe": "They quickly learn how little room a short edge needs and how much care getting there takes.",
+      "modifiers": [
+        {
+          "stat": "family-gain:knife",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "knife",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-mace",
+      "family": "aptitude",
+      "name": "Mace aptitude",
+      "low": null,
+      "levels": [
+        "Mace aptitude",
+        "Mace aptitude",
+        "Mace aptitude",
+        "Mace aptitude",
+        "Mace aptitude"
+      ],
+      "weight": 1,
+      "describe": "They find the working distance of a blunt head without repeatedly crowding their own elbow.",
+      "modifiers": [
+        {
+          "stat": "family-gain:mace",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "mace",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-rapier",
+      "family": "aptitude",
+      "name": "Rapier aptitude",
+      "low": null,
+      "levels": [
+        "Rapier aptitude",
+        "Rapier aptitude",
+        "Rapier aptitude",
+        "Rapier aptitude",
+        "Rapier aptitude"
+      ],
+      "weight": 1,
+      "describe": "Point control interests them more than the force behind a thrust, so corrections settle quickly.",
+      "modifiers": [
+        {
+          "stat": "family-gain:rapier",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "rapier",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-spear",
+      "family": "aptitude",
+      "name": "Spear aptitude",
+      "low": null,
+      "levels": [
+        "Spear aptitude",
+        "Spear aptitude",
+        "Spear aptitude",
+        "Spear aptitude",
+        "Spear aptitude"
+      ],
+      "weight": 1,
+      "describe": "Their leading hand soon learns to guide a point instead of trying to drive the whole shaft.",
+      "modifiers": [
+        {
+          "stat": "family-gain:spear",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "spear",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-staff",
+      "family": "aptitude",
+      "name": "Staff aptitude",
+      "low": null,
+      "levels": [
+        "Staff aptitude",
+        "Staff aptitude",
+        "Staff aptitude",
+        "Staff aptitude",
+        "Staff aptitude"
+      ],
+      "weight": 1,
+      "describe": "They can feel which end is becoming heavy and change hands before the movement tangles.",
+      "modifiers": [
+        {
+          "stat": "family-gain:staff",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "staff",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-sword",
+      "family": "aptitude",
+      "name": "Sword aptitude",
+      "low": null,
+      "levels": [
+        "Sword aptitude",
+        "Sword aptitude",
+        "Sword aptitude",
+        "Sword aptitude",
+        "Sword aptitude"
+      ],
+      "weight": 1,
+      "describe": "Keeping an edge aligned through an ordinary one-handed cut improves readily under practice.",
+      "modifiers": [
+        {
+          "stat": "family-gain:sword",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "sword",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-unarmed",
+      "family": "aptitude",
+      "name": "Unarmed aptitude",
+      "low": null,
+      "levels": [
+        "Unarmed aptitude",
+        "Unarmed aptitude",
+        "Unarmed aptitude",
+        "Unarmed aptitude",
+        "Unarmed aptitude"
+      ],
+      "weight": 1,
+      "describe": "They learn balance through the soles of the feet rather than through the weight of a weapon.",
+      "modifiers": [
+        {
+          "stat": "family-gain:unarmed",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "unarmed",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-war-pick",
+      "family": "aptitude",
+      "name": "War Pick aptitude",
+      "low": null,
+      "levels": [
+        "War Pick aptitude",
+        "War Pick aptitude",
+        "War Pick aptitude",
+        "War Pick aptitude",
+        "War Pick aptitude"
+      ],
+      "weight": 1,
+      "describe": "A small striking face encourages them to practise the same narrow line until it stays true.",
+      "modifiers": [
+        {
+          "stat": "family-gain:war-pick",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "war-pick",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-smithing",
+      "family": "aptitude",
+      "name": "Smithing aptitude",
+      "low": null,
+      "levels": [
+        "Smithing aptitude",
+        "Smithing aptitude",
+        "Smithing aptitude",
+        "Smithing aptitude",
+        "Smithing aptitude"
+      ],
+      "weight": 1,
+      "describe": "They begin hearing the difference between a useful hammer stroke and a noisy one.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:smithing",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "smithing",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-tailoring",
+      "family": "aptitude",
+      "name": "Tailoring aptitude",
+      "low": null,
+      "levels": [
+        "Tailoring aptitude",
+        "Tailoring aptitude",
+        "Tailoring aptitude",
+        "Tailoring aptitude",
+        "Tailoring aptitude"
+      ],
+      "weight": 1,
+      "describe": "The pull needed to close a seam without puckering it becomes familiar unusually soon.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:tailoring",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "tailoring",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-carpentry",
+      "family": "aptitude",
+      "name": "Carpentry aptitude",
+      "low": null,
+      "levels": [
+        "Carpentry aptitude",
+        "Carpentry aptitude",
+        "Carpentry aptitude",
+        "Carpentry aptitude",
+        "Carpentry aptitude"
+      ],
+      "weight": 1,
+      "describe": "A board's grain starts explaining which way to work it after only a few spoiled shavings.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:carpentry",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "carpentry",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-cooking",
+      "family": "aptitude",
+      "name": "Cooking aptitude",
+      "low": null,
+      "levels": [
+        "Cooking aptitude",
+        "Cooking aptitude",
+        "Cooking aptitude",
+        "Cooking aptitude",
+        "Cooking aptitude"
+      ],
+      "weight": 1,
+      "describe": "Each failed pan teaches them a particular smell or change of sound to notice next time.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:cooking",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "cooking",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-mixing",
+      "family": "aptitude",
+      "name": "Mixing aptitude",
+      "low": null,
+      "levels": [
+        "Mixing aptitude",
+        "Mixing aptitude",
+        "Mixing aptitude",
+        "Mixing aptitude",
+        "Mixing aptitude"
+      ],
+      "weight": 1,
+      "describe": "They remember a batch by its scent and settling sediment rather than only by the written date.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:mixing",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "mixing",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-fishing",
+      "family": "aptitude",
+      "name": "Fishing aptitude",
+      "low": null,
+      "levels": [
+        "Fishing aptitude",
+        "Fishing aptitude",
+        "Fishing aptitude",
+        "Fishing aptitude",
+        "Fishing aptitude"
+      ],
+      "weight": 1,
+      "describe": "A missed bite teaches them something about slack that a long lecture would not.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:fishing",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "fishing",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-searching",
+      "family": "aptitude",
+      "name": "Searching aptitude",
+      "low": null,
+      "levels": [
+        "Searching aptitude",
+        "Searching aptitude",
+        "Searching aptitude",
+        "Searching aptitude",
+        "Searching aptitude"
+      ],
+      "weight": 1,
+      "describe": "They learn where ordinary dust ends and the mark of recent use begins.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:searching",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "searching",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "aptitude-combat",
+      "family": "aptitude",
+      "name": "Combat aptitude",
+      "low": null,
+      "levels": [
+        "Combat aptitude",
+        "Combat aptitude",
+        "Combat aptitude",
+        "Combat aptitude",
+        "Combat aptitude"
+      ],
+      "weight": 1,
+      "describe": "Being pressed by a partner helps them connect separate drills without granting knowledge of any opponent.",
+      "modifiers": [
+        {
+          "stat": "proficiency-gain:combat",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "combat",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-riposte",
+      "family": "knack",
+      "name": "Riposte",
+      "low": null,
+      "levels": [
+        "Riposte",
+        "Riposte",
+        "Riposte",
+        "Riposte",
+        "Riposte"
+      ],
+      "weight": 3,
+      "describe": "They feel an invitation in the instant after an opposing edge has passed.",
+      "modifiers": [
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "riposte",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-parry",
+      "family": "knack",
+      "name": "Parry",
+      "low": null,
+      "levels": [
+        "Parry",
+        "Parry",
+        "Parry",
+        "Parry",
+        "Parry"
+      ],
+      "weight": 3,
+      "describe": "Meeting a blow at an angle feels more secure to them than stopping it square.",
+      "modifiers": [
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "parry",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-feint",
+      "family": "knack",
+      "name": "Feint",
+      "low": null,
+      "levels": [
+        "Feint",
+        "Feint",
+        "Feint",
+        "Feint",
+        "Feint"
+      ],
+      "weight": 3,
+      "describe": "They notice the little commitment that turns a false opening into a useful one.",
+      "modifiers": [
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "feint",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-charge",
+      "family": "knack",
+      "name": "Charge",
+      "low": null,
+      "levels": [
+        "Charge",
+        "Charge",
+        "Charge",
+        "Charge",
+        "Charge"
+      ],
+      "weight": 3,
+      "describe": "Once they choose to close, their feet and weapon tend to arrive together.",
+      "modifiers": [
+        {
+          "stat": "might",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "charge",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-aimed-blow",
+      "family": "knack",
+      "name": "Aimed blow",
+      "low": null,
+      "levels": [
+        "Aimed blow",
+        "Aimed blow",
+        "Aimed blow",
+        "Aimed blow",
+        "Aimed blow"
+      ],
+      "weight": 3,
+      "describe": "They are willing to let a broad target go while waiting for the one small place they chose.",
+      "modifiers": [
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "aimed blow",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-guard",
+      "family": "knack",
+      "name": "Guard",
+      "low": null,
+      "levels": [
+        "Guard",
+        "Guard",
+        "Guard",
+        "Guard",
+        "Guard"
+      ],
+      "weight": 3,
+      "describe": "Returning to a covered stance feels like finishing the movement rather than interrupting it.",
+      "modifiers": [
+        {
+          "stat": "endurance",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "guard",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-dodge",
+      "family": "knack",
+      "name": "Dodge",
+      "low": null,
+      "levels": [
+        "Dodge",
+        "Dodge",
+        "Dodge",
+        "Dodge",
+        "Dodge"
+      ],
+      "weight": 3,
+      "describe": "Their first useful lesson is how little distance is needed to make a cut miss.",
+      "modifiers": [
+        {
+          "stat": "agility",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "dodge",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "knack-first-strike",
+      "family": "knack",
+      "name": "First strike",
+      "low": null,
+      "levels": [
+        "First strike",
+        "First strike",
+        "First strike",
+        "First strike",
+        "First strike"
+      ],
+      "weight": 3,
+      "describe": "They recognise the moment before a contest becomes an exchange of blows.",
+      "modifiers": [
+        {
+          "stat": "perception",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": "first strike",
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "hearty-appetite",
+      "family": "appetite",
+      "name": "Hearty appetite",
+      "low": null,
+      "levels": [
+        "Hearty appetite",
+        "Hearty appetite",
+        "Hearty appetite",
+        "Hearty appetite",
+        "Hearty appetite"
+      ],
+      "weight": -1,
+      "describe": "A sensible meal leaves them still watching the serving bowl.",
+      "modifiers": [
+        {
+          "stat": "comfort-need",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:meal-out",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        }
+      ],
+      "opposite": "plain-eater",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "plain-eater",
+      "family": "appetite",
+      "name": "Plain eater",
+      "low": null,
+      "levels": [
+        "Plain eater",
+        "Plain eater",
+        "Plain eater",
+        "Plain eater",
+        "Plain eater"
+      ],
+      "weight": 1,
+      "describe": "They can eat the practical supper without feeling that the evening has been wasted.",
+      "modifiers": [
+        {
+          "stat": "comfort-need",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        }
+      ],
+      "opposite": "hearty-appetite",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "careful-keeper",
+      "family": "keeping",
+      "name": "Careful keeper",
+      "low": null,
+      "levels": [
+        "Careful keeper",
+        "Careful keeper",
+        "Careful keeper",
+        "Careful keeper",
+        "Careful keeper"
+      ],
+      "weight": 1,
+      "describe": "They dry the pot and fold the bedding before tiredness can become an excuse.",
+      "modifiers": [
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "carry",
+          "kind": "flat",
+          "amount": 1,
+          "per_level": true
+        }
+      ],
+      "opposite": "careless-keeper",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "careless-keeper",
+      "family": "keeping",
+      "name": "Careless keeper",
+      "low": null,
+      "levels": [
+        "Careless keeper",
+        "Careless keeper",
+        "Careless keeper",
+        "Careless keeper",
+        "Careless keeper"
+      ],
+      "weight": -1,
+      "describe": "Clean clothes and sound tools get lost beneath yesterday's unfinished packing.",
+      "modifiers": [
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        },
+        {
+          "stat": "carry",
+          "kind": "flat",
+          "amount": -1,
+          "per_level": true
+        }
+      ],
+      "opposite": "careful-keeper",
+      "about": null,
+      "earned_by": null
+    },
+    {
+      "card": "trait",
+      "id": "angler",
+      "family": "lifestyle",
+      "name": "Angler",
+      "low": null,
+      "levels": [
+        "Angler",
+        "Angler",
+        "Angler",
+        "Angler",
+        "Angler"
+      ],
+      "weight": 0,
+      "describe": "They choose a meeting place by how near it is to a bank worth sitting on.",
+      "modifiers": [
+        {
+          "stat": "enjoys:fishing",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        },
+        {
+          "stat": "yield:fishing",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Spend 20 hours fishing for each level, with one level lost after 14 days away from the water."
+    },
+    {
+      "card": "trait",
+      "id": "river-reader",
+      "family": "lifestyle",
+      "name": "River reader",
+      "low": null,
+      "levels": [
+        "River reader",
+        "River reader",
+        "River reader",
+        "River reader",
+        "River reader"
+      ],
+      "weight": 0,
+      "describe": "They watch foam and floating leaves while other people are looking for fish.",
+      "modifiers": [
+        {
+          "stat": "reach:fishing",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "proficiency-gain:fishing",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "A level follows 12 visits to waters in different weather, and 21 days without observing water removes one."
+    },
+    {
+      "card": "trait",
+      "id": "tavern-regular",
+      "family": "lifestyle",
+      "name": "Tavern regular",
+      "low": null,
+      "levels": [
+        "Tavern regular",
+        "Tavern regular",
+        "Tavern regular",
+        "Tavern regular",
+        "Tavern regular"
+      ],
+      "weight": 0,
+      "describe": "They know which bench stays warm after the fire has been banked.",
+      "modifiers": [
+        {
+          "stat": "enjoys:meal-out",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Take supper at a tavern on 10 distinct evenings per level; missing taverns for 14 days costs a level."
+    },
+    {
+      "card": "trait",
+      "id": "heavy-drinker",
+      "family": "lifestyle",
+      "name": "Heavy drinker",
+      "low": null,
+      "levels": [
+        "Heavy drinker",
+        "Heavy drinker",
+        "Heavy drinker",
+        "Heavy drinker",
+        "Heavy drinker"
+      ],
+      "weight": 0,
+      "describe": "Their usual cup has stopped doing what it once did, so the second one is ordered sooner.",
+      "modifiers": [
+        {
+          "stat": "alcohol-tolerance",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "habit-gain:alcohol",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Only a person aged at least 20 can gain a level after 12 evenings drunk, and 21 sober days remove a level."
+    },
+    {
+      "card": "trait",
+      "id": "tea-drinker",
+      "family": "lifestyle",
+      "name": "Tea drinker",
+      "low": null,
+      "levels": [
+        "Tea drinker",
+        "Tea drinker",
+        "Tea drinker",
+        "Tea drinker",
+        "Tea drinker"
+      ],
+      "weight": 0,
+      "describe": "They rinse the cup as soon as it is empty so it will be ready for the next quiet interval.",
+      "modifiers": [
+        {
+          "stat": "enjoys:evening-in",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "habit-gain:caffeine",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Each 15 days on which tea is drunk earns a level, while 10 days without tea take one away."
+    },
+    {
+      "card": "trait",
+      "id": "dice-player",
+      "family": "lifestyle",
+      "name": "Dice player",
+      "low": null,
+      "levels": [
+        "Dice player",
+        "Dice player",
+        "Dice player",
+        "Dice player",
+        "Dice player"
+      ],
+      "weight": 0,
+      "describe": "They remember the fall that almost won more clearly than the pot they actually lost.",
+      "modifiers": [
+        {
+          "stat": "enjoys:dice",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        },
+        {
+          "stat": "habit-gain:dice",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Playing dice on 10 separate evenings raises the trait one level; it drops after a 14-day absence from play."
+    },
+    {
+      "card": "trait",
+      "id": "settled-resident",
+      "family": "lifestyle",
+      "name": "Settled resident",
+      "low": null,
+      "levels": [
+        "Settled resident",
+        "Settled resident",
+        "Settled resident",
+        "Settled resident",
+        "Settled resident"
+      ],
+      "weight": 0,
+      "describe": "A particular loose latch has become part of what coming home means.",
+      "modifiers": [
+        {
+          "stat": "comfort-need",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:evening-in",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Four consecutive weeks at one address earn a level, and 14 nights living elsewhere erase one."
+    },
+    {
+      "card": "trait",
+      "id": "house-proud",
+      "family": "lifestyle",
+      "name": "House-proud",
+      "low": null,
+      "levels": [
+        "House-proud",
+        "House-proud",
+        "House-proud",
+        "House-proud",
+        "House-proud"
+      ],
+      "weight": 0,
+      "describe": "They notice when a visitor has looked at the room before sitting down.",
+      "modifiers": [
+        {
+          "stat": "enjoys:needlework",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Furnish and keep an occupied home orderly for 14 days per level, losing one after 14 days of neglect."
+    },
+    {
+      "card": "trait",
+      "id": "good-neighbour",
+      "family": "lifestyle",
+      "name": "Good neighbour",
+      "low": null,
+      "levels": [
+        "Good neighbour",
+        "Good neighbour",
+        "Good neighbour",
+        "Good neighbour",
+        "Good neighbour"
+      ],
+      "weight": 0,
+      "describe": "There is usually a borrowed pan or a returned favour crossing their threshold.",
+      "modifiers": [
+        {
+          "stat": "warmth-gain",
+          "kind": "scale",
+          "amount": 30,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:eating-together",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "A level requires 8 useful favours for neighbours, and fades if 21 days pass without one."
+    },
+    {
+      "card": "trait",
+      "id": "camp-sleeper",
+      "family": "lifestyle",
+      "name": "Camp sleeper",
+      "low": null,
+      "levels": [
+        "Camp sleeper",
+        "Camp sleeper",
+        "Camp sleeper",
+        "Camp sleeper",
+        "Camp sleeper"
+      ],
+      "weight": 0,
+      "describe": "Before dark they have already found the patch of ground that will not become a puddle.",
+      "modifiers": [
+        {
+          "stat": "stress-gain:slept-rough",
+          "kind": "scale",
+          "amount": -30,
+          "per_level": true
+        },
+        {
+          "stat": "rest-rate",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "After 10 nights sleeping outside gain a level; spending 30 nights entirely indoors removes one."
+    },
+    {
+      "card": "trait",
+      "id": "shared-table",
+      "family": "lifestyle",
+      "name": "Shared table",
+      "low": null,
+      "levels": [
+        "Shared table",
+        "Shared table",
+        "Shared table",
+        "Shared table",
+        "Shared table"
+      ],
+      "weight": 0,
+      "describe": "They set out a spare bowl before checking whether anyone is coming.",
+      "modifiers": [
+        {
+          "stat": "enjoys:eating-together",
+          "kind": "scale",
+          "amount": 50,
+          "per_level": true
+        },
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Eat 12 meals with companions to earn each level, then lose a level after 14 days of eating alone."
+    },
+    {
+      "card": "trait",
+      "id": "plot-tender",
+      "family": "lifestyle",
+      "name": "Plot tender",
+      "low": null,
+      "levels": [
+        "Plot tender",
+        "Plot tender",
+        "Plot tender",
+        "Plot tender",
+        "Plot tender"
+      ],
+      "weight": 0,
+      "describe": "A newly opened leaf can give them news worth telling at breakfast.",
+      "modifiers": [
+        {
+          "stat": "enjoys:tending-a-plot",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        },
+        {
+          "stat": "stress-fade",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Tend a garden on 15 different days for a level, with 10 untended days enough to lose one."
+    },
+    {
+      "card": "trait",
+      "id": "daily-walker",
+      "family": "lifestyle",
+      "name": "Daily walker",
+      "low": null,
+      "levels": [
+        "Daily walker",
+        "Daily walker",
+        "Daily walker",
+        "Daily walker",
+        "Daily walker"
+      ],
+      "weight": 0,
+      "describe": "They have learned which stretch of the homeward road catches the last light.",
+      "modifiers": [
+        {
+          "stat": "fatigue-rate",
+          "kind": "scale",
+          "amount": -20,
+          "per_level": true
+        },
+        {
+          "stat": "enjoys:walk-to-a-view",
+          "kind": "scale",
+          "amount": 40,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Walk for pleasure on 20 days per level, allowing the habit to fade by a level after 14 inactive days."
+    },
+    {
+      "card": "trait",
+      "id": "workshop-hand",
+      "family": "lifestyle",
+      "name": "Workshop hand",
+      "low": null,
+      "levels": [
+        "Workshop hand",
+        "Workshop hand",
+        "Workshop hand",
+        "Workshop hand",
+        "Workshop hand"
+      ],
+      "weight": 0,
+      "describe": "They put a tool where the next person can reach it without breaking the rhythm of the work.",
+      "modifiers": [
+        {
+          "stat": "speed:carpentry",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "speed:smithing",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        },
+        {
+          "stat": "speed:tailoring",
+          "kind": "scale",
+          "amount": 20,
+          "per_level": true
+        }
+      ],
+      "opposite": null,
+      "about": null,
+      "earned_by": "Log 30 hours helping at craft stations for every level, and remove a level after 21 days without such work."
+    },
+    {
+      "card": "background",
+      "id": "middle-schooler",
+      "name": "Middle-schooler",
+      "age_min": 12,
+      "age_max": 15,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-searching",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-cooking",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "curry rice",
+        "egg rice",
+        "sweet milk bread"
+      ],
+      "first_line": "a {age}-year-old middle-school pupil who still counted the year by terms"
+    },
+    {
+      "card": "background",
+      "id": "high-schooler",
+      "name": "High-schooler",
+      "age_min": 15,
+      "age_max": 18,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-combat",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-cooking",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "fried noodles",
+        "rice balls",
+        "omelette rice"
+      ],
+      "first_line": "a {age}-year-old high-school pupil with an unfinished piece of homework at home"
+    },
+    {
+      "card": "background",
+      "id": "university-student",
+      "name": "University student",
+      "age_min": 18,
+      "age_max": 25,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-searching",
+          "level": 1
+        },
+        {
+          "trait": "patient",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "rice with a soft egg",
+        "cheap noodle soup",
+        "pork cutlet rice"
+      ],
+      "first_line": "a {age}-year-old university student accustomed to stretching supper money"
+    },
+    {
+      "card": "background",
+      "id": "office-worker",
+      "name": "Office worker",
+      "age_min": 20,
+      "age_max": 65,
+      "cost": 3,
+      "grants": [
+        {
+          "trait": "long-memory",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-mixing",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "curry rice",
+        "grilled fish set meal",
+        "rice with pickles"
+      ],
+      "first_line": "a {age}-year-old office worker whose next morning had already been planned"
+    },
+    {
+      "card": "background",
+      "id": "shopkeeper",
+      "name": "Shopkeeper",
+      "age_min": 20,
+      "age_max": 70,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "shrewd-trader",
+          "level": 1
+        },
+        {
+          "trait": "good-host",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "beef stew",
+        "egg sandwiches",
+        "coffee with toast"
+      ],
+      "first_line": "a {age}-year-old shopkeeper who knew the regular customers by their usual order"
+    },
+    {
+      "card": "background",
+      "id": "tradesman",
+      "name": "Tradesman",
+      "age_min": 18,
+      "age_max": 65,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-carpentry",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-smithing",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "pork and rice",
+        "mackerel with rice",
+        "thick noodle soup"
+      ],
+      "first_line": "a {age}-year-old tradesman used to judging a day by what had been put right"
+    },
+    {
+      "card": "background",
+      "id": "cook",
+      "name": "Cook",
+      "age_min": 18,
+      "age_max": 65,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-cooking",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-mixing",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "staff-meal fried rice",
+        "potato croquettes",
+        "braised vegetables"
+      ],
+      "first_line": "a {age}-year-old cook who could remember a kitchen by the things within arm's reach"
+    },
+    {
+      "card": "background",
+      "id": "nurse",
+      "name": "Nurse",
+      "age_min": 21,
+      "age_max": 65,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "good-listener",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-mixing",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "rice porridge",
+        "stewed pumpkin",
+        "tea over rice"
+      ],
+      "first_line": "a {age}-year-old nurse who knew how long a frightened night could be"
+    },
+    {
+      "card": "background",
+      "id": "teacher",
+      "name": "Teacher",
+      "age_min": 22,
+      "age_max": 65,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "soft-spoken",
+          "level": 1
+        },
+        {
+          "trait": "patient",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "rolled omelette",
+        "rice with beans",
+        "miso soup"
+      ],
+      "first_line": "a {age}-year-old teacher accustomed to waiting until the quietest person had answered"
+    },
+    {
+      "card": "background",
+      "id": "athlete",
+      "name": "Athlete",
+      "age_min": 15,
+      "age_max": 35,
+      "cost": 4,
+      "grants": [
+        {
+          "trait": "aptitude-combat",
+          "level": 1
+        },
+        {
+          "trait": "knack-charge",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "rice with meat",
+        "grilled chicken",
+        "noodles after practice"
+      ],
+      "first_line": "a {age}-year-old athlete who had expected tiredness to be something a night could fix"
+    },
+    {
+      "card": "background",
+      "id": "kendo-club-member",
+      "name": "Kendo club member",
+      "age_min": 12,
+      "age_max": 22,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-katana",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "rice balls",
+        "pork cutlet",
+        "sweet red-bean buns"
+      ],
+      "first_line": "a {age}-year-old kendo-club member who recognised the feeling of both hands on a hilt"
+    },
+    {
+      "card": "background",
+      "id": "programmer",
+      "name": "Programmer",
+      "age_min": 20,
+      "age_max": 65,
+      "cost": 3,
+      "grants": [
+        {
+          "trait": "long-memory",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-searching",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "curry rice",
+        "cold soba",
+        "coffee pudding"
+      ],
+      "first_line": "a {age}-year-old programmer used to separating a guess from something actually checked"
+    },
+    {
+      "card": "background",
+      "id": "hardcore-gamer",
+      "name": "Hardcore gamer",
+      "age_min": 12,
+      "age_max": 45,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-combat",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-searching",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "omelette rice",
+        "fried potatoes",
+        "rice with egg"
+      ],
+      "first_line": "a {age}-year-old devoted gamer discovering that practice at other games was not knowledge of this one"
+    },
+    {
+      "card": "background",
+      "id": "farmers-child",
+      "name": "Farmer's child",
+      "age_min": 12,
+      "age_max": 22,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "aptitude-cooking",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-carpentry",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "new rice",
+        "pickled radish",
+        "roasted sweet potatoes"
+      ],
+      "first_line": "a {age}-year-old farmer's child who knew that the small daily jobs did not do themselves"
+    },
+    {
+      "card": "background",
+      "id": "retired",
+      "name": "Retired",
+      "age_min": 60,
+      "age_max": 80,
+      "cost": 2,
+      "grants": [
+        {
+          "trait": "patient",
+          "level": 1
+        },
+        {
+          "trait": "good-listener",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "grilled river fish",
+        "tea over rice",
+        "simmered beans"
+      ],
+      "first_line": "a {age}-year-old retiree who had not expected to start learning the use of a sword"
+    },
+    {
+      "card": "background",
+      "id": "sewing-club-member",
+      "name": "Sewing club member",
+      "age_min": 12,
+      "age_max": 22,
+      "cost": 3,
+      "grants": [
+        {
+          "trait": "aptitude-tailoring",
+          "level": 1
+        },
+        {
+          "trait": "steady-hands",
+          "level": 1
+        }
+      ],
+      "comfort_foods": [
+        "custard pudding",
+        "rice with chestnuts",
+        "jam toast"
+      ],
+      "first_line": "a {age}-year-old sewing-club member who had brought the habit of finishing the seam"
+    },
+    {
+      "card": "pastime",
+      "id": "fishing",
+      "name": "Fishing",
+      "describe": "A float gives the eyes somewhere harmless to wait.",
+      "needs": "water",
+      "fee": 0,
+      "eases_per_hour": 8,
+      "leaves": null,
+      "company": "either",
+      "liked_by": [
+        {
+          "trait": "angler",
+          "amount": 60
+        },
+        {
+          "trait": "patient",
+          "amount": 30
+        }
+      ],
+      "also_gives": "Practice in fishing; any catch uses the water's remaining daily stock."
+    },
+    {
+      "card": "pastime",
+      "id": "meal-out",
+      "name": "A meal out",
+      "describe": "Someone else brings the bowl and someone else will wash it.",
+      "needs": "tavern",
+      "fee": 30,
+      "eases_per_hour": 10,
+      "leaves": "in-good-spirits",
+      "company": "either",
+      "liked_by": [
+        {
+          "trait": "tavern-regular",
+          "amount": 50
+        },
+        {
+          "trait": "hearty-appetite",
+          "amount": 30
+        }
+      ],
+      "also_gives": "The meal is paid for separately when its house price differs from the ordinary table charge."
+    },
+    {
+      "card": "pastime",
+      "id": "evening-drinking",
+      "name": "An evening's drinking",
+      "describe": "Adults of at least twenty share a measured cup and let the road recede from the conversation.",
+      "needs": "tavern",
+      "fee": 12,
+      "eases_per_hour": 9,
+      "leaves": null,
+      "company": "together",
+      "liked_by": [
+        {
+          "trait": "tavern-regular",
+          "amount": 30
+        },
+        {
+          "trait": "heavy-drinker",
+          "amount": 40
+        }
+      ],
+      "also_gives": "Admit only people aged at least 20; purchased alcohol still applies its ordinary intoxication and habit effects."
+    },
+    {
+      "card": "pastime",
+      "id": "bath",
+      "name": "A bath",
+      "describe": "For once no strap has to remain buckled and no patch of skin has to remain gritty.",
+      "needs": "bath",
+      "fee": 20,
+      "eases_per_hour": 14,
+      "leaves": "clean-and-rested",
+      "company": "either",
+      "liked_by": [
+        {
+          "trait": "careful-keeper",
+          "amount": 20
+        },
+        {
+          "trait": "house-proud",
+          "amount": 20
+        }
+      ],
+      "also_gives": null
+    },
+    {
+      "card": "pastime",
+      "id": "nap-in-the-grass",
+      "name": "A nap in the grass",
+      "describe": "A folded cloak under the head makes a dry afternoon briefly belong to nobody.",
+      "needs": null,
+      "fee": 0,
+      "eases_per_hour": 6,
+      "leaves": null,
+      "company": "alone",
+      "liked_by": [
+        {
+          "trait": "camp-sleeper",
+          "amount": 40
+        },
+        {
+          "trait": "sound-sleeper",
+          "amount": 30
+        }
+      ],
+      "also_gives": "Rest is gained while asleep; rain or unsafe ground prevents this pastime."
+    },
+    {
+      "card": "pastime",
+      "id": "sparring",
+      "name": "Sparring",
+      "describe": "Partners stop at the agreed touch rather than following a mistake into an injury.",
+      "needs": "partner",
+      "fee": 0,
+      "eases_per_hour": 7,
+      "leaves": "in-good-spirits",
+      "company": "together",
+      "liked_by": [
+        {
+          "trait": "aptitude-combat",
+          "amount": 30
+        },
+        {
+          "trait": "knack-parry",
+          "amount": 20
+        }
+      ],
+      "also_gives": "Combat practice only, with no loot and no deliberate injury."
+    },
+    {
+      "card": "pastime",
+      "id": "dice",
+      "name": "Dice",
+      "describe": "A few marked cubes can hold a table's attention long after the plates are cleared.",
+      "needs": "tavern",
+      "fee": 5,
+      "eases_per_hour": 8,
+      "leaves": null,
+      "company": "together",
+      "liked_by": [
+        {
+          "trait": "dice-player",
+          "amount": 50
+        }
+      ],
+      "also_gives": "Playing contributes to the dice habit; the fee is a table charge, not a promised gambling return."
+    },
+    {
+      "card": "pastime",
+      "id": "walk-to-a-view",
+      "name": "A walk to a view",
+      "describe": "The path ends somewhere that makes it worth turning around before going home.",
+      "needs": "vista",
+      "fee": 0,
+      "eases_per_hour": 9,
+      "leaves": "quietly-absorbed",
+      "company": "either",
+      "liked_by": [
+        {
+          "trait": "daily-walker",
+          "amount": 50
+        },
+        {
+          "trait": "curiosity",
+          "amount": 20
+        }
+      ],
+      "also_gives": "The destination is a known vista; no unexplored route is granted by this activity."
+    },
+    {
+      "card": "pastime",
+      "id": "reading",
+      "name": "Reading",
+      "describe": "The finger stays under one line until it means something instead of merely having been looked at.",
+      "needs": null,
+      "fee": 0,
+      "eases_per_hour": 8,
+      "leaves": "quietly-absorbed",
+      "company": "alone",
+      "liked_by": [
+        {
+          "trait": "long-memory",
+          "amount": 20
+        },
+        {
+          "trait": "patient",
+          "amount": 20
+        }
+      ],
+      "also_gives": "A book must already be held; reading does not create a copy or invent its recipes."
+    },
+    {
+      "card": "pastime",
+      "id": "eating-together",
+      "name": "Eating together",
+      "describe": "Passing the last piece makes the size of the table more important than the size of the meal.",
+      "needs": "partner",
+      "fee": 0,
+      "eases_per_hour": 12,
+      "leaves": "companionable",
+      "company": "together",
+      "liked_by": [
+        {
+          "trait": "shared-table",
+          "amount": 50
+        },
+        {
+          "trait": "good-host",
+          "amount": 30
+        }
+      ],
+      "also_gives": "Consumes a real meal for each diner rather than creating free food."
+    },
+    {
+      "card": "pastime",
+      "id": "evening-in",
+      "name": "An evening in",
+      "describe": "The door is shut for the night and every small noise belongs to a room they know.",
+      "needs": null,
+      "fee": 0,
+      "eases_per_hour": 16,
+      "leaves": "in-good-spirits",
+      "company": "either",
+      "liked_by": [
+        {
+          "trait": "settled-resident",
+          "amount": 40
+        },
+        {
+          "trait": "house-proud",
+          "amount": 30
+        }
+      ],
+      "also_gives": "Requires the person's occupied home; the full easing applies at comfort 4 or 5, reduced by the game in poorer lodging."
+    },
+    {
+      "card": "pastime",
+      "id": "tending-a-plot",
+      "name": "Tending a plot",
+      "describe": "Pulling one weed leaves a small piece of ground visibly better than it was.",
+      "needs": "garden",
+      "fee": 0,
+      "eases_per_hour": 9,
+      "leaves": "quietly-absorbed",
+      "company": "either",
+      "liked_by": [
+        {
+          "trait": "plot-tender",
+          "amount": 50
+        }
+      ],
+      "also_gives": "Tending improves the resident's garden habit but does not grant unlisted ingredient drops."
+    },
+    {
+      "card": "pastime",
+      "id": "needlework",
+      "name": "Needlework",
+      "describe": "An old cuff can become neat again without requiring the whole world to improve.",
+      "needs": "loom",
+      "fee": 0,
+      "eases_per_hour": 7,
+      "leaves": "quietly-absorbed",
+      "company": "either",
+      "liked_by": [
+        {
+          "trait": "aptitude-tailoring",
+          "amount": 30
+        },
+        {
+          "trait": "house-proud",
+          "amount": 30
+        }
+      ],
+      "also_gives": "Gentle tailoring practice; any produced furnishing still requires its recipe and inputs."
+    },
+    {
+      "card": "pastime",
+      "id": "whittling",
+      "name": "Whittling",
+      "describe": "A shaving comes away where a sharp corner had kept catching a thumb.",
+      "needs": "bench",
+      "fee": 0,
+      "eases_per_hour": 7,
+      "leaves": "quietly-absorbed",
+      "company": "alone",
+      "liked_by": [
+        {
+          "trait": "aptitude-carpentry",
+          "amount": 30
+        },
+        {
+          "trait": "patient",
+          "amount": 20
+        }
+      ],
+      "also_gives": "Carpentry practice with no saleable output unless an ordinary recipe is completed."
+    },
+    {
+      "card": "pastime",
+      "id": "writing-home",
+      "name": "Writing home",
+      "describe": "The letter has no route out, but an unfinished sentence can still be finished.",
+      "needs": null,
+      "fee": 0,
+      "eases_per_hour": 8,
+      "leaves": null,
+      "company": "alone",
+      "liked_by": [
+        {
+          "trait": "homesickness",
+          "amount": 40
+        },
+        {
+          "trait": "long-memory",
+          "amount": 20
+        }
+      ],
+      "also_gives": "Keeps a private account of remembered life; no message reaches the outside world."
+    },
+    {
+      "card": "pastime",
+      "id": "quiet-singing",
+      "name": "Quiet singing",
+      "describe": "A remembered melody lasts through the places where neither singer can recall the words.",
+      "needs": "partner",
+      "fee": 0,
+      "eases_per_hour": 10,
+      "leaves": "companionable",
+      "company": "together",
+      "liked_by": [
+        {
+          "trait": "good-listener",
+          "amount": 30
+        },
+        {
+          "trait": "sociability",
+          "amount": 30
+        }
+      ],
+      "also_gives": null
+    }
+  ]
+}

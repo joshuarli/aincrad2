@@ -1,0 +1,192 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 8: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "8" {
+    weather "rain" 360
+    weather "overcast" 250
+    weather "clear" 190
+    weather "fog" 140
+    weather "heat" 40
+    weather "wind" 20
+    weather-note "Warm rain runs down the enormous trunks in separate streams, while the bridges dry much sooner than the flooded ground below."
+    scarce "metal"
+    tempering-key "Ironarm Joint Crown"
+    tempering-key "Tree Serpent Tail Sheath"
+    tempering-key "Sluve Bridge Wedge"
+}
+
+town "Frieven" {
+    tavern "The Breadfruit Landing"
+    describe "The tavern hangs its breadfruit pot above a reinforced landing so a late crowd does not press around a narrow indoor hearth."
+    house-dish "Frieven Breadfruit Pot"
+    house-drink "Frieven Breadfruit Ale"
+    bathhouse-fee 752
+    brewhouse #true
+    kitchen-fee 161
+    market-day 6
+}
+
+town "Sluve" {
+    tavern "The Smoked Nut Bowl"
+    describe "A covered bridge leads to the walnut bowls, and the household keeps the smoked meal dry on a high shelf behind the serving window."
+    house-dish "Sluve Walnut Milk Bowl"
+    house-drink "Sluve Smoked Nut Milk"
+    kitchen-fee 107
+    market-day 2
+    grocer-lacks "Coffee Beans"
+}
+
+vista "The Open Canopy Slot" {
+    location "Canopy Road"
+    describe "Through one gap in the upper leaves, the flooded forest below looks like a second darker canopy turned upside down."
+    best-at "clear"
+}
+
+vista "The Low Bridge Reflection" {
+    location "Bridge Grove"
+    describe "When no one crosses the lowest bridge, its reflection holds every rope in place until a fish moves beneath it."
+    best-at "overcast"
+}
+
+errand "a-straight-support" {
+    title "A Straight Support"
+    giver "Sluve"
+    summary "Supply bindings and resin stock for a bridge support, and the carpenter shares the Crown Halberd pattern measured on it."
+    needs "Ape Sinew" 5
+    needs "Resin Shell" 4
+    reward-book "The Bridge Carpenter's Blade"
+    reward-col 940
+}
+
+errand "the-wedge-after-supper" {
+    title "The Wedge after Supper"
+    giver "Sluve"
+    summary "The repair crew needs a breadfruit-and-shoulder supper; their carpenter offers a matched resin wedge once the new support is secure."
+    needs "Green Breadfruit" 4
+    needs "Branch Ape Shoulder" 3
+    reward-key "Sluve Bridge Wedge"
+    reward-col 1342
+}
+
+errand "meal-above-the-smoke" {
+    title "Meal above the Smoke"
+    giver "Frieven"
+    summary "Bring clean walnuts for a household's next smoking batch and take home some of the dark meal it never sells openly."
+    needs "Canopy Walnut" 6
+    needs "Salt" 2
+    reward-ingredient "Sluve Smoked Nut Meal"
+    reward-col 537
+}
+
+vendor "frieven-tavern" {
+    location "Frieven"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Frieven Breadfruit Pot" price=1074
+    stock "Frieven Breadfruit Ale" price=429
+}
+
+vendor "frieven-grocer" {
+    location "Frieven"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "sluve-tavern" {
+    location "Sluve"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Sluve Walnut Milk Bowl" price=966
+    stock "Sluve Smoked Nut Milk" price=215
+}
+
+vendor "sluve-grocer" {
+    location "Sluve"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "frieven-general" {
+    stock "Rose Fruit Bait" price=81
+    stock "The Bridge House Bench" price=2684
+    stock "Nuts over Water" price=1611
+    stock "Casks above the Roots" price=1879
+    stock "Below the Bridge Shadows" price=1074
+}

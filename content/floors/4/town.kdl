@@ -1,0 +1,195 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 4: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "4" {
+    weather "clear" 380
+    weather "rain" 220
+    weather "overcast" 160
+    weather "fog" 120
+    weather "heat" 80
+    weather "wind" 40
+    weather-note "Bright mornings put a glare on the canals, then warm rain beads on the reeds without cooling the streets."
+    scarce "wood"
+    tempering-key "Lake Serpent Throat Plate"
+    tempering-key "Captain's Net Ring"
+    tempering-key "Usco Boatwright's Peg"
+}
+
+town "Rovia" {
+    tavern "The Third Boat Step"
+    describe "Gondoliers tie up at the third step for a shallow crab-rice pot; the first two steps must stay clear for passing passengers."
+    house-dish "Rovia Boatman's Rice"
+    house-drink "Rovia Mint Rice Cup"
+    bathhouse-fee 98
+    brewhouse #true
+    kitchen-fee 25
+    market-day 3
+}
+
+town "Usco" {
+    tavern "The Pear Landing"
+    describe "The tavern's back door opens over the canal, where orchard boats unload pears for both the curd pan and the cider cellar."
+    house-dish "Usco Pear Curd"
+    house-drink "Usco Pear Cider"
+    bathhouse-fee 74
+    brewhouse #true
+    kitchen-fee 16
+    market-day 6
+    grocer-lacks "Coffee Beans"
+}
+
+vista "The Gondola Turn" {
+    location "Rovia"
+    describe "From the bridge crown, a gondola seems to pass through the orange reflection of a window before the water breaks behind it."
+    best-at "sunset"
+}
+
+vista "The Drowned Pear Row" {
+    location "Drowned Orchard"
+    describe "Pear branches lean over their own submerged trunks, making two orchards until a boat disturbs the lower one."
+    best-at "clear"
+}
+
+errand "room-for-the-long-blade" {
+    title "Room for the Long Blade"
+    giver "Usco"
+    summary "Supply cord and plate for the boatwright's long-tool rack; he copies the Quay Halberd pattern once it is fitted."
+    needs "Fishman Cord" 5
+    needs "Iron-Shell Plate" 4
+    reward-book "The Boatwright's Long Edge"
+    reward-col 143
+}
+
+errand "the-peg-kept-dry" {
+    title "The Peg Kept Dry"
+    giver "Usco"
+    summary "Bring clean reed hearts and water chestnuts for the boatwright's household, and he gives the carefully stored root peg."
+    needs "Reed Hearts" 5
+    needs "Lake Water Chestnut" 3
+    reward-key "Usco Boatwright's Peg"
+    reward-col 205
+}
+
+errand "a-taste-nearly-remembered" {
+    title "A Taste Nearly Remembered"
+    giver "Rovia"
+    summary "A player testing bean-and-grain ferments trades a small portion of the first convincing soy sauce for supplies to begin another jar."
+    needs "Dried Red Beans" 6
+    needs "Barley" 3
+    needs "Salt" 2
+    reward-ingredient "Canal Soy Sauce"
+    reward-col 82
+}
+
+vendor "rovia-tavern" {
+    location "Rovia"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Rovia Boatman's Rice" price=156
+    stock "Rovia Mint Rice Cup" price=29
+}
+
+vendor "rovia-grocer" {
+    location "Rovia"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "usco-tavern" {
+    location "Usco"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Usco Pear Curd" price=131
+    stock "Usco Pear Cider" price=74
+}
+
+vendor "usco-grocer" {
+    location "Usco"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "rovia-general" {
+    stock "Rice Paste Bait" price=8
+    stock "The Quay Workshop" price=410
+    stock "Caldera Lake and Pan" price=246
+    stock "Cups at the Boat Steps" price=287
+    stock "The Mooring and the Hidden Step" price=164
+}

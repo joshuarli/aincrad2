@@ -1,0 +1,747 @@
+// Imported from content cards.
+// What is made on floor 9: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Black Hound Hide" {
+        stock "hide"
+        worth 32
+    }
+
+    material "Iron-Jaw Fang" {
+        stock "bone"
+        worth 40
+    }
+
+    material "Wyvern Membrane" {
+        stock "hide"
+        worth 36
+    }
+
+    material "Ash-Wing Talon" {
+        stock "bone"
+        worth 85
+    }
+
+    material "Dark Elf Rivet" {
+        stock "metal"
+        worth 95
+    }
+
+    material "Basalt Horn" {
+        stock "bone"
+        worth 80
+    }
+
+    key "Varang Wing Spur" {
+        describe "A thick spur projects from Varang's left wing joint and is released when that wing is broken."
+        from how="boss-part" id="Varang The Black Wyvern"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Blackfang Keelbone" {
+        describe "The keel's clean right attachment survives only if that wing remains functional, allowing Blackfang to keep making dangerous airborne turns."
+        from how="drop" id="Blackfang Wyvern"
+        harvest part="right-wing" state="intact"
+        chance 200
+    }
+
+    item "Iron Jaw Socket Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Iron Jaw Socket Fang" {
+        describe "The deep-rooted fang comes with its socket rim if the hound's biting head is never crippled."
+        from how="drop" id="Iron-Jaw Hound"
+        harvest part="head" state="intact"
+        chance 110
+    }
+
+    item "Knight's Guard Rivet" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Knight's Guard Rivet" {
+        describe "One long guard rivet sits beneath the knight's weapon arm plate, preserved by removing the limb instead of crushing its armour."
+        from how="drop" id="Dark Elf Knight"
+        harvest part="right-arm" state="severed"
+        chance 80
+    }
+
+    item "Black Bell Jaw Stone" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Black Bell Jaw Stone" {
+        describe "A hard jaw plate from the great moor burbot has a black outer surface and a pale freshly cut edge."
+        from how="fish" id="Black Moor Loch"
+        chance 1000
+    }
+
+    item "Ash Fin Leading Ray" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ash Fin Leading Ray" {
+        describe "The pale leading ray of Ash Fin's dorsal fin is broad at the root and flexible only towards its tip."
+        from how="fish" id="Queen's Road Water"
+        chance 1000
+    }
+
+    item "Queen's Way Wool Fold" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Queen's Way Wool Fold" {
+        describe "An old road chest kept this tightly folded wool dry beneath a waxed cover, far from the moor's wet stores."
+        from how="chest" id="queen-s-road-dry-chest"
+        chance 1000
+    }
+
+    item "Watch Fort Iron Clasp" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Watch Fort Iron Clasp" {
+        describe "The clasp from the fort's inner store closes with two opposed hooks rather than a pin that could freeze in its hole."
+        from how="chest" id="watch-fort-inner-store"
+        chance 1000
+    }
+
+    item "Karn Hearthmaker's Rivet" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Karn Hearthmaker's Rivet" {
+        describe "A hearthmaker parts with one of his long square-shanked rivets after the communal stove has been repaired."
+        from how="quest" id="warmth-for-the-watch"
+        chance 1000
+    }
+
+    item "Socket Fang Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 24
+        durability 198
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-socket-fang-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Socket Fang Spear" qty=1
+        difficulty 780
+        minutes 270
+        fuel "metal" 583
+        fuel "bone" 137
+        part "haft" 1
+        part "grip" 1
+        key "Iron Jaw Socket Fang" 1
+        in-book "Fang, Keel and Long Rivet"
+    }
+
+    item "Guard Rivet Greatsword" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 102
+        per-plus 4
+        max-plus 24
+        durability 198
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-guard-rivet-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Guard Rivet Greatsword" qty=1
+        difficulty 780
+        minutes 270
+        fuel "metal" 583
+        fuel "bone" 137
+        part "haft" 1
+        part "grip" 1
+        key "Knight's Guard Rivet" 1
+        in-book "Fang, Keel and Long Rivet"
+    }
+
+    item "Queen's Wool Hood" {
+        rarity "rare"
+        kind "armor"
+        defense 18
+        durability 170
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-queen-s-wool-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Queen's Wool Hood" qty=1
+        difficulty 780
+        minutes 270
+        fuel "hide" 888
+        fuel "fibre" 222
+        part "fittings" 1
+        key "Queen's Way Wool Fold" 1
+        in-book "Hands Too Cold for Pins"
+    }
+
+    item "Watch Clasp Leggings" {
+        rarity "rare"
+        kind "armor"
+        defense 18
+        durability 170
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-watch-clasp-leggings" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Watch Clasp Leggings" qty=1
+        difficulty 780
+        minutes 270
+        fuel "hide" 888
+        fuel "fibre" 222
+        part "fittings" 1
+        key "Watch Fort Iron Clasp" 1
+        in-book "Hands Too Cold for Pins"
+    }
+
+    item "Hearth Rivet Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 24
+        durability 198
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hearth-rivet-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Hearth Rivet Staff" qty=1
+        difficulty 780
+        minutes 270
+        fuel "wood" 618
+        fuel "fibre" 102
+        part "fittings" 1
+        key "Karn Hearthmaker's Rivet" 1
+        in-book "A Grip through Wool"
+    }
+
+    item "Blackfang Keel Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 24
+        durability 198
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-blackfang-keel-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Blackfang Keel Pick" qty=1
+        difficulty 780
+        minutes 270
+        fuel "metal" 583
+        fuel "bone" 137
+        part "haft" 1
+        part "grip" 1
+        key "Blackfang Keelbone" 1
+        in-book "Fang, Keel and Long Rivet"
+    }
+
+    item "Black Bell Wing Greatblade" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 248
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-black-bell-wing-greatblade" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Black Bell Wing Greatblade" qty=1
+        difficulty 940
+        minutes 480
+        fuel "metal" 823
+        fuel "bone" 137
+        part "haft" 1
+        part "grip" 1
+        key "Varang Wing Spur" 1
+        key "Black Bell Jaw Stone" 1
+        in-book "The Iron Audience Armourer"
+    }
+
+    item "Queen's Keel Axe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 248
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-queen-s-keel-axe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Queen's Keel Axe" qty=1
+        difficulty 940
+        minutes 480
+        fuel "metal" 823
+        fuel "bone" 137
+        part "haft" 1
+        part "grip" 1
+        key "Blackfang Keelbone" 1
+        key "Ash Fin Leading Ray" 1
+        in-book "The Iron Audience Armourer"
+    }
+
+    item "Moor Bank Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Moor Bank Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "Its thick corkless wooden grip can be held through wool gloves, but the plain joint cannot stop the loch legends."
+    }
+
+    recipe "make-moor-bank-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Moor Bank Rod" qty=1
+        difficulty 580
+        minutes 160
+        fuel "wood" 390
+        fuel "fibre" 90
+        part "fittings" 1
+        in-book "A Grip through Wool"
+    }
+
+    item "Ash Fin Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Ash Fin Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Black Bell"
+        opens "Ash Fin"
+        describe "Waxed wool from the old road chest beds the reinforced joint and fills its grip, so a wet glove need not squeeze hard enough to numb the fingers."
+    }
+
+    recipe "make-ash-fin-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ash Fin Rod" qty=1
+        difficulty 780
+        minutes 270
+        fuel "wood" 630
+        fuel "fibre" 90
+        part "fittings" 1
+        key "Queen's Way Wool Fold" 1
+        in-book "A Grip through Wool"
+    }
+
+    item "Karn Draught Curtain" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Karn Draught Curtain" {
+        kind "curtains"
+        comfort 1
+        describe "A weighted lower hem rests against the sill instead of lifting whenever wind presses through the window joints."
+    }
+
+    recipe "make-karn-draught-curtain" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Karn Draught Curtain" qty=1
+        difficulty 580
+        minutes 160
+        fuel "fibre" 444
+        fuel "hide" 148
+        part "fittings" 1
+        in-book "Hands Too Cold for Pins"
+    }
+
+    item "Veld Hearth Bed" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Veld Hearth Bed" {
+        kind "bed"
+        comfort 2
+        describe "A solid footboard shields the sleeper from the cold air moving across the floor towards the hearth."
+    }
+
+    recipe "make-veld-hearth-bed" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Veld Hearth Bed" qty=1
+        difficulty 580
+        minutes 160
+        fuel "wood" 518
+        fuel "fibre" 74
+        part "fittings" 1
+        in-book "A Grip through Wool"
+    }
+
+    item "Black Keep Coal Stove" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Black Keep Coal Stove" {
+        kind "stove"
+        comfort 2
+        describe "A deep ash pan lets the small stove keep a banked fire without scattering cinders across narrow floorboards."
+    }
+
+    recipe "make-black-keep-coal-stove" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Black Keep Coal Stove" qty=1
+        difficulty 580
+        minutes 160
+        fuel "metal" 518
+        fuel "wood" 74
+        part "fittings" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-karn-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Karn Greatsword" qty=1
+        difficulty 400
+        minutes 110
+        fuel "metal" 412
+        fuel "bone" 68
+        part "grip" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-blackland-pick" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Blackland Pick" qty=1
+        difficulty 400
+        minutes 110
+        fuel "metal" 412
+        fuel "bone" 68
+        part "haft" 1
+        part "grip" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-dark-elf-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Dark Elf Rapier" qty=1
+        difficulty 400
+        minutes 110
+        fuel "metal" 412
+        fuel "bone" 68
+        part "grip" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-castle-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Castle Halberd" qty=1
+        difficulty 400
+        minutes 110
+        fuel "metal" 412
+        fuel "bone" 68
+        part "haft" 1
+        part "grip" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-hound-mace" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hound Mace" qty=1
+        difficulty 580
+        minutes 160
+        fuel "metal" 412
+        fuel "bone" 68
+        part "haft" 1
+        part "grip" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-basalt-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Basalt Axe" qty=1
+        difficulty 580
+        minutes 160
+        fuel "metal" 412
+        fuel "bone" 68
+        part "haft" 1
+        part "grip" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-black-iron-coif" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Black-Iron Coif" qty=1
+        difficulty 400
+        minutes 110
+        fuel "metal" 666
+        fuel "hide" 74
+        part "fittings" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-dark-elf-cuirass" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Dark Elf Cuirass" qty=1
+        difficulty 400
+        minutes 110
+        fuel "metal" 666
+        fuel "hide" 74
+        part "fittings" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-ridge-vambraces" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Ridge Vambraces" qty=1
+        difficulty 580
+        minutes 160
+        fuel "metal" 666
+        fuel "hide" 74
+        part "fittings" 1
+        in-book "Work beside the Hearth"
+    }
+
+    recipe "make-houndskin-greaves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Houndskin Greaves" qty=1
+        difficulty 580
+        minutes 160
+        fuel "hide" 518
+        fuel "fibre" 222
+        part "fittings" 1
+        in-book "Hands Too Cold for Pins"
+    }
+
+    recipe "make-queens-road-cloak" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Queen's Road Cloak" qty=1
+        difficulty 580
+        minutes 160
+        fuel "hide" 518
+        fuel "fibre" 222
+        part "fittings" 1
+        in-book "Hands Too Cold for Pins"
+    }
+
+    recipe "make-ridge-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ridge Spear" qty=1
+        difficulty 780
+        minutes 270
+        fuel "metal" 583
+        fuel "bone" 137
+        part "haft" 1
+        part "grip" 1
+        key "Karn Hearthmaker's Rivet" 1
+        in-book "The Old Road Spear"
+    }
+
+    recipe "make-wyvern-blackblade" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Wyvern Blackblade" qty=1
+        difficulty 940
+        minutes 480
+        fuel "metal" 823
+        fuel "bone" 137
+        part "haft" 1
+        part "grip" 1
+        key "Varang Wing Spur" 1
+        key "Black Bell Jaw Stone" 1
+        in-book "The Iron Audience Armourer"
+    }
+
+    recipe "shape-blackland-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 580
+        minutes 50
+        fuel "wood" 180
+        part "fittings" 1
+        in-book "A Grip through Wool"
+    }
+
+    recipe "fit-blackland-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 580
+        minutes 60
+        fuel "metal" 180
+        in-book "Work beside the Hearth"
+    }
+}
+
+battle {
+    equipment "socket-fang-spear" slot="main-hand" integrity=198 encumbrance=5 tags="able-to-parry" mirrors-item="Socket Fang Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=365 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "guard-rivet-greatsword" slot="main-hand" integrity=198 encumbrance=7 tags="able-to-parry" mirrors-item="Guard Rivet Greatsword" {
+        weapon family="greatsword" power=33 channel="slash" penetration=305 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "queen-s-wool-hood" slot="head" integrity=170 encumbrance=2 mirrors-item="Queen's Wool Hood" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "watch-clasp-leggings" slot="legs" integrity=170 encumbrance=2 mirrors-item="Watch Clasp Leggings" {
+        armor layer=1 {
+            covers "leg" 900
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "hearth-rivet-staff" slot="main-hand" integrity=198 encumbrance=3 tags="able-to-parry" mirrors-item="Hearth Rivet Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=305 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "blackfang-keel-pick" slot="main-hand" integrity=198 encumbrance=5 tags="able-to-parry" mirrors-item="Blackfang Keel Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=365 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "black-bell-wing-greatblade" slot="main-hand" integrity=248 encumbrance=7 tags="able-to-parry" mirrors-item="Black Bell Wing Greatblade" {
+        weapon family="greatsword" power=35 channel="slash" penetration=365 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "queen-s-keel-axe" slot="main-hand" integrity=248 encumbrance=8 tags="able-to-parry" mirrors-item="Queen's Keel Axe" {
+        weapon family="greataxe" power=35 channel="slash" penetration=365 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "socket-fang-spear" "Socket Fang Spear"
+    term "equipment" "guard-rivet-greatsword" "Guard Rivet Greatsword"
+    term "equipment" "queen-s-wool-hood" "Queen's Wool Hood"
+    term "equipment" "watch-clasp-leggings" "Watch Clasp Leggings"
+    term "equipment" "hearth-rivet-staff" "Hearth Rivet Staff"
+    term "equipment" "blackfang-keel-pick" "Blackfang Keel Pick"
+    term "equipment" "black-bell-wing-greatblade" "Black Bell Wing Greatblade"
+    term "equipment" "queen-s-keel-axe" "Queen's Keel Axe"
+}

@@ -357,6 +357,63 @@ pub fn authored(tree: &std::path::Path, owns: fn(&str) -> bool) -> crate::Result
     Ok((Inventory::of(&world, &battle).without(&own), Engine::of(&battle).without(&own)))
 }
 
+/// The first word of a line of a manifest, which says what the line is.
+fn says(line: &str) -> Option<&str> { line.split_whitespace().next() }
+
+/// The floors a content tree holds a directory for.
+fn floors_held(tree: &std::path::Path) -> crate::Result<BTreeSet<u8>> {
+    let Ok(entries) = std::fs::read_dir(tree.join("floors")) else { return Ok(BTreeSet::new()); };
+    let mut floors = BTreeSet::new();
+    for entry in entries { if let Some(floor) = entry?.file_name().to_str().and_then(|name| name.parse().ok()) { floors.insert(floor); } }
+    Ok(floors)
+}
+
+/// A content tree as whatever describes its floors has to read it.
+///
+/// A tree builds the floors its manifest lists and may hold others unbuilt. Cards that
+/// say how such a floor is lived on name its zones, creatures and shops all the same,
+/// so they are read against the tree with that floor built too. Where nothing more
+/// needs building this is the tree itself. Otherwise it is a copy of the tree's source
+/// files in a scratch directory, under a manifest that lists the further floors as
+/// well, and the copy is removed when this is dropped.
+pub struct Reading {
+    path: std::path::PathBuf,
+    scratch: Option<std::path::PathBuf>,
+}
+
+impl Reading {
+    /// The tree with those of `floors` built that it holds a directory for and does not build.
+    pub fn of(tree: &std::path::Path, floors: &BTreeSet<u8>) -> crate::Result<Reading> {
+        static COPIES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let as_it_is = || Reading { path: tree.to_owned(), scratch: None };
+        // A directory with no manifest is one pack's files, and builds whatever it holds.
+        let Ok(manifest) = std::fs::read_to_string(tree.join("pack.kdl")) else { return Ok(as_it_is()); };
+        let built: BTreeSet<u8> = manifest.lines().filter(|line| says(line) == Some("floors")).flat_map(str::split_whitespace).filter_map(|word| word.parse().ok()).collect();
+        let more: Vec<u8> = floors.iter().copied().filter(|floor| !built.contains(floor) && tree.join(format!("floors/{floor}")).is_dir()).collect();
+        if more.is_empty() { return Ok(as_it_is()); }
+        let scratch = std::env::temp_dir().join(format!("a2-reading-{}-{}", std::process::id(), COPIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        // Made before anything is copied, so that a copy that fails half way is still removed.
+        let reading = Reading { path: scratch.join("content"), scratch: Some(scratch) };
+        copy_sources(tree, &reading.path)?;
+        let listed = built.iter().chain(&more).map(u8::to_string).collect::<Vec<_>>().join(" ");
+        let rewritten: String = manifest.lines().map(|line| if says(line) == Some("floors") { format!("floors {listed}\n") } else { format!("{line}\n") }).collect();
+        std::fs::write(reading.path.join("pack.kdl"), rewritten)?;
+        Ok(reading)
+    }
+
+    /// The tree with every floor built that it holds a directory for.
+    pub fn whole(tree: &std::path::Path) -> crate::Result<Reading> { Reading::of(tree, &floors_held(tree)?) }
+
+    pub fn path(&self) -> &std::path::Path { &self.path }
+
+    /// Whether this builds floors the tree itself does not.
+    pub fn widened(&self) -> bool { self.scratch.is_some() }
+}
+
+impl Drop for Reading {
+    fn drop(&mut self) { if let Some(scratch) = &self.scratch { let _ = std::fs::remove_dir_all(scratch); } }
+}
+
 /// Copies the source files of a content tree, and nothing else, to another place.
 pub(crate) fn copy_sources(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
     for entry in std::fs::read_dir(from)? {
@@ -381,7 +438,10 @@ fn builds(tree: &std::path::Path) -> crate::Result<()> {
 /// pack left are cleared, the new ones written, and the tree built so that its locks
 /// say what it now holds. All of that is done to a copy first, and the tree itself is
 /// touched only if the copy builds, so an import that would not build leaves the tree
-/// as it was. Returns the files kept because somebody had taken them over.
+/// as it was. The copy has to build twice over: as the tree's manifest builds it, and
+/// with every floor the tree holds, since a floor nobody builds would otherwise stop
+/// building without anyone learning of it. Returns the files kept because somebody had
+/// taken them over.
 pub fn apply(tree: &std::path::Path, imported: &Imported, owns: fn(&str) -> bool) -> crate::Result<Vec<String>> {
     static TRIALS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let trial = std::env::temp_dir().join(format!("a2-import-trial-{}-{}", std::process::id(), TRIALS.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
@@ -390,7 +450,10 @@ pub fn apply(tree: &std::path::Path, imported: &Imported, owns: fn(&str) -> bool
         copy_sources(tree, &copy)?;
         clear(&copy, owns)?;
         write(&copy, imported)?;
-        builds(&copy)
+        builds(&copy)?;
+        let whole = Reading::whole(&copy)?;
+        if whole.widened() { builds(whole.path()).map_err(|error| format!("with every floor the tree holds built: {error}"))?; }
+        Ok(())
     })();
     let _ = std::fs::remove_dir_all(&trial);
     tried.map_err(|error| format!("what the import writes does not build, and the tree is left as it was: {error}"))?;
@@ -479,6 +542,11 @@ pub(crate) mod tests {
             let path = entry.unwrap().path();
             std::fs::write(&path, std::fs::read_to_string(&path).unwrap().replace(MARK, "// Kept by hand.")).unwrap();
         }
+        // How the floors above the first are lived on is written against the zones and
+        // creatures the earlier pack gave them. This pack replaces those floors, so their
+        // life goes with them; left in place it would name things that are gone, and the
+        // import would be refused for it.
+        for path in sources(&dir).into_keys().filter(|path| crate::import_life::owns(path) && path.starts_with("floors/") && !path.starts_with("floors/1/")) { std::fs::remove_file(dir.join(path)).unwrap(); }
         let (have, engine) = authored(&dir, owns).unwrap();
         let parts = crate::cards::read(&root().join("tests/cards/sample")).unwrap();
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());
@@ -539,7 +607,7 @@ pub(crate) mod tests {
         let (life, _) = authored(&dir, crate::import_life::owns).unwrap();
         assert!(!has(&life, "trout-rod") && has(&life, "herbal-draught") && life.has(Kind::WeaponType, "horn"), "a life pack forgets what a life pack brought, and nothing else");
         assert!(whole.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty()) && life.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
-        let crate::pack::Pack::Arsenal(parts) = crate::pack::read(&root().join("content/cards/pack-01")).unwrap() else { panic!("pack 01 is an arsenal pack") };
+        let crate::pack::Pack::Arsenal(parts) = crate::pack::read(&[root().join("content/cards/pack-01")]).unwrap() else { panic!("pack 01 is an arsenal pack") };
         let imported = import(&parts, &have, &engine);
         let kept = apply(&dir, &imported, owns).unwrap_or_else(|error| panic!("the import lands: {error}"));
         assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");

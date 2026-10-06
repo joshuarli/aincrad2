@@ -1,0 +1,750 @@
+// Imported from content cards.
+// What floor 9 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "Black Hound Shoulder" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 258
+        sell-price 64
+    }
+
+    ingredient "Black Hound Shoulder" {
+        group "red-meat"
+        from how="drop" id="Black Hound"
+        raw-risk "food-poisoned"
+        describe "A lean dark shoulder is cut into small pieces and cooked until its coarse fibres loosen."
+    }
+
+    item "Basalt Ram Neck" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 301
+        sell-price 75
+    }
+
+    ingredient "Basalt Ram Neck" {
+        group "red-meat"
+        from how="drop" id="Basalt Ram"
+        raw-risk "food-poisoned"
+        describe "A heavy neck joint carries enough connective tissue to set a cold bowl of broth overnight."
+    }
+
+    item "Ridge Vulture Breast" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 344
+        sell-price 86
+    }
+
+    ingredient "Ridge Vulture Breast" {
+        group "fowl"
+        from how="drop" id="Ridge Vulture"
+        raw-risk "food-poisoned"
+        describe "The breast is dark and firm, better under a close lid with berries than exposed to the dry wind."
+    }
+
+    item "Moor Oats" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 129
+        sell-price 32
+    }
+
+    ingredient "Moor Oats" {
+        group "grain"
+        from how="forage" id="Black Moor"
+        describe "Short oat heads bend close to the wet ground, keeping their grain below the worst of the wind."
+    }
+
+    item "Highland Bilberry" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 172
+        sell-price 43
+    }
+
+    ingredient "Highland Bilberry" {
+        group "fruit"
+        from how="forage" id="Hound Fields"
+        describe "Blue-black berries stain fingertips even through the thin frost that often coats the leaves."
+    }
+
+    item "Bog Myrtle Tips" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 129
+        sell-price 32
+    }
+
+    ingredient "Bog Myrtle Tips" {
+        group "greens"
+        from how="forage" id="Black Moor"
+        describe "The aromatic young tips grow at the dry edge of the bog and are used sparingly because their bitterness lasts."
+    }
+
+    item "Ridge Kale" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 129
+        sell-price 32
+    }
+
+    ingredient "Ridge Kale" {
+        group "greens"
+        from how="forage" id="Basalt Steps"
+        describe "Thick crumpled leaves survive in the lee of basalt blocks, sweetened by the cold."
+    }
+
+    item "Yellow Cloudberry" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 258
+        sell-price 64
+    }
+
+    ingredient "Yellow Cloudberry" {
+        group "fruit"
+        from how="forage" id="Queen's Way"
+        describe "Amber berries gather low beside the hidden road's old drainage stones, easily overlooked among yellowing leaves."
+    }
+
+    item "Black Heather Tips" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 172
+        sell-price 43
+    }
+
+    ingredient "Black Heather Tips" {
+        group "greens"
+        from how="forage" id="Wyvern Crags"
+        describe "The tender ends of dark heather are gathered from sheltered cracks rather than the woody windward stems."
+    }
+
+    item "Oat Bait Paste" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 129
+        sell-price 32
+    }
+
+    ingredient "Oat Bait Paste" {
+        group "bait"
+        from how="shop" id="karn-general"
+        describe "A dense oat paste can be kept in a covered pocket without crumbling before the cold bank is reached."
+    }
+
+    item "Ram Fat Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 129
+        sell-price 32
+    }
+
+    ingredient "Ram Fat Bait" {
+        group "bait"
+        from how="drop" id="Basalt Ram"
+        raw-risk "food-poisoned"
+        describe "Clean neck fat is cut into white cubes that soften slowly in cold water and render quickly over the hearth."
+    }
+
+    item "Veld Stoneground Oatmeal" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 301
+        sell-price 75
+    }
+
+    ingredient "Veld Stoneground Oatmeal" {
+        group "grain"
+        from how="quest" id="the-second-grinding"
+        describe "The mill household grinds selected moor oats twice, producing a meal smooth enough for its best winter cakes."
+    }
+
+    item "Hound Shoulder Oat Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 1503
+        sell-price 375
+    }
+
+    dish "Hound Shoulder Oat Pot" {
+        savour "red-meat"
+        price 1503
+        describe "Oats catch the shoulder's dark juices and thicken the pot enough to remain warm through a slow supper."
+    }
+
+    recipe "hound-shoulder-oat-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hound Shoulder Oat Pot" qty=1
+        difficulty 425
+        minutes 90
+        ingredient "Black Hound Shoulder" 2
+        ingredient "Moor Oats" 3
+        ingredient-of "greens" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Ram Neck and Kale" {
+        rarity "common"
+        kind "food"
+        buy-price 1589
+        sell-price 397
+    }
+
+    dish "Ram Neck and Kale" {
+        savour "red-meat"
+        price 1589
+        describe "The kale cooks beneath the neck joint, softening in broth that grows thicker as the meat loosens."
+    }
+
+    recipe "ram-neck-and-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ram Neck and Kale" qty=1
+        difficulty 428
+        minutes 90
+        ingredient "Basalt Ram Neck" 2
+        ingredient "Ridge Kale" 3
+        ingredient "Barley" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Bilberry Vulture Breast" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 4510
+        sell-price 1127
+    }
+
+    dish "Bilberry Vulture Breast" {
+        savour "red-meat"
+        price 4510
+        describe "Bilberries burst under the closed lid and stain the firm breast slices nearly black at their edges."
+    }
+
+    recipe "bilberry-vulture-breast" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Bilberry Vulture Breast" qty=1
+        difficulty 611
+        minutes 75
+        ingredient "Ridge Vulture Breast" 2
+        ingredient "Highland Bilberry" 2
+        ingredient-of "sweet" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Moor Fish Oat Crust" {
+        rarity "common"
+        kind "food"
+        buy-price 1546
+        sell-price 386
+    }
+
+    dish "Moor Fish Oat Crust" {
+        savour "fish"
+        price 1546
+        describe "Roach and whitefish are pressed into a coarse oat crust that leaves their undersides free to brown."
+    }
+
+    recipe "moor-fish-oat-crust" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Moor Fish Oat Crust" qty=1
+        difficulty 434
+        minutes 50
+        ingredient "Black Moor Roach" 1
+        ingredient "Highland Whitefish" 1
+        ingredient "Moor Oats" 2
+        ingredient "Eggs" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Step Fish with Melted Butter" {
+        rarity "common"
+        kind "food"
+        buy-price 1417
+        sell-price 354
+    }
+
+    dish "Step Fish with Melted Butter" {
+        savour "fish"
+        price 1417
+        describe "Dace and perch cook in a shallow butter pan beside kale already softened in the camp pot."
+    }
+
+    recipe "step-fish-with-melted-butter" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Step Fish with Melted Butter" qty=1
+        difficulty 402
+        minutes 35
+        ingredient "Ridge Dace" 1
+        ingredient "Coldwater Perch" 1
+        ingredient "Butter" 2
+        ingredient "Ridge Kale" 1
+        servings 3
+        in-book "The Highland Winter Table"
+    }
+
+    item "Three Highland Waters Chowder" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 6013
+        sell-price 1503
+    }
+
+    dish "Three Highland Waters Chowder" {
+        savour "fish"
+        price 6013
+        describe "Brown trout, black char and road grayling enter a milk chowder carrying only a trace of bog myrtle."
+    }
+
+    recipe "three-highland-waters-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Three Highland Waters Chowder" qty=1
+        difficulty 585
+        minutes 80
+        ingredient "Moor Brown Trout" 1
+        ingredient "Black Step Char" 1
+        ingredient "Road Pool Grayling" 1
+        ingredient "Milk" 3
+        ingredient "Bog Myrtle Tips" 1
+        servings 6
+        in-book "The Highland Winter Table"
+    }
+
+    item "Burbot and Crown Trout Pie" {
+        rarity "rare"
+        kind "food"
+        buy-price 8590
+        sell-price 2147
+    }
+
+    dish "Burbot and Crown Trout Pie" {
+        savour "fish"
+        price 8590
+        describe "A thick pastry lid covers burbot and silver trout separated by folded kale leaves rather than mixed into one filling."
+    }
+
+    recipe "burbot-and-crown-trout-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Burbot and Crown Trout Pie" qty=1
+        difficulty 788
+        minutes 90
+        ingredient "Long Moor Burbot" 1
+        ingredient "Silver Crown Trout" 1
+        ingredient "Flour" 3
+        ingredient "Butter" 2
+        ingredient "Ridge Kale" 1
+        servings 6
+        in-book "The Highland Winter Table"
+    }
+
+    item "The Long Night Fish Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 8590
+        sell-price 2147
+    }
+
+    dish "The Long Night Fish Table" {
+        savour "fish"
+        price 8590
+        describe "Black Bell fills a cream pot while Ash Fin is carved on an oat-covered board, with cloudberries passed separately among twelve diners."
+    }
+
+    recipe "the-long-night-fish-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Long Night Fish Table" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "Black Bell" 1
+        ingredient "Ash Fin" 1
+        ingredient "Moor Oats" 5
+        ingredient "Cream" 2
+        ingredient "Yellow Cloudberry" 2
+        servings 12
+        in-book "The Highland Winter Table"
+    }
+
+    item "Kale and Heather Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 301
+        sell-price 75
+    }
+
+    dish "Kale and Heather Broth" {
+        savour "greens"
+        price 301
+        describe "Strained fish stock takes thick kale and only the tenderest heather tips, leaving no woody stems in the bowl."
+    }
+
+    recipe "kale-and-heather-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Kale and Heather Broth" qty=1
+        difficulty 414
+        minutes 45
+        ingredient "Ridge Kale" 3
+        ingredient "Black Heather Tips" 1
+        ingredient "Moor Minnow" 2
+        ingredient "Basalt Loach" 3
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Cloudberry Oat Shortbread" {
+        rarity "common"
+        kind "food"
+        buy-price 1675
+        sell-price 418
+    }
+
+    dish "Cloudberry Oat Shortbread" {
+        savour "sweet"
+        price 1675
+        describe "Amber berries are pressed into a broad oat shortbread whose edges stay crumbly around the soft fruit."
+    }
+
+    recipe "cloudberry-oat-shortbread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cloudberry Oat Shortbread" qty=1
+        difficulty 417
+        minutes 60
+        ingredient "Yellow Cloudberry" 2
+        ingredient "Veld Stoneground Oatmeal" 1
+        ingredient "Butter" 2
+        ingredient "Sugar" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Veld Winter Rice Porridge" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 4810
+        sell-price 1202
+    }
+
+    dish "Veld Winter Rice Porridge" {
+        savour "grain"
+        price 4810
+        home-food "zosui"
+        describe "Ram broth replaces the remembered stock in a soft rice porridge finished with egg and finely cut winter kale."
+    }
+
+    recipe "veld-winter-rice-porridge" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Veld Winter Rice Porridge" qty=1
+        difficulty 600
+        minutes 65
+        ingredient "Rice" 3
+        ingredient "Basalt Ram Neck" 1
+        ingredient "Ridge Kale" 2
+        ingredient "Eggs" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Oat and Ram Fat Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 344
+        sell-price 86
+    }
+
+    dish "Oat and Ram Fat Cakes" {
+        savour "grain"
+        price 344
+        describe "Rendered clean fat crisps the oat cakes, while a little chopped myrtle keeps their richness from becoming cloying."
+    }
+
+    recipe "oat-and-ram-fat-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Oat and Ram Fat Cakes" qty=1
+        difficulty 423
+        minutes 35
+        ingredient "Oat Bait Paste" 2
+        ingredient "Ram Fat Bait" 2
+        ingredient "Salt" 1
+        ingredient "Bog Myrtle Tips" 1
+        servings 3
+        in-book "The Highland Winter Table"
+    }
+
+    item "Karn Hearth Oat Supper" {
+        rarity "common"
+        kind "food"
+        buy-price 1761
+        sell-price 440
+    }
+
+    dish "Karn Hearth Oat Supper" {
+        savour "grain"
+        price 1761
+        describe "Twice-ground oatmeal makes a smooth hearth pot with a modest handful of hound shoulder and chopped kale."
+    }
+
+    recipe "karn-hearth-oat-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Karn Hearth Oat Supper" qty=1
+        difficulty 426
+        minutes 80
+        ingredient "Veld Stoneground Oatmeal" 3
+        ingredient "Black Hound Shoulder" 1
+        ingredient "Ridge Kale" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Veld Bilberry Milk Pudding" {
+        rarity "common"
+        kind "food"
+        buy-price 1589
+        sell-price 397
+    }
+
+    dish "Veld Bilberry Milk Pudding" {
+        savour "dairy"
+        price 1589
+        describe "Bilberry juice runs into a milk pudding thickened with fine oatmeal, leaving purple streaks rather than a uniform colour."
+    }
+
+    recipe "veld-bilberry-milk-pudding" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Veld Bilberry Milk Pudding" qty=1
+        difficulty 429
+        minutes 60
+        ingredient "Highland Bilberry" 3
+        ingredient "Milk" 3
+        ingredient "Veld Stoneground Oatmeal" 1
+        ingredient "Sugar" 1
+        servings 4
+        in-book "The Highland Winter Table"
+    }
+
+    item "Karn Dark Oat Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 730
+        sell-price 182
+    }
+
+    drink "Karn Dark Oat Ale" {
+        kind "ale"
+        strength 250
+        describe "The hearth tavern roasts part of the oats until dark, giving its ale a dry smell of browned grain."
+    }
+
+    recipe "karn-dark-oat-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Karn Dark Oat Ale" qty=1
+        difficulty 400
+        minutes 60
+        ingredient "Moor Oats" 3
+        ingredient "Barley" 1
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Casks behind Thick Walls"
+    }
+
+    item "Veld Bilberry Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 344
+        sell-price 86
+    }
+
+    drink "Veld Bilberry Milk" {
+        kind "soft"
+        strength 0
+        describe "Warm milk is poured around a spoonful of cooked bilberry rather than boiled with the acidic fruit."
+    }
+
+    recipe "veld-bilberry-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Veld Bilberry Milk" qty=1
+        difficulty 403
+        minutes 10
+        ingredient "Highland Bilberry" 2
+        ingredient "Milk" 2
+        ingredient-of "sweet" 1
+        in-book "Casks behind Thick Walls"
+    }
+
+    item "Cloudberry Mead" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 2491
+        sell-price 622
+    }
+
+    drink "Cloudberry Mead" {
+        kind "mead"
+        strength 450
+        describe "The honey ferment takes its amber colour from cloudberries crushed and strained before the cask is closed."
+    }
+
+    recipe "cloudberry-mead" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Cloudberry Mead" qty=1
+        difficulty 586
+        minutes 60
+        ingredient "Yellow Cloudberry" 3
+        ingredient-of "sweet" 3
+        ingredient "Leaven" 1
+        batch-days 8
+        ages #true
+        needs-cask #true
+        in-book "Casks behind Thick Walls"
+    }
+
+    item "Black Moor Strong Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 644
+        sell-price 161
+    }
+
+    drink "Black Moor Strong Tea" {
+        kind "stimulant"
+        strength 0
+        describe "A trace of bog myrtle scents a strong tea that is poured before the leaves can turn harsh."
+    }
+
+    recipe "black-moor-strong-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Black Moor Strong Tea" qty=1
+        difficulty 409
+        minutes 10
+        ingredient "Tea Leaf" 2
+        ingredient "Bog Myrtle Tips" 1
+        in-book "Casks behind Thick Walls"
+    }
+
+    item "Heather Leaf Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 3844
+        buy-price 2147
+        sell-price 536
+    }
+
+    drink "Heather Leaf Draught" {
+        kind "draught"
+        strength 0
+        heals 3844
+        describe "Only the soft heather ends enter the draught; woody stems are sorted out on a white cloth first."
+    }
+
+    recipe "heather-leaf-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Heather Leaf Draught" qty=1
+        difficulty 412
+        minutes 10
+        ingredient "Black Heather Tips" 2
+        ingredient-of "greens" 1
+        in-book "Casks behind Thick Walls"
+    }
+
+    item "Strong Heather Leaf Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 7688
+        buy-price 4295
+        sell-price 1073
+    }
+
+    drink "Strong Heather Leaf Draught" {
+        kind "draught"
+        strength 0
+        heals 7688
+        describe "The concentrated herb cup is served warm because its bitterness is sharper after a cold walk."
+    }
+
+    recipe "strong-heather-leaf-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Heather Leaf Draught" qty=1
+        difficulty 595
+        minutes 10
+        ingredient "Black Heather Tips" 4
+        ingredient-of "greens" 3
+        ingredient-of "sweet" 1
+        in-book "Casks behind Thick Walls"
+    }
+
+    item "Cloudberry Warm Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 258
+        sell-price 64
+    }
+
+    drink "Cloudberry Warm Water" {
+        kind "soft"
+        strength 0
+        describe "A little cloudberry pulp is stirred into hot honey water for those who want neither alcohol nor another cup of tea."
+    }
+
+    recipe "cloudberry-warm-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cloudberry Warm Water" qty=1
+        difficulty 418
+        minutes 10
+        ingredient "Yellow Cloudberry" 1
+        ingredient-of "sweet" 1
+        in-book "Casks behind Thick Walls"
+    }
+}
+
+battle {
+    item "heather-leaf-draught" ability="drink-draught" mirrors-item="Heather Leaf Draught"
+    item "strong-heather-leaf-draught" ability="drink-draught" mirrors-item="Strong Heather Leaf Draught"
+}

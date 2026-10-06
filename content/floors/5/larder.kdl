@@ -1,0 +1,762 @@
+// Imported from content cards.
+// What floor 5 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "Ruin Jackal Haunch" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 33
+        sell-price 8
+    }
+
+    ingredient "Ruin Jackal Haunch" {
+        group "red-meat"
+        from how="drop" id="Ruin Jackal"
+        raw-risk "food-poisoned"
+        describe "Hard-running haunch comes with a tough outer membrane that is peeled away before the meat is diced."
+    }
+
+    item "Ash Scorpion Meat" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 46
+        sell-price 11
+    }
+
+    ingredient "Ash Scorpion Meat" {
+        group "fish"
+        from how="drop" id="Ash Scorpion"
+        raw-risk "food-poisoned"
+        describe "Small white portions lie inside the body casing, entirely separate from the bitter venom-bearing scraps."
+    }
+
+    item "Tomb Beetle Grub" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 20
+        sell-price 5
+    }
+
+    ingredient "Tomb Beetle Grub" {
+        group "fish"
+        from how="drop" id="Tomb Beetle"
+        raw-risk "food-poisoned"
+        describe "A plump pale grub is found under the beetle's carried nesting shell and becomes nutty when toasted."
+    }
+
+    item "Hill Lentils" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 20
+        sell-price 5
+    }
+
+    ingredient "Hill Lentils" {
+        group "grain"
+        from how="forage" id="Ash Hills"
+        describe "Low dusty plants carry flat pods close to the ground, where a careful gatherer can miss them by looking too high."
+    }
+
+    item "Wash Dates" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 26
+        sell-price 6
+    }
+
+    ingredient "Wash Dates" {
+        group "fruit"
+        from how="forage" id="Dry Wash"
+        describe "The dates hang in small dry bunches above the wash's last permanent seep."
+    }
+
+    item "Ruin Fig" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 26
+        sell-price 6
+    }
+
+    ingredient "Ruin Fig" {
+        group "fruit"
+        from how="forage" id="Broken Forum"
+        describe "Fig roots have split the forum's old paving, leaving sweet fruit within reach from a fallen column."
+    }
+
+    item "Grave Marjoram" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 20
+        sell-price 5
+    }
+
+    ingredient "Grave Marjoram" {
+        group "greens"
+        from how="forage" id="Grave Field"
+        describe "Grey leaves grow in the lime-rich cracks between grave slabs and release their scent under a thumb."
+    }
+
+    item "Wall Capers" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 33
+        sell-price 8
+    }
+
+    ingredient "Wall Capers" {
+        group "spice"
+        from how="forage" id="Broken Forum"
+        describe "Unopened buds cling to a caper bush rooted high in a wall whose lower stones have vanished."
+    }
+
+    item "Dry Shallot" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 13
+        sell-price 3
+    }
+
+    ingredient "Dry Shallot" {
+        group "greens"
+        from how="forage" id="Dry Wash"
+        describe "The little bulbs sit deep beneath a papery neck, keeping their bite after the surface leaves wither."
+    }
+
+    item "Date Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 20
+        sell-price 5
+    }
+
+    ingredient "Date Paste Bait" {
+        group "bait"
+        from how="shop" id="karluin-general"
+        describe "Crushed dates are stiffened into pellets for the cistern fish, with a clean portion kept for sweet pan bread."
+    }
+
+    item "Lentil Dough Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 13
+        sell-price 3
+    }
+
+    ingredient "Lentil Dough Bait" {
+        group "bait"
+        from how="shop" id="karluin-general"
+        describe "A coarse lentil dough withstands the small fish that would strip a softer hook paste."
+    }
+
+    item "Sieved Lentil Meal" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 39
+        sell-price 9
+    }
+
+    ingredient "Sieved Lentil Meal" {
+        group "grain"
+        from how="quest" id="the-fine-sieve"
+        describe "The Karluin miller removes the dark skins before grinding, making a fine yellow meal reserved for favoured exchanges."
+    }
+
+    item "Salted Mesa Goat" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 66
+        sell-price 16
+    }
+
+    ingredient "Salted Mesa Goat" {
+        group "red-meat"
+        from how="shop" id="karluin-general"
+        raw-risk "food-poisoned"
+        describe "Goat flank brought down the trade road from the second floor arrives tightly salted, a welcome change from jackal."
+    }
+
+    item "Jackal and Caper Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 210
+        sell-price 52
+    }
+
+    dish "Jackal and Caper Pot" {
+        savour "red-meat"
+        price 210
+        describe "Small jackal cubes simmer with capers until the sharp broth will soak into a heel of flatbread."
+    }
+
+    recipe "jackal-and-caper-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Jackal and Caper Pot" qty=1
+        difficulty 265
+        minutes 90
+        ingredient "Ruin Jackal Haunch" 2
+        ingredient "Wall Capers" 1
+        ingredient "Dry Shallot" 2
+        ingredient "Vinegar" 1
+        servings 4
+        in-book "The Dry Kitchen"
+    }
+
+    item "Scorpion with Fig Vinegar" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 577
+        sell-price 144
+    }
+
+    dish "Scorpion with Fig Vinegar" {
+        savour "fish"
+        price 577
+        describe "The clean white meat is warmed briefly in oil, then dressed with a reduced fig-and-vinegar spoonful."
+    }
+
+    recipe "scorpion-with-fig-vinegar" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Scorpion with Fig Vinegar" qty=1
+        difficulty 448
+        minutes 35
+        ingredient "Ash Scorpion Meat" 2
+        ingredient "Ruin Fig" 1
+        ingredient "Vinegar" 1
+        ingredient "Cooking Oil" 1
+        servings 3
+        in-book "The Dry Kitchen"
+    }
+
+    item "Toasted Tomb Grubs" {
+        rarity "common"
+        kind "food"
+        buy-price 46
+        sell-price 11
+    }
+
+    dish "Toasted Tomb Grubs" {
+        savour "fish"
+        price 46
+        describe "The grubs are stirred until their pale sides turn gold and the marjoram crumbles into the pan fat."
+    }
+
+    recipe "toasted-tomb-grubs" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Toasted Tomb Grubs" qty=1
+        difficulty 271
+        minutes 25
+        ingredient "Tomb Beetle Grub" 3
+        ingredient "Grave Marjoram" 1
+        ingredient "Salt" 1
+        servings 2
+        in-book "The Dry Kitchen"
+    }
+
+    item "Cistern Fish Flatbread" {
+        rarity "common"
+        kind "food"
+        buy-price 203
+        sell-price 50
+    }
+
+    dish "Cistern Fish Flatbread" {
+        savour "fish"
+        price 203
+        describe "Flaked carp and bream are spread across soft flatbread before a second brief baking fixes them in place."
+    }
+
+    recipe "cistern-fish-flatbread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cistern Fish Flatbread" qty=1
+        difficulty 274
+        minutes 55
+        ingredient "Sunscale Carp" 1
+        ingredient "Clay Bream" 1
+        ingredient "Flour" 2
+        ingredient "Dry Shallot" 1
+        servings 4
+        in-book "The Dry Kitchen"
+    }
+
+    item "Well Fish with Lentils" {
+        rarity "common"
+        kind "food"
+        buy-price 223
+        sell-price 55
+    }
+
+    dish "Well Fish with Lentils" {
+        savour "fish"
+        price 223
+        describe "Barbel and perch rest on a lentil bed that catches the juices without turning to paste."
+    }
+
+    recipe "well-fish-with-lentils" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Well Fish with Lentils" qty=1
+        difficulty 242
+        minutes 65
+        ingredient "Well Barbel" 1
+        ingredient "Stone Perch" 1
+        ingredient "Hill Lentils" 3
+        ingredient "Grave Marjoram" 1
+        servings 4
+        in-book "The Dry Kitchen"
+    }
+
+    item "The Three Depths Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 786
+        sell-price 196
+    }
+
+    dish "The Three Depths Pot" {
+        savour "fish"
+        price 786
+        describe "Catfish, longfin loach and white eel represent three different dark waters in a pot lightened with a little traded cream."
+    }
+
+    recipe "the-three-depths-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "The Three Depths Pot" qty=1
+        difficulty 425
+        minutes 80
+        ingredient "Cistern Catfish" 1
+        ingredient "Longfin Well Loach" 1
+        ingredient "Bone White Eel" 1
+        ingredient "Dry Shallot" 2
+        ingredient "Cream" 1
+        servings 6
+        in-book "The Dry Kitchen"
+    }
+
+    item "Pike and Marble under Salt" {
+        rarity "rare"
+        kind "food"
+        buy-price 1245
+        sell-price 311
+    }
+
+    dish "Pike and Marble under Salt" {
+        savour "fish"
+        price 1245
+        describe "The salt crust is cracked at the table, releasing two fish and the marjoram laid between their skins."
+    }
+
+    recipe "pike-and-marble-under-salt" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Pike and Marble under Salt" qty=1
+        difficulty 628
+        minutes 90
+        ingredient "Oldhead Pike" 1
+        ingredient "Marbled Catfish" 1
+        ingredient "Salt" 3
+        ingredient "Grave Marjoram" 2
+        servings 6
+        in-book "The Dry Kitchen"
+    }
+
+    item "The Cistern Feast" {
+        rarity "epic"
+        kind "food"
+        buy-price 1311
+        sell-price 327
+    }
+
+    dish "The Cistern Feast" {
+        savour "fish"
+        price 1311
+        describe "The Stonemason is cut into broad white portions; the Widow curls around a central dish of date-sweetened lentils."
+    }
+
+    recipe "the-cistern-feast" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Cistern Feast" qty=1
+        difficulty 791
+        minutes 90
+        ingredient "The Stonemason" 1
+        ingredient "The Widow" 1
+        ingredient "Hill Lentils" 4
+        ingredient "Wash Dates" 3
+        ingredient "Cooking Oil" 2
+        servings 12
+        in-book "The Dry Kitchen"
+    }
+
+    item "Shallot and Well Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 39
+        sell-price 9
+    }
+
+    dish "Shallot and Well Broth" {
+        savour "greens"
+        price 39
+        describe "The little fish are strained out before the shallots soften, leaving an almost clear broth with a dry herb finish."
+    }
+
+    recipe "shallot-and-well-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Shallot and Well Broth" qty=1
+        difficulty 254
+        minutes 45
+        ingredient "Dry Shallot" 3
+        ingredient "Grave Marjoram" 1
+        ingredient "Dust Minnow" 3
+        ingredient "Blind Well Loach" 2
+        servings 4
+        in-book "The Dry Kitchen"
+    }
+
+    item "Fig and Date Slab" {
+        rarity "common"
+        kind "food"
+        buy-price 223
+        sell-price 55
+    }
+
+    dish "Fig and Date Slab" {
+        savour "sweet"
+        price 223
+        describe "Pressed fruit makes a thin sticky layer between two firm sheets of pastry that travel without a plate."
+    }
+
+    recipe "fig-and-date-slab" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fig and Date Slab" qty=1
+        difficulty 257
+        minutes 60
+        ingredient "Wash Dates" 2
+        ingredient "Ruin Fig" 2
+        ingredient "Flour" 2
+        ingredient "Butter" 1
+        servings 6
+        in-book "The Dry Kitchen"
+    }
+
+    item "Lentil Supper Curry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 623
+        sell-price 155
+    }
+
+    dish "Lentil Supper Curry" {
+        savour "grain"
+        price 623
+        home-food "curry rice"
+        describe "A player toasts lentil meal until brown and calls the resulting thick shallot sauce curry, despite its unfamiliar caper bite."
+    }
+
+    recipe "lentil-supper-curry" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Lentil Supper Curry" qty=1
+        difficulty 440
+        minutes 80
+        ingredient "Sieved Lentil Meal" 2
+        ingredient "Hill Lentils" 2
+        ingredient "Dry Shallot" 2
+        ingredient "Rice" 3
+        ingredient "Wall Capers" 1
+        servings 4
+        in-book "The Dry Kitchen"
+    }
+
+    item "Two-Paste Griddle Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 46
+        sell-price 11
+    }
+
+    dish "Two-Paste Griddle Bread" {
+        savour "grain"
+        price 46
+        describe "Sweet date paste is folded once through coarse lentil dough, leaving a dark seam in each hot wedge."
+    }
+
+    recipe "two-paste-griddle-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Two-Paste Griddle Bread" qty=1
+        difficulty 263
+        minutes 35
+        ingredient "Date Paste Bait" 1
+        ingredient "Lentil Dough Bait" 2
+        ingredient "Flour" 1
+        ingredient "Cooking Oil" 1
+        servings 3
+        in-book "The Dry Kitchen"
+    }
+
+    item "Karluin Goat and Lentils" {
+        rarity "common"
+        kind "food"
+        buy-price 249
+        sell-price 62
+    }
+
+    dish "Karluin Goat and Lentils" {
+        savour "red-meat"
+        price 249
+        describe "Salted goat traded from the high pastures is soaked before it seasons a whole pot of local lentils."
+    }
+
+    recipe "karluin-goat-and-lentils" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Karluin Goat and Lentils" qty=1
+        difficulty 266
+        minutes 90
+        ingredient "Salted Mesa Goat" 2
+        ingredient "Hill Lentils" 3
+        ingredient "Dry Shallot" 2
+        servings 4
+        in-book "The Dry Kitchen"
+    }
+
+    item "Shiyaya Thin Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 184
+        sell-price 46
+    }
+
+    dish "Shiyaya Thin Bread" {
+        savour "grain"
+        price 184
+        describe "The village baker stretches lentil bread so thin that marjoram leaves show through before it meets the oven wall."
+    }
+
+    recipe "shiyaya-thin-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Shiyaya Thin Bread" qty=1
+        difficulty 269
+        minutes 40
+        ingredient "Sieved Lentil Meal" 2
+        ingredient "Flour" 1
+        ingredient "Grave Marjoram" 1
+        ingredient "Cooking Oil" 1
+        servings 4
+        in-book "The Dry Kitchen"
+    }
+
+    item "Karluin Date Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 262
+        sell-price 65
+    }
+
+    drink "Karluin Date Wine" {
+        kind "wine"
+        strength 400
+        describe "The tavern pours its date wine from a narrow-necked jar to leave the thick fruit sediment behind."
+    }
+
+    recipe "karluin-date-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Karluin Date Wine" qty=1
+        difficulty 240
+        minutes 60
+        ingredient "Wash Dates" 4
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Wine beneath the Paving"
+    }
+
+    item "Shiyaya Fig Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 39
+        sell-price 9
+    }
+
+    drink "Shiyaya Fig Water" {
+        kind "soft"
+        strength 0
+        describe "Split figs steep overnight in cool water kept beneath the village's shaded bread counter."
+    }
+
+    recipe "shiyaya-fig-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Shiyaya Fig Water" qty=1
+        difficulty 243
+        minutes 10
+        ingredient "Ruin Fig" 2
+        ingredient-of "fruit" 1
+        in-book "Wine beneath the Paving"
+    }
+
+    item "Dust Road Coffee" {
+        rarity "common"
+        kind "drink"
+        buy-price 98
+        sell-price 24
+    }
+
+    drink "Dust Road Coffee" {
+        kind "stimulant"
+        strength 0
+        describe "One date is served beside bitter coffee, not dissolved in it, for travellers who want sweetness between sips."
+    }
+
+    recipe "dust-road-coffee" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Dust Road Coffee" qty=1
+        difficulty 246
+        minutes 10
+        ingredient "Coffee Beans" 1
+        ingredient "Wash Dates" 1
+        in-book "Wine beneath the Paving"
+    }
+
+    item "Dry Fig Spirit" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 459
+        sell-price 114
+    }
+
+    drink "Dry Fig Spirit" {
+        kind "spirit"
+        strength 800
+        describe "A small still draws a clear spirit from the fig ferment, kept in a short cask until its harsh first smell softens."
+    }
+
+    recipe "dry-fig-spirit" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Dry Fig Spirit" qty=1
+        difficulty 429
+        minutes 60
+        ingredient "Ruin Fig" 5
+        ingredient "Leaven" 1
+        batch-days 14
+        ages #true
+        needs-cask #true
+        in-book "Wine beneath the Paving"
+    }
+
+    item "Marjoram Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 759
+        buy-price 328
+        sell-price 82
+    }
+
+    drink "Marjoram Draught" {
+        kind "draught"
+        strength 0
+        heals 759
+        describe "Dust is washed from the marjoram before its leaves join the draught herbs in a covered pot."
+    }
+
+    recipe "marjoram-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Marjoram Draught" qty=1
+        difficulty 252
+        minutes 10
+        ingredient "Grave Marjoram" 2
+        ingredient-of "greens" 1
+        in-book "Wine beneath the Paving"
+    }
+
+    item "Strong Marjoram Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 1518
+        buy-price 655
+        sell-price 163
+    }
+
+    drink "Strong Marjoram Draught" {
+        kind "draught"
+        strength 0
+        heals 1518
+        describe "The concentrated cup leaves a warm herb smell on the cloth used to wipe its rim."
+    }
+
+    recipe "strong-marjoram-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Marjoram Draught" qty=1
+        difficulty 435
+        minutes 10
+        ingredient "Grave Marjoram" 4
+        ingredient-of "greens" 3
+        ingredient-of "sweet" 1
+        in-book "Wine beneath the Paving"
+    }
+
+    item "Cooled Lentil Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 26
+        sell-price 6
+    }
+
+    drink "Cooled Lentil Water" {
+        kind "soft"
+        strength 0
+        describe "Clear water from the lentil pot is cooled and sharpened with lemon rather than thrown into the dry street."
+    }
+
+    recipe "cooled-lentil-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cooled Lentil Water" qty=1
+        difficulty 258
+        minutes 10
+        ingredient "Hill Lentils" 1
+        ingredient-of "fruit" 1
+        in-book "Wine beneath the Paving"
+    }
+}
+
+battle {
+    item "marjoram-draught" ability="drink-draught" mirrors-item="Marjoram Draught"
+    item "strong-marjoram-draught" ability="drink-draught" mirrors-item="Strong Marjoram Draught"
+}
