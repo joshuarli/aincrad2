@@ -50,9 +50,9 @@ fn practises(view:&AgentView<'_>,content:&Content,player:PlayerId,craft:SkillId,
         ||belief(view,content,FactName::PlayerOccupation,player.0,0).and_then(|held|usize::try_from(held.value).ok()).and_then(|career|content.careers.get(career)).is_some_and(|career|career.slot==Some(craft))
 }
 fn refused_me(view:&AgentView<'_>,player:PlayerId)->bool {
-    view.relationships.iter().find(|edge|edge.player==player).is_some_and(|edge|edge.memories.iter().any(|memory|memory.class.refused_my_proposal))
+    view.relationships.get_by_player(player).is_some_and(|edge|edge.memories.iter().any(|memory|memory.class.refused_my_proposal))
 }
-fn friend(view:&AgentView<'_>,player:PlayerId)->bool {view.relationships.iter().any(|edge|edge.player==player&&edge.friend)}
+fn friend(view:&AgentView<'_>,player:PlayerId)->bool {view.relationships.is_friend(player)}
 fn open(commitment:&CommitmentStatus)->bool {matches!(commitment.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)}
 /// The keys the person's next tempering asks for, as their weapon stands: those its
 /// recipe names, and where it is work that asks for one of the floor's tempering keys

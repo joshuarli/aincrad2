@@ -31,7 +31,7 @@ fn worth(view: &Deliberation, content: &Content, pastime: &PastimeDef, comfort: 
 }
 
 fn warm(view: &Deliberation, content: &Content, other: PlayerId) -> bool {
-    view.relationships.iter().find(|tie| tie.player == other).is_some_and(|tie| tie.friend || tie.affinity >= content.leisure.company_from)
+    view.relationships.get_by_player(other).is_some_and(|tie| tie.friend || tie.affinity >= content.leisure.company_from)
 }
 
 /// A pastime to be had where the person stands: what it costs them, how comfortable the

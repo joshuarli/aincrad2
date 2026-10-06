@@ -238,7 +238,7 @@ pub(super) fn best_smith(view: &AgentView<'_>, content: &Content) -> Option<Play
             let id = PlayerId(b.fact.a);
             if id == view.me.id { return None; }
             if belief(view, content, FactName::PlayerAlive, id.0, 0).is_some_and(|f| f.value == 0) { return None; }
-            let rel = view.relationships.iter().find(|r| r.player == id);
+            let rel = view.relationships.get_by_player(id);
             Some((id, rel.map_or(0, |r| i32::from(r.trust) + i32::from(r.respect))))
         }).min_by_key(|(id, score)| (-*score, *id)).map(|(id, _)| id)
 }
@@ -255,7 +255,7 @@ pub(super) fn material_seller(view: &AgentView<'_>, content: &Content) -> Option
         .min_by_key(|player| {
             let occupation = belief(view, content, FactName::PlayerOccupation, player.player.0, 0);
             let hunter = hunter.is_some_and(|id| occupation.is_some_and(|b| b.value == i32::from(id.0)));
-            let trust = view.relationships.iter().find(|edge| edge.player == player.player).map_or(0, |edge| edge.trust);
+            let trust = view.relationships.get_by_player(player.player).map_or(0, |edge| edge.trust);
             (!hunter, std::cmp::Reverse(trust), std::cmp::Reverse(player.level), player.player)
         }).map(|player| player.player)
 }
@@ -410,7 +410,7 @@ pub(super) fn weapon_supply(view: &Deliberation, content: &Content) -> Option<(L
 // Recruitment and continued company use the actor's own relationship;
 // later positive interactions can restore willingness after a refusal.
 pub(crate) fn willing_to_party_view(view: &AgentView<'_>, target: PlayerId) -> bool {
-    view.relationships.iter().find(|edge|edge.player==target)
+    view.relationships.get_by_player(target)
         .is_none_or(|edge|i32::from(edge.trust)+i32::from(edge.affinity)>=0)
 }
 
@@ -472,9 +472,9 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     let organizer = belief(view, content, FactName::RaidOrganizer, u32::from(boss.0), 0)
         .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
     let to = PlayerId(u32::try_from(organizer.value).ok()?);
-    if to == view.me.id || !view.relationships.iter().find(|edge| edge.player == to).is_none_or(|edge| edge.trust >= 0)
+    if to == view.me.id || !view.relationships.get_by_player(to).is_none_or(|edge| edge.trust >= 0)
         || !view.here.players.iter().any(|player| player.player == to)
-            && !view.relationships.iter().any(|edge| edge.player == to && edge.friend)
+            && !view.relationships.is_friend(to)
         || belief(view, content, FactName::PlayerAlive, to.0, 0).is_some_and(|belief| belief.value == 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         || !can_propose(view, content, to, &Proposal::RaidSignup { boss }) { return None; }
     let kind = fact_kind(content, FactName::RaidMeeting)?;

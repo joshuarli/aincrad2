@@ -112,18 +112,40 @@ enum RelationshipProjection<'a> {
     Borrowed { relationships: &'a [Relationship], content: &'a Content, chronicle: &'a [ChronicleEvent] },
 }
 impl<'a> Relationships<'a> {
-    pub fn iter(&self) -> impl DoubleEndedIterator<Item = RelationshipView<'a>> + ExactSizeIterator + '_ {
-        let length = match self.source { RelationshipProjection::Owned(relationships) => relationships.len(), RelationshipProjection::Borrowed { relationships, .. } => relationships.len() };
-        (0..length).map(|index| match self.source {
+    fn get(&self, index: usize) -> Option<RelationshipView<'a>> {
+        Some(match self.source {
             RelationshipProjection::Owned(relationships) => {
-                let relationship = &relationships[index];
+                let relationship = relationships.get(index)?;
                 RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
             }
             RelationshipProjection::Borrowed { relationships, content, chronicle } => {
-                let relationship = &relationships[index];
+                let relationship = relationships.get(index)?;
                 RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
             }
         })
+    }
+
+    /// Borrowed world relationships are kept in player-ID order, so local decisions can
+    /// find one edge without projecting every relationship.
+    pub(crate) fn get_by_player(&self, player: PlayerId) -> Option<RelationshipView<'a>> {
+        let index = match self.source {
+            RelationshipProjection::Owned(relationships) => relationships.iter().position(|edge| edge.player == player),
+            RelationshipProjection::Borrowed { relationships, .. } => relationships.binary_search_by_key(&player, |edge| edge.to).ok(),
+        }?;
+        self.get(index)
+    }
+
+    pub(crate) fn is_friend(&self, player: PlayerId) -> bool {
+        match self.source {
+            RelationshipProjection::Owned(relationships) => relationships.iter().any(|edge| edge.player == player && edge.friend),
+            RelationshipProjection::Borrowed { relationships, .. } => relationships.binary_search_by_key(&player, |edge| edge.to).ok()
+                .is_some_and(|index| relationships[index].friend),
+        }
+    }
+
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = RelationshipView<'a>> + ExactSizeIterator + '_ {
+        let length = match self.source { RelationshipProjection::Owned(relationships) => relationships.len(), RelationshipProjection::Borrowed { relationships, .. } => relationships.len() };
+        (0..length).map(|index| self.get(index).expect("relationship index is in bounds"))
     }
 }
 

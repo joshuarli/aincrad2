@@ -17,7 +17,8 @@ impl World {
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
         if incoming.confidence.get()<floor{return;}
-        let old=self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok().map(|i|self.players[player.index()].beliefs[i].clone());
+        let existing=self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok();
+        let old=existing.map(|i|self.players[player.index()].beliefs[i].clone());
         let mut misinformation=None;
         if let Some(old)=old {
             if old.value==incoming.value {
@@ -43,13 +44,12 @@ impl World {
             }
         }
         let beliefs=&self.players[player.index()].beliefs;
-        let existing=beliefs.binary_search_by_key(&incoming.key,|b|b.key);
-        let changed=existing.is_err()||existing.is_ok_and(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
+        let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
         let limit=self.belief_limit(player);
         let kind_count=beliefs.partition_point(|b|b.key.kind<=kind_id)-beliefs.partition_point(|b|b.key.kind<kind_id);
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
-        if let Ok(index)=existing && incoming.confidence.get()>=floor&&beliefs.len()<=limit&&kind_count<=usize::from(cap) {
+        if let Some(index)=existing && incoming.confidence.get()>=floor&&beliefs.len()<=limit&&kind_count<=usize::from(cap) {
             self.players[player.index()].beliefs[index]=incoming.clone();
         } else {
             // Protection is asked of very few beliefs: only one that would otherwise be
@@ -60,7 +60,7 @@ impl World {
             let (beliefs,mind,relations)=(&mut learner.beliefs,&learner.mind,&learner.relations);
             let pinned=|key:&FactKey|mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
             let friend=|id:u32|relations.iter().any(|relation|relation.friend&&relation.to==PlayerId(id));
-            if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Ok(index)=existing{beliefs.remove(index);}return;}
+            if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{beliefs.remove(index);}return;}
             // Evaluate retention with the incoming key present, but allocate its slot only
             // after eviction. Inserting a temporary extra entry can double a full Vec's backing.
             #[derive(Clone, Copy)]
@@ -75,15 +75,15 @@ impl World {
                 }
                 least.map(|(_,candidate)|candidate)
             }
-            let mut pending=match existing {Ok(i)=>{beliefs[i]=incoming.clone();None},Err(_)=>Some(&incoming)};
-            // Each kind occupies one sorted range; removals shift its absolute indexes.
+            let mut pending=match existing {Some(i)=>{beliefs[i]=incoming.clone();None},None=>Some(&incoming)};
+            // Each kind occupies one sorted range; evictions stay inside it, so only its end moves.
+            let start=beliefs.partition_point(|b|b.key.kind<kind_id);
+            let mut end=beliefs.partition_point(|b|b.key.kind<=kind_id);
             loop {
-                let start=beliefs.partition_point(|b|b.key.kind<kind_id);
-                let end=beliefs.partition_point(|b|b.key.kind<=kind_id);
                 if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
                 let victim=least(beliefs[start..end].iter().enumerate().map(|(i,b)|(Candidate::Held(start+i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b|(b.confidence,b.learned,b.key),|b|pinned(&b.key)||(player_argument&&friend(b.key.a)));
-                let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{beliefs.remove(index);},Candidate::Incoming=>pending=None}
+                let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{beliefs.remove(index);end-=1;},Candidate::Incoming=>pending=None}
             }
             while beliefs.len()+usize::from(pending.is_some())>limit {
                 let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
@@ -162,6 +162,7 @@ impl World {
 
     pub(crate) fn observe_facts(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
+        // Player slots are ordered by ID, so this list supports logarithmic membership checks.
         let present:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location).map(|p|p.id).collect();
         let mut keys=Vec::new();
         for def in &self.content.facts {
@@ -173,7 +174,7 @@ impl World {
                 Some(FactName::QuestAvailable)=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
                 Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|crate::life::making::materials::price_is_kept(&self.content,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
                 Some(FactName::PlayerAlive)=>for p in &self.players {
-                    if !self.content.locations[location.index()].monument&&!present.contains(&p.id){continue;}
+                    if !self.content.locations[location.index()].monument&&present.binary_search(&p.id).is_err(){continue;}
                     let key=FactKey {kind:def.id,a:p.id.0,b:0};
                     // Living strangers need no retained status. Keep ordinary evidence for deaths
                     // and refresh existing reports so sight can correct an earlier death claim.

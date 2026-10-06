@@ -175,7 +175,8 @@ fn fact_kind(content: &Content, name: FactName) -> Option<FactKindId> { content.
 
 fn belief(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
     let kind = fact_kind(content, name)?;
-    view.beliefs.iter().find(|f| f.fact.kind == kind && f.fact.a == a && f.fact.b == b)
+    view.beliefs.binary_search_by_key(&(kind, a, b), |held| (held.fact.kind, held.fact.a, held.fact.b)).ok()
+        .and_then(|index| view.beliefs.get(index))
 }
 
 

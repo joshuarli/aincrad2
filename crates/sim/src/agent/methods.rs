@@ -71,10 +71,10 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                 let method = &content.methods[id.index()];
                 let (utility, allowed) = super::utility(view, content, &method.considerations, sub.priority);
                 if !allowed { return None; }
-                bind_method(view, content, &sub, *id, depth + 1).map(|steps| (utility, *id, steps))
+                Some((utility, *id))
             }).collect();
-            candidates.sort_by_key(|(score, id, _)| (std::cmp::Reverse(*score), *id));
-            candidates.into_iter().next().map(|(_, _, steps)| steps)
+            candidates.sort_by_key(|(score, id)| (std::cmp::Reverse(*score), *id));
+            candidates.into_iter().find_map(|(_, id)| bind_method(view, content, &sub, id, depth + 1))
         }
         StepOperator::Verb(id) => {
             if content.is_retired(id) { return None; }
@@ -169,7 +169,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         Selector::FriendToAccompany | Selector::PartyCandidates => {
                             let eligible = |id| match runtime.argument.unwrap_or(StepArgument::PartyInvite) {
                                 StepArgument::PartyInvite => party_invite_available(view, id) && can_propose(view, content, id, &Proposal::PartyInvite),
-                                StepArgument::Friend => !view.relationships.iter().any(|relationship| relationship.player == id && relationship.friend) && can_propose(view, content, id, &Proposal::Friend),
+                                StepArgument::Friend => !view.relationships.is_friend(id) && can_propose(view, content, id, &Proposal::Friend),
                                 StepArgument::Meet => can_propose(view, content, id, &Proposal::Meet { at: view.me.location, window: window(view, content) }),
                                 _ => true,
                             };
@@ -311,7 +311,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         let fact = belief(view, content, FactName::PlayerOccupation, view.me.id.0, 0)?.fact.clone();
                         let to = view.here.players.iter().filter(|player| player.player != view.me.id)
                             .filter(|player| !view.me.party.as_ref().is_some_and(|party| party.members.contains(&player.player)))
-                            .min_by_key(|player| (view.relationships.iter().find(|edge| edge.player == player.player).map_or(Permille::ZERO, |edge| edge.familiarity), player.player))?.player;
+                            .min_by_key(|player| (view.relationships.get_by_player(player.player).map_or(Permille::ZERO, |edge| edge.familiarity), player.player))?.player;
                         (to, vec![fact])
                     } else if runtime.argument == Some(StepArgument::RaidMeeting) {
                         let facts = raid_recruitment_facts(view, content)?;
@@ -412,7 +412,7 @@ pub(super) fn materialize(view: &Deliberation, content: &Content, intention: &mu
     }
 }
 
-pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
+fn scored_methods(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
     let mut candidates = Vec::new();
     for (slot, goal) in view.mind.goals.iter().enumerate() {
         if content.is_retired(goal.kind) { continue; }
@@ -421,11 +421,59 @@ pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<C
             let method = &content.methods[id.index()];
             let (utility, allowed, terms) = scores(view, content, &method.considerations, goal.priority);
             candidates.push(CandidateScore { id: id.0, goal: Some(u8::try_from(slot).expect("bounded goals")), utility,
-                allowed: allowed && bind_method(view, content, goal, id, 0).is_some(), terms });
+                allowed, terms });
         }
     }
-    candidates.sort_by_key(|c| (std::cmp::Reverse(c.utility), c.id, c.goal));
     candidates
+}
+
+fn utility_methods(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
+    let mut candidates = Vec::new();
+    for (slot, goal) in view.mind.goals.iter().enumerate() {
+        if content.is_retired(goal.kind) { continue; }
+        for &id in &content.goals[goal.kind.index()].methods {
+            if content.is_retired(id) { continue; }
+            let method = &content.methods[id.index()];
+            let (utility, allowed) = utility(view, content, &method.considerations, goal.priority);
+            candidates.push(CandidateScore { id: id.0, goal: Some(u8::try_from(slot).expect("bounded goals")), utility,
+                allowed, terms: Vec::new() });
+        }
+    }
+    candidates
+}
+
+fn order_methods(candidates: &mut [CandidateScore]) {
+    candidates.sort_by_key(|c| (std::cmp::Reverse(c.utility), c.id, c.goal));
+}
+
+pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
+    let mut candidates = scored_methods(view, content);
+    for candidate in &mut candidates {
+        if !candidate.allowed { continue; }
+        let goal = &view.mind.goals[usize::from(candidate.goal.expect("method candidate has a goal"))];
+        let method = &content.methods[usize::from(candidate.id)];
+        candidate.allowed = bind_method(view, content, goal, method.id, 0).is_some();
+    }
+    order_methods(&mut candidates);
+    candidates
+}
+
+/// Select the first viable candidate in the same score order without binding candidates
+/// that cannot outrank it. The winning bound steps are reused by the new intention.
+pub(super) fn best_method_candidate(view: &Deliberation, content: &Content, minimum_utility: Option<i32>) -> Option<(CandidateScore, Vec<BoundStep>)> {
+    let mut candidates = utility_methods(view, content);
+    order_methods(&mut candidates);
+    for mut candidate in candidates {
+        if minimum_utility.is_some_and(|minimum| candidate.utility <= minimum) { break; }
+        if !candidate.allowed { continue; }
+        let goal = &view.mind.goals[usize::from(candidate.goal.expect("method candidate has a goal"))];
+        let method = &content.methods[usize::from(candidate.id)];
+        if let Some(steps) = bind_method(view, content, goal, method.id, 0) {
+            candidate.terms = scores(view, content, &method.considerations, goal.priority).2;
+            return Some((candidate, steps));
+        }
+    }
+    None
 }
 
 pub(super) fn career_candidates(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {

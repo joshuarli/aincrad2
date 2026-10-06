@@ -85,7 +85,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
                 return if useful { i64::from(super::life::book_worth(content, book)) } else { i64::from(content.items[book.item.index()].sell_price) };
             }
             if let Some(offered) = view.commitments.iter().flat_map(|commitment| &commitment.offered_items).find(|offered| offered.item == *item) {
-                let trust = offered.author.as_ref().and_then(|author| view.relationships.iter().find(|edge| edge.player == *author)).map_or(0, |edge| i32::from(edge.trust));
+                let trust = offered.author.as_ref().and_then(|author| view.relationships.get_by_player(*author)).map_or(0, |edge| i32::from(edge.trust));
                 let reliability = Permille::new(500 + trust);
                 let information = offered.facts.iter().map(|fact| {
                     let known = view.beliefs.iter().find(|belief| belief.fact == *fact).map_or(Permille::ZERO, |belief| belief.confidence);
@@ -143,7 +143,7 @@ pub(super) fn can_propose(view: &AgentView<'_>, content: &Content, to: PlayerId,
             && (matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
                 || matches!(commitment.state, CommitmentState::Refused | CommitmentState::Broken)
                     && commitment.window.as_ref().is_some_and(|window| now(view) < window.end)))
-        && !view.relationships.iter().filter(|relationship| relationship.player == to).flat_map(|relationship| relationship.memories.iter())
+        && !view.relationships.get_by_player(to).is_some_and(|relationship| relationship.memories.iter()
             .filter(|memory| memory.class.refused_my_proposal && now(view) < memory.time.plus_minutes(u32::from(content.tuning.max_episode_minutes)))
             .any(|memory| {
                 // Once an exact refusal is evicted, its memory no longer identifies
@@ -151,7 +151,7 @@ pub(super) fn can_propose(view: &AgentView<'_>, content: &Content, to: PlayerId,
                 // visible records still permit a different purpose with this peer.
                 !view.commitments.iter().any(|commitment| commitment.proposer == view.me.id && commitment.recipient == to
                     && commitment.state == CommitmentState::Refused && commitment.window.as_ref().is_some_and(|window| window.start <= memory.time && memory.time <= window.end))
-            })
+            }))
 }
 
 pub(super) fn applied_proposal<'a>(view: &'a AgentView<'_>, to: PlayerId, proposal: &Proposal) -> Option<&'a CommitmentStatus> {
@@ -225,7 +225,7 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
 }
 
 pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> ProposalScore {
-    let edge = view.relationships.iter().find(|r| r.player == message.from);
+    let edge = view.relationships.get_by_player(message.from);
     let trust = edge.as_ref().map_or_else(|| belief(view, content, FactName::Reputation, message.from.0, 0).map_or(0, |b| b.value), |r| i32::from(r.trust));
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
     let mut terms = Vec::new();
@@ -294,7 +294,7 @@ pub(super) fn guide_facts(view: &AgentView<'_>, content: &Content) -> Vec<FactRe
 
 pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &CommitmentStatus, alternative: i32) -> ObligationScore {
     let partner = if c.proposer == view.me.id { &c.recipient } else { &c.proposer };
-    let relationship = view.relationships.iter().find(|r| r.player == *partner).map_or(0, |r| i32::from(r.trust) + i32::from(r.affinity));
+    let relationship = view.relationships.get_by_player(*partner).map_or(0, |r| i32::from(r.trust) + i32::from(r.affinity));
     let keep = i32::from(content.tuning.obligation_base)
         + mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
         + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("relationship score fits");

@@ -219,7 +219,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
                 | (Action::Wait { .. }, Action::Wait { .. }) => true,
             _ => planned == *action,
         };
-        let relationship = view.relationships.iter().find(|edge| edge.player == *leader).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
+        let relationship = view.relationships.get_by_player(*leader).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
         let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
             + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
             + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action);
@@ -611,7 +611,7 @@ pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) ->
 pub(super) fn raid_recruit(view: &AgentView<'_>, content: &Content, player: &PerceivedPlayer) -> bool {
     player.player != view.me.id && player.raid.is_none()
         && (u16::from(player.level) >= raid_level_asked(view, content)
-            || view.relationships.iter().any(|edge| edge.player == player.player && edge.friend))
+            || view.relationships.is_friend(player.player))
 }
 
 // An announced self-sign-up is a recruiting purpose even while another plan is
