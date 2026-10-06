@@ -27,6 +27,8 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     person.larder.tally=a2_sim::life::Tally {meals:21,fed_days:9,days:10,cups:2,drinks:1,drunk_days:0,spent_food:140,spent_drink:6};
     person.home.nights=[1,4,0,5];person.home.rent_paid=300;person.home.inn_paid=40;
     person.body.xp=50;
+    // What one person earned and spent is part of all that the world did.
+    saved.world.money_sources=80;saved.world.money_sinks=140+6+40+300;
     // Someone who fished more stands above them.
     saved.world.players[3].larder.angling.caught=40;
     let html=render(&saved);

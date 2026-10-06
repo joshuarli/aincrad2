@@ -592,7 +592,9 @@ out, and what the living hold. Then:
   rent, goods from shops and estate sales (the `buy` and `estate-bought`
   events), and fees (everything else that left a purse for good: repairs,
   tempering, stations, pastimes). The parts are named under it with their col
-  and share and add up to the world's `money_sinks`.
+  and share and add up to the world's `money_sinks`. Should the parts the
+  records tell apart ever come to more than that total, the card shows them as
+  they are and says by how much the records disagree.
 - **Where the col came from**: loot and stock sold to shops (`sell` events),
   the catch sold to shops, and the rest (fights, quests, chests and sales no
   record tells apart), adding up to `money_sources`. No bar: three figures.

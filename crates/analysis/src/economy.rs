@@ -20,9 +20,11 @@ impl Count {fn new(label:impl Into<String>,amount:u64)->Self {Self {label:label.
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct Tally {pub title:&'static str,pub counts:&'static str,pub lines:Vec<Count>}
 
-/// Col by where it went or where it came from. The parts add up to the total.
+/// Col by where it went or where it came from. The parts add up to the total, unless
+/// the records disagree: `over` is how much more the parts the records tell apart come
+/// to than the world's own total, and is nothing in a world whose counts are sound.
 #[derive(Clone,Debug,PartialEq,Eq)]
-pub struct Flow {pub total:u64,pub parts:Vec<Count>}
+pub struct Flow {pub total:u64,pub parts:Vec<Count>,pub over:u64}
 
 /// What one town's shops charged for a unit of each stock, week by week, the first week first.
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -92,13 +94,14 @@ fn sold(world:&World,content:&Content)->Tally {
     Tally {title:"Sold",counts:"to shops where it says so, else between people, by kind",lines:kinds.into_iter().filter(|(_,amount)|*amount>0).map(|(label,amount)|Count::new(label,amount)).collect()}
 }
 
-/// A total split into the parts records tell apart and one more for all the rest.
+/// A total split into the parts records tell apart and one more for all the rest. Where
+/// the parts come to more than the total there is no rest, and the excess is reported
+/// for whoever shows the flow to say.
 fn flow(total:u64,known:Vec<Count>,rest:&str)->Flow {
     let told:u64=known.iter().map(|part|part.amount).sum();
-    let left=total.checked_sub(told).expect("what the records tell apart is part of the whole");
     let mut parts:Vec<Count>=known.into_iter().filter(|part|part.amount>0).collect();
-    if left>0 {parts.push(Count::new(rest,left));}
-    Flow {total,parts}
+    if total>told {parts.push(Count::new(rest,total-told));}
+    Flow {total,parts,over:told.saturating_sub(total)}
 }
 
 impl Economy {
@@ -158,7 +161,12 @@ mod tests {
         assert!(!told.is_quiet());
         assert_eq!((told.spent.total,lines(&told.spent.parts)),(400,vec![("food and drink",80),("beds at an inn",30),("rent",100),("goods from shops and estate sales",65),("fees: repairs, tempering, stations and pastimes",125)]));
         assert_eq!((told.earned.total,lines(&told.earned.parts)),(1000,vec![("loot and stock sold to shops",90),("the catch sold to shops",60),("fights, quests, chests and other sales to shops",850)]));
-        for flow in [&told.spent,&told.earned] {assert_eq!(flow.parts.iter().map(|part|part.amount).sum::<u64>(),flow.total);}
+        for flow in [&told.spent,&told.earned] {assert_eq!((flow.parts.iter().map(|part|part.amount).sum::<u64>(),flow.over),(flow.total,0));}
+        // Records that come to more than the world says was spent are reported as disagreeing, not made to fit.
+        world.money_sinks=200;
+        let short=economy(&world,&content).spent;
+        assert_eq!((short.total,short.over,short.parts.len()),(200,75,4));
+        world.money_sinks=400;
         // A part nothing went to is not listed, and neither is a rest of nothing.
         world.players[2].home.rent_paid=0;world.money_sinks=175;
         assert_eq!(lines(&economy(&world,&content).spent.parts),[("food and drink",80),("beds at an inn",30),("goods from shops and estate sales",65)]);

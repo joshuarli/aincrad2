@@ -57,6 +57,10 @@ fn the_economy_is_bars_a_divided_bar_and_lines_with_every_figure_in_the_text() {
     // Where it came from is counted the same way, without a bar.
     let came=card(section,"Where the col came from");
     assert!(!came.contains("class=\"stack\"")&&came.contains("<li><span>loot and stock sold to shops</span><b>40 col</b><small>10%</small></li>")&&came.contains("<b>360 col</b><small>90%</small>"),"{came}");
+    // Records that come to more than the world counted are shown as they are, and the page says they disagree.
+    let mut short=saved.clone();short.world.money_sinks=900;
+    let short=render(&short);
+    assert!(card(self::section(&short).unwrap(),"Where the col went").contains("The records disagree: these parts come to 75 col more than the 900 the world counted.")&&!went.contains("The records disagree"));
     // A town's price for each stock is a line through its weeks, with this week's beside it and every week's in words.
     let prices=card(section,"Town prices for stock");
     let markets=&saved.content.stock_markets;

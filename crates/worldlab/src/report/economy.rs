@@ -41,20 +41,23 @@ fn share(amount:u64,total:u64)->String {percent(mul_div(i64::try_from(amount).ex
 /// `split`, one bar above them is divided as the col was, a part to a colour.
 fn parts(flow:&Flow,split:bool)->String {
     let mut out=String::new();
+    // The parts together: the world's total, or more than it where the records disagree.
+    let whole=flow.total+flow.over;
     if split {
-        let said=flow.parts.iter().map(|part|format!("{} {}",part.label,share(part.amount,flow.total))).collect::<Vec<_>>().join(", ");
+        let said=flow.parts.iter().map(|part|format!("{} {}",part.label,share(part.amount,whole))).collect::<Vec<_>>().join(", ");
         write!(out,"<div class=\"stack\" role=\"img\" aria-label=\"{}\">",escape(&said)).expect("string write");
         for (index,part) in flow.parts.iter().enumerate() {
-            write!(out,"<span data-series=\"{}\" style=\"flex-grow:{}\" title=\"{}: {} col ({})\"></span>",index+1,part.amount,escape(&part.label),grouped(part.amount),share(part.amount,flow.total)).expect("string write");
+            write!(out,"<span data-series=\"{}\" style=\"flex-grow:{}\" title=\"{}: {} col ({})\"></span>",index+1,part.amount,escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
         }
         out.push_str("</div>");
     }
     out.push_str("<ul class=\"legend\">");
     for (index,part) in flow.parts.iter().enumerate() {
         let key=if split {format!("<i data-series=\"{}\" aria-hidden=\"true\"></i>",index+1)} else {String::new()};
-        write!(out,"<li>{key}<span>{}</span><b>{} col</b><small>{}</small></li>",escape(&part.label),grouped(part.amount),share(part.amount,flow.total)).expect("string write");
+        write!(out,"<li>{key}<span>{}</span><b>{} col</b><small>{}</small></li>",escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
     }
     out.push_str("</ul>");
+    if flow.over>0 {write!(out,"<p class=\"field-by\">The records disagree: these parts come to {} col more than the {} the world counted.</p>",grouped(flow.over),grouped(flow.total)).expect("string write");}
     out
 }
 
