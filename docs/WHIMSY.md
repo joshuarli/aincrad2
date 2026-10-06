@@ -98,7 +98,7 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
 
 | | Milestone | Needs |
 |---|---|---|
-| **W0** | Moments, Inspired, keepsakes, naming, the journal, the ways of life | about forty authored moments for the built floors |
+| **W0** | Moments, Inspired, keepsakes, naming, the journal, the ways of life | seventy-two authored moments, twenty-four a floor: three new ones a week for a wanderer over a run of about twenty weeks |
 | **W1** | The whimsical larder and countryside: named ingredients, dishes, remedies, look-alikes, creatures' tastes, treats, weather- and hour-bound finds | a card pack |
 | **W2** | The bout outside a fight: cooking and the named fish first | the battle engine reused with a pack of its own; words for the telling |
 | **W3** | Rituals and company: picnics, gifts | W0 and W1 |
