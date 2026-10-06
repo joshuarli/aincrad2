@@ -7,8 +7,7 @@ cast "nezha" {
     tier "extended"
     age 17
     background "high-schooler"
-    // 30 points when everything below can be held; 24 is what the sheet costs until then.
-    budget 24
+    budget 30
     comfort-food "omurice"
     weapon-type "hammer"
     temperament "boldness" end="low" level=3
@@ -24,7 +23,6 @@ cast "nezha" {
     trait "aptitude-hammer" 1
     trait "aptitude-searching" 1
     trait "weak-nerve" 1
-    // The world has no such trait yet:
-    // trait "deft-fingers" 2
+    trait "deft-fingers" 2
     starts "Logged in beside five friends from an earlier game and is already falling behind them, with a hammer whose reach he cannot judge."
 }
