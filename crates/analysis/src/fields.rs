@@ -339,7 +339,7 @@ mod tests {
     }
     fn record(world:&mut World,content:&Content,kind:&str,actors:&[u32],value:i32)->EventId {
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-        world.chronicle.push(ChronicleEvent {id,time:SimTime(100),kind:content.chronicle_kinds.iter().find(|def|def.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value});id
+        world.chronicle.push(ChronicleEvent {id,time:SimTime(100),kind:content.chronicle_kinds.iter().find(|def|def.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None});id
     }
     fn titles(fields:&[Field])->Vec<&str> {fields.iter().map(|field|field.title.as_str()).collect()}
     fn order(field:&Field)->Vec<u32> {field.placings.iter().map(|placing|placing.player.0).collect()}

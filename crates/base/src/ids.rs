@@ -83,4 +83,8 @@ define_id!(MessageId(u32));
 define_id!(EpisodeId(u32));
 define_id!(EventId(u32));
 define_id!(FightId(u32));
+define_id!(
+    /// One group's outing beyond a safe place.
+    ExpeditionId(u32)
+);
 define_id!(LotId(u32));

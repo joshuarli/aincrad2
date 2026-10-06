@@ -79,7 +79,7 @@ mod tests {
         world.players[1].visited=vec![start,top];world.players[1].body.location=top;world.players[1].body.level=9;
         world.players[2].visited=vec![start,top];
         let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
-        let event=|id:u32,kind,place,value|ChronicleEvent {id:EventId(id),time:SimTime(100),kind,actors:vec![PlayerId(2)],location:place,reasons:Vec::new(),item:None,commitment:None,value};
+        let event=|id:u32,kind,place,value|ChronicleEvent {id:EventId(id),time:SimTime(100),kind,actors:vec![PlayerId(2)],location:place,reasons:Vec::new(),item:None,commitment:None,value,expedition:None};
         world.chronicle=vec![event(0,kind("boss-attempt"),content.bosses[lord.index()].location,i32::from(lord.0)),event(1,kind("boss-attempt"),content.bosses[lord.index()].location,i32::from(lord.0)),event(2,kind("death"),top,0)];
         let mut values=BTreeMap::new();measure(&world,&content,&mut values);
         let read=|name:String|values.get(&format!("climb.{name}")).copied();

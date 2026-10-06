@@ -44,7 +44,7 @@ fn corpus(seed:u64)->&'static World {
 }
 fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
     let id=EventId(saved.world.chronicle.len() as u32);
-    saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0});id
+    saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0,expedition:None});id
 }
 /// An encounter the run kept: the first two players, the first hurt, against two hill wolves.
 fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
@@ -56,7 +56,7 @@ fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     let players=vec![PlayerId(0),PlayerId(1)];
     let setup=world.encounter_setup(&players,monster,2,EpisodeId(9),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new()}
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
 }
 /// An attempt on the floor boss the run kept: the first player alone, beaten.
 fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
@@ -64,7 +64,7 @@ fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     let players=vec![PlayerId(0)];
     let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(9),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new()}
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
 }
 fn context(saved:&SavedRun)->Ctx<'_> {
     let scores=history::significance_scores(&saved.world,&saved.content);
@@ -121,7 +121,7 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
         let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
         (!outcome.carryover[3].alive).then_some((setup,outcome))
     }).expect("three of the eleventh level beat him in some attempt");
-    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new()});
+    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None});
     outcome
 }
 

@@ -197,7 +197,9 @@ pub enum FightResult {Won,Fled,Defeated,Stalemate}
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct FightRecord {
     pub id:FightId,pub time:SimTime,pub episode:EpisodeId,pub encounter_index:u16,
-    pub location:LocationId,pub raid:Option<RaidId>,pub monster:MonsterId,pub count:u16,
+    pub location:LocationId,pub raid:Option<RaidId>,
+    /// The expedition it was fought on: none for a fight between two people in a safe place.
+    pub expedition:Option<ExpeditionId>,pub monster:MonsterId,pub count:u16,
     /// The boss this was an attempt on. `monster` is then its sentinel and `count` the boss alone.
     pub boss:Option<BossId>,
     /// The party's combatants, in actor order.
@@ -499,7 +501,7 @@ impl World {
             let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes fit");
             // The result is the first of the two's: they landed the blow, or broke off, or neither did.
             let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
-            self.retain_fight(FightRecord {id,time:self.time,episode,encounter_index:0,location,raid:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
+            self.retain_fight(FightRecord {id,time:self.time,episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
         }
         Some(crate::life::leisure::Bout {winner,fight:(kept&&self.fights.iter().any(|fight|fight.id==id)).then_some(id)})
     }

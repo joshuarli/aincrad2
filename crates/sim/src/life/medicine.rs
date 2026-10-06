@@ -243,7 +243,10 @@ impl World {
         let heirs:Vec<PlayerId>=by.iter().copied().filter(|member|*member!=id).collect();
         let event=self.record(told,vec![id],location,None,None,i32::try_from(heirs.len()).expect("a company fits"));
         self.players[id.index()].body.hp=0;
+        let outing=self.players[id.index()].expedition;
         self.die(id,location,&by,&heirs,&[Reason {reference:ReasonRef::Event(event),weight:1000}],cause);
+        // No fight is waiting to be logged: the outing they were on can be judged over now.
+        if let Some(outing)=outing {self.expedition_settle(outing);}
         let mut waiting=Vec::new();
         if let Some(party)=self.players[id.index()].party {
             let living:Vec<PlayerId>=self.parties[party.index()].members.iter().copied().filter(|member|self.players[member.index()].is_alive()).collect();

@@ -17,6 +17,8 @@ mod medicine;
 pub use medicine::{CarePlace, DressingDef, FoulDef, MedicineDef, QUALITIES};
 mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
+mod expedition;
+pub use expedition::{ExpeditionRules, ExpeditionWeights};
 mod labyrinth;
 pub use labyrinth::{Ground, GroundDef, LabyrinthDef, LevelDef};
 pub mod registry;
@@ -112,6 +114,8 @@ pub struct Content {
     pub grounds: Vec<GroundDef>,
     /// What wounds, infection, bleeding out, paid care and foraging run on.
     pub medicine: MedicineDef,
+    /// What a run keeps of its outings.
+    pub expeditions: ExpeditionRules,
     pub fighting: FightingDef,
     /// The fighting styles, in the order they are tried.
     pub styles: Vec<StyleDef>,
@@ -227,6 +231,7 @@ impl Content {
             labyrinths: Vec::new(),
             grounds: Vec::new(),
             medicine: MedicineDef::default(),
+            expeditions: ExpeditionRules::default(),
             fighting: FightingDef::default(),
             styles: Vec::new(),
             angling: AnglingDef::default(),

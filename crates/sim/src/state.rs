@@ -13,7 +13,9 @@ pub enum Life { Alive, Dead { at: SimTime, event: EventId } }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Body { pub level:u8, pub xp:u32, pub hp:u32, pub hp_max:u32, pub fatigue:u16, pub location:LocationId }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Activity { pub id:EpisodeId, pub action:Action, pub started:SimTime, pub ends:SimTime, pub attribution:EpisodeAttribution }
+pub struct Activity { pub id:EpisodeId, pub action:Action, pub started:SimTime, pub ends:SimTime, pub attribution:EpisodeAttribution,
+    /// The expedition its doer was out on when it began.
+    pub expedition:Option<ExpeditionId> }
 // These flags deduplicate passive injury measurements for each participant's episode.
 // Cause references preserve the claims used at action start after beliefs are corrected.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -67,7 +69,9 @@ pub const MAX_BELIEFS:i64=256;
 pub struct Player {
     pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life,
     pub body:Body, pub activity:Option<Activity>, pub wake_gen:u32,
-    pub party:Option<PartyId>, pub raid:Option<RaidId>, pub wallet:u32,
+    pub party:Option<PartyId>, pub raid:Option<RaidId>,
+    /// The expedition they are out on: none for someone standing in a safe place.
+    pub expedition:Option<ExpeditionId>, pub wallet:u32,
     pub policy:Policy, pub inventory:BTreeMap<ItemKindId,u16>, pub unique_items:Vec<ItemId>,
     pub weapon:Option<ItemId>, pub armor:Option<ItemId>, pub slots:[Option<SkillId>;3],
     pub proficiency:BTreeMap<SkillId,Permille>, pub traits:BTreeMap<TraitId,Permille>,
@@ -179,7 +183,9 @@ pub struct PendingBattle { pub player:PlayerId, pub episode:EpisodeId, pub index
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub value:i32 }
+pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub value:i32,
+    /// The expedition it happened on: the one its first actor who was out on any was out on.
+    pub expedition:Option<ExpeditionId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct StoryMatch { pub storylet:StoryletId, pub time:SimTime, pub actors:Vec<PlayerId>, pub event:EventId }
 

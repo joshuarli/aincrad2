@@ -179,7 +179,7 @@ mod tests {
         ChronicleEvent { id:EventId(id), time:SimTime(time), kind:ChronicleKindId(0),
             actors:vec![PlayerId(actor)], location:LocationId(0),
             reasons:reason.into_iter().map(|id|Reason {reference:ReasonRef::Event(id),weight:100}).collect(),
-            item:None,commitment:None,value:0 }
+            item:None,commitment:None,value:0,expedition:None }
     }
     #[test]
     fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {

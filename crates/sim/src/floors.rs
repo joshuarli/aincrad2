@@ -113,7 +113,7 @@ impl World {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use a2_content::*;
     use a2_protocol::{BarredRoute,Failure,Turn,Window};

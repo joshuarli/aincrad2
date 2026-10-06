@@ -12,6 +12,7 @@ mod fighting;
 mod fare;
 mod kdl;
 mod labyrinth;
+mod dungeon;
 mod life;
 mod source;
 mod tables;
@@ -163,7 +164,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
             let category=string(node,0).ok_or_else(||source.error("patch requires a category"))?;
             // A pack has one tuning block, one population and one fighting block, so a patch of any of them names nothing more.
-            let name=match (matches!(category,"tuning"|"population"|"fighting"|"fare"),string(node,1)) {
+            let name=match (matches!(category,"tuning"|"population"|"fighting"|"fare"|"expeditions"),string(node,1)) {
                 (true,None)=>None,
                 (false,Some(name))=>Some(name),
                 (true,Some(_))=>return Err(source.error(format!("a patch of {category} names no entity: a pack has one"))),
@@ -186,7 +187,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !dungeon::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }

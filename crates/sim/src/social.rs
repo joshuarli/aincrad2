@@ -743,7 +743,7 @@ impl World {
             let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episode IDs exhausted");
             let duration=u16::try_from(ends.0-self.time.0).expect("party episode duration fits");
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends,attribution:Default::default()});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
+            let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends,attribution:Default::default(),expedition:p.expedition});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
             self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
         }
         self.finish_wait(member);self.attach_party_member(id,member);
@@ -1186,12 +1186,12 @@ mod tests {
     }
     #[test]
     fn tavern_session_is_bulk_deterministic_and_wakes_each_attendee_once() {
-        let mut w=fixture();for p in &mut w.players {p.policy.tavern_talk=2;p.beliefs.clear();p.activity=Some(Activity {id:EpisodeId(p.id.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});}
+        let mut w=fixture();for p in &mut w.players {p.policy.tavern_talk=2;p.beliefs.clear();p.activity=Some(Activity {id:EpisodeId(p.id.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});}
         w.learn(PlayerId(0),belief(9,1000,Source::Observed));w.time=SimTime(60);let mut replay=w.clone();w.gossip(LocationId(0),0);replay.gossip(LocationId(0),0);assert_eq!(w.hash(),replay.hash());assert_eq!(w.queue.values().filter(|e|matches!(e,EventKind::Wake {..})).count(),3);assert!(w.players.iter().all(|p|p.activity.is_none()&&p.last_outcome.is_some()));
     }
     fn gossip_pair(share:ShareMode,friend:bool)->World {
         let mut w=fixture();for p in &mut w.players {p.beliefs.clear();p.policy.tavern_talk=1;}
-        for player in [PlayerId(0),PlayerId(1)] {w.players[player.index()].activity=Some(Activity {id:EpisodeId(player.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});}
+        for player in [PlayerId(0),PlayerId(1)] {w.players[player.index()].activity=Some(Activity {id:EpisodeId(player.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});}
         w.players[0].policy.share=share;w.players[2].body.location=LocationId(1);
         if friend {w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});}w
     }
@@ -1245,7 +1245,7 @@ mod tests {
     }
     #[test]
     fn remote_and_traveling_players_remain_eligible_survival_and_location_news() {
-        for traveling in [false,true] {let mut w=gossip_pair(ShareMode::Open,false);if traveling {w.players[2].body.location=LocationId(0);w.players[2].activity=Some(Activity {id:EpisodeId(2),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(120),attribution:Default::default()});}
+        for traveling in [false,true] {let mut w=gossip_pair(ShareMode::Open,false);if traveling {w.players[2].body.location=LocationId(0);w.players[2].activity=Some(Activity {id:EpisodeId(2),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(120),attribution:Default::default(),expedition:None});}
             let alive=FactKindId(w.content.facts.len() as u16);let location=FactKindId(alive.0+1);for (id,name,value) in [(alive,"player-alive",FactType::Bool),(location,"player-location",FactType::Location)] {std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id,name:name.into(),args:vec![FactType::Player],value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some(name.into()),track:true,floor:1,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();}
             let at=if traveling {0}else{1};for (kind,value) in [(alive,1),(location,at)] {let mut fact=belief(value,1000,Source::Observed);fact.key=FactKey {kind,a:2,b:0};w.learn(PlayerId(0),fact);}w.time=SimTime(60);w.gossip(LocationId(0),0);assert_eq!(w.players[1].beliefs.iter().map(|b|(b.key,b.value)).collect::<Vec<_>>(),vec![(FactKey {kind:alive,a:2,b:0},1),(FactKey {kind:location,a:2,b:0},at)]);
         }
@@ -1361,7 +1361,7 @@ mod tests {
     }
     #[test]
     fn proposal_interrupts_wait_with_elapsed_outcome_and_metrics() {
-        let mut w=fixture();w.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});w.time=SimTime(10);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].cognition.waking_minutes,10);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,10);
+        let mut w=fixture();w.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});w.time=SimTime(10);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].cognition.waking_minutes,10);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,10);
     }
     #[test]
     fn proposal_interrupts_shared_wait_without_stranding_members_or_the_reply() {
@@ -1405,7 +1405,7 @@ mod tests {
     }
     #[test]
     fn busy_recipient_party_request_keeps_life_location_group_and_capacity_guards() {
-        let mut w=fixture();w.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Rest {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});w.players[1].body.location=LocationId(1);let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::TargetUnavailable));assert_eq!(w.snapshot(),before);
+        let mut w=fixture();w.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Rest {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});w.players[1].body.location=LocationId(1);let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::TargetUnavailable));assert_eq!(w.snapshot(),before);
         w.players[1].body.location=LocationId(0);w.players[1].life=Life::Dead {at:SimTime::ZERO,event:EventId(0)};let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::TargetUnavailable));assert_eq!(w.snapshot(),before);
         let mut w=fixture();w.join_party(PlayerId(1),PlayerId(2)).unwrap();w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::PartyFull));assert_eq!(w.snapshot(),before);
         let mut w=fixture();w.announce_raid(PlayerId(1),BossId(0),LocationId(0),window()).unwrap();w.propose(PlayerId(2),PlayerId(1),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(40);w.open_commitment(CommitmentId(0));w.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Rest {hours:1}});let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None),Err(Failure::NotAtLocation));assert_eq!(w.snapshot(),before);
@@ -1415,11 +1415,11 @@ mod tests {
     #[test]
     fn material_truth_is_observed_from_local_hunting_and_exploration() {
         let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id:kind,name:"zone-material".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some("zone-material".into()),track:false,floor:100,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=Some(EncounterTableId(0));std::sync::Arc::make_mut(&mut w.content).encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"local".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});std::sync::Arc::make_mut(&mut w.content).monsters.push(MonsterDef {id:MonsterId(0),name:"local monster".into(),level:1,col_min:0,col_max:0,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:3}]});
-        w.observe_facts(PlayerId(0));assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==kind));w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Hunt {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});w.observe_facts(PlayerId(0));let learned=w.players[0].beliefs.iter().find(|b|b.key.kind==kind).unwrap();assert_eq!(learned.value,3);assert_eq!(learned.source,Source::Observed);assert!(!w.players[1].beliefs.iter().any(|b|b.key.kind==kind));
+        w.observe_facts(PlayerId(0));assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==kind));w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Hunt {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});w.observe_facts(PlayerId(0));let learned=w.players[0].beliefs.iter().find(|b|b.key.kind==kind).unwrap();assert_eq!(learned.value,3);assert_eq!(learned.source,Source::Observed);assert!(!w.players[1].beliefs.iter().any(|b|b.key.kind==kind));
     }
     #[test]
     fn travel_does_not_leave_strangers_available_at_the_departure_town() {
-        let mut w=fixture();w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});assert!(!w.social_can_talk(PlayerId(0),PlayerId(1)));w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});assert!(w.social_can_talk(PlayerId(0),PlayerId(1)));
+        let mut w=fixture();w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});assert!(!w.social_can_talk(PlayerId(0),PlayerId(1)));w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new()});assert!(w.social_can_talk(PlayerId(0),PlayerId(1)));
     }
 
     #[test]

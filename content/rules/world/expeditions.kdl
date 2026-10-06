@@ -1,0 +1,18 @@
+pack "world"
+
+// Going out. Every group that leaves a safe place together is one expedition, from the
+// gate until the last of them is home or dead. Each keeps who went, where it got to,
+// how it ended and what it came to for the whole run. The places it passed and the log
+// of what happened are kept while it is out, and afterwards only for the `told` that
+// weigh most (the oldest going first among equals).
+expeditions {
+    told 96
+    // The most lines one log holds. Past it an outing is still counted, and its log
+    // says how many lines it had no room for.
+    log-entries 400
+    // What an outing weighs is each of these times how many of it there were: someone
+    // lost, having been a raid, a boss brought down, a fight the run kept, a hidden
+    // thing found, a trap met, a chance meeting, a chest opened, and each labyrinth
+    // level it got down to. One that weighs nothing keeps no log.
+    weigh death=40 raid=100 boss=80 fight=6 find=12 trap=5 chance=4 chest=2 depth=6
+}

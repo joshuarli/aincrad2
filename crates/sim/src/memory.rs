@@ -58,7 +58,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         commitments, messages, locations, bosses, floors, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
+        money_sinks: _, fights, fight_count: _, expeditions, told, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
         waters, chests, batches, dwellings, weather: _, first_made, lots,
     } = world;
     bytes(1, size_of::<World>())
@@ -91,6 +91,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 + vec_backing(&record.report.act_failures)
         })
         + table(fights, fight_backing)
+        + table(expeditions, crate::expedition::Expedition::backing) + vec_backing(told)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
         + bytes(1, size_of::<Content>()) + content_backing(content) + bytes(2,size_of::<usize>())
         // Shared packs live outside the World allocation and include their own inline storage.
@@ -102,7 +103,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
-    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, monster: _, count: _, boss: _, players, setup, result: _, events, significance: _, digest: _, choices, rewards} = fight;
+    let crate::bridge::FightRecord {id: _, time: _, episode: _, encounter_index: _, location: _, raid: _, expedition: _, monster: _, count: _, boss: _, players, setup, result: _, events, significance: _, digest: _, choices, rewards} = fight;
     vec_backing(players) + setup.heap_bytes() + vec_backing(events) + vec_backing(choices)
         + vec_backing(rewards) + rewards.iter().map(|reward|vec_backing(&reward.loot)).sum::<u64>()
 }
@@ -164,7 +165,7 @@ fn player_backing(player: &Player) -> u64 {
     let Player {
         id: _, name: _, controller: _, life: _, body: _, activity,
         episode_damage: _, episode_remedies: _, injuries, stress: _, build,
-        wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
+        wake_gen: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
         visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
@@ -197,7 +198,7 @@ fn build_backing(build: &a2_battle::Build) -> u64 {
 }
 
 fn activity_backing(activity: &crate::state::Activity) -> u64 {
-    let crate::state::Activity {id: _, action, started: _, ends: _, attribution} = activity;
+    let crate::state::Activity {id: _, action, started: _, ends: _, attribution, expedition: _} = activity;
     action_backing(action) + episode_attribution_backing(attribution)
 }
 
@@ -318,6 +319,8 @@ fn content_backing(content: &Content) -> u64 {
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
+        // How much of its outings a run keeps: counts and weights, all inline.
+        expeditions: _,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
@@ -971,7 +974,7 @@ mod tests {
     #[test]
     fn audit_captures_growth_before_an_episode_replaces_its_old_outcome() {
         let mut world = world();world.queue.clear();world.time=SimTime(10);
-        world.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});
+        world.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});
         world.players[1].last_outcome=Some(ActionOutcome {action:Action::Wait {minutes:1},minutes:1,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::with_capacity(1024)});
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{capture(&world);world.join_party(PlayerId(0),PlayerId(1)).unwrap();capture(&world);});
@@ -1088,7 +1091,7 @@ mod tests {
             equipment:Vec::with_capacity(2),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
-        world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,boss:None,monster:MonsterId(0),count:1,
+        world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,
             players:Vec::with_capacity(2),setup:Setup {seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
             result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new(),rewards:vec![crate::bridge::FightReward {player:PlayerId(0),xp:20,col:15,loot:Vec::with_capacity(3)}]});
         let fight=&world.fights[0];let entered=&fight.setup.combatants[0];
@@ -1187,14 +1190,29 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3000,232,136,36,144,112,2,6,4,8,20),"a person is 3,000 B, 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3016,232,136,36,144,112,2,6,4,8,20),"a person is 3,016 B, 8 B of it the expedition they are out on, 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+    }
+
+    #[test]
+    fn an_expedition_counts_its_people_and_while_it_is_told_its_path_and_log() {
+        use crate::expedition::{Band,Detail,Ending,Expedition,LogEntry,Tally};
+        let mut world=world();let before=state_allocation_bound(&world);
+        let outing=|detail|Expedition {id:ExpeditionId(0),started:SimTime::ZERO,ended:Some(SimTime(60)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),company:Band::Alone,members:Vec::with_capacity(3),lost:Vec::with_capacity(1),ending:Ending::Home,tally:Tally::default(),significance:0,detail};
+        world.expeditions.reserve_exact(2);
+        world.expeditions.push(outing(None));
+        world.expeditions.push(outing(Some(Box::new(Detail {path:Vec::with_capacity(5),log:Vec::with_capacity(7),unlogged:0}))));
+        world.told.reserve_exact(4);
+        let expected=2*size_of::<Expedition>()+2*4*size_of::<PlayerId>()+size_of::<Detail>()+5*size_of::<(SimTime,LocationId)>()+7*size_of::<LogEntry>()+4*size_of::<ExpeditionId>();
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
+        assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(136,36,56,36,8,88,96),
+            "an expedition that is over and not told is 136 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 56 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 88 B and an action 96 B, 8 B of each the expedition it belongs to");
     }
 
     #[test]
     fn only_chronicle_backing_is_excluded() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime::ZERO,kind:ChronicleKindId(0),actors:vec![PlayerId(0);100],location:LocationId(0),reasons:Vec::with_capacity(100),item:None,commitment:None,value:0});
+        world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime::ZERO,kind:ChronicleKindId(0),actors:vec![PlayerId(0);100],location:LocationId(0),reasons:Vec::with_capacity(100),item:None,commitment:None,value:0,expedition:None});
         world.chronicle.reserve_exact(100);
         assert_eq!(state_allocation_bound(&world), before);
         world.propagation.reserve_exact(5);
@@ -1251,7 +1269,7 @@ mod tests {
         let mut world = world();
         world.players[0].activity = Some(Activity {
             id: EpisodeId(0), action: Action::Wait {minutes:1}, started: SimTime::ZERO,
-            ends: SimTime(1), attribution: EpisodeAttribution::default(),
+            ends: SimTime(1), attribution: EpisodeAttribution::default(), expedition: None,
         });
         let before = state_allocation_bound(&world);
         let attribution = &mut world.players[0].activity.as_mut().unwrap().attribution;
