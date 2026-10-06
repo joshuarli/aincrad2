@@ -12,6 +12,7 @@ mod definitions;
 pub use definitions::*;
 pub mod registry;
 pub mod runtime;
+pub mod sheet;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -64,8 +65,10 @@ pub struct Content {
     pub scales: Vec<ScaleDef>,
     pub weapon_types: Vec<WeaponTypeDef>,
     pub backgrounds: Vec<BackgroundDef>,
-    /// Every dish some background calls home, each once, in the order first named.
+    /// Every dish some background or authored person calls home, each once, in the order first named.
     pub comfort_foods: Vec<String>,
+    /// The authored people, in the order they take the first places of a world.
+    pub cast: Vec<CastDef>,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -140,6 +143,7 @@ impl Content {
             weapon_types: Vec::new(),
             backgrounds: Vec::new(),
             comfort_foods: Vec::new(),
+            cast: Vec::new(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

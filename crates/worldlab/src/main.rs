@@ -58,6 +58,7 @@ Commands:
   batch [--seeds <SEEDS>] [RUN OPTIONS]
   compare <A> <B>
   trait-value <BATCH> [--json]
+  cast <BATCH>
   bench [--players <PLAYERS>] [--content <CONTENT>] [--day-cap <DAYS>] [-o <OUTPUT>]
   play --as <PLAYER> [--json] [RUN OPTIONS]
   help
@@ -81,7 +82,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","mvp","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","bench","play"];
+const COMMANDS:&[&str]=&["run","mvp","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -123,6 +124,7 @@ enum Cmd {
     Compare { a:PathBuf, b:PathBuf },
     /// `json` prints every measured row as data in place of the tables.
     TraitValue { batch:PathBuf, json:bool },
+    Cast { batch:PathBuf },
     Bench { players:String, content:PathBuf, day_cap:u32, output:PathBuf },
     /// `json` prints what a controller receives, for a program driving the client, in place of the reading for a person.
     Play { player:String, options:RunOptions, json:bool },
@@ -220,6 +222,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..10".to_owned()),options}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
         "trait-value"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::TraitValue {batch:batch.into(),json}}
+        "cast"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::Cast {batch:batch.into()}}
         "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into()),day_cap:bench_day_cap.unwrap_or(60),output:options.output.unwrap_or_else(||"experiments/bench.json".into())}}
         "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options,json}}
         other=>unreachable!("{other} is in COMMANDS but has no case"),
@@ -307,6 +310,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
         Cmd::TraitValue { batch,json } => trait_value(&batch,json)?,
+        Cmd::Cast { batch } => cast(&batch)?,
         Cmd::Bench { players,content,day_cap,output } => bench(&players,&content,day_cap,&output)?,
         Cmd::Play { player,options,json } => play(&player,&options,json)?,
     }
@@ -323,7 +327,9 @@ fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err("day cap must be 
 fn compile(options:&RunOptions)->Result<Arc<Content>> {
     let mut content=a2_cardinal::compile_with_overlays(&options.content,&options.overlay)?;
     if let Some(players)=options.players { if players==0 {return Err("players must be positive".into());}
-        if usize::from(players)>content.names.len(){return Err(format!("population {players} exceeds {} generated unique names",content.names.len()).into());}content.population.count=players; }
+        // A handle names only its owner, so the generated names are the rest, and only the people nobody wrote need one.
+        content.population.count=players;let generated=content.names.len()-content.cast.len();
+        if usize::from(players)-content.cast_present().count()>generated{return Err(format!("population {players} exceeds {generated} generated unique names").into());} }
     Ok(Arc::new(content))
 }
 /// What fights are resolved under and told with.
@@ -661,6 +667,46 @@ fn compare(a:&Path,b:&Path)->Result<()> {
         let (lo,hi)=bootstrap(&differences,index as u64);
         println!("{} | {} | {} | {} | [{}, {}] | {} ({} pairs)",name,statistics::median(&av).expect("nonempty"),statistics::median(&bv).expect("nonempty"),statistics::median(&differences).expect("nonempty"),lo,hi,lo>0||hi<0,pairs.len());
     }Ok(())
+}
+/// What became of each authored person in every world of a batch, then one line for each
+/// across them, then whoever met the same fate in more than seven worlds in ten.
+fn cast(root:&Path)->Result<()> {
+    let seeds:Vec<u64>=read_rows(root)?.into_iter().map(|row|row.seed).collect();
+    let worlds:Vec<Result<Vec<a2_analysis::cast::Fate>>>=a2_base::native_parallel::map(&seeds,|seed|{
+        let saved=storage::load(&root.join(format!("s{seed}")))?;
+        Ok(a2_analysis::cast::fates(&saved.world,&saved.content))
+    });
+    let worlds=worlds.into_iter().collect::<Result<Vec<_>>>()?;
+    // Everyone written who is in any of the worlds, in the order of the first that has them.
+    let mut handles:Vec<&str>=Vec::new();
+    for fate in worlds.iter().flatten() {if !handles.contains(&fate.handle.as_str()) {handles.push(&fate.handle);}}
+    if handles.is_empty() {println!("No authored people are in the worlds of {}",root.display());return Ok(());}
+    let or_none=|text:Option<&str>|text.unwrap_or("-").to_owned();
+    // The most common of `values` with how many times each, most common first and then by name.
+    let tally=|values:Vec<String>|{let mut counts:BTreeMap<String,usize>=BTreeMap::new();for value in values {*counts.entry(value).or_default()+=1;}let mut ranked:Vec<_>=counts.into_iter().collect();ranked.sort_by_key(|(value,count)|(std::cmp::Reverse(*count),value.clone()));ranked};
+    let listed=|ranked:&[(String,usize)]|ranked.iter().map(|(value,count)|format!("{value} {count}")).collect::<Vec<_>>().join(", ");
+    let (mut summary,mut same)=(Vec::new(),Vec::new());
+    for handle in &handles {
+        let lives:Vec<(u64,&a2_analysis::cast::Fate)>=seeds.iter().zip(&worlds).filter_map(|(seed,fates)|fates.iter().find(|fate|fate.handle==*handle).map(|fate|(*seed,fate))).collect();
+        println!("{handle}");
+        for (seed,fate) in &lives {
+            let end=fate.died.as_ref().map_or_else(||"alive".to_owned(),|(day,cause)|format!("died day {day} to {cause}"));
+            let closest=fate.closest.as_ref().map(|(name,friend)|format!("{name}{}",if *friend {" (friend)"} else {""}));
+            println!("  seed {seed}: {end} | level {} | {} | {} | closest to {} | {}",fate.level,or_none(fate.career.as_deref()),or_none(fate.weapon.as_deref()),or_none(closest.as_deref()),or_none(fate.known_for.as_deref()));
+        }
+        let outcomes=tally(lives.iter().map(|(_,fate)|fate.outcome()).collect());
+        let mut levels:Vec<i64>=lives.iter().map(|(_,fate)|i64::from(fate.level)).collect();levels.sort_unstable();
+        summary.push(format!("{handle} | alive {}/{} | level {}..{}, median {} | {} | {} | closest to {}",lives.iter().filter(|(_,fate)|fate.died.is_none()).count(),lives.len(),levels[0],levels[levels.len()-1],statistics::median(&levels).expect("someone in a world has a level"),
+            listed(&tally(lives.iter().map(|(_,fate)|or_none(fate.career.as_deref())).collect())),listed(&outcomes.iter().filter(|(outcome,_)|outcome!="alive").cloned().collect::<Vec<_>>()),listed(&tally(lives.iter().filter_map(|(_,fate)|fate.closest.as_ref().map(|(name,_)|name.clone())).collect()).into_iter().take(3).collect::<Vec<_>>())));
+        // The same fate is alive, or dead of the same thing.
+        if let Some((outcome,count))=outcomes.first() && count*10>lives.len()*7 {same.push(format!("{handle}: {outcome} in {count} of {}",lives.len()));}
+    }
+    println!("\nAcross {} worlds: who | alive | level | career | deaths | closest to",seeds.len());
+    for line in summary {println!("{line}");}
+    println!("\nThe same fate in more than seven worlds in ten:");
+    if same.is_empty() {println!("nobody");}
+    for line in same {println!("{line}");}
+    Ok(())
 }
 fn bootstrap(differences:&[i64],key:u64)->(i64,i64) {
     let mut rng=a2_sim::rng::stream(0,a2_sim::rng::RngTag::Storylet,key,1000);let mut samples=Vec::with_capacity(1000);

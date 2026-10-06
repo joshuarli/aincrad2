@@ -533,7 +533,8 @@ mod tests {
     #[test]
     fn the_shipped_world_schedules_no_condition_end_when_nothing_applies_one() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let content=a2_cardinal::compile(&directory).unwrap();
+        // An authored person may begin with a condition, so nobody here is authored.
+        let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);

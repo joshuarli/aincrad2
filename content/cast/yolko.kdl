@@ -1,0 +1,59 @@
+pack "world"
+
+// Yolko and Caynz, who stay near each other. Written out of the content cards; this file is owned by hand.
+
+cast "yolko" {
+    handle "Yolko"
+    tier "extended"
+    age 19
+    background "university-student"
+    // 30 points when everything below can be held; 18 is what the sheet costs until then.
+    budget 18
+    comfort-food "egg sandwiches"
+    weapon-type "knife"
+    temperament "boldness" end="low" level=3
+    temperament "loyalty" end="high" level=4
+    temperament "sociability" end="low" level=1
+    temperament "longing" end="high" level=1
+    trait "warm-hearted" 3
+    trait "persuasive" 2
+    trait "aptitude-knife" 1
+    trait "capacious-memory" 2
+    trait "small-appetite" 1
+    trait "aptitude-searching" 1
+    trait "rattled-easily" 1
+    // The world has no such trait yet:
+    // trait "deft-fingers" 2
+    // trait "aptitude-mixing" 2
+    // trait "aptitude-tailoring" 2
+    friend "caynz"
+    starts "Staying near Caynz with a short knife, waiting for someone sensible to follow."
+}
+
+cast "caynz" {
+    handle "Caynz"
+    tier "extended"
+    age 21
+    background "service-worker"
+    budget 30
+    comfort-food "curry bread"
+    weapon-type "sword"
+    temperament "loyalty" end="high" level=4
+    temperament "boldness" end="low" level=1
+    temperament "sociability" end="low" level=1
+    temperament "ambition" end="low" level=1
+    trait "aptitude-sword" 2
+    trait "knack-guard" 1
+    trait "hardy" 2
+    trait "strong-backed" 2
+    trait "cool-under-pressure" 1
+    trait "capacious-memory" 1
+    trait "warm-hearted" 2
+    trait "persuasive" 1
+    trait "aptitude-combat" 1
+    trait "restful-sleeper" 1
+    // The world has no such trait yet; the card counted it as part of the background, so it costs nothing:
+    // trait "deft-fingers" 1
+    friend "yolko"
+    starts "Keeps himself between Yolko and the crowd, sword drawn a little too early."
+}

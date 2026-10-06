@@ -1,0 +1,27 @@
+pack "world"
+
+// Agil, who is looking for a shopfront. Written out of the content cards; this file is owned by hand.
+
+cast "agil" {
+    handle "Agil"
+    real-name "Andrew Gilbert Mills"
+    tier "core"
+    age 27
+    background "shopkeeper"
+    budget 30
+    comfort-food "baked beans on thick toast"
+    weapon-type "greataxe"
+    temperament "greed" end="low" level=3
+    temperament "longing" end="low" level=3
+    temperament "sociability" end="high" level=2
+    temperament "loyalty" end="high" level=3
+    temperament "boldness" end="high" level=2
+    trait "strong-backed" 4
+    trait "aptitude-greataxe" 3
+    trait "sharp-dealer" 3
+    trait "persuasive" 1
+    trait "iron-will" 1
+    trait "heavy-footed" 2
+    trait "clumsy" 1
+    starts "Walking the market stalls of the Town of Beginnings with a two-handed axe on his back, pricing everything and looking for a shopfront he cannot yet afford."
+}

@@ -1,0 +1,48 @@
+pack "world"
+
+// Diavel, who says the game can be beaten, and Lind, who follows him. Written out of the content cards; this file is owned by hand.
+
+cast "diavel" {
+    handle "Diavel"
+    tier "core"
+    age 22
+    background "office-worker"
+    budget 30
+    comfort-food "tonkatsu with shredded cabbage"
+    weapon-type "sword"
+    temperament "boldness" end="high" level=3
+    temperament "ambition" end="high" level=4
+    temperament "sociability" end="high" level=3
+    temperament "greed" end="high" level=1
+    trait "persuasive" 4
+    trait "sharp-dealer" 1
+    trait "warm-hearted" 3
+    trait "aptitude-sword" 2
+    friend "lind"
+    starts "On his feet in the plaza with sword and shield, telling frightened strangers that the game can be beaten and meaning it."
+}
+
+cast "lind" {
+    handle "Lind"
+    tier "core"
+    age 20
+    background "university-student"
+    budget 30
+    comfort-food "gyudon with a raw egg"
+    weapon-type "curved-sword"
+    temperament "ambition" end="high" level=3
+    temperament "loyalty" end="high" level=4
+    temperament "boldness" end="high" level=2
+    temperament "curiosity" end="low" level=2
+    trait "aptitude-curved-sword" 3
+    trait "persuasive" 2
+    trait "hardy" 2
+    trait "cool-under-pressure" 1
+    trait "strong-backed" 1
+    trait "aptitude-combat" 2
+    trait "knack-guard" 1
+    trait "capacious-memory" 1
+    trait "aptitude-searching" 1
+    friend "diavel"
+    starts "A pace behind Diavel with a scimitar, having decided within the first hour whose lead he will follow."
+}

@@ -302,7 +302,7 @@ fn content_backing(content: &Content) -> u64 {
         patterns, bosses, items, upgrades, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
-        registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods,
+        registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -339,6 +339,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(weapon_types, weapon_type_def_backing)
         + table(backgrounds, background_def_backing)
         + table(comfort_foods, string_backing)
+        + table(cast, cast_def_backing)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -374,6 +375,7 @@ fn population_def_backing(value: &a2_content::PopulationDef) -> u64 {
         count: _, start: _, start_minute: _, wallet: _, weapon: _,
         potion: _, potion_count: _, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
         trait_ranges, sheet_budget: _, refund_cap: _, flaw_chance: _, flaw_level_two: _, backgrounds, weapon_types, starting_weapons, buys,
+        cast: _, cast_extended_from: _,
     } = value;
     vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(starting_weapons) + vec_backing(buys)
 }
@@ -465,6 +467,11 @@ fn weapon_type_def_backing(value: &a2_content::WeaponTypeDef) -> u64 {
 fn background_def_backing(value: &a2_content::BackgroundDef) -> u64 {
     let a2_content::BackgroundDef {id: _, name, title, age_min: _, age_max: _, cost: _, grants, comfort_foods, first_line} = value;
     string_backing(name) + string_backing(title) + vec_backing(grants) + vec_backing(comfort_foods) + string_backing(first_line)
+}
+
+fn cast_def_backing(value: &a2_content::CastDef) -> u64 {
+    let a2_content::CastDef {id: _, name, handle: _, real_name, tier: _, sheet, temperament, weapon_type: _, friends, starts, starts_with} = value;
+    string_backing(name) + string_backing(real_name) + sheet_backing(sheet) + vec_backing(temperament) + vec_backing(friends) + string_backing(starts) + vec_backing(starts_with)
 }
 
 fn upgrade_def_backing(value: &a2_content::UpgradeDef) -> u64 {

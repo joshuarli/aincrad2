@@ -43,6 +43,15 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     for player in world.players.iter().filter(|player|player.is_alive()) {
         if let Some(kind)=player.weapon.and_then(|weapon|content.items[world.items[weapon.index()].kind.index()].weapon_type) {*values.entry(format!("weapon_type.{}",content.weapon_types[kind.index()].name)).or_default()+=1;}
     }
+    // The authored people who are here: how many still live, and each one's life and level.
+    let mut cast_alive=0i64;
+    for (member,player) in crate::cast::members(world,content) {
+        let handle=&content.names[member.handle.index()];
+        values.insert(format!("cast.{handle}.alive"),i64::from(player.is_alive()));
+        values.insert(format!("cast.{handle}.level"),i64::from(player.body.level));
+        cast_alive+=i64::from(player.is_alive());
+    }
+    values.insert("cast.alive".into(),cast_alive);
     for event in &world.chronicle {
         let name = &content.chronicle_kinds[event.kind.index()].name;
         *values.entry(format!("events.{name}")).or_default() += 1;

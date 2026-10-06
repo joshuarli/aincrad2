@@ -1,0 +1,28 @@
+pack "world"
+
+// Rosalia, who joins whoever is best supplied. Written out of the content cards; this file is owned by hand.
+
+cast "rosalia" {
+    handle "Rosalia"
+    tier "extended"
+    age 26
+    background "service-worker"
+    budget 30
+    comfort-food "mentaiko cream pasta"
+    weapon-type "spear"
+    temperament "greed" end="high" level=4
+    temperament "loyalty" end="low" level=4
+    temperament "sociability" end="high" level=2
+    temperament "boldness" end="high" level=1
+    temperament "ambition" end="high" level=2
+    trait "persuasive" 3
+    trait "aptitude-spear" 2
+    trait "sharp-dealer" 3
+    trait "keen-eyed" 2
+    trait "light-footed" 1
+    trait "capacious-memory" 1
+    trait "cold-natured" 2
+    // The world has no such trait yet; the card counted it as part of the background, so it costs nothing:
+    // trait "deft-fingers" 1
+    starts "Joining whichever party looks best supplied, a cross-headed spear in hand, and noting what each member carries."
+}

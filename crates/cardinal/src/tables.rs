@@ -58,6 +58,16 @@ fn registry(reader:&Reader<'_>,category:&str,name:String,refs:&mut Vec<String>)-
     refs.push(name.clone());Ok(name)
 }
 
+/// The dish a `comfort-food` child names, which takes its place in the pack where it is first named.
+fn comfort_food(source:&SourceNode,dish:&Node,pack:&mut Content)->Result<ComfortFoodId> {
+    let dish=string(dish,0).filter(|dish|!dish.is_empty()).ok_or_else(||source.error("comfort-food requires a dish"))?;
+    let at=match pack.comfort_foods.iter().position(|known|known==dish) {Some(at)=>at,None=>{pack.comfort_foods.push(dish.to_owned());pack.comfort_foods.len()-1}};
+    Ok(ComfortFoodId(u16::try_from(at).map_err(|_|source.error("comfort food capacity exhausted"))?))
+}
+
+/// What a child names with its first argument.
+fn named<'a>(source:&SourceNode,child:&'a Node)->Result<&'a str> {string(child,0).ok_or_else(||source.error(format!("{} requires a name",child.name())))}
+
 /// One `modifier` child. Its stat is spelled as one string; a stat that is one per skill,
 /// habit or weapon type names a skill, habit or weapon type of this pack.
 fn modifier(reader:&Reader<'_>,node:&Node)->Result<ModifierDef> {
@@ -136,7 +146,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             }
             "population"=>{
                 pack.population=PopulationDef {count:r.n("count")?,start:LocationId(r.reference("start","location")?),start_minute:r.n("start-minute")?,wallet:r.n("wallet")?,weapon:ItemKindId(r.reference("weapon","item")?),potion:ItemKindId(r.reference("potion","item")?),potion_count:r.n("potion-count")?,combat_skill:SkillId(r.reference("combat-skill","skill")?),friend_count:r.n("friend-count")?,friend_min:r.n("friend-min")?,friend_max:r.n("friend-max")?,trait_ranges:Vec::new(),
-                    sheet_budget:r.n("sheet-budget")?,refund_cap:r.n("refund-cap")?,flaw_chance:r.n("flaw-chance")?,flaw_level_two:r.n("flaw-level-two")?,backgrounds:Vec::new(),weapon_types:Vec::new(),starting_weapons:Vec::new(),buys:Vec::new()};
+                    sheet_budget:r.n("sheet-budget")?,refund_cap:r.n("refund-cap")?,flaw_chance:r.n("flaw-chance")?,flaw_level_two:r.n("flaw-level-two")?,backgrounds:Vec::new(),weapon_types:Vec::new(),starting_weapons:Vec::new(),buys:Vec::new(),cast:r.b("cast")?,cast_extended_from:r.n("cast-extended-from")?};
                 for child in children(node) {
                     let named=||string(child,0).ok_or_else(||source.error(format!("{} requires a name",child.name())));
                     match child.name() {
@@ -205,12 +215,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "background"=>{
                 let ages=field(node,"ages").ok_or_else(||source.error("missing ages"))?;
                 let grants=children(node).iter().filter(|node|node.name()=="grant").map(|node|Ok((TraitId(r.id("trait",string(node,0).ok_or_else(||source.error("grant requires a trait"))?)?),property(&r,node,"level")?))).collect::<Result<_>>()?;
-                let mut comfort_foods=Vec::new();
-                for dish in children(node).iter().filter(|node|node.name()=="comfort-food") {
-                    let dish=string(dish,0).filter(|dish|!dish.is_empty()).ok_or_else(||source.error("comfort-food requires a dish"))?;
-                    let at=match pack.comfort_foods.iter().position(|known|known==dish) {Some(at)=>at,None=>{pack.comfort_foods.push(dish.to_owned());pack.comfort_foods.len()-1}};
-                    comfort_foods.push(ComfortFoodId(u16::try_from(at).map_err(|_|source.error("comfort food capacity exhausted"))?));
-                }
+                let comfort_foods=children(node).iter().filter(|node|node.name()=="comfort-food").map(|dish|comfort_food(source,dish,pack)).collect::<Result<_>>()?;
                 pack.backgrounds.push(BackgroundDef{id:BackgroundId(r.own()?),name:name()?,title:r.s("title")?,age_min:positional(&r,ages,0)?,age_max:positional(&r,ages,1)?,cost:r.n("cost")?,grants,comfort_foods,first_line:r.s("first-line")?});
             }
             "drift"=>{let changes=children(node).iter().filter(|node|node.name()=="trait").map(|node|Ok((TraitId(r.id("trait",string(node,0).ok_or_else(||source.error("drift trait needs name"))?)?),positional(&r,node,1)?))).collect::<Result<_>>()?;pack.drift.push(DriftRuleDef{id:DriftRuleId(r.own()?),name:name()?,changes});}
@@ -265,11 +270,33 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 if rungs.windows(2).any(|pair|pair[0].at>=pair[1].at) {return Err(source.error("scale rungs must be strictly ascending"));}
                 pack.scales.push(ScaleDef{id:ScaleId(r.own()?),name:name()?,quantity:r.s("quantity")?,describe:r.s("describe")?,below:r.s("below")?,rungs});
             }
+            // Read below, once every dish a background names has its place.
+            "cast"=>{}
             _=>return Err(source.error("unsupported category")),
         }
     }
+    for source in nodes.iter().filter(|source|source.category()=="cast") {
+        let r=Reader{source,ids};let node=r.node();
+        let tier=r.s("tier")?;let tier=CastTier::parse(&tier).ok_or_else(||source.error(format!("unknown cast tier {tier}")))?;
+        let mut temperament=Vec::new();
+        for child in children(node).iter().filter(|child|child.name()=="temperament") {
+            let level:i32=property(&r,child,"level")?;
+            if !(1..=5).contains(&level) {return Err(source.error("a temperament level runs from 1 to 5"));}
+            // A level is a band of the axis, a hundred wide, on one side of the middle: the
+            // person stands at the middle of theirs, and at the fifth level at the very end.
+            let lean=match property_string(&r,child,"end")? {"high"=>100*level,"low"=>-100*level,other=>return Err(source.error(format!("a temperament end is high or low, not {other}")))};
+            temperament.push((TraitId(r.id("trait",named(source,child)?)?),Permille::new(500+lean)));
+        }
+        let mut traits=children(node).iter().filter(|child|child.name()=="trait").map(|child|Ok((TraitId(r.id("trait",named(source,child)?)?),positional(&r,child,1)?))).collect::<Result<Vec<(TraitId,u8)>>>()?;
+        traits.sort();
+        let dish=field(node,"comfort-food").ok_or_else(||source.error("missing string comfort-food"))?;
+        let sheet=a2_content::sheet::Sheet {background:BackgroundId(r.reference("background","background")?),age:r.n("age")?,comfort_food:comfort_food(source,dish,pack)?,budget:r.n("budget")?,traits};
+        let friends=children(node).iter().filter(|child|child.name()=="friend").map(|child|Ok(CastId(r.id("cast",named(source,child)?)?))).collect::<Result<_>>()?;
+        let starts_with=children(node).iter().filter(|child|child.name()=="starts-with").map(|child|r.person_condition(named(source,child)?)).collect::<Result<_>>()?;
+        pack.cast.push(CastDef {id:CastId(r.own()?),name:source.name()?.to_owned(),handle:NameId(r.id("name",&r.s("handle")?)?),real_name:text(node,"real-name").unwrap_or_default(),tier,sheet,temperament,weapon_type:WeaponTypeId(r.reference("weapon-type","weapon-type")?),friends,starts:r.s("starts")?,starts_with});
+    }
     macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
-    sort!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,conditions,habits,scales,weapon_types,backgrounds);
+    sort!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,conditions,habits,scales,weapon_types,backgrounds,cast);
     for refs in [&mut pack.registry_refs.inputs,&mut pack.registry_refs.selectors,&mut pack.registry_refs.conditions,&mut pack.registry_refs.predicates,&mut pack.registry_refs.resolvers,&mut pack.registry_refs.truths] {refs.sort();refs.dedup();}
     pack.names.sort_by_key(|name|ids.values[&("name".to_owned(),name.clone())]);
     pack.upgrades.sort_by_key(|def|def.plus);
@@ -345,6 +372,30 @@ fn validate_sheets(nodes:&[SourceNode],pack:&Content)->Result<()> {
     Ok(())
 }
 
+/// The authored people. Each has a sheet held to what anyone's is, stands once on each
+/// axis they stand on, and is the friend of whoever they call a friend. Each refusal
+/// names the person it is about.
+fn validate_cast(nodes:&[SourceNode],pack:&Content)->Result<()> {
+    for def in &pack.cast {
+        let source=nodes.iter().find(|source|source.category()=="cast" && source.name().ok()==Some(def.name.as_str())).expect("compiled cast source");
+        let refuse=|message:String|Err(source.error(format!("cast {}: {message}",def.name)));
+        if let Some(pair)=def.sheet.traits.windows(2).find(|pair|pair[0].0==pair[1].0) {return refuse(format!("holds {} twice",pack.traits[pair[0].0.index()].name));}
+        if let Err(error)=a2_content::sheet::validate(pack,&def.sheet) {return refuse(error);}
+        for (index,(axis,_)) in def.temperament.iter().enumerate() {
+            let axis_def=&pack.traits[axis.index()];
+            if axis_def.family!=TraitFamily::Temperament {return refuse(format!("{} is not a temperament axis",axis_def.name));}
+            if def.temperament[..index].iter().any(|(other,_)|other==axis) {return refuse(format!("stands on {} twice",axis_def.name));}
+        }
+        for (index,friend) in def.friends.iter().enumerate() {
+            let other=&pack.cast[friend.index()];
+            if *friend==def.id || def.friends[..index].contains(friend) {return refuse(format!("{} is a friend once, and nobody is their own",other.name));}
+            if !other.friends.contains(&def.id) {return refuse(format!("its friend {} does not name it back",other.name));}
+        }
+        if def.starts.is_empty() {return refuse("starts says where the first evening finds them and cannot be empty".into());}
+    }
+    Ok(())
+}
+
 // Warnings are author-facing diagnostics; they never become simulation state.
 #[allow(clippy::print_stderr)]
 fn warning(source:&SourceNode,message:impl std::fmt::Display) {
@@ -357,7 +408,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if nodes.iter().filter(|source|source.category()=="population").count()!=1 {return Err(fail("exactly one population block is required"));}
     for source in nodes {validate_fields(source)?;}
     macro_rules! dense {($($field:ident),*)=>{$(for (index,def) in pack.$field.iter().enumerate(){if def.id.index()!=index{return Err(fail(concat!(stringify!($field)," IDs must form a dense table")));}})*};}
-    dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,conditions,habits,scales,weapon_types,backgrounds);
+    dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,conditions,habits,scales,weapon_types,backgrounds,cast);
     // A condition becomes its `then` when it runs out. A chain may be any length, but it has to stop.
     for condition in pack.conditions.iter().filter(|def|!pack.is_retired(def.id)) {
         let (mut next,mut steps)=(condition.then,0);
@@ -376,9 +427,12 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             return Err(source.error(format!("missing active memory kind {}",rule.name)));
         }
     }
-    if pack.population.count==0 || pack.names.iter().enumerate().filter(|(index,_)|!pack.is_retired(NameId(u16::try_from(*index).expect("name IDs fit")))).count()<usize::from(pack.population.count) {let source=nodes.iter().find(|source|source.category()=="population").expect("validated population source");return Err(source.error("population and names do not match"));}
+    // A handle is its owner's alone, so it is no name for anybody generated.
+    let generated=|id:NameId|!pack.is_retired(id) && !pack.cast.iter().any(|member|member.handle==id);
+    if pack.population.count==0 || (0..pack.names.len()).filter(|index|generated(NameId(u16::try_from(*index).expect("name IDs fit")))).count()<usize::from(pack.population.count) {let source=nodes.iter().find(|source|source.category()=="population").expect("validated population source");return Err(source.error("population and names do not match"));}
     if pack.population.friend_min<2 || pack.population.friend_min>pack.population.friend_max || pack.population.friend_max>6 || pack.population.friend_count>pack.population.count {return Err(fail("invalid friend group distribution"));}
     validate_sheets(nodes,pack)?;
+    validate_cast(nodes,pack)?;
     for (_,min,mode,max) in pack.population.trait_ranges.iter() {if min>mode || mode>max || *max>1000{return Err(fail("trait ranges require min <= mode <= max <= 1000"));}}
     let tuning=&pack.tuning;
     for (name,value) in [("player-upgrade-skill-divisor",tuning.player_upgrade_skill_divisor),("conflicting-evidence-divisor",tuning.conflicting_evidence_divisor),("misinformation-trust-divisor",tuning.misinformation_trust_divisor)] {
@@ -497,7 +551,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
 fn validate_fields(source:&SourceNode)->Result<()> {
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","xp-per-level","discovery-xp","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","inn-stay-minutes","explore-minutes","upgrade-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","raid-min-level","raid-min-size","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","carry-kinds-per-point","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin"],
-        "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","potion","potion-count","combat-skill","friend-count","friend-min","friend-max","trait","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy"],
+        "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","potion","potion-count","combat-skill","friend-count","friend-min","friend-max","trait","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],
         "location"=>&["kind","safe","level-min","level-max","hidden","difficulty","inn-price","encounter-table","encounters-per-hour","spawn-pool","respawn-per-hour","tavern-session","monument"],
         "edge"=>&["from","to","minutes","hidden","encounter-rate"],
         "monster"=>&["level","col-min","col-max","drop"],
@@ -505,6 +559,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "trait"=>&["family","title","describe","low","levels","weight","modifier","opposite","about-weapon","about-skill","technique","feared"],
         "weapon-type"=>&["title"],
         "background"=>&["title","ages","cost","grant","comfort-food","first-line"],
+        "cast"=>&["handle","real-name","tier","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
         "boss"=>&["location","sentinel","reward","recommended-power","phase"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type"],
         "upgrade"=>&["needs","base-success"],"vendor"=>&["location","smith","stock"],
@@ -522,7 +577,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "template"=>&["text"],"storylet"=>&["kind","anchor","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with"];
     // A population gives each weapon type its own share; an item is of one type.
     let shares=source.category()=="population";
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
@@ -545,16 +600,16 @@ fn validate_fields(source:&SourceNode)->Result<()> {
             _=>Some(1),
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
-        let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded"];
-        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","technique","feared","first-line","weapon-type","background","buy","grant","comfort-food"];
+        let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded","cast"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","anchor","offer","present","verb","start","weapon","potion","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","technique","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with"];
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         // A scale's quantity is what it measures, in words; elsewhere a quantity is a count.
         if (string_fields.contains(&name) || (name=="quantity" && source.category()=="scale")) && (child.entries().iter().filter(|entry|entry.name().is_none()).count()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.prop("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
-        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"grant"=>&["level"],_=>&[]};
+        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"grant"=>&["level"],"temperament"=>&["end","level"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){
             let property_name=property;
-            let correct=if matches!(property_name,"gate"|"per-level") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank"|"weapon") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
+            let correct=if matches!(property_name,"gate"|"per-level") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank"|"weapon"|"end") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};
             if !correct{return Err(source.error(format!("invalid property type {property_name}")));}
             if !properties.contains(&property){return Err(source.error(format!("unknown property {} on {name}",property)));}}}
         if name=="teach" {continue;}

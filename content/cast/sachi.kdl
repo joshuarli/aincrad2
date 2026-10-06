@@ -1,0 +1,154 @@
+pack "world"
+
+// Sachi and the four boys of her school computer club. Written out of the content cards; this file is owned by hand.
+
+cast "sachi" {
+    handle "Sachi"
+    tier "core"
+    age 16
+    background "high-schooler"
+    // 30 points when everything below can be held; 15 is what the sheet costs until then.
+    budget 15
+    comfort-food "cream stew with bread"
+    weapon-type "spear"
+    temperament "boldness" end="low" level=5
+    temperament "loyalty" end="high" level=4
+    temperament "sociability" end="low" level=1
+    temperament "longing" end="high" level=2
+    // Weak nerve II when the sheet is whole. Until then it cannot be: at II this sheet would cost 9 points and
+    // give back 10, and a sheet is given back at most a third of what it costs. Whole, it gives back 10 of 30,
+    // which is one more than 30 points allow, so something of hers will have to move then too.
+    trait "weak-nerve" 1
+    trait "restless-sleeper" 1
+    trait "aptitude-spear" 1
+    trait "warm-hearted" 4
+    trait "quick-study" 2
+    trait "small-appetite" 1
+    trait "aptitude-searching" 1
+    // The world has no such trait yet:
+    // trait "deft-fingers" 3
+    // trait "aptitude-tailoring" 3
+    // trait "aptitude-cooking" 2
+    friend "keita"
+    friend "tetsuo"
+    friend "sasamaru"
+    friend "ducker"
+    starts "Holding a spear she is afraid to use, keeping close to the four boys from her school computer club and lying awake at night."
+}
+
+cast "keita" {
+    handle "Keita"
+    tier "tied"
+    age 17
+    background "high-schooler"
+    budget 30
+    comfort-food "katsu curry from the school canteen"
+    weapon-type "staff"
+    temperament "sociability" end="high" level=3
+    temperament "ambition" end="high" level=2
+    temperament "loyalty" end="high" level=3
+    temperament "greed" end="low" level=2
+    temperament "boldness" end="high" level=1
+    trait "aptitude-staff" 2
+    trait "persuasive" 3
+    trait "warm-hearted" 3
+    trait "hardy" 1
+    trait "capacious-memory" 1
+    trait "aptitude-combat" 1
+    trait "quick-study" 2
+    trait "aptitude-searching" 1
+    trait "rattled-easily" 1
+    friend "sachi"
+    friend "tetsuo"
+    friend "sasamaru"
+    friend "ducker"
+    starts "President of a school computer club and now of five frightened people, quarterstaff in hand, promising them they will stay together."
+}
+
+cast "tetsuo" {
+    handle "Tetsuo"
+    tier "tied"
+    age 16
+    background "high-schooler"
+    budget 30
+    comfort-food "fried chicken and a large bowl of rice"
+    weapon-type "mace"
+    temperament "loyalty" end="high" level=3
+    temperament "boldness" end="high" level=2
+    temperament "sociability" end="high" level=1
+    temperament "ambition" end="low" level=1
+    trait "aptitude-mace" 2
+    trait "knack-guard" 1
+    trait "hardy" 3
+    trait "strong-backed" 2
+    trait "iron-will" 1
+    trait "hearty-appetite" 1
+    trait "restful-sleeper" 1
+    trait "quick-study" 1
+    trait "aptitude-searching" 1
+    friend "sachi"
+    friend "keita"
+    friend "sasamaru"
+    friend "ducker"
+    starts "Mace and round shield, and the only one of his club willing to stand at the front of it."
+}
+
+cast "sasamaru" {
+    handle "Sasamaru"
+    tier "tied"
+    age 16
+    background "high-schooler"
+    // 30 points when everything below can be held; 29 is what the sheet costs until then.
+    budget 29
+    comfort-food "shoyu ramen"
+    weapon-type "spear"
+    temperament "sociability" end="high" level=2
+    temperament "boldness" end="low" level=1
+    temperament "loyalty" end="high" level=3
+    temperament "curiosity" end="high" level=1
+    trait "aptitude-spear" 3
+    trait "light-footed" 2
+    trait "keen-eyed" 1
+    trait "knack-aimed-blow" 1
+    trait "quick-study" 2
+    trait "warm-hearted" 2
+    trait "fast-healer" 1
+    trait "travels-light" 1
+    trait "aptitude-searching" 1
+    // The world has no such trait yet:
+    // trait "aptitude-carpentry" 1
+    friend "sachi"
+    friend "keita"
+    friend "tetsuo"
+    friend "ducker"
+    starts "Quiet among his clubmates with a long spear, content to fight from behind Tetsuo's shield."
+}
+
+cast "ducker" {
+    handle "Ducker"
+    tier "tied"
+    age 16
+    background "high-schooler"
+    // 30 points when everything below can be held; 28 is what the sheet costs until then.
+    budget 28
+    comfort-food "yakisoba bread from the school shop"
+    weapon-type "knife"
+    temperament "curiosity" end="high" level=4
+    temperament "boldness" end="high" level=3
+    temperament "sociability" end="high" level=3
+    temperament "greed" end="high" level=1
+    temperament "loyalty" end="high" level=2
+    trait "aptitude-knife" 2
+    trait "aptitude-searching" 4
+    trait "keen-eyed" 2
+    trait "light-footed" 2
+    trait "knack-first-strike" 1
+    trait "quick-study" 1
+    // The world has no such trait yet:
+    // trait "deft-fingers" 1
+    friend "sachi"
+    friend "keita"
+    friend "tetsuo"
+    friend "sasamaru"
+    starts "The club's joker, dagger in hand, already trying every door and lid in town to see which ones open."
+}

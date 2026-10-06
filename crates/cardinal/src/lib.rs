@@ -17,7 +17,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::export_facet;
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -80,13 +80,19 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
         if source.category()=="patch" {
             if !overlay { return Err(source.error("patch is allowed only in an overlay")); }
             let category=string(node,0).ok_or_else(||source.error("patch requires a category"))?;
-            let name=string(node,1).ok_or_else(||source.error("patch requires an entity name"))?;
-            let target=nodes.iter_mut().find(|existing|existing.category()==category && existing.name().ok()==Some(name)).ok_or_else(||source.error(format!("cannot patch missing {category} {name}")))?;
+            // A pack has one tuning block and one population, so a patch of either names nothing more.
+            let name=match (matches!(category,"tuning"|"population"),string(node,1)) {
+                (true,None)=>None,
+                (false,Some(name))=>Some(name),
+                (true,Some(_))=>return Err(source.error(format!("a patch of {category} names no entity: a pack has one"))),
+                (false,None)=>return Err(source.error("patch requires an entity name")),
+            };
+            let target=nodes.iter_mut().find(|existing|existing.category()==category && name.is_none_or(|name|existing.name().ok()==Some(name))).ok_or_else(||source.error(format!("cannot patch missing {category} {}",name.unwrap_or_default())))?;
             let changes=node.children().ok_or_else(||source.error("patch requires fields"))?;
             let target_children=target.node.ensure_children();
             for change in changes {
                 let key=change.name();
-                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food") || (key=="weapon-type" && category=="population");
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food"|"temperament"|"friend"|"starts-with") || (key=="weapon-type" && category=="population");
                 let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector")) && (key!="modifier" || (field.prop("stat")==change.prop("stat") && field.prop("kind")==change.prop("kind")))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
@@ -163,7 +169,15 @@ fn expand_names(nodes:&mut Vec<SourceNode>)->Result<()> {
             generated.push(SourceNode {node,path:source.path.clone(),line:source.line});
         }
     }
-    nodes.extend(generated);Ok(())
+    // An authored person goes by a name of their own, and it is theirs alone: nobody generated can be given it.
+    let mut handles=Vec::new();
+    for member in nodes.iter().filter(|source|source.category()=="cast") {
+        let handle=text(&member.node,"handle").filter(|handle|!handle.is_empty() && handle.trim()==handle).ok_or_else(||member.error("missing string handle"))?;
+        if !names.insert(handle.clone()) {return Err(member.error(format!("handle {handle} is already someone's name")));}
+        let mut node=Node::new("name");node.push(handle);
+        handles.push(SourceNode {node,path:member.path.clone(),line:member.line});
+    }
+    nodes.extend(generated);nodes.extend(handles);Ok(())
 }
 
 fn name_pool(source:&SourceNode,field_name:&str)->Result<Vec<String>> {
@@ -245,9 +259,9 @@ mod tests {
 
     #[test]
     fn generated_names_are_unique_and_seeded_at_spawn() {
-        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),1000);
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),1000+pack.cast.len(),"every generated name, then every handle");
         assert_eq!(pack.names.iter().collect::<BTreeSet<_>>().len(),pack.names.len());
-        assert_eq!(pack.names[0],"Haruto Sato");assert_eq!(pack.names.last().unwrap(),"Akira Yamazaki");
+        assert_eq!(pack.names[0],"Haruto Sato");assert_eq!(pack.names[999],"Akira Yamazaki");
         let names=|seed|a2_sim::World::new(&pack,&a2_battle::BattlePack::default(),seed).players.iter().map(|player|player.name).collect::<Vec<_>>();
         let first=names(1);assert_eq!(first,names(1));assert_ne!(first,names(2));
         assert_eq!(first.iter().collect::<BTreeSet<_>>().len(),usize::from(pack.population.count));
@@ -614,8 +628,8 @@ mod tests {
         assert_eq!((&held("test-whip-aptitude").about,&held("test-snap").about,&held("test-dread").about),(&TraitAbout::Weapon(whip.id),&TraitAbout::Technique("snap".into()),&TraitAbout::Feared("the dark under stairs".into())));
         let tamer=pack.backgrounds.iter().find(|def|def.name=="test-tamer").unwrap();
         let curry=ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="curry rice").unwrap()).unwrap());
-        assert_eq!(*tamer,BackgroundDef {id:tamer.id,name:"test-tamer".into(),title:"Tamer".into(),age_min:30,age_max:41,cost:3,grants:vec![(held("test-whip-aptitude").id,2),(held("test-snap").id,1)],comfort_foods:vec![ComfortFoodId(u16::try_from(pack.comfort_foods.len()-1).unwrap()),curry],first_line:"a {age}-year-old tamer".into()});
-        assert_eq!((pack.comfort_foods.last().unwrap().as_str(),curry),("test stew",ComfortFoodId(0)),"a dish is in the pool once, where it was first named");
+        assert_eq!(*tamer,BackgroundDef {id:tamer.id,name:"test-tamer".into(),title:"Tamer".into(),age_min:30,age_max:41,cost:3,grants:vec![(held("test-whip-aptitude").id,2),(held("test-snap").id,1)],comfort_foods:vec![ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="test stew").unwrap()).unwrap()),curry],first_line:"a {age}-year-old tamer".into()});
+        assert_eq!((pack.comfort_foods.iter().filter(|dish|*dish=="test stew" || *dish=="curry rice").count(),curry),(2,ComfortFoodId(0)),"a dish is in the pool once, where it was first named");
         assert!(pack.population.weapon_types.contains(&(whip.id,7))&&pack.population.backgrounds.contains(&(tamer.id,9)));
         let anneal=pack.items.iter().find(|item|item.name=="Anneal Blade").unwrap();
         assert_eq!(anneal.weapon_type,Some(whip.id));
@@ -626,10 +640,62 @@ mod tests {
     }
 
     #[test]
+    fn the_cast_compiles_as_written_and_is_refused_where_a_sheet_or_a_tie_does_not_hold() {
+        use a2_base::Permille;
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
+        assert_eq!((pack.cast.len(),pack.cast_present().count(),pack.population.cast_extended_from),(35,23,200));
+        for (index,member) in pack.cast.iter().enumerate() {
+            assert_eq!(member.id.index(),index);
+            assert_eq!(a2_content::sheet::cost(&pack,&member.sheet),i32::from(member.sheet.budget),"{}",member.name);
+            a2_content::sheet::validate(&pack,&member.sheet).unwrap();
+            for friend in &member.friends {assert!(pack.cast[friend.index()].friends.contains(&member.id));}
+        }
+        let named=|name:&str|pack.cast.iter().find(|member|member.name==name).unwrap();
+        let held=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap().id;
+        let (kirito,asuna)=(named("kirito"),named("asuna"));
+        assert_eq!((pack.names[kirito.handle.index()].as_str(),kirito.real_name.as_str(),kirito.tier,kirito.sheet.age,kirito.sheet.budget,pack.weapon_types[kirito.weapon_type.index()].name.as_str()),("Kirito","Kazuto Kirigaya",CastTier::Core,14,40,"sword"));
+        assert_eq!((pack.comfort_foods[kirito.sheet.comfort_food.index()].as_str(),kirito.sheet.level(held("aptitude-sword")),kirito.friends.as_slice()),("curry rice made hot enough to sting",5,&[named("klein").id][..]));
+        // A level is the middle of its band on the side written, and reads back as that level.
+        let stands=|member:&CastDef,axis:&str|member.temperament.iter().find(|(kind,_)|*kind==held(axis)).map(|(_,value)|*value);
+        assert_eq!((stands(kirito,"boldness"),stands(kirito,"sociability"),stands(kirito,"loyalty"),stands(asuna,"ambition")),(Some(Permille::new(900)),Some(Permille::new(200)),None,Some(Permille::new(1000))));
+        for member in &pack.cast {for (_,value) in &member.temperament {assert_eq!(i32::from(pack.temperament_level(*value).1)*100,(i32::from(value.get())-500).abs());}}
+        assert_eq!((asuna.sheet.budget,asuna.starts_with.iter().map(|id|pack.conditions[id.index()].name.as_str()).collect::<Vec<_>>()),(33,vec!["broken-nerve"]));
+        assert_eq!((named("dale").tier,named("mito").tier),(CastTier::Tied,CastTier::Extended));
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+        let overlay=fixture.root.join("no-cast.kdl");std::fs::write(&overlay,"patch population { cast #false }\n").unwrap();
+        let off=compile_with_overlays(&fixture.dir,&[overlay]).unwrap();
+        assert_eq!((off.population.cast,off.cast_present().count(),&off.cast,&off.names),(false,0,&pack.cast,&pack.names));
+        for (from,to,message) in [
+            ("budget 40","budget 41","cast kirito: sheet costs 40 of a budget of 41"),
+            ("age 14","age 30","cast kirito: sheet age is outside its background's"),
+            ("trait \"tongue-tied\" 2","trait \"tongue-tied\" 2\n    trait \"persuasive\" 1","cast kirito: sheet holds a trait and its opposite"),
+            ("trait \"tongue-tied\" 2","trait \"tongue-tied\" 2\n    trait \"knack-dodge\" 1","cast kirito: sheet holds more than one knack"),
+            ("trait \"tongue-tied\" 2","trait \"tongue-tied\" 5","cast kirito: sheet costs 16 of a budget of 40"),
+            ("trait \"light-footed\" 4","trait \"light-footed\" 6","cast kirito: sheet holds something that is no trait at a level from 1 to 5"),
+            ("trait \"tongue-tied\" 2","trait \"tongue-tied\" 2\n    trait \"tongue-tied\" 1","cast kirito: holds tongue-tied twice"),
+            ("friend \"klein\"","friend \"agil\"","cast kirito: its friend agil does not name it back"),
+            ("friend \"klein\"","friend \"heathcliff\"","unknown cast heathcliff"),
+            ("handle \"Kirito\"","handle \"Asuna\"","handle Asuna is already someone's name"),
+            ("handle \"Kirito\"","handle \"Haruto Sato\"","handle Haruto Sato is already someone's name"),
+            ("weapon-type \"sword\"","weapon-type \"claws\"","unknown weapon-type claws"),
+            ("end=\"low\" level=3","end=\"low\" level=6","a temperament level runs from 1 to 5"),
+            ("end=\"low\" level=3","end=\"middle\" level=3","a temperament end is high or low, not middle"),
+            ("temperament \"boldness\"","temperament \"hardy\"","cast kirito: hardy is not a temperament axis"),
+            ("temperament \"ambition\"","temperament \"boldness\"","cast kirito: stands on boldness twice"),
+            ("tier \"core\"","tier \"lead\"","unknown cast tier lead"),
+        ] {
+            let fixture=Fixture::new();fixture.replace("kirito.kdl",from,to);
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains("kirito.kdl:") && error.contains(message),"{error}");
+        }
+    }
+
+    #[test]
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.comfort_foods.len()),(70,16,15,36));
+        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(70,16,15,36));
+        assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).max().unwrap().index(),35,"the dishes of the backgrounds come first, whoever else names one");
         let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
         assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,15,13,5,18,8,2,2,0]);
         // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.

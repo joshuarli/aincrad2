@@ -1,0 +1,25 @@
+pack "world"
+
+// Kibaou, who is sure somebody owes everybody. Written out of the content cards; this file is owned by hand.
+
+cast "kibaou" {
+    handle "Kibaou"
+    tier "core"
+    age 24
+    background "hardcore-gamer"
+    budget 30
+    comfort-food "okonomiyaki off a hot plate"
+    weapon-type "sword"
+    temperament "boldness" end="high" level=3
+    temperament "ambition" end="high" level=3
+    temperament "loyalty" end="high" level=2
+    trait "tongue-tied" 2
+    trait "aptitude-sword" 2
+    trait "aptitude-combat" 2
+    trait "quick-study" 1
+    trait "hardy" 3
+    trait "strong-backed" 2
+    trait "iron-will" 2
+    trait "hearty-appetite" 1
+    starts "Loud in the middle of the crowd with a sword across his back, certain that somebody is holding something back and owes everyone else for it."
+}

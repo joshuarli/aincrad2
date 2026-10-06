@@ -1,0 +1,27 @@
+pack "world"
+
+// Kirito, who knows the game better than anyone and nobody in it. Written out of the content cards; this file is owned by hand.
+
+cast "kirito" {
+    handle "Kirito"
+    real-name "Kazuto Kirigaya"
+    tier "core"
+    age 14
+    background "kendo-club-member"
+    budget 40
+    comfort-food "curry rice made hot enough to sting"
+    weapon-type "sword"
+    temperament "boldness" end="high" level=4
+    temperament "ambition" end="high" level=3
+    temperament "curiosity" end="high" level=3
+    temperament "sociability" end="low" level=3
+    temperament "longing" end="high" level=2
+    trait "aptitude-sword" 5
+    trait "knack-parry" 1
+    trait "light-footed" 4
+    trait "field-sense" 3
+    trait "tongue-tied" 2
+    trait "slight-build" 1
+    friend "klein"
+    starts "Alone in the Town of Beginnings with a one-handed sword and a single acquaintance, Klein, made hunting boars that first afternoon; he sleeps wherever the sun is warm."
+}

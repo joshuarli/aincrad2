@@ -121,6 +121,25 @@ pub fn injury_of_value(value:i32)->(u8,Option<u8>) {
     (u8::try_from(value&0xff).expect("masked to a byte"),if wound==0 {None}else{Some(u8::try_from(wound-1).expect("wound index fits"))})
 }
 
+/// The injury a chronicle value names, in plain words: "a broken bone in the left arm",
+/// "the loss of the right hand". Parts are named as a person's are, since only people
+/// carry injuries between fights.
+pub fn injury_words(pack:&BattlePack,value:i32)->String {
+    let (part,wound)=injury_of_value(value);
+    let Some(bridge)=&pack.bridge else {return "an injury".into();};
+    let plan=pack.species[bridge.player_species.index()].body;
+    let part=pack.bodies[plan.index()].parts.get(usize::from(part)).map_or_else(||"body".to_owned(),|def|def.name.replace('-'," "));
+    match wound.filter(|wound|usize::from(*wound)<pack.wounds.len()) {
+        Some(wound)=>{
+            let name=pack.wounds[usize::from(wound)].name.replace('-'," ");
+            // "nerve damage" and "cracked ribs" are said as they are; anything else takes its article.
+            let article=if name.ends_with("damage")||name.ends_with('s') {""} else if name.starts_with(['a','e','i','o','u']) {"an "} else {"a "};
+            format!("{article}{name} in the {part}")
+        }
+        None=>format!("the loss of the {part}"),
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum FightResult {Won,Fled,Defeated,Stalemate}
 

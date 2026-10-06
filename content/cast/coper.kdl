@@ -1,0 +1,29 @@
+pack "world"
+
+// Coper, who wants the best blade on the floor first. Written out of the content cards; this file is owned by hand.
+
+cast "coper" {
+    handle "Coper"
+    tier "core"
+    age 16
+    background "hardcore-gamer"
+    budget 30
+    comfort-food "cup noodles"
+    weapon-type "sword"
+    temperament "greed" end="high" level=4
+    temperament "loyalty" end="low" level=4
+    temperament "boldness" end="low" level=2
+    temperament "ambition" end="high" level=2
+    temperament "sociability" end="low" level=1
+    trait "aptitude-sword" 2
+    trait "light-footed" 2
+    trait "quick-study" 2
+    trait "keen-eyed" 2
+    trait "aptitude-combat" 2
+    trait "aptitude-searching" 2
+    trait "sharp-dealer" 2
+    trait "field-sense" 1
+    trait "travels-light" 1
+    trait "cold-natured" 2
+    starts "Keeping to the edge of the plaza with a sword and a buckler, working out what the best blade on the floor is and who might reach it before him."
+}

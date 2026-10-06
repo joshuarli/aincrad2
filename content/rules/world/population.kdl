@@ -66,6 +66,10 @@ population {
     buy "appetite" share=4
     buy "keeping" share=4
     buy "raise" share=40
+    // Whether the authored people are among the population. They take its first places and
+    // count toward it; the extended ones only in a world of at least this many.
+    cast #true
+    cast-extended-from 200
     given-names "Haruto" "Yuto" "Sota" "Ren" "Sora" "Kaito" "Daiki" "Sho" "Takumi" "Hayato" "Kenta" "Riku" "Tatsuya" "Shun" "Kota" "Daichi" "Yuki" "Hina" "Sakura" "Akari" "Mio" "Nanami" "Misaki" "Ayaka" "Kaede" "Yuna" "Koharu" "Honoka" "Aoi" "Rin" "Mei" "Yui" "Taro" "Jiro" "Saburo" "Shigeru" "Emiko" "Noriko" "Keiko" "Akira"
     family-names "Sato" "Suzuki" "Takahashi" "Tanaka" "Watanabe" "Yamamoto" "Nakamura" "Kobayashi" "Ito" "Kato" "Yoshida" "Yamada" "Sasaki" "Yamaguchi" "Matsumoto" "Inoue" "Kimura" "Hayashi" "Shimizu" "Mori" "Abe" "Ikeda" "Hashimoto" "Ishikawa" "Yamazaki"
 }

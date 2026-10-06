@@ -1,0 +1,25 @@
+pack "world"
+
+// Silica, the youngest person in the world. Written out of the content cards; this file is owned by hand.
+
+cast "silica" {
+    handle "Silica"
+    real-name "Keiko Ayano"
+    tier "core"
+    age 12
+    background "middle-schooler"
+    budget 30
+    comfort-food "baked cheesecake"
+    weapon-type "knife"
+    temperament "boldness" end="low" level=2
+    temperament "sociability" end="high" level=2
+    temperament "longing" end="high" level=2
+    trait "light-footed" 3
+    trait "warm-hearted" 4
+    trait "aptitude-knife" 3
+    trait "quick-study" 2
+    trait "knack-dodge" 1
+    trait "rattled-easily" 1
+    trait "slight-build" 1
+    starts "Twelve years old and the youngest person in the world, alone with a knife and waiting for an adult to say what happens now."
+}

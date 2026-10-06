@@ -1,0 +1,31 @@
+pack "world"
+
+// Kuradeel, who keeps count of slights. Written out of the content cards; this file is owned by hand.
+
+cast "kuradeel" {
+    handle "Kuradeel"
+    tier "extended"
+    age 32
+    background "office-worker"
+    budget 30
+    comfort-food "eel on rice"
+    weapon-type "greatsword"
+    temperament "loyalty" end="low" level=4
+    temperament "greed" end="high" level=3
+    temperament "ambition" end="high" level=2
+    temperament "sociability" end="low" level=2
+    temperament "boldness" end="high" level=1
+    trait "aptitude-greatsword" 3
+    trait "strong-backed" 2
+    trait "hardy" 2
+    trait "aptitude-combat" 2
+    trait "knack-feint" 1
+    trait "sharp-dealer" 2
+    trait "persuasive" 1
+    trait "keen-eyed" 2
+    trait "light-footed" 1
+    trait "keeps-everything" 1
+    trait "cold-natured" 2
+    trait "rattled-easily" 1
+    starts "Polite to anyone who looks useful, a two-handed sword on his back, and keeping count of everyone who slights him."
+}
