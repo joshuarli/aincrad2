@@ -27,7 +27,7 @@ pub const MAX_BATCHES:usize=4;
 /// by craft (as [`CRAFTS`] orders them) and then by grade, and the healing draughts they
 /// have made and have bought.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Works { pub made:[[u16;5];5], pub draughts_made:u16, pub draughts_bought:u16 }
+pub struct Works { pub made:[[u16;5];5] }
 
 /// How a piece of work is done, which follows from the recipe and from what is named with it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -215,10 +215,6 @@ impl World {
                 let held=player.larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
                 if (held==0&&entries>=MAX_PANTRY)||held.checked_add(count).is_none() {return Err(Failure::InvalidParams);}
             },
-            Output::Stack(kind)=>{
-                let held=player.inventory.get(&kind).copied().unwrap_or(0);
-                if held.checked_add(count).is_none()||(held==0&&player.inventory.len()>=crate::conditions::stack_kinds(content,player)) {return Err(Failure::InvalidParams);}
-            }
             Output::Part(part)=>if u16::from(player.making.parts[part.index()])+count>u16::from(u8::MAX) {return Err(Failure::InvalidParams);},
             Output::Tempering {..}=>{}
         }
@@ -305,17 +301,10 @@ impl World {
                     first.get_or_insert(made);
                 },
                 Output::Graded(kind)=>{self.add_graded(id,kind,grade,count)?;delivered=Some(Good::Graded {kind,grade,qty:count});}
-                Output::Stack(kind)=>{
-                    let held=self.players[id.index()].inventory.entry(kind).or_default();
-                    *held=held.checked_add(count).ok_or(Failure::InvalidParams)?;
-                    delivered=Some(Good::Items {kind,qty:count});
-                }
                 Output::Part(part)=>{let qty=u8::try_from(count).map_err(|_|Failure::InvalidParams)?;self.add_parts(id,part,qty)?;delivered=Some(Good::Parts {part,qty});}
                 Output::Tempering {..}=>unreachable!("tempering is its own work"),
             }
-            if let Output::Graded(kind)|Output::Stack(kind)=output && self.content.is_draught(kind) {
-                let made=&mut self.players[id.index()].making.works.draughts_made;*made=made.saturating_add(count);
-            }
+            if let Output::Graded(kind)=output {self.count_remedies_made(id,kind,count);}
         }
         if let Err(at)=self.first_made.binary_search(&def.id) {
             self.first_made.insert(at,def.id);
@@ -440,12 +429,6 @@ impl World {
         let player=&self.players[id.index()];
         match self.content.output(&def).ok_or(Failure::InvalidParams)? {
             Output::Graded(kind)=>self.add_graded(id,kind,grade,count)?,
-            Output::Stack(kind)=>{
-                let carried=player.inventory.get(&kind).copied().unwrap_or(0);
-                if carried==0&&player.inventory.len()>=crate::conditions::stack_kinds(&self.content,player) {return Err(Failure::InvalidParams);}
-                let total=carried.checked_add(count).ok_or(Failure::InvalidParams)?;
-                self.players[id.index()].inventory.insert(kind,total);
-            }
             Output::Part(part)=>self.add_parts(id,part,u8::try_from(count).map_err(|_|Failure::InvalidParams)?)?,
             Output::Unique(kind)=>{
                 if player.unique_items.len()+usize::from(def.quantity)>16 {return Err(Failure::InvalidParams);}
@@ -453,9 +436,7 @@ impl World {
             }
             Output::Tempering {..}=>return Err(Failure::InvalidParams),
         }
-        if let Output::Graded(kind)|Output::Stack(kind)=self.content.output(&def).expect("checked above") && self.content.is_draught(kind) {
-            let made=&mut self.players[id.index()].making.works.draughts_made;*made=made.saturating_add(count);
-        }
+        if let Output::Graded(kind)=self.content.output(&def).expect("checked above") {self.count_remedies_made(id,kind,count);}
         self.batches.remove(index);
         // The cask the batch stood in comes back with it; one too many to carry is left behind.
         if def.needs_cask {let casks=&mut self.players[id.index()].making.parts[Part::Cask.index()];*casks=casks.saturating_add(1);}
@@ -463,11 +444,6 @@ impl World {
         Ok(())
     }
 
-    /// Counts healing draughts bought at a shop into the buyer's tally.
-    pub(crate) fn count_draughts_bought(&mut self,id:PlayerId,kind:ItemKindId,qty:u16) {
-        let item=&self.content.items[kind.index()];
-        if (item.kind==ItemKind::Consumable&&item.heal>0)||self.content.is_draught(kind) {let bought=&mut self.players[id.index()].making.works.draughts_bought;*bought=bought.saturating_add(qty);}
-    }
     /// How good a made piece is in a fight against a plain one of its kind, permille.
     pub(crate) fn grade_quality(&self,grade:u8)->i64 {
         if grade==0 {return 1000;}
@@ -795,13 +771,15 @@ mod tests {
     fn draughts_made_and_draughts_bought_are_counted_apart() {
         let mut world=world(MIXING,300);
         let draught=recipe(&world,"draught");
+        std::sync::Arc::make_mut(&mut world.content).remedies.push(a2_content::RemedyDef {item:POTION,kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None,describe:String::new()});
         world.add_graded(ME,GREENS,2,1).unwrap();
-        let carried=world.players[ME.index()].inventory.get(&POTION).copied().unwrap_or(0);
+        let carried=|world:&World|world.players[ME.index()].larder.pantry.iter().filter(|held|held.kind==POTION).map(|held|held.qty).sum::<u16>();
+        let before=carried(&world);
         work(&mut world,ME,make(draught)).unwrap();
-        assert_eq!(world.players[ME.index()].inventory.get(&POTION).copied(),Some(carried+2),"a made draught is drunk as a bought one is");
+        assert_eq!(carried(&world),before+2,"a made draught is carried at its grade, beside any bought one");
         assert!(world.apply(ME,Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:POTION,qty:3}],action:Action::Wait {minutes:1}}).act_failures.is_empty());
-        let works=&world.players[ME.index()].making.works;
-        assert_eq!((works.draughts_made,works.draughts_bought,works.made[4]),(2,3,[0,0,1,0,0]));
+        let (shelf,works)=(world.players[ME.index()].apothecary.shelf,&world.players[ME.index()].making.works);
+        assert_eq!((shelf.made,shelf.bought,works.made[4]),(2,3,[0,0,1,0,0]));
     }
 
     #[test]

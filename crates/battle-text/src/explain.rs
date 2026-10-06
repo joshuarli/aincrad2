@@ -180,7 +180,7 @@ fn detail(source: Source<'_>, event: &Event, detail: &Detail) -> (&'static str, 
         Detail::Capacity { capacity, from, to } => ("capacity", marked!(Marked::mention(&pack.capacities[capacity.index()], Mention::Capacity(*capacity)), format!(" {from} → {to}"))),
         Detail::Timing { base, rate, debt, ticks } => ("timing", marked!(format!("{base} "), Marked::concept("ticks", Concept::Tick), if *debt > 0 { marked!(format!(" + {debt} of "), gauge_word("stamina", pack.core.stamina), " debt") } else { Marked::default() }, " at ", stat_word("rate", Some(pack.core.rate)), format!(" {rate}‰ → {ticks}"))),
         Detail::Tuned { actor, node, what, amount } => ("node", marked!(name(source, *actor), format!("'s {}: {} {amount:+}", pack.spec_nodes[node.index()].name, match what {
-            Tuned::Accuracy => "accuracy", Tuned::Power => "share of power, ‰", Tuned::Guard => "guard", Tuned::Evasion => "evasion", Tuned::Toll => "price of the guard, ‰", Tuned::Startup => "startup, ‰",
+            Tuned::Accuracy => "accuracy", Tuned::Power => "share of power, ‰", Tuned::Guard => "guard", Tuned::Evasion => "evasion", Tuned::Toll => "price of the guard, ‰", Tuned::Startup => "startup, ‰", Tuned::Care => "care, ‰",
         }))),
         Detail::Choice { rule, score, candidates } => ("choice", format!("{}{candidates} candidates", rule.map_or_else(|| format!("utility {score}; "), |rule| format!("rule {rule}; "))).into()),
     }

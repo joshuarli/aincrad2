@@ -55,9 +55,14 @@ world {
     item "Mist Draught" {
         rarity "common"
         kind "consumable"
-        heal 195
         buy-price 192
         sell-price 64
+    }
+
+    remedy "Mist Draught" {
+        kind "quick-draught"
+        heals 195
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

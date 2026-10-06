@@ -55,9 +55,14 @@ world {
     item "Dust Draught" {
         rarity "common"
         kind "consumable"
-        heal 265
         buy-price 492
         sell-price 164
+    }
+
+    remedy "Dust Draught" {
+        kind "quick-draught"
+        heals 265
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

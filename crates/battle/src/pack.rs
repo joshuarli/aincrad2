@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 8;
+pub const BATTLE_PACK_FORMAT: u32 = 9;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -160,7 +160,7 @@ impl BossBridge {
             for _ in 0..arrive {
                 let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped { slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
                 steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {
-                    id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), injuries: Vec::new(),
+                    id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
                     start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
                 })) });
                 arriving += 1;
@@ -328,6 +328,8 @@ pub struct Core {
     pub tag_vital: Option<TagId>,
     pub tag_limb: Option<TagId>,
     pub tag_head: Option<TagId>,
+    /// Carried by whoever has an untreated wound that is still bleeding.
+    pub tag_bleeding: Option<TagId>,
     pub staggered: Option<StatusId>,
     pub downed: Option<StatusId>,
     pub shaken: Option<StatusId>,
@@ -978,6 +980,9 @@ pub enum Tuned {
     Toll,
     /// Added to the technique's startup, permille of the authored ticks.
     Startup,
+    /// Added to what the technique restores and to how long what it puts on lasts,
+    /// permille: the same measure by which a better-made remedy does more.
+    Care,
 }
 
 /// One change a node makes to its holder's use of the techniques carrying `tag`. A

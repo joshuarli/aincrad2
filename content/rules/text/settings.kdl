@@ -40,7 +40,9 @@ weight "battle-ended" 950
 weight "engaged" 20
 weight "disengaged" 20
 weight "item-used" 200
-weight "treated" 400
+// A wound bound or a poison ended is told in the blow by blow and is no beat by itself:
+// with bandages and antidotes on every belt it happens in most fights.
+weight "treated" 200
 weight "reacted" 250
 weight "intent-rejected" 0
 weight "summoned" 500

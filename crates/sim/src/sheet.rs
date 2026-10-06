@@ -326,20 +326,21 @@ mod tests {
     #[test]
     fn what_a_person_can_carry_and_hold_in_mind_follows_their_sheet_within_bounds() {
         let mut content=crate::tests::fixture();
-        content.tuning.carry_kinds_per_point=2;content.tuning.belief_capacity_step=8;content.tuning.belief_limit=128;
+        content.apothecary.pack_places=24;content.apothecary.pack_per_carry=2;content.tuning.belief_capacity_step=8;content.tuning.belief_limit=128;
         let strong=with_trait(&mut content,vec![modifier(Stat::Carry,ModifierKind::Flat,1),modifier(Stat::BeliefCapacity,ModifierKind::Flat,1)]);
         let slight=with_trait(&mut content,vec![modifier(Stat::Carry,ModifierKind::Flat,-2),modifier(Stat::BeliefCapacity,ModifierKind::Flat,-4)]);
         for kind in 2..40 {content.items.push(a2_content::ItemKindDef {id:ItemKindId(kind),name:format!("thing-{kind}"),kind:a2_content::ItemKind::Material,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:1,sell_price:0,weapon_type:None});content.vendors[0].stock.push(a2_content::VendorStockDef {item:ItemKindId(kind),price:1});}
-        let limits=|held:Option<(TraitId,u8)>|{let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.players[0].sheet.traits=held.into_iter().collect();(crate::conditions::stack_kinds(&content,&world.players[0]),world.belief_limit(P))};
+        let limits=|held:Option<(TraitId,u8)>|{let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.players[0].sheet.traits=held.into_iter().collect();(crate::life::apothecary::pack_places(&content,&world.players[0]),world.belief_limit(P))};
         assert_eq!(limits(None),(24,128));
         assert_eq!((limits(Some((strong,1))),limits(Some((strong,3))),limits(Some((slight,2)))),((26,136),(30,152),(16,64)));
-        assert_eq!((limits(Some((slight,5))),limits(Some((strong,5)))),((12,0),(34,168)),"never fewer than twelve kinds");
-        // The shop will not hand over a kind of thing there is no room for.
+        assert_eq!((limits(Some((slight,5))),limits(Some((strong,5)))),((4,0),(34,168)));
+        // The shop will not hand over a thing there is no place for: sixteen places.
+        content.household.places=a2_content::PlacesDef {stack:10,stock:20,parts:5,remedy:3};
         let mut world=world_holding(&content,slight,2);
         let buy=|world:&mut World,kind:u16|world.apply(P,Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(kind),qty:1}],action:Action::Wait {minutes:1}}).act_failures;
-        for kind in 2..17 {assert!(buy(&mut world,kind).is_empty());world.time=world.players[0].activity.as_ref().unwrap().ends;world.complete_episode(P);}
-        assert_eq!(world.players[0].inventory.len(),16,"the two draughts everyone starts with are a kind too");
-        assert_eq!(buy(&mut world,20),[(0,Failure::InvalidParams)]);
+        for kind in 2..18 {assert!(buy(&mut world,kind).is_empty());world.time=world.players[0].activity.as_ref().unwrap().ends;world.complete_episode(P);}
+        assert_eq!((world.players[0].inventory.len(),world.pack_used(P),world.pack_places(P)),(16,16,16));
+        assert_eq!(buy(&mut world,30),[(0,Failure::NoRoom)]);
     }
 
     #[test]
@@ -350,6 +351,8 @@ mod tests {
         let mark=with_trait(&mut content,vec![modifier(Stat::Haggle,ModifierKind::Flat,-1)]);
         let trade=|held:Option<(TraitId,u8)>|{
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+            // Two of the shop's thing held loose, so that it quotes for them.
+            world.players[0].inventory.insert(ItemKindId(1),2);
             world.players[0].sheet.traits=held.into_iter().collect();
             let quote=world.observe(P).here.vendors[0].clone();
             let (asked,offered)=(quote.stock[0].buy_price,quote.buyback.iter().find(|quote|quote.kind==ItemKindId(1)).unwrap().unit_price);

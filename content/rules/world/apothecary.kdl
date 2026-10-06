@@ -1,0 +1,201 @@
+pack "world"
+
+// The pack, the belt, and what a remedy leaves on whoever used it.
+
+apothecary "rules" {
+    // Nobody carries everything they own. A pack has this many places for all that is
+    // not worn (spare gear, remedies and tools, food, books, keys, and every unit of hide
+    // and iron taken on the way) and one more or fewer for each point of carry. A place
+    // holds what a place of a home's store holds. Once it is full nothing more is taken
+    // up: loot is left where it fell, and a shop's goods stay on the shelf. Eight is a
+    // full belt, a day's food and three or four places of what a hunt brings in.
+    pack places=8 per-carry=1
+    // The belt is the part of the pack that can be reached in a fight: four places, one
+    // kind of thing to a place, and a place holds three of it.
+    belt places=4
+    // A quick draught leaves the body busy with it for an hour and a half, and while
+    // that lasts another gives back three tenths of what it should.
+    draught-sick "draught-sick" share=300
+    sleep-habit "sleeping-draught"
+    // A grade above or below plain is worth 15% of what a plain one does: a crude draught
+    // gives back 85% and a masterwork nearly half as much again, in a fight and out of one.
+    per-grade 150
+    // How people pack. For a place they believe no more dangerous than they are strong,
+    // two things on the belt and one of each. For every level it is believed to be above
+    // them, one more thing and one more of each, as far as the belt and its places go.
+    // More than an hour and a half of road from where they stand, one more of each: there
+    // is no going back for another. Going alone, one more thing: nobody else will have it.
+    kit places=2 units=1 units-per-danger=1 far-minutes=90
+    // Setting out, they want four places free for what they will bring back, and leave at
+    // home or sell what they can to have them.
+    loot-room 4
+    // Three tenths of what someone has to spare may go on the shelf before one trip.
+    spend-share 300
+    // What someone of no particular fighting style reaches for, in order. A style says
+    // its own in the fighting rules.
+    carries "quick-draught"
+    carries "bandage"
+    carries "slow-draught"
+    carries "smoke-pot"
+    // What goes before all of that for a place said to hold something that poisons.
+    against-venom "antidote"
+    // Away from a town and under half their health, someone drinks what they carry
+    // without waiting for a fight to make them.
+    drink-below 500
+    // Whoever makes remedies keeps four of each they can make, for the stall.
+    shelf-stock 4
+    // A remedy that worked on someone under a quarter of their health is told as having
+    // saved them.
+    saved-below 250
+    // First aid. Whoever has the skill slotted takes the battle pack's first-aid node into
+    // a fight, at one level and one more for every quarter of the way to mastery. Out of a
+    // fight, each level makes a remedy they put on someone do a tenth more, a wound they set
+    // mend a tenth sooner, and the setting of it take a tenth less time. Each treatment,
+    // in a fight or out of one, is practice worth this much. Someone with an aptitude for
+    // it gives it a slot their trade does not ask for, and so does someone who goes out
+    // in company and is steadfast: three levels or more toward loyalty's far end.
+    first-aid node="first-aid" step=250 care=100 mends=100 speed=100 gain=15 devotion=3
+}
+
+condition "draught-sick" {
+    title "Draught-sick"
+    describe "A quick draught is still at work in the belly. Another on top of it gives back three tenths of what it should, in a fight or out of one, until this has passed."
+    lasts-minutes 90
+    in-a-fight "The next quick draught gives back less than a third of what it should."
+}
+
+condition "dressed" {
+    title "Dressed"
+    describe "A clean bandage over what was hurt. Wounds mend a little sooner under it, the more so the better the linen."
+    lasts-minutes 720
+    graded #true
+    modifier stat="mending-rate" kind="scale" amount=50 per-level=#true
+}
+
+condition "salved" {
+    title "Salved"
+    describe "Salve worked into every wound that will take it. Wounds mend well ahead of their time and strength comes back a little faster with rest, by more for a better-made salve."
+    lasts-minutes 1440
+    graded #true
+    modifier stat="mending-rate" kind="scale" amount=150 per-level=#true
+    modifier stat="hp-recovery" kind="scale" amount=50 per-level=#true
+}
+
+condition "steadied" {
+    title "Steadied"
+    describe "A nerve draught is holding. It takes more than usual to shake them and what is already on the nerves eases faster, by more for a better-made draught."
+    lasts-minutes 480
+    graded #true
+    modifier stat="shaken-at" kind="flat" amount=3 per-level=#true
+    modifier stat="stress-fade" kind="scale" amount=100 per-level=#true
+}
+
+condition "dosed" {
+    title "Dosed"
+    slot "sleep"
+    describe "A sleeping draught taken before bed. Rest gives more back and the day's strain goes sooner; until it has been slept off the eyes are heavy."
+    lasts-minutes 480
+    graded #true
+    modifier stat="rest-rate" kind="scale" amount=100 per-level=#true
+    modifier stat="stress-fade" kind="scale" amount=100 per-level=#true
+    modifier stat="perception" kind="flat" amount=-1
+    in-a-fight "Heavy-eyed: slower to see a blow coming until the draught has been slept off."
+}
+
+condition "sleepless" {
+    title "Sleepless"
+    slot "sleep"
+    describe "The body has learned to wait for the draught and it has not come. Rest gives less back and small things weigh more."
+    lasts-minutes 1440
+    modifier stat="rest-rate" kind="scale" amount=-200
+    modifier stat="stress-gain" kind="scale" amount=100
+}
+
+habit "sleeping-draught" {
+    title "Sleeping draughts"
+    describe "A draught before bed on the nights that need it becomes a draught before bed. First it stops being as strong, and then a night without one is a night awake."
+    gain-per-use 40
+    fade-per-day 10
+    tolerance-at 350
+    dependence-at 700
+    without "sleepless"
+    dry-days-to-clear 14
+}
+
+// Whether what lives in a place poisons. Learned by fighting there and carried in talk
+// like any other word about a place: someone who has heard it packs an antidote, and
+// someone told wrong packs one for nothing or goes without.
+fact "zone-venom" {
+    args "location"
+    value "bool"
+    truth "zone-venom"
+    secrecy 100
+    news 300
+    floor 100
+    cap 40
+    decay-per-day 0
+    price 20
+    lie-allowed #true
+    track #false
+}
+
+verb "belt" {
+    kind "act"
+    resolver "belt"
+    describe "Hang up to the belt's count of things you carry where a fight can reach them: one kind of remedy or field tool to a place."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle
+}
+
+// What the shelf did that is worth telling. Drinking a draught is not.
+chronicle "remedy-saved" {
+    significance 600
+    template "{p0} was nearly gone at {loc}, and {thing} was what kept them alive."
+}
+
+chronicle "medic-saved" {
+    significance 700
+    template "{p1} went down at {loc}, and {p0}, who had made tending people their business, kept them alive."
+}
+
+chronicle "remedy-ran-out" {
+    significance 400
+    template "{p0} reached for {thing} at {loc} and had used the last of it."
+}
+
+chronicle "tool-turned-fight" {
+    significance 500
+    template "{p0} used {thing} at {loc}, and the fight went the other way."
+}
+
+chronicle "left-behind" {
+    significance 200
+    template "{p0} had no room left in the pack at {loc} and left {thing} where it fell."
+}
+
+chronicle "pack-full" {
+    significance 100
+    template "{p0} came back from {loc} with a pack that would hold nothing more."
+}
+
+template "biography-medic-saved" {
+    text "Kept {other} alive in {location} with their own hands."
+}
+template "biography-saved-by-medic" {
+    text "Went down in {location} and was kept alive by {other}, the party's medic."
+}
+template "biography-remedy-saved" {
+    text "Was kept alive in {location} by {thing}."
+}
+template "biography-remedy-ran-out" {
+    text "Ran out of {thing} in {location} with the fight not over."
+}
+template "biography-tool-turned-fight" {
+    text "Turned a fight in {location} with {thing}."
+}
+template "biography-left-behind" {
+    text "Left {thing} lying in {location} for want of room in the pack."
+}

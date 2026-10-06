@@ -313,6 +313,11 @@ pub struct TruthLens<'a, 'p> {
     pub actor: usize,
 }
 
+/// Whether a combatant has a wound nobody has closed that is still losing blood.
+pub(crate) fn bleeding(pack: &BattlePack, fighter: &crate::state::Fighter) -> bool {
+    fighter.wounds.iter().any(|wound| { let def = &pack.wounds[wound.wound.index()]; !wound.treated && def.bleed > 0 && (def.clots == 0 || wound.bled < def.clots) })
+}
+
 impl Lens for TruthLens<'_, '_> {
     fn stat(&self, stat: StatId) -> i32 { self.battle.st.actors[self.who].stats[stat.index()] }
     fn gauge(&self, gauge: GaugeId) -> (i32, i32) { let state = self.battle.st.actors[self.who].gauges[gauge.index()]; (state.cur, state.max) }
@@ -374,6 +379,7 @@ impl Lens for TruthLens<'_, '_> {
         pack.species[fighter.species.index()].tags.contains(&tag)
             || fighter.statuses.iter().any(|status| pack.statuses[status.status.index()].tags.contains(&tag))
             || fighter.gear.iter().any(|gear| !gear.lost && pack.equipment[gear.def.index()].tags.contains(&tag))
+            || pack.core.tag_bleeding == Some(tag) && bleeding(pack, fighter)
     }
     fn exposed(&self, tag: Option<TagId>) -> bool {
         let fighter = &self.battle.st.actors[self.who];

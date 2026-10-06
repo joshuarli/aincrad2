@@ -172,6 +172,7 @@ impl Battle<'_> {
         own.tags.extend_from_slice(&pack.species[me.species.index()].tags);
         for status in &me.statuses { own.tags.extend_from_slice(&pack.statuses[status.status.index()].tags); }
         for gear in me.gear.iter().filter(|gear| !gear.lost) { own.tags.extend_from_slice(&pack.equipment[gear.def.index()].tags); }
+        if let Some(tag) = pack.core.tag_bleeding && crate::stats::bleeding(pack, me) { own.tags.push(tag); }
         own.tags.sort_unstable();
         own.tags.dedup();
         own.band = me.band;

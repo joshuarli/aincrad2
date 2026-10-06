@@ -44,12 +44,20 @@ names!(FactName {
     VendorPrice => "vendor-price",
     ZoneDanger => "zone-danger",
     ZoneMaterial => "zone-material",
+    // Whether what lives in a place poisons.
+    ZoneVenom => "zone-venom",
     // Who lives in a named place.
     DwellingHolder => "dwelling-holder",
     Vista => "vista",
 });
 
 names!(ChronicleName {
+    MedicSaved => "medic-saved",
+    RemedySaved => "remedy-saved",
+    RemedyRanOut => "remedy-ran-out",
+    ToolTurnedFight => "tool-turned-fight",
+    LeftBehind => "left-behind",
+    PackFull => "pack-full",
     ProposalRefused => "proposal-refused",
     Abandoned => "abandoned",
     BookBought => "book-bought",
@@ -311,6 +319,7 @@ names!(SkillName {
     Carpentry => "carpentry",
     Combat => "combat",
     Cooking => "cooking",
+    FirstAid => "first-aid",
     Fishing => "fishing",
     Mixing => "mixing",
     Searching => "searching",
@@ -351,6 +360,7 @@ names!(CareerName {
 names!(VerbName {
     AnnounceRaid => "announce-raid",
     BattleMove => "battle-move",
+    Belt => "belt",
     Buy => "buy",
     BuyStock => "buy-stock",
     Collect => "collect",
@@ -510,7 +520,7 @@ names!(StepArgument {
     OwnOccupation => "own-occupation",
     Page => "page",
     PartyInvite => "party-invite",
-    Potion => "potion",
+    Remedy => "remedy",
     Practice => "practice",
     RaidMeeting => "raid-meeting",
     RaidSignUp => "raid-sign-up",
@@ -545,11 +555,13 @@ names!(Truth {
     VendorPrice => "vendor-price",
     ZoneDanger => "zone-danger",
     ZoneMaterial => "zone-material",
+    ZoneVenom => "zone-venom",
 });
 
 names!(Resolver {
     AnnounceRaid => "announce-raid",
     BattleMove => "battle-move",
+    Belt => "belt",
     Buy => "buy",
     BuyStock => "buy-stock",
     Collect => "collect",
@@ -845,6 +857,12 @@ impl Content {
         for name in &[ChronicleName::BookBought, ChronicleName::BookCopied, ChronicleName::BookFound, ChronicleName::BookLent, ChronicleName::BookLost, ChronicleName::BookRead, ChronicleName::BookReturned, ChronicleName::BookSold, ChronicleName::ChestEmpty, ChronicleName::ChestOpened, ChronicleName::HarvestSpoiled, ChronicleName::KeyTaken, ChronicleName::LastReaderDied, ChronicleName::LessonGiven] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         if self.runtime.rel_rule(RelRuleName::TaughtMe).is_none() { return Err("missing runtime relationship rule taught-me".into()); }
         for name in &[VerbName::BuyStock, VerbName::SellStock] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
+        // A pack with a shelf tells of what its remedies did, knows which places poison, and has the belt's verb.
+        if !self.remedies.is_empty() {
+            for name in &[ChronicleName::MedicSaved, ChronicleName::RemedySaved, ChronicleName::RemedyRanOut, ChronicleName::ToolTurnedFight, ChronicleName::LeftBehind, ChronicleName::PackFull] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
+            if self.runtime.fact(FactName::ZoneVenom).is_none() { return Err(format!("missing runtime fact {}", FactName::ZoneVenom.name())); }
+            for name in &[VerbName::Belt, VerbName::Use] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
+        }
         Ok(())
     }
 }

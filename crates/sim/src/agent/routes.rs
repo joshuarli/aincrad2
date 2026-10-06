@@ -569,25 +569,6 @@ mod tests {
     }
 
     #[test]
-    fn empty_potions_detour_to_an_affordable_known_supplier_without_losing_the_plan() {
-        let mut content = pack();
-        content.facts.push(FactKindDef { id: FactKindId(3), name: "vendor-price".into(), args: vec![], value: FactType::Col, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 40, price: 0, lie_allowed: true, truth: None, track: false });
-        let mut actor = view();
-        let mut quote = zone_belief(0, 20);
-        quote.fact.kind = FactKindId(3);
-        actor.beliefs.push(quote);
-        actor.mind = review(&actor, &content);
-        let intention = actor.mind.intention.clone();
-        actor.me.location = LocationId(1);
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
-        assert_eq!(review_with_cause(&actor, &content).1, ReviewCause::Emergency);
-        assert_eq!(review(&actor, &content).intention, intention);
-        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
-        actor.me.col = 0;
-        assert!(!emergency(&Deliberation::new(&subjective(&actor,&mut content), &content), &content));
-    }
-
-    #[test]
     fn a_long_unknown_route_does_not_inherit_zero_danger_from_its_safe_origin() {
         let mut content = pack();
         let mut actor = view();

@@ -84,7 +84,15 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             let stock=a2_base::Stock::parse(name).ok_or_else(||format!("unknown stock {name}; the stocks are hide, metal, wood, fibre and bone"))?;
             Command::Act(if command=="buy-stock"{Act::BuyStock{vendor,stock,amount}}else{Act::SellStock{vendor,stock,amount}})
         }
-        "use"=>Command::Act(Act::Use{kind:item_kind(content,arg(1,"consumable kind")?)?}),
+        // A remedy carried, by its kind and grade as the pack lists it; on someone here, if they are named.
+        "use"=>Command::Act(Act::Use{kind:item_kind(content,arg(1,"remedy kind")?)?,grade:number(arg(2,"grade")?,"grade")?,on:words.get(3).map(|who|player(view,world,who)).transpose()?}),
+        // What hangs on the belt, in place of what hung there: kind and grade for each place.
+        "belt"=>{
+            if words.len()%2==0 {return Err("belt takes a kind and a grade for each place, or nothing to take everything down".into());}
+            let mut places=Vec::new();
+            for pair in words[1..].chunks(2) {places.push(a2_protocol::BeltPlace{kind:item_kind(content,pair[0])?,grade:number(pair[1],"grade")?});}
+            Command::Act(Act::Belt{places})
+        }
         "equip"|"read"=>{
             let item=ItemId(number(arg(1,"item ID")?,"item ID")?);
             Command::Act(if command=="equip"{Act::Equip{item}}else{Act::Read{item}})

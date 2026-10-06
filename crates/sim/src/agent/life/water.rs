@@ -376,7 +376,7 @@ mod tests {
         assert_eq!(decide(&there, &content).action, bout);
         let after_a_bout = |there: &mut Observation| {
             there.time.minute_of_day += 240;
-            there.last_outcome = Some(ActionOutcome { action: bout.clone(), minutes: 240, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+            there.last_outcome = Some(ActionOutcome { action: bout.clone(), minutes: 240, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
             there.mind = crate::agent::fixtures::review(there, &content);
         };
         there.me.larder.pantry = vec![fish(MINNOW, 1, 11), fish(WORM, 1, 30)];

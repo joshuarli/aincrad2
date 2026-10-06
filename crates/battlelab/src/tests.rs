@@ -419,7 +419,7 @@ pub(crate) fn human(lab: &Lab, id: u16, side: u8) -> a2_battle::CombatantSetup {
     let sword = lab.pack.equipment.iter().position(|def| def.name == "longsword").unwrap();
     a2_battle::CombatantSetup {
         id: a2_battle::ActorId(id), side: a2_battle::SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
-        equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword].slot, equipment: a2_battle::EquipmentId(sword as u16), integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], injuries: vec![], start_shares: Vec::new(), start_gauges: vec![], start_statuses: vec![],
+        equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword].slot, equipment: a2_battle::EquipmentId(sword as u16), integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], qualities: vec![], injuries: vec![], start_shares: Vec::new(), start_gauges: vec![], start_statuses: vec![],
         knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
     }
 }

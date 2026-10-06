@@ -44,7 +44,7 @@ impl World {
     /// grows, so this is asked when a fight begins and is not kept.
     pub fn fighting_style(&self,id:PlayerId)->Option<usize> {
         let player=&self.players[id.index()];
-        self.content.fighting_style(|kind|player.sheet.level(kind),|axis|player.traits.get(&axis).copied(),self.hand_proficiency(id).map(|(_,known)|known))
+        self.content.fighting_style(|kind|player.sheet.level(kind),|axis|player.traits.get(&axis).copied(),self.hand_proficiency(id).map(|(_,known)|known),|skill|player.slots.contains(&Some(skill)))
     }
 
     /// The doctrine this person would fight by now: their style's, or a person's ordinary one.
@@ -64,6 +64,10 @@ impl World {
             let def=&self.content.traits[kind.index()];
             if !matches!(def.about,TraitAbout::Knack(_)) {continue;}
             let node=self.links.knacks[kind.index()].unwrap_or_else(||panic!("the battle pack has no build node for {}",def.name));
+            match nodes.iter_mut().find(|held|held.node==node) {Some(held)=>held.level=held.level.max(level),None=>nodes.push(HeldNode {node,level})}
+        }
+        // First aid in a slot is a node too, at the level of its holder's practice.
+        if let (Some(node),level@1..)=(self.links.first_aid,self.aid_level(id)) {
             match nodes.iter_mut().find(|held|held.node==node) {Some(held)=>held.level=held.level.max(level),None=>nodes.push(HeldNode {node,level})}
         }
         nodes
@@ -142,7 +146,7 @@ mod tests {
         content.conditions.push(ConditionDef {id:afraid,name:"afraid".into(),title:"Afraid".into(),slot:None,describe:String::new(),lasts_minutes:60,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
         content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:ChronicleName::OvercomeByFear.name().into(),significance:1,template:"{p0} lost to fear".into(),magnitude_curve:None});
         content.fighting=FightingDef {afraid:Some(afraid),feared_danger_per_level:1};
-        let style=|name:&str,fights_as:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:fights_as.into(),needs};
+        let style=|name:&str,fights_as:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:fights_as.into(),needs,carries:Vec::new()};
         content.styles=vec![
             style("careful","cautious",vec![StyleNeed::Temperament {axis:courage,end:TemperamentEnd::Low,level:2}]),
             style("fencer","duelist",vec![StyleNeed::Holds {any:vec![riposte],level:1}]),

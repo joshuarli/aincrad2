@@ -188,6 +188,12 @@ impl Reader<'_> {
                 None=>format!("{} ×{}",self.kind(entry.kind),entry.qty),
             })));
         }
+        // The pack is one limit on all of it, and the belt the part of it a fight can reach.
+        if me.pack.places<u16::MAX {lines.push(format!("Pack places: {} of {} taken{}",me.pack.used,me.pack.places,if me.pack.used>=me.pack.places {" (full: nothing more can be taken up)"} else {""}));}
+        if me.pack.belt_places>0 {
+            lines.push(format!("Belt ({} of {} places{}): {}",me.pack.belt.len(),me.pack.belt_places,if me.pack.packed {", packed for the next trip"} else {""},
+                if me.pack.belt.is_empty() {"nothing".to_owned()} else {each(&me.pack.belt,|held|format!("{} {} ×{} in reach (kind {}, grade {})",self.kind(held.kind),scales::numeral(held.grade),held.qty,held.kind.0,held.grade))}));
+        }
         // The kind's number and the grade are what eating or drinking one of them is asked by.
         if !me.larder.pantry.is_empty() {lines.push(format!("Pantry: {}",each(&me.larder.pantry,|held|format!("{} {} ×{} (kind {}, grade {})",self.kind(held.kind),scales::numeral(held.grade),held.qty,held.kind.0,held.grade))));}
         if !me.making.batches.is_empty() {
@@ -322,7 +328,7 @@ impl Reader<'_> {
         let mut said=vec![format!("took {}",scales::duration(outcome.minutes))];
         if outcome.encounters_won>0 {said.push(format!("{} encounter{} won",outcome.encounters_won,if outcome.encounters_won==1 {""} else {"s"}));}
         if outcome.damage_taken>0 {said.push(format!("{} damage taken",outcome.damage_taken));}
-        if outcome.potions_used>0 {said.push(format!("{} draught{} drunk",outcome.potions_used,if outcome.potions_used==1 {""} else {"s"}));}
+        if outcome.remedies_used>0 {said.push(format!("{} thing{} off the belt used",outcome.remedies_used,if outcome.remedies_used==1 {""} else {"s"}));}
         if outcome.col!=0 {said.push(format!("{:+} col",outcome.col));}
         if outcome.xp>0 {said.push(format!("+{} XP",outcome.xp));}
         if !outcome.loot.is_empty() {said.push(format!("loot {}",outcome.loot.iter().map(|entry|format!("{} ×{}",self.kind(entry.kind),entry.qty)).collect::<Vec<_>>().join(", ")));}

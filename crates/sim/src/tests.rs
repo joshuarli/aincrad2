@@ -15,7 +15,7 @@ pub(crate) fn fixture()->Content {
     c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;
     c.tuning.raid_min_size=2;c.tuning.trait_drift_limit=200;
     c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
-    c.population.weapon=ItemKindId(0);c.population.potion=ItemKindId(1);c.population.potion_count=2;
+    c.population.weapon=ItemKindId(0);
     c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];c.give_blank_background();
     c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];
     c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0}];
@@ -174,7 +174,7 @@ fn invalid_act_has_no_effect_and_later_acts_continue() {
     let turn=Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:100},Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}],action:Action::Wait {minutes:10}};
     let report=w.apply(PlayerId(0),turn);
     assert_eq!(report.act_failures,vec![(0,Failure::InsufficientCol)]);
-    assert_eq!(w.players[0].wallet,250);assert_eq!(w.players[0].inventory[&ItemKindId(1)],3);
+    assert_eq!(w.players[0].wallet,250);assert_eq!(w.players[0].larder.pantry.iter().map(|held|(held.kind,held.qty)).collect::<Vec<_>>(),[(ItemKindId(1),1)]);
     w.validate_invariants().unwrap();
 }
 
@@ -240,8 +240,10 @@ fn terminal_run_voids_every_pending_obligation_once() {
 
 #[test]
 fn explicit_use_consumes_a_stack_and_has_identical_validation_for_every_controller() {
-    let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),7).unwrap();
-    for raw in 0..2 {let id=PlayerId(raw);w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1)}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].inventory[&ItemKindId(1)],1);}
+    let mut c=fixture();c.items[1].heal=0;
+    c.remedies.push(a2_content::RemedyDef {item:ItemKindId(1),kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None,describe:String::new()});
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),7).unwrap();
+    for raw in 0..2 {let id=PlayerId(raw);w.add_graded(id,ItemKindId(1),2,2).unwrap();w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1),grade:2,on:None}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].larder.pantry[0].qty,1);}
 }
 
 #[test]
@@ -352,14 +354,14 @@ fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
 #[test]
 fn local_quotes_cover_owned_goods_services_and_actual_inn_coverage() {
     let mut c=fixture();c.vendors[0].smith=true;c.tuning.npc_repair_fee=10;c.tuning.npc_upgrade_fee=30;c.tuning.npc_success_multiplier=500;workshop(&mut c,LocationId(0));let temper=recipe(&mut c,SkillId(1),a2_content::Station::Forge,a2_content::Made::Tempering {plus:1,success:Permille::new(600)});
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,recipe:temper,success:Permille::new(300)}]);
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].inventory.insert(ItemKindId(1),2);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,recipe:temper,success:Permille::new(300)}]);
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}}).action_failure,None);w.time=SimTime(60);assert_eq!(w.observe(PlayerId(0)).here.inn,Some(InnQuote {fee:0,minutes:660}));w.players[0].body.location=LocationId(1);let outside=w.observe(PlayerId(0));assert!(outside.here.inn.is_none());assert!(outside.here.vendors.is_empty());
 }
 
 #[test]
 fn accepted_quest_requirements_remain_known_away_from_the_giver() {
     let mut c=fixture();c.quests=vec![QuestDef {id:QuestId(0),name:"Known task".into(),location:LocationId(0),needs:ItemKindId(1),quantity:2,reward:ItemKindId(0),teaches:Vec::new()},QuestDef {id:QuestId(1),name:"Unaccepted task".into(),location:LocationId(0),needs:ItemKindId(1),quantity:1,reward:ItemKindId(0),teaches:Vec::new()}];
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::TakeQuest {quest:QuestId(0)}],action:Action::Travel {to:LocationId(1)}});assert_eq!(result.action_failure,None);assert!(result.act_failures.is_empty());w.time=SimTime(20);w.complete_episode(PlayerId(0));
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.players[0].inventory.insert(ItemKindId(1),2);let result=w.apply(PlayerId(0),Turn {acts:vec![Act::TakeQuest {quest:QuestId(0)}],action:Action::Travel {to:LocationId(1)}});assert_eq!(result.action_failure,None);assert!(result.act_failures.is_empty());w.time=SimTime(20);w.complete_episode(PlayerId(0));
     let view=w.observe(PlayerId(0));assert!(view.here.quest_givers.is_empty());assert_eq!(view.me.quests.len(),1);let quest=&view.me.quests[0];assert_eq!(quest.quest,QuestId(0));assert_eq!(quest.location,LocationId(0));assert_eq!(quest.needs,ItemRequirement {kind:ItemKindId(1),qty:2});assert_eq!(quest.reward,ItemKindId(0));assert!(quest.accepted);assert!(!quest.completed);assert!(w.observe(PlayerId(1)).me.quests.is_empty());
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(0)}}).action_failure,None);w.time=SimTime(40);w.complete_episode(PlayerId(0));let completed=w.apply(PlayerId(0),Turn {acts:vec![Act::TurnIn {quest:QuestId(0)}],action:Action::Travel {to:LocationId(1)}});assert!(completed.act_failures.is_empty());assert_eq!(completed.action_failure,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));let remembered=w.observe(PlayerId(0));assert!(remembered.here.quest_givers.is_empty());assert_eq!(remembered.me.quests.len(),1);assert!(remembered.me.quests[0].completed);assert!(!remembered.me.quests[0].accepted);
 }

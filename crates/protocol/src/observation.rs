@@ -80,6 +80,14 @@ contract! {
     #[derive(Default)]
     pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16 }
 
+    /// What the person carries and is not wearing: how many places the pack has and how
+    /// many are taken (it may be over-full, and then takes nothing more up); the places of
+    /// the belt, and what hangs there with how many of each a fight can reach; and the
+    /// fighting style they would fight in now, as its place among the pack's styles.
+    /// `packed` says the belt was hung in a safe place since they last came back to one.
+    #[derive(Default)]
+    pub struct PackStatus { pub places: u16, pub used: u16, pub belt_places: u8, pub belt: Vec<Graded>, pub packed: bool, pub style: Option<u16> }
+
     /// One thing kept in a home's store, and who put it there.
     pub struct Lot { pub by: PlayerId, pub good: Good }
 
@@ -234,6 +242,7 @@ contract! {
         pub policy: Policy,
         pub making: MakingStatus,
         pub larder: LarderStatus,
+        pub pack: PackStatus,
         pub home: Option<HomeStatus>,
         /// Who the home and what is in it go to.
         pub heir: Option<PlayerId>,
@@ -494,7 +503,7 @@ contract! {
         pub minutes: u32,
         pub encounters_won: u16,
         pub damage_taken: u32,
-        pub potions_used: u16,
+        pub remedies_used: u16,
         pub col: i32,
         pub xp: u32,
         pub loot: Vec<InventoryEntry>,

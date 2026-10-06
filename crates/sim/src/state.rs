@@ -59,9 +59,7 @@ pub struct HabitState { pub kind:HabitId, pub level:u16, pub last_use_day:u32 }
 pub const MAX_CONDITIONS:usize=8;
 pub const MAX_UNSLOTTED_CONDITIONS:usize=3;
 pub const MAX_HABITS:usize=4;
-/// The kinds of stack an ordinary person carries, and the fewest and most anyone can.
-pub const STACK_KINDS:i64=24;
-pub const MIN_STACK_KINDS:i64=12;
+/// The most kinds of stack anyone holds, whatever their pack: a bound on what is kept, not a rule.
 pub const MAX_STACK_KINDS:i64=48;
 /// The most beliefs anyone holds, whatever the pack's limit and the person's memory.
 pub const MAX_BELIEFS:i64=256;
@@ -79,7 +77,7 @@ pub struct Player {
     pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub commitments:Vec<CommitmentId>,
     pub inbox:Vec<MessageId>, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     pub visited:Vec<LocationId>, pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
-    pub episode_damage:u32, pub episode_potions:u16,
+    pub episode_damage:u32, pub episode_remedies:u16,
     pub injuries:Vec<crate::bridge::Wounding>, pub stress:u16, pub build:a2_battle::Build,
     pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
     pub cognition:crate::cognition_metrics::CognitionMetrics,
@@ -89,7 +87,7 @@ pub struct Player {
     /// Ascending by kind.
     pub habits:Vec<HabitState>,
     pub sheet:crate::sheet::Sheet,
-    pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub leisure:crate::life::Leisure,
+    pub making:crate::life::Making, pub larder:crate::life::Larder, pub home:crate::life::Home, pub leisure:crate::life::Leisure, pub apothecary:crate::life::Apothecary,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

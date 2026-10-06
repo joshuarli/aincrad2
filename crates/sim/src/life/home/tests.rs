@@ -294,7 +294,9 @@ fn a_week_under_one_roof_warms_housemates_and_what_grates_wears_on_them() {
 fn a_store_is_common_and_what_is_taken_from_another_is_recorded() {
     let fixture=fixture();let mut world=world(&fixture);
     for id in [A,B] {fund(&mut world,id,1_000);}
-    let potion=world.content.population.potion;
+    // Two of something that is kept by the stack, as anything loose is.
+    let potion=ItemKindId(1);
+    for id in [A,B] {world.players[id.index()].inventory.insert(potion,2);}
     let sword=world.create_item(fixture.weapon,A);
     world.add_stock(A,Stock::Metal,12).unwrap();
     let goods=Bundle {goods:vec![Good::Item {item:sword},Good::Stock {stock:Stock::Metal,amount:10},Good::Items {kind:potion,qty:1}]};
@@ -430,7 +432,9 @@ fn an_heir_is_left_what_was_theirs_and_the_first_call_on_the_bed() {
 fn a_home_nobody_is_left_is_cleared_when_the_paid_week_ends_and_sold_marked_down() {
     let fixture=fixture();let mut world=world(&fixture);
     for id in [A,B] {fund(&mut world,id,1_000);}
-    let potion=world.content.population.potion;
+    // Two of something that is kept by the stack, as anything loose is.
+    let potion=ItemKindId(1);
+    for id in [A,B] {world.players[id.index()].inventory.insert(potion,2);}
     world.rent(A,LOFT).unwrap();
     let (sword,bed)=(world.create_item(fixture.weapon,A),world.create_item(fixture.bed,A));
     world.add_stock(A,Stock::Metal,5).unwrap();
@@ -526,12 +530,14 @@ fn what_is_kept_is_measured_in_places() {
     let rule=&fixture.content.household.places;
     let (stack,stock,parts)=(rule.stack,rule.stock,rule.parts);
     assert!(stack>1&&stock>1&&parts>1);
-    let potion=fixture.content.population.potion;
+    let potion=ItemKindId(1);
     let each=[Good::Item {item:ItemId(0)},Good::Items {kind:potion,qty:1},Good::Items {kind:potion,qty:stack},Good::Graded {kind:fixture.loaf,grade:3,qty:stack+1},
         Good::Stock {stock:Stock::Metal,amount:stock},Good::Stock {stock:Stock::Metal,amount:stock+1},Good::Parts {part:Part::Haft,qty:parts},Good::Parts {part:Part::Haft,qty:parts+1},
         Good::Col {amount:500}];
-    assert_eq!(each.iter().map(|good|places(rule,good)).collect::<Vec<_>>(),[1,1,1,2,1,2,1,2,0]);
-    assert_eq!(places_of(rule,&each),11);
+    // The stack of ten is of a remedy, which goes three to a place.
+    let remedies=fixture.content.item_places(potion,u32::from(stack));
+    assert_eq!(each.iter().map(|good|places(&fixture.content,good)).collect::<Vec<_>>(),[1,1,remedies,2,1,2,1,2,0]);
+    assert_eq!(places_of(&fixture.content,&each),10+remedies);
 }
 
 #[test]

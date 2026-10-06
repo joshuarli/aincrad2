@@ -95,6 +95,8 @@ pub struct ScenarioCombatant {
     pub attributes: Vec<(AttributeId, i32)>,
     pub equipment: Vec<EquipmentId>,
     pub consumables: Vec<(ItemRef, u16)>,
+    /// The quality of each carried thing written with one, permille.
+    pub qualities: Vec<(ItemRef, i32)>,
     pub knowledge: Vec<KnowledgeFact>,
     pub injuries: Vec<Injury>,
     pub start_gauges: Vec<(GaugeId, i32)>,
@@ -249,7 +251,7 @@ impl Scenario {
                         id, side: SideId(side_index as u8), species: combatant.species, body: pack.species[combatant.species.index()].body,
                         attributes: combatant.attributes.clone(), build: combatant.build.clone(),
                         equipment: combatant.equipment.iter().map(|&equipment| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 }).collect(),
-                        consumables: combatant.consumables.clone(), injuries: combatant.injuries.clone(), start_shares: Vec::new(), start_gauges: combatant.start_gauges.clone(), start_statuses: Vec::new(),
+                        consumables: combatant.consumables.clone(), qualities: combatant.qualities.clone(), injuries: combatant.injuries.clone(), start_shares: Vec::new(), start_gauges: combatant.start_gauges.clone(), start_statuses: Vec::new(),
                         knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, placement: combatant.placement, leader: combatant.leader,
                         retreat_below: combatant.retreat_below, potion_below: combatant.potion_below,
                     });

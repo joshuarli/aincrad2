@@ -160,9 +160,8 @@ drink "Test Ale" {
     strength 250
     describe "An ale."
 }
-drink "Herbal Draught" {
-    kind "draught"
-    strength 0
+remedy "Herbal Draught" {
+    kind "quick-draught"
     heals 150
     describe "A draught."
 }

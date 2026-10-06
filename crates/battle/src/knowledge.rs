@@ -44,9 +44,9 @@ mod tests {
         // Only memory is exercised here, so everything about the body is left empty.
         Fighter {
             id: ActorId(0), side: 0, species: SpeciesId(0), body: BodyPlanId(0), bulk: 1000, life: crate::setup::LifeState::Active, leader: false, attributes: vec![], stats: vec![], dirty: false, mods_dirty: false, hands: 0, covered: 0, vital_lost: false,
-            capacities: vec![], parts: vec![], wounds: vec![], gauges: vec![], drifting: vec![], statuses: vec![], gear: vec![], abilities: vec![], items: vec![], clocks: vec![], band: 0, slot: 0,
+            capacities: vec![], parts: vec![], wounds: vec![], gauges: vec![], drifting: vec![], statuses: vec![], gear: vec![], abilities: vec![], items: vec![], qualities: vec![], clocks: vec![], band: 0, slot: 0,
             engaged: vec![], stance: None, doctrine: DoctrineId(0), retreat_below: 0, potion_below: 0, nodes: vec![], proficiency: vec![], family_uses: vec![], facts: vec![],
-            fact_capacity: capacity, intents: vec![], patterns: vec![], moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, mended: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,
+            fact_capacity: capacity, intents: vec![], patterns: vec![], moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, mended: 0, kills: 0, assists: 0, rescues: 0, tended: 0, last_hit: false,
             morale: crate::record::MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None, attackers: vec![], threat: vec![], reactions_this_tick: (0, 0), joined: 0, vitality_start: 0,
         }
     }

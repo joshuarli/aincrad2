@@ -90,9 +90,10 @@ background "cook" {
 background "nurse" {
     title "Nurse"
     ages 20 65
-    cost 4
+    cost 5
     grant "cool-under-pressure" level=1
     grant "warm-hearted" level=1
+    grant "aptitude-first-aid" level=1
     comfort-food "ochazuke"
     comfort-food "udon"
     comfort-food "nikujaga"

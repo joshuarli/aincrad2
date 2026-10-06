@@ -920,7 +920,7 @@ mod tests {
         content.encounter_tables[table.index()].groups.truncate(1);content.encounter_tables[table.index()].groups[0].count=3;
         let mut world=World::new(&content,&battle_rules().pack,0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
         world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:vec![],active:true,suspended:false,hunts:0,loot_cursor:0});
-        for player in &mut world.players {player.party=Some(PartyId(0));player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.inventory.remove(&content.population.potion);}
+        for player in &mut world.players {player.party=Some(PartyId(0));player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.apothecary.belt.clear();}
         world.players[0].body.hp=1;world.players[1].body.level=4;world.players[1].body.hp_max=360;world.players[1].body.hp=360;world.players[1].policy.retreat_below=a2_base::Permille::new(990);
         world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());

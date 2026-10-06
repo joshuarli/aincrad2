@@ -55,9 +55,14 @@ world {
     item "Quarry Draught" {
         rarity "common"
         kind "consumable"
-        heal 300
         buy-price 786
         sell-price 262
+    }
+
+    remedy "Quarry Draught" {
+        kind "quick-draught"
+        heals 300
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

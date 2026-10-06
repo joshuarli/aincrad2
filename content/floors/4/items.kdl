@@ -55,9 +55,14 @@ world {
     item "Canal Draught" {
         rarity "common"
         kind "consumable"
-        heal 230
         buy-price 306
         sell-price 102
+    }
+
+    remedy "Canal Draught" {
+        kind "quick-draught"
+        heals 230
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

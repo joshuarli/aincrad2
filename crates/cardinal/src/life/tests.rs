@@ -8,7 +8,7 @@ const LIFE:&str=include_str!("sample.kdl");
 
 /// The files of the shipped tree that hold a floor's life and the larder every floor
 /// shares. The pastimes are not among them: the shipped traits name them.
-const SHIPPED_LIFE:[&str;13]=["larder/staples.kdl","larder/dishes.kdl","larder/drinks.kdl","rules/world/furnishings.kdl","rules/world/parts.kdl","rules/world/library.kdl","rules/world/calendar.kdl",
+const SHIPPED_LIFE:[&str;14]=["apothecary/recipes.kdl","larder/staples.kdl","larder/dishes.kdl","larder/drinks.kdl","rules/world/furnishings.kdl","rules/world/parts.kdl","rules/world/library.kdl","rules/world/calendar.kdl",
     "floors/1/waters.kdl","floors/1/larder.kdl","floors/1/workshop.kdl","floors/1/library.kdl","floors/1/dwellings.kdl","floors/1/town.kdl"];
 
 /// The shipped tree with the sample in place of its own life: a town, a floor and a
@@ -50,7 +50,8 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     assert_eq!((&made.fuel,&made.parts,&made.keys),(&vec![(Stock::Wood,30),(Stock::Fibre,8)],&vec![(Part::Fittings,1)],&vec![(fang,1)]));
     let chowder=ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="test chowder").unwrap()).unwrap());
     assert_eq!(pack.dishes,[DishDef {item:stew,savour:FoodGroup::Fish,price:Some(32),home_food:Some(chowder),describe:"A stew.".into()}]);
-    assert_eq!(pack.drinks,[DrinkDef {item:ale,kind:DrinkKind::Ale,strength:250,heals:None,describe:"An ale.".into()},DrinkDef {item:item("Herbal Draught"),kind:DrinkKind::Draught,strength:0,heals:Some(150),describe:"A draught.".into()}]);
+    assert_eq!(pack.drinks,[DrinkDef {item:ale,kind:DrinkKind::Ale,strength:250,heals:None,describe:"An ale.".into()}]);
+    assert_eq!(pack.remedy(item("Herbal Draught")),Some(&a2_content::RemedyDef {item:item("Herbal Draught"),kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None,describe:"A draught.".into()}));
     assert_eq!(pack.tools,[ToolDef {item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![king],describe:"A rod.".into()}]);
     assert_eq!(pack.furnishings,[FurnishingDef {item:bed,kind:FurnishingKind::Bed,comfort:1,describe:"A bed.".into()}]);
     assert_eq!(pack.books,[BookDef {item:primer,craft:Some(skill("cooking")),describe:"A primer.".into(),teaches:vec![RecipeId(1),RecipeId(3)],facts:vec!["Perch rise at dusk.".into()],min_proficiency:250,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None}]);
@@ -78,12 +79,12 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
 fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
-    assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing"]);
+    assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing","first-aid"]);
     assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
-        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,124,28,19,2,25,16,8,10,2,3,1,5,3,14]);
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,139,28,17,2,25,18,8,10,2,3,1,5,3,14]);
     // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
     let makes=|kind:ItemKind|pack.recipes.iter().filter(|recipe|matches!(recipe.makes,Made::Item(item) if pack.items[item.index()].kind==kind)).count();
-    assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink)+makes(ItemKind::Consumable)),(pack.dishes.len(),pack.drinks.len()));
+    assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink),makes(ItemKind::Consumable)),(pack.dishes.len(),pack.drinks.len(),pack.remedies.len()),"every dish, drink and remedy has its recipe");
     // Every town has its tavern and its grocer, and each tavern sells its house dish and house drink.
     for town in &pack.towns {
         let counters:Vec<_>=pack.vendors.iter().filter(|vendor|vendor.location==town.location && (vendor.name.ends_with("-tavern") || vendor.name.ends_with("-grocer"))).collect();
@@ -149,7 +150,7 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         ("material \"Test Pelt\" {","material \"Test Fang\" {","material Test Fang: its item is of kind key, and this table is for material"),
         ("fish \"Test Perch\" {","fish \"Test Bed\" {","fish Test Bed: its item is of kind furnishing, and this table is for ingredient"),
         ("dish \"Test Stew\" {","dish \"Test Rod\" {","dish Test Rod: its item is of kind tool, and this table is for food"),
-        ("kind \"draught\"","kind \"soft\"","drink Herbal Draught: its item is of kind consumable, and this table is for drink"),
+        ("remedy \"Herbal Draught\" {","remedy \"Test Rod\" {","remedy Test Rod: its item is of kind tool, and this table is for consumable"),
         ("kind \"book\"","kind \"material\"","book Test Primer: its item is of kind material, and this table is for book"),
         // A name that is the name of the wrong kind of thing.
         ("named-fish \"Test King\"","named-fish \"Test Perch\"","its named-fish Test Perch is not a fish that is named"),

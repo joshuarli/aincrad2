@@ -163,12 +163,12 @@ fn tree_node_bound(entries: usize) -> usize {
 fn player_backing(player: &Player) -> u64 {
     let Player {
         id: _, name: _, controller: _, life: _, body: _, activity,
-        episode_damage: _, episode_potions: _, injuries, stress: _, build,
+        episode_damage: _, episode_remedies: _, injuries, stress: _, build,
         wake_gen: _, party: _, raid: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, beliefs, relations, commitments, inbox, quests, completed_quests,
         visited, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
-        making, larder, home, leisure,
+        making, larder, home, leisure, apothecary,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -183,7 +183,7 @@ fn player_backing(player: &Player) -> u64 {
         + cognition_backing(cognition)
         + vec_backing(injuries) + build_backing(build)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
-        + making.backing() + larder.backing() + home.backing() + leisure.backing()
+        + making.backing() + larder.backing() + home.backing() + leisure.backing() + apothecary.backing()
 }
 
 fn sheet_backing(sheet: &crate::sheet::Sheet) -> u64 {
@@ -277,6 +277,7 @@ fn act_backing(act: &Act) -> u64 {
         Act::Tell {facts,..} => vec_backing(facts),
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
+        Act::Belt {places} => vec_backing(places),
         Act::Buy {..} | Act::Sell {..} | Act::TakeQuest {..} | Act::TurnIn {..}
         | Act::Equip {..} | Act::Use {..} | Act::Read {..} | Act::SetSkillSlot {..}
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
@@ -315,7 +316,7 @@ fn content_backing(content: &Content) -> u64 {
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
-        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
+        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
@@ -323,6 +324,8 @@ fn content_backing(content: &Content) -> u64 {
         leisure, pastime_tastes, lifestyles, floors,
     } = content;
     vec_backing(retired)
+        + table(remedies, |remedy| string_backing(&remedy.describe))
+        + vec_backing(&apothecary.carries) + vec_backing(&apothecary.against_venom) + apothecary.aid_node.as_ref().map_or(0, string_backing)
         + pack_meta_backing(meta)
         + tuning_def_backing(tuning)
         + population_def_backing(population)
@@ -409,7 +412,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         knowledge_sales_week_target: _,
         player_upgrade_success_base: _, player_upgrade_skill_divisor: _, smithing_success_gain_multiplier: _,
         conflicting_evidence_divisor: _, misinformation_trust_divisor: _, encounter_group_danger_after: _, encounter_group_danger_cap: _,
-        carry_kinds_per_point: _, belief_capacity_step: _, haggle_step: _, persuasion_weight: _, weapon_type_margin: _,
+        belief_capacity_step: _, haggle_step: _, persuasion_weight: _, weapon_type_margin: _,
     } = value;
     vec_backing(xp_danger)
         + vec_backing(party_xp)
@@ -418,11 +421,11 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
 fn population_def_backing(value: &a2_content::PopulationDef) -> u64 {
     let a2_content::PopulationDef {
         count: _, start: _, start_minute: _, wallet: _, weapon: _,
-        potion: _, potion_count: _, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
+        kit, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
         trait_ranges, sheet_budget: _, refund_cap: _, flaw_chance: _, flaw_level_two: _, backgrounds, weapon_types, starting_weapons, buys,
         cast: _, cast_extended_from: _,
     } = value;
-    vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(starting_weapons) + vec_backing(buys)
+    vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(starting_weapons) + vec_backing(buys) + vec_backing(kit)
 }
 
 fn location_def_backing(value: &a2_content::LocationDef) -> u64 {
@@ -653,10 +656,10 @@ fn pastime_def_backing(value: &a2_content::PastimeDef) -> u64 {
 }
 
 fn style_def_backing(value: &a2_content::StyleDef) -> u64 {
-    let a2_content::StyleDef {name, fights_as, needs} = value;
-    string_backing(name) + string_backing(fights_as) + table(needs, |need| match need {
+    let a2_content::StyleDef {name, fights_as, needs, carries} = value;
+    string_backing(name) + string_backing(fights_as) + vec_backing(carries) + table(needs, |need| match need {
         a2_content::StyleNeed::Holds {any, level: _} => vec_backing(any),
-        a2_content::StyleNeed::Temperament {axis: _, end: _, level: _} | a2_content::StyleNeed::Proficiency(_) => 0,
+        a2_content::StyleNeed::Temperament {axis: _, end: _, level: _} | a2_content::StyleNeed::Proficiency(_) | a2_content::StyleNeed::Slotted(_) => 0,
     })
 }
 
@@ -955,7 +958,7 @@ mod tests {
     fn audit_captures_growth_before_an_episode_replaces_its_old_outcome() {
         let mut world = world();world.queue.clear();world.time=SimTime(10);
         world.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default()});
-        world.players[1].last_outcome=Some(ActionOutcome {action:Action::Wait {minutes:1},minutes:1,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::with_capacity(1024)});
+        world.players[1].last_outcome=Some(ActionOutcome {action:Action::Wait {minutes:1},minutes:1,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::with_capacity(1024)});
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{capture(&world);world.join_party(PlayerId(0),PlayerId(1)).unwrap();capture(&world);});
         let after=state_allocation_bound(&world);
@@ -1068,7 +1071,7 @@ mod tests {
         use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
         let mut world=world();let before=state_allocation_bound(&world);
         let combatant=CombatantSetup {id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
-            equipment:Vec::with_capacity(2),consumables:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),
+            equipment:Vec::with_capacity(2),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
         world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,boss:None,monster:MonsterId(0),count:1,
@@ -1170,7 +1173,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2680,120,112,36,144,2,6,4),"a person is 2,680 B, 412 B of it daily life, 56 B of that the tally of what they have made; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2792,120,112,36,144,112,2,6,4),"a person is 2,792 B, 524 B of it daily life, 56 B of that the tally of what they have made and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]
@@ -1197,7 +1200,7 @@ mod tests {
     fn tree_entries_and_cognition_backing_are_resident() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        for raw in 2..7 { world.players[0].inventory.insert(ItemKindId(raw), 1); }
+        for raw in 1..7 { world.players[0].inventory.insert(ItemKindId(raw), 1); }
         assert!(state_allocation_bound(&world) > before);
         let before = state_allocation_bound(&world);
         for raw in 0..6 { world.players[0].drift_week.insert(TraitId(raw), DriftWeek::default()); }

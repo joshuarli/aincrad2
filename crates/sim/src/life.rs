@@ -1,4 +1,4 @@
-//! Daily life: making, the larder, a home and leisure. Each has one file here, which
+//! Daily life: making, the larder, a home, leisure and the apothecary. Each has one file here, which
 //! holds what a person and the world keep for it, the helpers and verbs that are its
 //! own, and how what it keeps is counted and checked. This file is only where the four
 //! meet the rest of the world, so that each can grow without touching the others.
@@ -14,6 +14,8 @@ pub mod larder;
 pub mod water;
 pub mod home;
 pub mod leisure;
+pub mod apothecary;
+pub use apothecary::{Apothecary, Shelf};
 pub use making::{Batch, ChestState, Making};
 pub use larder::{Graded, Larder, Tally, WaterState, MAX_PANTRY};
 pub use water::{Angling, Record, WaterTally, MAX_RECORDS};
@@ -36,6 +38,7 @@ impl World {
         self.spawn_larder(player);
         self.spawn_home(player);
         self.spawn_leisure(player);
+        self.spawn_apothecary(player);
     }
     /// What becomes of what daily life kept for someone who has died. The home goes
     /// first, so that what follows finds it settled.
@@ -61,6 +64,7 @@ impl World {
         self.validate_larder()?;
         self.validate_water()?;
         self.validate_home()?;
+        self.validate_apothecary()?;
         self.validate_leisure()
     }
 }

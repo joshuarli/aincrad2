@@ -68,7 +68,9 @@ contract! {
         TakeQuest { quest: QuestId },
         TurnIn { quest: QuestId },
         Equip { item: ItemId },
-        Use { kind: ItemKindId },
+        /// Use one remedy of a kind and grade the actor carries, outside a fight: on
+        /// themself, or on someone who is where they are.
+        Use { kind: ItemKindId, grade: u8, on: Option<PlayerId> },
         Read { item: ItemId },
         SetSkillSlot { slot: u8, skill: SkillId },
         SetPolicy { policy: Policy },
@@ -103,6 +105,9 @@ contract! {
         BuyStock { vendor: VendorId, stock: Stock, amount: u16 },
         /// Sell units of a stock to the shops of the town the actor is in.
         SellStock { vendor: VendorId, stock: Stock, amount: u16 },
+        /// Hang these things the actor carries on the belt, in place of what hung there:
+        /// what a fight can reach. One kind of remedy or field tool to a place.
+        Belt { places: Vec<BeltPlace> },
     }
 
     #[serde(rename_all = "kebab-case")]
@@ -110,6 +115,9 @@ contract! {
         Upgrade { plus: u8 },
         Repair,
     }
+
+    /// One place of a belt: a remedy or a field tool of this kind and grade.
+    pub struct BeltPlace { pub kind: ItemKindId, pub grade: u8 }
 
     /// Identifies a fact (mirror of the simulation's `FactKey`).
     pub struct FactRef {
@@ -232,11 +240,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn consumable_use_names_a_stack_kind() {
-        let value = serde_json::json!({"use":{"kind":4}});
+    fn a_remedy_is_used_by_its_kind_and_grade_and_a_belt_is_named_place_by_place() {
+        let value = serde_json::json!({"use":{"kind":4,"grade":2,"on":null}});
         let act: Act = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(act, Act::Use { kind: ItemKindId(4), grade: 2, on: None });
         assert_eq!(serde_json::to_value(act).unwrap(), value);
         assert!(serde_json::from_value::<Act>(serde_json::json!({"use":{"item":4}})).is_err());
+        assert!(serde_json::from_value::<Act>(serde_json::json!({"use":{"kind":4}})).is_err(), "a remedy has a grade");
+        let hung = serde_json::json!({"belt":{"places":[{"kind":4,"grade":2},{"kind":7,"grade":3}]}});
+        let act: Act = serde_json::from_value(hung.clone()).unwrap();
+        assert_eq!(act, Act::Belt { places: vec![BeltPlace { kind: ItemKindId(4), grade: 2 }, BeltPlace { kind: ItemKindId(7), grade: 3 }] });
+        assert_eq!(serde_json::to_value(act).unwrap(), hung);
     }
 
     #[test]

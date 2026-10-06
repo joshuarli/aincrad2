@@ -27,11 +27,6 @@ pub(crate) fn stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,c
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
     stat_of(content,player.sheet.traits.iter().chain(&player.leisure.lifestyle).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
 }
-/// How many kinds of stack this person can carry: the ordinary load, more or fewer by what they can carry.
-pub(crate) fn stack_kinds(content:&Content,player:&Player)->usize {
-    let kinds=STACK_KINDS+i64::from(player_stat(content,player,Stat::Carry,0))*i64::from(content.tuning.carry_kinds_per_point);
-    usize::try_from(kinds.clamp(MIN_STACK_KINDS,MAX_STACK_KINDS)).expect("a bounded load fits")
-}
 /// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
 fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {
     u32::try_from(mul_div(i64::from(price),(1000+sign*i64::from(points)*i64::from(step)).max(0),1000)).expect("a haggled price fits")
@@ -541,6 +536,9 @@ mod tests {
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;content.fighting.afraid=None;content.fare=None;
         // Stress brings on moods of its own, so here nothing does.
         content.leisure=a2_content::LeisureDef::default();
+        // And a remedy leaves one on whoever used it, so here none does.
+        for remedy in &mut content.remedies {remedy.condition=None;}
+        content.apothecary.draught_sick=None;
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);

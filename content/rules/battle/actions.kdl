@@ -161,29 +161,80 @@ ability "rouse" tags="treatment" {
     interrupt by="stagger damage"
 }
 
-// Items are abilities. A draught is slow to drink, wasted if the drinker is struck, and
-// restores strength, never structure.
+// Items are abilities. A quick draught is slow to drink, wasted if the drinker is struck,
+// and restores strength at once, never structure. The body is busy with it for a while
+// after: a second on the heels of the first gives back less than a third as much.
 ability "drink-draught" tags="item potion" {
     intent "heal"
     phases startup=20 recovery=6
-    effect "heal" amount=40 who="actor"
+    effect "if" when="has-tag(draught-sick)" {
+        then {
+            effect "heal" amount=12 who="actor"
+        }
+        else {
+            effect "heal" amount=40 who="actor"
+        }
+    }
+    effect "apply-status" "draught-sick" ticks=240 who="actor"
     telegraph at=0 cue="bottle-raised" specificity=1
     interrupt by="stagger damage"
 }
 
-// Closing a bleeding wound: treatment, not healing.
-ability "bind-wound" tags="item treatment" {
+// A slow draught gives back nothing at once and nearly twice as much in the end, a little
+// with every breath while it lasts. What is left of it when the fight ends is wasted, and
+// a second does nothing the first is not already doing.
+ability "drink-slow-draught" tags="item slow-draught" {
+    intent "heal"
+    phases startup=16 recovery=6
+    requires "not(has-tag(mending))"
+    effect "apply-status" "mending" ticks=150 who="actor"
+    telegraph at=0 cue="bottle-raised" specificity=1
+    interrupt by="stagger damage"
+}
+
+// Closing a bleeding wound: treatment, not healing. There is nothing to bind on someone
+// who is not bleeding, and while it is done nothing else is.
+ability "bind-wound" tags="item treatment bandage" {
     intent "treat"
     phases startup=16 recovery=6
     selector "ally" range="engaged"
-    target-requires "cmp(gauge-share(blood), lt, const(1000))"
+    target-requires "has-tag(bleeding)"
     effect "treat" class="bleed"
+    // A wound well bound gives a little back of what ran out of it: more under better
+    // linen, and more from a hand that has done it before.
+    effect "restore" gauge="blood" amount=6
     telegraph at=0 cue="binding" specificity=1
     interrupt by="stagger damage" refund=#true
 }
 
+// An antidote ends poison and does nothing for anything else, so it is given to nobody
+// who is not poisoned: oneself, or a companion close enough to hold the vial to.
+ability "drink-antidote" tags="item antidote treatment" {
+    intent "treat"
+    phases startup=12 recovery=6
+    selector "ally" range="engaged"
+    target-requires "has-tag(poison)"
+    effect "treat" class="poison"
+    telegraph at=0 cue="bottle-raised" specificity=1
+    interrupt by="stagger damage" refund=#true
+}
+
+// A nerve draught steadies: what the fight has put on the nerves eases, courage comes
+// back, and for a while it takes more to shake the drinker. It heals nothing, and is
+// for someone whose nerve is going or already heavy with what they have seen.
+ability "drink-nerve" tags="item nerve" {
+    intent "support"
+    phases startup=14 recovery=6
+    requires "or(has-tag(morale), cmp(gauge(stress), ge, const(30)))"
+    effect "restore" gauge="morale" share=500 who="actor"
+    effect "drain" gauge="stress" amount=20 who="actor"
+    effect "apply-status" "steadied" ticks=200 who="actor"
+    telegraph at=0 cue="bottle-raised" specificity=1
+    interrupt by="stagger damage"
+}
+
 // A flask of burning oil: everyone in the band it lands in.
-ability "throw-flask" tags="item thrown area" {
+ability "throw-flask" tags="item thrown area fire-flask" {
     intent "damage" "area"
     phases startup=8 recovery=12
     selector "enemy" range="close" shape="lane(0)"
@@ -195,25 +246,36 @@ ability "throw-flask" tags="item thrown area" {
     telegraph at=0 cue="arm-cocked" specificity=1
 }
 
-ability "throw-smoke" tags="item thrown" {
+// A smoke pot blinds everyone on the ground it bursts on, and whoever threw it knows
+// which way they mean to go: it is for getting away under. One is enough for a patch of
+// ground.
+ability "throw-smoke" tags="item thrown smoke-pot" {
     intent "control" "area"
     phases startup=6 recovery=10
     selector "enemy" range="close"
+    requires "not(has-tag(smoke-cover))"
     effect "zone" state="smoke"
+    effect "apply-status" "smoke-cover" ticks=60 who="actor"
     telegraph at=0 cue="arm-cocked" specificity=1
 }
 
-ability "throw-net" tags="item thrown" {
+// A weighted net holds what would otherwise not be there to hit: something on the wing,
+// something whose nerve has gone, something hurt enough to run. It is wasted on what
+// means to stand and fight, so it is not thrown at that.
+ability "throw-net" tags="item thrown net" {
     intent "control" "single"
     phases startup=9 recovery=12
     selector "enemy" range="close"
+    target-requires "and(not(has-tag(netted)), or(has-tag(flying), has-tag(morale), cmp(gauge-share(vitality), lt, const(350))))"
     effect "apply-status" "netted" ticks=60
     telegraph at=0 cue="arm-cocked" specificity=1
 }
 
-ability "coat-blade" tags="item coating" {
+// A phial of venom for an edge: one coating at a time.
+ability "coat-blade" tags="item coating venom-phial" {
     intent "support"
     phases startup=14 recovery=4
+    requires "not(has-tag(coating))"
     effect "apply-status" "coated-venom" ticks=300 who="actor"
     telegraph at=0 cue="phial-uncorked" specificity=1
     interrupt by="stagger damage" refund=#true
@@ -229,11 +291,15 @@ ability "draw-sidearm" tags="equipment" {
     interrupt by="stagger"
 }
 
-// A bitter tonic: quicker for a while.
+// A bitter tonic: wind back at once and quicker for a while, and a harder fall when it
+// wears off. A second while the first still works does nothing.
 ability "drink-tonic" tags="item potion-tonic" {
     intent "support"
     phases startup=16 recovery=6
+    requires "not(has-tag(tonic))"
+    effect "restore" gauge="stamina" share=400 who="actor"
     effect "apply-status" "hasted" ticks=120 who="actor"
+    effect "apply-status" "tonic-working" ticks=120 who="actor"
     telegraph at=0 cue="bottle-raised" specificity=1
     interrupt by="stagger damage"
 }

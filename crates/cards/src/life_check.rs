@@ -20,7 +20,7 @@ use crate::life::{ArmorSlot, Background, Book, Brewing, Card, CastMember, CastTi
 
 pub const STOCKS: [&str; 5] = ["hide", "metal", "wood", "fibre", "bone"];
 pub const CRAFTS: [&str; 5] = ["smithing", "tailoring", "carpentry", "cooking", "mixing"];
-pub const SKILLS: [&str; 8] = ["smithing", "tailoring", "carpentry", "cooking", "mixing", "fishing", "searching", "combat"];
+pub const SKILLS: [&str; 9] = ["smithing", "tailoring", "carpentry", "cooking", "mixing", "fishing", "searching", "combat", "first-aid"];
 /// The made parts other recipes ask for.
 pub const PARTS: [&str; 5] = ["haft", "grip", "fittings", "cask", "pot"];
 pub const RARITIES: [&str; 5] = ["poor", "common", "uncommon", "rare", "epic"];
@@ -68,8 +68,8 @@ struct Allowance {
 /// Every place the pack of the ten floors' life leaves the request on purpose. Nothing
 /// here loosens a rule: each names one problem of one card or one part.
 const ALLOWANCES: &[Allowance] = &[
-    Allowance { problem: "shared-rules: 91 trait cards where the request asks 70 to 90",
-        why: "the least the request asks of each family comes to 91 by itself: 7 axes, 16 gifts, 14 flaws, 5 fears, 23 aptitudes, 8 knacks, 4 of appetite and keeping, 14 of lifestyle" },
+    Allowance { problem: "shared-rules: 92 trait cards where the request asks 70 to 90",
+        why: "the least the request asks of each family comes to 92 by itself: 7 axes, 16 gifts, 14 flaws, 5 fears, 24 aptitudes (one for each weapon type and each skill, first aid among them), 8 knacks, 4 of appetite and keeping, 14 of lifestyle" },
     Allowance { problem: "shared-cast: 35 cast-member cards where the request asks 22 to 28",
         why: "the request's own roster is fourteen core and sixteen extended names and Klein's five friends, and all five could be named" },
     Allowance { problem: "shared-larder / drink herbal-draught: is the id of an item that exists; refer to it, do not define it again",

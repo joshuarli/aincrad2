@@ -529,8 +529,10 @@ an edge. They are made, carried and used by the same rules.
 compounded, the other crafts for what holds it (a net is a tailor's; a flask needs a
 smith's fittings). Herbs and stocks make the plain ones; the maker's grade sets how
 strong or how long; the best ask for one of the floor's keys, so a Queen's Sting has
-a use beyond a war pick. The system vendor keeps selling the plain quick draught as
-the price ceiling.
+a use beyond a war pick. The towns' shops sell the plain one of each kind, at a plain
+grade, as the price nothing a person makes may be dearer than without reason; the
+keyed ones are only ever made. Things of one kind are one thing in a fight however
+good each is: a grade above or below plain is worth 15% of what a plain one does.
 
 **The pack and the belt.** Nobody carries everything they own. A person has a
 **pack** of a few places, more for the strong-backed and for whoever bought a better
@@ -549,8 +551,18 @@ if the stories about the place say so, food for two days, and little room left f
 loot. A belief about a place that is wrong packs the wrong things.
 
 Within the pack, the **belt** is the few things that can be reached in a fight, and a
-fighting style says when each is used. Two people of one level and one weapon who
-packed differently are in different fights.
+fighting style says when each is used. A belt has four places, one kind of thing to a
+place, and a place reaches three of it. Two people of one level and one weapon who
+packed differently are in different fights. A pack that is full takes nothing more
+up: loot is left where it fell and is not swapped for something worse, and what its
+owner makes, or is handed back, may leave it over-full until they put something by.
+
+**First aid** is a skill taken in a slot like any other, so taking it costs another.
+Whoever has it slotted tends people faster and to more effect, in a fight (binding,
+dosing, steadying and rousing a companion) and out of one (a remedy put on someone
+else does more; a wound they set mends sooner), and fights as a party's medic:
+the down, the poisoned and the bleeding first, enemies second. An untrained hand can
+do the same things at the written numbers.
 
 It earns its place by the plan's own rule: it gives Mixing a product line fighters
 need, gives foraged herbs and three of the floor's keys a market, and makes bleeding

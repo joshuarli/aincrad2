@@ -117,6 +117,7 @@ impl World {
         match truth {
             // Every kind of monster has a way of fighting that can be learned: there is something to know.
             Truth::MonsterTechnique=>Some(1),
+            Truth::ZoneVenom=>self.venom_truth(key.a),
             Truth::LocationExists=>self.content.locations.get(usize::try_from(key.a).ok()?).map(|_|1),
             Truth::Route=>self.content.edges.iter().find(|e|(u32::from(e.from.0)==key.a&&u32::from(e.to.0)==key.b)||(u32::from(e.to.0)==key.a&&u32::from(e.from.0)==key.b)).map(|e|i32::from(e.minutes)),
             Truth::ZoneDanger=> {
@@ -569,10 +570,16 @@ impl World {
             Good::Stock {stock,amount}=>if sign>0 {stocks[stock.index()]+=i64::from(*amount);},
             Good::Parts {part,qty}=>parts[part.index()]+=sign*i64::from(*qty),
             Good::Graded {kind,grade,qty}=>*pantry.entry((*kind,*grade)).or_default()+=sign*i64::from(*qty)}}}}
-        // Bulk has to be carried away: what comes in must fit beside what is held.
-        if incoming.goods.iter().any(|good|matches!(good,Good::Stock {..}))&&stocks.iter().sum::<i64>()>i64::from(crate::life::making::materials::bulk_capacity(&self.content,p)) {return false;}
+        // What comes in has to be carried away: with it, the pack holds no more than it has
+        // places for, or no more than it held before.
+        let places=&self.content.household.places;
+        let count=|held:i64|u32::try_from(held.max(0)).expect("a holding fits");
+        let carried=count(unique).saturating_sub(u32::try_from(p.unique_items.len()).expect("things fit")-crate::life::apothecary::pack_used(&self.content,&Player {inventory:BTreeMap::new(),larder:Default::default(),making:Default::default(),..p.clone()}))
+            +stacks.iter().map(|(kind,held)|self.content.item_places(*kind,count(*held))).sum::<u32>()+pantry.iter().map(|((kind,_),held)|self.content.item_places(*kind,count(*held))).sum::<u32>()
+            +stocks.iter().map(|held|places.bulk(u16::try_from(count(*held)).unwrap_or(u16::MAX))).sum::<u32>()+parts.iter().map(|held|places.made(u8::try_from(count(*held)).unwrap_or(u8::MAX))).sum::<u32>();
+        if self.content.apothecary.pack_places>0&&carried>crate::life::apothecary::pack_places(&self.content,p).max(crate::life::apothecary::pack_used(&self.content,p)) {return false;}
         if stocks.iter().any(|held|*held>i64::from(u16::MAX))||parts.iter().any(|held|!(0..=i64::from(u8::MAX)).contains(held))||pantry.values().any(|held|!(0..=i64::from(u16::MAX)).contains(held))||pantry.values().filter(|held|**held>0).count()>crate::life::MAX_PANTRY {return false;}
-        (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&stacks.values().filter(|q|**q>0).count()<=crate::conditions::stack_kinds(&self.content,p)
+        (0..=i64::from(u32::MAX)).contains(&wallet)&&stacks.values().all(|q|(0..=i64::from(u16::MAX)).contains(q))&&(0..=16).contains(&unique)&&i64::try_from(stacks.values().filter(|q|**q>0).count()).expect("stacks fit")<=MAX_STACK_KINDS
     }
 
     // Both sides are validated before either mutates, so duplicate goods cannot spend collateral twice.
@@ -694,7 +701,7 @@ impl World {
         crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let p=&mut self.players[player.index()];
-        p.last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});
+        p.last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});
     }
 
     // Combat resolves before pending recruits join, so only living members
@@ -859,7 +866,7 @@ impl World {
             let activity=self.players[player.index()].activity.take().expect("attended session");
             let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            self.players[player.index()].last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,potions_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:vec!["conversation".into()]});
+            self.players[player.index()].last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:vec!["conversation".into()]});
             self.players[player.index()].activity=None;self.players[player.index()].wake_gen+=1;let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
     }
 }
@@ -885,7 +892,7 @@ mod tests {
     fn fixture()->World {
         let mut c=Content::empty("social-tests");
         c.skills.push(SkillDef {id:SkillId(0),name:"combat".into()});
-        c.population.count=3;c.population.wallet=300;c.population.potion=ItemKindId(1);c.names=vec!["One".into(),"Two".into(),"Three".into()];c.give_blank_background();
+        c.population.count=3;c.population.wallet=300;c.names=vec!["One".into(),"Two".into(),"Three".into()];c.give_blank_background();
         c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;c.tuning.raid_min_size=2;
         for raw in 0..2 {c.locations.push(LocationDef {id:LocationId(raw),name:format!("Town {raw}"),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![(0,60)],monument:false});}
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,rarity:a2_content::ItemRarity::Common,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1, weapon_type: None});}

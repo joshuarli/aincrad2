@@ -275,11 +275,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         .filter(|(_, quote)| quote.unit_price > 0)
                         .filter_map(|(vendor, quote)| {
                             let owned = view.me.inventory.iter().filter(|entry| entry.item.is_none() && entry.kind == quote.kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
-                            // Routine income keeps the potion that empty-stock
-                            // maintenance would immediately repurchase. Urgent
-                            // inn funding can still sell it when recovery needs cash.
-                            let potion = u32::from(quote.kind == content.population.potion && content.items[quote.kind.index()].kind == ItemKind::Consumable);
-                            let surplus = owned.saturating_sub(reserved_material(view, content, quote.kind).max(potion));
+                            let surplus = owned.saturating_sub(reserved_material(view, content, quote.kind));
                             (surplus > 0).then_some((vendor, quote.kind, u16::try_from(surplus).expect("owned stack bounded")))
                         }).min_by_key(|(vendor, item, _)| (*item, *vendor))?;
                     BoundStep::Act(Act::Sell { vendor, item, qty: quantity })
@@ -294,7 +290,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                 VerbName::Buy => {
                     if content.runtime.goal_complete(goal.kind) == Condition::WeaponPlusAtLeast { return None; }
                     let wanted = match runtime.argument.unwrap_or(StepArgument::Page) {
-                        StepArgument::Page => ItemKind::Page, StepArgument::Potion => ItemKind::Consumable,
+                        StepArgument::Page => ItemKind::Page, StepArgument::Remedy => ItemKind::Consumable,
                         StepArgument::Material => ItemKind::Material, StepArgument::Weapon => ItemKind::Weapon, StepArgument::Armor => ItemKind::Armor,
                         unknown => panic!("unregistered purchase argument {unknown:?}"),
                     };
@@ -571,7 +567,7 @@ mod tests {
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
-        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
         assert_eq!(decide(&actor, &content).action, Action::Hunt { hours: 1 });
@@ -649,7 +645,6 @@ mod tests {
         content.tuning.hunt_fatigue = 26;
         content.tuning.emergency_fatigue = 1000;
         content.tuning.fatigue_penalty_at = 700;
-        content.population.potion = ItemKindId(1);
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         content.goals[0].name = "earn-col".into();
         content.goals[0].complete = "wallet-at-least".into();
@@ -665,7 +660,7 @@ mod tests {
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
-        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
         actor.me.fatigue = 673;
@@ -709,7 +704,7 @@ mod tests {
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
-        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
         actor.last_outcome.as_mut().unwrap().action = Action::Hunt { hours: 1 };
@@ -742,7 +737,7 @@ mod tests {
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
-        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
         actor.me.level += 1;
@@ -785,7 +780,7 @@ mod tests {
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
-        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
         actor.me.level = 4;
@@ -851,7 +846,7 @@ mod tests {
         actor.mind = review(&actor, &content);
         let initial = actor.mind.intention.clone().unwrap();
         actor.time.minute_of_day += 60;
-        actor.last_outcome = Some(ActionOutcome { action: Action::Hunt { hours: 1 }, minutes: 60, encounters_won: 1, damage_taken: 0, potions_used: 0, col: 1, xp: 1, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Hunt { hours: 1 }, minutes: 60, encounters_won: 1, damage_taken: 0, remedies_used: 0, col: 1, xp: 1, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         let renewed = actor.mind.intention.as_ref().unwrap();
         assert_eq!(renewed.started, initial.started);

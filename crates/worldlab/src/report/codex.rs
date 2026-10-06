@@ -25,7 +25,7 @@ use a2_battle_text::pack::{Standing,TermKind};
 use a2_content::runtime::{CurveName,Input,Predicate as Requirement,ScaleName,SkillName,TraitName};
 use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,StressCause,FIGHT_ATTRIBUTE_STEP};
 use a2_content::{ConsiderationArgument,ConsiderationDef,FearedDef,ItemKind,LocationKind,Purchase,TraitAbout,TraitDef,TraitFamily,LEVEL_COST};
-use a2_sim::state::{MAX_BELIEFS,MAX_STACK_KINDS,MIN_STACK_KINDS,STACK_KINDS};
+use a2_sim::state::MAX_BELIEFS;
 use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
 use super::{escape,proper_name,readable};
 
@@ -1043,7 +1043,10 @@ impl<'a> Ctx<'a> {
                 else {Vec::new()}),
             Stat::FamilyGain(id)=>(format!("How fast fighting with weapons of the {} type turns into proficiency with them.",content.weapon_types[id.index()].title.to_lowercase()),
                 match bridge {Some(bridge) if self.saved.world.links.family_types.contains(&Some(id))=>vec![format!("practice in a fight: each action resolved with such a weapon teaches {} of what is left to learn of its family, times this stat",percent(i64::from(bridge.use_gain)))],_=>Vec::new()}),
-            Stat::Carry=>("How much a person can carry.".into(),vec![format!("carrying: each point is {} more kinds of thing in the pack than the ordinary {STACK_KINDS}, never fewer than {MIN_STACK_KINDS} nor more than {MAX_STACK_KINDS}",tuning.carry_kinds_per_point)]),
+            Stat::Carry=>("How much a person can carry.".into(),{
+                let (rules,places)=(&content.apothecary,&content.household.places);
+                if rules.pack_places==0 {Vec::new()} else {vec![format!("the pack: each point is {} more places than the ordinary {}, and a pack never has fewer than one; a place holds one spare thing of its own, {} of a stack, {} of one kind and grade of remedy or field tool, {} units of one stock of bulk, or {} made parts; a full pack takes nothing more up",rules.pack_per_carry,rules.pack_places,places.stack,places.remedy,places.stock,places.parts)]}
+            }),
             Stat::BeliefCapacity=>("How many beliefs a person can hold.".into(),vec![format!("remembering: each point is {} more beliefs than the ordinary {}, never more than {MAX_BELIEFS}",tuning.belief_capacity_step,tuning.belief_limit)]),
             Stat::Haggle=>("How well a person bargains with a vendor.".into(),vec![format!("vendors: each point takes {} off what a vendor charges them and adds as much to what it pays them",share(tuning.haggle_step))]),
             Stat::Reach(id)=>(format!("How far proficiency at {} reaches in what it can find or make.",named(id)),if is(id,SkillName::Searching) {vec!["exploring: proficiency, from 0 to 1000, is multiplied by this stat (to 1000 at most) before a hidden way is looked for. The chance of finding one is 100%, more by a tenth of a percent for each point of that and less by as much for each point of the hidden place's difficulty".to_owned()]} else {Vec::new()}),
@@ -1254,6 +1257,7 @@ impl<'a> Ctx<'a> {
                 Tuned::Accuracy=>format!("{:+} accuracy",tune.amount),Tuned::Guard=>format!("{:+} guard",tune.amount),Tuned::Evasion=>format!("{:+} evasion",tune.amount),
                 Tuned::Power=>format!("{} of the weapon's power",signed_percent(i64::from(tune.amount))),Tuned::Toll=>format!("{} to what a guard held with it costs",signed_percent(i64::from(tune.amount))),
                 Tuned::Startup=>format!("{} to the time it takes to begin",signed_percent(i64::from(tune.amount))),
+                Tuned::Care=>format!("{} to what it restores and to how long what it puts on lasts",signed_percent(i64::from(tune.amount))),
             };
             match groups.iter_mut().find(|(first,_)|first.tag==tune.tag&&first.when==tune.when&&first.per_level==tune.per_level) {Some((_,amounts))=>amounts.push(amount),None=>groups.push((tune,vec![amount]))}
         }

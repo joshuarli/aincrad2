@@ -10,8 +10,9 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary"];
 mod leisure;
+mod apothecary;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -64,7 +65,7 @@ const FEAST_DAY:&[Field]=&[req("title",T),req("day-of-year",W),req("describe",T)
 const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("needs",TW),opt("reward-book",T),opt("reward-ingredient",T),opt("reward-key",T),opt("reward-col",W)];
 // A town's price for a unit of each stock, and the numbers bulk, keys, books and chests run on.
 const STOCK_MARKET:&[Field]=&[many("price",TW)];
-const MATERIALS_RULES:&[Field]=&[req("carry-base",W),req("carry-per-point",W),req("stock-spread",W),req("stock-swing",W),many("game-grade",W),req("third-slot-level",W),req("chest-notice",W),
+const MATERIALS_RULES:&[Field]=&[req("stock-spread",W),req("stock-swing",W),many("game-grade",W),req("third-slot-level",W),req("chest-notice",W),
     req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("order-offer",W),req("book-resale",W),req("purchase-share",W),req("hunt-hours",W),req("leaning",W),req("errand-grade",W)];
 const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-per-grade",W),req("practice-gain",W),req("age-days",W),req("age-cap",W),req("work-out-margin",W),req("work-out-minutes",W),
     req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
@@ -76,7 +77,7 @@ const ANGLING:&[Field]=&[req("skill-gain",W),req("empty-at-novice",W),req("empty
 
 const HOUSEHOLD:&[Field]=&[many("bed",T).with(&[("comfort",Is::Whole,true),("price",Is::Whole,true),("rest",Is::Whole,true),("leaves",Is::Text,false)]),
     many("tenure",T).with(&[("comfort-cap",Is::Whole,true),("dues",Is::Text,true),("entry",Is::Text,true),("places",Is::Whole,true)]),
-    req("places",&[]).with(&[("stack",Is::Whole,true),("stock",Is::Whole,true),("parts",Is::Whole,true)]),many("storing",T).with(&[("places",Is::Whole,true),("per-grade",Is::Whole,true)]),many("keeps",T).with(&[("places",Is::Whole,true)]),
+    req("places",&[]).with(&[("stack",Is::Whole,true),("stock",Is::Whole,true),("parts",Is::Whole,true),("remedy",Is::Whole,false)]),many("storing",T).with(&[("places",Is::Whole,true),("per-grade",Is::Whole,true)]),many("keeps",T).with(&[("places",Is::Whole,true)]),
     req("comfort-need",W),req("badly-short",W),req("night-minutes",W),req("slept-well",T),req("slept-badly",T),req("evict-after",W),req("estate-markdown",W),req("estate-days",W),req("station-shift",W),req("warm",T),
     many("grate",T).with(&[("by-trait",Is::Text,false),("by-habit",Is::Text,false),("at",Is::Whole,false),("on-trait",Is::Text,false),("on-without-habit",Is::Text,false)]),
     req("census-day",W),req("reserve-weeks",W),req("room-nights",W),req("bedtime-fatigue",W),req("leave-after-nights",W),req("heir-affinity",W)];
@@ -86,7 +87,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
-        other=>return leisure::shape(other),
+        other=>return leisure::shape(other).or_else(||apothecary::shape(other)),
     })
 }
 
@@ -288,7 +289,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             let game_grades:[u16;5]=grades.try_into().map_err(|_|source.error("game-grade is written five times, once for each grade"))?;
             if game_grades.iter().map(|share|u32::from(*share)).sum::<u32>()!=1000 {return Err(source.error("its game-grade shares add to 1000"));}
             let permille=|field:&str|->Result<u16> {let found:u16=d.whole(field)?;if found>1000 {return Err(source.error(format!("{field} must be 0..1000")));}Ok(found)};
-            pack.materials_rules=MaterialsDef {carry_base:d.whole("carry-base")?,carry_per_point:d.whole("carry-per-point")?,stock_spread:permille("stock-spread")?,stock_swing:permille("stock-swing")?,game_grades,
+            pack.materials_rules=MaterialsDef {stock_spread:permille("stock-spread")?,stock_swing:permille("stock-swing")?,game_grades,
                 third_slot_level:d.whole("third-slot-level")?,chest_notice:permille("chest-notice")?,lesson_minutes:d.whole("lesson-minutes")?,lesson_fee:d.whole("lesson-fee")?,loan_minutes:d.whole("loan-minutes")?,
                 order_days:d.whole("order-days")?,order_markup:d.whole("order-markup")?,order_offer:d.whole("order-offer")?,book_resale:permille("book-resale")?,purchase_share:permille("purchase-share")?,hunt_hours:d.whole("hunt-hours")?,leaning:permille("leaning")?,
                 errand_grade:{let grade:u8=d.whole("errand-grade")?;if !(1..=5).contains(&grade) {return Err(source.error("errand-grade must be 1..5"));}grade}};
@@ -305,7 +306,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             let tenures=d.all("tenure").map(|node|Ok(TenureDef {rung:d.listed("dwelling rung",value(node,0),DwellingRung::parse)?,comfort_cap:d.need(node,"comfort-cap")?,
                 dues:d.listed("dues",word(node,"dues").expect(CHECKED),Dues::parse)?,entry:d.listed("entry",word(node,"entry").expect(CHECKED),Entry::parse)?,places:d.need(node,"places")?})).collect::<Result<Vec<_>>>()?;
             let measure=d.one("places").expect(CHECKED);
-            let places=PlacesDef {stack:d.need(measure,"stack")?,stock:d.need(measure,"stock")?,parts:d.need(measure,"parts")?};
+            let places=PlacesDef {stack:d.need(measure,"stack")?,stock:d.need(measure,"stock")?,parts:d.need(measure,"parts")?,remedy:d.prop(measure,"remedy")?.unwrap_or(0)};
             if places.stack==0 || places.stock==0 || places.parts==0 {return Err(source.error("a place holds at least one of anything"));}
             let storing=d.all("storing").map(|node|Ok(StoringDef {kind:d.listed("furnishing kind",value(node,0),FurnishingKind::parse)?,places:d.need(node,"places")?,per_grade:d.need(node,"per-grade")?})).collect::<Result<Vec<_>>>()?;
             let keeps=d.all("keeps").map(|node|{
@@ -349,6 +350,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 npc_tier:d.opt_text("npc-tier").map(|tier|d.listed("item rarity",&tier,ItemRarity::parse)).transpose()?,maker_discount:d.whole("maker-discount")?,stock_pieces:d.whole("stock-pieces")?,collect_urgency:d.whole("collect-urgency")?,cook_urgency:d.whole("cook-urgency")?,stations};
         }
         category if leisure::KEYED.contains(&category)=>leisure::compile(&d,&name,pack)?,
+        category if apothecary::KEYED.contains(&category)=>apothecary::compile(&d,&name,pack)?,
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())
@@ -383,7 +385,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         let own=pack.items.iter().find(|def|def.name==name);
         let fits=|kinds:&[ItemKind]|own.is_some_and(|def|kinds.contains(&def.kind));
         let kinds:&[ItemKind]=match source.category() {
-            "material"=>&[ItemKind::Material],"key"=>&[ItemKind::Key],"ingredient"|"fish"=>&[ItemKind::Ingredient],"dish"=>&[ItemKind::Food],"tool"=>&[ItemKind::Tool],"furnishing"=>&[ItemKind::Furnishing],"book"=>&[ItemKind::Book],
+            "material"=>&[ItemKind::Material],"remedy"=>&[ItemKind::Consumable],"key"=>&[ItemKind::Key],"ingredient"|"fish"=>&[ItemKind::Ingredient],"dish"=>&[ItemKind::Food],"tool"=>&[ItemKind::Tool],"furnishing"=>&[ItemKind::Furnishing],"book"=>&[ItemKind::Book],
             // A draught heals as a consumable does, so the consumable that is one may say so.
             "drink" if own.is_some_and(|def|pack.drinks.iter().any(|drink|drink.item==def.id && drink.kind==DrinkKind::Draught))=>&[ItemKind::Drink,ItemKind::Consumable],
             "drink"=>&[ItemKind::Drink],
@@ -443,6 +445,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             _=>{}
         }
     }
+    apothecary::validate(pack)?;
     leisure::validate(nodes,pack)
 }
 

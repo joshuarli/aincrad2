@@ -1,0 +1,232 @@
+// How everything on the apothecary's shelf is made, and the book that teaches most of
+// it. Mixing for what is brewed and compounded, the other crafts for what holds it.
+
+world {
+    recipe "steeped-draught" {
+        craft "mixing"
+        station "still"
+        tier "common"
+        makes "Steeped Draught" qty=2
+        difficulty 140
+        minutes 60
+        ingredient-of "greens" 3
+        ingredient "Wild Honey" 1
+        in-book "The Stillroom Book"
+    }
+
+    recipe "linen-bandage" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Linen Bandage" qty=3
+        difficulty 60
+        minutes 30
+        fuel "fibre" 2
+        in-book "The Field Kit"
+    }
+
+    recipe "antidote" {
+        craft "mixing"
+        station "still"
+        tier "common"
+        makes "Antidote" qty=2
+        difficulty 120
+        minutes 45
+        ingredient-of "mushroom" 2
+        ingredient "Vinegar" 1
+        in-book "The Stillroom Book"
+    }
+
+    recipe "quickening-tonic" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Quickening Tonic" qty=2
+        difficulty 220
+        minutes 60
+        ingredient "Coffee Beans" 2
+        ingredient "Sugar" 1
+        ingredient-of "greens" 1
+        in-book "The Stillroom Book"
+    }
+
+    recipe "nerve-draught" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Nerve Draught" qty=2
+        difficulty 200
+        minutes 60
+        ingredient "Tea Leaf" 2
+        ingredient "Wild Honey" 1
+        in-book "The Stillroom Book"
+    }
+
+    // Made over any fire: it needs no still.
+    recipe "healing-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Healing Salve" qty=2
+        difficulty 100
+        minutes 45
+        ingredient "Butter" 1
+        ingredient-of "greens" 2
+        in-book "The Stillroom Book"
+    }
+
+    recipe "bone-knit-poultice" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Bone-Knit Poultice" qty=1
+        difficulty 240
+        minutes 60
+        ingredient-of "greens" 3
+        ingredient "Flour" 1
+        fuel "fibre" 2
+        in-book "The Stillroom Book"
+    }
+
+    recipe "sleeping-draught" {
+        craft "mixing"
+        station "still"
+        tier "common"
+        makes "Sleeping Draught" qty=2
+        difficulty 160
+        minutes 45
+        ingredient "Hops" 2
+        ingredient "Wild Honey" 1
+        in-book "The Stillroom Book"
+    }
+
+    recipe "amber-cordial" {
+        craft "mixing"
+        station "still"
+        tier "rare"
+        makes "Amber Cordial" qty=3
+        difficulty 360
+        minutes 90
+        key "Hollow Amber" 1
+        ingredient-of "greens" 4
+        ingredient "Wild Honey" 1
+        in-book "The Stillroom Book"
+    }
+
+    recipe "ovule-cordial" {
+        craft "mixing"
+        station "still"
+        tier "rare"
+        makes "Ovule Cordial" qty=3
+        difficulty 340
+        minutes 90
+        key "Nepent Ovule" 1
+        ingredient-of "greens" 3
+        in-book "The Stillroom Book"
+    }
+
+    item "The Stillroom Book" {
+        rarity "uncommon"
+        kind "book"
+        buy-price 180
+        sell-price 45
+    }
+
+    book "The Stillroom Book" {
+        craft "mixing"
+        describe "An apothecary's working book, kept by several hands over what must have been years: what to steep and what to boil, what ends a poison and what only tastes as if it should, and three receipts at the back that each begin with something no shop sells."
+        teaches "steeped-draught"
+        teaches "healing-salve"
+        teaches "antidote"
+        teaches "quickening-tonic"
+        teaches "nerve-draught"
+        teaches "bone-knit-poultice"
+        teaches "sleeping-draught"
+        teaches "smoke-pot"
+        teaches "venom-phial"
+        teaches "amber-cordial"
+        teaches "ovule-cordial"
+        teaches "queens-venom"
+        min-proficiency 0
+        from how="shop" id="horunka-potions"
+        price 180
+    }
+
+    recipe "smoke-pot" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Smoke Pot" qty=2
+        difficulty 180
+        minutes 45
+        part "pot" 1
+        fuel "wood" 2
+        ingredient-of "greens" 2
+        in-book "The Stillroom Book"
+    }
+
+    recipe "weighted-net" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Weighted Net" qty=1
+        difficulty 200
+        minutes 90
+        fuel "fibre" 6
+        fuel "metal" 2
+        in-book "The Field Kit"
+    }
+
+    recipe "fire-flask" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Fire Flask" qty=2
+        difficulty 220
+        minutes 60
+        part "fittings" 1
+        ingredient "Cooking Oil" 2
+        in-book "The Field Kit"
+    }
+
+    recipe "venom-phial" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Venom Phial" qty=2
+        difficulty 260
+        minutes 60
+        ingredient "Wasp Grubs" 2
+        ingredient "Vinegar" 1
+        in-book "The Stillroom Book"
+    }
+
+    recipe "queens-venom" {
+        craft "mixing"
+        station "still"
+        tier "rare"
+        makes "Queen's Venom" qty=2
+        difficulty 380
+        minutes 90
+        key "Queen's Sting" 1
+        ingredient "Vinegar" 1
+        in-book "The Stillroom Book"
+    }
+
+    item "The Field Kit" {
+        rarity "uncommon"
+        kind "book"
+        buy-price 120
+        sell-price 30
+    }
+
+    book "The Field Kit" {
+        describe "A hunter's pamphlet, stitched not bound, on the things that are neither weapon nor medicine: how to roll linen that will stay rolled, weight a net so it opens when thrown, and seat a wick in a flask so the flask is not what goes off."
+        teaches "linen-bandage"
+        teaches "weighted-net"
+        teaches "fire-flask"
+        min-proficiency 0
+        from how="shop" id="tolbana-general"
+        price 120
+    }
+}

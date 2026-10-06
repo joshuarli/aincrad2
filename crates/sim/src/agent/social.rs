@@ -629,7 +629,7 @@ mod tests {
             actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: (actor.me.id), recipient: partner, proposal, state, obligations: vec![], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
         }
         actor.time.minute_of_day += 60;
-        actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 60 }, minutes: 60, encounters_won: 0, xp: 0, damage_taken: 0, potions_used: 0, col: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 60 }, minutes: 60, encounters_won: 0, xp: 0, damage_taken: 0, remedies_used: 0, col: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert!(matches!(actor.mind.intention.as_ref().unwrap().steps[usize::from(actor.mind.intention.as_ref().unwrap().step)], BoundStep::Attend { commitment: CommitmentId(1) }));
         assert!(matches!(decide(&actor, &content).action, Action::Wait { .. }));
@@ -657,7 +657,7 @@ mod tests {
         assert_eq!(waiting.action, Action::Wait { minutes: 80 });
         assert!(!waiting.acts.iter().any(|act| matches!(act, Act::SetPolicy { .. })));
         actor.time.minute_of_day = 540;
-        actor.last_outcome = Some(ActionOutcome { action: waiting.action, minutes: 80, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: waiting.action, minutes: 80, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
         assert_eq!(actor.mind.goals[0].failures, 0);
@@ -763,7 +763,6 @@ mod tests {
     fn a_pending_commission_return_preserves_payment_before_replacement_shopping() {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
-        content.population.potion = ItemKindId(1);
         content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5, weapon_type: None });
         let mut actor = view();
         actor.me.col = 100;
@@ -807,7 +806,7 @@ mod tests {
         actor.time.minute_of_day += 30;
         actor.me.location = LocationId(2);
         actor.here.location = actor.me.location;
-        actor.last_outcome = Some(ActionOutcome { action: travel.action, minutes: 30, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: travel.action, minutes: 30, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::FightBoss);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
@@ -872,7 +871,7 @@ mod tests {
             intention.steps = [BoundStep::Attend { commitment: CommitmentId(7) }, BoundStep::Action(Action::Travel { to: LocationId(2) }), BoundStep::Action(Action::FightBoss)].into();
             intention.step = 0;
             actor.time.minute_of_day += 120;
-            actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 120 }, minutes: 120, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+            actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 120 }, minutes: 120, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
             let (mind, cause) = review_with_cause(&actor, &content);
             assert_eq!(cause, ReviewCause::Failure);
             assert_eq!(mind.goals[0].failures, 1);
@@ -967,7 +966,7 @@ mod tests {
         actor.commitments.push(CommitmentStatus { id: CommitmentId(7), proposer: organizer, recipient: organizer, proposal: Proposal::RaidSignup { boss }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: organizer, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(announced_window.clone()), location: Some(at) });
         actor.time.minute_of_day += 120;
-        actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 120 }, minutes: 120, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes: 120 }, minutes: 120, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 240 });
         assert!(matches!(actor.mind.intention.as_ref().unwrap().steps[1], BoundStep::Attend { commitment: CommitmentId(7) }));

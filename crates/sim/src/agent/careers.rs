@@ -46,7 +46,9 @@ pub(super) fn target(view: &Deliberation, content: &Content, goal: GoalKindId) -
         Condition::KnownLocationsAtLeast => known_locations(view, content) + 1,
         Condition::OwnsTargetItem => view.me.quests.iter().chain(&view.here.quest_givers).filter(|quest| !quest.completed)
             .filter(|quest| !view.me.inventory.iter().any(|entry| entry.kind == quest.reward && entry.qty > 0) && wants_reward(view, content, quest.reward))
-            .min_by_key(|quest| quest.quest).map_or(i32::from(content.population.potion.0), |quest| i32::from(quest.reward.0)),
+            .min_by_key(|quest| quest.quest).map(|quest| i32::from(quest.reward.0))
+            // With no reward worth going after, what they want is whatever their belt is short of.
+            .or_else(|| super::life::wanted_remedy(view, content).map(|kind| i32::from(kind.0))).unwrap_or(-1),
         Condition::BossDefeated | Condition::Ongoing => 0,
         unknown => panic!("unregistered goal condition {unknown:?}"),
     }
@@ -54,7 +56,7 @@ pub(super) fn target(view: &Deliberation, content: &Content, goal: GoalKindId) -
 
 pub(crate) fn goal_completed(view: &Deliberation, content: &Content, goal: &GoalStatus) -> bool {
     match content.runtime.goal_complete(goal.kind) {
-        Condition::OwnsTargetItem => u16::try_from(goal.target).ok().is_some_and(|kind| view.me.inventory.iter().any(|entry| entry.kind == ItemKindId(kind) && entry.qty > 0)),
+        Condition::OwnsTargetItem => u16::try_from(goal.target).ok().is_some_and(|kind| view.me.inventory.iter().any(|entry| entry.kind == ItemKindId(kind) && entry.qty > 0) || view.me.larder.pantry.iter().any(|held| held.kind == ItemKindId(kind))),
         Condition::LevelAtLeast => i32::from(view.me.level) >= goal.target,
         Condition::WeaponPlusAtLeast => view.me.weapon.as_ref().is_some_and(|w| i32::from(w.plus) >= goal.target),
         Condition::WalletAtLeast => i64::from(view.me.col) >= i64::from(goal.target),

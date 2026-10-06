@@ -14,8 +14,7 @@ pub struct StockMarketDef { pub location:LocationId, pub prices:[u16;5] }
 /// The numbers bulk, keys, books and chests run on. All zero in a pack that has none of
 /// them.
 ///
-/// `carry_base` units of bulk are what anyone carries, and `carry_per_point` more or
-/// fewer for each point of carry. A shop pays `1000 - stock_spread` permille of what it
+/// A shop pays `1000 - stock_spread` permille of what it
 /// charges for a unit, and its price moves by up to `stock_swing` permille either way
 /// from week to week. `game_grades` are the shares, in permille, by which an ingredient
 /// that falls from a creature is of each grade from 1 to 5. `third_slot_level` is the
@@ -33,7 +32,7 @@ pub struct StockMarketDef { pub location:LocationId, pub prices:[u16;5] }
 /// grade of what an errand pays for the pantry.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct MaterialsDef {
-    pub carry_base:u16, pub carry_per_point:u16, pub stock_spread:u16, pub stock_swing:u16, pub game_grades:[u16;5],
+    pub stock_spread:u16, pub stock_swing:u16, pub game_grades:[u16;5],
     pub third_slot_level:u8, pub chest_notice:u16, pub lesson_minutes:u16, pub lesson_fee:u16, pub loan_minutes:u16,
     pub order_days:u8, pub order_markup:u16, pub order_offer:u16, pub book_resale:u16, pub purchase_share:u16, pub hunt_hours:u8, pub leaning:u16, pub errand_grade:u8,
 }

@@ -502,7 +502,7 @@ mod table_tests {
         // The potion on the same shelf is bought as it always was.
         world.players[0].body.location=LocationId(0);
         act(&mut world,P,Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1}).unwrap();
-        assert_eq!((world.players[0].inventory[&ItemKindId(1)],told(&world,"buy").len()),(3,1));
+        assert_eq!((world.players[0].larder.pantry.iter().find(|held|held.kind==ItemKindId(1)).map(|held|(held.grade,held.qty)),told(&world,"buy").len()),(Some((a2_content::making::PLAIN,1)),1),"plain, as a shop's are");
         world.validate_invariants().unwrap();
         // A snapshot keeps all of it.
         let restored=World::restore(&world.content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();

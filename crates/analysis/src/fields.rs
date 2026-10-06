@@ -98,7 +98,8 @@ impl<'a> Read<'a> {
             if recipes.is_empty() {return None;}
             // Where the simulation keeps a tally of the craft's work, by grade.
             let kept=CRAFTS.iter().position(|name|content.runtime.skill(*name)==Some(skill.id));
-            let scale=if recipes.iter().any(|recipe|matches!(content.output(recipe),Some(Output::Graded(_)))) {ScaleName::FareGrade} else {ScaleName::GearGrade};
+            // A craft is worded by what most of its recipes make: a smith who can also make a net is still judged as gear is.
+            let scale=if recipes.iter().filter(|recipe|matches!(content.output(recipe),Some(Output::Graded(_)))).count()*2>recipes.len() {ScaleName::FareGrade} else {ScaleName::GearGrade};
             let draughts=content.drinks.iter().any(|drink|drink.kind==DrinkKind::Draught&&craft_of.get(&drink.item)==Some(&skill.id));
             // Pieces that carry their maker's name: by grade, and those of a kind no shop sells.
             let (mut pieces,mut rare)=(vec![[0u64;5];world.players.len()],vec![0u64;world.players.len()]);
@@ -125,7 +126,7 @@ impl<'a> Read<'a> {
                     figures.push(format!("best {}{}",if word.is_empty() {format!("grade {}",best+1)} else {word.to_owned()},if made[best]>1 {format!(" ×{}",made[best])} else {String::new()}).into());
                 }
                 if rare[at]>0 {figures.push(counted(rare[at],"rare piece","rare pieces"));}
-                if draughts&&player.making.works.draughts_made>0 {figures.push(counted(u64::from(player.making.works.draughts_made),"draught","draughts"));}
+                if draughts&&player.apothecary.shelf.made>0 {figures.push(counted(u64::from(player.apothecary.shelf.made),"remedy","remedies"));}
                 if batches>0 {figures.push(counted(batches,"batch laid down","batches laid down"));}
                 if !tempers.is_empty() {figures.push(format!("{} tempered{}",counted(tempers.len() as u64,"weapon","weapons").text,if for_others>0 {format!(", {for_others} for others")} else {String::new()}).into());}
                 if orders>0 {figures.push(counted(orders,"order filled","orders filled"));}
