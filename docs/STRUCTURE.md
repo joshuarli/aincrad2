@@ -33,7 +33,7 @@ aincrad2/
 ├── Cargo.toml              workspace: members, [workspace.dependencies], [workspace.lints]
 ├── Cargo.lock              committed
 ├── rust-toolchain.toml     pinned Rust (a nightly)
-├── clippy.toml             determinism guards (no HashMap/HashSet/Instant/SystemTime/thread::spawn)
+├── clippy.toml             what clippy refuses when someone runs it; no gate runs it
 ├── .gitattributes          LF everywhere (content fingerprints must not depend on checkout)
 ├── .cargo/config.toml      `cargo xtask` alias
 ├── Makefile                developer porcelain (`make help`)
@@ -108,7 +108,7 @@ test fails if the engine's sources ever name a kind of controller.
 
 | Rule | Why |
 |---|---|
-| `base`, `content`, `protocol`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`clippy::float_arithmetic` + `make lint-floats` token ban); workspace clippy bans hash-ordered collections, `Instant`, `SystemTime` and `thread::spawn`; overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
+| `base`, `content`, `protocol`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats` token ban) and none of `HashMap`, `HashSet`, `Instant`, `SystemTime`, `std::time`, `thread_rng`, `SmallRng` or `thread::spawn` (`make lint-banned` token ban); overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
 | Normal `sim` may depend only on `base`, `content`, `protocol`, `battle`, `serde`, `postcard`, `blake3`; the default-off `allocation-audit` feature adds the isolated counter crate; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | Nothing below `sim` in the graph depends on `sim` | the contract and foundation crates stay light and stable |
 | The names content may reference (`a2_content::registry`) live in `content`, not `sim` | Cardinal validates a pack without simulation code; `sim` implements the same list. Cardinal uses `sim` only in tests |

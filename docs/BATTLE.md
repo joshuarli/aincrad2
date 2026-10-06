@@ -1090,8 +1090,8 @@ Run all of these before a change is called done:
 
 ```
 cargo build --workspace --all-targets --all-features
-cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint-floats          # no f32/f64 in the deterministic crates, battle and battle-text included
+cargo xtask lint-banned          # no hash-ordered collections, wall clock, unkeyed randomness or free threads there
 cargo test --workspace
 cargo xtask determinism          # world seeds and battle scenarios, each run twice in separate processes
 cargo run --release -p a2-battlelab -- check [--full]

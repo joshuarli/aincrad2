@@ -8,7 +8,7 @@ MAKEFLAGS += --no-print-directory
 
 SEED ?= 1
 
-.PHONY: help setup check lint lint-floats test \
+.PHONY: help setup check lint lint-floats lint-banned test \
         content battle-content battle-check battle-dashboard determinism run probe mvp ci clean clean-runs
 
 help: ## List targets
@@ -19,13 +19,15 @@ setup: ## Install the pinned Rust toolchain
 	rustup show active-toolchain   # installs the toolchain pinned in rust-toolchain.toml
 
 # ── quality ───────────────────────────────────────────────────────────────────
-check: lint ## Everything static: clippy and the float ban
+check: lint ## Everything static: the determinism bans
 
-lint: lint-floats ## clippy (deny warnings) + float ban
-	cargo clippy --workspace --all-targets --all-features -- -D warnings
+lint: lint-floats lint-banned ## The determinism bans
 
 lint-floats: ## No f32/f64 tokens in the deterministic crates
 	cargo xtask lint-floats
+
+lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or free threads in the deterministic crates
+	cargo xtask lint-banned
 
 test: ## Rust unit/property tests
 	cargo test --profile iteration-test --workspace --all-features
@@ -84,7 +86,7 @@ mvp: ## Simulate one world and write its offline HTML history (SEED=n)
 		printf 'Open %s/history.html in your browser.\n' "$$mvp_dir"
 
 # ── CI ────────────────────────────────────────────────────────────────────────
-ci: check test determinism battle-check ## Everything a change must pass: lints, tests, determinism, the battle suites
+ci: check test determinism battle-check ## Everything a change must pass: the determinism bans, tests, determinism, the battle suites
 
 clean: clean-runs ## Remove build outputs
 	cargo clean

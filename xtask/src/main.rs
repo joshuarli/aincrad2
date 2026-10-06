@@ -1,7 +1,9 @@
 //! `cargo xtask <command>` — the logic behind the Makefile's porcelain.
 //!
-//! - `lint-floats`: no `f32`/`f64` tokens in the deterministic crates (clippy's
-//!   `float_arithmetic` only catches arithmetic, not types or casts).
+//! - `lint-floats`: no `f32`/`f64` tokens in the deterministic crates.
+//! - `lint-banned`: none of the names that make a run depend on the process it
+//!   runs in (hash-ordered collections, the wall clock, unkeyed randomness, free
+//!   threads) in the deterministic crates.
 //! - `determinism`: each determinism seed, and each battle scenario marked for
 //!   it, runs twice in separate processes and must print identical hashes.
 //!   Hashes are printed for information only; nothing is stored, so a failure
@@ -20,7 +22,8 @@ fn main() -> ExitCode {
     let result = match args.first().map(String::as_str) {
         Some("determinism") if args.len() == 1 => determinism(),
         Some("lint-floats") => lint_floats(),
-        _ => Err("usage: cargo xtask <lint-floats | determinism>".into()),
+        Some("lint-banned") => lint_banned(),
+        _ => Err("usage: cargo xtask <lint-floats | lint-banned | determinism>".into()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -38,8 +41,9 @@ fn root() -> PathBuf {
         .to_path_buf()
 }
 
-// ── lint-floats ───────────────────────────────────────────────────────────────
+// ── lint-floats, lint-banned ──────────────────────────────────────────────────
 
+/// The crates a run's result is computed in.
 const NO_FLOAT_CRATES: &[&str] = &[
     "crates/base",
     "crates/content",
@@ -51,6 +55,52 @@ const NO_FLOAT_CRATES: &[&str] = &[
 ];
 
 fn lint_floats() -> Result<(), String> {
+    let hits = lines_where(has_float_token)?;
+    if hits.is_empty() {
+        println!("no floats in deterministic crates");
+        Ok(())
+    } else {
+        Err(format!(
+            "floats are banned in deterministic crates:\n{}",
+            hits.join("\n")
+        ))
+    }
+}
+
+/// Names whose use makes a result depend on the process that computed it. Nothing else
+/// checks for them, so this list is the whole of the ban.
+const BANNED_NAMES: &[&str] = &["HashMap", "HashSet", "Instant", "SystemTime", "thread_rng", "SmallRng"];
+const BANNED_PATHS: &[&str] = &["std::time", "thread::spawn"];
+
+fn lint_banned() -> Result<(), String> {
+    let hits = lines_where(has_banned_name)?;
+    if hits.is_empty() {
+        println!("no hash-ordered collections, wall clock, unkeyed randomness or free threads in deterministic crates");
+        Ok(())
+    } else {
+        Err(format!(
+            "banned in deterministic crates (use BTreeMap or a Vec by id, simulation time, a keyed stream, bounded workers):\n{}",
+            hits.join("\n")
+        ))
+    }
+}
+
+fn has_banned_name(code: &str) -> bool {
+    let b = code.as_bytes();
+    let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+    BANNED_PATHS.iter().any(|path| code.contains(path))
+        || BANNED_NAMES.iter().any(|name| {
+            code.match_indices(name).any(|(i, _)| {
+                let before = i == 0 || !ident(b[i - 1]);
+                let after = i + name.len() >= b.len() || !ident(b[i + name.len()]);
+                before && after
+            })
+        })
+}
+
+/// Every line of the deterministic crates' sources whose code, comments aside, `banned`
+/// holds of, as `path:line: text`.
+fn lines_where(banned: fn(&str) -> bool) -> Result<Vec<String>, String> {
     let root = root();
     let mut hits = Vec::new();
     for krate in NO_FLOAT_CRATES {
@@ -64,7 +114,7 @@ fn lint_floats() -> Result<(), String> {
                     let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
                     for (n, line) in text.lines().enumerate() {
                         let code = line.split("//").next().unwrap_or("");
-                        if has_float_token(code) {
+                        if banned(code) {
                             let rel = path.strip_prefix(&root).unwrap_or(&path).display();
                             hits.push(format!("{rel}:{}: {}", n + 1, line.trim()));
                         }
@@ -73,15 +123,7 @@ fn lint_floats() -> Result<(), String> {
             }
         }
     }
-    if hits.is_empty() {
-        println!("no floats in deterministic crates");
-        Ok(())
-    } else {
-        Err(format!(
-            "floats are banned in deterministic crates:\n{}",
-            hits.join("\n")
-        ))
-    }
+    Ok(hits)
 }
 
 fn has_float_token(code: &str) -> bool {

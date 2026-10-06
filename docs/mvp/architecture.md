@@ -277,7 +277,7 @@ in to for `dry-days-to-clear` days is dropped; otherwise one at or above
 
 - Entity tables: `Vec<T>` indexed by ID. IDs are never reused.
 - Small per-entity sets: bounded sorted `Vec`; sparse maps: `BTreeMap`.
-- `HashMap`/`HashSet` are banned workspace-wide (clippy `disallowed-types`).
+- `HashMap`/`HashSet` are banned in the deterministic crates (`make lint-banned`).
 - Any iteration over a set of players that can affect results iterates in
   ascending `PlayerId`.
 
@@ -307,8 +307,8 @@ All are `#[repr(transparent)]` newtypes with `Ord`, no arithmetic.
 
 ## 5. Numbers
 
-No floats in the deterministic crates (`#![deny(clippy::float_arithmetic)]` and
-`make lint-floats`, which bans the tokens `f32` and `f64` outright).
+No floats in the deterministic crates (`make lint-floats` bans the tokens `f32` and
+`f64` outright).
 
 | Type | Repr | Range / meaning |
 |---|---|---|

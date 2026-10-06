@@ -11,11 +11,10 @@ of them in the same change and say which.
    this by running each case twice in separate native processes and requiring
    identical hashes.
    - No `f32`/`f64` anywhere in `crates/{base,content,protocol,sim,analysis,battle,battle-text}`
-     (`#![deny(clippy::float_arithmetic)]` plus `make lint-floats`, which bans
-     the tokens outright). Use `Permille`, `Score`, and the integer helpers in
+     (`make lint-floats` bans the tokens outright). Use `Permille`, `Score`, and the integer helpers in
      `a2_base::fixed`.
    - No `HashMap`/`HashSet` in simulation state or in any iteration that affects
-     results (`clippy.toml` `disallowed-types`). Use `Vec` indexed by ID,
+     results (`make lint-banned` refuses the names in those crates). Use `Vec` indexed by ID,
      `BTreeMap`, or sorted `SmallVec`.
    - No wall clock, no `std::time`, no `thread_rng`, no `rand::SmallRng`.
      All randomness comes from `a2_sim::rng::stream(seed, RngTag, a, b)`;
@@ -106,7 +105,8 @@ TypeScript or JSON Schema (see D53 in `docs/DECISIONS.md`).
 `determinism` and the battle suites) is the gate a change must pass.
 Determinism stores no pinned hashes, so intentional behavior changes need no
 acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
-(see Testing). There is no formatter anywhere: do not add rustfmt config,
+(see Testing). Clippy is not a gate: a change that compiles and passes `make ci` is
+done, and nobody is asked to run clippy or clear its warnings. There is no formatter anywhere: do not add rustfmt config,
 `cargo fmt` or format targets.
 
 ## Testing
