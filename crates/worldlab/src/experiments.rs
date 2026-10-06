@@ -289,8 +289,9 @@ mod tests {
     fn every_named_ablation_runs_with_invariants_and_preserves_battle_mirrors() {
         let (content,battle)=packs();
         for system in Subsystem::ALL {
-            let off=without(content,&[system]).unwrap();assert_ne!(off.fingerprint(),content.fingerprint());a2_cardinal::battle::check_bridge(&off,&battle.pack).unwrap();
+            let off=without(content,&[system]).unwrap();assert_ne!(off.fingerprint(),content.fingerprint());a2_cardinal::battle::check_bridge(&off,&battle.pack).unwrap();let story=compile_story(&options(),&off).unwrap();story.check_world(&off.fingerprint()).unwrap();
             let mut world=World::new_shared(off,Arc::clone(&battle.pack),1);world.run_until(SimTime(1440));world.validate_invariants().unwrap();
+            recognise(&story,&world).unwrap();
             match system {Subsystem::Eating=>assert!(world.content.fare.is_none()),Subsystem::Leisure=>assert!(world.observe(a2_base::ids::PlayerId(0)).here.life.leisure.pastimes.is_empty()),Subsystem::Medicine=>assert!(!world.content.medicine.on()),Subsystem::Shelf=>assert!(world.content.remedies.is_empty()),Subsystem::Styles=>assert!(world.content.styles.is_empty()),Subsystem::Cast=>assert!(world.players.iter().all(|player|!world.content.cast.iter().any(|member|member.handle==player.name)))}
         }
     }
