@@ -536,6 +536,9 @@ mod tests {
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;content.fighting.afraid=None;content.fare=None;
         // Stress brings on moods of its own, so here nothing does.
         content.leisure=a2_content::LeisureDef::default();
+        // And a remedy leaves one on whoever used it, so here none does.
+        for remedy in &mut content.remedies {remedy.condition=None;}
+        content.apothecary.draught_sick=None;
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);

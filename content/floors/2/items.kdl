@@ -55,9 +55,14 @@ world {
     item "Highland Draught" {
         rarity "common"
         kind "consumable"
-        heal 160
         buy-price 120
         sell-price 40
+    }
+
+    remedy "Highland Draught" {
+        kind "quick-draught"
+        heals 160
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

@@ -225,25 +225,32 @@ impl<'a> Goods<'a, '_> {
         close(out);
     }
 
-    /// A drink: the thing in the cup, what it is, and how it is made. A draught heals
-    /// as the world's healing consumables do, so it is one of them and has its
-    /// counterpart in a fight.
+    /// A drink: the thing in the cup, what it is, and how it is made. A draught that
+    /// heals is a quick draught of the apothecary's shelf: a consumable with a remedy
+    /// entry in place of a drink's, and its counterpart in a fight.
     fn drink(&mut self, card: &Drink, draft: &mut Draft) {
         let name = self.named(&[Kind::Drink], &card.id, &format!("drink {}", card.id));
         match card.heals {
             Some(heals) => {
                 if !self.life.exists(&card.id) { let _ = writeln!(draft.battle, "item {:?} ability=\"drink-draught\" mirrors-item={name:?}", card.id); }
-                self.item(&mut draft.world, Thing { id: &card.id, name: &name, rarity: &card.rarity, kind: "consumable", fields: &[("heal", heals)], price: card.price, sells: resale(card.price) });
+                self.item(&mut draft.world, Thing { id: &card.id, name: &name, rarity: &card.rarity, kind: "consumable", fields: &[], price: card.price, sells: resale(card.price) });
+                let out = &mut draft.world;
+                open(out, "remedy", &name);
+                word(out, "kind", "quick-draught");
+                number(out, "heals", heals);
+                word(out, "describe", &card.describe);
+                close(out);
             }
             None => self.item(&mut draft.world, Thing { id: &card.id, name: &name, rarity: &card.rarity, kind: "drink", fields: &[], price: card.price, sells: resale(card.price) }),
         }
         let out = &mut draft.world;
+        if card.heals.is_none() {
         open(out, "drink", &name);
         word(out, "kind", match card.kind { DrinkKind::Soft => "soft", DrinkKind::Stimulant => "stimulant", DrinkKind::Ale => "ale", DrinkKind::Cider => "cider", DrinkKind::Wine => "wine", DrinkKind::Mead => "mead", DrinkKind::Spirit => "spirit", DrinkKind::Draught => "draught" });
         number(out, "strength", card.strength);
-        if let Some(heals) = card.heals { number(out, "heals", heals); }
         word(out, "describe", &card.describe);
         close(out);
+        }
         open(out, "recipe", &card.id);
         word(out, "craft", "mixing");
         word(out, "station", match card.station { Brewing::Kitchen => "kitchen", Brewing::Still => "still", Brewing::Cellar => "cellar" });

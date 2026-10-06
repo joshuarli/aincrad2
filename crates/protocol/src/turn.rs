@@ -240,11 +240,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn consumable_use_names_a_stack_kind() {
-        let value = serde_json::json!({"use":{"kind":4}});
+    fn a_remedy_is_used_by_its_kind_and_grade_and_a_belt_is_named_place_by_place() {
+        let value = serde_json::json!({"use":{"kind":4,"grade":2,"on":null}});
         let act: Act = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(act, Act::Use { kind: ItemKindId(4), grade: 2, on: None });
         assert_eq!(serde_json::to_value(act).unwrap(), value);
         assert!(serde_json::from_value::<Act>(serde_json::json!({"use":{"item":4}})).is_err());
+        assert!(serde_json::from_value::<Act>(serde_json::json!({"use":{"kind":4}})).is_err(), "a remedy has a grade");
+        let hung = serde_json::json!({"belt":{"places":[{"kind":4,"grade":2},{"kind":7,"grade":3}]}});
+        let act: Act = serde_json::from_value(hung.clone()).unwrap();
+        assert_eq!(act, Act::Belt { places: vec![BeltPlace { kind: ItemKindId(4), grade: 2 }, BeltPlace { kind: ItemKindId(7), grade: 3 }] });
+        assert_eq!(serde_json::to_value(act).unwrap(), hung);
     }
 
     #[test]

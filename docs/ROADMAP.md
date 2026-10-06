@@ -28,9 +28,13 @@ own exit. A campaign that fails its exit sends work *inward* (a better simulatio
 never *outward* (more content).
 
 ```
-performance ──► enrichment ──► story ──► the frontier: ten floors ──► (the observer, society, the game)
-   PERF.md       ENRICHMENT.md   STORY.md         FRONTIER.md
+performance ──► enrichment ──► three floors ──► story ──► the rest of the frontier ──► (the observer, society, the game)
+   PERF.md       ENRICHMENT.md   FRONTIER.md F0    STORY.md    FRONTIER.md F1 on
 ```
+
+The frontier's first milestone, three longer floors on the content expansion, is built
+before the story campaign, and the rest of the frontier after it
+([DECISIONS.md](DECISIONS.md) D65). The numbered sections below are in the older order.
 
 After the second the owner reads the HTML history of an enriched first floor. That
 review is a stopping point: what follows begins after it and may be changed by it.

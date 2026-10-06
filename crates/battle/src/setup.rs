@@ -283,12 +283,15 @@ pub struct Contribution {
     pub actor: ActorId,
     /// Share of all damage this combatant's side dealt, permille.
     pub damage_share: u16,
+    /// Share of everything this combatant's side did, permille: damage dealt and
+    /// vitality given back to others of the side, counted alike.
+    pub effort_share: u16,
     pub assists: u16,
     pub rescues: u16,
     pub last_hit: bool,
-    /// Vitality this combatant's own acts gave back to others: a remedy put to someone
-    /// else's lips, a fallen companion brought round.
-    pub healed: i32,
+    /// Vitality this combatant gave back to others of their side, as the fight counted it
+    /// for `effort_share`.
+    pub mended: i32,
     /// Things this combatant set right on someone else: a wound closed, a poison ended,
     /// a fallen companion steadied or brought round, each counted once.
     pub tended: u16,

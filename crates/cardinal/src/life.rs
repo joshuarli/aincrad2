@@ -385,7 +385,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         let own=pack.items.iter().find(|def|def.name==name);
         let fits=|kinds:&[ItemKind]|own.is_some_and(|def|kinds.contains(&def.kind));
         let kinds:&[ItemKind]=match source.category() {
-            "material"=>&[ItemKind::Material],"key"=>&[ItemKind::Key],"ingredient"|"fish"=>&[ItemKind::Ingredient],"dish"=>&[ItemKind::Food],"tool"=>&[ItemKind::Tool],"furnishing"=>&[ItemKind::Furnishing],"book"=>&[ItemKind::Book],
+            "material"=>&[ItemKind::Material],"remedy"=>&[ItemKind::Consumable],"key"=>&[ItemKind::Key],"ingredient"|"fish"=>&[ItemKind::Ingredient],"dish"=>&[ItemKind::Food],"tool"=>&[ItemKind::Tool],"furnishing"=>&[ItemKind::Furnishing],"book"=>&[ItemKind::Book],
             // A draught heals as a consumable does, so the consumable that is one may say so.
             "drink" if own.is_some_and(|def|pack.drinks.iter().any(|drink|drink.item==def.id && drink.kind==DrinkKind::Draught))=>&[ItemKind::Drink,ItemKind::Consumable],
             "drink"=>&[ItemKind::Drink],

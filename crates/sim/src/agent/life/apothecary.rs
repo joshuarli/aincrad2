@@ -73,10 +73,12 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     }
     // A wound nobody has set, and a poultice for it.
     if view.me.injuries.iter().any(|injury|injury.needs_treatment&&!injury.treated&&!injury.permanent) && let Some(held)=held_of(view,content,RemedyKind::Poultice).0 {offered.push(passing(SET,on_self(&held)));}
-    // Wounds that are mending mend sooner salved, and failing that, dressed.
+    // Wounds that are mending mend sooner salved. Failing that they are dressed, where
+    // another bandage can be had and one is left over for the belt.
     let mending=view.me.injuries.iter().any(|injury|!injury.permanent&&injury.mends.is_some());
     if mending {
-        let tended=[RemedyKind::Salve,RemedyKind::Bandage].into_iter().filter_map(|kind|held_of(view,content,kind).0).collect::<Vec<_>>();
+        let spare=|kind:RemedyKind|kind!=RemedyKind::Bandage||safe&&held_of(view,content,kind).1>=2;
+        let tended=[RemedyKind::Salve,RemedyKind::Bandage].into_iter().filter(|kind|spare(*kind)).filter_map(|kind|held_of(view,content,kind).0).collect::<Vec<_>>();
         if !tended.iter().any(|held|holds(view,condition_of(held))) && let Some(held)=tended.iter().find(|held|condition_of(held).is_some()) {offered.push(passing(SALVE,on_self(held)));}
     }
     // Nerve that has gone is steadied.
@@ -87,14 +89,24 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         && !view.me.conditions.iter().any(|known|content.conditions[known.kind.index()].slot==Some(a2_content::stats::ConditionSlot::Sleep)&&Some(known.kind)==condition_of(&held)) {
         offered.push(passing(SLEEP,on_self(&held)));
     }
-    // Out in the fields a full pack is the end of the trip.
-    if !safe&&view.me.pack.used>=view.me.pack.places&&!group_follower(view)&&view.me.raid.is_none()
+    // Out in the fields a full pack is the end of the trip, for whoever carries something
+    // a town would take off their hands: with nothing to sell or put by, going back
+    // changes nothing, and what will not fit is left where it falls.
+    let cooks=[SkillName::Cooking,SkillName::Mixing].into_iter().any(|name|content.runtime.skill(name).is_some_and(|skill|slotted(view,skill)));
+    let sheds=stock_spare(view,content).iter().any(|spare|*spare>0)||!cooks&&view.me.larder.pantry.iter().any(|held|content.items[held.kind.index()].kind==ItemKind::Ingredient);
+    if !safe&&sheds&&view.me.pack.used>=view.me.pack.places&&!group_follower(view)&&view.me.raid.is_none()
         && let Some((to,_))=safe_town(view,content,false).filter(|town|*town!=view.me.location).and_then(|town|route(view,content,town)) {
         offered.push(Candidate {score:FULL_PACK,acts:Vec::new(),action:Some(Action::Travel {to})});
     }
-    // Someone with a turn for tending people, and a slot their trade does not ask for, gives it to First Aid.
+    // Someone with a turn for tending people, or who goes out in company and holds to
+    // the people they go with, gives a slot their trade does not ask for to First Aid.
+    let company=view.me.party.as_ref().is_some_and(|party|!party.suspended&&party.members.len()>=2);
+    let devoted=company&&rules.aid_devotion>0&&{
+        let (leans,far)=content.temperament_level(a2_base::Permille::new(crate::agent::trait_value(view,content,a2_content::runtime::TraitName::Loyalty)));
+        leans==a2_content::TemperamentEnd::High&&far>=rules.aid_devotion
+    };
     if let Some(skill)=content.runtime.skill(SkillName::FirstAid) && !slotted(view,skill)
-        && view.me.sheet.traits().any(|(held,_)|content.traits[held.index()].about==TraitAbout::Skill(skill))
+        && (devoted||view.me.sheet.traits().any(|(held,_)|content.traits[held.index()].about==TraitAbout::Skill(skill)))
         && view.mind.career.is_none_or(|career|content.careers[career.index()].slot.is_none())
         && !view.me.skills.iter().any(|held|held.slot==1) {
         offered.push(passing(SLOT,Act::SetSkillSlot {slot:1,skill}));
@@ -162,7 +174,9 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
     let home=view.me.home.as_deref().filter(|home|content.dwellings[home.dwelling.index()].location==here);
     let mut budget=share(uncommitted_col(view),rules.spend_share);
     let mut free=u32::from(view.me.pack.places.saturating_sub(view.me.pack.used));
-    let (mut taken,mut bought,mut belt)=(Vec::new(),Vec::new(),Vec::new());
+    let mut taken=Vec::new();
+    // For each thing of the list: how many are held, how many are wanted, and the place it would hang from.
+    let mut plan:Vec<(RemedyKind,u32,u32,Option<(ItemKindId,u8)>)>=Vec::new();
     for &kind in &list {
         let per=content.remedies.iter().find(|remedy|remedy.kind==kind).map_or(1,|remedy|u32::from(content.per_place(remedy.item)));
         let wanted=(u32::from(rules.kit_units)+margin*u32::from(rules.units_per_danger)+u32::from(far)).min(per);
@@ -179,44 +193,68 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
                 if place.is_none_or(|held|worth(content,&Graded {kind:held.0,grade:held.1,qty:1})<worth(content,&kept)) {place=Some((kept.kind,kept.grade));}
             }
         }
-        // Then what the town sells, as far as what is to spare goes.
-        if have<wanted && let Some((vendor,item,price))=sold_here(view,content,kind) && price>0 {
-            let qty=(wanted-have).min(budget/price);
-            if qty>0&&(free>0||place.is_some_and(|held|held==(item,PLAIN))) {
-                bought.push(Act::Buy {vendor,item,qty:u16::try_from(qty).expect("a few")});
-                budget-=qty*price;
-                if place.is_none() {place=Some((item,PLAIN));free=free.saturating_sub(1);}
-            }
-        }
-        if let Some((kind,grade))=place {belt.push(BeltPlace {kind,grade});}
+        plan.push((kind,have,wanted,place));
     }
+    // Then what the town sells, as far as what is to spare goes: one of everything on the
+    // list before a second of anything, since a belt with one thing on it is one answer.
+    let mut bought:Vec<(VendorId,ItemKindId,u32)>=Vec::new();
+    for breadth in [true,false] {
+        for (kind,have,wanted,place) in &mut plan {
+            let short=if breadth {u32::from(*have==0)} else {wanted.saturating_sub(*have)};
+            let Some((vendor,item,price))=sold_here(view,content,*kind).filter(|(_,_,price)|*price>0&&short>0) else {continue;};
+            let qty=short.min(budget/price);
+            if qty==0||!(free>0||place.is_some_and(|held|held==(item,PLAIN))) {continue;}
+            match bought.iter_mut().find(|(_,known,_)|*known==item) {Some(entry)=>entry.2+=qty,None=>bought.push((vendor,item,qty))}
+            budget-=qty*price;*have+=qty;
+            if place.is_none() {*place=Some((item,PLAIN));free=free.saturating_sub(1);}
+        }
+    }
+    let belt:Vec<BeltPlace>=plan.iter().filter_map(|(_,_,_,place)|place.map(|(kind,grade)|BeltPlace {kind,grade})).collect();
+    let bought:Vec<Act>=bought.into_iter().map(|(vendor,item,qty)|Act::Buy {vendor,item,qty:u16::try_from(qty).expect("a few")}).collect();
     // Room for what will be brought back: what the trip has no use for is put by at home,
     // or sold where there is no home to keep it in.
     let mut shed=Vec::new();
     let mut sold=Vec::new();
     if free<u32::from(rules.loot_room) {
         let spare=stock_spare(view,content);
-        let stocks=Stock::ALL.iter().map(|stock|(*stock,u16::try_from(spare[stock.index()]).unwrap_or(u16::MAX))).filter(|(_,amount)|*amount>0);
-        match home {
-            Some(home)=>{
-                let mut room=u32::from(home.places.saturating_sub(home.places_used)).min(u32::try_from(crate::life::home::MAX_STORE.saturating_sub(home.store.len())).expect("a store fits"));
-                let per=u32::from(content.household.places.stock.max(1));
-                for (stock,amount) in stocks {
-                    let needs=u32::from(amount).div_ceil(per);
-                    if room<needs||free>=u32::from(rules.loot_room) {break;}
-                    shed.push(Good::Stock {stock,amount});room-=needs;free+=needs;
-                }
-                // Whoever does not cook has no use on the road for what a cook would.
-                let cooks=[SkillName::Cooking,SkillName::Mixing].into_iter().any(|name|content.runtime.skill(name).is_some_and(|skill|slotted(view,skill)));
-                for held in view.me.larder.pantry.iter().filter(|held|!cooks&&content.items[held.kind.index()].kind==ItemKind::Ingredient) {
-                    let needs=content.item_places(held.kind,u32::from(held.qty));
-                    if room<needs||free>=u32::from(rules.loot_room) {break;}
-                    shed.push(Good::Graded {kind:held.kind,grade:held.grade,qty:held.qty});room-=needs;free+=needs;
+        let per=u32::from(content.household.places.stock.max(1));
+        let wanted=u32::from(rules.loot_room);
+        // Whoever does not cook has no use on the road for what a cook would.
+        let cooks=[SkillName::Cooking,SkillName::Mixing].into_iter().any(|name|content.runtime.skill(name).is_some_and(|skill|slotted(view,skill)));
+        let stocks:Vec<(Stock,u16)>=Stock::ALL.iter().map(|stock|(*stock,u16::try_from(spare[stock.index()]).unwrap_or(u16::MAX))).filter(|(_,amount)|*amount>0).collect();
+        let raw:Vec<&Graded>=view.me.larder.pantry.iter().filter(|held|!cooks&&content.items[held.kind.index()].kind==ItemKind::Ingredient).collect();
+        let (mut kept_stocks,mut kept_raw)=(0,0);
+        if let Some(home)=home {
+            let mut room=u32::from(home.places.saturating_sub(home.places_used)).min(u32::try_from(crate::life::home::MAX_STORE.saturating_sub(home.store.len())).expect("a store fits"));
+            for &(stock,amount) in &stocks {
+                let needs=u32::from(amount).div_ceil(per);
+                if room<needs||free>=wanted {break;}
+                shed.push(Good::Stock {stock,amount});room-=needs;free+=needs;kept_stocks+=1;
+            }
+            for held in &raw {
+                let needs=content.item_places(held.kind,u32::from(held.qty));
+                if room<needs||free>=wanted {break;}
+                shed.push(Good::Graded {kind:held.kind,grade:held.grade,qty:held.qty});room-=needs;free+=needs;kept_raw+=1;
+            }
+        }
+        // What a home has no room for, or there is no home to keep, is sold to whoever here buys it.
+        if free<wanted && let Some(vendor)=view.here.vendors.iter().map(|vendor|vendor.vendor).min() {
+            if view.here.life.market.is_some() {
+                for &(stock,amount) in stocks.iter().skip(kept_stocks) {
+                    if free>=wanted {break;}
+                    sold.push(Act::SellStock {vendor,stock,amount});free+=u32::from(amount).div_ceil(per);
                 }
             }
-            None=>if view.here.life.market.is_some() && let Some(vendor)=view.here.vendors.iter().map(|vendor|vendor.vendor).min() {
-                for (stock,amount) in stocks {sold.push(Act::SellStock {vendor,stock,amount});}
-            },
+            let mut gone:Vec<ItemKindId>=Vec::new();
+            for held in raw.iter().skip(kept_raw) {
+                if free>=wanted {break;}
+                // A kind partly put by is left alone: what is sold is all that is carried of it.
+                if gone.contains(&held.kind)||shed.iter().any(|good|matches!(good,Good::Graded {kind,..} if *kind==held.kind)) {continue;}
+                let of_kind=||view.me.larder.pantry.iter().filter(|other|other.kind==held.kind);
+                let qty:u32=of_kind().map(|other|u32::from(other.qty)).sum();
+                sold.push(Act::Sell {vendor,item:held.kind,qty:u16::try_from(qty).unwrap_or(u16::MAX)});
+                free+=of_kind().map(|other|content.item_places(other.kind,u32::from(other.qty))).sum::<u32>();gone.push(held.kind);
+            }
         }
     }
     let hung:Vec<(ItemKindId,u8)>=view.me.pack.belt.iter().map(|held|(held.kind,held.grade)).collect();

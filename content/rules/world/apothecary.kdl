@@ -5,10 +5,11 @@ pack "world"
 apothecary "rules" {
     // Nobody carries everything they own. A pack has this many places for all that is
     // not worn (spare gear, remedies and tools, food, books, keys, and every unit of hide
-    // and iron taken on the way) and two more or fewer for each point of carry. A place
+    // and iron taken on the way) and one more or fewer for each point of carry. A place
     // holds what a place of a home's store holds. Once it is full nothing more is taken
-    // up: loot is left where it fell, and a shop's goods stay on the shelf.
-    pack places=16 per-carry=2
+    // up: loot is left where it fell, and a shop's goods stay on the shelf. Eight is a
+    // full belt, a day's food and three or four places of what a hunt brings in.
+    pack places=8 per-carry=1
     // The belt is the part of the pack that can be reached in a fight: four places, one
     // kind of thing to a place, and a place holds three of it.
     belt places=4
@@ -50,8 +51,10 @@ apothecary "rules" {
     // a fight, at one level and one more for every quarter of the way to mastery. Out of a
     // fight, each level makes a remedy they put on someone do a tenth more, a wound they set
     // mend a tenth sooner, and the setting of it take a tenth less time. Each treatment,
-    // in a fight or out of one, is practice worth this much.
-    first-aid node="first-aid" step=250 care=100 mends=100 speed=100 gain=15
+    // in a fight or out of one, is practice worth this much. Someone with an aptitude for
+    // it gives it a slot their trade does not ask for, and so does someone who goes out
+    // in company and is steadfast: three levels or more toward loyalty's far end.
+    first-aid node="first-aid" step=250 care=100 mends=100 speed=100 gain=15 devotion=3
 }
 
 condition "draught-sick" {

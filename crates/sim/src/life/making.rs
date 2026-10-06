@@ -32,6 +32,13 @@ pub struct ChestState { pub opened_by:Option<PlayerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Batch { pub owner:PlayerId, pub recipe:RecipeId, pub at:LocationId, pub grade:u8, pub ready:SimTime }
 
+/// The chronicle value of the finest work of a craft yet: the recipe it was made by and
+/// the grade it came out at, which the telling needs both of.
+pub fn finest_value(recipe:RecipeId,grade:u8)->i32 {i32::from(recipe.0)|i32::from(grade)<<16}
+/// The recipe and the grade a value written by [`finest_value`] names.
+pub fn finest_of_value(value:i32)->(RecipeId,u8) {
+    (RecipeId(u16::try_from(value&0xffff).expect("masked to a recipe")),u8::try_from(value>>16).expect("a finest work's value holds a grade"))
+}
 /// A chest as it is told: its name is written as an id, so it is said as the words the id is made of.
 pub fn chest_words(content:&Content,chest:ChestId)->String {format!("the {}",content.chests[chest.index()].name.replace('-'," "))}
 /// A recipe as it is told: by the thing it makes, since its own name is only an id.
@@ -82,6 +89,13 @@ impl World {
     /// event is about, and `{thing}`, `{chest}` and `{recipe}` the kind of item, the chest
     /// and the recipe its value names.
     pub fn making_words(&self,event:&ChronicleEvent,mut text:String)->String {
+        if text.contains("{finest}") {
+            let (recipe,grade)=finest_of_value(event.value);
+            // Food and drink are graded in their own words, as a maker's life says them.
+            let craft=self.content.recipes[recipe.index()].craft;
+            let fare=[a2_content::runtime::SkillName::Cooking,a2_content::runtime::SkillName::Mixing].iter().any(|name|self.content.runtime.skill(*name)==Some(craft));
+            text=text.replace("{finest-grade}",self.content.grade_word(if fare {a2_content::runtime::ScaleName::FareGrade} else {a2_content::runtime::ScaleName::GearGrade},i32::from(grade))).replace("{finest}",recipe_words(&self.content,recipe));
+        }
         let named=|what:&str|usize::try_from(event.value).unwrap_or_else(|_|panic!("an event told with {what} names one by its value"));
         if text.contains("{held}") {text=text.replace("{held}",&self.content.items[self.items[event.item.expect("an event told with {held} is about an item").index()].kind.index()].name);}
         if text.contains("{thing}") {text=text.replace("{thing}",&self.content.items[named("{thing}")].name);}

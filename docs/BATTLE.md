@@ -530,6 +530,48 @@ an optional `when`, once or `per-level`. The shipped nodes are the eight knacks
 (`content/rules/battle/knacks.kdl`), all tunes. A person in the world is still their
 weapon-family proficiencies: the world hands no node out yet.
 
+### 4.13 Ultimates and a technique's standing
+
+An **ultimate** is a technique tagged `ultimate`: a weapon's last word, with a long
+motion before it and a long freeze after. It has no rule of its own in the engine; what
+makes it one is how the ordinary fields of an ability gate it. Each of the fourteen
+weapon types in `content/arsenal/` has exactly one, last in its family, and each is:
+
+- **earned**: `proficiency 900`, which the best fighters of a first-floor world hold about
+  when its lord is fought (the ninetieth percentile of the living stood at 862 to 994 over
+  four seeds; the skills below it ask at most 880);
+- **paid for in the fight**: `cost momentum=12` beside its stamina. Momentum starts at
+  nothing, a blow that lands or a guard that holds adds 12, a miss or a blow taken costs
+  8 and it fades, so it means two blows landed running;
+- **once a fight**: `charges 1`;
+- **read and punished**: a startup of 20 to 32 ticks that a stagger breaks, shown from
+  its first tick and timed only in its last eight, then a recovery of 38 to 54.
+
+The lord's is the whirl of the long blade (`tsumujiguruma`): his last phase only, two
+charges, a cooldown of 120 and tells at 9 and 18 of its 26 ticks, early enough to be timed
+by whoever was told the truth about him. The ways of fighting a person (§4.11) reach for
+`tag:ultimate` only when their own last blow got through within 30 ticks, an enemy is
+busy with a blow or the gap after one, and they keep a share of vitality for the freeze;
+four of them only in company.
+
+A technique's **standing** is derived, never listed, by `NarrationPack::standing` from
+what the battle pack says of it (Cardinal resolves the four tags into the narration
+pack's `ranks`), first match winning:
+
+| Standing | When |
+|---|---|
+| ultimate | tagged `ultimate` |
+| signature | tagged `heavy`, or `charges` set, or a cost in momentum |
+| basic | tagged `basic` |
+| skill | tagged `skill`, or a `cooldown`, or a `proficiency` |
+| basic | anything else: an aimed blow, an answering cut, a guard, a step |
+
+Standing decides how a blow is told and shown. A technique above basic is named in the
+sentence of its blow; a basic one is told by its verb, which is then the word that opens
+its entry. The report marks every mention of a technique, and the technique's own
+entry, with `data-standing`, and the stylesheet sets the four apart by weight, rule and
+shape rather than by a colour of their own.
+
 ## 5. Narration: battle storylets
 
 The goal is a log that feels alive: it recognizes shapes (a rescue, a last stand, a

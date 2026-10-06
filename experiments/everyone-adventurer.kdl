@@ -1,5 +1,6 @@
 // Do the fighting styles change who lives? Everyone fights as people ordinarily do,
 // whatever their sheet says. Knacks and fears are left as they are.
+patch fighting-style "medic" { fights-as "adventurer" }
 patch fighting-style "careful" { fights-as "adventurer" }
 patch fighting-style "fencer" { fights-as "adventurer" }
 patch fighting-style "evader" { fights-as "adventurer" }

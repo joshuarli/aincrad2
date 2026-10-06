@@ -972,7 +972,7 @@ mod tests {
         let mut content = pack();
         content.tuning.obligation_base = 1000;
         // The raid in these views is on a boss, so the pack has one.
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         for in_raid in [false, true] {
             let mut actor = view();
             actor.mind = review(&actor, &content);
@@ -1007,7 +1007,7 @@ mod tests {
         detour.id = LocationId(3);
         detour.name = "detour".into();
         content.locations.push(detour);
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         content.goals[0].name = "upgrade-weapon".into();
         content.goals[0].complete = "ongoing".into();
         content.goals.push(GoalDef { id: GoalKindId(1), name: "clear-boss".into(), complete: "boss-defeated".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![] });
@@ -1147,27 +1147,6 @@ mod tests {
     }
 
     #[test]
-    fn urgent_inn_recovery_reserves_its_quote_before_optional_potions() {
-        let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 50, buy_price: 50, sell_price: 0, weapon_type: None });
-        let mut actor = view();
-        actor.mind = review(&actor, &content);
-        let intention = actor.mind.intention.clone();
-        actor.me.col = 50;
-        actor.me.fatigue = 1000;
-        actor.here.inn.as_mut().unwrap().fee = 10;
-        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 50, sell_price: 0 }], buyback: vec![], services: vec![] });
-        let recovery = decide(&actor, &content);
-        assert_eq!(recovery.action, Action::Rest { hours: 6 });
-        assert!(!recovery.acts.iter().any(|act| matches!(act, Act::Buy { .. })));
-        actor.me.col = 60;
-        let stocked_recovery = decide(&actor, &content);
-        assert_eq!(stocked_recovery.action, Action::Rest { hours: 6 });
-        assert!(stocked_recovery.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
-        assert_eq!(actor.mind.intention, intention);
-    }
-
-    #[test]
     fn poor_recovery_sells_only_enough_surplus_to_pay_the_observed_inn_quote() {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
@@ -1201,36 +1180,6 @@ mod tests {
         assert_ne!(cause, ReviewCause::Failure);
         assert_eq!(mind.intention.as_ref().unwrap().started, started);
         assert_eq!(mind.goals[0].failures, 0);
-    }
-
-    #[test]
-    fn routine_income_sales_keep_the_potion_that_the_reflex_would_repurchase() {
-        let mut content = pack();
-        for (id, kind) in [(0, ItemKind::Material), (1, ItemKind::Consumable)] {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 50, sell_price: 25, weapon_type: None });
-        }
-        tempering(&mut content, 1, 4);
-        content.goals[0].complete = "ongoing".into();
-        content.verbs[1].name = "sell".into();
-        content.verbs[1].resolver = "sell".into();
-        content.verbs[1].kind = VerbKind::Act;
-        content.verbs[1].kind = VerbKind::Act;
-        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
-        let mut actor = view();
-        for (id, quantity) in [(0, 4), (1, 1)] { actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(id), qty: quantity, plus: 0, durability: 0, grade: 0 }); }
-        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: actor.me.inventory[1].kind, buy_price: 50, sell_price: 25 }], buyback: actor.me.inventory.iter().map(|entry| BuybackQuote { kind: entry.kind, unit_price: 25 }).collect(), services: vec![] });
-        actor.mind = review(&actor, &content);
-        assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Sell { .. } | Act::Buy { .. })));
-        actor.me.inventory[1].qty = 3;
-        actor.mind = review(&actor, &content);
-        assert!(decide(&actor, &content).acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(1), qty: 2 }));
-        actor.me.inventory[1].qty = 1;
-        actor.me.fatigue = 1000;
-        actor.me.col = 0;
-        actor.here.inn.as_mut().unwrap().fee = 125;
-        let recovery = decide(&actor, &content);
-        assert_eq!(recovery.action, Action::Rest { hours: 6 });
-        assert!(recovery.acts.contains(&Act::Sell { vendor: VendorId(0), item: ItemKindId(1), qty: 1 }));
     }
 
     #[test]
@@ -1460,11 +1409,10 @@ mod tests {
         actor.commitments[0].obligations[0].state = ObligationState::Pending;
         actor.here.vendors[0].stock[0].buy_price = 70;
         actor.here.vendors[0].stock.push(VendorStock { kind: ItemKindId(1), buy_price: 20, sell_price: 0 });
+        // What is left uncommitted still covers the page, and nothing is bought beside it for the sake of having one.
         let limited = decide(&actor, &content);
-        assert!(limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 1 }));
-        assert!(!limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
-        actor.here.vendors[0].stock[1].buy_price = 10;
-        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        assert!(limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        assert!(!limited.acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 1 }));
         let offer = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 70 }] }, want: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, via: None };
         assert!(!offer_respects_resources(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &offer, &[Act::Buy { vendor: VendorId(0), item: ItemKindId(1), qty: 2 }]));
         actor.me.hp = 1;

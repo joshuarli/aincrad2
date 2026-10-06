@@ -33,9 +33,11 @@ pub enum StoryletKind { Offer, Observe }
 pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMaterials, Meet, AskEscort, Commission, RaidSignup, Friend, AnnounceRaid }
 
 // Zero tuning denotes a kernel-only pack. Playable packs must populate every field.
+// `fled_xp_share` is what someone who left a fight their party went on to win has of
+// the experience their part in it earned, permille.
 definition!(#[derive(Default)] TuningDef {
     hp_base: u16, hp_per_level: u16, xp_per_level: u16, discovery_xp: u16,
-    xp_danger: Vec<(i16, u16)>, party_xp: Vec<u16>,
+    xp_danger: Vec<(i16, u16)>, party_xp: Vec<u16>, fled_xp_share: u16,
 
     hunt_fatigue: u16, explore_fatigue: u16, travel_fatigue: u16,
     fatigue_penalty_at: u16,
@@ -96,7 +98,10 @@ definition!(EncounterGroupDef { monster:MonsterId, count:u16, weight:u16 });
 definition!(EncounterTableDef { id:EncounterTableId, name:String, groups:Vec<EncounterGroupDef> });
 definition!(PatternDef { id:PatternId, name:String });
 definition!(BossPhaseDef { below_hp:Permille, pattern:PatternId, hp:u32 });
-definition!(BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32 });
+definition!(
+    /// `xp` is the experience its fall is worth to each who saw the fight through, and
+    /// `col` what it leaves, shared among them.
+    BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32, xp:u32, col:u32 });
 definition!(
     /// One built floor and what was written under it, each list in source order. What is
     /// written outside every floor (a rule, a weapon type, a person) is in no floor's lists.

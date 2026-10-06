@@ -55,9 +55,14 @@ world {
     item "Coast Draught" {
         rarity "common"
         kind "consumable"
-        heal 335
         buy-price 1257
         sell-price 419
+    }
+
+    remedy "Coast Draught" {
+        kind "quick-draught"
+        heals 335
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

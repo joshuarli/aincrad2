@@ -77,7 +77,7 @@ text {
     term "ability" "rend" "two-clawed sweep"
 
     verbs "claws" family="claw" {
-        tier 0 "scratched" "grazed" "pawed at"
+        tier 0 "scratched" "skimmed" "pawed at"
         tier 1 "clawed" "raked" "scored" "swiped" "caught" "marked"
         tier 2 "ripped" "tore into" "raked deep into" "opened"
         tier 3 "ripped open" "shredded" "tore apart"

@@ -77,6 +77,10 @@ pub struct Features {
     pub desperate: bool,
     pub ending: Option<Ending>,
     pub side: Option<SideId>,
+    /// The vitality a blow took from its target as it landed, by the channel that carried it.
+    pub dealt: Vec<(ChannelId, i32)>,
+    /// The statuses a blow put on its target for the first time, in the order they took hold.
+    pub left: Vec<StatusId>,
 }
 
 #[derive(Clone, Debug)]
@@ -99,6 +103,9 @@ pub struct Beat<'a> {
     pub followups: Vec<usize>,
     /// The storylet that recognized it, when it is an interpretation rather than a moment.
     pub storylet: Option<u16>,
+    /// For a blow that is one of several struck by a single action (a sweep through a rank,
+    /// a technique that strikes twice), the first of them: together they are one move.
+    pub sweep: Option<u32>,
 }
 
 /// What the narrator tracks about each combatant while reading.
@@ -106,7 +113,7 @@ pub struct Beat<'a> {
 struct Holding {
     actor: ActorId,
     weapon: Option<(EquipmentId, u32, Option<PartId>)>,
-    natural: Option<EquipmentId>,
+    naturals: Vec<EquipmentId>,
     vitality: i32,
     vitality_max: i32,
 }
@@ -179,9 +186,9 @@ impl<'a> Reading<'a> {
         let opening = source.opening();
         let mut holdings: Vec<Holding> = opening.state().actors.iter().map(|fighter| {
             let weapon = fighter.gear.iter().find(|gear| !gear.lost && !pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| (gear.def, gear.provenance, gear.part));
-            let natural = fighter.gear.iter().find(|gear| pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| gear.def);
+            let naturals = fighter.gear.iter().filter(|gear| pack.equipment[gear.def.index()].natural && weapon_family(pack, gear.def).is_some()).map(|gear| gear.def).collect();
             let vitality = fighter.gauges[pack.core.vitality.index()];
-            Holding { actor: fighter.id, weapon, natural, vitality: vitality.cur, vitality_max: vitality.max.max(1) }
+            Holding { actor: fighter.id, weapon, naturals, vitality: vitality.cur, vitality_max: vitality.max.max(1) }
         }).collect();
         let vitals: Vec<(ActorId, i32, i32)> = opening.state().actors.iter().map(|fighter| { let vitality = fighter.gauges[pack.core.vitality.index()]; (fighter.id, vitality.cur, vitality.max) }).collect();
         // What each part has come to so far, for telling a blow to a place already hurt.
@@ -191,6 +198,7 @@ impl<'a> Reading<'a> {
             fighter.parts.iter().enumerate().filter(|(_, part)| part.condition != Condition::Sound).map(|(index, part)| (fighter.id, PartId(index as u8), part.condition))
         }).collect();
         let root = events.first().map(|event| event.id);
+        let renewed = renewals(source);
         let mut owner: Vec<Option<u32>> = vec![None; events.len()];
         let mut beats: Vec<Beat<'a>> = Vec::new();
         let mut hits = 0;
@@ -202,7 +210,7 @@ impl<'a> Reading<'a> {
                 (Some(beat), _) => beat,
                 (None, Some(beat)) if !opens(&event.kind) => beat,
                 _ => {
-                    beats.push(Beat { id: beats.len() as u32, root: index, lead: index, key: event.kind.key(), features: Features::default(), evidence: Vec::new(), span: (event.tick, event.tick), significance: 0, followups: Vec::new(), storylet: None });
+                    beats.push(Beat { id: beats.len() as u32, root: index, lead: index, key: event.kind.key(), features: Features::default(), evidence: Vec::new(), span: (event.tick, event.tick), significance: 0, followups: Vec::new(), storylet: None, sweep: None });
                     beats.len() as u32 - 1
                 }
             };
@@ -210,6 +218,8 @@ impl<'a> Reading<'a> {
             let beat = &mut beats[beat as usize];
             beat.evidence.push(event.id);
             beat.span.1 = event.tick;
+            // What a blow did is what happened as it landed: a wound or a venom working later is told when it does.
+            let landing = event.tick == beat.span.0;
             let features = &mut beat.features;
             let hold = |actor: ActorId| holdings.iter().position(|holding| holding.actor == actor);
             match event.kind {
@@ -223,7 +233,11 @@ impl<'a> Reading<'a> {
                     features.part_of = Some(target);
                     features.part_was = location.map(|part| worn.iter().find(|(owner, known, _)| *owner == target && *known == part).map_or(Condition::Sound, |entry| entry.2));
                     if let Some(at) = hold(attacker) {
-                        let wielded = holdings[at].weapon.map(|(equipment, provenance, _)| (equipment, provenance)).or(holdings[at].natural.map(|equipment| (equipment, 0)));
+                        // The weapon is the one the technique belongs to: a creature with an axe in its hand still sweeps with its tail.
+                        let grants = |equipment: EquipmentId| weapon_family(pack, equipment).is_some_and(|family| pack.families[family.index()].abilities.contains(&ability));
+                        let held = holdings[at].weapon.map(|(equipment, provenance, _)| (equipment, provenance));
+                        let natural = |wanted: &dyn Fn(EquipmentId) -> bool| holdings[at].naturals.iter().copied().find(|equipment| wanted(*equipment)).map(|equipment| (equipment, 0));
+                        let wielded = held.filter(|(equipment, _)| grants(*equipment)).or_else(|| natural(&grants)).or(held).or_else(|| natural(&|_| true));
                         if let Some((equipment, provenance)) = wielded {
                             features.weapon = Some(equipment);
                             features.weapon_provenance = provenance;
@@ -246,7 +260,12 @@ impl<'a> Reading<'a> {
                     if amount > 0 || vitality > 0 { features.stopped = false; }
                     features.channel = Some(channel);
                     if features.target.is_none() { features.actor = by; features.target = Some(target); features.part = part; features.part_of = Some(target); }
-                    if let Some(at) = hold(target) { holdings[at].vitality = (holdings[at].vitality - vitality).max(0); }
+                    if let Some(at) = hold(target) {
+                        // A blow that asked for more than its target had left took what was left.
+                        let took = vitality.clamp(0, holdings[at].vitality);
+                        if took > 0 && landing && features.target == Some(target) { match features.dealt.iter_mut().find(|(known, _)| *known == channel) { Some(entry) => entry.1 += took, None => features.dealt.push((channel, took)) } }
+                        holdings[at].vitality -= took;
+                    }
                 }
                 EventKind::WoundCreated { target, part, kind, severity } => {
                     wear(&mut worn, target, part, Condition::Wounded);
@@ -304,11 +323,15 @@ impl<'a> Reading<'a> {
                 EventKind::StatusApplied { actor, status, by, .. } => {
                     if features.status.is_none() { features.status = Some(status); }
                     if features.actor.is_none() { features.actor = Some(actor); features.target = by; }
+                    // Going down and losing a weapon are told as the fall and the drop they are, not as states a blow left someone in.
+                    let core = &pack.core;
+                    let own_telling = [core.downed, core.disarmed, core.stabilized].contains(&Some(status));
+                    if features.degree.is_some() && landing && features.target == Some(actor) && !renewed[index] && !own_telling && !features.left.contains(&status) { features.left.push(status); }
                 }
                 EventKind::StatusExpired { actor, status } => { if features.actor.is_none() { features.actor = Some(actor); features.status = Some(status); } }
-                EventKind::GaugeChanged { actor, gauge, from, to } => {
+                EventKind::GaugeChanged { actor, gauge, to, .. } => {
                     features.gauge = Some(gauge);
-                    if gauge == pack.core.vitality && let Some(at) = hold(actor) { holdings[at].vitality = (holdings[at].vitality + to - from).max(0); }
+                    if gauge == pack.core.vitality && let Some(at) = hold(actor) { holdings[at].vitality = to.max(0); }
                     if features.actor.is_none() { features.actor = Some(actor); }
                 }
                 EventKind::Downed { actor, by } => { features.finisher = true; if features.actor.is_none() { features.actor = Some(actor); features.target = by; } }
@@ -349,12 +372,22 @@ impl<'a> Reading<'a> {
                 EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
             }
         }
+        // Blows struck by one action are one move, however many it reached.
+        let mut moves: std::collections::BTreeMap<EventId, Vec<u32>> = std::collections::BTreeMap::new();
+        for beat in &beats {
+            let Some(action) = events[beat.root].cause.and_then(|cause| source.log.get(cause)) else { continue; };
+            if matches!(events[beat.root].kind, EventKind::AttackResolved { .. }) && matches!(action.kind, EventKind::ActionResolved { .. }) { moves.entry(action.id).or_default().push(beat.id); }
+        }
+        for blows in moves.values().filter(|blows| blows.len() > 1) { for id in blows { beats[*id as usize].sweep = Some(blows[0]); } }
         let mut reading = Reading { source, beats, order: Vec::new(), owner, duel: source.setup.combatants.len() == 2, hits };
         // Moments are weighed by what happened in them; what storylets add carries its authored weight.
         reading.weigh();
         reading.recognize(&vitals);
         reading
     }
+
+    /// The blows of the move that begins with beat `first`, in the order they were struck.
+    pub fn sweep(&self, first: u32) -> impl Iterator<Item = &Beat<'a>> { self.beats.iter().filter(move |beat| beat.sweep == Some(first)) }
 
     /// Adds a beat for every story shape the pack's storylets find in the log, and fixes
     /// the order of telling: an interpretation follows the moment its anchor belongs to.
@@ -381,7 +414,7 @@ impl<'a> Reading<'a> {
                 (features.actor, features.target, features.other, features.fourth) = (role(0), role(1), role(2), role(3));
                 let id = self.beats.len() as u32;
                 after[home as usize].push(id);
-                self.beats.push(Beat { id, root: found.anchor, lead: found.anchor, key: text.keys[usize::from(storylet.present.0)].as_str(), features, evidence: found.evidence, span: found.span, significance: storylet.weight, followups: Vec::new(), storylet: Some(found.storylet) });
+                self.beats.push(Beat { id, root: found.anchor, lead: found.anchor, key: text.keys[usize::from(storylet.present.0)].as_str(), features, evidence: found.evidence, span: found.span, significance: storylet.weight, followups: Vec::new(), storylet: Some(found.storylet), sweep: None });
             }
         }
         self.order = (0..moments as u32).flat_map(|id| std::iter::once(id).chain(after[id as usize].iter().copied())).collect();
@@ -431,7 +464,7 @@ impl<'a> Reading<'a> {
 /// That changes nothing a reader would see; and one that works on its bearer a little at
 /// a time (a venom, a fire) is news the first time it takes hold, not each time it is
 /// renewed after lapsing.
-pub(crate) fn renewals(source: Source<'_>) -> Vec<bool> {
+fn renewals(source: Source<'_>) -> Vec<bool> {
     let mut carrying: Vec<(ActorId, a2_battle::StatusId)> = Vec::new();
     source.log.events.iter().map(|event| match event.kind {
         EventKind::StatusApplied { actor, status, .. } => { let known = carrying.contains(&(actor, status)); if !known { carrying.push((actor, status)); } known }

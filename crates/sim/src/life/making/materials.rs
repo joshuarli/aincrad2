@@ -270,16 +270,6 @@ impl World {
             self.add_graded(owner,kind,grade,1).expect("whoever takes it has room for it");
             return true;
         }
-        // A remedy or a field tool that falls is as plain as a shop's, and goes with what is carried.
-        if self.content.items[kind.index()].kind==ItemKind::Consumable {
-            let content=self.content.clone();
-            let good=Good::Graded {kind,grade:a2_content::making::PLAIN,qty:1};
-            match self.loot_owner(members,|player|(player.larder.pantry.len()<crate::life::MAX_PANTRY||player.larder.pantry.iter().any(|held|(held.kind,held.grade)==(kind,a2_content::making::PLAIN)))&&crate::life::apothecary::fits(&content,player,&good)) {
-                Some(owner)=>self.add_graded(owner,kind,a2_content::making::PLAIN,1).expect("whoever takes it has room for it"),
-                None=>if let Some(&first)=members.first() {self.left_behind(first,self.players[first.index()].body.location,kind);},
-            }
-            return true;
-        }
         false
     }
 
@@ -617,7 +607,10 @@ pub(crate) mod tests {
         assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Metal,amount:0}),Err(Failure::InvalidParams));
         assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Wood,amount:100}),Err(Failure::InsufficientCol));
         world.players[me.index()].wallet=100_000;
-        assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Wood,amount:100}),Err(Failure::InvalidParams),"more than can be carried");
+        // A pack of four places has no room for five places of wood.
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.household.places=a2_content::PlacesDef {stack:10,stock:20,parts:5,remedy:3};content.apothecary.pack_places=4;}
+        assert_eq!(act(&mut world,me,Act::BuyStock {vendor,stock:Stock::Wood,amount:100}),Err(Failure::NoRoom),"more than can be carried");
+        std::sync::Arc::make_mut(&mut world.content).apothecary.pack_places=0;
         // Whoever traded a stock carries its price away; what was only seen is not kept.
         let fact=world.content.runtime.fact(FactName::StockPrice).unwrap();
         let known:Vec<_>=world.players[me.index()].beliefs.iter().filter(|belief|belief.key.kind==fact).map(|belief|(belief.key.a,belief.key.b,belief.value)).collect();
@@ -660,7 +653,10 @@ pub(crate) mod tests {
         assert_eq!(world.propose(seller,buyer,offer(vec![Good::Items {kind:HIDE,qty:8}]),None),Err(Failure::InvalidParams),"a hide is not a thing to hand over");
         assert_eq!(world.propose(seller,buyer,offer(vec![Good::Stock {stock:Stock::Hide,amount:9}]),None),Err(Failure::MissingItems));
         world.players[buyer.index()].making.stocks=[0,55,0,0,0];
+        // Three places of iron fill a pack of three: there is none for hide.
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.household.places=a2_content::PlacesDef {stack:10,stock:20,parts:5,remedy:3};content.apothecary.pack_places=3;}
         assert_eq!(world.propose(seller,buyer,offer(vec![Good::Stock {stock:Stock::Hide,amount:8}]),None),Err(Failure::InvalidParams),"the buyer could not carry it away");
+        std::sync::Arc::make_mut(&mut world.content).apothecary.pack_places=0;
         world.players[buyer.index()].making.stocks=[0;5];
         world.propose(seller,buyer,offer(vec![Good::Stock {stock:Stock::Hide,amount:8}]),None).unwrap();
         let message=*world.players[buyer.index()].inbox.last().unwrap();world.reply(buyer,message,true).unwrap();

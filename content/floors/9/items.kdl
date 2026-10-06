@@ -55,9 +55,14 @@ world {
     item "Blackland Draught" {
         rarity "common"
         kind "consumable"
-        heal 405
         buy-price 3222
         sell-price 1074
+    }
+
+    remedy "Blackland Draught" {
+        kind "quick-draught"
+        heals 405
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

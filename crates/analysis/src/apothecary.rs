@@ -44,6 +44,13 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
         if !hung.is_empty() {*belts.entry(hung).or_default()+=1;}
     }
     values.insert("apothecary.belts.carried".into(),belts.values().sum());
+    // What hangs on the belts of the living and what they carry in all, by kind.
+    for &kind in RemedyKind::ALL {
+        let hung=living.iter().filter(|player|player.apothecary.belt.iter().any(|place|content.remedy_kind(place.0)==Some(kind))).count() as i64;
+        let held:i64=living.iter().flat_map(|player|&player.larder.pantry).filter(|held|content.remedy_kind(held.kind)==Some(kind)).map(|held|i64::from(held.qty)).sum();
+        if hung>0 {values.insert(format!("apothecary.belt.{}",kind.name()),hung);}
+        if held>0 {values.insert(format!("apothecary.carried.{}",kind.name()),held);}
+    }
     values.insert("apothecary.belts.distinct".into(),belts.len() as i64);
     values.insert("apothecary.belts.by_a_tenth".into(),belts.values().filter(|count|**count*10>=living.len() as i64).count() as i64);
     // First aid: who has given it a slot, what they did for others in fights, and whom they kept alive.
@@ -61,6 +68,18 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
         values.insert("pack.used_mean_permille".into(),mul_div(bounded.iter().map(|(used,places)|mul_div(*used,1000,(*places).max(1))).sum::<i64>(),1,bounded.len() as i64));
         values.insert("pack.full".into(),bounded.iter().filter(|(used,places)|used>=places).count() as i64);
     }
+    // What the living fill their packs with, in places: loose stacks, remedies and tools, food and
+    // ingredients, bulk, and made parts. Spare things of their own are the rest.
+    let places=&content.household.places;
+    let (mut stacks,mut shelf,mut food,mut bulk,mut parts)=(0i64,0i64,0i64,0i64,0i64);
+    for player in &living {
+        stacks+=player.inventory.iter().map(|(kind,qty)|i64::from(content.item_places(*kind,u32::from(*qty)))).sum::<i64>();
+        for held in &player.larder.pantry {*(if content.remedy(held.kind).is_some() {&mut shelf} else {&mut food})+=i64::from(content.item_places(held.kind,u32::from(held.qty)));}
+        bulk+=player.making.stocks.iter().map(|held|i64::from(places.bulk(*held))).sum::<i64>();
+        parts+=player.making.parts.iter().map(|held|i64::from(places.made(*held))).sum::<i64>();
+    }
+    for (name,taken) in [("stacks",stacks),("remedies",shelf),("food",food),("bulk",bulk),("parts",parts)] {values.insert(format!("pack.places.{name}"),taken);}
+    values.insert("pack.places.all".into(),bounded.iter().map(|(used,_)|*used).sum());
     values.insert("pack.left_behind".into(),sum(&|shelf|i64::from(shelf.left)));
     values.insert("pack.full_trips".into(),sum(&|shelf|i64::from(shelf.full_trips)));
     values.insert("pack.people_ended_a_trip_full".into(),world.players.iter().filter(|player|player.apothecary.shelf.full_trips>0).count() as i64);

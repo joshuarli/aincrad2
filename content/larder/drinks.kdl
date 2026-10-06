@@ -277,4 +277,51 @@ world {
         needs-cask #true
         in-book "Small Beer and Better"
     }
+
+    remedy "Herbal Draught" {
+        kind "quick-draught"
+        heals 150
+        describe "Green herbs bruised, simmered down and run through the still into a stoppered vial. It closes a shallow wound in a breath and tastes like a hedge."
+    }
+
+    recipe "herbal-draught" {
+        craft "mixing"
+        station "still"
+        tier "common"
+        makes "Herbal Draught" qty=1
+        difficulty 80
+        minutes 60
+        ingredient-of "greens" 3
+        in-book "Small Beer and Better"
+    }
+
+    item "Strong Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 110
+        sell-price 27
+    }
+
+    remedy "Strong Draught" {
+        kind "quick-draught"
+        heals 300
+        describe "The herbal draught run through the still a second time and left two days to settle, so that one vial does the work of two. Carried where a single swallow has to be enough."
+    }
+
+    recipe "strong-draught" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Strong Draught" qty=1
+        difficulty 280
+        minutes 60
+        ingredient-of "greens" 6
+        ingredient "Sugar" 1
+        batch-days 2
+        in-book "Small Beer and Better"
+    }
+}
+
+battle {
+    item "strong-draught" ability="drink-draught" mirrors-item="Strong Draught"
 }

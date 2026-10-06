@@ -363,7 +363,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),24);assert_eq!(first.verbs.len(),42);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),43);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
@@ -734,10 +734,10 @@ mod tests {
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(95,16,15,36));
+        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(96,16,15,36));
         assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).max().unwrap().index(),35,"the dishes of the backgrounds come first, whoever else names one");
         let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
-        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,16,14,5,23,8,2,2,18]);
+        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,16,14,5,24,8,2,2,18]);
         // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.
         assert_eq!(pack.traits[..7].iter().map(|def|def.name.as_str()).collect::<Vec<_>>(),["boldness","ambition","curiosity","sociability","loyalty","greed","longing"]);
         assert_eq!(pack.population.trait_ranges.iter().map(|range|range.0).collect::<Vec<_>>(),pack.traits[..7].iter().map(|def|def.id).collect::<Vec<_>>());
@@ -814,7 +814,7 @@ mod tests {
         use a2_content::runtime::ScaleName;
         use a2_content::stats::Stat;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,30,3));
+        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,36,4));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
         // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.
@@ -912,7 +912,7 @@ mod tests {
 
     /// A second floor small enough to read: a boss room up a stair from the first lord's, its
     /// lord, and one thing only that floor sells.
-    const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
+    const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    xp 2000\n    col 4000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
 
     #[test]
     fn the_shipped_pack_knows_what_its_one_floor_holds() {
@@ -955,7 +955,7 @@ mod tests {
         assert_eq!(with_token.floors.iter().map(|floor|floor.items.len()).collect::<Vec<_>>(),[lower.items.len(),0]);
         std::fs::write(&rules,source).unwrap();
         // A directory that is not a number is not a floor, and one floor has one boss.
-        std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
+        std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    xp 2000\n    col 4000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
         let error=compile(&fixture.dir).unwrap_err().to_string();
         assert!(error.contains("floor 2 already has a boss")&&(error.contains("rival.kdl:1:")||error.contains("world.kdl:")),"{error}");
         std::fs::remove_file(fixture.dir.join("floors/2/rival.kdl")).unwrap();

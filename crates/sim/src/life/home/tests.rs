@@ -534,8 +534,10 @@ fn what_is_kept_is_measured_in_places() {
     let each=[Good::Item {item:ItemId(0)},Good::Items {kind:potion,qty:1},Good::Items {kind:potion,qty:stack},Good::Graded {kind:fixture.loaf,grade:3,qty:stack+1},
         Good::Stock {stock:Stock::Metal,amount:stock},Good::Stock {stock:Stock::Metal,amount:stock+1},Good::Parts {part:Part::Haft,qty:parts},Good::Parts {part:Part::Haft,qty:parts+1},
         Good::Col {amount:500}];
-    assert_eq!(each.iter().map(|good|places(&fixture.content,good)).collect::<Vec<_>>(),[1,1,1,2,1,2,1,2,0]);
-    assert_eq!(places_of(&fixture.content,&each),11);
+    // The stack of ten is of a remedy, which goes three to a place.
+    let remedies=fixture.content.item_places(potion,u32::from(stack));
+    assert_eq!(each.iter().map(|good|places(&fixture.content,good)).collect::<Vec<_>>(),[1,1,remedies,2,1,2,1,2,0]);
+    assert_eq!(places_of(&fixture.content,&each),10+remedies);
 }
 
 #[test]

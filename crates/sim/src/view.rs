@@ -76,7 +76,8 @@ impl Beliefs<'_> {
                 let source = match belief.source {
                     Source::Observed => BeliefSource::Observed,
                     Source::Told(player) => BeliefSource::Told { source: player },
-                    Source::Book(item) => BeliefSource::Guide { author: items[item.index()].author.expect("guide author"), item },
+                    // A printed book has no author among the people of the world: what was read in one was read with their own eyes.
+                    Source::Book(item) => items[item.index()].author.map_or(BeliefSource::Observed, |author| BeliefSource::Guide { author, item }),
                 };
                 Some(BeliefStatus { fact: belief.key.into(), value: belief.value, confidence: belief.confidence, source, learned: belief.learned, last_confirmed: belief.learned, hops: belief.hops })
             }

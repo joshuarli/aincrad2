@@ -12,23 +12,6 @@ world {
         sell-price 12
     }
 
-    remedy "Herbal Draught" {
-        kind "quick-draught"
-        heals 150
-        describe "Green herbs bruised, simmered down and run through the still into a stoppered vial. It closes a shallow wound in a breath and tastes like a hedge, and a second one on top of it does a third of the good."
-    }
-
-    recipe "herbal-draught" {
-        craft "mixing"
-        station "still"
-        tier "common"
-        makes "Herbal Draught" qty=2
-        difficulty 80
-        minutes 60
-        ingredient-of "greens" 3
-        in-book "Small Beer and Better"
-    }
-
     // Nothing at once and nearly twice as much in the end.
     item "Steeped Draught" {
         rarity "common"
@@ -41,18 +24,6 @@ world {
         kind "slow-draught"
         heals 220
         describe "The same herbs left a night in honey water and never boiled. It gives back more than a quick draught and takes its time about it: drunk in a fight that is nearly over, most of it is wasted."
-    }
-
-    recipe "steeped-draught" {
-        craft "mixing"
-        station "still"
-        tier "common"
-        makes "Steeped Draught" qty=2
-        difficulty 140
-        minutes 60
-        ingredient-of "greens" 3
-        ingredient "Wild Honey" 1
-        in-book "The Stillroom Book"
     }
 
     item "Linen Bandage" {
@@ -68,17 +39,6 @@ world {
         describe "A roll of boiled linen. In a fight it stops a wound bleeding and nothing else is done while it goes on; afterwards a dressed wound mends a little sooner."
     }
 
-    // Any tailor knows how: it is in no book.
-    recipe "linen-bandage" {
-        craft "tailoring"
-        station "loom"
-        tier "common"
-        makes "Linen Bandage" qty=3
-        difficulty 60
-        minutes 30
-        fuel "fibre" 2
-    }
-
     item "Antidote" {
         rarity "common"
         kind "consumable"
@@ -91,18 +51,6 @@ world {
         describe "Brown cap mushroom steeped in vinegar until the liquor turns the colour of tea. It ends a poison and does nothing whatever for anything else."
     }
 
-    recipe "antidote" {
-        craft "mixing"
-        station "still"
-        tier "common"
-        makes "Antidote" qty=2
-        difficulty 120
-        minutes 45
-        ingredient-of "mushroom" 2
-        ingredient "Vinegar" 1
-        in-book "The Stillroom Book"
-    }
-
     item "Quickening Tonic" {
         rarity "uncommon"
         kind "consumable"
@@ -113,19 +61,6 @@ world {
     remedy "Quickening Tonic" {
         kind "tonic"
         describe "Coffee boiled down black with sugar and something green. Wind comes back at once and the hands are quicker for a while; when it wears off they are slower than before it was drunk."
-    }
-
-    recipe "quickening-tonic" {
-        craft "mixing"
-        station "still"
-        tier "uncommon"
-        makes "Quickening Tonic" qty=2
-        difficulty 220
-        minutes 60
-        ingredient "Coffee Beans" 2
-        ingredient "Sugar" 1
-        ingredient-of "greens" 1
-        in-book "The Stillroom Book"
     }
 
     item "Nerve Draught" {
@@ -142,18 +77,6 @@ world {
         describe "Strong tea and honey with a bitter root in it. It heals nothing. What a fight has put on the nerves eases, and for some hours it takes more to shake whoever drank it."
     }
 
-    recipe "nerve-draught" {
-        craft "mixing"
-        station "still"
-        tier "uncommon"
-        makes "Nerve Draught" qty=2
-        difficulty 200
-        minutes 60
-        ingredient "Tea Leaf" 2
-        ingredient "Wild Honey" 1
-        in-book "The Stillroom Book"
-    }
-
     // Outside a fight a remedy is a condition.
     item "Healing Salve" {
         rarity "common"
@@ -168,18 +91,6 @@ world {
         describe "Herbs worked into butter until it is green all through. Rubbed into a wound each morning, it has the wound mending well ahead of one left alone."
     }
 
-    // Whoever mixes at all can make it over any fire.
-    recipe "healing-salve" {
-        craft "mixing"
-        station "kitchen"
-        tier "common"
-        makes "Healing Salve" qty=2
-        difficulty 100
-        minutes 45
-        ingredient "Butter" 1
-        ingredient-of "greens" 2
-    }
-
     item "Bone-Knit Poultice" {
         rarity "uncommon"
         kind "consumable"
@@ -190,19 +101,6 @@ world {
     remedy "Bone-Knit Poultice" {
         kind "poultice"
         describe "A hot mash of herbs and meal bound on in a cloth and left to draw. It does for one wound nobody has set what a healer's hands would have done, wherever its bearer happens to be."
-    }
-
-    recipe "bone-knit-poultice" {
-        craft "mixing"
-        station "kitchen"
-        tier "uncommon"
-        makes "Bone-Knit Poultice" qty=1
-        difficulty 240
-        minutes 60
-        ingredient-of "greens" 3
-        ingredient "Flour" 1
-        fuel "fibre" 2
-        in-book "The Stillroom Book"
     }
 
     item "Sleeping Draught" {
@@ -216,18 +114,6 @@ world {
         kind "sleeping-draught"
         condition "dosed"
         describe "Hops and honey, thick and warm. The night after it is deeper and gives more back, and a night without it is noticed sooner each time."
-    }
-
-    recipe "sleeping-draught" {
-        craft "mixing"
-        station "still"
-        tier "common"
-        makes "Sleeping Draught" qty=2
-        difficulty 160
-        minutes 45
-        ingredient "Hops" 2
-        ingredient "Wild Honey" 1
-        in-book "The Stillroom Book"
     }
 
     // The best ask for one of the floor's keys: more of the same thing, not another thing.
@@ -245,19 +131,6 @@ world {
         describe "A herbal draught drawn off over a piece of hollow amber, which comes out of the still the colour of the stone. One swallow does what a draught and a half would, and is as hard on the stomach as one."
     }
 
-    recipe "amber-cordial" {
-        craft "mixing"
-        station "still"
-        tier "rare"
-        makes "Amber Cordial" qty=3
-        difficulty 360
-        minutes 90
-        key "Hollow Amber" 1
-        ingredient-of "greens" 4
-        ingredient "Wild Honey" 1
-        in-book "The Stillroom Book"
-    }
-
     item "Ovule Cordial" {
         rarity "rare"
         kind "consumable"
@@ -270,44 +143,6 @@ world {
         potency 1500
         heals 220
         describe "A steeped draught with a nepent's ovule left in the jar until it has given up everything it had. It works as slowly as any steeped draught and gives back half as much again."
-    }
-
-    recipe "ovule-cordial" {
-        craft "mixing"
-        station "still"
-        tier "rare"
-        makes "Ovule Cordial" qty=3
-        difficulty 340
-        minutes 90
-        key "Nepent Ovule" 1
-        ingredient-of "greens" 3
-        in-book "The Stillroom Book"
-    }
-
-    item "The Stillroom Book" {
-        rarity "uncommon"
-        kind "book"
-        buy-price 180
-        sell-price 45
-    }
-
-    book "The Stillroom Book" {
-        craft "mixing"
-        describe "An apothecary's working book, kept by several hands over what must have been years: what to steep and what to boil, what ends a poison and what only tastes as if it should, and three receipts at the back that each begin with something no shop sells."
-        teaches "steeped-draught"
-        teaches "antidote"
-        teaches "quickening-tonic"
-        teaches "nerve-draught"
-        teaches "bone-knit-poultice"
-        teaches "sleeping-draught"
-        teaches "smoke-pot"
-        teaches "venom-phial"
-        teaches "amber-cordial"
-        teaches "ovule-cordial"
-        teaches "queens-venom"
-        min-proficiency 0
-        from how="shop"
-        price 180
     }
 }
 

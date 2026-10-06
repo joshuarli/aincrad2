@@ -199,11 +199,12 @@ pub struct Fighter {
     /// Draws are keyed by this; it advances once per action or reaction.
     pub counter: u32,
     pub dealt: i32,
+    /// Vitality given back to others of their side by this fighter.
+    pub mended: i32,
     pub kills: u16,
     pub assists: u16,
     pub rescues: u16,
-    /// Vitality given back to others, and things set right on others.
-    pub healed: i32,
+    /// Things set right on others: a wound closed, a poison ended, someone steadied or brought round.
     pub tended: u16,
     pub last_hit: bool,
     pub morale: MoraleState,

@@ -55,9 +55,14 @@ world {
     item "Canopy Draught" {
         rarity "common"
         kind "consumable"
-        heal 370
         buy-price 2013
         sell-price 671
+    }
+
+    remedy "Canopy Draught" {
+        kind "quick-draught"
+        heals 370
+        describe "Routine healing for this floor's hunting routes."
     }
 
     // Carried for the floor's common disabling injuries.

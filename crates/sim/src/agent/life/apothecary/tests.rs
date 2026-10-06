@@ -35,7 +35,7 @@ fn a_belt_is_hung_for_how_dangerous_the_place_is_believed_to_be() {
     // Two levels above them: as far as the belt goes, and three of each.
     believe(&mut world,me,FactName::ZoneDanger,field,3);
     assert_eq!(hung(&world).len(),4);
-    assert!(bought(&world).iter().all(|(item,qty)|*qty==if *item==draught {1} else {3}),"{:?}",bought(&world));
+    assert!(bought(&world).iter().all(|(item,qty)|*qty==if *item==draught {2} else {3}),"{:?}",bought(&world));
     // With nothing to spare, the belt is what they already hold.
     world.players[me.index()].wallet=0;
     assert_eq!((hung(&world),bought(&world)),(vec![draught],Vec::new()));

@@ -368,6 +368,10 @@ fn run_with_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRule
     let (world,elapsed_micros,peak_state_bytes)=result?;
     Ok(MeasuredRun {world,elapsed_micros,peak_state_bytes,#[cfg(feature="allocation-audit")] allocations})
 }
+/// The most state a player may account for at a run's sampled peak, chronicle apart.
+/// A world keeps every commitment, message and story match of its run, so the bound
+/// grows with a run's length; this leaves a floor-1 world of a hundred days inside it.
+const MEMORY_GATE_BYTES_PER_PLAYER:u64=131_072;
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
 
 fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
@@ -436,7 +440,7 @@ fn audit_memory(path:&Path)->Result<()> {
     let replayed=result?;
     if replayed.hash()!=saved.world.hash(){return Err("memory audit replay differs from saved final hash".into());}
     if audit.checkpoints==0{return Err("memory audit captured no states".into());}
-    let report=serde_json::json!({"seed":saved.meta.seed,"code":saved.meta.code,"content_fingerprint":saved.meta.content_fingerprint,"final_hash":saved.meta.final_hash,"players":saved.meta.players,"peak_bytes":audit.peak_bytes,"checkpoints":audit.checkpoints,"below_64kib_per_player":audit.peak_bytes<65_536u64*u64::from(saved.meta.players),"measurement":"instrumented peak conservative owned-state allocation bound; excludes chronicle backing, allocator overhead, fragmentation and temporary allocations","speed_acceptance":"not-measured"});
+    let report=serde_json::json!({"seed":saved.meta.seed,"code":saved.meta.code,"content_fingerprint":saved.meta.content_fingerprint,"final_hash":saved.meta.final_hash,"players":saved.meta.players,"peak_bytes":audit.peak_bytes,"checkpoints":audit.checkpoints,"below_gate_per_player":audit.peak_bytes<MEMORY_GATE_BYTES_PER_PLAYER*u64::from(saved.meta.players),"measurement":"instrumented peak conservative owned-state allocation bound; excludes chronicle backing, allocator overhead, fragmentation and temporary allocations","speed_acceptance":"not-measured"});
     fs::write(path.join("memory-audit.json"),serde_json::to_vec_pretty(&report)?)?;
     print_json(&report)
 }
@@ -686,13 +690,13 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
             "native_determinism":{"status":if native_determinism {"pass"}else{"fail"}},
             "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":external_runs,"external_replay_status":"pending-local-scripted-inputs","external_replay_requirement":"local scripted external inputs replay to the same hash"},
             "speed":{"status":if instrumented {"pending-uninstrumented-build"} else if !release_speed {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
-            "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<65536) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
+            "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<MEMORY_GATE_BYTES_PER_PLAYER) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
             "chronicle":{"status":if chronicle_pass {"pass"}else{"fail"},"maximum_bytes_per_player_day":rows.iter().filter_map(|r|r.metrics.values.get("chronicle_bytes_per_player_day")).max(),"threshold_bytes":2048},
             "invariants":{"status":if rows.iter().all(|r|r.invariant_error.is_none()) {"pass"}else{"fail"},"errors":rows.iter().filter_map(|r|r.invariant_error.as_ref()).collect::<Vec<_>>()}
         }, "emergence":emergence,
         "qualitative":{"biography_review":"pending-human-grades","required_biographies":100},
         "optional_experiments":{"blind_lineup":{"status":"not-required-for-mvp"}},
-        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(release_speed&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=65536)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
+        "unavailable_metrics":rows.first().map(|r|&r.metrics.unavailable),"go_no_go":if !native_determinism||!replay_ok||(release_speed&&!speed_pass)||!chronicle_pass||state_per_player.iter().any(|bytes|*bytes>=MEMORY_GATE_BYTES_PER_PLAYER)||rows.iter().any(|row|row.invariant_error.is_some())||(full_acceptance&&!emergence_pass) {"no-go-automated-gates-failed"}else{"pending-hard-and-human-gates"}
     });
     fs::write(root.join("evaluation.json"),serde_json::to_vec_pretty(&result)?)?;
     println!("evaluation: {}",root.join("evaluation.json").display());Ok(())

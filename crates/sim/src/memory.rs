@@ -396,7 +396,7 @@ fn content_backing(content: &Content) -> u64 {
 
 fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
     let a2_content::TuningDef {
-        hp_base: _, hp_per_level: _, xp_per_level: _,
+        hp_base: _, hp_per_level: _, xp_per_level: _, fled_xp_share: _,
         discovery_xp: _, xp_danger, party_xp,
         hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _,
         rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, repair_minutes: _,
@@ -493,7 +493,7 @@ fn boss_phase_def_backing(value: &a2_content::BossPhaseDef) -> u64 {
 fn boss_def_backing(value: &a2_content::BossDef) -> u64 {
     let a2_content::BossDef {
         id: _, name, location: _, phases, sentinel: _, reward: _,
-        recommended_power: _,
+        recommended_power: _, xp: _, col: _,
     } = value;
     string_backing(name)
         + table(phases, boss_phase_def_backing)
@@ -1172,7 +1172,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2680,120,112,36,144,2,6,4),"a person is 2,680 B, 412 B of it daily life, 56 B of that the tally of what they have made; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2792,120,112,36,144,112,2,6,4),"a person is 2,792 B, 524 B of it daily life, 56 B of that the tally of what they have made and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]
@@ -1199,7 +1199,7 @@ mod tests {
     fn tree_entries_and_cognition_backing_are_resident() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        for raw in 2..7 { world.players[0].inventory.insert(ItemKindId(raw), 1); }
+        for raw in 1..7 { world.players[0].inventory.insert(ItemKindId(raw), 1); }
         assert!(state_allocation_bound(&world) > before);
         let before = state_allocation_bound(&world);
         for raw in 0..6 { world.players[0].drift_week.insert(TraitId(raw), DriftWeek::default()); }

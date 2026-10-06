@@ -38,11 +38,8 @@ impl Battle<'_> {
                 let value = if value > 0 { pm(value, ctx.quality) } else { value };
                 // Restoring vitality never raises the fallen: that takes stabilization.
                 if *gauge == pack.core.vitality && value > 0 && self.st.actors[subject].life != LifeState::Active { return; }
-                let before = self.st.actors[subject].gauges[gauge.index()].cur;
-                self.change_gauge(subject, *gauge, value, ctx.cause, true);
-                // Strength given back to someone else is the giver's doing.
-                let gained = self.st.actors[subject].gauges[gauge.index()].cur - before;
-                if *gauge == pack.core.vitality && gained > 0 && subject != ctx.actor { self.st.actors[ctx.actor].healed += gained; }
+                let gained = self.change_gauge(subject, *gauge, value, ctx.cause, true);
+                if *gauge == pack.core.vitality && gained > 0 { self.mended(ctx.actor, subject, gained); }
             }
             Effect::Treat { class, who } => {
                 let subject = pick(who);
@@ -188,7 +185,8 @@ impl Battle<'_> {
                 let (from, to) = (gauge.cur, pm(*vitality, ctx.quality).clamp(1, gauge.max.max(1)));
                 gauge.cur = to;
                 let id = fighter.id;
-                if target != ctx.actor { let by = &mut self.st.actors[ctx.actor]; by.healed += to - from; by.tended += 1; }
+                self.mended(ctx.actor, target, to - from);
+                if target != ctx.actor { self.st.actors[ctx.actor].tended += 1; }
                 self.st.recount = true;
                 let event = self.emit(EventKind::GaugeChanged { actor: id, gauge: pack.core.vitality, from, to }, Some(ctx.cause));
                 for status in [pack.core.downed, pack.core.stabilized].into_iter().flatten() {

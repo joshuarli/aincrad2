@@ -216,7 +216,11 @@ impl<'a> Writer<'a, '_> {
         let sentinel = card.phases.iter().find_map(|phase| phase.adds.as_ref().map(|adds| adds.monster.as_str())).or(fallback.map(|monster| monster.id.as_str()));
         let _ = writeln!(world, "    boss {:?} {{\n        location {:?}", card.title, self.names.of(&[Kind::Zone], &card.room));
         if let Some(sentinel) = sentinel { let _ = writeln!(world, "        sentinel {:?}", self.names.of(&[Kind::Monster], sentinel)); }
-        let _ = writeln!(world, "        reward {:?}\n        recommended-power {}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward), u32::from(card.recommended_party) * u32::from(card.recommended_level) * 20);
+        // A card says how many of what level a boss is for and nothing of what its fall is
+        // worth, so the source begins with two levels' experience each and col by the
+        // company it asks for, to be tuned in the file.
+        let power = u32::from(card.recommended_party) * u32::from(card.recommended_level) * 20;
+        let _ = writeln!(world, "        reward {:?}\n        recommended-power {power}\n        xp 2000\n        col {}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward), power * 4);
         for (index, phase) in card.phases.iter().enumerate() {
             let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
             let hp = creature.world.hp * (u32::from(phase.below) - next) / 1000;
@@ -305,8 +309,9 @@ impl<'a> Writer<'a, '_> {
         for item in &floor.items {
             let (kind, heal) = match (&item.kind, &item.effect) { (ItemKind::Consumable, Some(ItemUse::Heal { amount })) => ("consumable", Some(*amount)), _ => ("material", None) };
             let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind {kind:?}", item.used_for, item.name, rarity(item.rarity));
-            if let Some(heal) = heal { let _ = writeln!(world, "        heal {heal}"); }
             let _ = writeln!(world, "        buy-price {}\n        sell-price {}\n    }}\n", item.buy_price.unwrap_or(0), item.sell_price);
+            // A floor's healing draught is a quick draught of the apothecary's shelf.
+            if let Some(heal) = heal { let _ = writeln!(world, "    remedy {:?} {{\n        kind \"quick-draught\"\n        heals {heal}\n        describe {:?}\n    }}\n", item.name, item.used_for); }
             if heal.is_some() { let _ = writeln!(battle, "    item {:?} ability=\"drink-draught\" mirrors-item={:?}", item.id, item.name); }
             if item.kind == ItemKind::Consumable && heal.is_none() { self.importer.notes.push(format!("item {}: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material", item.id)); }
         }

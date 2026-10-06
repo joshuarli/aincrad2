@@ -516,7 +516,7 @@ mod tests {
     fn raid_announcement_offers_yield_to_a_known_reachable_meeting() {
         let (mut content, mut view) = fixture();
         content.tuning.raid_min_level = 8;
-        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         content.storylets[0].offer = Some(OfferKind::AnnounceRaid);
         content.storylets[0].roles.clear();
         content.storylets[0].requires = vec!["can-recruit-raid".into()];
@@ -694,7 +694,7 @@ mod tests {
             definition.name = name.into();
             content.facts.push(definition);
         }
-        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in (4..=1200).step_by(17) {
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
@@ -740,7 +740,7 @@ mod tests {
         organizer.id = FactKindId(2);
         organizer.name = "raid-organizer".into();
         content.facts.push(organizer);
-        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100 });
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
         view.here.players = (1..=3).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in 4..=5 {
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0,

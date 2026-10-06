@@ -66,6 +66,9 @@ pub struct RemedyDef { pub item: ItemKindId, pub kind: RemedyKind, pub potency: 
 /// proficiency. Out of a fight, each level makes a remedy they put on someone do
 /// `aid_care` permille more, a wound they set mend `aid_mends` permille sooner and the
 /// setting of it take `aid_speed` permille less time. Each treatment teaches `aid_gain`.
+/// Someone who goes out in company and stands at `aid_devotion` levels or more toward
+/// loyalty's far end gives a free slot to it, as someone with the aptitude does; at 0
+/// nobody does for that reason.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct ApothecaryDef {
     pub pack_places: u16, pub pack_per_carry: u16, pub belt_places: u8,
@@ -73,7 +76,7 @@ pub struct ApothecaryDef {
     pub kit_places: u8, pub kit_units: u8, pub units_per_danger: u8, pub far_minutes: u16, pub loot_room: u8, pub spend_share: u16,
     pub carries: Vec<RemedyKind>, pub against_venom: Vec<RemedyKind>,
     pub drink_below: u16, pub shelf_stock: u16, pub saved_below: u16,
-    pub aid_node: Option<String>, pub aid_step: u16, pub aid_care: u16, pub aid_mends: u16, pub aid_speed: u16, pub aid_gain: u16,
+    pub aid_node: Option<String>, pub aid_step: u16, pub aid_care: u16, pub aid_mends: u16, pub aid_speed: u16, pub aid_gain: u16, pub aid_devotion: u8,
 }
 
 impl Content {

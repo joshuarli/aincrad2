@@ -14,7 +14,7 @@ const REMEDY:&[Field]=&[req("kind",T),opt("potency",W),opt("heals",W),opt("eases
 const APOTHECARY:&[Field]=&[req("pack",&[]).with(&[("places",WHOLE,true),("per-carry",WHOLE,true)]),req("belt",&[]).with(&[("places",WHOLE,true)]),
     req("draught-sick",T).with(&[("share",WHOLE,true)]),opt("sleep-habit",T),req("per-grade",W),req("kit",&[]).with(&[("places",WHOLE,true),("units",WHOLE,true),("units-per-danger",WHOLE,true),("far-minutes",WHOLE,true)]),req("loot-room",W),
     req("spend-share",W),many("carries",T),many("against-venom",T),req("drink-below",W),req("shelf-stock",W),req("saved-below",W),
-    opt("first-aid",&[]).with(&[("node",Is::Text,true),("step",WHOLE,true),("care",WHOLE,true),("mends",WHOLE,true),("speed",WHOLE,true),("gain",WHOLE,true)])];
+    opt("first-aid",&[]).with(&[("node",Is::Text,true),("step",WHOLE,true),("care",WHOLE,true),("mends",WHOLE,true),("speed",WHOLE,true),("gain",WHOLE,true),("devotion",WHOLE,true)])];
 
 pub(super) fn shape(category:&str)->Option<&'static [Field]> {Some(match category {"remedy"=>REMEDY,"apothecary"=>APOTHECARY,_=>return None})}
 
@@ -41,11 +41,11 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
                 sleep_habit:d.opt_text("sleep-habit").map(|habit|d.id("habit",&habit).map(HabitId)).transpose()?,
                 per_grade:d.whole("per-grade")?,kit_places:d.need(kit,"places")?,kit_units:d.need(kit,"units")?,units_per_danger:d.need(kit,"units-per-danger")?,far_minutes:d.need(kit,"far-minutes")?,loot_room:d.whole("loot-room")?,spend_share:permille("spend-share",d.whole("spend-share")?)?,
                 carries,against_venom,drink_below:permille("drink-below",d.whole("drink-below")?)?,shelf_stock:d.whole("shelf-stock")?,saved_below:permille("saved-below",d.whole("saved-below")?)?,
-                aid_node:None,aid_step:0,aid_care:0,aid_mends:0,aid_speed:0,aid_gain:0};
+                aid_node:None,aid_step:0,aid_care:0,aid_mends:0,aid_speed:0,aid_gain:0,aid_devotion:0};
             if let Some(aid)=d.one("first-aid") {
                 let rules=&mut pack.apothecary;
                 rules.aid_node=Some(aid.prop("node").and_then(|value|value.as_string()).expect(CHECKED).to_owned());
-                (rules.aid_step,rules.aid_care,rules.aid_mends,rules.aid_speed,rules.aid_gain)=(d.need(aid,"step")?,d.need(aid,"care")?,d.need(aid,"mends")?,d.need(aid,"speed")?,d.need(aid,"gain")?);
+                (rules.aid_step,rules.aid_care,rules.aid_mends,rules.aid_speed,rules.aid_gain,rules.aid_devotion)=(d.need(aid,"step")?,d.need(aid,"care")?,d.need(aid,"mends")?,d.need(aid,"speed")?,d.need(aid,"gain")?,d.need(aid,"devotion")?);
                 if rules.aid_step==0 || rules.aid_speed>=200 {return Err(source.error("first-aid: step is at least 1, and speed under 200 so that five levels still leave a setting some time"));}
             }
         }
