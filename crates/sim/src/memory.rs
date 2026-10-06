@@ -363,7 +363,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         knowledge_sales_week_target: _,
         player_upgrade_success_base: _, player_upgrade_skill_divisor: _, smithing_success_gain_multiplier: _,
         conflicting_evidence_divisor: _, misinformation_trust_divisor: _, encounter_group_danger_after: _, encounter_group_danger_cap: _,
-        carry_kinds_per_point: _, belief_capacity_step: _, haggle_step: _, persuasion_weight: _,
+        carry_kinds_per_point: _, belief_capacity_step: _, haggle_step: _, persuasion_weight: _, weapon_type_margin: _,
     } = value;
     vec_backing(xp_danger)
         + vec_backing(party_xp)
@@ -373,9 +373,9 @@ fn population_def_backing(value: &a2_content::PopulationDef) -> u64 {
     let a2_content::PopulationDef {
         count: _, start: _, start_minute: _, wallet: _, weapon: _,
         potion: _, potion_count: _, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
-        trait_ranges, sheet_budget: _, refund_cap: _, flaw_chance: _, flaw_level_two: _, backgrounds, weapon_types, buys,
+        trait_ranges, sheet_budget: _, refund_cap: _, flaw_chance: _, flaw_level_two: _, backgrounds, weapon_types, starting_weapons, buys,
     } = value;
-    vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(buys)
+    vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(starting_weapons) + vec_backing(buys)
 }
 
 fn location_def_backing(value: &a2_content::LocationDef) -> u64 {

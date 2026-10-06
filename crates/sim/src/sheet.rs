@@ -88,6 +88,18 @@ pub fn validate(content:&Content,sheet:&Sheet)->Result<(),String> {
     Ok(())
 }
 
+/// The type of weapon a person is for: that of their highest weapon aptitude, the lowest
+/// type among equals; with no aptitude, the type of the weapon anyone is handed. `traits`
+/// is what a sheet holds, so a person reads their own type off their own sheet.
+pub fn starting_weapon_type(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>)->Option<WeaponTypeId> {
+    traits.filter_map(|(kind,level)|match content.traits[kind.index()].about {TraitAbout::Weapon(of)=>Some((std::cmp::Reverse(level),of)),_=>None}).min().map(|(_,of)|of)
+        .or_else(||content.items.get(content.population.weapon.index()).and_then(|item|item.weapon_type))
+}
+/// The practice weapon a person of weapon type `kind` arrives with.
+pub fn starting_weapon(content:&Content,kind:Option<WeaponTypeId>)->ItemKindId {
+    content.population.starting_weapons.iter().find(|(of,_)|Some(*of)==kind).map_or(content.population.weapon,|(_,weapon)|*weapon)
+}
+
 /// One of `shares` drawn by its share; nothing when there are none.
 fn by_share<T:Copy>(rng:&mut Pcg32,shares:&[(T,u16)])->Option<T> {
     let total:u32=shares.iter().map(|(_,share)|u32::from(*share)).sum();
@@ -211,6 +223,28 @@ mod tests {
         }
         assert_eq!(backgrounds.len(),content.backgrounds.len());
         assert_eq!(weapons,content.population.weapon_types.iter().map(|(kind,_)|*kind).collect(),"each type with a share is someone's, and no type without one");
+    }
+
+    #[test]
+    fn everyone_arrives_with_the_practice_weapon_of_their_best_aptitude() {
+        let (content,battle)=shipped();
+        let named=|name:&str|content.traits.iter().find(|def|def.name==name).unwrap().id;
+        let of=|name:&str|content.weapon_types.iter().find(|kind|kind.name==name).unwrap().id;
+        let kind=|held:&[(&str,u8)]|starting_weapon_type(&content,held.iter().map(|(name,level)|(named(name),*level)));
+        assert_eq!(kind(&[("aptitude-sword",2),("aptitude-spear",1),("hardy",5)]),Some(of("sword")),"the higher aptitude");
+        assert_eq!(kind(&[("aptitude-sword",1),("aptitude-spear",1)]),Some(of("spear")),"among equals the lowest type");
+        assert_eq!((kind(&[("aptitude-staff",1)]),kind(&[("hardy",2)])),(Some(of("staff")),Some(of("sword"))),"and a sword for someone with none");
+        let mut carried=std::collections::BTreeSet::new();
+        for seed in 1..=3 {
+            let world=World::new(&content,&battle,seed);
+            for player in &world.players {
+                let own=starting_weapon_type(&content,player.sheet.traits.iter().copied());
+                let weapon=&content.items[world.items[player.weapon.unwrap().index()].kind.index()];
+                assert_eq!((weapon.weapon_type,weapon.rarity,player.unique_items.len()),(own,a2_content::ItemRarity::Poor,1),"player {} of seed {seed} holds {}",player.id.0,weapon.name);
+                carried.insert(weapon.weapon_type);
+            }
+        }
+        assert_eq!(carried.len(),content.population.weapon_types.len(),"every type handed out is in somebody's hand");
     }
 
     #[test]

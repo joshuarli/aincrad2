@@ -5,6 +5,7 @@ population {
     start "Town of Beginnings"
     start-minute 1080
     wallet 300
+    // What someone with no weapon aptitude arrives with.
     weapon "Recruit's Practice Blade"
     potion "Herbal Draught"
     potion-count 2
@@ -44,18 +45,19 @@ population {
     background "farmers-child" share=2
     background "retired-worker" share=2
     background "service-worker" share=3
-    // Which weapon aptitude a person arrives with, by share. A type with no line is never handed out.
-    weapon-type "sword" share=30
-    weapon-type "curved-sword" share=10
-    weapon-type "rapier" share=10
-    weapon-type "spear" share=10
-    weapon-type "mace" share=8
-    weapon-type "knife" share=8
-    weapon-type "hand-axe" share=6
-    weapon-type "greatsword" share=6
-    weapon-type "greataxe" share=4
-    weapon-type "staff" share=4
-    weapon-type "halberd" share=4
+    // Which weapon aptitude a person arrives with, by share, and the practice weapon someone
+    // of that type arrives with. A type with no line is never handed out.
+    weapon-type "sword" share=30 weapon="Recruit's Practice Blade"
+    weapon-type "curved-sword" share=10 weapon="Recruit's Practice Sabre"
+    weapon-type "rapier" share=10 weapon="Recruit's Practice Rapier"
+    weapon-type "spear" share=10 weapon="Recruit's Practice Spear"
+    weapon-type "mace" share=8 weapon="Recruit's Practice Mace"
+    weapon-type "knife" share=8 weapon="Recruit's Practice Knife"
+    weapon-type "hand-axe" share=6 weapon="Recruit's Practice Hatchet"
+    weapon-type "greatsword" share=6 weapon="Recruit's Practice Greatsword"
+    weapon-type "greataxe" share=4 weapon="Recruit's Practice Greataxe"
+    weapon-type "staff" share=4 weapon="Recruit's Practice Staff"
+    weapon-type "halberd" share=4 weapon="Recruit's Practice Halberd"
     // What the points left go on, by share: a new trait of a family at its first level, or
     // one more level of something already held.
     buy "gift" share=40

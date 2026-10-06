@@ -38,6 +38,11 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         mismatched+=i64::from(a2_sim::sheet::cost(content,&player.sheet)!=i32::from(player.sheet.budget));
     }
     values.insert("sheet.budget_mismatch".into(),mismatched);
+    // What the living carry at the end: how many hold a weapon of each type.
+    for definition in &content.weapon_types {values.insert(format!("weapon_type.{}",definition.name),0);}
+    for player in world.players.iter().filter(|player|player.is_alive()) {
+        if let Some(kind)=player.weapon.and_then(|weapon|content.items[world.items[weapon.index()].kind.index()].weapon_type) {*values.entry(format!("weapon_type.{}",content.weapon_types[kind.index()].name)).or_default()+=1;}
+    }
     for event in &world.chronicle {
         let name = &content.chronicle_kinds[event.kind.index()].name;
         *values.entry(format!("events.{name}")).or_default() += 1;

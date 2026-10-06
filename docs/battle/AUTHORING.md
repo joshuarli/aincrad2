@@ -54,8 +54,17 @@ attack" (`tag:basic`) means for this weapon. A technique that asks for skill car
 unmistakable). Two techniques that share their early cues and differ late can be
 mistaken for one another; that is where knowing a technique pays.
 
+The world pack names the type too, under the family's name: every world weapon says
+which type it is, and an aptitude is for one.
+
 ```kdl path=arsenal/flail.kdl
 // The flail: slow to start, hard to stop with a guard, and it wraps round a shield.
+
+world {
+    weapon-type "flail" {
+        title "Flail"
+    }
+}
 
 battle {
     cue "chain-gathering"
@@ -132,6 +141,7 @@ world {
     item "Warden's Flail" {
         rarity "uncommon"
         kind "weapon"
+        weapon-type "flail"
         attack 30
         per-plus 4
         max-plus 6

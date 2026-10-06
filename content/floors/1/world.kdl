@@ -252,6 +252,16 @@ vendor "tob-general" {
     location "Town of Beginnings"
     smith #false
     stock "Recruit's Practice Blade" price=100
+    stock "Recruit's Practice Sabre" price=100
+    stock "Recruit's Practice Rapier" price=100
+    stock "Recruit's Practice Spear" price=100
+    stock "Recruit's Practice Mace" price=100
+    stock "Recruit's Practice Knife" price=100
+    stock "Recruit's Practice Hatchet" price=100
+    stock "Recruit's Practice Greatsword" price=117
+    stock "Recruit's Practice Greataxe" price=117
+    stock "Recruit's Practice Staff" price=117
+    stock "Recruit's Practice Halberd" price=117
     stock "Novice's Traveling Cloak" price=150
     stock "Herbal Draught" price=50
     stock "Blank Page" price=20
@@ -268,6 +278,16 @@ vendor "tolbana-general" {
     location "Tolbana"
     smith #false
     stock "Tolbana Iron Sword" price=900
+    stock "Tolbana Iron Sabre" price=900
+    stock "Tolbana Iron Rapier" price=900
+    stock "Tolbana Iron Spear" price=900
+    stock "Tolbana Iron Mace" price=900
+    stock "Tolbana Iron Knife" price=900
+    stock "Tolbana Iron Hatchet" price=900
+    stock "Tolbana Iron Greatsword" price=1050
+    stock "Tolbana Iron Greataxe" price=1050
+    stock "Tolbana Ironshod Staff" price=1050
+    stock "Tolbana Iron Halberd" price=1050
     stock "Kobold Hide Vest" price=700
     stock "Herbal Draught" price=50
     stock "Blank Page" price=20

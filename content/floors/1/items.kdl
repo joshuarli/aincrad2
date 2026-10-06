@@ -73,6 +73,250 @@ world {
         sell-price 225
     }
 
+    // A practice weapon and a Tolbana weapon of every other type people arrive with an
+    // aptitude for. In the world a tier is the same number whatever the type, so nobody
+    // reads a knife as half a sword; what the types are to each other is in how they fight.
+    // The long two-handed pieces are more iron and more work, and cost and last accordingly.
+    item "Recruit's Practice Sabre" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 100
+        buy-price 100
+        sell-price 25
+    }
+
+    item "Tolbana Iron Sabre" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 120
+        buy-price 900
+        sell-price 225
+    }
+
+    item "Recruit's Practice Rapier" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 100
+        buy-price 100
+        sell-price 25
+    }
+
+    item "Tolbana Iron Rapier" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 120
+        buy-price 900
+        sell-price 225
+    }
+
+    item "Recruit's Practice Spear" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "spear"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 75
+        buy-price 100
+        sell-price 25
+    }
+
+    item "Tolbana Iron Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 90
+        buy-price 900
+        sell-price 225
+    }
+
+    item "Recruit's Practice Mace" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "mace"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 100
+        buy-price 100
+        sell-price 25
+    }
+
+    item "Tolbana Iron Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 120
+        buy-price 900
+        sell-price 225
+    }
+
+    item "Recruit's Practice Knife" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "knife"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 50
+        buy-price 100
+        sell-price 25
+    }
+
+    item "Tolbana Iron Knife" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "knife"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 60
+        buy-price 900
+        sell-price 225
+    }
+
+    item "Recruit's Practice Hatchet" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 100
+        buy-price 100
+        sell-price 25
+    }
+
+    item "Tolbana Iron Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 120
+        buy-price 900
+        sell-price 225
+    }
+
+    item "Recruit's Practice Greatsword" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 117
+        buy-price 117
+        sell-price 29
+    }
+
+    item "Tolbana Iron Greatsword" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 140
+        buy-price 1050
+        sell-price 262
+    }
+
+    item "Recruit's Practice Greataxe" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 117
+        buy-price 117
+        sell-price 29
+    }
+
+    item "Tolbana Iron Greataxe" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 140
+        buy-price 1050
+        sell-price 262
+    }
+
+    item "Recruit's Practice Staff" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "staff"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 117
+        buy-price 117
+        sell-price 29
+    }
+
+    item "Tolbana Ironshod Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 140
+        buy-price 1050
+        sell-price 262
+    }
+
+    item "Recruit's Practice Halberd" {
+        rarity "poor"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 20
+        per-plus 4
+        max-plus 6
+        durability 117
+        buy-price 117
+        sell-price 29
+    }
+
+    item "Tolbana Iron Halberd" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 30
+        per-plus 4
+        max-plus 6
+        durability 140
+        buy-price 1050
+        sell-price 262
+    }
+
     item "Novice's Traveling Cloak" {
         rarity "common"
         kind "armor"
@@ -210,6 +454,89 @@ battle {
         weapon family="sword" power=15 channel="slash" hands=1 block=8
     }
 
+    // Each stands to the plain weapon of its type as the practice blade and the iron sword
+    // stand to the longsword: eleven and fifteen fourteenths of its power, and for the
+    // practice piece three quarters of its block and five sixths of its integrity.
+    equipment "practice-sabre" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Sabre" {
+        weapon family="curved-sword" power=10 channel="slash" hands=1 block=5
+    }
+
+    equipment "tolbana-iron-sabre" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Sabre" {
+        weapon family="curved-sword" power=14 channel="slash" hands=1 block=7
+    }
+
+    equipment "practice-rapier" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Rapier" {
+        weapon family="rapier" power=9 channel="pierce" penetration=300 hands=1 block=5
+    }
+
+    equipment "tolbana-iron-rapier" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Rapier" {
+        weapon family="rapier" power=13 channel="pierce" penetration=300 hands=1 block=7
+    }
+
+    equipment "practice-spear" slot="main-hand" integrity=75 encumbrance=10 mirrors-item="Recruit's Practice Spear" {
+        weapon family="spear" power=12 channel="pierce" penetration=400 reach=1 hands=2 block=4
+    }
+
+    equipment "tolbana-iron-spear" slot="main-hand" integrity=90 encumbrance=10 mirrors-item="Tolbana Iron Spear" {
+        weapon family="spear" power=16 channel="pierce" penetration=400 reach=1 hands=2 block=5
+    }
+
+    equipment "practice-mace" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Mace" {
+        weapon family="mace" power=11 channel="blunt" penetration=100 hands=1 block=3
+    }
+
+    equipment "tolbana-iron-mace" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Mace" {
+        weapon family="mace" power=15 channel="blunt" penetration=100 hands=1 block=4
+    }
+
+    equipment "practice-knife" slot="main-hand" integrity=50 mirrors-item="Recruit's Practice Knife" {
+        weapon family="knife" power=6 channel="pierce" penetration=250 hands=1 block=2
+    }
+
+    equipment "tolbana-iron-knife" slot="main-hand" integrity=60 mirrors-item="Tolbana Iron Knife" {
+        weapon family="knife" power=9 channel="pierce" penetration=250 hands=1 block=2
+    }
+
+    equipment "practice-hatchet" slot="main-hand" integrity=100 encumbrance=5 mirrors-item="Recruit's Practice Hatchet" {
+        weapon family="hand-axe" power=11 channel="slash" hands=1 block=3
+    }
+
+    equipment "tolbana-iron-hatchet" slot="main-hand" integrity=120 encumbrance=5 mirrors-item="Tolbana Iron Hatchet" {
+        weapon family="hand-axe" power=15 channel="slash" hands=1 block=4
+    }
+
+    equipment "practice-greatsword" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Greatsword" {
+        weapon family="greatsword" power=13 channel="slash" reach=1 hands=2 block=4
+    }
+
+    equipment "tolbana-iron-greatsword" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Iron Greatsword" {
+        weapon family="greatsword" power=17 channel="slash" reach=1 hands=2 block=5
+    }
+
+    equipment "practice-greataxe" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Greataxe" {
+        weapon family="greataxe" power=13 channel="slash" reach=1 hands=2 block=4
+    }
+
+    equipment "tolbana-iron-greataxe" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Iron Greataxe" {
+        weapon family="greataxe" power=17 channel="slash" reach=1 hands=2 block=5
+    }
+
+    equipment "practice-staff" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Staff" {
+        weapon family="staff" power=11 channel="blunt" penetration=100 reach=1 hands=2 block=4
+    }
+
+    equipment "tolbana-ironshod-staff" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Ironshod Staff" {
+        weapon family="staff" power=15 channel="blunt" penetration=100 reach=1 hands=2 block=5
+    }
+
+    equipment "practice-halberd" slot="main-hand" integrity=117 encumbrance=15 mirrors-item="Recruit's Practice Halberd" {
+        weapon family="halberd" power=12 channel="slash" reach=1 hands=2 block=4
+    }
+
+    equipment "tolbana-iron-halberd" slot="main-hand" integrity=140 encumbrance=15 mirrors-item="Tolbana Iron Halberd" {
+        weapon family="halberd" power=16 channel="slash" reach=1 hands=2 block=5
+    }
+
     // A cloak is thin and hangs to the knee; a vest is thick and stops at the shoulder
     // and the hip. Neither is the other with bigger numbers.
     equipment "traveling-cloak" slot="torso" integrity=60 mirrors-item="Novice's Traveling Cloak" {
@@ -249,4 +576,24 @@ text {
     term "equipment" "practice-blade" "practice blade"
     term "equipment" "anneal-blade" "Anneal Blade"
     term "equipment" "tolbana-iron-sword" "iron sword"
+    term "equipment" "practice-sabre" "practice sabre"
+    term "equipment" "tolbana-iron-sabre" "iron sabre"
+    term "equipment" "practice-rapier" "practice rapier"
+    term "equipment" "tolbana-iron-rapier" "iron rapier"
+    term "equipment" "practice-spear" "practice spear"
+    term "equipment" "tolbana-iron-spear" "iron spear"
+    term "equipment" "practice-mace" "practice mace"
+    term "equipment" "tolbana-iron-mace" "iron mace"
+    term "equipment" "practice-knife" "practice knife"
+    term "equipment" "tolbana-iron-knife" "iron knife"
+    term "equipment" "practice-hatchet" "practice hatchet"
+    term "equipment" "tolbana-iron-hatchet" "iron hatchet"
+    term "equipment" "practice-greatsword" "practice greatsword"
+    term "equipment" "tolbana-iron-greatsword" "iron greatsword"
+    term "equipment" "practice-greataxe" "practice greataxe"
+    term "equipment" "tolbana-iron-greataxe" "iron greataxe"
+    term "equipment" "practice-staff" "practice staff"
+    term "equipment" "tolbana-ironshod-staff" "ironshod staff"
+    term "equipment" "practice-halberd" "practice halberd"
+    term "equipment" "tolbana-iron-halberd" "iron halberd"
 }

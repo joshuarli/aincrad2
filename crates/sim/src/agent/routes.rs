@@ -419,10 +419,10 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
             u16::try_from(b.value).ok().map(LocationId)
         }
         Selector::QuestFor => {
-            let active = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed)
+            let active = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && wants_reward(view, content, quest.reward))
                 .filter_map(|quest| route(view, content, quest.location).map(|(_, minutes)| (minutes, quest.quest, quest.location))).min();
             if let Some((_, _, location)) = active { return Some(location); }
-            content.quests.iter().filter(|q| !content.is_retired(q.id) && knows_location(view, content, q.location) && (view.here.quest_givers.iter().any(|known| known.quest == q.id) || belief(view, content, FactName::QuestAvailable, u32::from(q.location.0), u32::from(q.id.0)).is_some_and(|b| b.value != 0)))
+            content.quests.iter().filter(|q| !content.is_retired(q.id) && wants_reward(view, content, q.reward) && knows_location(view, content, q.location) && (view.here.quest_givers.iter().any(|known| known.quest == q.id) || belief(view, content, FactName::QuestAvailable, u32::from(q.location.0), u32::from(q.id.0)).is_some_and(|b| b.value != 0)))
             .filter_map(|q| route(view, content, q.location).map(|(_, distance)| (distance, q.location, q.id)))
             .min().map(|(_, location, _)| location)
         },

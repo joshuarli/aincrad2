@@ -202,7 +202,11 @@ impl Importer<'_> {
         }
         let path = if natural { format!("arsenal/natural/{}.kdl", kind.id) } else { format!("arsenal/{}.kdl", kind.id) };
         let what = if natural { format!("The {}, a weapon creatures are born with: its techniques, how they look coming, and the words for them.", kind.name) } else { format!("The {}: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.", kind.name) };
-        Some(Written { path, text: format!("{MARK}\n// {what}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n") })
+        // A world weapon says which type it is, so a type that can be held is the world's too.
+        let mut title = kind.name.clone();
+        if let Some(first) = title.get_mut(..1) { first.make_ascii_uppercase(); }
+        let world = if natural || self.have.weapon_types.contains(&kind.id) { String::new() } else { format!("world {{\n    weapon-type {:?} {{\n        title {title:?}\n    }}\n}}\n\n", kind.id) };
+        Some(Written { path, text: format!("{MARK}\n// {what}\n\n{world}battle {{\n{battle}}}\n\ntext {{\n{text}}}\n") })
     }
 
     /// One status as the two packs write it.
@@ -393,6 +397,13 @@ pub(crate) mod tests {
         assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales, conditions and habits are imported files");
         assert!(clear(&dir, owns).unwrap() > 0, "the shipped tree holds an arsenal pack's files");
         assert_eq!(["rules/world/scales.kdl", "rules/world/conditions.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
+        // The first floor sells a weapon of every type people arrive with, and eight of those
+        // types came with an earlier pack, so the tree as people wrote it does not build
+        // without them. A bare family of each name stands in here for what that pack brought.
+        let lent = ["curved-sword", "greataxe", "greatsword", "halberd", "hand-axe", "mace", "rapier", "staff"];
+        let families: String = lent.iter().map(|family| format!("    family {family:?} {{\n        ability \"slash\"\n    }}\n")).collect();
+        let terms: String = lent.iter().map(|family| format!("    term \"family\" {family:?} {family:?}\n")).collect();
+        std::fs::write(dir.join("arsenal/lent.kdl"), format!("battle {{\n{families}}}\n\ntext {{\n{terms}}}\n")).unwrap();
         let (world, battle) = (a2_cardinal::compile(&dir).unwrap(), a2_cardinal::battle::compile_battle(&dir).unwrap());
         let have = Inventory::of(&world, &battle);
         let parts = crate::cards::read(&root().join("tests/cards/sample")).unwrap();

@@ -84,7 +84,7 @@ fn trace_diff_reports_identical_runs_and_the_first_divergence_after_a_content_ch
     assert_eq!(diff::report(&first.log, &second.log), "identical");
 
     // One changed number: the sword hits a little harder.
-    let (dir, changed) = variant("trace-diff", "power=14 channel=\"slash\"", "power=15 channel=\"slash\"");
+    let (dir, changed) = variant("trace-diff", "family=\"sword\" power=14 channel=\"slash\"", "family=\"sword\" power=15 channel=\"slash\"");
     let (_, third) = changed.fight(changed.scenario("kernel-mirror-pair").unwrap(), 7, &cell, Recorder::Log);
     let (index, left, right) = diff::first_divergence(&first.log, &third.log).expect("a stronger sword changes the fight");
     let (left, right) = (left.unwrap(), right.unwrap());
