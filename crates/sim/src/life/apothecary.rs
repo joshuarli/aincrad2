@@ -143,9 +143,9 @@ impl World {
     pub fn pack_places(&self,id:PlayerId)->u32 {pack_places(&self.content,&self.players[id.index()])}
     pub fn pack_used(&self,id:PlayerId)->u32 {pack_used(&self.content,&self.players[id.index()])}
     /// Puts graded things with what someone carries if their pack has room for them.
-    pub fn gain_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16)->Result<(),Failure> {
+    pub fn gain_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16,source:Option<crate::ledger::Source>)->Result<(),Failure> {
         if !fits(&self.content,&self.players[id.index()],&Good::Graded {kind,grade,qty}) {return Err(Failure::NoRoom);}
-        self.add_graded(id,kind,grade,qty)
+        self.add_graded(id,kind,grade,qty, source)
     }
     /// Counts something left where it lay for want of a place, and tells of it when it
     /// was a thing worth telling of: a key.
@@ -248,7 +248,7 @@ impl World {
         if remedy.heals==0&&remedy.eases==0&&remedy.condition.is_none()&&!poultice {return Err(Failure::NotAllowedHere);}
         if poultice&&!sets&&!draws {return Err(Failure::InvalidParams);}
         let cut=self.lots_cut(by,kind,grade,1);
-        self.take_graded(by,kind,grade,1)?;
+        self.take_graded(by,kind,grade,1, Some(crate::ledger::Loss::Used))?;
         self.tallies.note(crate::instrumentation::Stage::ItemsUsed,None,Ok(()));
         self.note_lots_used(id,&cut);
         self.clear_belt(by);
@@ -293,14 +293,14 @@ impl World {
         let price=shop.stock.iter().find(|stock|stock.item==item).ok_or(Failure::MissingItems)?.price;
         let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
-        if let Err(failure)=self.gain_graded(id,item,PLAIN,qty) {
+        if let Err(failure)=self.gain_graded(id,item,PLAIN,qty, Some(crate::ledger::Source::Bought)) {
             if failure==Failure::NoRoom {let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.left=shelf.left.saturating_add(1);}
             return Err(failure);
         }
         let player=&mut self.players[id.index()];
         player.wallet-=cost;
         player.apothecary.shelf.bought=player.apothecary.shelf.bought.saturating_add(qty);
-        self.money_sinks+=u64::from(cost);
+        self.money_sinks+=u64::from(cost);self.ledger.money_sink(crate::ledger::MoneySink::Remedies,u64::from(cost));self.ledger.item_bought(item,u64::from(cost));
         self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
         Ok(())
     }
@@ -397,7 +397,7 @@ impl World {
     pub(crate) fn spawn_apothecary(&mut self,player:PlayerId) {
         let content=std::sync::Arc::clone(&self.content);
         for &(kind,count) in &content.population.kit {
-            self.add_graded(player,kind,PLAIN,count).expect("a kit fits someone who carries nothing else");
+            self.add_graded(player,kind,PLAIN,count, Some(crate::ledger::Source::Birth)).expect("a kit fits someone who carries nothing else");
             let belt=&mut self.players[player.index()].apothecary.belt;
             let fought=content.remedy_kind(kind).filter(|remedy|remedy.fought_with());
             if let Some(remedy)=fought&&belt.len()<usize::from(content.apothecary.belt_places).min(MAX_BELT)&&!belt.iter().any(|place|content.remedy_kind(place.0)==Some(remedy)) {belt.push((kind,PLAIN));}
@@ -491,7 +491,7 @@ pub(crate) mod tests {
     fn a_belt_holds_what_is_carried_and_fought_with_one_kind_to_a_place() {
         let Shelved {mut world,me,draught,bandage,slow,antidote,salve,cordial,..}=shelf_world();
         world.queue.clear();
-        for kind in [bandage,slow,antidote,salve,cordial] {world.add_graded(me,kind,3,2).unwrap();}
+        for kind in [bandage,slow,antidote,salve,cordial] {world.add_graded(me,kind,3,2, Some(crate::ledger::Source::Birth)).unwrap();}
         assert_eq!(act(&mut world,me,Act::Belt {places:vec![place(bandage,2)]}),Err(Failure::MissingItems),"not at that grade");
         assert_eq!(act(&mut world,me,Act::Belt {places:vec![place(salve,3)]}),Err(Failure::InvalidParams),"a salve is not for a fight");
         assert_eq!(act(&mut world,me,Act::Belt {places:vec![place(draught,PLAIN),place(cordial,3)]}),Err(Failure::InvalidParams),"two quick draughts are one kind of thing");
@@ -500,10 +500,10 @@ pub(crate) mod tests {
         act(&mut world,me,Act::Belt {places:vec![place(cordial,3),place(bandage,3),place(slow,3),place(antidote,3)]}).unwrap();
         let held=&world.players[me.index()].apothecary;
         assert_eq!((held.belt.len(),held.packed_for,held.trips),(4,1,0),"hung in a town, it is the packing for the next trip");
-        world.add_graded(me,ItemKindId(8),2,1).unwrap();
+        world.add_graded(me,ItemKindId(8),2,1, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(act(&mut world,me,Act::Belt {places:vec![place(cordial,3),place(bandage,3),place(slow,3),place(antidote,3),place(ItemKindId(8),2)]}),Err(Failure::NoRoom),"a belt has four places");
         // Three of a thing are in reach from one place, however many are carried.
-        world.add_graded(me,bandage,3,5).unwrap();
+        world.add_graded(me,bandage,3,5, Some(crate::ledger::Source::Birth)).unwrap();
         let seen=world.observe(me).me.pack.belt;
         assert_eq!(seen.iter().find(|held|held.kind==bandage).map(|held|held.qty),Some(3));
         assert_eq!(act(&mut world,me,Act::Belt {places:Vec::new()}),Ok(()));
@@ -517,7 +517,7 @@ pub(crate) mod tests {
         world.queue.clear();
         let hurt=|world:&mut World|{world.players[me.index()].body.hp=10;world.players[me.index()].conditions.clear();};
         let gain=|world:&mut World,kind:ItemKindId,grade:u8|{let before=world.players[me.index()].body.hp;act(world,me,Act::Use {kind,grade,on:None}).unwrap();world.players[me.index()].body.hp-before};
-        for (kind,grade) in [(draught,1),(draught,5),(cordial,2),(slow,2),(salve,4),(bandage,2)] {world.add_graded(me,kind,grade,2).unwrap();}
+        for (kind,grade) in [(draught,1),(draught,5),(cordial,2),(slow,2),(salve,4),(bandage,2)] {world.add_graded(me,kind,grade,2, Some(crate::ledger::Source::Birth)).unwrap();}
         world.players[me.index()].body.hp_max=1000;
         hurt(&mut world);assert_eq!(gain(&mut world,draught,2),150,"a plain one gives what is written");
         assert!(world.players[me.index()].conditions.iter().any(|held|held.kind==sick));
@@ -542,7 +542,7 @@ pub(crate) mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.queue.clear();
         let (me,other,slow)=(PlayerId(0),PlayerId(1),ItemKindId(3));
-        world.add_graded(me,slow,2,3).unwrap();
+        world.add_graded(me,slow,2,3, Some(crate::ledger::Source::Birth)).unwrap();
         world.players[other.index()].body.hp_max=1000;world.players[other.index()].body.hp=10;
         act(&mut world,me,Act::Use {kind:slow,grade:2,on:Some(other)}).unwrap();
         assert_eq!(world.players[other.index()].body.hp,230,"an untrained hand does what is written");
@@ -569,10 +569,10 @@ pub(crate) mod tests {
         assert_eq!(world.pack_used(me),2);
         act(&mut world,me,Act::Buy {vendor:VendorId(0),item:bandage,qty:1}).unwrap();
         assert_eq!(world.pack_used(me),3,"a fourth begins another place");
-        world.add_stock(me,a2_base::Stock::Metal,41).unwrap();
+        world.add_stock(me,a2_base::Stock::Metal,41, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!((world.pack_used(me),world.bulk_room(me,a2_base::Stock::Metal),world.bulk_room(me,a2_base::Stock::Hide)),(6,19,0),"bulk is a place for every twenty units of one stock");
-        assert_eq!(world.add_stock(me,a2_base::Stock::Hide,1),Err(Failure::NoRoom));
-        world.add_stock(me,a2_base::Stock::Metal,19).unwrap();
+        assert_eq!(world.add_stock(me,a2_base::Stock::Hide,1, Some(crate::ledger::Source::Birth)),Err(Failure::NoRoom));
+        world.add_stock(me,a2_base::Stock::Metal,19, Some(crate::ledger::Source::Birth)).unwrap();
         let wallet=world.players[me.index()].wallet;
         assert_eq!(act(&mut world,me,Act::Buy {vendor:VendorId(0),item:slow,qty:1}),Err(Failure::NoRoom));
         assert_eq!(act(&mut world,me,Act::Buy {vendor:VendorId(0),item:bandage,qty:2}),Ok(()),"what goes in beside what is held needs no new place");
@@ -595,7 +595,7 @@ pub(crate) mod tests {
         act(&mut world,me,Act::Belt {places:vec![place(draught,PLAIN)]}).unwrap();
         assert_eq!(world.players[me.index()].apothecary.packed_for,1,"hung in a field, it is not packing for anything");
         // Back with a pack that will hold nothing more: counted.
-        world.add_stock(me,a2_base::Stock::Metal,100).unwrap();
+        world.add_stock(me,a2_base::Stock::Metal,100, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.pack_used(me),6);
         world.returned(me,field);
         assert_eq!((world.players[me.index()].apothecary.shelf.full_trips,world.players[me.index()].apothecary.trips),(1,1));

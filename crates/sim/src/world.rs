@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=33;
+pub const SAVE_FORMAT:u32=34;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -53,6 +53,7 @@ pub struct World {
     pub decision_queue:Vec<PlayerId>, pub next_episode:u32,
     pub money_initial:u64, pub money_sources:u64, pub money_sinks:u64,
     pub tallies:crate::instrumentation::Tallies,
+    pub ledger:crate::ledger::Ledger,
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
     pub combat_metrics:CombatMetrics,
     pub misinformation_metrics:MisinformationMetrics,
@@ -86,7 +87,7 @@ const DECISIONS_A_MINUTE_EACH:usize=64;
 impl World {
     /// Saved gate counts plus reusable native working allocation, including spare
     /// capacity. Working counts are cleared before the allocation is returned here.
-    pub fn instrumentation_state_bytes(&self)->u64 {self.tallies.state_bytes()+u64::try_from(std::mem::size_of::<crate::instrumentation::DecisionScratch>()).expect("size fits")+self.decision_scratch.backing()}
+    pub fn instrumentation_state_bytes(&self)->u64 {self.tallies.state_bytes()+self.ledger.state_bytes()+u64::try_from(std::mem::size_of::<crate::instrumentation::DecisionScratch>()).expect("size fits")+self.decision_scratch.backing()}
     pub fn new(content:&Content,battle:&BattlePack,seed:u64)->Self {
         let mut content=content.clone();content.resolve_runtime().expect("content runtime references must resolve");
         Self::with_shared(Arc::new(content),Arc::new(battle.clone()),seed,&[])
@@ -115,9 +116,10 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),decision_scratch:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
+        world.ledger.money_source(crate::ledger::MoneySource::Birth,world.money_initial);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         world
     }
@@ -150,7 +152,7 @@ impl World {
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
-            let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id); self.players[id.index()].weapon=Some(weapon);
+            let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id, crate::ledger::Source::Birth); self.players[id.index()].weapon=Some(weapon);
             self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
             if let Some(member)=authored {for &condition in &member.starts_with {self.apply_condition(id,condition,1);}}
         }
@@ -415,8 +417,13 @@ impl World {
         let today=self.time.day();
         if let Some(mark)=self.players[id.index()].days.last_mut()&&u32::from(mark.day)==today {mark.held|=DayMark::DRUNK;}
     }
-    pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None,grade:0});self.players[player.index()].unique_items.push(id);id}
+    pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId,source:crate::ledger::Source)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None,grade:0});self.players[player.index()].unique_items.push(id);self.ledger.item_source(kind,source,1);id}
     pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {
+        if owner==ItemOwner::Destroyed {self.ledger.item_loss(self.items[item.index()].kind,crate::ledger::Loss::Destroyed,1);}
+        self.move_item(item,owner);
+    }
+    pub(crate) fn destroy_item(&mut self,item:ItemId,loss:crate::ledger::Loss) {assert!(self.items[item.index()].owner!=ItemOwner::Destroyed,"item already destroyed");self.ledger.item_loss(self.items[item.index()].kind,loss,1);self.move_item(item,ItemOwner::Destroyed);}
+    fn move_item(&mut self,item:ItemId,owner:ItemOwner) {
         if self.items[item.index()].maker.is_some()&&matches!(owner,ItemOwner::Player(_))&&self.items[item.index()].owner!=owner {self.tallies.note(crate::instrumentation::Stage::MadeTransferred,None,Ok(()));}
         if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
@@ -433,6 +440,8 @@ impl World {
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
         let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;
         if total!=expected {return Err("money conservation violated".into());}
+        self.ledger.validate(&self.ledger_holdings())?;
+        if self.ledger.items.len()!=self.content.items.len()||self.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]!=self.money_initial||self.ledger.money_sources.iter().skip(1).sum::<u64>()!=self.money_sources||self.ledger.money_sinks.iter().sum::<u64>()!=self.money_sinks {return Err("classified money ledger disagrees with world totals".into());}
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
         for (index,item) in self.items.iter().enumerate() {
             if item.id.index()!=index||item.kind.index()>=self.content.items.len() {return Err("item identity violated".into());}

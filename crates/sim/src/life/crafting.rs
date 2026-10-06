@@ -119,7 +119,7 @@ impl World {
     /// Burns a recipe's fuel out of someone's stocks, or nothing if they are short of any of it.
     pub(crate) fn pay_fuel(&mut self,id:PlayerId,fuel:&[(Stock,u16)])->Result<(),Failure> {
         if !self.holds_fuel(id,fuel) {return Err(Failure::MissingItems);}
-        for &(stock,amount) in fuel {self.spend_stock(id,stock,amount)?;}
+        for &(stock,amount) in fuel {self.spend_stock(id,stock,amount, Some(crate::ledger::Loss::Recipe))?;}
         Ok(())
     }
 
@@ -269,14 +269,14 @@ impl World {
         let location=self.players[id.index()].body.location;
         let short=plan.fee.saturating_sub(self.players[id.index()].wallet);
         if short>0&&let Some(cid)=commission {self.advance_from_order(id,cid,short);}
-        self.pay_sink(id,plan.fee)?;
+        self.pay_sink(id,plan.fee, crate::ledger::MoneySink::Station)?;self.ledger.service(crate::ledger::Service::Station,u64::from(plan.fee));
         if let Work::TakeApart {item}=plan.work {return self.take_apart(id,&def,item,location);}
         self.pay_fuel(id,&def.fuel)?;
-        for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?)?;}
-        if def.needs_cask {self.take_parts(id,Part::Cask,1)?;}
+        for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?, Some(crate::ledger::Loss::Recipe))?;}
+        if def.needs_cask {let reserved=matches!(plan.work,Work::Make {..})&&def.batch_days>0;self.take_parts(id,Part::Cask,1,if reserved {None}else{Some(crate::ledger::Loss::Recipe)})?;}
         let figures=Figures {reach:Some(plan.reach),main:plan.main,of:self.main_lot(id,&def,&plan.taken)};
-        for held in &plan.taken {self.take_graded(id,held.kind,held.grade,held.qty)?;}
-        for &(kind,qty) in &plan.stacks {self.consume(id,kind,qty)?;}
+        for held in &plan.taken {self.take_graded(id,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe))?;}
+        for &(kind,qty) in &plan.stacks {self.consume(id,kind,qty, Some(crate::ledger::Loss::Recipe))?;}
         match plan.work {
             Work::Temper {item,plus,success}=>return self.temper(id,item,plus,success,commission,Some(id)),
             Work::Limb {patient,part}=>self.fit_limb(id,patient,part,&def,plan.grade,location,figures),
@@ -322,13 +322,13 @@ impl World {
         } else {
             match output {
                 Output::Unique(kind)=>for _ in 0..def.quantity {
-                    let made=self.create_item(kind,id);
+                    let made=self.create_item(kind,id, crate::ledger::Source::Made);
                     self.items[made.index()].grade=grade;self.items[made.index()].maker=Some(id);
                     self.note_made(id,customer,location,Some(made),commission,def.id,figures);
                     first.get_or_insert(made);
                 },
-                Output::Graded(kind)=>{self.add_graded(id,kind,grade,count)?;self.made_count(id,customer,location,commission,def.id,Graded {kind,grade,qty:count},figures);delivered=Some(Good::Graded {kind,grade,qty:count});}
-                Output::Part(part)=>{let qty=u8::try_from(count).map_err(|_|Failure::InvalidParams)?;self.add_parts(id,part,qty)?;delivered=Some(Good::Parts {part,qty});}
+                Output::Graded(kind)=>{self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;self.made_count(id,customer,location,commission,def.id,Graded {kind,grade,qty:count},figures);delivered=Some(Good::Graded {kind,grade,qty:count});}
+                Output::Part(part)=>{let qty=u8::try_from(count).map_err(|_|Failure::InvalidParams)?;self.add_parts(id,part,qty, Some(crate::ledger::Source::Made))?;delivered=Some(Good::Parts {part,qty});}
                 Output::Tempering {..}=>unreachable!("tempering is its own work"),
             }
             if let Output::Graded(kind)=output {self.count_remedies_made(id,kind,count);}
@@ -403,10 +403,10 @@ impl World {
         let Made::Tempering {success,..}=def.makes else {unreachable!("a tempering recipe tempers")};
         let player=&self.players[id.index()];
         if !self.holds_fuel(id,&def.fuel)||!self.holds_bill(id,&def.keys)||def.parts.iter().any(|&(part,qty)|u16::from(player.making.parts[part.index()])<qty) {return Err(Failure::MissingItems);}
-        self.pay_sink(id,u32::from(self.content.tuning.npc_upgrade_fee))?;
+        let fee=u32::from(self.content.tuning.npc_upgrade_fee);self.pay_sink(id,fee, crate::ledger::MoneySink::Tempering)?;self.ledger.service(crate::ledger::Service::Tempering,u64::from(fee));
         self.pay_fuel(id,&def.fuel)?;
-        for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?)?;}
-        self.pay_bill(id,&def.keys)?;
+        for &(part,qty) in &def.parts {self.take_parts(id,part,u8::try_from(qty).map_err(|_|Failure::InvalidParams)?, Some(crate::ledger::Loss::Recipe))?;}
+        self.pay_bill(id,&def.keys, crate::ledger::Loss::Recipe)?;
         self.temper(id,item,plus,success,None,None)
     }
 
@@ -418,9 +418,9 @@ impl World {
         let Made::Item(kind)=def.makes else {unreachable!("a limb is a thing")};
         if smith!=patient {
             let fee=u32::from(self.content.tuning.prosthetic_fee).min(self.players[patient.index()].wallet);
-            self.players[patient.index()].wallet-=fee;self.players[smith.index()].wallet=self.players[smith.index()].wallet.checked_add(fee).expect("wallet fits");
+            self.ledger.service(crate::ledger::Service::Prosthetics,u64::from(fee));self.players[patient.index()].wallet-=fee;self.players[smith.index()].wallet=self.players[smith.index()].wallet.checked_add(fee).expect("wallet fits");
         }
-        let item=self.create_item(kind,patient);
+        let item=self.create_item(kind,patient, crate::ledger::Source::Made);
         self.items[item.index()].maker=Some(smith);self.items[item.index()].grade=grade;
         self.note_made(smith,Some(patient),location,Some(item),None,def.id,figures);
         let worn=self.players[patient.index()].injuries.iter_mut().find(|injury|injury.part==part&&injury.bare_loss()).expect("the plan found the loss");
@@ -437,7 +437,7 @@ impl World {
         let proficiency=self.craft_proficiency(id,def.craft).ok_or(Failure::MissingSkill)?;
         let chance=(i32::from(rules.take_apart_base)+i32::from(proficiency)-i32::from(def.difficulty)).clamp(i32::from(rules.take_apart_floor).min(1000),1000);
         let learned=stream(self.seed,RngTag::Making,u64::from(item.0),u64::from(self.next_episode)).roll(Permille::new(chance));
-        self.transfer_item(item,ItemOwner::Destroyed);
+        self.destroy_item(item,crate::ledger::Loss::Destroyed);
         if learned {self.learn_recipe(id,def.id);}
         self.record(ChronicleName::TakenApart,vec![id],location,Some(item),None,i32::from(learned));
         let gain=mul_div(i64::from(rules.practice_gain),i64::from(def.minutes),60).clamp(1,1000);
@@ -457,18 +457,18 @@ impl World {
         let count=self.output_count(id,&def);
         let player=&self.players[id.index()];
         match self.content.output(&def).ok_or(Failure::InvalidParams)? {
-            Output::Graded(kind)=>{self.add_graded(id,kind,grade,count)?;self.made_count(id,None,held.at,None,def.id,Graded {kind,grade,qty:count},Figures::default());},
-            Output::Part(part)=>self.add_parts(id,part,u8::try_from(count).map_err(|_|Failure::InvalidParams)?)?,
+            Output::Graded(kind)=>{self.add_graded(id,kind,grade,count, Some(crate::ledger::Source::Made))?;self.made_count(id,None,held.at,None,def.id,Graded {kind,grade,qty:count},Figures::default());},
+            Output::Part(part)=>self.add_parts(id,part,u8::try_from(count).map_err(|_|Failure::InvalidParams)?, Some(crate::ledger::Source::Made))?,
             Output::Unique(kind)=>{
                 if player.unique_items.len()+usize::from(def.quantity)>16 {return Err(Failure::InvalidParams);}
-                for _ in 0..def.quantity {let made=self.create_item(kind,id);self.items[made.index()].grade=grade;self.items[made.index()].maker=Some(id);self.note_made(id,None,held.at,Some(made),None,def.id,Figures::default());}
+                for _ in 0..def.quantity {let made=self.create_item(kind,id, crate::ledger::Source::Made);self.items[made.index()].grade=grade;self.items[made.index()].maker=Some(id);self.note_made(id,None,held.at,Some(made),None,def.id,Figures::default());}
             }
             Output::Tempering {..}=>return Err(Failure::InvalidParams),
         }
         if let Output::Graded(kind)=self.content.output(&def).expect("checked above") {self.count_remedies_made(id,kind,count);}
         self.batches.remove(index);
         // The cask the batch stood in comes back with it; one too many to carry is left behind.
-        if def.needs_cask {let casks=&mut self.players[id.index()].making.parts[Part::Cask.index()];*casks=casks.saturating_add(1);}
+        if def.needs_cask {let casks=&mut self.players[id.index()].making.parts[Part::Cask.index()];if *casks==u8::MAX {self.ledger.part_loss(Part::Cask,crate::ledger::Loss::Discarded,1);}*casks=casks.saturating_add(1);}
         self.record(ChronicleName::BatchOpened,vec![id],held.at,None,None,i32::from(grade));
         Ok(())
     }
@@ -478,9 +478,10 @@ impl World {
     pub(crate) fn batches_after_death(&mut self,dead:PlayerId) {
         let heir=self.players[dead.index()].home.heir.filter(|heir|self.players[heir.index()].is_alive());
         let mut held=heir.map_or(0,|heir|self.batches.iter().filter(|batch|batch.owner==heir).count());
+        let ledger=&mut self.ledger;let recipes=&self.content.recipes;
         self.batches.retain_mut(|batch|{
             if batch.owner!=dead {return true;}
-            match heir {Some(heir) if held<MAX_BATCHES=>{batch.owner=heir;held+=1;true},_=>false}
+            match heir {Some(heir) if held<MAX_BATCHES=>{batch.owner=heir;held+=1;true},_=>{if recipes[batch.recipe.index()].needs_cask {ledger.part_loss(Part::Cask,crate::ledger::Loss::Lost,1);}false}}
         });
     }
     /// How good a made piece is in a fight against a plain one of its kind, permille.
@@ -594,7 +595,7 @@ mod tests {
         use crate::life::making::finest_of_value;
         let mut world=world(SMITHING,250);
         let spear=recipe(&world,"spear");
-        let stocked=|world:&mut World,id:PlayerId|{world.add_stock(id,Stock::Metal,6).unwrap();world.add_parts(id,Part::Haft,1).unwrap();};
+        let stocked=|world:&mut World,id:PlayerId|{world.add_stock(id,Stock::Metal,6, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(id,Part::Haft,1, Some(crate::ledger::Source::Birth)).unwrap();};
         let told=|world:&World|events(world,"finest-yet").iter().map(|event|(event.actors.clone(),finest_of_value(event.value))).collect::<Vec<_>>();
         // Plain work is what a shop sells, and being the first of its craft does not make it news.
         stocked(&mut world,ME);work(&mut world,ME,make(spear)).unwrap();
@@ -625,7 +626,7 @@ mod tests {
         let mut world=world(SMITHING,250);
         std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(10);
         let spear=recipe(&world,"spear");
-        world.add_stock(ME,Stock::Metal,8).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();
+        world.add_stock(ME,Stock::Metal,8, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Haft,1, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.observe(ME).here.life.stations.iter().find(|quote|quote.station==Station::Forge).map(|quote|quote.fee),Some(10));
         let (wallet,proficiency)=(world.players[ME.index()].wallet,world.players[ME.index()].proficiency[&SMITHING]);
         let started=world.time;
@@ -641,7 +642,7 @@ mod tests {
         assert_eq!(me.making.works.made[0],[0,1,0,0,0]);
         assert_eq!(events(&world,"recipe-first").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![ME],i32::from(spear.0))]);
         // A second is no longer the first, and a common piece at a plain grade is told nowhere.
-        world.add_stock(ME,Stock::Metal,6).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();
+        world.add_stock(ME,Stock::Metal,6, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Haft,1, Some(crate::ledger::Source::Birth)).unwrap();
         work(&mut world,ME,make(spear)).unwrap();
         assert_eq!((made_pieces(&world,SPEAR).len(),events(&world,"recipe-first").len(),events(&world,"made-rare").len(),events(&world,"masterwork").len()),(2,1,0,0));
     }
@@ -658,9 +659,9 @@ mod tests {
             failure
         };
         assert_eq!(refused(&mut world,make(spear)),Some(Failure::MissingItems),"nothing to make it from");
-        world.add_stock(ME,Stock::Metal,6).unwrap();
+        world.add_stock(ME,Stock::Metal,6, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(refused(&mut world,make(spear)),Some(Failure::MissingItems),"metal and no haft");
-        world.add_parts(ME,Part::Haft,1).unwrap();
+        world.add_parts(ME,Part::Haft,1, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(refused(&mut world,make(RecipeId(99))),Some(Failure::InvalidParams));
         assert_eq!(refused(&mut world,Action::Make {recipe:spear,item:None,patient:Some(OTHER),commission:None}),Some(Failure::InvalidParams),"only a limb is made for someone");
         world.players[ME.index()].body.location=FIELD;
@@ -686,9 +687,9 @@ mod tests {
     fn a_rare_thing_asks_for_its_key_and_is_told_and_a_masterwork_is_told_again() {
         let mut world=world(SMITHING,1000);
         let rapier=recipe(&world,"rapier");
-        world.add_stock(ME,Stock::Metal,16).unwrap();
+        world.add_stock(ME,Stock::Metal,16, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(rapier)}).action_failure,Some(Failure::MissingItems),"metal alone does not make it");
-        world.players[ME.index()].inventory.insert(AMBER,2);
+        world.players[ME.index()].inventory.insert(AMBER,2);world.ledger.item_source(AMBER,crate::ledger::Source::Birth,2);
         work(&mut world,ME,make(rapier)).unwrap();
         let piece=made_pieces(&world,RAPIER)[0];
         assert_eq!((piece.grade,world.players[ME.index()].inventory.get(&AMBER).copied()),(5,Some(1)),"a hand 700 over the difficulty reaches the top grade, and one key is spent");
@@ -721,23 +722,23 @@ mod tests {
         let mut world=world(COOKING,600);
         let stew=recipe(&world,"stew");
         // A cook who could reach an excellent stew, with poor fish: cooked is one better than raw.
-        world.add_graded(ME,TROUT,1,2).unwrap();world.add_graded(ME,GREENS,4,1).unwrap();
+        world.add_graded(ME,TROUT,1,2, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,GREENS,4,1, Some(crate::ledger::Source::Birth)).unwrap();
         work(&mut world,ME,make(stew)).unwrap();
         assert_eq!(pantry(&world,ME),[(STEW,2,4)],"four servings, and everything that went in is gone");
         assert_eq!(world.players[ME.index()].making.works.made[3],[0,1,0,0,0],"a pot is one piece of work");
         // The main ingredient is filled from the best there is and the rest from the worst.
-        world.players[ME.index()].larder.pantry.clear();
-        for (kind,grade,qty) in [(TROUT,5,1),(TROUT,3,1),(TROUT,1,4),(GREENS,1,1),(GREENS,5,1)] {world.add_graded(ME,kind,grade,qty).unwrap();}
+        for held in std::mem::take(&mut world.players[ME.index()].larder.pantry) {world.ledger.item_loss(held.kind,crate::ledger::Loss::Discarded,u64::from(held.qty));}
+        for (kind,grade,qty) in [(TROUT,5,1),(TROUT,3,1),(TROUT,1,4),(GREENS,1,1),(GREENS,5,1)] {world.add_graded(ME,kind,grade,qty, Some(crate::ledger::Source::Birth)).unwrap();}
         work(&mut world,ME,make(stew)).unwrap();
         assert_eq!(pantry(&world,ME),[(TROUT,1,4),(GREENS,5,1),(STEW,4,4)],"the worst fish taken for it was good, so the stew may be excellent, which this cook can reach");
         // What is carried as it was bought counts as plain, and goes in after what the pantry has at that grade.
-        world.players[ME.index()].larder.pantry.clear();
-        world.add_graded(ME,TROUT,2,1).unwrap();world.players[ME.index()].inventory.insert(TROUT,3);world.players[ME.index()].inventory.insert(GREENS,1);
+        for held in std::mem::take(&mut world.players[ME.index()].larder.pantry) {world.ledger.item_loss(held.kind,crate::ledger::Loss::Discarded,u64::from(held.qty));}
+        world.add_graded(ME,TROUT,2,1, Some(crate::ledger::Source::Birth)).unwrap();world.players[ME.index()].inventory.insert(TROUT,3);world.players[ME.index()].inventory.insert(GREENS,1);world.ledger.item_source(TROUT,crate::ledger::Source::Birth,3);world.ledger.item_source(GREENS,crate::ledger::Source::Birth,1);
         work(&mut world,ME,make(stew)).unwrap();
         assert_eq!((pantry(&world,ME),world.players[ME.index()].inventory.get(&TROUT).copied(),world.players[ME.index()].inventory.get(&GREENS)),(vec![(STEW,3,4)],Some(2),None));
         // A trophy fish in a novice's hands is spent on a poor dish.
         let mut world=self::world(COOKING,150);
-        world.add_graded(ME,TROUT,5,2).unwrap();world.add_graded(ME,GREENS,5,1).unwrap();
+        world.add_graded(ME,TROUT,5,2, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,GREENS,5,1, Some(crate::ledger::Source::Birth)).unwrap();
         work(&mut world,ME,make(stew)).unwrap();
         assert_eq!(pantry(&world,ME),[(STEW,1,4)]);
         assert!(events(&world,"masterwork").is_empty()&&events(&world,"made-rare").is_empty());
@@ -747,7 +748,7 @@ mod tests {
     fn a_fire_serves_outside_a_town_and_a_kitchen_serves_for_one_inside() {
         let mut world=world(COOKING,300);
         let (stew,skewer)=(recipe(&world,"stew"),recipe(&world,"skewer"));
-        world.add_graded(ME,TROUT,2,4).unwrap();world.add_graded(ME,GREENS,2,1).unwrap();
+        world.add_graded(ME,TROUT,2,4, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,GREENS,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         world.players[ME.index()].body.location=FIELD;
         assert_eq!(world.observe(ME).here.life.stations.iter().map(|quote|quote.station).collect::<Vec<_>>(),[Station::Campfire]);
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(stew)}).action_failure,Some(Failure::NotAllowedHere),"a stew wants a kitchen");
@@ -760,7 +761,7 @@ mod tests {
     #[test]
     fn parts_are_made_into_the_makers_parts() {
         let mut world=world(SMITHING,0);
-        world.add_stock(ME,Stock::Wood,9).unwrap();
+        world.add_stock(ME,Stock::Wood,9, Some(crate::ledger::Source::Birth)).unwrap();
         let hafts=recipe(&world,"hafts");
         work(&mut world,ME,make(hafts)).unwrap();work(&mut world,ME,make(hafts)).unwrap();
         let me=&world.players[ME.index()];
@@ -768,12 +769,22 @@ mod tests {
     }
 
     #[test]
+    fn a_dead_makers_discarded_batch_removes_its_reserved_cask() {
+        let mut world=world(MIXING,300);let ale=recipe(&world,"ale");
+        let content=std::sync::Arc::make_mut(&mut world.content);content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"last-reader-died".into(),significance:10,magnitude_curve:None,template:"reader died".into()});content.resolve_runtime().unwrap();
+        world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Cask,1,Some(crate::ledger::Source::Birth)).unwrap();
+        world.finish_make(ME,ale,None,None,None).unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
+        let purse=world.players[ME.index()].wallet;world.die(ME,TOWN,&[ME],&[],&[],0);
+        assert!(world.batches.is_empty());assert_eq!(world.ledger_holdings().estates_col,u64::from(purse));
+        world.ledger.validate(&world.ledger_holdings()).unwrap();assert_eq!(world.ledger.parts[Part::Cask.index()].losses[crate::ledger::Loss::Lost as usize],1);
+    }
+    #[test]
     fn a_batch_stands_where_it_was_laid_until_its_maker_takes_it_and_is_better_for_waiting() {
         let mut world=world(MIXING,300);
         let ale=recipe(&world,"ale");
-        world.add_graded(ME,GREENS,2,9).unwrap();
+        world.add_graded(ME,GREENS,2,9, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(ale)}).action_failure,Some(Failure::MissingItems),"it stands in a cask");
-        world.add_parts(ME,Part::Cask,1).unwrap();
+        world.add_parts(ME,Part::Cask,1, Some(crate::ledger::Source::Birth)).unwrap();
         work(&mut world,ME,make(ale)).unwrap();
         let laid=world.time;
         assert_eq!(world.batches,[Batch {owner:ME,recipe:ale,at:TOWN,grade:3,ready:SimTime(laid.0+2*1440)}]);
@@ -811,7 +822,7 @@ mod tests {
         let mut world=world(MIXING,300);
         let draught=recipe(&world,"draught");
         std::sync::Arc::make_mut(&mut world.content).remedies.push(a2_content::RemedyDef {item:POTION,kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None,describe:String::new()});
-        world.add_graded(ME,GREENS,2,1).unwrap();
+        world.add_graded(ME,GREENS,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         let carried=|world:&World|world.players[ME.index()].larder.pantry.iter().filter(|held|held.kind==POTION).map(|held|held.qty).sum::<u16>();
         let before=carried(&world);
         work(&mut world,ME,make(draught)).unwrap();
@@ -827,7 +838,7 @@ mod tests {
         let (first,second)=(recipe(&world,"temper-1"),recipe(&world,"temper-2"));
         let weapon=world.players[ME.index()].weapon.unwrap();
         let temper=|recipe|Action::Make {recipe,item:Some(weapon),patient:None,commission:None};
-        world.add_stock(ME,Stock::Metal,12).unwrap();
+        world.add_stock(ME,Stock::Metal,12, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(first)}).action_failure,Some(Failure::InvalidParams),"tempering is work on a piece");
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:temper(second)}).action_failure,Some(Failure::InvalidParams),"one plus at a time");
         work(&mut world,ME,temper(first)).unwrap();
@@ -839,12 +850,12 @@ mod tests {
         assert!(world.observe(ME).here.vendors[0].services.iter().all(|quote|!matches!(quote,a2_protocol::NpcServiceQuote::Upgrade {..})));
         assert_eq!(world.apply(ME,Turn {acts:vec![Act::NpcService {vendor:VendorId(0),service:NpcService::Upgrade {plus:2},item:weapon}],action:Action::Wait {minutes:1}}).act_failures,[(0,Failure::NotAllowedHere)]);
         world.players[ME.index()].activity=None;
-        world.players[ME.index()].inventory.insert(AMBER,1);
+        world.players[ME.index()].inventory.insert(AMBER,1);world.ledger.item_source(AMBER,crate::ledger::Source::Birth,1);
         work(&mut world,ME,temper(second)).unwrap();
         assert_eq!((world.items[weapon.index()].plus,world.players[ME.index()].inventory.get(&AMBER),world.players[ME.index()].making.stocks[Stock::Metal.index()]),(2,None,4));
         // A piece takes no more than its kind allows, and one more for each grade it was made above plain.
-        world.add_stock(ME,Stock::Metal,4).unwrap();
-        let spear=world.create_item(SPEAR,ME);world.items[spear.index()].plus=2;world.items[spear.index()].grade=2;
+        world.add_stock(ME,Stock::Metal,4, Some(crate::ledger::Source::Birth)).unwrap();
+        let spear=world.create_item(SPEAR,ME, crate::ledger::Source::Birth);world.items[spear.index()].plus=2;world.items[spear.index()].grade=2;
         let third=RecipeDef {id:RecipeId(9),name:"temper-3".into(),makes:Made::Tempering {plus:3,success:Permille::ONE},tier:ItemRarity::Common,..world.content.recipes[first.index()].clone()};
         std::sync::Arc::make_mut(&mut world.content).recipes.push(third);
         let further=Action::Make {recipe:RecipeId(9),item:Some(spear),patient:None,commission:None};
@@ -863,7 +874,7 @@ mod tests {
         let service=|world:&mut World|world.apply(ME,Turn {acts:vec![Act::NpcService {vendor:VendorId(0),service:NpcService::Upgrade {plus:1},item:weapon}],action:Action::Wait {minutes:1}}).act_failures;
         assert_eq!(service(&mut world),[(0,Failure::MissingItems)]);
         world.players[ME.index()].activity=None;
-        world.add_stock(ME,Stock::Metal,4).unwrap();
+        world.add_stock(ME,Stock::Metal,4, Some(crate::ledger::Source::Birth)).unwrap();
         let wallet=world.players[ME.index()].wallet;
         assert_eq!(service(&mut world),[]);
         assert_eq!((world.items[weapon.index()].plus,world.items[weapon.index()].maker,world.players[ME.index()].making.stocks[Stock::Metal.index()],wallet-world.players[ME.index()].wallet,events(&world,"npc-upgrade").len()),(1,None,0,30,1));
@@ -874,7 +885,7 @@ mod tests {
         let mut world=world(SMITHING,399);
         let spear=recipe(&world,"spear");
         world.players[ME.index()].making.recipes.clear();
-        world.add_stock(ME,Stock::Metal,6).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();
+        world.add_stock(ME,Stock::Metal,6, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Haft,1, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(spear)}).action_failure,Some(Failure::MissingSkill),"not two grades clear of it");
         world.players[ME.index()].proficiency.insert(SMITHING,Permille::new(400));
         std::sync::Arc::make_mut(&mut world.content).verbs.clear();
@@ -889,7 +900,7 @@ mod tests {
         let mut world=world(SMITHING,1000);
         let spear=recipe(&world,"spear");
         let take_apart=|item|Action::Make {recipe:spear,item:Some(item),patient:None,commission:None};
-        let piece=world.create_item(SPEAR,ME);world.items[piece.index()].grade=3;world.items[piece.index()].maker=Some(OTHER);
+        let piece=world.create_item(SPEAR,ME, crate::ledger::Source::Birth);world.items[piece.index()].grade=3;world.items[piece.index()].maker=Some(OTHER);
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:take_apart(piece)}).action_failure,Some(Failure::InvalidParams),"nothing is learned from what is already known");
         world.players[ME.index()].making.recipes.clear();
         let own=world.players[ME.index()].weapon.unwrap();
@@ -901,7 +912,7 @@ mod tests {
         // With no chance at all the thing is gone and nothing is learned.
         let rules=&mut std::sync::Arc::make_mut(&mut world.content).crafting;rules.take_apart_base=0;rules.take_apart_floor=0;
         world.players[ME.index()].making.recipes.clear();world.players[ME.index()].proficiency.insert(SMITHING,Permille::new(100));
-        let second=world.create_item(SPEAR,ME);world.items[second.index()].grade=2;
+        let second=world.create_item(SPEAR,ME, crate::ledger::Source::Birth);world.items[second.index()].grade=2;
         work(&mut world,ME,take_apart(second)).unwrap();
         assert_eq!((world.items[second.index()].owner.clone(),world.knows_recipe(ME,spear),events(&world,"taken-apart").last().unwrap().value),(ItemOwner::Destroyed,false,0));
     }
@@ -910,7 +921,7 @@ mod tests {
     fn a_thing_made_to_order_is_made_from_what_the_customer_hands_over_and_handed_back_for_its_price() {
         let mut world=world(SMITHING,400);
         let spear=recipe(&world,"spear");
-        world.add_stock(OTHER,Stock::Metal,6).unwrap();world.add_parts(OTHER,Part::Haft,1).unwrap();
+        world.add_stock(OTHER,Stock::Metal,6, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(OTHER,Part::Haft,1, Some(crate::ledger::Source::Birth)).unwrap();
         let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
         let order=Proposal::Commission {recipe:spear,item:None,materials:Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:6},Good::Parts {part:Part::Haft,qty:1}]},payment:Bundle {goods:vec![Good::Col {amount:90}]},at:TOWN,window};
         world.propose(OTHER,ME,order,None).unwrap();
@@ -933,7 +944,7 @@ mod tests {
     fn tempering_order(world:&mut World)->(ItemId,Window) {
         let temper=recipe(world,"temper-1");
         let weapon=world.players[OTHER.index()].weapon.unwrap();
-        world.add_stock(OTHER,Stock::Metal,4).unwrap();
+        world.add_stock(OTHER,Stock::Metal,4, Some(crate::ledger::Source::Birth)).unwrap();
         let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
         let order=Proposal::Commission {recipe:temper,item:Some(weapon),materials:Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:4}]},payment:Bundle {goods:vec![Good::Col {amount:30}]},at:TOWN,window:window.clone()};
         world.propose(OTHER,ME,order,None).unwrap();
@@ -1013,7 +1024,7 @@ mod tests {
         for player in &mut world.players {player.conditions.clear();}
         follow(&mut world,ME,SMITHING,250);
         let hafts=recipe(&world,"hafts");world.learn_recipe(ME,hafts);
-        world.add_stock(ME,Stock::Wood,8).unwrap();
+        world.add_stock(ME,Stock::Wood,8, Some(crate::ledger::Source::Birth)).unwrap();
         world.apply_condition(ME,table.drunk,1);
         let held=world.players[ME.index()].making.clone();
         assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(hafts)}).action_failure,Some(Failure::NotAllowedHere));
@@ -1032,7 +1043,7 @@ mod tests {
     fn what_the_dead_left_standing_goes_to_their_heir_and_otherwise_spoils() {
         let mut world=world(MIXING,300);
         let ale=recipe(&world,"ale");
-        world.add_graded(ME,GREENS,2,9).unwrap();world.add_parts(ME,Part::Cask,2).unwrap();
+        world.add_graded(ME,GREENS,2,9, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Cask,2, Some(crate::ledger::Source::Birth)).unwrap();
         work(&mut world,ME,make(ale)).unwrap();work(&mut world,ME,make(ale)).unwrap();
         assert_eq!(world.batches.iter().map(|batch|batch.owner).collect::<Vec<_>>(),[ME,ME]);
         // With an heir named, the casks are the heir's to open.
@@ -1060,7 +1071,7 @@ mod tests {
             content.conditions.push(ConditionDef {id,name:name.into(),title:name.into(),slot:None,describe:String::new(),lasts_minutes:6000,graded:false,modifiers:vec![ModifierDef {stat,kind:ModifierKind::Scale,amount:if name=="fruitful" {1000}else{600},per_level:false}],in_a_fight:None,then:None});
         }
         let (quick,sure,fruitful)=(ConditionId(0),ConditionId(1),ConditionId(2));
-        world.add_stock(ME,Stock::Metal,6).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();world.add_stock(ME,Stock::Wood,4).unwrap();
+        world.add_stock(ME,Stock::Metal,6, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Haft,1, Some(crate::ledger::Source::Birth)).unwrap();world.add_stock(ME,Stock::Wood,4, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.start_make(ME,spear,None,None,None),Ok(90));
         world.apply_condition(ME,quick,1);
         assert_eq!(world.start_make(ME,spear,None,None,None),Ok(57),"ninety minutes at sixteen tenths the pace, rounded up");

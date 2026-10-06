@@ -14,6 +14,7 @@ pub struct Metrics {
 pub fn measure(world: &World, content: &Content) -> Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
+    values.insert("funnel.schema_version".into(),i64::from(a2_sim::instrumentation::SCHEMA_VERSION));
     values.insert("funnel.boss_count".into(),i64::try_from(content.bosses.len()).expect("boss count fits metrics"));
     for stage in a2_sim::instrumentation::Stage::ALL {
         let counts=world.tallies.count(stage);
@@ -45,6 +46,8 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     }
     values.insert("funnel.items.held_units".into(),i64::try_from(held_items).expect("held items fit metrics"));
     values.insert("instrumentation.state_bytes".into(),i64::try_from(world.instrumentation_state_bytes()).expect("instrumentation bytes fit metrics"));
+    values.insert("ledger.state_bytes".into(),i64::try_from(world.ledger.state_bytes()).expect("ledger bytes fit metrics"));
+    ledger_metrics(world,values);
     values.insert("players".into(), world.players.len() as i64);
     values.insert("day".into(), i64::from(world.time.day()));
     values.insert("deaths".into(), world.players.iter().filter(|player| !player.is_alive()).count() as i64);
@@ -440,6 +443,26 @@ const KNOWN_BY:usize=3;
 /// Making: what was made, by craft and grade; each rare thing the pack has a recipe for,
 /// how many of it were made and by how many hands; what makers sold their plain gear for
 /// against a shop; healing draughts made against those bought; and the makers people know of.
+fn ledger_metrics(world:&World,values:&mut BTreeMap<String,i64>) {
+    use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
+    let held=world.ledger_holdings();let mut put=|key:String,value:u64|{values.insert(key,i64::try_from(value).expect("ledger count fits metrics"));};
+    put("ledger.item_count".into(),u64::try_from(world.ledger.items.len()).expect("item cardinality fits"));put("ledger.col.held".into(),held.col);put("ledger.col.estates".into(),held.estates_col);
+    for source in MoneySource::ALL {put(format!("ledger.col.source.{}",source.name()),world.ledger.money_sources[*source as usize]);}
+    for sink in MoneySink::ALL {put(format!("ledger.col.sink.{}",sink.name()),world.ledger.money_sinks[*sink as usize]);}
+    for service in Service::ALL {put(format!("ledger.service.{}.paid",service.name()),world.ledger.services[*service as usize]);}
+    for (name,flows,held) in [("items",world.ledger.items.as_slice(),held.items.as_slice()),("stocks",world.ledger.stocks.as_slice(),held.stocks.as_slice()),("parts",world.ledger.parts.as_slice(),held.parts.as_slice())] {
+        put(format!("ledger.{name}.held"),held.iter().sum());
+        for source in Source::ALL {put(format!("ledger.{name}.source.{}",source.name()),flows.iter().map(|flow|flow.sources[*source as usize]).sum());}
+        for loss in Loss::ALL {put(format!("ledger.{name}.loss.{}",loss.name()),flows.iter().map(|flow|flow.losses[*loss as usize]).sum());}
+        for (index,(flow,held)) in flows.iter().zip(held).enumerate() {
+            if flow.is_empty()&&*held==0 {continue;}
+            let prefix=format!("ledger.{name}.{index}");put(format!("{prefix}.entered"),flow.entered());put(format!("{prefix}.left"),flow.left());put(format!("{prefix}.held"),*held);put(format!("{prefix}.col_spent"),flow.col_spent);put(format!("{prefix}.col_earned"),flow.col_earned);
+            for source in Source::ALL {let count=flow.sources[*source as usize];if count>0 {put(format!("{prefix}.source.{}",source.name()),count);}}
+            for loss in Loss::ALL {let count=flow.losses[*loss as usize];if count>0 {put(format!("{prefix}.loss.{}",loss.name()),count);}}
+        }
+    }
+}
+
 fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     use a2_content::{ItemRarity,Made,making::Output};
     use a2_protocol::{Good,Proposal};

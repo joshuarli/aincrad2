@@ -422,7 +422,7 @@ mod tests {
         let graded=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition").id;
         world.apply_condition(PlayerId(0),graded,3);
         world.use_habit(PlayerId(0),content.habits[0].id);
-        world.add_graded(PlayerId(0),content.items[0].id,3,2).unwrap();
+        world.add_graded(PlayerId(0),content.items[0].id,3,2,Some(a2_sim::ledger::Source::Birth)).unwrap();
         let skill=world.players[0].slots.iter().flatten().next().copied().expect("everyone starts with a skill slotted");
         world.players[0].proficiency.insert(skill,Permille::new(312));
         world.players[0].body.hp=world.players[0].body.hp_max/3;

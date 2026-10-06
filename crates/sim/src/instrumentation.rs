@@ -1,4 +1,5 @@
 //! Passive counts of gates actually evaluated, independent of controllers and run length.
+pub const SCHEMA_VERSION:u32=1;
 use a2_base::ids::BossId;
 use a2_protocol::Failure;
 use serde::{Deserialize,Serialize};
@@ -202,7 +203,7 @@ mod tests {
         let content=crate::tests::fixture();let battle=a2_battle::BattlePack::default();let mut world=crate::World::new(&content,&battle,7);world.queue.clear();world.players[0].controller=crate::Controller::External(0);
         let report=world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1000)}});
         assert_eq!(report.action_failure,Some(Failure::UnknownRoute));assert_eq!(world.tallies.count(Stage::ResolverAction).refused(Reason::UnknownRoute),1);
-        let restored=crate::World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(restored.tallies,world.tallies);assert_eq!(restored.hash(),world.hash());assert_eq!(crate::world::SAVE_FORMAT,33);
+        let restored=crate::World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(restored.tallies,world.tallies);assert_eq!(restored.hash(),world.hash());assert_eq!(crate::world::SAVE_FORMAT,34);
     }
     #[test]
     fn unknown_boss_input_records_rejection_without_boss_attribution() {
@@ -231,10 +232,10 @@ mod tests {
     fn disposition_counts_are_transactions_and_do_not_invent_fungible_made_origin() {
         use a2_base::ids::{PlayerId,ItemKindId,VendorId};use a2_protocol::{Action,Act,Turn};
         let content=crate::tests::fixture();let mut world=crate::World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
-        let made=world.create_item(ItemKindId(0),PlayerId(0));world.items[made.index()].maker=Some(PlayerId(0));
+        let made=world.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);world.items[made.index()].maker=Some(PlayerId(0));
         let report=world.apply(PlayerId(0),Turn {acts:vec![Act::Sell {vendor:VendorId(0),item:ItemKindId(0),qty:1}],action:Action::Wait {minutes:1}});
         assert!(report.act_failures.is_empty());assert_eq!(world.tallies.count(Stage::MadeSold).passed,1);assert_eq!(world.tallies.count(Stage::ItemsSold).passed,1);
-        let second=world.create_item(ItemKindId(0),PlayerId(1));world.items[second.index()].maker=Some(PlayerId(1));
+        let second=world.create_item(ItemKindId(0),PlayerId(1), crate::ledger::Source::Birth);world.items[second.index()].maker=Some(PlayerId(1));
         world.transfer_item(second,crate::ItemOwner::Player(PlayerId(0)));world.transfer_item(second,crate::ItemOwner::Player(PlayerId(1)));
         assert_eq!(world.tallies.count(Stage::MadeTransferred).passed,2,"two transactions, one item");
         world.validate_invariants().unwrap();

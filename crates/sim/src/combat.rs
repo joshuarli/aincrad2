@@ -203,7 +203,7 @@ impl World {
             for &part in &aftermath.unmade {
                 let Some(at)=self.players[id.index()].injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
                 let item=self.players[id.index()].injuries[at].prosthetic.take().expect("found worn");
-                self.transfer_item(item,ItemOwner::Destroyed);
+                self.destroy_item(item,crate::ledger::Loss::Lost);
                 if carry.alive {self.record(ChronicleName::ProstheticLost,vec![id],location,Some(item),None,i32::from(part));}
             }
             self.practise_families(id,&carry.proficiency);
@@ -296,7 +296,7 @@ impl World {
             let event=self.record(ChronicleName::Hunt,winners.clone(),location,None,None,cause);hunt=Some(event);
             for (position,&member) in winners.iter().enumerate() {
                 let reward=each+if position==0 {col-each*u32::try_from(winners.len()).expect("party fits")}else{0};
-                self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);
+                self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);self.ledger.money_source(crate::ledger::MoneySource::Monster,u64::from(reward));
                 let gained=self.gain_xp(member,xp);
                 rewards.push(FightReward {player:member,xp:gained,col:reward,loot:Vec::new()});
                 let gain=u16::try_from(a2_base::fixed::ceil_div(i64::from(self.content.tuning.combat_skill_gain)*i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
@@ -402,7 +402,7 @@ impl World {
             let (plain,good)=(a2_content::making::PLAIN,a2_protocol::Good::Graded {kind,grade:a2_content::making::PLAIN,qty:1});
             let owner=self.loot_owner(members,|player|(player.larder.pantry.len()<crate::life::MAX_PANTRY||player.larder.pantry.iter().any(|held|(held.kind,held.grade)==(kind,plain)))&&crate::life::apothecary::fits(&content,player,&good));
             let Some(owner)=owner else {if let Some(&first)=members.first() {self.left_behind(first,location,kind);}return None;};
-            self.add_graded(owner,kind,plain,1).expect("whoever takes it has room for it");
+            self.add_graded(owner,kind,plain,1, Some(crate::ledger::Source::Dropped)).expect("whoever takes it has room for it");
             return Some((owner,FightLoot::Stack {kind,quantity:1}));
         }
         let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book);
@@ -411,18 +411,18 @@ impl World {
         let owner=if let Some(seeker)=self.key_seeker(members,kind) {Some(seeker)} else {self.loot_owner(members,|player|if unique {crate::life::apothecary::thing_fits(&content,player)}else{(player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS))&&crate::life::apothecary::fits(&content,player,&a2_protocol::Good::Items {kind,qty:1})})};
         if let Some(owner)=owner {
             if unique {
-                let item=self.create_item(kind,owner);self.items[item.index()].won=won;
+                let item=self.create_item(kind,owner, crate::ledger::Source::Dropped);self.items[item.index()].won=won;
                 if let Some((claimant,_))=won&&claimant!=owner {
                     let event=self.record(ChronicleName::LootClaim,vec![claimant,owner],location,Some(item),None,0);
                     self.relation_effect(claimant,owner,RelRuleName::LootEnvy,event,None);
                 }
                 Some((owner,FightLoot::Unique {item}))
-            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;self.key_gained(owner,kind,location);Some((owner,FightLoot::Stack {kind,quantity:1}))}
+            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;self.ledger.item_source(kind,crate::ledger::Source::Dropped,1);self.key_gained(owner,kind,location);Some((owner,FightLoot::Stack {kind,quantity:1}))}
         }
         else {
             // Nobody had a place for it: it lies where it fell.
             if let Some(&first)=members.first() {self.left_behind(first,location,kind);}
-            if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}None}
+            if unique {let item=self.create_item(kind,members[0], crate::ledger::Source::Dropped);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}else{self.ledger.item_source(kind,crate::ledger::Source::Dropped,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);}None}
     }
 
     /// Adds a world-awarded boss drop to its fight's receipt, where the fight was kept: one
@@ -702,7 +702,7 @@ pub(crate) mod tests {
     fn a_smith_makes_a_hand_for_whoever_lost_one_and_it_goes_into_the_next_fight_until_it_is_knocked_off() {
         let mut world=ward(2);let (smith,patient)=(PlayerId(0),PlayerId(1));
         world.players[0].slots[0]=Some(SMITHING);world.players[0].proficiency.insert(SMITHING,Permille::new(500));
-        world.players[1].wallet=150;world.money_sources+=150;
+        world.players[1].wallet=150;world.money_initial+=150;world.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]=world.money_initial;
         let hand=wounded(&mut world,patient,"left-hand",None);
         let grip=world.battle.core.grip.unwrap();
         let closes=|world:&World|{let setup=world.encounter_setup(&[patient],BOAR,1,EpisodeId(0),0);a2_battle::Battle::new(&world.battle,&setup,a2_battle::Recorder::Off).state().actors[0].capacities[grip.index()]};
@@ -744,7 +744,7 @@ pub(crate) mod tests {
     #[test]
     fn armor_wears_in_fights_and_a_mending_is_as_whole_as_the_smith_is_practiced() {
         let mut world=ward(1);let me=PlayerId(0);
-        let coat=world.create_item(COAT,me);world.players[0].armor=Some(coat);
+        let coat=world.create_item(COAT,me, crate::ledger::Source::Birth);world.players[0].armor=Some(coat);
         let full=world.content.items[COAT.index()].durability;
         world.players[0].body.location=LocationId(0);veteran(&mut world,me);
         // A beast's teeth barely mark a coat; a kobold's iron does.
@@ -858,8 +858,8 @@ pub(crate) mod tests {
     #[test]
     fn a_person_enters_a_fight_as_their_level_gear_and_policy_make_them() {
         let mut world=fixture(1);
-        let blade=world.create_item(ItemKindId(2),PlayerId(0));world.items[blade.index()].plus=2;world.items[blade.index()].durability=60;world.players[0].weapon=Some(blade);
-        let coat=world.create_item(ItemKindId(3),PlayerId(0));world.players[0].armor=Some(coat);
+        let blade=world.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);world.items[blade.index()].plus=2;world.items[blade.index()].durability=60;world.players[0].weapon=Some(blade);
+        let coat=world.create_item(ItemKindId(3),PlayerId(0), crate::ledger::Source::Birth);world.players[0].armor=Some(coat);
         world.players[0].body.level=4;world.players[0].body.hp=50;world.players[0].body.fatigue=1000;
         world.players[0].policy.retreat_below=Permille::new(360);world.players[0].policy.potion_below=Permille::new(450);
         world.players[0].proficiency.insert(SkillId(0),Permille::new(400));
@@ -1188,8 +1188,8 @@ pub(crate) mod tests {
         for (count,xp) in [(1,200),(2,200),(3,300),(4,450)] {
             let mut world=fixture(1);
             // A level-one fighter who can still clear four boars: the best blade on the floor, well made, and a coat to match.
-            let blade=world.create_item(ItemKindId(2),PlayerId(0));world.items[blade.index()].plus=8;world.players[0].weapon=Some(blade);
-            let coat=world.create_item(ItemKindId(3),PlayerId(0));world.players[0].armor=Some(coat);
+            let blade=world.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);world.items[blade.index()].plus=8;world.players[0].weapon=Some(blade);
+            let coat=world.create_item(ItemKindId(3),PlayerId(0), crate::ledger::Source::Birth);world.players[0].armor=Some(coat);
             let (world,_)=episode_where(&world,&[PlayerId(0)],BOAR,count,|_,fought|fought.won);
             assert_eq!(world.players[0].body.xp,xp);
             assert_eq!(world.items[blade.index()].kills,u32::from(count));

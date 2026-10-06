@@ -1,8 +1,6 @@
-//! A world's economy at a glance: what was made, caught, eaten and sold by kind, where
-//! the col came from and where it went, and what each town charged for bulk week by
-//! week. Every figure is a tally the simulation kept, a sum over chronicle events or
-//! kept sales, or a price the simulation gives for a week; what no record tells apart
-//! is counted together and named for all that is in it.
+//! A world's economy: production and consumption indicators from existing tallies
+//! and kept trades, exact classified money flows from the physical ledger, and
+//! the prices each town charged for stocks by week. Money has no residual category.
 use a2_base::Stock;
 use a2_base::ids::LocationId;
 use a2_content::{Content,ItemKind,ItemRarity};
@@ -20,11 +18,9 @@ impl Count {fn new(label:impl Into<String>,amount:u64)->Self {Self {label:label.
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct Tally {pub title:&'static str,pub counts:&'static str,pub lines:Vec<Count>}
 
-/// Col by where it went or where it came from. The parts add up to the total, unless
-/// the records disagree: `over` is how much more the parts the records tell apart come
-/// to than the world's own total, and is nothing in a world whose counts are sound.
+/// Exact col by classified world source or sink, whose parts add to its total.
 #[derive(Clone,Debug,PartialEq,Eq)]
-pub struct Flow {pub total:u64,pub parts:Vec<Count>,pub over:u64}
+pub struct Flow {pub total:u64,pub parts:Vec<Count>}
 
 /// What one town's shops charged for a unit of each stock, week by week, the first week first.
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -37,18 +33,12 @@ pub struct Economy {
     pub tallies:Vec<Tally>,
     pub spent:Flow,
     pub earned:Flow,
-    /// The col the world began with, and the col in the purses of the living now.
+    /// The col the world began with, and col in all purses, including dead estates.
     pub began_with:u64,
     pub held:u64,
+    pub estates_held:u64,
     pub markets:Vec<Market>,
 }
-
-fn events<'a>(world:&'a World,content:&Content,kind:&str)->impl Iterator<Item=&'a a2_sim::state::ChronicleEvent> {
-    let kind=content.chronicle_kinds.iter().find(|def|def.name==kind).map(|def|def.id);
-    world.chronicle.iter().filter(move |event|Some(event.kind)==kind)
-}
-/// The col a kind of event moved, which such an event carries as its value.
-fn col(world:&World,content:&Content,kind:&str)->u64 {events(world,content,kind).map(|event|u64::try_from(event.value).unwrap_or(0)).sum()}
 
 /// Pieces of work by craft. Every craft of the pack has a line, so a craft nobody
 /// practised shows as one. A craft is a skill some recipe is worked by; where the
@@ -94,37 +84,20 @@ fn sold(world:&World,content:&Content)->Tally {
     Tally {title:"Sold",counts:"to shops where it says so, else between people, by kind",lines:kinds.into_iter().filter(|(_,amount)|*amount>0).map(|(label,amount)|Count::new(label,amount)).collect()}
 }
 
-/// A total split into the parts records tell apart and one more for all the rest. Where
-/// the parts come to more than the total there is no rest, and the excess is reported
-/// for whoever shows the flow to say.
-fn flow(total:u64,known:Vec<Count>,rest:&str)->Flow {
-    let told:u64=known.iter().map(|part|part.amount).sum();
-    let mut parts:Vec<Count>=known.into_iter().filter(|part|part.amount>0).collect();
-    if total>told {parts.push(Count::new(rest,total-told));}
-    Flow {total,parts,over:told.saturating_sub(total)}
-}
-
 impl Economy {
     /// Whether nothing was made, caught, eaten, sold, earned or spent.
     pub fn is_quiet(&self)->bool {self.tallies.iter().all(|tally|tally.lines.iter().all(|line|line.amount==0))&&self.spent.total==0&&self.earned.total==0}
 }
 
 pub fn economy(world:&World,content:&Content)->Economy {
-    let sum=|of:&dyn Fn(&a2_sim::state::Player)->u64|world.players.iter().map(of).sum::<u64>();
-    let spent=flow(world.money_sinks,vec![
-        Count::new("food and drink",sum(&|player|u64::from(player.larder.tally.spent_food)+u64::from(player.larder.tally.spent_drink))),
-        Count::new("beds at an inn",sum(&|player|u64::from(player.home.inn_paid))),
-        Count::new("rent",sum(&|player|u64::from(player.home.rent_paid))),
-        Count::new("goods from shops and estate sales",col(world,content,"buy")+col(world,content,"estate-bought")),
-    ],"fees: repairs, tempering, stations and pastimes");
-    let earned=flow(world.money_sources,vec![
-        Count::new("loot and stock sold to shops",col(world,content,"sell")),
-        Count::new("the catch sold to shops",sum(&|player|u64::from(player.larder.angling.earned))),
-    ],"fights, quests, chests and other sales to shops");
+    use a2_sim::ledger::{MoneySource,MoneySink};
+    let holdings=world.ledger_holdings();world.ledger.validate(&holdings).expect("economy requires balanced physical flows");
+    let spent=Flow {total:world.ledger.money_sinks.iter().sum(),parts:MoneySink::ALL.iter().map(|kind|Count::new(kind.name(),world.ledger.money_sinks[*kind as usize])).filter(|part|part.amount>0).collect()};
+    let earned=Flow {total:world.ledger.money_sources.iter().skip(1).sum(),parts:MoneySource::ALL.iter().filter(|kind|**kind!=MoneySource::Birth).map(|kind|Count::new(kind.name(),world.ledger.money_sources[*kind as usize])).filter(|part|part.amount>0).collect()};
     let markets=content.stock_markets.iter().map(|market|Market {location:market.location,stocks:Stock::ALL.iter().map(|stock|(*stock,world.stock_prices_by_week(market.location,*stock).expect("a town with a market has a price for every stock"))).collect()}).collect();
     Economy {
         tallies:[made(world,content),caught(world),eaten(world),sold(world,content)].into_iter().filter(|tally|!tally.lines.is_empty()).collect(),
-        spent,earned,began_with:world.money_initial,held:world.players.iter().filter(|player|player.is_alive()).map(|player|u64::from(player.wallet)).sum(),markets,
+        spent,earned,began_with:world.ledger.money_sources[MoneySource::Birth as usize],held:holdings.col,estates_held:holdings.estates_col,markets,
     }
 }
 
@@ -132,45 +105,25 @@ pub fn economy(world:&World,content:&Content)->Economy {
 mod tests {
     use super::*;
     use a2_base::SimTime;
-    use a2_base::ids::{EventId,PlayerId};
+    use a2_base::ids::PlayerId;
     use a2_content::runtime::SkillName;
-    use a2_sim::state::ChronicleEvent;
 
     fn fixture()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=4;content.population.cast=false;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
-    fn record(world:&mut World,content:&Content,kind:&str,value:i32) {
-        let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-        world.chronicle.push(ChronicleEvent {id,time:SimTime(100),kind:content.chronicle_kinds.iter().find(|def|def.name==kind).unwrap().id,actors:vec![PlayerId(0)],location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None});
-    }
     fn lines(counts:&[Count])->Vec<(&str,u64)> {counts.iter().map(|count|(count.label.as_str(),count.amount)).collect()}
 
     #[test]
-    fn col_is_split_by_what_the_records_tell_apart_and_the_parts_add_up() {
+    fn shop_flows_use_exact_ledger_categories_without_a_remainder() {
+        use a2_protocol::{Action,Act,Turn};
         let (content,mut world)=fixture();
-        assert!(economy(&world,&content).is_quiet(),"nothing has happened yet");
-        world.players[0].larder.tally.spent_food=60;world.players[0].larder.tally.spent_drink=20;
-        world.players[1].home.inn_paid=30;world.players[2].home.rent_paid=100;
-        record(&mut world,&content,"buy",50);record(&mut world,&content,"estate-bought",15);
-        world.money_sinks=400;
-        record(&mut world,&content,"sell",90);world.players[3].larder.angling.earned=60;
-        world.money_sources=1000;
-        let told=economy(&world,&content);
-        assert!(!told.is_quiet());
-        assert_eq!((told.spent.total,lines(&told.spent.parts)),(400,vec![("food and drink",80),("beds at an inn",30),("rent",100),("goods from shops and estate sales",65),("fees: repairs, tempering, stations and pastimes",125)]));
-        assert_eq!((told.earned.total,lines(&told.earned.parts)),(1000,vec![("loot and stock sold to shops",90),("the catch sold to shops",60),("fights, quests, chests and other sales to shops",850)]));
-        for flow in [&told.spent,&told.earned] {assert_eq!((flow.parts.iter().map(|part|part.amount).sum::<u64>(),flow.over),(flow.total,0));}
-        // Records that come to more than the world says was spent are reported as disagreeing, not made to fit.
-        world.money_sinks=200;
-        let short=economy(&world,&content).spent;
-        assert_eq!((short.total,short.over,short.parts.len()),(200,75,4));
-        world.money_sinks=400;
-        // A part nothing went to is not listed, and neither is a rest of nothing.
-        world.players[2].home.rent_paid=0;world.money_sinks=175;
-        assert_eq!(lines(&economy(&world,&content).spent.parts),[("food and drink",80),("beds at an inn",30),("goods from shops and estate sales",65)]);
-        assert_eq!((told.began_with,told.held),(world.money_initial,world.players.iter().map(|player|u64::from(player.wallet)).sum()));
+        let (vendor,item)=content.vendors.iter().filter(|vendor|vendor.location==content.population.start).find_map(|vendor|vendor.stock.iter().find(|line|line.price>0&&u32::from(line.price)<=world.players[0].wallet&&content.material(line.item).is_none()).map(|line|(vendor.id,line.item))).expect("starting town sells a carried good");
+        let applied=world.apply(PlayerId(0),Turn {acts:vec![Act::Buy {vendor,item,qty:1},Act::Sell {vendor,item,qty:1}],action:Action::Wait {minutes:1}});assert!(applied.act_failures.is_empty());
+        let told=economy(&world,&content);assert!(told.spent.total>0&&told.earned.total>0);
+        assert_eq!(told.spent.parts.iter().map(|part|part.amount).sum::<u64>(),told.spent.total);assert_eq!(told.earned.parts.iter().map(|part|part.amount).sum::<u64>(),told.earned.total);
+        assert_eq!(told.held+told.spent.total,told.began_with+told.earned.total);world.validate_invariants().unwrap();
     }
 
     #[test]

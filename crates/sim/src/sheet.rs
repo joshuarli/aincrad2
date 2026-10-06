@@ -352,7 +352,7 @@ mod tests {
         let trade=|held:Option<(TraitId,u8)>|{
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
             // Two of the shop's thing held loose, so that it quotes for them.
-            world.players[0].inventory.insert(ItemKindId(1),2);
+            world.players[0].inventory.insert(ItemKindId(1),2);world.ledger.item_source(ItemKindId(1),crate::ledger::Source::Birth,2);
             world.players[0].sheet.traits=held.into_iter().collect();
             let quote=world.observe(P).here.vendors[0].clone();
             let (asked,offered)=(quote.stock[0].buy_price,quote.buyback.iter().find(|quote|quote.kind==ItemKindId(1)).unwrap().unit_price);

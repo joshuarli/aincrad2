@@ -59,10 +59,10 @@ fn world(fixture:&Fixture)->World {
     for player in &mut world.players {player.relations.clear();}
     world
 }
-/// Sets what someone has in their purse, as col that came into the world.
+/// Sets the fixture endowment while retaining any spending already exercised.
 fn fund(world:&mut World,id:PlayerId,col:u32) {
     let wallet=&mut world.players[id.index()].wallet;
-    world.money_sources+=u64::from(col);world.money_sinks+=u64::from(*wallet);*wallet=col;
+    world.money_initial=world.money_initial.checked_sub(u64::from(*wallet)).unwrap().checked_add(u64::from(col)).unwrap();*wallet=col;world.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]=world.money_initial;
 }
 /// Begins a day as far as homes are concerned, with whatever anyone was doing dropped.
 fn turn_to(world:&mut World,day:u32) {
@@ -253,7 +253,7 @@ fn rent_falls_due_each_week_and_a_second_missed_week_is_eviction() {
     let fixture=fixture();let mut world=world(&fixture);
     fund(&mut world,A,1_300);
     world.rent(A,LOFT).unwrap();
-    let sword=world.create_item(fixture.weapon,A);
+    let sword=world.create_item(fixture.weapon,A, crate::ledger::Source::Birth);
     world.stow(A,&Bundle {goods:vec![Good::Item {item:sword}]}).unwrap();
     // Nothing is taken while the paid week lasts, and a week's rent on the day after it.
     on_day(&mut world,6);
@@ -348,14 +348,14 @@ fn a_store_is_common_and_what_is_taken_from_another_is_recorded() {
     for id in [A,B] {fund(&mut world,id,1_000);}
     // Two of something that is kept by the stack, as anything loose is.
     let potion=ItemKindId(1);
-    for id in [A,B] {world.players[id.index()].inventory.insert(potion,2);}
-    let sword=world.create_item(fixture.weapon,A);
-    world.add_stock(A,Stock::Metal,12).unwrap();
+    for id in [A,B] {world.players[id.index()].inventory.insert(potion,2);world.ledger.item_source(potion,crate::ledger::Source::Birth,2);}
+    let sword=world.create_item(fixture.weapon,A, crate::ledger::Source::Birth);
+    world.add_stock(A,Stock::Metal,12, Some(crate::ledger::Source::Birth)).unwrap();
     let goods=Bundle {goods:vec![Good::Item {item:sword},Good::Stock {stock:Stock::Metal,amount:10},Good::Items {kind:potion,qty:1}]};
     assert_eq!(world.stow(A,&goods),Err(Failure::TargetUnavailable),"someone with no home has nowhere to keep anything");
     world.rent(A,LOFT).unwrap();world.rent(B,LOFT).unwrap();
     // A bundle is stowed whole or not at all.
-    let held=world.players[0].clone();
+    let held=world.players[0].clone();let flows=world.ledger.clone();
     assert_eq!(world.stow(A,&Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:10},Good::Stock {stock:Stock::Wood,amount:1}]}),Err(Failure::MissingItems));
     assert_eq!((&world.players[0],world.dwellings[LOFT.index()].store.len()),(&held,0));
     let report=world.apply(A,Turn {acts:vec![Act::Stow {goods:goods.clone()}],action:Action::Wait {minutes:10}});
@@ -364,7 +364,7 @@ fn a_store_is_common_and_what_is_taken_from_another_is_recorded() {
     assert_eq!(world.observe(B).me.home.unwrap().store,goods.goods.iter().map(|good|Lot {by:A,good:good.clone()}).collect::<Vec<_>>(),"a housemate sees what is kept and whose it is");
     world.validate_invariants().unwrap();
     // Taking back one's own is nobody's business.
-    world.take_stowed(A,&Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:4}]}).unwrap();
+    world.take_stowed(A,&Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:4}]}).unwrap();assert_eq!(world.ledger,flows,"stowing and taking are transfers");
     assert!(world.dwellings[LOFT.index()].takings.is_empty());
     // Nobody takes what is not there, and away from home nothing can be reached.
     assert_eq!(world.take_stowed(B,&Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:7}]}),Err(Failure::MissingItems));
@@ -389,8 +389,8 @@ fn a_store_is_common_and_what_is_taken_from_another_is_recorded() {
 fn someone_who_only_took_their_own_leaves_without_remark_and_carries_it_away() {
     let fixture=fixture();let mut world=world(&fixture);
     for id in [A,B] {fund(&mut world,id,1_000);world.rent(id,LOFT).unwrap();}
-    let sword=world.create_item(fixture.weapon,B);
-    world.add_stock(B,Stock::Hide,5).unwrap();world.add_stock(A,Stock::Hide,3).unwrap();
+    let sword=world.create_item(fixture.weapon,B, crate::ledger::Source::Birth);
+    world.add_stock(B,Stock::Hide,5, Some(crate::ledger::Source::Birth)).unwrap();world.add_stock(A,Stock::Hide,3, Some(crate::ledger::Source::Birth)).unwrap();
     world.stow(B,&Bundle {goods:vec![Good::Item {item:sword},Good::Stock {stock:Stock::Hide,amount:5}]}).unwrap();
     world.stow(A,&Bundle {goods:vec![Good::Stock {stock:Stock::Hide,amount:3}]}).unwrap();
     world.move_out(B).unwrap();
@@ -422,7 +422,7 @@ fn a_home_gives_its_stations_free_and_a_step_better_to_those_who_live_there() {
 fn furnishing_adds_comfort_up_to_what_the_rung_can_be_brought_to() {
     let fixture=fixture();let mut world=world(&fixture);
     fund(&mut world,A,2_000);
-    let (bed,lamp,other,sword)=(world.create_item(fixture.bed,A),world.create_item(fixture.lamp,A),world.create_item(fixture.bed,A),world.create_item(fixture.weapon,A));
+    let (bed,lamp,other,sword)=(world.create_item(fixture.bed,A, crate::ledger::Source::Birth),world.create_item(fixture.lamp,A, crate::ledger::Source::Birth),world.create_item(fixture.bed,A, crate::ledger::Source::Birth),world.create_item(fixture.weapon,A, crate::ledger::Source::Birth));
     assert_eq!(world.furnish(A,bed),Err(Failure::TargetUnavailable));
     world.rent(A,LOFT).unwrap();
     assert_eq!(world.furnish(A,sword),Err(Failure::InvalidParams),"only a furnishing furnishes");
@@ -456,7 +456,7 @@ fn an_heir_is_left_what_was_theirs_and_the_first_call_on_the_bed() {
     world.name_heir(A,Some(B)).unwrap();
     assert_eq!((world.players[0].home.heir,told(&world,"heir-named")),(Some(B),vec![vec![A,B]]));
     world.rent(A,LOFT).unwrap();
-    let (sword,bed)=(world.create_item(fixture.weapon,A),world.create_item(fixture.bed,A));
+    let (sword,bed)=(world.create_item(fixture.weapon,A, crate::ledger::Source::Birth),world.create_item(fixture.bed,A, crate::ledger::Source::Birth));
     world.stow(A,&Bundle {goods:vec![Good::Item {item:sword}]}).unwrap();world.furnish(A,bed).unwrap();
     kill(&mut world,A);
     world.validate_invariants().unwrap();
@@ -486,10 +486,10 @@ fn a_home_nobody_is_left_is_cleared_when_the_paid_week_ends_and_sold_marked_down
     for id in [A,B] {fund(&mut world,id,1_000);}
     // Two of something that is kept by the stack, as anything loose is.
     let potion=ItemKindId(1);
-    for id in [A,B] {world.players[id.index()].inventory.insert(potion,2);}
+    for id in [A,B] {world.players[id.index()].inventory.insert(potion,2);world.ledger.item_source(potion,crate::ledger::Source::Birth,2);}
     world.rent(A,LOFT).unwrap();
-    let (sword,bed)=(world.create_item(fixture.weapon,A),world.create_item(fixture.bed,A));
-    world.add_stock(A,Stock::Metal,5).unwrap();
+    let (sword,bed)=(world.create_item(fixture.weapon,A, crate::ledger::Source::Birth),world.create_item(fixture.bed,A, crate::ledger::Source::Birth));
+    world.add_stock(A,Stock::Metal,5, Some(crate::ledger::Source::Birth)).unwrap();
     world.stow(A,&Bundle {goods:vec![Good::Item {item:sword},Good::Items {kind:potion,qty:2},Good::Stock {stock:Stock::Metal,amount:5}]}).unwrap();
     world.furnish(A,bed).unwrap();
     kill(&mut world,A);
@@ -520,14 +520,14 @@ fn a_home_nobody_is_left_is_cleared_when_the_paid_week_ends_and_sold_marked_down
     assert_eq!(world.dwellings[LOFT.index()].sale.len(),2);
     on_day(&mut world,8+days);
     assert!(world.dwellings[LOFT.index()].sale.is_empty());
-    assert_eq!(world.items[bed.index()].owner,ItemOwner::Destroyed);
+    assert_eq!(world.items[bed.index()].owner,ItemOwner::Destroyed);assert_eq!(world.ledger.items[potion.index()].losses[crate::ledger::Loss::Discarded as usize],1);assert_eq!(world.ledger.stocks[Stock::Metal.index()].losses[crate::ledger::Loss::Discarded as usize],5);assert!(world.ledger_holdings().estates_col>0);assert_eq!(world.ledger.money_sinks[crate::ledger::MoneySink::Lost as usize],0);
 }
 
 #[test]
 fn a_dead_housemates_things_stay_with_the_household() {
     let fixture=fixture();let mut world=world(&fixture);
     for id in [A,B] {fund(&mut world,id,1_000);world.rent(id,LOFT).unwrap();}
-    world.add_stock(A,Stock::Metal,5).unwrap();
+    world.add_stock(A,Stock::Metal,5, Some(crate::ledger::Source::Birth)).unwrap();
     world.stow(A,&Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:5}]}).unwrap();
     kill(&mut world,A);
     on_day(&mut world,7);
@@ -561,7 +561,7 @@ fn a_snapshot_keeps_a_household_whole() {
     for id in [A,B,C] {fund(&mut world,id,2_000);}
     befriend(&mut world,A,B);
     world.rent(A,LOFT).unwrap();world.rent(B,LOFT).unwrap();world.rent(C,DORMITORY).unwrap();
-    let (sword,bed,lamp)=(world.create_item(fixture.weapon,A),world.create_item(fixture.bed,A),world.create_item(fixture.lamp,C));
+    let (sword,bed,lamp)=(world.create_item(fixture.weapon,A, crate::ledger::Source::Birth),world.create_item(fixture.bed,A, crate::ledger::Source::Birth),world.create_item(fixture.lamp,C, crate::ledger::Source::Birth));
     world.name_heir(A,Some(B)).unwrap();
     world.stow(A,&Bundle {goods:vec![Good::Item {item:sword}]}).unwrap();world.furnish(A,bed).unwrap();
     world.take_stowed(B,&Bundle {goods:vec![Good::Item {item:sword}]}).unwrap();
@@ -602,20 +602,20 @@ fn a_store_holds_the_places_of_its_rung_and_a_chest_or_a_shelf_adds_to_them() {
     assert!(base>0&&adds(FurnishingKind::Chest,1)>0&&adds(FurnishingKind::Shelf,1)>0&&adds(FurnishingKind::Chest,3)>adds(FurnishingKind::Chest,1));
     assert!(base<u32::from(rules.tenure(DwellingRung::Lease).unwrap().places)&&u32::from(rules.tenure(DwellingRung::Lease).unwrap().places)<u32::from(rules.tenure(DwellingRung::Deed).unwrap().places));
     // The household's store is one store: what one keeps there leaves less room for the other.
-    let swords:Vec<ItemId>=(0..base).map(|_|world.create_item(fixture.weapon,B)).collect();
+    let swords:Vec<ItemId>=(0..base).map(|_|world.create_item(fixture.weapon,B, crate::ledger::Source::Birth)).collect();
     world.stow(B,&Bundle {goods:swords.iter().map(|sword|Good::Item {item:*sword}).collect()}).unwrap();
     let home=world.observe(A).me.home.unwrap();
     assert_eq!((u32::from(home.places),u32::from(home.places_used)),(base,base));
     // A full store takes nothing more, and says so.
-    let (last,keeper)=(world.create_item(fixture.weapon,A),A);
+    let (last,keeper)=(world.create_item(fixture.weapon,A, crate::ledger::Source::Birth),A);
     let report=world.apply(keeper,Turn {acts:vec![Act::Stow {goods:Bundle {goods:vec![Good::Item {item:last}]}}],action:Action::Wait {minutes:10}});
     assert_eq!(report.act_failures,[(0,Failure::NoRoom)]);
     assert_eq!((world.items[last.index()].owner.clone(),world.dwellings[LOFT.index()].stows_refused,world.dwellings[LOFT.index()].store.len()),(ItemOwner::Player(A),1,swords.len()));
     // A chest stood in the place gives the store its places, at the cost of a slot.
-    let chest=world.create_item(fixture.chest,A);
+    let chest=world.create_item(fixture.chest,A, crate::ledger::Source::Birth);
     world.furnish(A,chest).unwrap();
     assert_eq!((world.store_places(LOFT),world.home_comfort(A),world.dwellings[LOFT.index()].storage_added),(base+adds(FurnishingKind::Chest,1),3,1));
-    let more=world.create_item(fixture.weapon,B);
+    let more=world.create_item(fixture.weapon,B, crate::ledger::Source::Birth);
     world.stow(B,&Bundle {goods:vec![Good::Item {item:more}]}).unwrap();
     // It cannot be taken down while the store needs it, by taking or by leaving.
     assert_eq!(world.take_stowed(A,&Bundle {goods:vec![Good::Item {item:chest}]}),Err(Failure::NoRoom));
@@ -629,7 +629,7 @@ fn a_store_holds_the_places_of_its_rung_and_a_chest_or_a_shelf_adds_to_them() {
     assert_eq!((world.store_places(LOFT),world.items[chest.index()].owner.clone()),(base,ItemOwner::Player(A)));
     // A better-made one keeps more, and a shelf keeps some.
     world.items[chest.index()].grade=3;
-    let shelf=world.create_item(fixture.shelf,A);
+    let shelf=world.create_item(fixture.shelf,A, crate::ledger::Source::Birth);
     world.furnish(A,chest).unwrap();world.furnish(A,shelf).unwrap();
     assert_eq!(world.store_places(LOFT),base+adds(FurnishingKind::Chest,3)+adds(FurnishingKind::Shelf,1));
     world.validate_invariants().unwrap();
@@ -647,14 +647,14 @@ fn a_larder_keeps_food_without_the_store_being_touched() {
     let stack=rules.places.stack;
     assert!(larder>0);
     // Each grade of loaf is a stack of its own: a larder's worth of them takes none of the store's places.
-    for id in [A,B] {for grade in 1..=2u8 {world.add_graded(id,fixture.loaf,grade,stack).unwrap();}}
+    for id in [A,B] {for grade in 1..=2u8 {world.add_graded(id,fixture.loaf,grade,stack, Some(crate::ledger::Source::Birth)).unwrap();}}
     let loaves=|grade:u8|Bundle {goods:vec![Good::Graded {kind:fixture.loaf,grade,qty:stack}]};
     world.stow(A,&loaves(1)).unwrap();world.stow(B,&loaves(1)).unwrap();
     assert_eq!((world.store_used(FARM),world.store_used(LOFT)),(0,1),"the same loaves take a place where there is no larder");
     world.stow(A,&loaves(2)).unwrap();
     assert_eq!(world.store_used(FARM),2u32.saturating_sub(larder));
     // Anything else takes its place as it would anywhere.
-    let sword=world.create_item(fixture.weapon,A);
+    let sword=world.create_item(fixture.weapon,A, crate::ledger::Source::Birth);
     world.stow(A,&Bundle {goods:vec![Good::Item {item:sword}]}).unwrap();
     assert_eq!(world.store_used(FARM),2u32.saturating_sub(larder)+1);
     world.validate_invariants().unwrap();

@@ -418,7 +418,7 @@ impl World {
         let def=content.pastimes.get(pastime.index()).ok_or(Failure::InvalidParams)?;
         let place=self.pastime_place(&self.players[id.index()],def)?;
         if self.players[id.index()].wallet<place.fee {return Err(Failure::InsufficientCol);}
-        self.players[id.index()].wallet-=place.fee;self.money_sinks+=u64::from(place.fee);
+        self.players[id.index()].wallet-=place.fee;self.money_sinks+=u64::from(place.fee);self.ledger.money_sink(crate::ledger::MoneySink::Pastime,u64::from(place.fee));self.ledger.service(crate::ledger::Service::Pastime,u64::from(place.fee));
         let with=if shared(def) {self.company_at(id,pastime,SimTime(self.time.0.saturating_sub(minutes)))} else {None};
         self.had(id,def,minutes,place.comfort,with,true);
         Ok(())

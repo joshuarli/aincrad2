@@ -83,7 +83,7 @@ impl World {
     /// Puts graded things in someone's pantry, beside what they have of that kind and
     /// grade. Refused whole if the pantry has no room for another entry or the count
     /// would not fit.
-    pub fn add_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16)->Result<(),Failure> {
+    pub fn add_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16,source:Option<crate::ledger::Source>)->Result<(),Failure> {
         if !(1..=5).contains(&grade)||qty==0||kind.index()>=self.content.items.len() {return Err(Failure::InvalidParams);}
         let pantry=&mut self.players[id.index()].larder.pantry;
         match pantry.binary_search_by_key(&(kind,grade),|held|(held.kind,held.grade)) {
@@ -91,16 +91,17 @@ impl World {
             Err(_) if pantry.len()>=MAX_PANTRY=>return Err(Failure::InvalidParams),
             Err(at)=>pantry.insert(at,Graded {kind,grade,qty}),
         }
-        Ok(())
+        if let Some(source)=source {self.ledger.item_source(kind,source,u64::from(qty));}Ok(())
     }
     /// Takes graded things out of someone's pantry, or nothing if they are short.
-    pub fn take_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16)->Result<(),Failure> {
+    pub fn take_graded(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,qty:u16,loss:Option<crate::ledger::Loss>)->Result<(),Failure> {
         if qty==0 {return Err(Failure::InvalidParams);}
         let pantry=&mut self.players[id.index()].larder.pantry;
         let at=pantry.binary_search_by_key(&(kind,grade),|held|(held.kind,held.grade)).map_err(|_|Failure::MissingItems)?;
         pantry[at].qty=pantry[at].qty.checked_sub(qty).ok_or(Failure::MissingItems)?;
         if pantry[at].qty==0 {pantry.remove(at);}
         self.trim_lots(id,kind,grade);
+        if let Some(loss)=loss {self.ledger.item_loss(kind,loss,u64::from(qty));}
         Ok(())
     }
     pub(crate) fn observe_larder(&self,player:&Player)->LarderStatus {LarderStatus {pantry:player.larder.pantry.clone(),last_meals:player.larder.last_meals.iter().flatten().copied().collect(),drunk_today:player.larder.drunk_today}}
@@ -171,11 +172,11 @@ impl World {
         match item.kind {
             ItemKind::Food=>{
                 let dish=content.dishes.iter().find(|dish|dish.item==kind).ok_or(Failure::InvalidParams)?;
-                self.take_graded(id,kind,grade,1)?;
+                self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
                 self.eat_dish(id,fare,dish,item.rarity,grade);
             }
             ItemKind::Ingredient=>{
-                self.take_graded(id,kind,grade,1)?;
+                self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
                 let risk=content.ingredients.iter().find(|ingredient|ingredient.item==kind).and_then(|ingredient|ingredient.raw_risk);
                 // One draw for each serving: what is left of the kind and grade tells two eaten in a minute apart.
                 let left=self.players[id.index()].larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
@@ -186,7 +187,7 @@ impl World {
             ItemKind::Drink=>{
                 let drink=content.drinks.iter().find(|drink|drink.item==kind).ok_or(Failure::InvalidParams)?;
                 if drink.strength>0&&self.players[id.index()].sheet.age<fare.drinking_age {return Err(Failure::NotAllowedHere);}
-                self.take_graded(id,kind,grade,1)?;
+                self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Eaten))?;
                 self.drink(id,fare,drink);
             }
             _=>return Err(Failure::InvalidParams),
@@ -277,12 +278,12 @@ impl World {
         let price=shop.stock.iter().find(|stock|stock.item==item).ok_or(Failure::MissingItems)?.price;
         let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
-        self.add_graded(id,item,sold_grade(&content,fare,location,item),qty)?;
+        self.add_graded(id,item,sold_grade(&content,fare,location,item),qty, Some(crate::ledger::Source::Bought))?;
         let player=&mut self.players[id.index()];
         player.wallet-=cost;
         let spent=if drink {&mut player.larder.tally.spent_drink}else{&mut player.larder.tally.spent_food};
         *spent=spent.saturating_add(cost);
-        self.money_sinks+=u64::from(cost);
+        self.money_sinks+=u64::from(cost);self.ledger.money_sink(if drink {crate::ledger::MoneySink::Drink}else{crate::ledger::MoneySink::Food},u64::from(cost));self.ledger.item_bought(item,u64::from(cost));
         self.note_spent(id,content.items[item.index()].kind,cost);
         Ok(())
     }
@@ -459,7 +460,7 @@ mod table_tests {
         content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:"{actors}".into()});
         let mut world=blank(&content);
         world.players[0].sheet.age=30;
-        world.add_graded(P,table.ale,2,3).unwrap();world.add_graded(P,table.coffee,2,1).unwrap();
+        world.add_graded(P,table.ale,2,3, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(P,table.coffee,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.ale,2).unwrap();world.eat_or_drink(P,table.ale,2).unwrap();world.eat_or_drink(P,table.coffee,2).unwrap();
         assert_eq!(world.players[0].leisure.level(regular),0,"two ales and a coffee in one day are one day's drinking");
         world.time=world.time.plus_minutes(1440);
@@ -468,7 +469,7 @@ mod table_tests {
         // Out in the fields a drink is only a drink.
         let mut afield=blank(&content);
         afield.players[0].sheet.age=30;afield.players[0].body.location=LocationId(1);
-        afield.add_graded(P,table.ale,2,1).unwrap();afield.eat_or_drink(P,table.ale,2).unwrap();
+        afield.add_graded(P,table.ale,2,1, Some(crate::ledger::Source::Birth)).unwrap();afield.eat_or_drink(P,table.ale,2).unwrap();
         assert!(afield.players[0].leisure.earning.is_empty());
     }
 
@@ -491,7 +492,7 @@ mod table_tests {
     #[test]
     fn a_dish_feeds_at_its_grade_and_gives_its_savour_at_half_when_it_was_eaten_lately() {
         let (mut world,table)=world();
-        world.add_graded(P,table.chowder,4,3).unwrap();world.add_graded(P,table.bread,2,4).unwrap();world.add_graded(P,table.bread,1,1).unwrap();
+        world.add_graded(P,table.chowder,4,3, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(P,table.bread,2,4, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(P,table.bread,1,1, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.chowder,4).unwrap();
         assert_eq!(held(&world,P),[(table.fed,4),(table.fish_savour,4)]);
         world.eat_or_drink(P,table.chowder,4).unwrap();
@@ -525,7 +526,7 @@ mod table_tests {
         let struck=|chance:u16,kind:fn(&Table)->ItemKindId|{
             let (mut content,table)=laid();content.fare.as_mut().unwrap().raw_risk=chance;
             let mut world=blank(&content);
-            world.apply_condition(P,table.hungry,1);world.add_graded(P,kind(&table),2,1).unwrap();
+            world.apply_condition(P,table.hungry,1);world.add_graded(P,kind(&table),2,1, Some(crate::ledger::Source::Birth)).unwrap();
             world.eat_or_drink(P,kind(&table),2).unwrap();
             assert!(!world.players[0].larder.ate_today&&world.players[0].larder.tally.meals==0,"it is no proper meal");
             (held(&world,P),table)
@@ -535,7 +536,7 @@ mod table_tests {
         let (after,table)=struck(1000,|table|table.cress);assert_eq!(after,[(table.peckish,1)],"what carries no risk never brings one on");
         // At the authored chance some servings strike and some do not, each on its own draw.
         let (mut world,table)=world();
-        world.add_graded(P,table.loin,2,40).unwrap();
+        world.add_graded(P,table.loin,2,40, Some(crate::ledger::Source::Birth)).unwrap();
         let mut sick=0;
         for _ in 0..40 {world.eat_or_drink(P,table.loin,2).unwrap();sick+=u32::from(held(&world,P)==[(table.poisoned,1)]);}
         assert!((3..=20).contains(&sick),"{sick} of 40 at one in four");
@@ -587,7 +588,7 @@ mod table_tests {
     #[test]
     fn a_cup_wakes_a_second_jangles_and_each_feeds_the_habit() {
         let (mut world,table)=world();
-        world.add_graded(P,table.coffee,2,3).unwrap();
+        world.add_graded(P,table.coffee,2,3, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.coffee,2).unwrap();
         assert_eq!((held(&world,P),world.habit_level(P,table.caffeine)),(vec![(table.alert,1)],100));
         world.eat_or_drink(P,table.coffee,2).unwrap();
@@ -596,7 +597,7 @@ mod table_tests {
         assert_eq!(held(&world,P),[(table.jittery,1)]);
         // Once it has worn off a cup wakes again; and it is what ends going without.
         world.players[0].conditions.clear();world.apply_condition(P,table.withdrawal,1);
-        world.add_graded(P,table.coffee,2,1).unwrap();world.eat_or_drink(P,table.coffee,2).unwrap();
+        world.add_graded(P,table.coffee,2,1, Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(P,table.coffee,2).unwrap();
         assert_eq!(held(&world,P),[(table.alert,1)]);
         assert_eq!((world.players[0].larder.tally.cups,world.players[0].larder.drunk_today,world.habit_level(P,table.alcohol)),(4,0,0));
     }
@@ -604,7 +605,7 @@ mod table_tests {
     #[test]
     fn drink_makes_tipsy_then_drunk_against_a_persons_own_measure_and_drunk_ends_hungover() {
         let (mut world,table)=world();
-        world.add_graded(P,table.ale,2,12).unwrap();
+        world.add_graded(P,table.ale,2,12, Some(crate::ledger::Source::Birth)).unwrap();
         let mut states=Vec::new();
         for _ in 0..4 {world.eat_or_drink(P,table.ale,2).unwrap();states.push(held(&world,P));}
         assert_eq!(states,[vec![(table.tipsy,1)],vec![(table.tipsy,1)],vec![(table.tipsy,1)],vec![(table.drunk,1)]],"the first ale and the fourth");
@@ -629,7 +630,7 @@ mod table_tests {
     fn nobody_under_the_drinking_age_is_served_alcohol() {
         let (mut world,table)=world();
         world.players[0].sheet.age=19;
-        for kind in [table.ale,table.coffee] {world.add_graded(P,kind,2,1).unwrap();}
+        for kind in [table.ale,table.coffee] {world.add_graded(P,kind,2,1, Some(crate::ledger::Source::Birth)).unwrap();}
         assert_eq!(world.eat_or_drink(P,table.ale,2),Err(Failure::NotAllowedHere));
         assert_eq!((world.players[0].larder.pantry.len(),world.habit_level(P,table.alcohol),held(&world,P)),(2,0,Vec::new()),"and the ale is still theirs");
         world.eat_or_drink(P,table.coffee,2).unwrap();
@@ -645,7 +646,7 @@ mod table_tests {
         world.queue.retain(|_,event|!matches!(event,EventKind::Wake {..}));
         // Midnight is at minute 360. P eats on the second day and Q never does.
         world.run_until(SimTime(360+600));
-        world.add_graded(P,table.bread,2,1).unwrap();world.eat_or_drink(P,table.bread,2).unwrap();
+        world.add_graded(P,table.bread,2,1, Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(P,table.bread,2).unwrap();
         world.run_until(SimTime(360+2*1440+1));
         assert_eq!((world.players[0].larder.tally.days,world.players[0].larder.tally.fed_days),(3,2),"the day of arrival and the day of the bread");
         assert_eq!((world.players[1].larder.tally.days,world.players[1].larder.tally.fed_days),(3,1));
@@ -657,7 +658,7 @@ mod table_tests {
         assert!(world.players.iter().all(|player|player.is_alive()&&player.body.hp==player.body.hp_max));
         world.validate_invariants().unwrap();
         // One meal and it is over.
-        world.add_graded(Q,table.bread,2,1).unwrap();world.eat_or_drink(Q,table.bread,2).unwrap();
+        world.add_graded(Q,table.bread,2,1, Some(crate::ledger::Source::Birth)).unwrap();world.eat_or_drink(Q,table.bread,2).unwrap();
         assert_eq!(held(&world,Q),[(table.fed,2),(table.grain_savour,2)]);
     }
 
@@ -682,7 +683,7 @@ mod table_tests {
     fn the_food_of_home_well_made_lifts_homesickness_and_a_rare_dish_is_remembered_once() {
         let (mut content,table)=laid();content.comfort_foods.push("another dish".into());
         let mut world=blank(&content);
-        for id in [P,Q] {world.apply_condition(id,table.homesick,1);world.add_graded(id,table.chowder,3,2).unwrap();world.add_graded(id,table.chowder,2,1).unwrap();}
+        for id in [P,Q] {world.apply_condition(id,table.homesick,1);world.add_graded(id,table.chowder,3,2, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(id,table.chowder,2,1, Some(crate::ledger::Source::Birth)).unwrap();}
         // Made plainly it is only a meal.
         world.eat_or_drink(P,table.chowder,2).unwrap();
         assert!(held(&world,P).contains(&(table.homesick,1))&&told(&world,"taste-of-home").is_empty());
@@ -695,7 +696,7 @@ mod table_tests {
         assert_eq!(told(&world,"taste-of-home").len(),1);assert!(held(&world,Q).contains(&(table.homesick,1)));
         // The end the lifted condition had scheduled comes and goes.
         world.validate_invariants().unwrap();world.run_until(SimTime(720));world.validate_invariants().unwrap();
-        world.add_graded(P,table.feast,2,2).unwrap();
+        world.add_graded(P,table.feast,2,2, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.feast,2).unwrap();world.eat_or_drink(P,table.feast,2).unwrap();
         assert_eq!(told(&world,"fine-meal"),[(vec![P],i32::from(table.feast.0))]);
     }
@@ -703,7 +704,7 @@ mod table_tests {
     #[test]
     fn dependence_is_told_when_it_is_crossed_and_getting_out_when_the_habit_lifts() {
         let (mut world,table)=world();
-        world.add_graded(P,table.ale,2,20).unwrap();
+        world.add_graded(P,table.ale,2,20, Some(crate::ledger::Source::Birth)).unwrap();
         world.eat_or_drink(P,table.ale,2).unwrap();world.players[0].habits[0].level=600;world.eat_or_drink(P,table.ale,2).unwrap();
         assert!(told(&world,"became-dependent").is_empty());
         world.eat_or_drink(P,table.ale,2).unwrap();
@@ -812,17 +813,17 @@ mod tests {
     fn a_pantry_keeps_one_entry_for_each_kind_and_grade_in_order() {
         let mut world=world();let me=PlayerId(0);
         let (blade,draught)=(ItemKindId(0),ItemKindId(1));
-        world.add_graded(me,draught,3,2).unwrap();world.add_graded(me,blade,5,1).unwrap();world.add_graded(me,draught,1,4).unwrap();world.add_graded(me,draught,3,5).unwrap();
+        world.add_graded(me,draught,3,2, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(me,blade,5,1, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(me,draught,1,4, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(me,draught,3,5, Some(crate::ledger::Source::Birth)).unwrap();
         let held=|world:&World|world.players[me.index()].larder.pantry.iter().map(|held|(held.kind,held.grade,held.qty)).collect::<Vec<_>>();
         assert_eq!(held(&world),[(blade,5,1),(draught,1,4),(draught,3,7)]);
         world.validate_larder().unwrap();
-        assert_eq!(world.take_graded(me,draught,3,8),Err(Failure::MissingItems));
-        assert_eq!(world.take_graded(me,draught,2,1),Err(Failure::MissingItems));
-        world.take_graded(me,draught,3,3).unwrap();world.take_graded(me,blade,5,1).unwrap();
+        assert_eq!(world.take_graded(me,draught,3,8, Some(crate::ledger::Loss::Used)),Err(Failure::MissingItems));
+        assert_eq!(world.take_graded(me,draught,2,1, Some(crate::ledger::Loss::Used)),Err(Failure::MissingItems));
+        world.take_graded(me,draught,3,3, Some(crate::ledger::Loss::Used)).unwrap();world.take_graded(me,blade,5,1, Some(crate::ledger::Loss::Used)).unwrap();
         assert_eq!(held(&world),[(draught,1,4),(draught,3,4)],"an entry that is emptied is gone");
-        for (kind,grade,qty) in [(draught,0,1),(draught,6,1),(draught,3,0),(ItemKindId(999),3,1)] {assert_eq!(world.add_graded(me,kind,grade,qty),Err(Failure::InvalidParams));}
-        assert_eq!(world.add_graded(me,draught,3,u16::MAX),Err(Failure::InvalidParams));
-        assert_eq!(world.take_graded(me,draught,3,0),Err(Failure::InvalidParams));
+        for (kind,grade,qty) in [(draught,0,1),(draught,6,1),(draught,3,0),(ItemKindId(999),3,1)] {assert_eq!(world.add_graded(me,kind,grade,qty, Some(crate::ledger::Source::Birth)),Err(Failure::InvalidParams));}
+        assert_eq!(world.add_graded(me,draught,3,u16::MAX, Some(crate::ledger::Source::Birth)),Err(Failure::InvalidParams));
+        assert_eq!(world.take_graded(me,draught,3,0, Some(crate::ledger::Loss::Used)),Err(Failure::InvalidParams));
         assert_eq!(held(&world),[(draught,1,4),(draught,3,4)],"a refusal changes nothing");
     }
 
@@ -832,10 +833,11 @@ mod tests {
         let content=std::sync::Arc::make_mut(&mut world.content);
         let fill=u16::try_from(MAX_PANTRY).unwrap();
         while content.items.len()<MAX_PANTRY {let mut item=content.items[1].clone();item.id=ItemKindId(u16::try_from(content.items.len()).unwrap());content.items.push(item);}
-        for kind in 0..fill {world.add_graded(me,ItemKindId(kind),1+u8::try_from(kind%5).unwrap(),1).unwrap();}
+        world.ledger.items.resize(world.content.items.len(),crate::ledger::Flow::default());
+        for kind in 0..fill {world.add_graded(me,ItemKindId(kind),1+u8::try_from(kind%5).unwrap(),1, Some(crate::ledger::Source::Birth)).unwrap();}
         assert_eq!(world.players[me.index()].larder.pantry.len(),MAX_PANTRY);
-        assert_eq!(world.add_graded(me,ItemKindId(0),5,1),Err(Failure::InvalidParams),"no room for another kind and grade");
-        world.add_graded(me,ItemKindId(0),1,9).unwrap();
+        assert_eq!(world.add_graded(me,ItemKindId(0),5,1, Some(crate::ledger::Source::Birth)),Err(Failure::InvalidParams),"no room for another kind and grade");
+        world.add_graded(me,ItemKindId(0),1,9, Some(crate::ledger::Source::Birth)).unwrap();
         world.validate_larder().unwrap();
         world.players[me.index()].larder.pantry[0].qty=0;
         assert_eq!(world.validate_larder(),Err("pantry violated".into()));

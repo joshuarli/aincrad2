@@ -101,8 +101,8 @@ mod tests {
         let battle=a2_battle::BattlePack::default();
         let mut world=World::new(&content,&battle,7);
         let (me,other)=(PlayerId(0),PlayerId(1));
-        world.add_stock(me,Stock::Metal,18).unwrap();world.add_parts(me,Part::Haft,2).unwrap();
-        world.add_graded(me,ItemKindId(1),3,4).unwrap();
+        world.add_stock(me,Stock::Metal,18, Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(me,Part::Haft,2, Some(crate::ledger::Source::Birth)).unwrap();
+        world.add_graded(me,ItemKindId(1),3,4, Some(crate::ledger::Source::Birth)).unwrap();
         world.players[me.index()].home.dwelling=Some(DwellingId(0));world.players[me.index()].home.heir=Some(other);
         world.dwellings[0].tenants.push(me);world.dwellings[0].paid_through_day=6;
         world.validate_invariants().unwrap();

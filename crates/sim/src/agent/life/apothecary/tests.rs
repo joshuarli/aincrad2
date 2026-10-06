@@ -70,10 +70,10 @@ fn away_from_a_town_a_hurt_person_drinks_the_slow_draught_first_and_a_quick_one_
     world.queue.clear();
     world.players[me.index()].body.location=field;
     world.players[me.index()].body.hp=world.players[me.index()].body.hp_max/4;
-    world.add_graded(me,slow,2,1).unwrap();
+    world.add_graded(me,slow,2,1, Some(crate::ledger::Source::Birth)).unwrap();
     let drinks=|world:&World|offered(world,me).into_iter().flat_map(|candidate|candidate.acts).find_map(|act|match act {Act::Use {kind,..}=>Some(kind),_=>None});
     assert_eq!(drinks(&world),Some(slow));
-    world.take_graded(me,slow,2,1).unwrap();
+    world.take_graded(me,slow,2,1, Some(crate::ledger::Loss::Used)).unwrap();
     assert_eq!(drinks(&world),Some(draught));
     world.apply_condition(me,sick,1);
     assert_eq!(drinks(&world),None,"another on top of the last would do little");

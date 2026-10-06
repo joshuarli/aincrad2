@@ -406,7 +406,7 @@ mod tests {
         assert_eq!(offered(&world,me),[Candidate {score:BUY_BOOK,acts:vec![Act::Buy {vendor:VendorId(0),item:PRIMER,qty:1}],action:None}]);
         world.players[me.index()].wallet=400;
         assert!(offered(&world,me).is_empty(),"it costs more than the share of their col they would put into a book");
-        let book=world.create_item(PRIMER,me);
+        let book=world.create_item(PRIMER,me, crate::ledger::Source::Birth);
         assert_eq!(offered(&world,me),[Candidate {score:READ,acts:vec![Act::Read {item:book}],action:None}]);
         world.learn_recipe(me,BLADE);
         assert!(offered(&world,me).is_empty(),"read, and nobody here to pass it to");
@@ -415,7 +415,7 @@ mod tests {
     #[test]
     fn a_second_copy_is_offered_to_someone_known_to_practise_the_craft_and_a_counted_book_is_not_copied() {
         let mut world=world();let (me,reader)=(PlayerId(0),PlayerId(1));
-        let (first,_second)=(world.create_item(IRONWORK,me),world.create_item(IRONWORK,me));
+        let (first,_second)=(world.create_item(IRONWORK,me, crate::ledger::Source::Birth),world.create_item(IRONWORK,me, crate::ledger::Source::Birth));
         world.players[me.index()].inventory.insert(PAGE,3);
         assert!(offered(&world,me).is_empty(),"nobody here is known to practise smithing");
         believe(&mut world,me,FactName::PlayerSkill,reader.0,u32::from(SMITHING.0),350);
@@ -430,7 +430,7 @@ mod tests {
     #[test]
     fn the_third_slot_goes_to_the_craft_of_a_book_in_hand_once_it_opens() {
         let mut world=world();let me=PlayerId(0);
-        world.create_item(PRIMER,me);
+        world.create_item(PRIMER,me, crate::ledger::Source::Birth);
         world.players[me.index()].body.level=5;
         assert!(offered(&world,me).is_empty());
         world.players[me.index()].body.level=6;
@@ -443,10 +443,10 @@ mod tests {
         world.players[me.index()].wallet=0;
         let errand=world.content.errand_quest(ErrandId(0));
         let taken=[Candidate {score:TAKE_ERRAND,acts:vec![Act::TakeQuest {quest:errand}],action:None}];
-        world.add_stock(me,Stock::Hide,9).unwrap();
+        world.add_stock(me,Stock::Hide,9, Some(crate::ledger::Source::Birth)).unwrap();
         assert!(offered(&world,me).is_empty(),"they could not use the book and do not hold what is asked");
         // Holding it all, anyone does it for what it pays over what a shop would give for the hides.
-        world.add_stock(me,Stock::Hide,1).unwrap();
+        world.add_stock(me,Stock::Hide,1, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(offered(&world,me),taken);
         world.players[me.index()].making.stocks=[0;5];
         smith(&mut world,me,0);
@@ -569,7 +569,7 @@ mod tests {
         let [ask]=&offered(&world,me)[..] else {panic!("one thing is offered: {:?}",offered(&world,me));};
         assert_eq!((ask.score,proposed(ask)),(ASK_DEALER,(dealer,vec![Good::Col {amount:each*u32::from(asked)}],vec![Good::Stock {stock:Stock::Metal,amount:asked}])));
         // With the metal in hand there is nothing to buy, and none of it is to spare.
-        world.add_stock(me,Stock::Metal,6).unwrap();
+        world.add_stock(me,Stock::Metal,6, Some(crate::ledger::Source::Birth)).unwrap();
         assert!(offered(&world,me).is_empty());
     }
 
@@ -590,7 +590,7 @@ mod tests {
     #[test]
     fn bulk_to_spare_is_offered_to_a_maker_who_burns_it_and_else_to_a_dealer() {
         let mut world=trading_world();let (me,other)=(PlayerId(0),PlayerId(1));
-        world.add_stock(me,Stock::Metal,20).unwrap();
+        world.add_stock(me,Stock::Metal,20, Some(crate::ledger::Source::Birth)).unwrap();
         assert!(offered(&world,me).is_empty(),"nobody here is known to have a use for it");
         let market=world.observe(me).here.life.market.unwrap();
         let (buy,sell)=(market.buy[Stock::Metal.index()],market.sell[Stock::Metal.index()]);
@@ -621,7 +621,7 @@ mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
         let me=PlayerId(0);
         let carried=|world:&World|{let seen=world.observe(me);let view=AgentView::from_observation(&seen);crate::agent::routes::dearest_stock_town(&Deliberation::new(&view,&world.content),&world.content)};
-        world.add_stock(me,Stock::Hide,24).unwrap();
+        world.add_stock(me,Stock::Hide,24, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(carried(&world),None,"someone who does not deal in bulk carries none about");
         calling(&mut world,me,2);
         assert_eq!(carried(&world),Some(HOLLOW),"twenty hides beyond their own four fetch half as much again there");
@@ -650,7 +650,7 @@ mod tests {
     #[test]
     fn bulk_is_kept_for_the_next_tempering_and_what_is_promised_and_the_rest_is_to_spare() {
         let mut world=world();let me=PlayerId(0);
-        world.add_stock(me,Stock::Hide,9).unwrap();world.add_stock(me,Stock::Metal,3).unwrap();world.add_stock(me,Stock::Bone,5).unwrap();
+        world.add_stock(me,Stock::Hide,9, Some(crate::ledger::Source::Birth)).unwrap();world.add_stock(me,Stock::Metal,3, Some(crate::ledger::Source::Birth)).unwrap();world.add_stock(me,Stock::Bone,5, Some(crate::ledger::Source::Birth)).unwrap();
         let seen=world.observe(me);let view=AgentView::from_observation(&seen);
         assert_eq!(crate::life::making::materials::stock_kept(&view,&world.content),[4,4,0,0,0],"the next tempering asks four hides and a lump of iron");
         assert_eq!(crate::life::making::materials::stock_spare(&view,&world.content),[5,0,0,0,5]);

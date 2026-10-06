@@ -194,9 +194,10 @@ impl World {
     /// The units of a stock someone's pack still has room for.
     pub fn bulk_room(&self,id:PlayerId,stock:Stock)->u32 {crate::life::apothecary::bulk_room(&self.content,&self.players[id.index()],stock)}
     /// Gives someone as much of `amount` of a stock as they can still carry, and says how much that was.
-    pub fn gain_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->u16 {
+    pub fn gain_stock(&mut self,id:PlayerId,stock:Stock,amount:u16,source:Option<crate::ledger::Source>)->u16 {
         let taken=u16::try_from(u32::from(amount).min(self.bulk_room(id,stock)).min(u32::from(u16::MAX-self.players[id.index()].making.stocks[stock.index()]))).expect("no more than was offered");
         self.players[id.index()].making.stocks[stock.index()]+=taken;
+        if let Some(source)=source {self.ledger.stock_source(stock,source,u64::from(taken));}
         taken
     }
     /// How much someone holds toward a need for `qty` of `kind`: units of its stock for
@@ -222,27 +223,27 @@ impl World {
         owed.iter().zip(&self.players[id.index()].making.stocks).all(|(owed,held)|*owed<=u32::from(*held))
     }
     /// Takes everything a bill asks for, or nothing if they are short of any of it.
-    pub fn pay_bill(&mut self,id:PlayerId,needs:&[(ItemKindId,u16)])->Result<(),Failure> {
+    pub fn pay_bill(&mut self,id:PlayerId,needs:&[(ItemKindId,u16)],loss:crate::ledger::Loss)->Result<(),Failure> {
         if !self.holds_bill(id,needs) {return Err(Failure::MissingItems);}
-        for &(kind,qty) in needs {self.pay_need(id,kind,qty)?;}
+        for &(kind,qty) in needs {self.pay_need(id,kind,qty, loss)?;}
         Ok(())
     }
     /// Takes what a need for `qty` of `kind` comes to, the poorest of an ingredient
     /// first, or nothing if they are short.
-    pub fn pay_need(&mut self,id:PlayerId,kind:ItemKindId,qty:u16)->Result<(),Failure> {
+    pub fn pay_need(&mut self,id:PlayerId,kind:ItemKindId,qty:u16,loss:crate::ledger::Loss)->Result<(),Failure> {
         if !self.holds_need(id,kind,qty) {return Err(Failure::MissingItems);}
         match self.content.need(kind,qty) {
-            Need::Stock(stock,amount)=>self.spend_stock(id,stock,amount),
+            Need::Stock(stock,amount)=>self.spend_stock(id,stock,amount, Some(loss)),
             Need::Items(..) if self.content.items[kind.index()].kind==ItemKind::Ingredient=>{
                 let mut owed=qty;
                 while owed>0 {
                     let held=self.players[id.index()].larder.pantry.iter().find(|held|held.kind==kind).expect("checked that the pantry holds enough").clone();
                     let taken=held.qty.min(owed);
-                    self.take_graded(id,kind,held.grade,taken)?;owed-=taken;
+                    self.take_graded(id,kind,held.grade,taken, Some(loss))?;owed-=taken;
                 }
                 Ok(())
             },
-            Need::Items(..)=>self.consume(id,kind,qty),
+            Need::Items(..)=>self.consume(id,kind,qty, Some(loss)),
         }
     }
 
@@ -289,8 +290,8 @@ impl World {
             let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.left=shelf.left.saturating_add(1);
             return Err(Failure::NoRoom);
         }
-        self.add_stock(id,stock,amount)?;
-        self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);
+        self.add_stock(id,stock,amount, Some(crate::ledger::Source::Bought))?;
+        self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);self.ledger.money_sink(crate::ledger::MoneySink::BulkStock,u64::from(cost));self.ledger.stock_bought(stock,u64::from(cost));
         self.note_spent(id,ItemKind::Material,cost);
         self.remember_price(id,location,stock);
         self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
@@ -302,8 +303,8 @@ impl World {
         let unit=self.vendor_payment(id,self.stock_buyback(self.stock_price(location,stock).expect("the town has a market")));
         let paid=unit.checked_mul(u32::from(amount)).filter(|paid|*paid<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         let balance=self.players[id.index()].wallet.checked_add(paid).ok_or(Failure::InvalidParams)?;
-        self.spend_stock(id,stock,amount)?;
-        self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);
+        self.spend_stock(id,stock,amount, Some(crate::ledger::Loss::Sold))?;
+        self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);self.ledger.money_source(crate::ledger::MoneySource::StockSales,u64::from(paid));self.ledger.stock_sold(stock,u64::from(paid));
         self.note_earned(id,ItemKind::Material,paid);
         self.remember_price(id,location,stock);
         self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(paid).expect("price fits"));
@@ -320,8 +321,8 @@ impl World {
         let cost=self.vendor_charge(id,u32::from(price)).checked_mul(u32::from(qty)).filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
         let Need::Stock(stock,amount)=self.content.need(item,qty) else {unreachable!("only bulk is bought as bulk");};
-        self.add_stock(id,stock,amount)?;
-        self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);
+        self.add_stock(id,stock,amount, Some(crate::ledger::Source::Converted))?;self.ledger.item_source(item,crate::ledger::Source::Bought,u64::from(qty));self.ledger.item_loss(item,crate::ledger::Loss::ConvertedToStock,u64::from(qty));
+        self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);self.ledger.money_sink(crate::ledger::MoneySink::BulkStock,u64::from(cost));self.ledger.item_bought(item,u64::from(cost));
         self.note_spent(id,ItemKind::Material,cost);
         self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
         Ok(())
@@ -341,20 +342,21 @@ impl World {
     /// grade it fell at. Says whether the drop was one of those.
     pub(crate) fn store_drop(&mut self,members:&[PlayerId],kind:ItemKindId)->bool {
         if let Some(material)=self.content.material(kind) {
-            let (stock,worth)=(material.stock,material.worth);
+            let (stock,worth)=(material.stock,material.worth);self.ledger.item_source(kind,crate::ledger::Source::Dropped,1);
             let content=self.content.clone();
-            if let Some(owner)=self.loot_owner(members,|player|crate::life::apothecary::bulk_room(&content,player,stock)>0&&player.making.stocks[stock.index()]<u16::MAX)&&self.gain_stock(owner,stock,worth)>0 {
-                let taken=&mut self.players[owner.index()].making.taken;
+            if let Some(owner)=self.loot_owner(members,|player|crate::life::apothecary::bulk_room(&content,player,stock)>0&&player.making.stocks[stock.index()]<u16::MAX)&&self.gain_stock(owner,stock,worth, Some(crate::ledger::Source::Converted))>0 {
+                self.ledger.item_loss(kind,crate::ledger::Loss::ConvertedToStock,1);let taken=&mut self.players[owner.index()].making.taken;
                 match taken.iter_mut().find(|(known,_)|*known==kind) {Some((_,count))=>*count=count.saturating_add(1),None=>taken.push((kind,1))}
-            } else if let Some(&first)=members.first() {self.left_behind(first,self.players[first.index()].body.location,kind);}
+            } else {self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);if let Some(&first)=members.first() {self.left_behind(first,self.players[first.index()].body.location,kind);}}
             return true;
         }
         if self.content.ingredient(kind).is_some() {
+            self.ledger.item_source(kind,crate::ledger::Source::Dropped,1);
             let shares=self.content.materials_rules.game_grades;
             // Whoever's turn it is takes it if their pantry has a place for one more kind of
             // thing. Its grade is drawn for them, the kind, the episode and how many they hold.
             let content=self.content.clone();
-            let Some(owner)=self.loot_owner(members,|player|player.larder.pantry.len()<crate::life::MAX_PANTRY&&crate::life::apothecary::pack_free(&content,player)>0) else {
+            let Some(owner)=self.loot_owner(members,|player|player.larder.pantry.len()<crate::life::MAX_PANTRY&&crate::life::apothecary::pack_free(&content,player)>0) else {self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);
                 if let Some(&first)=members.first() {self.left_behind(first,self.players[first.index()].body.location,kind);}
                 return true;
             };
@@ -362,7 +364,7 @@ impl World {
             let roll=stream(self.seed,RngTag::Drop,1<<63|u64::from(kind.0)<<32|u64::from(owner.0),u64::from(self.next_episode)<<20|held).range(0,1000);
             let mut reached=0u32;
             let grade=shares.iter().position(|share|{reached+=u32::from(*share);roll<reached}).map_or(1,|index|u8::try_from(index+1).expect("five grades"));
-            self.add_graded(owner,kind,grade,1).expect("whoever takes it has room for it");
+            self.add_graded(owner,kind,grade,1, None).expect("whoever takes it has room for it");
             return true;
         }
         false
@@ -532,16 +534,16 @@ impl World {
 
     /// Gives someone a thing of its own, or leaves it lying where they stand if they
     /// can carry no more.
-    pub(crate) fn hand_unique(&mut self,id:PlayerId,kind:ItemKindId)->ItemId {
-        let item=self.create_item(kind,id);
+    pub(crate) fn hand_unique(&mut self,id:PlayerId,kind:ItemKindId,source:crate::ledger::Source)->ItemId {
+        let item=self.create_item(kind,id, source);
         if self.players[id.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(self.players[id.index()].body.location));}
         item
     }
     /// Gives someone a key by the stack, if they can carry another kind of thing.
-    pub(crate) fn hand_key(&mut self,id:PlayerId,kind:ItemKindId,location:LocationId)->bool {
+    pub(crate) fn hand_key(&mut self,id:PlayerId,kind:ItemKindId,location:LocationId,source:crate::ledger::Source)->bool {
         let player=&self.players[id.index()];
-        if !player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")>=MAX_STACK_KINDS||player.inventory.get(&kind).is_some_and(|held|*held==u16::MAX) {return false;}
-        *self.players[id.index()].inventory.entry(kind).or_default()+=1;
+        if !player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")>=MAX_STACK_KINDS||player.inventory.get(&kind).is_some_and(|held|*held==u16::MAX) {self.ledger.item_source(kind,source,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);return false;}
+        *self.players[id.index()].inventory.entry(kind).or_default()+=1;self.ledger.item_source(kind,source,1);
         self.key_gained(id,kind,location);
         true
     }
@@ -550,7 +552,7 @@ impl World {
         let mut rng=stream(self.seed,RngTag::Chest,u64::from(id.0),u64::from(episode.0));
         // What is found lying about: a key of the place, and a book someone fell with.
         for key in content.keys.iter().filter(|key|key.from==Origin::Find(location)) {
-            if rng.roll(key.chance) {self.hand_key(id,key.item,location);}
+            if rng.roll(key.chance) {self.hand_key(id,key.item,location, crate::ledger::Source::Found);}
         }
         let lying:Vec<ItemId>=self.items.iter().filter(|item|item.owner==ItemOwner::Location(location)&&content.items[item.kind.index()].kind==ItemKind::Book).map(|item|item.id).collect();
         for item in lying {if self.players[id.index()].unique_items.len()<16 {self.transfer_item(item,ItemOwner::Player(id));self.record(ChronicleName::BookFound,vec![id],location,Some(item),None,1);}}
@@ -578,11 +580,11 @@ impl World {
             // A chest holds every copy of its book that the world has.
             let copies=chest.book.and_then(|book|content.book(book)).and_then(|book|book.copies).unwrap_or(1);
             let mut book=None;
-            if let Some(kind)=chest.book {for _ in 0..copies.max(1) {book=Some(self.hand_unique(id,kind));}}
+            if let Some(kind)=chest.book {for _ in 0..copies.max(1) {book=Some(self.hand_unique(id,kind, crate::ledger::Source::Found));}}
             self.record(ChronicleName::ChestOpened,vec![id],location,book,None,i32::from(chest.id.0));
-            if let Some(gear)=chest.gear {self.hand_unique(id,gear);}
-            if let Some(found)=chest.key {self.hand_key(id,found,location);}
-            self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);
+            if let Some(gear)=chest.gear {self.hand_unique(id,gear, crate::ledger::Source::Found);}
+            if let Some(found)=chest.key {self.hand_key(id,found,location, crate::ledger::Source::Found);}
+            self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(chest.col));
             if believed.is_some() {self.learn(id,Belief {key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         }
     }
@@ -662,6 +664,14 @@ pub(crate) mod tests {
     pub(crate) fn told(world:&World,name:ChronicleName)->Vec<&ChronicleEvent> {let kind=world.content.runtime.chronicle(name).unwrap();world.chronicle.iter().filter(|event|event.kind==kind).collect()}
 
     #[test]
+    fn a_material_drop_converts_the_raw_piece_into_only_the_stock_that_fits() {
+        let mut world=world();let me=PlayerId(0);world.add_stock(me,Stock::Metal,u16::MAX-2,Some(crate::ledger::Source::Birth)).unwrap();
+        world.combat_drop(&[me],HOLLOW,IRON,None);
+        assert_eq!(world.ledger.items[IRON.index()].sources[crate::ledger::Source::Dropped as usize],1);assert_eq!(world.ledger.items[IRON.index()].losses[crate::ledger::Loss::ConvertedToStock as usize],1);
+        assert_eq!(world.ledger.stocks[Stock::Metal.index()].sources[crate::ledger::Source::Converted as usize],2);assert_eq!(world.ledger_holdings().items[IRON.index()],0);
+        world.validate_invariants().unwrap();
+    }
+    #[test]
     fn a_drop_of_bulk_is_stock_by_its_worth_and_is_never_a_thing() {
         let mut world=world();let me=PlayerId(0);
         for _ in 0..3 {world.combat_drop(&[me],HOLLOW,HIDE,None);}
@@ -672,7 +682,7 @@ pub(crate) mod tests {
         assert_eq!(player.making.taken,[(HIDE,3),(IRON,1)],"the names are kept for the telling of the episode");
         // What cannot be carried is left where it fell: a pack with no place free takes only
         // what goes in beside what it already holds of a stock.
-        world.players[me.index()].making.stocks=[58,0,0,0,0];
+        world.add_stock(me,Stock::Hide,55,Some(crate::ledger::Source::Birth)).unwrap();world.spend_stock(me,Stock::Metal,4,Some(crate::ledger::Loss::Discarded)).unwrap();
         {let content=std::sync::Arc::make_mut(&mut world.content);content.household.places=a2_content::PlacesDef {stack:10,stock:20,parts:5,remedy:3};content.apothecary.pack_places=1;}
         let full=u16::try_from(world.pack_used(me)).unwrap();
         std::sync::Arc::make_mut(&mut world.content).apothecary.pack_places=full;
@@ -765,18 +775,18 @@ pub(crate) mod tests {
     fn a_bill_is_paid_from_stock_whole_or_not_at_all() {
         let mut world=world();let me=PlayerId(0);
         let bill=vec![(HIDE,4),(IRON,1)];
-        world.add_stock(me,Stock::Hide,4).unwrap();world.add_stock(me,Stock::Metal,3).unwrap();
+        world.add_stock(me,Stock::Hide,4, Some(crate::ledger::Source::Birth)).unwrap();world.add_stock(me,Stock::Metal,3, Some(crate::ledger::Source::Birth)).unwrap();
         assert!(!world.holds_bill(me,&bill));
-        assert_eq!(world.pay_bill(me,&bill),Err(Failure::MissingItems));
+        assert_eq!(world.pay_bill(me,&bill, crate::ledger::Loss::Used),Err(Failure::MissingItems));
         assert_eq!(world.players[me.index()].making.stocks,[4,3,0,0,0],"a refusal takes nothing");
         // What a person is shown of themself says the same, in the bill's own things.
         assert_eq!(bill_short(&crate::view::AgentView::from_observation(&world.observe(me)),&world.content,&bill),[(IRON,1)]);
-        world.add_stock(me,Stock::Metal,2).unwrap();
+        world.add_stock(me,Stock::Metal,2, Some(crate::ledger::Source::Birth)).unwrap();
         assert!(bill_short(&crate::view::AgentView::from_observation(&world.observe(me)),&world.content,&bill).is_empty());
-        world.pay_bill(me,&bill).unwrap();
+        world.pay_bill(me,&bill, crate::ledger::Loss::Used).unwrap();
         assert_eq!(world.players[me.index()].making.stocks,[0,1,0,0,0]);
         // Two lines of one stock are owed together.
-        world.add_stock(me,Stock::Hide,5).unwrap();
+        world.add_stock(me,Stock::Hide,5, Some(crate::ledger::Source::Birth)).unwrap();
         assert!(world.holds_bill(me,&[(HIDE,5)])&&!world.holds_bill(me,&[(HIDE,3),(HIDE,3)]));
         assert_eq!(bill_short(&crate::view::AgentView::from_observation(&world.observe(me)),&world.content,&[(HIDE,3),(HIDE,3)]),[(HIDE,1)]);
     }
@@ -784,7 +794,7 @@ pub(crate) mod tests {
     #[test]
     fn bulk_changes_hands_as_stock_and_never_as_things() {
         let mut world=world();let (seller,buyer)=(PlayerId(0),PlayerId(1));
-        world.add_stock(seller,Stock::Hide,8).unwrap();
+        world.add_stock(seller,Stock::Hide,8, Some(crate::ledger::Source::Birth)).unwrap();
         let window=Window {start:world.time,end:SimTime(world.time.0+60)};
         let offer=|goods|Proposal::Exchange {give:Bundle {goods},want:Bundle {goods:vec![Good::Col {amount:40}]},at:TOWN,window:window.clone()};
         assert_eq!(world.propose(seller,buyer,offer(vec![Good::Items {kind:HIDE,qty:8}]),None),Err(Failure::InvalidParams),"a hide is not a thing to hand over");
@@ -1029,7 +1039,7 @@ pub(crate) mod tests {
         assert_eq!(after(&mut world,Some(0)),[],"tempered three times, the one in their hand is the better");
         // Of armor, one that covers more than what they own.
         assert_eq!(after(&mut world,Some(1)),[coat]);
-        let owned=world.create_item(coat,me);world.players[me.index()].armor=Some(owned);
+        let owned=world.create_item(coat,me, crate::ledger::Source::Birth);world.players[me.index()].armor=Some(owned);
         assert_eq!(after(&mut world,Some(1)),[]);
         assert_eq!(after(&mut world,Some(2)),[potion]);
         assert_eq!(after(&mut world,Some(3)),[PAGE]);

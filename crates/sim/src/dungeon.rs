@@ -205,7 +205,7 @@ impl World {
         let each=col/heads;
         for (place,&member) in living.iter().enumerate() {
             let share=each+if place==0 {col-each*heads} else {0};
-            self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(share).expect("wallet fits");self.money_sources+=u64::from(share);
+            self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(share).expect("wallet fits");self.money_sources+=u64::from(share);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(share));
             self.expedition_takings(member,share);
         }
     }

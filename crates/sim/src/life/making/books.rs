@@ -45,7 +45,7 @@ impl World {
         let content=self.content.clone();
         let book=content.books.iter().find(|book|book.from==a2_content::Origin::Find(location)&&self.items.iter().filter(|item|item.kind==book.item).count()<usize::from(book.copies.unwrap_or(1)))?;
         if self.players[id.index()].unique_items.len()>=16 {return None;}
-        let item=self.create_item(book.item,id);
+        let item=self.create_item(book.item,id, crate::ledger::Source::Found);
         self.record(ChronicleName::BookFound,vec![id],location,Some(item),None,0);
         Some(item)
     }
@@ -92,7 +92,7 @@ impl World {
         self.terminal_obligation(id,0,OStatus::Met);self.terminal_obligation(id,1,OStatus::Met);
         if self.lesson_possible(teacher,pupil,recipe).is_err() {self.terminal_obligation(id,2,OStatus::Void);return;}
         if self.players[pupil.index()].wallet<fee {return;}
-        self.players[pupil.index()].wallet-=fee;
+        self.ledger.service(crate::ledger::Service::Teaching,u64::from(fee));self.players[pupil.index()].wallet-=fee;
         self.players[teacher.index()].wallet=self.players[teacher.index()].wallet.checked_add(fee).expect("wallet overflow");
         self.learn_recipe(pupil,recipe);
         let keys:Vec<ItemKindId>=self.content.recipes[recipe.index()].keys.iter().map(|(key,_)|*key).collect();
@@ -167,15 +167,15 @@ impl World {
         if !self.holds_bill(id,&errand.needs) {return Err(Failure::MissingItems);}
         if errand.reward_book.is_some()&&self.players[id.index()].unique_items.len()>=16 {return Err(Failure::InvalidParams);}
         if self.players[id.index()].wallet.checked_add(errand.reward_col).is_none() {return Err(Failure::InvalidParams);}
-        self.pay_bill(id,&errand.needs)?;
+        self.pay_bill(id,&errand.needs, crate::ledger::Loss::Quest)?;
         let player=&mut self.players[id.index()];
         player.quests.retain(|held|*held!=quest);player.completed_quests.push(quest);player.completed_quests.sort();
-        player.wallet+=errand.reward_col;self.money_sources+=u64::from(errand.reward_col);
-        let book=errand.reward_book.map(|book|self.hand_unique(id,book));
+        player.wallet+=errand.reward_col;self.money_sources+=u64::from(errand.reward_col);self.ledger.money_source(crate::ledger::MoneySource::Quest,u64::from(errand.reward_col));
+        let book=errand.reward_book.map(|book|self.hand_unique(id,book, crate::ledger::Source::Quest));
         self.record(ChronicleName::QuestCompleted,vec![id],location,book,None,i32::from(quest.0));
-        if let Some(key)=errand.reward_key {self.hand_key(id,key,location);}
+        if let Some(key)=errand.reward_key {self.hand_key(id,key,location, crate::ledger::Source::Quest);}
         // Whoever has no room in the pantry for it goes without.
-        if let Some(given)=errand.reward_ingredient {let _=self.add_graded(id,given,self.content.materials_rules.errand_grade,1);}
+        if let Some(given)=errand.reward_ingredient {if self.add_graded(id,given,self.content.materials_rules.errand_grade,1, Some(crate::ledger::Source::Quest)).is_err() {self.ledger.item_source(given,crate::ledger::Source::Quest,1);self.ledger.item_loss(given,crate::ledger::Loss::Discarded,1);}}
         Ok(())
     }
 
@@ -239,7 +239,7 @@ mod tests {
     #[test]
     fn a_book_teaches_whoever_can_follow_it_and_is_only_a_thing_to_anyone_else() {
         let mut world=world();let me=PlayerId(0);
-        let book=world.create_item(IRONWORK,me);
+        let book=world.create_item(IRONWORK,me, crate::ledger::Source::Birth);
         assert_eq!(act(&mut world,me,Act::Read {item:book}),Err(Failure::MissingSkill),"the craft is not slotted");
         smith(&mut world,me,299);
         assert_eq!(act(&mut world,me,Act::Read {item:book}),Err(Failure::MissingSkill),"not practised enough to follow it");
@@ -270,7 +270,7 @@ mod tests {
         assert_eq!(told(&world,ChronicleName::BookBought).len(),1);
         // A shop's book may be copied onto a blank page by anyone patient. One of a counted few may not.
         world.players[me.index()].inventory.insert(PAGE,2);
-        let counted=world.create_item(IRONWORK,me);
+        let counted=world.create_item(IRONWORK,me, crate::ledger::Source::Birth);
         assert!(world.may_copy(PRIMER)&&!world.may_copy(IRONWORK));
         assert_eq!(world.apply(me,Turn {acts:Vec::new(),action:Action::CopyGuide {item:counted}}).action_failure,Some(Failure::NotAllowedHere));
         assert_eq!(world.apply(me,Turn {acts:Vec::new(),action:Action::CopyGuide {item:primer}}).action_failure,None);
@@ -309,7 +309,7 @@ mod tests {
     #[test]
     fn a_book_lent_is_handed_over_and_comes_back_once_it_is_read() {
         let mut world=world();let (lender,borrower)=(PlayerId(0),PlayerId(1));
-        let book=world.create_item(PRIMER,lender);
+        let book=world.create_item(PRIMER,lender, crate::ledger::Source::Birth);
         smith(&mut world,borrower,0);
         let afternoon=window_from(world.time,120);
         assert_eq!(world.propose(borrower,lender,Proposal::Loan {item:book,at:LocationId(0),window:afternoon.clone()},None),Err(Failure::MissingItems),"only its holder can lend it");
@@ -337,9 +337,9 @@ mod tests {
         assert_eq!(act(&mut world,me,Act::TurnIn {quest:errand}),Err(Failure::InvalidParams),"it has not been taken");
         act(&mut world,me,Act::TakeQuest {quest:errand}).unwrap();
         assert_eq!(act(&mut world,me,Act::TakeQuest {quest:errand}),Err(Failure::InvalidParams));
-        world.add_stock(me,Stock::Hide,9).unwrap();
+        world.add_stock(me,Stock::Hide,9, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(act(&mut world,me,Act::TurnIn {quest:errand}),Err(Failure::MissingItems));
-        world.add_stock(me,Stock::Hide,3).unwrap();
+        world.add_stock(me,Stock::Hide,3, Some(crate::ledger::Source::Birth)).unwrap();
         act(&mut world,me,Act::TurnIn {quest:errand}).unwrap();
         let player=&world.players[me.index()];
         assert_eq!((player.making.stocks[Stock::Hide.index()],player.wallet,player.completed_quests.clone(),player.quests.clone()),(2,340,vec![errand],Vec::new()));
@@ -353,7 +353,7 @@ mod tests {
     fn a_death_leaves_its_books_lying_and_may_leave_a_book_without_a_reader() {
         let mut world=world();let (reader,other,finder)=(PlayerId(0),PlayerId(1),PlayerId(2));
         smith(&mut world,reader,400);smith(&mut world,other,400);
-        let book=world.create_item(IRONWORK,reader);
+        let book=world.create_item(IRONWORK,reader, crate::ledger::Source::Birth);
         act(&mut world,reader,Act::Read {item:book}).unwrap();
         world.learn_recipe(other,BLADE);
         world.players[reader.index()].body.location=HOLLOW;world.players[reader.index()].body.hp=0;

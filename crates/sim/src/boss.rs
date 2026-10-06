@@ -158,7 +158,7 @@ impl World {
                 .or_else(||outcome.contribution.iter().filter_map(|share|standing(share.actor).map(|id|(share.damage_share,std::cmp::Reverse(id)))).max().map(|(_,id)|id.0))
                 .unwrap_or(living[0]);
             self.find_book(winner,location);
-            let item=self.create_item(boss.reward,winner);
+            let item=self.create_item(boss.reward,winner, crate::ledger::Source::Dropped);
             if self.players[winner.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(location));}
             if self.items[item.index()].owner==ItemOwner::Player(winner) {self.record_fight_loot(fight,winner,FightLoot::Unique {item});}
             // Its fall is worth the same experience to each who saw the fight through, and
@@ -172,7 +172,7 @@ impl World {
                 let earned=if stayed {boss.xp} else {crate::combat::fled_xp(boss.xp,outcome.contribution[slot].effort_share,party.len(),self.content.tuning.fled_xp_share)};
                 // The first to have stayed takes what does not divide.
                 let col=if stayed {each+if held.first()==Some(&member) {boss.col-each*u32::try_from(held.len()).expect("raid fits")} else {0}} else {0};
-                self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(col).expect("wallet fits");self.money_sources+=u64::from(col);
+                self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(col).expect("wallet fits");self.money_sources+=u64::from(col);self.ledger.money_source(crate::ledger::MoneySource::Boss,u64::from(col));
                 let gained=self.gain_xp(member,earned);
                 if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight) {crate::combat::record_gain(&mut record.rewards,member,gained,col);}
                 self.expedition_gain(member,fight,gained,col);
@@ -242,11 +242,11 @@ pub(crate) mod tests {
         let mut world=world_of(&content);
         world.bosses[0]=BossState {hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None};
         for id in 0..count {
-            let id=PlayerId(u32::from(id));let blade=world.create_item(BLADE,id);
+            let id=PlayerId(u32::from(id));let blade=world.create_item(BLADE,id, crate::ledger::Source::Birth);
             let player=&mut world.players[id.index()];
             player.body.level=10;player.body.hp_max=560;player.body.hp=560;player.weapon=Some(blade);
             player.proficiency.insert(SkillId(0),Permille::new(700));player.slots=[Some(SkillId(0)),None,None];
-            player.inventory.insert(ItemKindId(1),3);
+            player.inventory.insert(ItemKindId(1),3);world.ledger.item_source(ItemKindId(1),crate::ledger::Source::Birth,3);
             player.policy.retreat_below=Permille::new(350);player.policy.potion_below=Permille::new(500);
         }
         world
@@ -434,7 +434,7 @@ pub(crate) mod tests {
     #[test]
     fn a_prize_the_winner_cannot_carry_is_left_in_the_room() {
         let mut world=chamber(3);raid(&mut world,&TRUE_PLAN);
-        for member in 0..3 {while world.players[member].unique_items.len()<16 {world.create_item(ItemKindId(0),PlayerId(u32::try_from(member).unwrap()));}}
+        for member in 0..3 {while world.players[member].unique_items.len()<16 {world.create_item(ItemKindId(0),PlayerId(u32::try_from(member).unwrap()), crate::ledger::Source::Birth);}}
         let world=attempt_where(&world,cleared);
         let award=events(&world,"last-attack")[0];
         assert_eq!(award.actors.len(),1);

@@ -80,8 +80,8 @@ impl World {
     fn spend_bait(&mut self,id:PlayerId,bait:ItemKindId) {
         let poorest=self.players[id.index()].larder.pantry.iter().find(|held|held.kind==bait).map(|held|held.grade);
         match poorest {
-            Some(grade)=>self.take_graded(id,bait,grade,1).expect("the bait was seen in the pantry"),
-            None=>self.consume(id,bait,1).expect("a line that was baited had bait"),
+            Some(grade)=>self.take_graded(id,bait,grade,1, Some(crate::ledger::Loss::Used)).expect("the bait was seen in the pantry"),
+            None=>self.consume(id,bait,1, Some(crate::ledger::Loss::Used)).expect("a line that was baited had bait"),
         }
     }
     /// The waters of the place a person is in that they could fish, and what is left in each today.
@@ -196,7 +196,7 @@ impl World {
         let earned=(1+mul_div(proficiency-i64::from(line.min_proficiency),1,i64::from(rules.grade_step))+i64::from(shift)).clamp(1,4);
         let grade=u8::try_from(earned+lucky).expect("a grade fits");
         // A fish there is no room for goes back, and the water keeps it.
-        let kept=self.add_graded(id,line.fish,grade,1).is_ok();
+        let kept=self.add_graded(id,line.fish,grade,1, Some(crate::ledger::Source::Found)).is_ok();if !kept {self.ledger.item_source(line.fish,crate::ledger::Source::Found,1);self.ledger.item_loss(line.fish,crate::ledger::Loss::Discarded,1);}
         if kept {
             let state=&mut self.waters[water.index()];
             state.stock=state.stock.saturating_sub(1);state.tally.caught[rarity_of(&content,line.fish) as usize][usize::from(grade)-1]+=1;
@@ -215,7 +215,7 @@ impl World {
                 let player=&mut self.players[id.index()];
                 // It is carried whatever else is: only the bound on what anyone can carry stops it.
                 let room=player.inventory.contains_key(&key.item)||i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS;
-                if room {let held=player.inventory.entry(key.item).or_default();*held=held.checked_add(1).expect("keys fit");}
+                if room {let held=player.inventory.entry(key.item).or_default();*held=held.checked_add(1).expect("keys fit");}self.ledger.item_source(key.item,crate::ledger::Source::Found,1);if !room {self.ledger.item_loss(key.item,crate::ledger::Loss::Discarded,1);}
             }
         }
         if !kept {return;}
@@ -259,8 +259,8 @@ impl World {
         }
         if wanted>0 {return Err(Failure::MissingItems);}
         let balance=self.players[id.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
-        for (grade,taken) in sold {let cut=self.lots_cut(id,item,grade,taken);self.take_graded(id,item,grade,taken).expect("what was counted is held");self.note_lots_sold(id,&cut);}
-        self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);
+        for (grade,taken) in sold {let cut=self.lots_cut(id,item,grade,taken);self.take_graded(id,item,grade,taken, Some(crate::ledger::Loss::Sold)).expect("what was counted is held");self.note_lots_sold(id,&cut);}
+        self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);self.ledger.money_source(crate::ledger::MoneySource::ItemSales,u64::from(price));self.ledger.item_sold(item,u64::from(price));
         self.tallies.note_amount(crate::instrumentation::Stage::ItemsSold,None,Ok(()),u64::from(qty));
         self.note_earned(id,self.content.items[item.index()].kind,price);
         if self.content.fish.iter().any(|fish|fish.item==item) {
@@ -487,7 +487,7 @@ mod tests {
             content.angling.contest_floor=floor;content.angling.contest_cap=cap;
             content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("king"),weight:1000,min_proficiency:500,hours:None,weather:None,bait:Some(kind("worm"))}];
             let mut world=world_of(&content);
-            skilled(&mut world,ME,900);world.add_graded(ME,kind("worm"),1,40).unwrap();
+            skilled(&mut world,ME,900);world.add_graded(ME,kind("worm"),1,40, Some(crate::ledger::Source::Birth)).unwrap();
             for _ in 0..4 {fish(&mut world,ME,BANK,6).unwrap();}
             world
         };
@@ -618,7 +618,7 @@ mod tests {
         let mut world=world();
         for id in [ME,OTHER] {world.players[id.index()].body.location=TOWN;}
         let trout=kind("trout");
-        world.add_graded(ME,trout,1,2).unwrap();world.add_graded(ME,trout,3,1).unwrap();world.add_graded(ME,trout,5,1).unwrap();
+        world.add_graded(ME,trout,1,2, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,trout,3,1, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,trout,5,1, Some(crate::ledger::Source::Birth)).unwrap();
         let sell=|world:&mut World,item,qty|{world.players[ME.index()].activity=None;world.apply(ME,Turn {acts:vec![Act::Sell {vendor:VendorId(0),item,qty}],action:Action::Wait {minutes:1}}).act_failures};
         assert_eq!(sell(&mut world,trout,5),[(0,Failure::MissingItems)]);
         assert_eq!(sell(&mut world,trout,0),[(0,Failure::InvalidParams)]);
@@ -639,7 +639,7 @@ mod tests {
     fn fish_change_hands_by_exchange_and_are_counted_where_they_go() {
         let mut world=world();
         let trout=kind("trout");
-        world.add_graded(ME,trout,2,3).unwrap();world.add_graded(ME,kind("worm"),1,2).unwrap();
+        world.add_graded(ME,trout,2,3, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,kind("worm"),1,2, Some(crate::ledger::Source::Birth)).unwrap();
         world.players[OTHER.index()].slots[1]=Some(COOKING);world.players[OTHER.index()].proficiency.insert(COOKING,Permille::ZERO);
         let offer=|grade,qty|Proposal::Exchange {give:Bundle {goods:vec![Good::Graded {kind:trout,grade,qty},Good::Graded {kind:kind("worm"),grade:1,qty:1}]},want:Bundle {goods:vec![Good::Col {amount:60}]},at:FIELD,window:Window {start:SimTime(1100),end:SimTime(1200)}};
         assert_eq!(world.propose(ME,OTHER,offer(2,4),None),Err(Failure::MissingItems),"more than the pantry holds is not promised");

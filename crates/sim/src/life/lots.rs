@@ -225,32 +225,32 @@ mod tests {
     fn a_lot_is_followed_from_its_maker_to_whoever_has_it_and_what_is_of_no_lot_goes_first() {
         let mut world=world();let (cook,guest)=(PlayerId(0),PlayerId(1));
         // Two servings a shop sold lie beside four of the cook's own.
-        world.add_graded(cook,STEW,4,2).unwrap();
+        world.add_graded(cook,STEW,4,2, Some(crate::ledger::Source::Birth)).unwrap();
         let made=world.note_made(cook,None,TOWN,None,None,RecipeId(0),Figures {reach:Some(640),main:Some(3),of:None}).unwrap();
-        world.add_graded(cook,STEW,4,4).unwrap();
+        world.add_graded(cook,STEW,4,4, Some(crate::ledger::Source::Birth)).unwrap();
         world.follow_lot(cook,STEW,4,4,made,None);
         assert_eq!((world.lots.len(),world.players[0].larder.lots.clone()),(1,vec![LotHeld {lot:LotId(0),qty:4}]));
         world.validate_invariants().unwrap();
         // The first two taken are the shop's, and nothing is told of them.
         assert!(world.lots_cut(cook,STEW,4,2).is_empty());
-        world.take_graded(cook,STEW,4,2).unwrap();
+        world.take_graded(cook,STEW,4,2, Some(crate::ledger::Loss::Used)).unwrap();
         assert_eq!(world.players[0].larder.lots,[LotHeld {lot:LotId(0),qty:4}]);
         // The next is of the lot: whoever asks before the taking is told so.
         let cut=world.lots_cut(cook,STEW,4,1);
         assert_eq!(cut,[LotHeld {lot:LotId(0),qty:1}]);
-        world.take_graded(cook,STEW,4,1).unwrap();world.note_lots_used(cook,&cut);
+        world.take_graded(cook,STEW,4,1, Some(crate::ledger::Loss::Used)).unwrap();world.note_lots_used(cook,&cut);
         assert_eq!(told(&world,"lot-used"),[(vec![cook],(LotId(0),1))]);
         // Two pass to a guest, who is then the one holding them.
         let cut=world.lots_cut(cook,STEW,4,2);
-        world.take_graded(cook,STEW,4,2).unwrap();world.add_graded(guest,STEW,4,2).unwrap();world.pass_lots(cook,guest,&cut,Some(CommitmentId(3)));
+        world.take_graded(cook,STEW,4,2, Some(crate::ledger::Loss::Used)).unwrap();world.add_graded(guest,STEW,4,2, Some(crate::ledger::Source::Birth)).unwrap();world.pass_lots(cook,guest,&cut,Some(CommitmentId(3)));
         assert_eq!((world.players[0].larder.lots.clone(),world.players[1].larder.lots.clone()),(vec![LotHeld {lot:LotId(0),qty:1}],vec![LotHeld {lot:LotId(0),qty:2}]));
         assert_eq!(told(&world,"lot-passed"),[(vec![cook,guest],(LotId(0),2))]);
         assert_eq!(world.chronicle.last().unwrap().commitment,Some(CommitmentId(3)));
         // A taking nobody tells of still leaves no lot held of what is gone.
-        world.take_graded(guest,STEW,4,2).unwrap();
+        world.take_graded(guest,STEW,4,2, Some(crate::ledger::Loss::Used)).unwrap();
         assert!(world.players[1].larder.lots.is_empty());
         let cut=world.lots_cut(cook,STEW,4,1);
-        world.take_graded(cook,STEW,4,1).unwrap();world.note_lots_sold(cook,&cut);
+        world.take_graded(cook,STEW,4,1, Some(crate::ledger::Loss::Used)).unwrap();world.note_lots_sold(cook,&cut);
         assert_eq!(told(&world,"lot-sold"),[(vec![cook],(LotId(0),1))]);
         assert!(world.players[0].larder.lots.is_empty());
         world.validate_invariants().unwrap();
@@ -264,10 +264,10 @@ mod tests {
         let mut world=world();let cook=PlayerId(0);
         for _ in 0..2 {
             let made=world.note_made(cook,None,TOWN,None,None,RecipeId(0),Figures::default()).unwrap();
-            world.add_graded(cook,STEW,5,3).unwrap();world.follow_lot(cook,STEW,5,3,made,None);
+            world.add_graded(cook,STEW,5,3, Some(crate::ledger::Source::Birth)).unwrap();world.follow_lot(cook,STEW,5,3,made,None);
         }
         assert_eq!(world.lots_cut(cook,STEW,5,4),[LotHeld {lot:LotId(0),qty:3},LotHeld {lot:LotId(1),qty:1}]);
-        world.take_graded(cook,STEW,5,4).unwrap();
+        world.take_graded(cook,STEW,5,4, Some(crate::ledger::Loss::Used)).unwrap();
         assert_eq!(world.players[0].larder.lots,[LotHeld {lot:LotId(1),qty:2}]);
         let content=(*world.content).clone();
         let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
@@ -338,7 +338,7 @@ mod tests {
         assert_eq!((used.len(),used[0].actors.clone(),lot_of_value(used[0].value)),(1,vec![guest],(LotId(0),1)));
         assert_eq!(world.players[1].larder.lots,[LotHeld {lot:LotId(0),qty:1}]);
         // A plain dish of the same kind from a shop is nobody's story.
-        world.add_graded(guest,table.chowder,2,1).unwrap();
+        world.add_graded(guest,table.chowder,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         world.players[1].activity=None;
         world.apply(guest,Turn {acts:vec![Act::Consume {kind:table.chowder,grade:2}],action:Action::Wait {minutes:30}});
         assert_eq!(events(&world,"lot-used").len(),1);
@@ -351,7 +351,7 @@ mod tests {
         use crate::state::ItemOwner;
         use crate::world::{TRANSFER_DESTROYED,TRANSFER_LEFT_LYING,TRANSFER_TO_SOMEONE};
         let (mut world,_,[_,blade])=kitchen();let (maker,other)=(PlayerId(0),PlayerId(1));
-        world.add_graded(maker,ItemKindId(1),5,1).unwrap();
+        world.add_graded(maker,ItemKindId(1),5,1, Some(crate::ledger::Source::Birth)).unwrap();
         make(&mut world,maker,blade);
         let made=events(&world,"made");
         let item=made[0].item.expect("a thing that is one of a kind is named by its making");

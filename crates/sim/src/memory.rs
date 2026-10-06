@@ -58,7 +58,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         commitments, messages, locations, bosses, floors, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, decision_scratch, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
+        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
         waters, chests, batches, dwellings, weather: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
@@ -78,6 +78,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 Duty::BePresent | Duty::Make {..} | Duty::Deliver | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
             }))
         + tallies.backing()
+        + ledger.backing()
         + decision_scratch.backing()
         + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)

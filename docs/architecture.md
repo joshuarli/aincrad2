@@ -643,7 +643,7 @@ World-owned state is counted in the same bound but not per player:
   no diagnostic data reaches a controller. `World::instrumentation_state_bytes`
   adds the 16 B scratch handle and, once allocated, a 17,560 B collector plus
   `2 × spill_key_capacity + 16 × working_boss_key_capacity` to the saved aggregate
-  bytes above on this target. The memory
+  bytes above and the physical ledger described below on this target. The memory
   bound includes these allocations. Snapshot serialization
   uses compact integers for the fixed global cells and occupied boss rows. Weekly rows are owned
   by the native run writer, not by `World`.
@@ -657,6 +657,35 @@ World-owned state is counted in the same bound but not per player:
   calls that expired or were withdrawn before muster. Qualification counts subjective
   decision gates; the resolver does not enforce a minimum-level muster gate. An absent
   caller can still have a successful muster through the normal successor rule.
+
+- **Physical ledger.** No per-player or per-object state. On the native 64-bit
+  target, `Ledger` is 1,872 B inline, including fixed money/service counters and
+  five stock and five part rows. Each authored item row is a 160 B `Flow`:
+  eight `u64` sources, ten losses, and shop col spent/earned. Exact resident bytes
+  are `1872 + 160 × item_row_capacity`, reported by `Ledger::state_bytes` and
+  included in `World::instrumentation_state_bytes` and the allocation bound.
+  The count and allocation never grow with run duration. Postcard writes compact
+  integers for these cells; a zero cell costs one byte, with 31 money/service
+  cells and 20 cells per item/stock/part row plus the item-vector length. Native
+  weekly writers own previous counters and sparse differences outside the world;
+  the simulation stores no weekly or event history for the ledger.
+  Physical holdings include living and dead inventories/pantries, every surviving
+  unique item's owner, home stores and estate sale stock, and reserved batch casks.
+  Equipment, belts, prosthetic references, and retained lots refer to those holdings
+  and add no units. Broken gear still held is not a physical loss. A standing batch
+  has its recipe and cask; its output quantity is created by the existing collection
+  resolver, so no future output or made provenance is invented while it stands.
+  Raw materials enter under their authored item kind, leave as `converted-to-stock`,
+  and create only the stock units actually accepted. Recipe burns then affect that
+  fungible stock pool. Returned casks transfer from the batch back to its owner;
+  a discarded batch or a cask that cannot return has an explicit loss. Shop stock
+  sales retain their stock identity because the simulation no longer knows which
+  raw material those units came from. Trades, stowing and inheritance are neutral.
+  Money sources/sinks balance all purses, with dead wallets shown as held estates.
+  Service payments include fees transferred between people; they are shown separately
+  from fees leaving the world. Economy money parts read these exact counters and
+  contain no inferred remainder. `validate_invariants` checks every physical row,
+  classified money totals, and shop col columns against their money categories.
 
 - **Kept fights.** At most `retained-fights` (64 shipped) records, each 288 B inline plus
   backing for the setup, choices, players, events and rewards. The battle log is produced

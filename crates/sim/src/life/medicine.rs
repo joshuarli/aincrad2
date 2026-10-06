@@ -225,7 +225,7 @@ impl World {
         self.end_infection(id,0);
         let mut gone=self.parts_below(part);gone.push(part);
         let worn:Vec<ItemId>=self.players[id.index()].injuries.iter().filter(|known|gone.contains(&known.part)).filter_map(|known|known.prosthetic).collect();
-        for item in worn {self.transfer_item(item,crate::state::ItemOwner::Destroyed);}
+        for item in worn {self.destroy_item(item,crate::ledger::Loss::Lost);}
         self.players[id.index()].injuries.retain(|known|!gone.contains(&known.part));
         let mut loss=Wounding::fresh(part,None,3,true,true,self.time,None);
         loss.dressing=quality;loss.open_until=Some(self.time);
@@ -370,7 +370,7 @@ impl World {
         let helper=plan.hand.filter(|hand|*hand!=patient);
         if let Some((holder,kind,grade))=plan.kit {self.spend_use(holder,kind,grade,1)?;}
         if plan.fee>0 {
-            self.players[actor.index()].wallet-=plan.fee;
+            self.ledger.service(crate::ledger::Service::Care,u64::from(plan.fee));self.players[actor.index()].wallet-=plan.fee;
             match plan.hand {
                 Some(medic)=>{
                     let earner=&mut self.players[medic.index()];
@@ -381,7 +381,7 @@ impl World {
                     self.record(ChronicleName::PatientSeen,vec![medic,patient],location,None,None,i32::try_from(plan.fee).expect("a fee fits"));
                 }
                 None=>{
-                    self.money_sinks+=u64::from(plan.fee);
+                    self.money_sinks+=u64::from(plan.fee);self.ledger.money_sink(crate::ledger::MoneySink::Care,u64::from(plan.fee));
                     let tally=&mut self.players[actor.index()].medicine.tally;tally.paid_town=tally.paid_town.saturating_add(plan.fee);
                 }
             }
@@ -485,12 +485,12 @@ impl World {
     /// aside for another is not gone back to.
     pub(crate) fn spend_use(&mut self,id:PlayerId,kind:ItemKindId,grade:u8,count:u16)->Result<(),Failure> {
         let each=self.content.medicine.uses(kind);
-        if each<=1 {return self.take_graded(id,kind,grade,count);}
+        if each<=1 {return self.take_graded(id,kind,grade,count, Some(crate::ledger::Loss::Used));}
         if self.uses_held(&self.players[id.index()],kind,grade)<u32::from(count) {return Err(Failure::MissingItems);}
         for _ in 0..count {
             let open=self.players[id.index()].medicine.kit.filter(|(open,at,_)|(*open,*at)==(kind,grade)&&self.players[id.index()].larder.pantry.iter().any(|held|(held.kind,held.grade)==(kind,grade)));
             let left=open.map_or(each,|(_,_,left)|left.min(each))-1;
-            if left==0 {self.take_graded(id,kind,grade,1)?;}
+            if left==0 {self.take_graded(id,kind,grade,1, Some(crate::ledger::Loss::Used))?;}
             self.players[id.index()].medicine.kit=(left>0).then_some((kind,grade,left));
         }
         Ok(())
@@ -566,13 +566,13 @@ impl World {
                         let kind=grows[rng.range(0,u32::try_from(grows.len()).expect("kinds fit")) as usize];
                         // As good as the eye that picked it: plain from anyone, better with practice.
                         let grade=u8::try_from((i64::from(a2_content::making::PLAIN)+mul_div(reach,1,step*2)-i64::from(rng.range(0,2))).clamp(1,5)).expect("a grade fits");
-                        match self.gain_graded(member,kind,grade,1) {
+                        match self.gain_graded(member,kind,grade,1, Some(crate::ledger::Source::Found)) {
                             Ok(())=>{found+=1;let tally=&mut self.players[member.index()].medicine.tally;tally.foraged=tally.foraged.saturating_add(1);}
-                            Err(_)=>{self.left_behind(member,location,kind);break;}
+                            Err(_)=>{self.ledger.item_source(kind,crate::ledger::Source::Found,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);self.left_behind(member,location,kind);break;}
                         }
                     }
                 }
-                for key in content.keys.iter().filter(|key|key.from==Origin::Forage(location)) {if rng.roll(key.chance) {self.hand_key(member,key.item,location);}}
+                for key in content.keys.iter().filter(|key|key.from==Origin::Forage(location)) {if rng.roll(key.chance) {self.hand_key(member,key.item,location, crate::ledger::Source::Found);}}
                 if !grows.is_empty() {
                     let ways=self.search_ways(member,episode,RngTag::Forage,self.reach(member,SkillName::Searching).max(self.reach(member,SkillName::Foraging)),mul_div(i64::from(rules.forage_discovery),i64::from(minutes),i64::from(content.tuning.explore_minutes.max(1))));
                     for way in ways {
@@ -792,7 +792,7 @@ pub(crate) mod tests {
         assert_eq!((after.dressing,after.tended,after.mends),(1,SimTime(45),Some(SimTime(45+gash*DAY*1250/1000).min(wounds[cut].mends.unwrap()))));
         assert_eq!(treat(&mut world,ME,ME,Care::Own),Err(Failure::InvalidParams));
         // With a medkit on the road it is rough; in a town, sound, and mends in its days from the dressing.
-        world.add_graded(ME,MEDKIT,2,1).unwrap();
+        world.add_graded(ME,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         treat(&mut world,ME,ME,Care::Own).unwrap();
         assert_eq!(world.players[0].injuries[cut].dressing,2);
         assert_eq!((world.players[0].medicine.kit,world.uses_held(&world.players[0],MEDKIT,2)),(Some((MEDKIT,2,3)),3),"one dressing out of the kit's four");
@@ -822,7 +822,7 @@ pub(crate) mod tests {
     #[test]
     fn a_kit_holds_its_dressings_and_goes_with_the_last() {
         let mut world=clinic(1);
-        world.add_graded(ME,MEDKIT,3,2).unwrap();world.add_graded(ME,BANDAGE,2,2).unwrap();
+        world.add_graded(ME,MEDKIT,3,2, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,BANDAGE,2,2, Some(crate::ledger::Source::Birth)).unwrap();
         assert_eq!(world.uses_held(&world.players[0],MEDKIT,3),8);
         for left in [7u32,6,5,4,3] {world.spend_use(ME,MEDKIT,3,1).unwrap();assert_eq!(world.uses_held(&world.players[0],MEDKIT,3),left);}
         assert_eq!(world.players[0].larder.pantry.iter().find(|held|held.kind==MEDKIT).map(|held|held.qty),Some(1),"the first kit went with its fourth dressing");
@@ -836,7 +836,7 @@ pub(crate) mod tests {
         world.spend_use(ME,BANDAGE,2,1).unwrap();
         assert_eq!(world.uses_held(&world.players[0],BANDAGE,2),1);
         // The best of what is carried is what a wound is dressed with: a better-made kit before a plain one.
-        world.add_graded(ME,MEDKIT,2,1).unwrap();world.add_graded(ME,MEDKIT,4,1).unwrap();
+        world.add_graded(ME,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(ME,MEDKIT,4,1, Some(crate::ledger::Source::Birth)).unwrap();
         hurt(&mut world,ME,"left-arm",Some("gash"),0);
         treat(&mut world,ME,ME,Care::Own).unwrap();
         assert_eq!((world.players[0].injuries[0].dressing,world.players[0].medicine.kit),(3,Some((MEDKIT,4,3))),"a superior kit is six points on the road");
@@ -929,12 +929,12 @@ pub(crate) mod tests {
         let at=sicken(&mut world,ME,"torso",0);
         treat(&mut world,ME,ME,Care::Own).unwrap();
         assert_eq!((stage(&world,ME),world.players[0].injuries[at].dressing,world.players[0].injuries[at].infected),(Some(0),1,true),"dressed crudely, and still bad");
-        world.add_graded(ME,POULTICE,2,2).unwrap();
+        world.add_graded(ME,POULTICE,2,2, Some(crate::ledger::Source::Birth)).unwrap();
         instant(&mut world,ME,Act::Use {kind:POULTICE,grade:2,on:None}).unwrap();
         assert_eq!((stage(&world,ME),world.players[0].injuries[at].infected,told(&world,"infection-cured")),(None,false,vec![(vec![ME],1)]));
         assert_eq!(instant(&mut world,ME,Act::Use {kind:POULTICE,grade:2,on:None}),Err(Failure::InvalidParams),"a poultice is not spent on someone with nothing for it to draw");
         sicken(&mut world,FRIEND,"torso",0);
-        world.add_graded(ME,MEDKIT,2,1).unwrap();
+        world.add_graded(ME,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         treat(&mut world,ME,FRIEND,Care::Own).unwrap();
         assert_eq!((stage(&world,FRIEND),told(&world,"infection-cured-by"),world.players[0].medicine.tally.cured),(None,vec![(vec![ME,FRIEND],1)],2));
         // Fevered: a poultice does nothing for it, and a medkit in untrained hands does not end it.
@@ -944,7 +944,7 @@ pub(crate) mod tests {
         assert_eq!((stage(&world,ME),world.players[0].injuries[fever].dressing),(Some(1),2));
         // A medic of three levels with a kit, in a town: that is good work, and ends a fever.
         for id in [ME,medic] {world.players[id.index()].body.location=TOWN;}
-        train(&mut world,medic,500);world.add_graded(medic,MEDKIT,2,1).unwrap();
+        train(&mut world,medic,500);world.add_graded(medic,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         world.players[0].party=None;
         let wallet=world.players[0].wallet;
         assert_eq!(treat(&mut world,ME,ME,Care::Medic {medic}),Err(Failure::TargetUnavailable),"they keep no practice");
@@ -1180,7 +1180,7 @@ pub(crate) mod tests {
         assert!(world.observe(medic).here.life.care.practices.is_empty(),"nobody is their own patient for pay");
         assert_eq!((world.observe(medic).me.medicine.practice,world.observe(medic).me.medicine.hand),(Some(TOWN),2));
         // A patient with an open wound: dressed at the practice by a hand of two levels with a kit.
-        world.add_graded(medic,MEDKIT,2,1).unwrap();
+        world.add_graded(medic,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         let at=hurt(&mut world,ME,"left-arm",Some("gash"),0);
         let (mine,theirs)=(world.players[0].wallet,world.players[medic.index()].wallet);
         treat(&mut world,ME,ME,Care::Medic {medic}).unwrap();
@@ -1271,7 +1271,7 @@ pub(crate) mod tests {
     fn whoever_sets_out_with_a_medkit_is_counted() {
         let mut world=clinic(2);
         for id in [ME,FRIEND] {world.players[id.index()].body.location=TOWN;}
-        world.add_graded(ME,MEDKIT,2,1).unwrap();
+        world.add_graded(ME,MEDKIT,2,1, Some(crate::ledger::Source::Birth)).unwrap();
         for id in [ME,FRIEND] {begin(&mut world,id,Action::Travel {to:FIELD}).unwrap();}
         assert_eq!((world.players[0].medicine.tally.kit_trips,world.players[1].medicine.tally.kit_trips),(1,0));
     }

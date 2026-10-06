@@ -357,7 +357,7 @@ impl World {
             let person=&mut self.players[member.index()];
             person.wallet-=fee;person.home.inn_paid=person.home.inn_paid.saturating_add(fee);person.home.bed=bed;
             if matches!(bed,Bed::Bunk|Bed::Room)&&fresh {person.last_inn=Some(self.time);}
-            self.money_sinks+=u64::from(fee);
+            self.money_sinks+=u64::from(fee);self.ledger.money_sink(crate::ledger::MoneySink::Beds,u64::from(fee));self.ledger.service(crate::ledger::Service::Beds,u64::from(fee));
         }
         Ok(())
     }
@@ -489,7 +489,7 @@ impl World {
         let person=&mut self.players[tenant.index()];
         person.wallet=person.wallet.checked_sub(amount).expect("rent is taken from someone who has it");
         person.home.rent_paid=person.home.rent_paid.saturating_add(amount);
-        self.money_sinks+=u64::from(amount);
+        self.money_sinks+=u64::from(amount);self.ledger.money_sink(crate::ledger::MoneySink::Rent,u64::from(amount));self.ledger.service(crate::ledger::Service::Rent,u64::from(amount));
     }
     /// What a week under one roof does between housemates: each warms to each, and
     /// whoever bears something that wears on another is thought the less of for it.
@@ -577,7 +577,7 @@ impl World {
                     // Whose it was is said of the one who died, whoever of the house had put it by.
                     self.dwellings[dwelling.index()].sale.push(SaleLot {of:if told {of} else {by},good,price});sold+=1;
                 }
-                None=>if let Good::Item {item}=good {self.items[item.index()].owner=ItemOwner::Destroyed;},
+                None=>{self.discard_good(&good,crate::ledger::Loss::Discarded);if let Good::Item {item}=good {self.items[item.index()].owner=ItemOwner::Destroyed;}},
             }
         }
         if sold>0 {
@@ -588,7 +588,7 @@ impl World {
     }
     fn end_sale(&mut self,dwelling:DwellingId) {
         let unsold=std::mem::take(&mut self.dwellings[dwelling.index()].sale);
-        for lot in unsold {if let Good::Item {item}=lot.good {self.items[item.index()].owner=ItemOwner::Destroyed;}}
+        for lot in unsold {self.discard_good(&lot.good,crate::ledger::Loss::Discarded);if let Good::Item {item}=lot.good {self.items[item.index()].owner=ItemOwner::Destroyed;}}
         self.dwellings[dwelling.index()].sale_until_day=0;
     }
     /// What becomes of a home when someone who lived in it dies. A living heir is left
@@ -633,9 +633,9 @@ impl World {
                 inventory.insert(*kind,total);
             },
             Good::Item {item}=>{if self.players[id.index()].unique_items.len()>=16 {return Err(Failure::InvalidParams);}self.transfer_item(*item,ItemOwner::Player(id));},
-            Good::Stock {stock,amount}=>self.add_stock(id,*stock,*amount)?,
-            Good::Graded {kind,grade,qty}=>self.add_graded(id,*kind,*grade,*qty)?,
-            Good::Parts {part,qty}=>self.add_parts(id,*part,*qty)?,
+            Good::Stock {stock,amount}=>self.add_stock(id,*stock,*amount, None)?,
+            Good::Graded {kind,grade,qty}=>self.add_graded(id,*kind,*grade,*qty, None)?,
+            Good::Parts {part,qty}=>self.add_parts(id,*part,*qty, None)?,
             Good::Col {..}|Good::Fact {..}=>return Err(Failure::InvalidParams),
         }
         Ok(())
@@ -644,11 +644,11 @@ impl World {
     /// theirs, and is moved by whoever asked once everything else is settled.
     fn give_up(&mut self,id:PlayerId,good:&Good)->Result<(),Failure> {
         match good {
-            Good::Items {kind,qty}=>{if *qty==0||kind.index()>=self.content.items.len() {return Err(Failure::InvalidParams);}self.consume(id,*kind,*qty)},
+            Good::Items {kind,qty}=>{if *qty==0||kind.index()>=self.content.items.len() {return Err(Failure::InvalidParams);}self.consume(id,*kind,*qty, None)},
             Good::Item {item}=>if self.items.get(item.index()).is_some_and(|held|held.owner==ItemOwner::Player(id)) {Ok(())} else {Err(Failure::MissingItems)},
-            Good::Stock {stock,amount}=>{if *amount==0 {return Err(Failure::InvalidParams);}self.spend_stock(id,*stock,*amount)},
-            Good::Graded {kind,grade,qty}=>self.take_graded(id,*kind,*grade,*qty),
-            Good::Parts {part,qty}=>{if *qty==0 {return Err(Failure::InvalidParams);}self.take_parts(id,*part,*qty)},
+            Good::Stock {stock,amount}=>{if *amount==0 {return Err(Failure::InvalidParams);}self.spend_stock(id,*stock,*amount, None)},
+            Good::Graded {kind,grade,qty}=>self.take_graded(id,*kind,*grade,*qty, None),
+            Good::Parts {part,qty}=>{if *qty==0 {return Err(Failure::InvalidParams);}self.take_parts(id,*part,*qty, None)},
             Good::Col {..}|Good::Fact {..}=>Err(Failure::InvalidParams),
         }
     }
@@ -866,7 +866,7 @@ impl World {
         if found.is_empty() {return None;}
         let purse=self.players[id.index()].wallet;
         let bought=self.buy_from_sale(id,location,&found,qty);
-        if bought.is_ok() {self.note_spent(id,self.content.items[kind.index()].kind,purse-self.players[id.index()].wallet);}
+        if bought.is_ok() {let paid=purse-self.players[id.index()].wallet;self.ledger.money_sink(crate::ledger::bought_kind(self.content.items[kind.index()].kind),u64::from(paid));self.ledger.item_bought(kind,u64::from(paid));self.note_spent(id,self.content.items[kind.index()].kind,paid);}
         Some(bought)
     }
     fn buy_from_sale(&mut self,id:PlayerId,location:LocationId,found:&[(DwellingId,usize)],qty:u16)->Result<(),Failure> {

@@ -66,26 +66,30 @@ pub(crate) fn batches_backing(batches:&Vec<Batch>)->u64 {crate::memory::vec_back
 impl World {
     /// Adds to what someone holds of a stock. Refused whole if the holding would not fit
     /// or their pack has no room for it.
-    pub fn add_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->Result<(),Failure> {
+    pub fn add_stock(&mut self,id:PlayerId,stock:Stock,amount:u16,source:Option<crate::ledger::Source>)->Result<(),Failure> {
         if self.bulk_room(id,stock)<u32::from(amount) {return Err(Failure::NoRoom);}
         let held=&mut self.players[id.index()].making.stocks[stock.index()];
         *held=held.checked_add(amount).ok_or(Failure::InvalidParams)?;
+        if let Some(source)=source {self.ledger.stock_source(stock,source,u64::from(amount));}
         Ok(())
     }
     /// Takes from what someone holds of a stock, or nothing if they are short.
-    pub fn spend_stock(&mut self,id:PlayerId,stock:Stock,amount:u16)->Result<(),Failure> {
+    pub fn spend_stock(&mut self,id:PlayerId,stock:Stock,amount:u16,loss:Option<crate::ledger::Loss>)->Result<(),Failure> {
         let held=&mut self.players[id.index()].making.stocks[stock.index()];
         *held=held.checked_sub(amount).ok_or(Failure::MissingItems)?;
+        if let Some(loss)=loss {self.ledger.stock_loss(stock,loss,u64::from(amount));}
         Ok(())
     }
-    pub fn add_parts(&mut self,id:PlayerId,part:Part,qty:u8)->Result<(),Failure> {
+    pub fn add_parts(&mut self,id:PlayerId,part:Part,qty:u8,source:Option<crate::ledger::Source>)->Result<(),Failure> {
         let held=&mut self.players[id.index()].making.parts[part.index()];
         *held=held.checked_add(qty).ok_or(Failure::InvalidParams)?;
+        if let Some(source)=source {self.ledger.part_source(part,source,u64::from(qty));}
         Ok(())
     }
-    pub fn take_parts(&mut self,id:PlayerId,part:Part,qty:u8)->Result<(),Failure> {
+    pub fn take_parts(&mut self,id:PlayerId,part:Part,qty:u8,loss:Option<crate::ledger::Loss>)->Result<(),Failure> {
         let held=&mut self.players[id.index()].making.parts[part.index()];
         *held=held.checked_sub(qty).ok_or(Failure::MissingItems)?;
+        if let Some(loss)=loss {self.ledger.part_loss(part,loss,u64::from(qty));}
         Ok(())
     }
     /// Counts col paid to a shop for things of a kind into the buyer's dealings.
@@ -156,12 +160,12 @@ mod tests {
     fn a_stock_is_added_and_spent_whole_or_not_at_all() {
         let mut world=world();let me=PlayerId(0);
         assert_eq!(world.players[me.index()].making,Making::default(),"nobody starts with anything to make from");
-        world.add_stock(me,Stock::Metal,18).unwrap();world.add_stock(me,Stock::Hide,2).unwrap();
-        assert_eq!(world.spend_stock(me,Stock::Metal,19),Err(Failure::MissingItems));
-        assert_eq!(world.spend_stock(me,Stock::Wood,1),Err(Failure::MissingItems));
-        world.spend_stock(me,Stock::Metal,10).unwrap();
+        world.add_stock(me,Stock::Metal,18, Some(crate::ledger::Source::Birth)).unwrap();world.add_stock(me,Stock::Hide,2, Some(crate::ledger::Source::Birth)).unwrap();
+        assert_eq!(world.spend_stock(me,Stock::Metal,19, Some(crate::ledger::Loss::Used)),Err(Failure::MissingItems));
+        assert_eq!(world.spend_stock(me,Stock::Wood,1, Some(crate::ledger::Loss::Used)),Err(Failure::MissingItems));
+        world.spend_stock(me,Stock::Metal,10, Some(crate::ledger::Loss::Used)).unwrap();
         assert_eq!(world.players[me.index()].making.stocks,[2,8,0,0,0]);
-        assert_eq!(world.add_stock(me,Stock::Metal,u16::MAX),Err(Failure::InvalidParams));
+        assert_eq!(world.add_stock(me,Stock::Metal,u16::MAX, Some(crate::ledger::Source::Birth)),Err(Failure::InvalidParams));
         assert_eq!(world.players[me.index()].making.stocks[Stock::Metal.index()],8,"a refusal changes nothing");
         assert_eq!(world.players[1].making,Making::default());
     }
@@ -169,12 +173,12 @@ mod tests {
     #[test]
     fn parts_are_added_and_taken_whole_or_not_at_all() {
         let mut world=world();let me=PlayerId(0);
-        world.add_parts(me,Part::Fittings,3).unwrap();
-        assert_eq!(world.take_parts(me,Part::Fittings,4),Err(Failure::MissingItems));
-        assert_eq!(world.take_parts(me,Part::Haft,1),Err(Failure::MissingItems));
-        world.take_parts(me,Part::Fittings,2).unwrap();
+        world.add_parts(me,Part::Fittings,3, Some(crate::ledger::Source::Birth)).unwrap();
+        assert_eq!(world.take_parts(me,Part::Fittings,4, Some(crate::ledger::Loss::Used)),Err(Failure::MissingItems));
+        assert_eq!(world.take_parts(me,Part::Haft,1, Some(crate::ledger::Loss::Used)),Err(Failure::MissingItems));
+        world.take_parts(me,Part::Fittings,2, Some(crate::ledger::Loss::Used)).unwrap();
         assert_eq!(world.players[me.index()].making.parts,[0,0,1,0,0]);
-        assert_eq!(world.add_parts(me,Part::Fittings,u8::MAX),Err(Failure::InvalidParams));
+        assert_eq!(world.add_parts(me,Part::Fittings,u8::MAX, Some(crate::ledger::Source::Birth)),Err(Failure::InvalidParams));
     }
 
     #[test]

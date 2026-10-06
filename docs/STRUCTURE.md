@@ -149,7 +149,7 @@ Current versions:
 | `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
 | `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 33 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 34 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 8 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
@@ -230,3 +230,14 @@ controller observation or decision protocol. Native diagnostics are transient va
 merged in decision order, and tracing never increments them. Active-run resolver
 failures cover native and external controllers; requests after the run ends leave
 its snapshot immutable.
+
+Snapshot 34 adds the physical flow ledger. Its fixed source, loss and service enums
+index cumulative counters; item rows follow the current pack's dense `ItemKindId`
+order. Stocks and parts have their own units and tables. Birth money matches the
+initial world total, later classified sources and sinks match the existing money
+counters, and every physical row must balance against current holdings. Dead purses
+remain held estates. Transfers and references to equipment, belts and lots never
+create extra units. No ledger data enters the controller protocol. Native weekly
+files store checked differences outside `World`; their counters reject overflow or
+decreases. Sparse funnel metrics include `funnel.schema_version` alongside their
+boss cardinality so absence can be interpreted as zero only under that contract.

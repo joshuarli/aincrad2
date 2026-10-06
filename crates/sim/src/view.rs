@@ -445,7 +445,7 @@ mod tests {
         content.memory_kinds.push(MemoryKindDef {id:MemoryKindId(0),name:"party-member-died".into()});
         content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:128});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),42);
-        let private=world.create_item(ItemKindId(0),PlayerId(1));world.items[private.index()].kills=772244;
+        let private=world.create_item(ItemKindId(0),PlayerId(1), crate::ledger::Source::Birth);world.items[private.index()].kills=772244;
         let event=world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(0)],LocationId(0),None,None,0);
         world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(1)],LocationId(0),None,None,991122333);
         let player=&mut world.players[0];

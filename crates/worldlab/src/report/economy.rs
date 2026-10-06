@@ -41,8 +41,7 @@ fn share(amount:u64,total:u64)->String {percent(mul_div(i64::try_from(amount).ex
 /// `split`, one bar above them is divided as the col was, a part to a colour.
 fn parts(flow:&Flow,split:bool)->String {
     let mut out=String::new();
-    // The parts together: the world's total, or more than it where the records disagree.
-    let whole=flow.total+flow.over;
+    let whole=flow.total;
     if split {
         let said=flow.parts.iter().map(|part|format!("{} {}",part.label,share(part.amount,whole))).collect::<Vec<_>>().join(", ");
         write!(out,"<div class=\"stack\" role=\"img\" aria-label=\"{}\">",escape(&said)).expect("string write");
@@ -57,7 +56,6 @@ fn parts(flow:&Flow,split:bool)->String {
         write!(out,"<li>{key}<span>{}</span><b>{} col</b><small>{}</small></li>",escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
     }
     out.push_str("</ul>");
-    if flow.over>0 {write!(out,"<p class=\"field-by\">The records disagree: these parts come to {} col more than the {} the world counted.</p>",grouped(flow.over),grouped(flow.total)).expect("string write");}
     out
 }
 
@@ -105,8 +103,8 @@ impl Ctx<'_> {
         let economy=self.economy();
         if economy.is_quiet() {return String::new();}
         let col=self.mention(Word::Col);
-        let mut out=format!("<section id=\"{anchor}\" class=\"economy\"><p class=\"label\">The world at work</p><h2>The economy at a glance</h2><p class=\"note\">The world began with {} {col} in its purses. {} more came in and {} went out for good; the living hold {}.</p><div class=\"econ-grid\">",
-            grouped(economy.began_with),grouped(economy.earned.total),grouped(economy.spent.total),grouped(economy.held));
+        let mut out=format!("<section id=\"{anchor}\" class=\"economy\"><p class=\"label\">The world at work</p><h2>The economy at a glance</h2><p class=\"note\">The world began with {} {col} in its purses. {} more came in and {} went out for good; purses hold {}, including {} in estates.</p><div class=\"econ-grid\">",
+            grouped(economy.began_with),grouped(economy.earned.total),grouped(economy.spent.total),grouped(economy.held),grouped(economy.estates_held));
         for tally in &economy.tallies {out.push_str(&bars(tally));}
         if economy.spent.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col went</h3><p class=\"field-by\">{} {col} paid to shops, inns, landlords and stations: none of it came back.</p>{}</article>",grouped(economy.spent.total),parts(&economy.spent,true)).expect("string write");}
         if economy.earned.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col came from</h3><p class=\"field-by\">{} {col} that entered the world after its first day.</p>{}</article>",grouped(economy.earned.total),parts(&economy.earned,false)).expect("string write");}

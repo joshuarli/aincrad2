@@ -247,12 +247,12 @@ fn explicit_use_consumes_a_stack_and_has_identical_validation_for_every_controll
     let mut c=fixture();c.items[1].heal=0;
     c.remedies.push(a2_content::RemedyDef {item:ItemKindId(1),kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None,describe:String::new()});
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),7).unwrap();
-    for raw in 0..2 {let id=PlayerId(raw);w.add_graded(id,ItemKindId(1),2,2).unwrap();w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1),grade:2,on:None}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].larder.pantry[0].qty,1);}
+    for raw in 0..2 {let id=PlayerId(raw);w.add_graded(id,ItemKindId(1),2,2, Some(crate::ledger::Source::Birth)).unwrap();w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1),grade:2,on:None}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].larder.pantry[0].qty,1);}
 }
 
 #[test]
 fn selling_unique_gear_selects_lowest_unequipped_item_and_keeps_equipment() {
-    let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let first=w.create_item(ItemKindId(0),PlayerId(0));let second=w.create_item(ItemKindId(0),PlayerId(0));
+    let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let first=w.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);let second=w.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);
     let equipped=w.players[0].weapon.unwrap();let result=w.apply(PlayerId(0),Turn {acts:vec![Act::Sell {vendor:VendorId(0),item:ItemKindId(0),qty:1}],action:Action::Wait {minutes:10}});
     assert_eq!(result.act_failures,Vec::new());assert_eq!(w.items[first.index()].owner,crate::ItemOwner::Destroyed);assert_eq!(w.items[second.index()].owner,crate::ItemOwner::Player(PlayerId(0)));assert_eq!(w.players[0].weapon,Some(equipped));assert_eq!(w.players[0].wallet,325);w.validate_invariants().unwrap();
     // The sale names the piece that went over the counter, and a purchase the piece that came back over it.
@@ -375,14 +375,14 @@ fn accepted_quest_requirements_remain_known_away_from_the_giver() {
 #[test]
 fn a_proposal_reveals_only_explicit_unique_goods_and_guide_fact_keys() {
     let mut c=fixture();let mut guide=c.items[0].clone();guide.id=ItemKindId(2);guide.name="Guide".into();guide.kind=ItemKind::Guide;c.items.push(guide);c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let guide=w.create_item(ItemKindId(2),PlayerId(0));let key=crate::FactKey {kind:FactKindId(0),a:1,b:0};w.items[guide.index()].author=Some(PlayerId(0));w.items[guide.index()].facts=vec![crate::Belief {key,value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:w.time,contested:false}];let private_weapon=w.create_item(ItemKindId(0),PlayerId(0));
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let guide=w.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);let key=crate::FactKey {kind:FactKindId(0),a:1,b:0};w.items[guide.index()].author=Some(PlayerId(0));w.items[guide.index()].facts=vec![crate::Belief {key,value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:w.time,contested:false}];let private_weapon=w.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);
     w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item:guide}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();
     let view=w.observe(PlayerId(1));assert_eq!(view.commitments[0].offered_items,vec![OfferedItem {item:guide,kind:ItemKindId(2),plus:0,durability:100,facts:vec![key.into()],author:Some(PlayerId(0))}]);assert!(!view.commitments[0].offered_items.iter().any(|item|item.item==private_weapon));assert!(!view.beliefs.iter().any(|belief|belief.fact==key.into()));assert_eq!(w.items[guide.index()].owner,crate::ItemOwner::Player(PlayerId(0)));
 }
 
 #[test]
 fn completed_proposals_do_not_reveal_later_changes_to_transferred_items() {
-    let mut c=fixture();for name in ["commitment-kept","fair-trade"]{c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}c.population.count=3;c.names.push("Three".into());let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let item=w.create_item(ItemKindId(0),PlayerId(0));
+    let mut c=fixture();for name in ["commitment-kept","fair-trade"]{c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}c.population.count=3;c.names.push("Three".into());let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let item=w.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);
     w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();w.reply(PlayerId(1),MessageId(0),true).unwrap();w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert_eq!(w.commitments[0].phase,crate::CPhase::Closed);assert_eq!(w.items[item.index()].owner,crate::ItemOwner::Player(PlayerId(1)));
     w.transfer_item(item,crate::ItemOwner::Player(PlayerId(2)));w.players[2].body.location=LocationId(1);w.items[item.index()].plus=5;w.items[item.index()].durability=7;
     let view=w.observe(PlayerId(0));assert!(view.commitments[0].offered_items.is_empty());assert!(!view.me.inventory.iter().any(|owned|owned.item==Some(item)));
