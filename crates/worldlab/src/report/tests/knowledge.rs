@@ -1,0 +1,102 @@
+//! What people knew: how a fact travelled, what a person knew and got wrong, and the board.
+use super::*;
+use a2_analysis::knowledge;
+
+fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
+/// A person's block of what they knew, where their sheet has one.
+fn knew(sheet:&str)->Option<&str> {sheet.split("<h3>What they knew</h3>").nth(1).map(|rest|rest.split("</dl>").next().unwrap())}
+
+#[test]
+fn every_fact_of_note_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_it() {
+    let (saved,html)=climb();
+    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+        let (guide,story)=tab_panels(html,tab);
+        let travels=knowledge::travels(world,&saved.content);
+        assert!(travels.iter().any(|travel|travel.tracked)&&travels.iter().any(|travel|!travel.tracked),"{tab}: facts were learned and creatures fought");
+        let anchor=if tab=="floor-2" {"knowledge".to_owned()} else {format!("{tab}/knowledge")};
+        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">What the world knew</a></li>")));
+        let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
+        // The page lists the tracked facts the most people came to hold, most first.
+        let mut tracked:Vec<&knowledge::Travel>=travels.iter().filter(|travel|travel.tracked).collect();
+        tracked.sort_by_key(|travel|(std::cmp::Reverse(travel.hearings.len()),travel.key));
+        let listed=section.split("<h3>Facts that travelled</h3>").nth(1).unwrap().split("</ul>").next().unwrap();
+        assert_eq!(opened(listed),tracked.iter().take(12).map(|travel|Ref::Fact(travel.key).key()).collect::<Vec<_>>());
+        let people=world.players.len();
+        for travel in &travels {
+            let key=Ref::Fact(travel.key).key();
+            // A fact not listed is still reached from the sheet of whoever holds it.
+            let Some(sheet)=templates(html).into_iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(_,_,body)|body).next() else {
+                assert!(!opened(listed).contains(&key.as_str()));continue;
+            };
+            let heard=travel.hearings.len();
+            if travel.tracked {assert!(unlinked(sheet).contains(&format!("{heard} of {people} people came to hold it and {} never heard; {} hold it ",people-heard,travel.holders)),"{}",unlinked(sheet));}
+            else {assert!(unlinked(sheet).contains(&format!(": {heard} of {people} people hold it "))&&sheet.contains("The pack does not record each hearing of this kind of fact"));}
+            // The drawing: a dot for each of the first hearings, each opening who it was, a line from whoever told them.
+            let drawing=sheet.split("<h3>How it travelled</h3>").nth(1).unwrap().split("</svg>").next().unwrap();
+            let drawn:Vec<&knowledge::Hearing>=travel.hearings.iter().take(36).collect();
+            let mut dots:Vec<&str>=opened(drawing);dots.sort();
+            let mut who:Vec<String>=drawn.iter().map(|hearing|Ref::Player(hearing.learner).key()).collect();who.sort();
+            assert_eq!(dots,who,"{tab}: {key} draws its first hearings");
+            let told=drawn.iter().enumerate().filter(|(index,hearing)|hearing.from.is_some_and(|from|drawn[..*index].iter().any(|earlier|earlier.learner==from))).count();
+            assert_eq!(drawing.matches("class=\"kn-edge\"").count(),told,"a line for each telling whose teller is drawn");
+            assert_eq!(drawing.matches(" data-root").count(),drawn.len()-told);
+            assert_eq!(sheet.contains("<dt>Sold</dt>"),!travel.sales.is_empty());
+            assert_eq!(sheet.contains("<h3>Who heard it wrong</h3>"),!travel.misheard.is_empty());
+        }
+        let found=tracked.iter().filter(|travel|html.contains(&format!("data-sheet=\"{}\"",Ref::Fact(travel.key).key()))).count();
+        assert!(found>=tracked.len().min(12));
+    }
+}
+
+#[test]
+fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they_passed_on() {
+    let (saved,html)=climb();
+    let entries=templates(html);
+    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+        let travels=knowledge::travels(world,&saved.content);
+        let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
+        let (mut told,mut mistaken)=(0,0);
+        for player in &world.players {
+            let sheet=entry_in(html,tab,&Ref::Player(player.id).key());
+            let held=knowledge::held(world,player.id);
+            let wrong=held.iter().filter(|belief|belief.wrong()==Some(true)).count();
+            let noted=travels.iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)&&travel.hearings.iter().any(|hearing|hearing.learner==player.id)).count();
+            let dealings=knowledge::dealings(world,&saved.content,&travels,player.id);
+            let Some(block)=knew(sheet) else {assert!(wrong==0&&noted==0&&dealings.sold.is_empty()&&dealings.told==0);continue;};
+            assert_eq!(block.contains(&format!("<dt>Knows of note ({noted})</dt>")),noted>0,"{tab}");
+            assert_eq!(block.contains(&format!(" ({wrong} of {})</dt>",held.len())),wrong>0,"{tab}: what is false is counted against all they hold");
+            assert_eq!(block.contains(&format!("<dt>Sold ({} for ",dealings.sold.len())),!dealings.sold.is_empty());
+            assert_eq!(block.contains("<dt>Told</dt>"),dealings.told>0);
+            assert_eq!(block.contains("<dt>First of anyone to know</dt>"),!dealings.first.is_empty());
+            for key in opened(block) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
+            told+=1;mistaken+=wrong;
+        }
+        assert!(told>world.players.len()/2&&mistaken>0,"{tab}: most people knew something of note and someone was wrong");
+    }
+}
+
+#[test]
+fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_was() {
+    use a2_base::Permille;
+    use a2_protocol::{Reason,ReasonRef};
+    use a2_sim::state::{FactKey,PropagationRecord,Source};
+    let mut saved=fixture();
+    // Nothing learned and nothing lost: a world with no record of knowledge has no section.
+    assert!(!render(&saved).contains("class=\"knowledge\""));
+    let danger=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap();
+    let field=saved.content.locations.iter().find(|place|!place.safe).unwrap().id;
+    let key=FactKey {kind:danger,a:u32::from(field.0),b:0};
+    saved.world.propagation.push(PropagationRecord {time:SimTime(10),learner:PlayerId(0),key,value:2,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1});
+    let used=event(&mut saved,"wrong-belief-use",vec![PlayerId(0)],300);
+    saved.world.chronicle[used.index()].reasons=vec![Reason {reference:ReasonRef::Belief(key.into()),weight:2}];saved.world.chronicle[used.index()].value=5;
+    let harm=event(&mut saved,"misinformation-harm",vec![PlayerId(0)],300);
+    saved.world.chronicle[harm.index()].reasons=vec![Reason {reference:ReasonRef::Event(used),weight:1}];saved.world.chronicle[harm.index()].value=37;
+    let html=render(&saved);
+    let section=html.split("<section id=\"knowledge\" class=\"knowledge\">").nth(1).unwrap().split("</section>").next().unwrap();
+    let card=unlinked(section.split("<h3>The costliest falsehood</h3>").nth(1).unwrap().split("</article>").next().unwrap());
+    let (victim,teller,place)=(escape(history::player_name(&saved.world,&saved.content,PlayerId(0))),escape(history::player_name(&saved.world,&saved.content,PlayerId(1))),escape(&proper_name(&saved.content.locations[field.index()].name)));
+    assert!(card.contains(&format!("{victim} acted on zone danger ({place}) as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
+    // The fact's own sheet tells the cost too, and who had it from whom.
+    let sheet=sheet_in(&html,&Ref::Fact(key).key());
+    assert!(sheet.contains("<h3>What acting on it cost</h3>")&&unlinked(sheet).contains(&format!("first held by {victim} on day 0, from {teller}.")),"{}",unlinked(sheet));
+}

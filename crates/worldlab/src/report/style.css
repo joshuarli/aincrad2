@@ -989,6 +989,22 @@ main > section > p + p { margin-top: var(--space-4); }
 .modal[data-kind="death"] .story .day { color: var(--text-muted); }
 .modal[data-kind="death"] .story li::before { border-color: var(--text-muted); }
 
+/* ── What people knew ────────────────────────────────────────────────────── */
+/* A fact's travel is a tree across the days: a dot where each first held it, a line
+   from whoever told them. Its own eyes are a filled dot; a telling is a ring. */
+.ref[data-kind="fact"] { --ref: var(--k-lore); }
+.modal[data-kind="fact"] .modal-head { box-shadow: inset 0 -2px 0 var(--k-lore); }
+.kn-edge { fill: none; stroke: var(--line-strong); stroke-width: 1.25; stroke-linejoin: round; }
+.kn-edge[data-sold] { stroke: var(--k-lore); stroke-dasharray: 4 2; }
+.kn-node circle { fill: var(--tl-surface); stroke: var(--k-lore); stroke-width: 1.75; }
+.kn-node[data-root] circle { fill: var(--k-lore); stroke: var(--tl-surface); }
+.kn-node[data-wrong] circle { stroke: var(--bad); }
+/* A name keeps a margin of the surface round it, so a line that passes under it does not strike it through. */
+.kn-node text { fill: var(--text); font-size: 10px; paint-order: stroke; stroke: var(--tl-surface); stroke-width: 3px; stroke-linejoin: round; }
+.tl-mark.kn-node:hover > text, .tl-mark.kn-node:focus-visible > text { text-decoration: underline; stroke: var(--tl-surface); }
+.knowledge .field-person { margin-top: var(--space-2); }
+.knowledge .worklist li { grid-template-columns: 4rem minmax(0, 1fr); }
+
 /* ── Small screens ───────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
     body { font-size: 1.0625rem; }

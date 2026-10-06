@@ -608,7 +608,7 @@ fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
 `m` (creature), `k` (kind of item), `g` (a piece of gear), `s` (a followed count of
 food, drink, remedies or fish), `w` (a notable work, by the chronicle event it is
 told at), `c` (a hunting company), `h` (a household), `r` (a raid's company), `y` (the why of a
-chronicle event) and `d` (a death, by the player). An address may
+chronicle event), `d` (a death, by the player) and `f` (a fact of note). An address may
 name a tab before the key (see below); without one it means the last tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
@@ -980,6 +980,51 @@ not checked against the world of that minute; and the equipment someone died in
 passes to whoever takes it up, so a death sheet tells what remedies were still on
 them and not what they wore, which the kept fight's sheet has when there is one.
 
+### What people knew
+
+`a2_analysis::knowledge` reads what the run kept of who learned what
+(`report/knowledge.rs` words and draws it). A person's beliefs are read through
+`knowledge::held` and nowhere else in the page; a fact is said the same way
+everywhere (`report/facts.rs`): its kind as a term and what it is about in
+brackets, `zone danger (West Field)`, and a value by its type (`level 5`, `so`, a
+place).
+
+A **fact of note** has a sheet (`f`, then the fact kind's id, `x` and each of its
+two arguments). Every fact the pack tracks that anyone ever learned has one, read
+from the propagation record: a hidden place, a hidden water, a chest not yet
+opened, a boss's pattern, that a boss has fallen, a raid's meeting. So does every
+fact of two kinds the pack does not track, where a key falls and how a creature
+fights, read from who holds it at the tab's moment (a belief keeps when and from
+whom it came), which says so and cannot tell whoever has since lost it. The sheet
+opens on who first held it, when and how, how many of everyone came to hold it,
+how many never heard and how many hold it now; then how often it was told and
+taken in, and every sale with seller, buyer, day and price. **How it travelled**
+is a tree on the scale of the run's days: a row for each of the first thirty-six
+people to hold it, a dot on the day they first did, and a line down and across
+from whoever told them, dashed where the telling was a sale. A filled dot came by
+it with their own eyes; a dot ringed in red was later seen by its holder to be
+otherwise. Each dot opens its person, and its tooltip says the day, from whom and
+for how much. **Who heard it wrong** lists whoever was told one thing and then
+saw another for themselves, with both values and days; **what acting on it cost**
+lists each harm the world attributed to acting on it when it was not so
+(`misinformation-harm` and the `wrong-belief-use` it cites): who, what they took
+it for against what it was, the strength lost, whether they died of it, and
+whose word it was.
+
+A person's sheet has a block of **what they knew**: the facts of note they hold in
+the order they came to them (day and from whom, six told and the rest counted);
+what they hold that is not so at the tab's moment, the surest first, each with
+what is so and whose word it was, counted against everything they hold; what they
+sold, to whom and for how much; how many tellings of tracked facts name them as
+the teller; and the tracked facts they were the first of anyone to hold.
+
+After the groups a tab has the world's knowledge under `#knowledge`: the
+best-kept secret (of the tracked facts the pack calls secret, the most days of
+people not knowing it since it was found), the most-sold fact, the costliest
+falsehood (or that nobody is recorded hurt by one), whose word was most often
+found false, and who was most often first to know; then the twelve tracked facts
+the most people came to hold and the twelve untracked ones the most hold now.
+
 ### Words before numbers
 
 A number is shown only where the reader could act on it: col, a count, a level, a
@@ -1131,7 +1176,7 @@ embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
 `codex.rs`, `fight.rs`, `board.rs` (the best in each field), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
 and living blocks of a person's sheet), `economy.rs`, `timeline.rs` (the run's timeline and a life's), `ties.rs` (the people who mattered and the groups),
-`why.rs` (whys and deaths) and `facts.rs` (a fact in words). The page follows the reader's color scheme and reduced-motion
+`why.rs` (whys and deaths), `knowledge.rs` (how facts travelled and what people knew) and `facts.rs` (a fact in words). The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.
 

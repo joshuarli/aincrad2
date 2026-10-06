@@ -37,7 +37,9 @@ pub(super) enum Ref {Player(PlayerId),Location(LocationId),Boss(BossId),Monster(
     /// Why an event happened: what its first actor was choosing between and acting on.
     Why(EventId),
     /// One death, and the chain that led to it.
-    Death(PlayerId)}
+    Death(PlayerId),
+    /// A fact of note, and how it went from hand to hand.
+    Fact(a2_sim::state::FactKey)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -59,6 +61,7 @@ impl Ref {
             Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),
             Self::Company(id)=>format!("c{}",id.0),Self::Household(id)=>format!("h{}",id.0),Self::Raid(id)=>format!("r{}",id.0),
             Self::Why(id)=>format!("y{}",id.0),Self::Death(id)=>format!("d{}",id.0),
+            Self::Fact(key)=>format!("f{}x{}x{}",key.kind.0,key.a,key.b),
         }
     }
 }
@@ -174,6 +177,8 @@ pub(super) struct Ctx<'a> {
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
     /// What was made, sold, earned and spent, added up the first time it is asked for.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
+    /// How every fact of note travelled, read the first time one is asked for.
+    pub(super) travels:OnceCell<Vec<a2_analysis::knowledge::Travel>>,
     /// The decisions kept beside the run, by whose they were.
     pub(super) decisions:a2_analysis::why::Decisions,
     /// What passed between every two people, and the groups they formed, gathered the first time either is asked for.
@@ -183,7 +188,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new()}
+        Self {saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -230,7 +235,7 @@ impl<'a> Ctx<'a> {
                 format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
             },
             Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
-            Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
+            Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             // A why is a small word after what it explains; a death reads as a link in its sentence.
             Ref::Why(_)=>format!("<a class=\"why\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"why\">{label}</a>"),
@@ -273,6 +278,7 @@ impl<'a> Ctx<'a> {
             Ref::Lot(id)=>self.lot_label(id),
             Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>self.group_label(target),
             Ref::Why(_)|Ref::Death(_)=>self.why_label(target),
+            Ref::Fact(key)=>self.fact_name(key),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
@@ -362,6 +368,7 @@ impl<'a> Ctx<'a> {
             Ref::Raid(id)=>self.raid_sheet(id),
             Ref::Why(id)=>self.why_sheet(id),
             Ref::Death(id)=>self.death_sheet(id),
+            Ref::Fact(key)=>self.fact_sheet(key),
         }
     }
 
@@ -480,7 +487,7 @@ impl<'a> Ctx<'a> {
             if !tended.is_empty() {held_facts=held_facts.add(self.mention_as(Word::Dressing,"Medicine"),tended.join(" · "));}
         }
         let mut held=BTreeMap::<a2_base::ids::FactKindId,usize>::new();
-        for belief in &player.beliefs {*held.entry(belief.key.kind).or_default()+=1;}
+        for belief in a2_analysis::knowledge::held(&saved.world,id) {*held.entry(belief.key.kind).or_default()+=1;}
         if !held.is_empty() {
             held_facts=held_facts.add(self.mention_as(Word::Belief,"Beliefs"),held.into_iter().map(|(kind,count)|format!("{} ×{count}",self.mention(Term::Fact(kind)))).collect::<Vec<_>>().join(" · "));
         }
@@ -500,6 +507,7 @@ impl<'a> Ctx<'a> {
         let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Who they are</h3>{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"),who.html("wide"));
         body.push_str(&self.livelihood(id));
         body.push_str(&self.ties_of(id));
+        body.push_str(&self.knowledge_of(id));
         let life=self.biographies.lines(id);
         write!(body,"<h3>Lifeline</h3>{}",self.lifeline(id,life)).expect("string write");
         if !life.is_empty() {
@@ -617,7 +625,7 @@ impl<'a> Ctx<'a> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death"}
+    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

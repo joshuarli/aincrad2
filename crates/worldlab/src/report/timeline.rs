@@ -18,7 +18,7 @@ use super::{escape,grouped};
 /// A plot's width in its own units: the page scales the world's to the reading column and
 /// a life's to its sheet.
 const WORLD_WIDTH:i64=580;
-const LIFE_WIDTH:i64=470;
+pub(super) const LIFE_WIDTH:i64=470;
 /// How long a stretch of a life one column of its place band stands for.
 const BAND_MINUTES:u32=MINUTES_PER_DAY/2;
 /// How many days of nothing a lifeline says in words as well as shows: a week.
@@ -61,7 +61,7 @@ impl Scale {
 
 /// One row of a timeline: what it is, a figure under the name, and its drawing. `said`
 /// is the drawing in words: its name for a reader who cannot see it.
-fn lane(class:&str,name:&str,figure:&str,scale:&Scale,height:i64,said:&str,body:&str)->String {
+pub(super) fn lane(class:&str,name:&str,figure:&str,scale:&Scale,height:i64,said:&str,body:&str)->String {
     format!("<div class=\"tl-lane{class}\"><span class=\"tl-name\">{name}<small>{figure}</small></span><svg class=\"tl-plot\" viewBox=\"0 0 {} {height}\" role=\"img\" aria-label=\"{}\">{body}</svg></div>",scale.width,escape(said))
 }
 /// A lane that is one drawing with nothing in it to open: its words are its title, which
@@ -71,7 +71,7 @@ fn plain_lane(class:&str,name:&str,figure:&str,scale:&Scale,height:i64,said:&str
 }
 
 /// The days along the foot of a timeline: a rule, a tick at every few days and the day's number under it.
-fn axis(scale:&Scale,days:u32)->String {
+pub(super) fn axis(scale:&Scale,days:u32)->String {
     let step:u32=match days {0..=20=>2,21..=60=>5,61..=150=>10,_=>30};
     let mut ticks=String::new();let mut labels=String::new();
     // The last day is always said; a tick whose number would sit under it gives way.

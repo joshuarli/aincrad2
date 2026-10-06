@@ -9,6 +9,7 @@ use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 mod board;
 mod economy;
 mod livelihood;
+mod knowledge;
 mod things;
 mod ties;
 mod timeline;

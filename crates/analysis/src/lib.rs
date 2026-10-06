@@ -24,6 +24,7 @@ pub mod things;
 pub mod timeline;
 pub mod ties;
 pub mod why;
+pub mod knowledge;
 
 #[cfg(test)]
 pub(crate) mod test_run;

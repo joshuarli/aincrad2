@@ -7,44 +7,58 @@ use super::codex::Term;
 use super::sheets::{Ctx,Ref};
 use super::{escape,proper_name,readable};
 
+/// One argument or value of a fact as its type says to read it: something the page has a
+/// sheet for, or plain words.
+enum Part {Thing(Ref),Words(String)}
+
 impl Ctx<'_> {
-    /// One argument or value of a fact as its type says to read it: a link where the page
-    /// has a sheet for the thing, its name where it has none, and the figure otherwise.
-    fn fact_part(&self,of:FactType,raw:i64)->Option<String> {
+    fn fact_part(&self,of:FactType,raw:i64)->Option<Part> {
         let content=&self.saved.content;
         let index=usize::try_from(raw).ok();
         let id=u16::try_from(raw).ok();
+        let within=|len:usize|id.filter(|id|usize::from(*id)<len);
         Some(match of {
-            FactType::Location=>self.mention(Ref::Location(LocationId(id.filter(|id|usize::from(*id)<content.locations.len())?))),
-            FactType::Boss=>self.mention(Ref::Boss(BossId(id.filter(|id|usize::from(*id)<content.bosses.len())?))),
-            FactType::Monster=>self.mention(Ref::Monster(MonsterId(id.filter(|id|usize::from(*id)<content.monsters.len())?))),
-            FactType::Item=>self.mention(Ref::Kind(ItemKindId(id.filter(|id|usize::from(*id)<content.items.len())?))),
-            FactType::Player=>self.mention(Ref::Player(PlayerId(u32::try_from(raw).ok().filter(|id|(*id as usize)<self.saved.world.players.len())?))),
-            FactType::Skill=>self.mention(Term::Skill(SkillId(id.filter(|id|usize::from(*id)<content.skills.len())?))),
-            FactType::Occupation=>self.mention(Term::Career(CareerId(id.filter(|id|usize::from(*id)<content.careers.len())?))),
-            FactType::Pattern=>self.mention(Term::Pattern(PatternId(id.filter(|id|usize::from(*id)<content.patterns.len())?))),
-            FactType::Water=>escape(&proper_name(&content.waters.get(index?)?.name)),
-            FactType::Chest=>escape(&proper_name(&content.chests.get(index?)?.name)),
-            FactType::Dwelling=>escape(&proper_name(&content.dwellings.get(index?)?.name)),
-            FactType::Quest=>escape(&readable(&content.quests.get(index?)?.name)),
-            FactType::Phase=>format!("phase {raw}"),
-            FactType::Bool=>if raw!=0 {"so".into()} else {"not so".into()},
-            FactType::Level=>format!("level {raw}"),
-            FactType::Minutes=>format!("{raw} minutes"),
-            FactType::Col=>format!("{raw} col"),
-            FactType::Time=>format!("day {}",a2_base::SimTime(u32::try_from(raw).ok()?).day()),
-            _=>raw.to_string(),
+            FactType::Location=>Part::Thing(Ref::Location(LocationId(within(content.locations.len())?))),
+            FactType::Boss=>Part::Thing(Ref::Boss(BossId(within(content.bosses.len())?))),
+            FactType::Monster=>Part::Thing(Ref::Monster(MonsterId(within(content.monsters.len())?))),
+            FactType::Item=>Part::Thing(Ref::Kind(ItemKindId(within(content.items.len())?))),
+            FactType::Player=>Part::Thing(Ref::Player(PlayerId(u32::try_from(raw).ok().filter(|id|(*id as usize)<self.saved.world.players.len())?))),
+            FactType::Skill=>Part::Thing(Ref::Term(Term::Skill(SkillId(within(content.skills.len())?)))),
+            FactType::Occupation=>Part::Thing(Ref::Term(Term::Career(CareerId(within(content.careers.len())?)))),
+            FactType::Pattern=>Part::Thing(Ref::Term(Term::Pattern(PatternId(within(content.patterns.len())?)))),
+            FactType::Water=>Part::Words(proper_name(&content.waters.get(index?)?.name)),
+            FactType::Chest=>Part::Words(proper_name(&content.chests.get(index?)?.name)),
+            FactType::Dwelling=>Part::Words(proper_name(&content.dwellings.get(index?)?.name)),
+            FactType::Quest=>Part::Words(readable(&content.quests.get(index?)?.name)),
+            FactType::Phase=>Part::Words(format!("phase {raw}")),
+            FactType::Bool=>Part::Words(if raw!=0 {"so".into()} else {"not so".into()}),
+            FactType::Level=>Part::Words(format!("level {raw}")),
+            FactType::Minutes=>Part::Words(format!("{raw} minutes")),
+            FactType::Col=>Part::Words(format!("{raw} col")),
+            FactType::Time=>Part::Words(format!("day {}",a2_base::SimTime(u32::try_from(raw).ok()?).day())),
+            _=>Part::Words(raw.to_string()),
         })
     }
-    /// What a fact is of: its kind, as a term, and whatever it is about ("zone danger of West Field").
-    pub(super) fn fact_said(&self,key:FactKey)->String {
+    fn linked(&self,part:Part)->String {match part {Part::Thing(thing)=>self.mention(thing),Part::Words(words)=>escape(&words)}}
+    fn plain(&self,part:Part)->String {match part {Part::Thing(thing)=>self.label(thing),Part::Words(words)=>words}}
+    fn fact_about(&self,key:FactKey)->Vec<Part> {
         let def=&self.saved.content.facts[key.kind.index()];
-        let about:Vec<String>=def.args.iter().zip([key.a,key.b]).filter_map(|(of,raw)|self.fact_part(*of,i64::from(raw))).collect();
+        def.args.iter().zip([key.a,key.b]).filter_map(|(of,raw)|self.fact_part(*of,i64::from(raw))).collect()
+    }
+    /// What a fact is of: its kind, as a term, and whatever it is about ("zone danger (West Field)").
+    pub(super) fn fact_said(&self,key:FactKey)->String {
+        let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.linked(part)).collect();
         let kind=self.mention(Term::Fact(key.kind));
-        if about.is_empty() {kind} else {format!("{kind} of {}",about.join(", "))}
+        if about.is_empty() {kind} else {format!("{kind} ({})",about.join(", "))}
+    }
+    /// The same as plain words, for a title or a link's own name.
+    pub(super) fn fact_name(&self,key:FactKey)->String {
+        let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.plain(part)).collect();
+        let kind=self.term_label(Term::Fact(key.kind));
+        if about.is_empty() {kind} else {format!("{kind} ({})",about.join(", "))}
     }
     /// What one value of a fact says ("level 5", "so", a place).
     pub(super) fn fact_value(&self,key:FactKey,value:i32)->String {
-        self.fact_part(self.saved.content.facts[key.kind.index()].value,i64::from(value)).unwrap_or_else(||value.to_string())
+        match self.fact_part(self.saved.content.facts[key.kind.index()].value,i64::from(value)) {Some(part)=>self.linked(part),None=>value.to_string()}
     }
 }
