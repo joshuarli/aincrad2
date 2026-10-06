@@ -25,7 +25,7 @@ use std::sync::Arc;
 #[allow(clippy::disallowed_types)]
 use std::time::Instant;
 
-use a2_analysis::{biography::BiographyIndex,history::{self, ChronicleFilter}, metrics::{self, Metrics}, statistics, stories, trait_value};
+use a2_analysis::{biography::BiographyIndex,floors,history::{self, ChronicleFilter}, metrics::{self, Metrics}, statistics, stories, trait_value};
 use a2_base::ids::{EventId, ItemId, PlayerId};
 use a2_base::SimTime;
 use a2_content::Content;
@@ -440,9 +440,33 @@ fn audit_memory(path:&Path)->Result<()> {
     fs::write(path.join("memory-audit.json"),serde_json::to_vec_pretty(&report)?)?;
     print_json(&report)
 }
+/// Stores the world at each completed floor's fall and lists the floors for the run's
+/// metadata. The state kept is the end of the minute the boss fell in, not the end of that
+/// day: it is reached by replaying from the last day boundary stored before it (or the
+/// run's first state, when days were not stored) with the turns logged up to that minute,
+/// so it is exactly what the run passed through. A floor already stored is read back.
+fn store_floors(root:&Path,world:&World)->Result<Vec<storage::FloorMeta>> {
+    let content=&world.content;let mut listed=Vec::new();
+    for clear in floors::clears(world,content) {
+        // Until the run moves past that minute or ends in it, an external player may still act in it.
+        if world.time==clear.time&&world.ended.is_none() {break;}
+        let path=storage::floor_path(root,clear.floor);
+        let restore=|path:&Path|->Result<World> {World::restore(content,&world.battle,&fs::read(path)?).map_err(Into::into)};
+        if path.exists() {listed.push(storage::floor_meta(&clear,&restore(&path)?));continue;}
+        let boundary=root.join(format!("snapshots/d{:03}.bin",clear.time.0/a2_base::time::MINUTES_PER_DAY));
+        let mut at=restore(&if boundary.exists() {boundary} else {root.join("snapshots/d000.bin")})?;
+        if at.time>clear.time {return Err(format!("no stored state precedes the fall of floor {}'s boss at minute {}",clear.floor,clear.time.0).into());}
+        feed_inputs(&mut at,&world.input_log,clear.time)?;at.run_until(clear.time);
+        if at.time!=clear.time||floors::clears(&at,content).last()!=Some(&clear) {
+            return Err(format!("replaying to minute {} does not arrive at the fall of floor {}'s boss",clear.time.0,clear.floor).into());
+        }
+        listed.push(storage::write_floor(root,&clear,&at)?);
+    }
+    Ok(listed)
+}
 fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,peak:u64)->Result<()> {
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
-        end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed};
+        end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed,floors:store_floors(root,world)?};
     storage::write_binary(&root.join("chronicle.bin"),&world.chronicle)?;
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
@@ -472,16 +496,23 @@ fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> 
     };
     #[cfg(feature="memory-audit")]
     a2_sim::memory::capture(&world);
+    feed_inputs(&mut world,&saved.inputs,until)?;
+    if world.hash()!=saved.world.hash() || until!=saved.world.time {advance_replay_boundary(&mut world,saved,until,nearest.is_none());}
+    if until==saved.world.time && saved.world.ended==Some(a2_sim::state::EndReason::Stalled) {world.finish_stalled();}
+    Ok(world)
+}
+/// Gives each logged external turn made by `until`, and not yet in `world`'s own log, to
+/// the decision it was made for. The world is left waiting on the first decision the log
+/// does not answer, or wherever the last answered one left it.
+fn feed_inputs(world:&mut World,inputs:&[storage::Input],until:SimTime)->Result<()> {
     let already=world.input_log.len();
-    for (index,input) in saved.inputs.iter().enumerate().skip(already).filter(|(_,input)|input.time<=until) {
+    for (index,input) in inputs.iter().enumerate().skip(already).filter(|(_,input)|input.time<=until) {
         world.run_until(until);
         let pending=world.pending_decision().ok_or_else(||format!("input {index} has no pending decision"))?;
         if world.time!=input.time||pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt {return Err(format!("input {index} does not match pending time, player, sequence and attempt").into());}
         let _=world.submit_external(input.player,input.turn.clone());
     }
-    if world.hash()!=saved.world.hash() || until!=saved.world.time {advance_replay_boundary(&mut world,saved,until,nearest.is_none());}
-    if until==saved.world.time && saved.world.ended==Some(a2_sim::state::EndReason::Stalled) {world.finish_stalled();}
-    Ok(world)
+    Ok(())
 }
 // Controller sessions stop immediately when the last external player dies;
 // bounded clock progression can consume queued survivor decisions at that minute.
@@ -506,6 +537,10 @@ fn print_bio(saved:&SavedRun,player:PlayerId,why:bool,biographies:&BiographyInde
 }
 fn print_summary(saved:&SavedRun)->Result<()> {
     println!("Seed {}: {} at day {}; hash {}",saved.meta.seed,saved.meta.end_reason,saved.world.time.day(),saved.meta.final_hash);
+    // Each floor that fell and when, then the floor the run was on when it stopped.
+    let cleared=floors::clears(&saved.world,&saved.content);
+    for clear in &cleared {println!("Floor {}: {} fell on day {} (minute {})",clear.floor,saved.content.bosses[clear.boss.index()].name,clear.time.day(),clear.time.0);}
+    if let Some(floor)=floors::frontier(&saved.content,&cleared) {println!("Floor {}: not cleared",floor.number);}
     print_json(&metrics::measure(&saved.world,&saved.content))?;
     for (label,kind) in [("top_smiths","upgrade"),("top_brokers","fact-sold")] {
         let mut counts:BTreeMap<PlayerId,u32>=BTreeMap::new();
@@ -617,7 +652,15 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
         .chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter()).copied().collect();
     let counts:BTreeMap<String,usize>=stories::EMERGENCE_PATTERNS.iter().chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter())
         .map(|name|((*name).into(),rows.iter().filter(|r|r.patterns.iter().any(|p|p==name)).count())).collect();
+    // The clear the emergence gate counts is the first built floor's, which is what
+    // `clear_day` measures. The floors above it are counted beside it and gate nothing.
     let clears:Vec<_>=rows.iter().filter_map(|r|r.metrics.values.get("clear_day").copied()).collect();
+    let mut clears_by_floor=BTreeMap::<u32,usize>::new();
+    for row in rows {
+        for name in row.metrics.values.keys().chain(&row.metrics.unavailable) {
+            if let Some(floor)=name.strip_prefix("clear_day.floor").and_then(|number|number.parse::<u32>().ok()) {*clears_by_floor.entry(floor).or_default()+=usize::from(row.metrics.values.contains_key(name));}
+        }
+    }
     let variation=clears.iter().max().zip(clears.iter().min()).map(|(max,min)|max-min);
     let seeds_without_clear_metric:Vec<_>=rows.iter().filter(|r|!r.metrics.values.contains_key("clear_day")).map(|r|r.seed).collect();
     let required_occurrences=rows.len().checked_mul(14).ok_or("batch is too large for emergence threshold calculation")?.div_ceil(20);
@@ -628,7 +671,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let emergence=serde_json::json!({"status":emergence_status,"seeds":rows.len(),"counts":counts,"diagnostic_patterns":diagnostic_patterns,
         "required_patterns":stories::MVP_REQUIRED_PATTERNS,"required_occurrences":required_occurrences,
         "required_pattern_status":if !full_acceptance {"diagnostic"} else if required_pattern_pass {"pass"} else {"fail"},
-        "clear_count":clears.len(),"required_clear_count":required_occurrences,
+        "clear_count":clears.len(),"required_clear_count":required_occurrences,"clears_by_floor":clears_by_floor,
         "clear_count_status":if !full_acceptance {"diagnostic"} else if clear_count_pass {"pass"} else {"fail"},
         "seeds_without_clear_metric":seeds_without_clear_metric,
         "first_clear_day_range":variation,"first_clear_variation_status":"diagnostic",
@@ -879,7 +922,7 @@ mod tests {
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
-        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),world:world.clone()};
+        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -1032,6 +1075,88 @@ mod tests {
             world.finish_stalled();world.validate_invariants().unwrap();
             assert!(world.commitments.iter().flat_map(|commitment|&commitment.obligations).all(|obligation|obligation.status!=OStatus::Pending));
         }
+    }
+    /// Runs `world` on as `run` does once a run directory holds its first state: a snapshot
+    /// at each day boundary until it ends or the cap, then the final save.
+    fn run_days(root:&Path,world:&mut World,day_cap:u32) {
+        for day in 1..=day_cap {
+            world.run_until(SimTime(day*1440));storage::write_snapshot(&root.join(format!("snapshots/d{day:03}.bin")),world).unwrap();
+            if world.ended.is_some() {break;}
+        }
+        world.finish_stalled();
+        let content=Arc::clone(&world.content);save_final(root,&content,world,day_cap,0,state_bytes(world)).unwrap();
+    }
+    #[test]
+    fn a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded() {
+        use a2_protocol::{Action,Turn};
+        let mut content=test_support::content().clone();content.population.count=6;
+        let rules=battle_rules();let boss=content.floors[0].boss.unwrap();
+        // One seasoned fighter walks in on a lord with a sliver of strength left; some seed's fight is a win.
+        let poised=|seed:u64|{
+            let mut world=World::new(&content,&rules.pack,seed);
+            let lair=content.bosses[boss.index()].location;
+            let fighter=&mut world.players[0];fighter.body.location=lair;fighter.visited.push(lair);fighter.body.level=12;fighter.body.hp_max=680;fighter.body.hp=680;
+            world.bosses[boss.index()].hp=1;
+            assert!(world.apply(PlayerId(0),Turn {acts:vec![],action:Action::FightBoss}).action_failure.is_none());world
+        };
+        let (start,ends)=(0..50).find_map(|seed|{let start=poised(seed);let mut trial=start.clone();trial.run_until(SimTime(1440));matches!(trial.ended,Some(a2_sim::state::EndReason::FloorCleared {..})).then_some((start,trial.time))}).expect("some seed's attempt clears the floor");
+        assert!(ends.0>0&&ends.0<1440,"the boss falls inside the first day, at minute {}",ends.0);
+        let root=std::env::temp_dir().join(format!("a2-floor-snapshot-{}",std::process::id()));
+        storage::create(&root,&content,&rules.pack,&rules.text,&start).unwrap();
+        let mut world=start;run_days(&root,&mut world,3);
+        let saved=storage::load(&root).unwrap();
+        let cleared=saved.world.chronicle.iter().find(|event|saved.content.chronicle_kinds[event.kind.index()].name=="boss-cleared").expect("the clear is recorded");
+        assert_eq!(saved.meta.floors,vec![storage::FloorMeta {floor:1,boss:content.bosses[boss.index()].name.clone(),minute:cleared.time.0,day:cleared.time.day(),hash:saved.meta.final_hash.clone()}],"the run ended at the clear, so the floor's world is the final one");
+        assert_eq!(cleared.time,ends);
+        let [floor]=saved.floors.as_slice() else {panic!("one floor fell")};
+        assert_eq!((floor.floor,floor.boss,floor.time),(1,boss,ends));assert_eq!(floor.world.hash(),saved.world.hash());
+        assert_eq!(fs::read(storage::floor_path(&root,1)).unwrap(),fs::read(root.join("snapshots/final.bin")).unwrap());
+        // The run is replayable to that minute from the state before it.
+        assert_eq!(replay(&saved,Some(SimTime::ZERO),ends).unwrap().hash(),floor.world.hash());
+        require_reproduction(&saved,SimTime::ZERO,ends).unwrap();
+        // A stored floor that is not the state the metadata names is refused, and so is a missing one.
+        let path=storage::floor_path(&root,1);let stored=fs::read(&path).unwrap();
+        let mut other=floor.world.clone();other.players[1].stress+=1;storage::write_snapshot(&path,&other).unwrap();
+        assert!(storage::load(&root).err().expect("a changed floor snapshot is refused").to_string().contains("stored snapshot of floor 1 does not match run metadata"));
+        fs::copy(root.join("snapshots/d000.bin"),&path).unwrap();
+        assert!(storage::load(&root).is_err(),"the run's first state is not its first floor's fall");
+        fs::remove_file(&path).unwrap();assert!(storage::load(&root).is_err());
+        fs::write(&path,stored).unwrap();
+        let mut meta=saved.meta.clone();meta.floors.clear();fs::write(root.join("meta.json"),serde_json::to_vec_pretty(&meta).unwrap()).unwrap();
+        assert!(storage::load(&root).err().expect("a completed floor must be listed").to_string().contains("run lacks the snapshot of floor 1"));
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn a_run_that_goes_on_past_a_floors_fall_keeps_the_world_of_that_minute_and_replays_through_it() {
+        let mut content=test_support::content().clone();content.population.count=6;
+        let rules=battle_rules();let boss=content.floors[0].boss.unwrap();
+        // The simulation ends a run at its first clear, so the clear is written into the
+        // chronicle by hand at minute 500 and the run then goes on for two more days.
+        let mut world=World::new(&content,&rules.pack,5);world.run_until(SimTime(500));
+        let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
+        world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0)});
+        let root=std::env::temp_dir().join(format!("a2-floor-then-on-{}",std::process::id()));
+        storage::create(&root,&content,&rules.pack,&rules.text,&world).unwrap();
+        run_days(&root,&mut world,2);
+        let saved=storage::load(&root).unwrap();
+        assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));assert_eq!(saved.world.time,SimTime(2880));
+        let [floor]=saved.floors.as_slice() else {panic!("one floor fell")};
+        assert_eq!((floor.floor,floor.time,saved.meta.floors[0].minute,saved.meta.floors[0].day),(1,SimTime(500),500,SimTime(500).day()));
+        assert_eq!(saved.meta.floors[0].hash,a2_sim::world::hex(&floor.world.hash()));
+        // Neither the end of that day nor the end of the run: the world of that minute.
+        let day_end=World::restore(&saved.content,&saved.battle,&fs::read(root.join("snapshots/d001.bin")).unwrap()).unwrap();
+        assert_eq!(day_end.time,SimTime(1440));
+        assert!(floor.world.chronicle.len()<day_end.chronicle.len()&&day_end.chronicle.len()<saved.world.chronicle.len());
+        assert_ne!(floor.world.hash(),saved.world.hash());
+        // A later moment is replayed from the floor's snapshot, the nearest state before it, and arrives where the run did.
+        assert_eq!(storage::nearest_snapshot(&saved,SimTime(900)).unwrap().hash(),floor.world.hash());
+        assert_eq!(replay(&saved,Some(SimTime(900)),SimTime(1440)).unwrap().hash(),day_end.hash());
+        assert_eq!(replay(&saved,Some(SimTime(900)),saved.world.time).unwrap().hash(),saved.world.hash());
+        require_reproduction(&saved,SimTime(900),SimTime(1000)).unwrap();
+        // Saving again reads the stored floor back and does not replay it into something else.
+        let before=fs::read(storage::floor_path(&root,1)).unwrap();
+        assert_eq!(store_floors(&root,&saved.world).unwrap(),saved.meta.floors);assert_eq!(fs::read(storage::floor_path(&root,1)).unwrap(),before);
+        fs::remove_dir_all(root).unwrap();
     }
     #[test]fn seed_ranges_are_inclusive_and_invalid_ranges_fail(){assert_eq!(seeds("1..3").unwrap(),vec![1,2,3]);assert!(seeds("3..1").is_err());}
     #[test]fn paired_bootstrap_preserves_constant_effect(){assert_eq!(bootstrap(&[5,5,5,5],1),(5,5));assert_eq!(bootstrap(&[-3,-3],2),(-3,-3));}
