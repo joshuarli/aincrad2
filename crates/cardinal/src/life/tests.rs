@@ -251,3 +251,29 @@ fn the_rules_of_keeping_house_are_one_block_and_are_refused_when_it_says_too_lit
         assert!(error.contains(message),"{from}: {error}");
     }
 }
+
+#[test]
+fn pages_add_recipes_to_a_book_declared_elsewhere_and_are_refused_where_they_could_not() {
+    const PAGES:&str="recipe \"test-knife\" {\n    craft \"smithing\"\n    station \"forge\"\n    tier \"common\"\n    makes \"Tolbana Iron Knife\" qty=1\n    difficulty 80\n    minutes 60\n    fuel \"metal\" 8\n    part \"grip\" 1\n    in-book \"The Apprentice's Hammer\"\n}\npages \"The Apprentice's Hammer\" {\n    teaches \"test-knife\"\n}\n";
+    let fixture=Fixture::new();
+    let before=crate::compile(&fixture.dir).unwrap();
+    let hammer=|pack:&Content|{let item=pack.items.iter().find(|def|def.name=="The Apprentice's Hammer").unwrap().id;pack.books.iter().find(|def|def.item==item).unwrap().teaches.clone()};
+    std::fs::write(fixture.dir.join("floors/1/pages.kdl"),PAGES).unwrap();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    // The book teaches what it taught, in its own order, and then what the pages add.
+    let added=pack.recipes.iter().find(|def|def.name=="test-knife").unwrap().id;
+    assert_eq!(hammer(&pack).len(),hammer(&before).len()+1);
+    assert_eq!(hammer(&pack).last(),Some(&added));
+    for (from,to,message) in [
+        ("teaches \"test-knife\"\n","teaches \"test-knife\"\n    teaches \"test-knife\"\n","The Apprentice's Hammer already teaches test-knife"),
+        ("teaches \"test-knife\"","teaches \"test-spoon\"","unknown recipe test-spoon"),
+        ("pages \"The Apprentice's Hammer\"","pages \"Tolbana Iron Knife\"","pages are of a book declared in this pack"),
+        ("pages \"The Apprentice's Hammer\" {\n    teaches \"test-knife\"\n}\n","","it is in-book The Apprentice's Hammer, which is not a book that teaches it"),
+        ("    teaches \"test-knife\"\n","    teaches \"test-knife\"\n    price 5\n","unknown field price"),
+    ] {
+        assert!(PAGES.contains(from),"{from}");
+        std::fs::write(fixture.dir.join("floors/1/pages.kdl"),PAGES.replacen(from,to,1)).unwrap();
+        let error=crate::compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains(message),"{message}: {error}");
+    }
+}

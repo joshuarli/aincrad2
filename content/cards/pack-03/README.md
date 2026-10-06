@@ -171,6 +171,27 @@ Four allowances are new, each for one problem by its exact words:
   that weapon's own. It was measured against the dearest in the tree, which is right
   while the tree builds one floor.
 
+## What card pack 04 changed
+
+Card pack 04 rewrote the creatures, bosses and zones of floors 2 and 3 and made
+each labyrinth six levels (`content/cards/pack-04/README.md`). Nine values of
+`corrected/floor-02.json` and `corrected/floor-03.json` changed with it, so that
+these cards still name what the tree has:
+
+- The field boss of each floor is a boss again, so its key (`bullbous-horn`,
+  `regina-silk-heart`) comes by `boss-part` and is certain, as received, where the
+  correction under "The field boss's key" had made it a drop at 200. Bullbous's is
+  had when the horns are `broken`, as a floor lord's is. The queen's still asks for
+  her spinnerets `intact`, which no broken part yields: it is the 25th allowance.
+- Four chests of the two labyrinths stand on the levels pack 04's cards name
+  (`lapis-die-coffer`, `throneward-supply-box`, `mistwall-sewing-case`,
+  `frontier-mending-cache`); the rest stay on the first level, which has the id the
+  labyrinth's one zone had.
+
+On floors 2 and 3 the first two points under "What to know before building these
+floors" are answered by that pack: each has 66 beds, and the field boss's trophy
+has one way into the world. Both still stand for floors 4 to 10.
+
 ## What to know before building these floors
 
 - **Plain tailoring and carpentry are in books few will read.** The 65 recipes that

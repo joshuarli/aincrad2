@@ -659,7 +659,7 @@ pub(crate) mod tests {
         // leans on it, so the tree would not build with it gone. What somebody has taken
         // over by hand is theirs and exists, and so is what the other kind of pack brought.
         let whole = Inventory::of(&a2_cardinal::compile(&dir).unwrap(), &a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0);
-        let (have, engine) = authored(&dir, owns).unwrap();
+        let (have, _) = authored(&dir, owns).unwrap();
         assert!(whole.has(Kind::WeaponType, "horn") && !have.has(Kind::WeaponType, "horn"), "a weapon type an earlier import brought is the pack's own");
         assert!(have.has(Kind::WeaponType, "rapier") && have.has(Kind::WeaponType, "sword"), "a weapon type kept by hand exists");
         let has = |inventory: &Inventory, id: &str| inventory.goods.iter().any(|good| good.id == id);
@@ -669,7 +669,6 @@ pub(crate) mod tests {
         assert!(whole.shops.iter().any(|shop| shop.id == "tolbana-smith" && !shop.sells.is_empty()) && life.shops.iter().any(|shop| shop.id == "tolbana-smith" && shop.sells.is_empty()), "what an import put on a vendor's shelf is the import's");
         // The arsenal of the tree is one pack in two directories: the ten floors as they were
         // first written, and the first three as the frontier pack leaves them.
-        let _ = engine;
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01 and 04 are an arsenal pack") };
         assert_eq!((parts.len(), frontier.len()), (11, 8));
         let (_, kept) = into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));

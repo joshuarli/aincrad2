@@ -346,6 +346,9 @@ mod tests {
             let taught = world.recipes.iter().find(|def| def.name == recipe).unwrap_or_else(|| panic!("the recipe {recipe}")).id;
             assert!(world.books.iter().find(|def| def.item == item(book)).unwrap().teaches.contains(&taught), "{book} teaches {recipe}");
         }
+        // The scenarios the two floors are swept with are written against them, built or not.
+        let scenarios = a2_cardinal::battle::compile_scenarios(&root().join("tests/battle/floors"), &battle).unwrap_or_else(|error| panic!("the scenarios of floors 2 and 3 compile: {error:?}"));
+        assert_eq!(scenarios.scenarios.len(), 30, "thirteen creatures and two bosses a floor");
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 

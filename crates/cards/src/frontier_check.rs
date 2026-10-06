@@ -216,7 +216,7 @@ pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &
         climb(&check, *number, floor, &before, &bounds);
         shelf(&check, *number, floor, &before, &bounds);
         lodgings(&check, *number, floor, &bounds);
-        imported(&check, *number, floor, &before);
+        imported(&check, *number, floor);
     }
     near_copies(&check, parts);
     let (allowed, problems): (Vec<String>, Vec<String>) = check.problems.into_inner().into_iter().partition(|problem| ALLOWED.iter().any(|(known, _)| known == problem));
@@ -753,7 +753,7 @@ fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds) {
 
 /// What is already imported still finds what it names: a key its creature and the part
 /// of the body it is taken from, an ingredient the creature that leaves it.
-fn imported(check: &Check, number: u8, floor: &Floor, before: &Before) {
+fn imported(check: &Check, number: u8, floor: &Floor) {
     let part = format!("floor-{number:02}-bestiary");
     let named = |item: &a2_content::ItemKindDef| hyphenated(&item.name);
     let card_of = |id: &str| floor.monsters.iter().copied().find(|card| card.id == id).or_else(|| floor.bosses.iter().find(|card| card.id == id).map(|card| &card.creature));
@@ -779,7 +779,6 @@ fn imported(check: &Check, number: u8, floor: &Floor, before: &Before) {
         let creature = hyphenated(&check.world.monsters[monster.index()].name);
         if floor.bosses.iter().any(|known| known.id == creature) { problems.push(format!("{part} / boss {creature}: the ingredient {} is imported as a drop from it, and it is a boss now", named(&check.world.items[ingredient.item.index()]))); }
     }
-    let _ = before;
     check.problems.borrow_mut().extend(problems);
 }
 
