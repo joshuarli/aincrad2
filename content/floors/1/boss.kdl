@@ -21,6 +21,9 @@ world {
         recommended-power 1200
         xp 2000
         col 4800
+        // What it asks of a raid: the least level worth bringing and the fewest who go in.
+        raid-min-level 8
+        raid-min-size 3
         phase 1 below-hp=1000 pattern="Axe and Buckler" hp=1500
         phase 2 below-hp=500 pattern="Sentinels" hp=750
         phase 3 below-hp=250 pattern="Nodachi" hp=250

@@ -38,8 +38,10 @@ fn occupation(view: &AgentView<'_>, content: &Content, player: PlayerId, name: C
     fact(view, content, FactName::PlayerOccupation, player.0, 0).is_some_and(|belief| belief.value == i32::from(career.0))
 }
 
+/// The boss a person would raise or join a raid against: the one their climb stands
+/// before, once they hold that its room exists.
 fn known_boss(view: &AgentView<'_>, content: &Content) -> Option<BossId> {
-    content.bosses.iter().filter(|boss|!content.is_retired(boss.id)).find(|boss| fact(view, content, FactName::LocationExists, u32::from(boss.location.0), 0)
+    crate::agent::standing_boss(view, content).filter(|boss| fact(view, content, FactName::LocationExists, u32::from(boss.location.0), 0)
         .is_some_and(|belief| belief.value != 0)).map(|boss| boss.id)
 }
 
@@ -272,6 +274,8 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
     let to = cast.get(1).copied();
     if *kind == OfferKind::AnnounceRaid {
         let boss = known_boss(view, content)?;
+        // A raid musters in a safe place on its boss's floor: a call raised anywhere else is refused.
+        if !content.locations[view.me.location.index()].safe || content.runtime.floor_of(view.me.location) != content.runtime.floor_of(content.bosses[boss.index()].location) { return None; }
         if view.commitments.iter().any(|commitment| matches!(commitment.proposal, Proposal::RaidSignup { boss: existing } if existing == boss)
             && matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)) { return None; }
         let start = time.0.checked_add(u32::from(storylet.window_minutes)).expect("meeting time overflow");
@@ -488,7 +492,7 @@ mod tests {
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
-                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
+                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], barred: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
@@ -515,8 +519,7 @@ mod tests {
     #[test]
     fn raid_announcement_offers_yield_to_a_known_reachable_meeting() {
         let (mut content, mut view) = fixture();
-        content.tuning.raid_min_level = 8;
-        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
         content.storylets[0].offer = Some(OfferKind::AnnounceRaid);
         content.storylets[0].roles.clear();
         content.storylets[0].requires = vec!["can-recruit-raid".into()];
@@ -694,7 +697,7 @@ mod tests {
             definition.name = name.into();
             content.facts.push(definition);
         }
-        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in (4..=1200).step_by(17) {
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
@@ -740,7 +743,7 @@ mod tests {
         organizer.id = FactKindId(2);
         organizer.name = "raid-organizer".into();
         content.facts.push(organizer);
-        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=3).map(|id| PerceivedPlayer { player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in 4..=5 {
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0,

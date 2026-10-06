@@ -27,8 +27,8 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         Input::BelievedTrainingDangerMinusRiskTolerance => training_zone(view, content).map_or(1000, |location| risk(view, content, location)),
         Input::FrontierInformationGain => frontier(view, content).map_or(0, |location| information_gain(view, content, location)),
         Input::KnownZoneInformationGain => hunting_zone(view, content, false).map_or(0, |location| information_gain(view, content, location)),
-        Input::RaidLevelGap => i32::from(content.tuning.raid_min_level.saturating_sub(u16::from(view.me.level))),
-        Input::RaidLevelReady => if u16::from(view.me.level) >= content.tuning.raid_min_level { 1000 } else { 0 },
+        Input::RaidLevelGap => i32::from(raid_level_asked(view, content).saturating_sub(u16::from(view.me.level))),
+        Input::RaidLevelReady => if u16::from(view.me.level) >= raid_level_asked(view, content) { 1000 } else { 0 },
         Input::FormedRaidMember => if view.me.raid.is_some() { 1000 } else { 0 },
         Input::UpgradeMaterialDeficit => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),
         Input::UpgradeMaterialSourceUnavailable => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
@@ -67,7 +67,8 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
             i32::try_from(view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value == i32::from(smith.0)).count()).expect("bounded beliefs")
         }
         Input::UnsoldValuableFacts => i32::try_from(view.beliefs.iter().filter(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded beliefs"),
-        Input::BossPatternConfidence => fact_kind(content, FactName::BossPattern).map_or(0, |kind| view.beliefs.iter().filter(|b| b.fact.kind == kind).map(|b| i32::from(b.confidence.get())).min().unwrap_or(0)),
+        // What is held of the boss the person stands before; what they know of one long fallen prepares them for nothing.
+        Input::BossPatternConfidence => fact_kind(content, FactName::BossPattern).zip(standing_boss(view, content)).map_or(0, |(kind, boss)| view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.a == u32::from(boss.id.0)).map(|b| i32::from(b.confidence.get())).min().unwrap_or(0)),
         Input::PartySize => view.me.party.as_ref().filter(|p| !p.suspended).map_or(1, |p| i32::try_from(p.members.len()).expect("bounded party")),
         Input::Trust | Input::Affinity | Input::KnownReliability => {
             let target = best_smith(view, content).or_else(|| friend(view));

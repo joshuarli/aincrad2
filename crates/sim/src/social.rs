@@ -119,12 +119,16 @@ impl World {
             Truth::MonsterTechnique=>Some(1),
             Truth::ZoneVenom=>self.venom_truth(key.a),
             Truth::LocationExists=>self.content.locations.get(usize::try_from(key.a).ok()?).map(|_|1),
-            Truth::Route=>self.content.edges.iter().find(|e|(u32::from(e.from.0)==key.a&&u32::from(e.to.0)==key.b)||(u32::from(e.to.0)==key.a&&u32::from(e.from.0)==key.b)).map(|e|i32::from(e.minutes)),
+            // A way that has not opened is no way yet: there is nothing true to say of it.
+            Truth::Route=>self.content.edges.iter().find(|e|(u32::from(e.from.0)==key.a&&u32::from(e.to.0)==key.b)||(u32::from(e.to.0)==key.a&&u32::from(e.from.0)==key.b)).filter(|e|self.edge_open(e)).map(|e|i32::from(e.minutes)),
+            // Only a fall is news: of a boss still standing there is nothing to hold.
+            Truth::BossFallen=>self.bosses.get(usize::try_from(key.a).ok()?)?.fallen.map(|_|1),
             Truth::ZoneDanger=> {
                 let location=self.content.locations.get(usize::try_from(key.a).ok()?)?;
                 if self.content.is_retired(location.id){return None;}
                 if location.safe{return Some(0);}
-                let Some(table_id)=location.encounter_table else {return Some(i32::from(location.level_max));};
+                // Where nothing wanders nothing is met: a boss's room is as dangerous as its boss, which is another fact.
+                let Some(table_id)=location.encounter_table else {return Some(0);};
                 if self.content.is_retired(table_id){return None;}
                 let table=self.content.encounter_tables.get(table_id.index())?;
                 let mut level_weight=0i64;let mut weight=0i64;
@@ -164,7 +168,8 @@ impl World {
             match self.content.runtime.fact_name(def.id) {
                 Some(FactName::LocationExists)|Some(FactName::ZoneDanger)=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),
                 Some(FactName::ZoneMaterial)=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
-                Some(FactName::Route)=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
+                Some(FactName::Route)=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location)&&self.edge_open(edge){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
+                Some(FactName::BossFallen)=>keys.extend(self.fallen_seen_from(location).into_iter().map(|boss|FactKey {kind:def.id,a:u32::from(boss.0),b:0})),
                 Some(FactName::QuestAvailable)=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
                 Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|crate::life::making::materials::price_is_kept(&self.content,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
                 Some(FactName::PlayerAlive)=>for p in &self.players {
@@ -379,6 +384,12 @@ impl World {
 
     pub(crate) fn announce_raid(&mut self,player:PlayerId,boss:BossId,at:LocationId,window:Window)->Result<(),Failure> {
         if boss.index()>=self.content.bosses.len()||at.index()>=self.content.locations.len()||window.start<=self.time||window.end<window.start||self.commitments.iter().any(|c|c.created_by==player&&c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {..})) {return Err(Failure::InvalidParams);}
+        // No raid is called against what has fallen, and whoever tries is told so.
+        if self.bosses[boss.index()].fallen.is_some() {self.learn_fallen(player,boss);return Err(Failure::BossFallen);}
+        // A raid musters in a safe place on its boss's floor, and that floor has to be open.
+        let floor=self.content.runtime.floor_of(self.content.bosses[boss.index()].location);
+        if self.content.floors.iter().position(|built|built.number==floor).is_some_and(|index|self.floors[index].opened.is_none()) {return Err(Failure::RouteBarred);}
+        if !self.content.locations[at.index()].safe||self.content.runtime.floor_of(at)!=floor {return Err(Failure::NotAllowedHere);}
         self.validate_commitment_capacity(player)?;
         let meeting_time=i32::try_from(window.start.0).map_err(|_|Failure::InvalidParams)?;
         let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
@@ -781,7 +792,7 @@ impl World {
         for cid in commitments {let c=self.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
     }
 
-    fn reschedule_group_episode(&mut self,leader:PlayerId) {
+    pub(crate) fn reschedule_group_episode(&mut self,leader:PlayerId) {
         let Some(activity)=self.players[leader.index()].activity.as_ref() else {return;};
         if matches!(activity.action,Action::HangOut {..}){return;}let ends=activity.ends.max(self.time);
         self.players[leader.index()].wake_gen=self.players[leader.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[leader.index()].wake_gen;self.schedule(ends,EventKind::Wake {player:leader,generation});
@@ -798,7 +809,7 @@ impl World {
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         self.raids[raid.index()].members.retain(|p|*p!=player);let members=self.raids[raid.index()].members.clone();
         self.record(ChronicleName::RaidLeft,vec![player],self.players[player.index()].body.location,None,None,0);
-        if members.len()<usize::from(self.content.tuning.raid_min_size){self.dissolve_raid(raid);for member in members {self.reschedule_group_episode(member);}}
+        if members.len()<usize::from(self.content.bosses[self.raids[raid.index()].boss.index()].raid_min_size){self.dissolve_raid(raid);for member in members {self.reschedule_group_episode(member);}}
         else if was_leader {let leader=self.respected_leader(&members);self.raids[raid.index()].leader=leader;self.reschedule_group_episode(leader);}
         if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
     }
@@ -831,7 +842,7 @@ impl World {
             else {present.push(o.who);self.terminal_obligation(id,i,OStatus::Met);}
         }
         present.sort();present.dedup();
-        if present.len()<usize::from(self.content.tuning.raid_min_size){return;}
+        if present.len()<usize::from(self.content.bosses[boss.index()].raid_min_size){return;}
         let leader=if present.contains(&c.created_by){c.created_by}else{self.respected_leader(&present)};
         let raid_id=RaidId(u32::try_from(self.raids.len()).expect("raids fit"));
         let mut prepared=Vec::new();
@@ -928,7 +939,7 @@ mod tests {
         let mut c=Content::empty("social-tests");
         c.skills.push(SkillDef {id:SkillId(0),name:"combat".into()});
         c.population.count=3;c.population.wallet=300;c.names=vec!["One".into(),"Two".into(),"Three".into()];c.give_blank_background();
-        c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;c.tuning.raid_min_size=2;
+        c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;
         for raw in 0..2 {c.locations.push(LocationDef {id:LocationId(raw),name:format!("Town {raw}"),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![(0,60)],monument:false});}
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,rarity:a2_content::ItemRarity::Common,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1, weapon_type: None});}
         for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time,Some("raid-meeting")),(3,"raid-organizer",vec![FactType::Boss],FactType::Player,Some("raid-organizer"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
@@ -940,7 +951,7 @@ mod tests {
         c.curves.push(CurveDef {id:CurveId(3),name:"proposal-exchange-surplus".into(),curve:Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
         for (raw,name,points) in [(4,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(5,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(raw),name:name.into(),curve:Curve::new(&points).unwrap()});}
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30});
-        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0});
+        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
     }
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
@@ -1129,7 +1140,7 @@ mod tests {
     }
     #[test]
     fn raid_attendance_resolves_before_deadline_when_meeting_window_equals_grace() {
-        let mut content=fixture().content.as_ref().clone();content.population.count=6;content.names=(0..6).map(|id|format!("Player {id}")).collect();content.tuning.raid_min_size=6;content.commitment_kinds[0].grace_minutes=60;
+        let mut content=fixture().content.as_ref().clone();content.population.count=6;content.names=(0..6).map(|id|format!("Player {id}")).collect();content.bosses[0].raid_min_size=6;content.commitment_kinds[0].grace_minutes=60;
         let mut w=World::new(&content,&a2_battle::BattlePack::default(),1);w.queue.clear();let meeting=Window {start:SimTime(10),end:SimTime(70)};w.announce_raid(PlayerId(0),BossId(0),LocationId(0),meeting.clone()).unwrap();
         for raw in 1..6 {w.propose(PlayerId(raw),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         for raw in 0..6 {let player=PlayerId(raw);w.setup_external(player,u16::try_from(raw).unwrap()).unwrap();assert!(w.apply(player,a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:70}}).action_failure.is_none());}
@@ -1283,7 +1294,7 @@ mod tests {
 
     #[test]
     fn party_join_during_travel_waits_without_retroactive_travel_rewards() {
-        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).edges.push(EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:60,hidden:false,encounter_rate:0});let chronicle_kind=ChronicleKindId(w.content.chronicle_kinds.len() as u16);std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.push(ChronicleKindDef {id:chronicle_kind,name:"travel-arrived".into(),significance:1,template:"travel".into(),magnitude_curve:None});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
+        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).edges.push(EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:60,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});let chronicle_kind=ChronicleKindId(w.content.chronicle_kinds.len() as u16);std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.push(ChronicleKindDef {id:chronicle_kind,name:"travel-arrived".into(),significance:1,template:"travel".into(),magnitude_curve:None});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
         w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
         assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].party,None);assert!(matches!(w.players[2].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..})));
         w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[2].body.location,LocationId(0));assert!(w.players[2].last_outcome.as_ref().is_none_or(|o|!matches!(o.action,Action::Travel {..})));assert_eq!(w.parties[0].members,vec![PlayerId(0),PlayerId(1)]);
@@ -1410,7 +1421,7 @@ mod tests {
         for (id,name,level) in [(MonsterId(0),"boar",1),(MonsterId(1),"wolf",3)] {std::sync::Arc::make_mut(&mut w.content).monsters.push(MonsterDef {id,name:name.into(),level,col_min:0,col_max:0,drops:Vec::new()});}
         std::sync::Arc::make_mut(&mut w.content).encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"mixed".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:85},EncounterGroupDef {monster:MonsterId(1),count:10,weight:15}]});
         let key=FactKey {kind:FactKindId(0),a:0,b:0};assert_eq!(w.truth(&key),Some(1));w.players[0].beliefs.clear();w.observe_facts(PlayerId(0));assert_eq!(w.players[0].beliefs.iter().find(|b|b.key==key).unwrap().value,1);assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==FactKindId(0)&&b.key.a==1));
-        std::sync::Arc::make_mut(&mut w.content).locations[0].safe=true;assert_eq!(w.truth(&key),Some(0));std::sync::Arc::make_mut(&mut w.content).locations[0].safe=false;std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=None;assert_eq!(w.truth(&key),Some(3));
+        std::sync::Arc::make_mut(&mut w.content).locations[0].safe=true;assert_eq!(w.truth(&key),Some(0));std::sync::Arc::make_mut(&mut w.content).locations[0].safe=false;std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=None;assert_eq!(w.truth(&key),Some(0),"where nothing wanders nothing is met, whatever level the place is written for");
         std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=Some(EncounterTableId(0));std::sync::Arc::make_mut(&mut w.content).retired.push(RetiredId::Monster(MonsterId(1)));std::sync::Arc::make_mut(&mut w.content).retired.sort();assert_eq!(w.truth(&key),Some(1));
     }
 

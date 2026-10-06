@@ -432,6 +432,39 @@ pub(super) fn raid_attendance<'a>(view: &'a AgentView<'_>, boss: BossId) -> Opti
         .min_by_key(|commitment| commitment.id)
 }
 
+/// Whether the observer holds that a boss has fallen. Nobody holds that one stands: of a
+/// boss nothing has been heard of, the belief is that it does.
+pub(crate) fn believes_fallen(view: &AgentView<'_>, content: &Content, boss: BossId) -> bool {
+    belief(view, content, FactName::BossFallen, u32::from(boss.0), 0).is_some_and(|held| held.value != 0 && held.confidence.get() >= content.tuning.assumption_confidence)
+}
+
+/// The boss a person's climb stands before: the first, in the order a front meets them,
+/// that they do not hold to have fallen.
+pub(crate) fn standing_boss<'c>(view: &AgentView<'_>, content: &'c Content) -> Option<&'c a2_content::BossDef> {
+    content.runtime.boss_order().iter().map(|id| &content.bosses[id.index()]).find(|boss| !believes_fallen(view, content, boss.id))
+}
+
+/// The least level the boss a person stands before asks of a raid; nothing, of someone who holds that every boss has fallen.
+pub(crate) fn raid_level_asked(view: &AgentView<'_>, content: &Content) -> u16 { standing_boss(view, content).map_or(0, |boss| boss.raid_min_level) }
+
+/// The boss a person would go for: the one they stand before, once they know where its room is.
+pub(crate) fn raid_target(view: &Deliberation, content: &Content) -> Option<BossId> {
+    standing_boss(view, content).filter(|boss| knows_location(view, content, boss.location)).map(|boss| boss.id)
+}
+
+/// Where a raid against `boss` would gather: the nearest safe place the caller knows on that boss's floor.
+pub(super) fn muster_town(view: &Deliberation, content: &Content, boss: BossId) -> Option<LocationId> {
+    let floor = content.runtime.floor_of(content.bosses[boss.index()].location);
+    content.locations.iter().filter(|place| place.safe && !content.is_retired(place.id) && content.runtime.floor_of(place.id) == floor && knows_location(view, content, place.id))
+        .filter_map(|place| route(view, content, place.id).map(|(_, minutes)| (minutes, place.id))).min().map(|(_, place)| place)
+}
+
+/// The raid a person could still sign up to, of those called against a boss they do not hold fallen: which boss, whose call, and where it gathers.
+pub(super) fn joinable_raid(view: &Deliberation, content: &Content) -> Option<(BossId, PlayerId, LocationId)> {
+    content.runtime.boss_order().iter().copied().filter(|boss| !believes_fallen(view, content, *boss))
+        .find_map(|boss| joinable_raid_meeting(view, content, boss).map(|(organizer, at)| (boss, organizer, at)))
+}
+
 // A known meeting is joinable through an available conversation channel and a
 // subjective route that reaches the appointment before its advertised start.
 pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss: BossId) -> Option<(PlayerId, LocationId)> {
@@ -461,8 +494,8 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
 // meeting; an existing attendance obligation also prevents competing pledges.
 pub(crate) fn can_announce_raid(view: &Deliberation, content: &Content, boss: BossId) -> bool {
     let room = content.bosses[boss.index()].location;
-    commitment_slots_used(view) < 8 && view.me.raid.is_none() && u16::from(view.me.level) >= content.tuning.raid_min_level
-        && knows_location(view, content, room) && route(view, content, room).is_some()
+    commitment_slots_used(view) < 8 && view.me.raid.is_none() && u16::from(view.me.level) >= content.bosses[boss.index()].raid_min_level
+        && !believes_fallen(view, content, boss) && knows_location(view, content, room) && route(view, content, room).is_some()
         && raid_attendance(view, boss).is_none() && joinable_raid_meeting(view, content, boss).is_none()
 }
 
@@ -510,7 +543,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
             if view.here.players.iter().any(|p| p.player == id) { return Some(view.me.location); }
             belief(view, content, FactName::PlayerLocation, id.0, 0).and_then(|b| u16::try_from(b.value).ok().map(LocationId))
         }
-        Selector::BossRoom => content.bosses.iter().filter(|b| knows_location(view, content, b.location)).map(|b| b.location).min(),
+        Selector::BossRoom => raid_target(view, content).map(|boss| content.bosses[boss.index()].location),
         Selector::OwnRaidBossRoom => {
             let boss = &content.bosses[view.me.raid.as_ref()?.boss.index()];
             knows_location(view, content, boss.location).then_some(boss.location)
@@ -518,6 +551,8 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::RaidMeeting => {
             let kind = fact_kind(content, FactName::RaidMeeting)?;
             view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value >= i32::try_from(now(view).0).expect("clock fits score"))
+                // A call against a boss held to have fallen is nobody's meeting any more.
+                .filter(|b| u16::try_from(b.fact.a).ok().is_some_and(|boss| usize::from(boss) < content.bosses.len() && !believes_fallen(view, content, BossId(boss))))
                 .min_by_key(|b| (b.value, b.fact.b)).and_then(|b| u16::try_from(b.fact.b).ok().map(LocationId))
         }
         unknown => panic!("unregistered location selector {unknown:?}"),
@@ -779,7 +814,7 @@ mod tests {
         let mut content = pack();
         content.goals[0].name = "clear-boss".into();
         content.goals[0].complete = "boss-defeated".into();
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         content.verbs.push(VerbDef { id: VerbId(2), name: "fight-boss".into(), kind: VerbKind::Action, resolver: "fight-boss".into(), describe: "Fight".into(), min_minutes: 1, max_minutes: 180, fatigue_per_hour: 200, learns: vec![], chronicles: vec![] });
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
         let mut actor = view();
@@ -836,7 +871,7 @@ mod tests {
         let mut known_room = zone_belief(2, 1);
         known_room.fact.kind = FactKindId(0);
         actor.beliefs.push(known_room);
-        content.edges.push(EdgeDef { id: EdgeId(0), from: LocationId(1), to: LocationId(2), minutes: 20, hidden: false, encounter_rate: 0 });
+        content.edges.push(EdgeDef { id: EdgeId(0), from: LocationId(1), to: LocationId(2), minutes: 20, hidden: false, encounter_rate: 0,difficulty:0,opens:a2_content::Opens::Always });
         content.verbs.push(VerbDef { id: VerbId(4), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 30, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
         content.methods.push(MethodDef { id: MethodId(2), name: "scout-route".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(4)), selector: None, argument: None, until: None }] });
         content.goals[0].methods.push(MethodId(2));

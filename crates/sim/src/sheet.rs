@@ -402,7 +402,7 @@ mod tests {
         // Exploring finds a hidden way by that reach: here it is certain only for the keen-eyed.
         let mut content=content.clone();
         content.locations.push(a2_content::LocationDef {id:LocationId(2),name:"Hollow".into(),hidden:true,difficulty:1000,..content.locations[1].clone()});
-        content.edges.push(a2_content::EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:30,hidden:true,encounter_rate:0});
+        content.edges.push(a2_content::EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:30,hidden:true,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
         let found=|proficiency:i32,held:Option<(TraitId,u8)>|{
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
             world.players[0].sheet.traits=held.into_iter().collect();world.players[0].body.location=LocationId(1);

@@ -225,6 +225,10 @@ contract! {
         InvalidParams,
         /// There is no room left where the thing was to be kept.
         NoRoom,
+        /// The boss has fallen: it is not fought again and no raid is called against it.
+        BossFallen,
+        /// The way is there and has not opened yet.
+        RouteBarred,
     }
 
     /// Result of applying a turn.

@@ -73,12 +73,44 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     let mut pack=Content::empty(&source::pack_name(dir)?);
     pack.meta.sources=sources;
     tables::compile(&nodes,&ids,&mut pack)?;
-    pack.floors=floors_table(dir,&placed,&ids)?;
+    pack.floors=floors_table(dir,&placed,&ids,&pack.bosses)?;
+    climb(&mut pack);
     tables::validate(&nodes,&pack)?;
     pack.resolve_runtime().map_err(Error::new)?;
     if matches!(policy,IdPolicy::Dense) { pack.validate_runtime().map_err(Error::new)?; }
     write_lock(&lock_path,&lock)?;
     Ok(pack)
+}
+
+/// What follows from the floors table for the ways between floors. A way between two
+/// floors that says nothing of what opens it is a stair: it is shut until the boss of the
+/// lower floor has fallen, and the place it comes up at is the upper floor's hub (the
+/// first floor's is where people start). Between every two hubs runs a gate that opens
+/// once anyone has stood on the upper of the two floors, where the pack gives gates a
+/// length. Gates are written nowhere: their ids follow every written way's.
+fn climb(pack:&mut Content) {
+    use a2_content::{EdgeDef,Opens};
+    let floor_of=|pack:&Content,location:a2_base::ids::LocationId|pack.floors.iter().position(|floor|floor.locations.contains(&location));
+    let mut hubs:Vec<Option<a2_base::ids::LocationId>>=pack.floors.iter().map(|floor|floor.locations.contains(&pack.population.start).then_some(pack.population.start)).collect();
+    for index in 0..pack.edges.len() {
+        let edge=pack.edges[index].clone();
+        if edge.opens!=Opens::Always {continue;}
+        let (Some(from),Some(to))=(floor_of(pack,edge.from),floor_of(pack,edge.to)) else {continue;};
+        if from==to {continue;}
+        let (lower,upper,top)=if from<to {(from,to,edge.to)} else {(to,from,edge.from)};
+        if let Some(boss)=pack.floors[lower].boss {pack.edges[index].opens=Opens::Fallen(boss);}
+        if hubs[upper].is_none() {hubs[upper]=Some(top);}
+    }
+    if pack.tuning.gate_minutes==0 {return;}
+    for upper in 0..pack.floors.len() {
+        for lower in 0..upper {
+            let (Some(from),Some(to))=(hubs[lower],hubs[upper]) else {continue;};
+            // A gate stands in a town: a stair that comes up somewhere unsafe leaves its floor without one.
+            if !pack.locations[from.index()].safe||!pack.locations[to.index()].safe {continue;}
+            let id=a2_base::ids::EdgeId(u16::try_from(pack.edges.len()).expect("ways fit"));
+            pack.edges.push(EdgeDef {id,from,to,minutes:pack.tuning.gate_minutes,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Reached(pack.floors[upper].number)});
+        }
+    }
 }
 
 /// The kinds of declaration a floor is said to hold when written under it.
@@ -87,7 +119,7 @@ const FLOOR_CATEGORIES:&[&str]=&["location","monster","boss","item","vendor","qu
 /// The floors a pack is built from, each with what its own files declare, in source order.
 /// A floor the manifest lists has a row even when nothing was written under it; a plain
 /// directory has the floors its paths name.
-fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids)->Result<Vec<FloorDef>> {
+fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids,bosses:&[a2_content::BossDef])->Result<Vec<FloorDef>> {
     use a2_base::ids::{BossId,ItemKindId,LocationId,MonsterId,QuestId,VendorId};
     let mut floors=std::collections::BTreeMap::<u8,FloorDef>::new();
     let row=|number|FloorDef {number,locations:Vec::new(),monsters:Vec::new(),boss:None,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
@@ -101,8 +133,8 @@ fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids)->Result<Vec<FloorD
         match source.category() {
             "location"=>floor.locations.push(LocationId(id)),
             "monster"=>floor.monsters.push(MonsterId(id)),
-            // A floor is complete when its boss falls, so a second boss under one floor needs saying which of them that is.
-            "boss"=>if floor.boss.replace(BossId(id)).is_some() {return Err(source.error(format!("floor {number} already has a boss; only one boss's fall completes a floor")));},
+            // A floor is complete when its boss falls. A field boss only stands in the way to somewhere, so a floor may have any number of those beside the one.
+            "boss"=>if !bosses[usize::from(id)].field && floor.boss.replace(BossId(id)).is_some() {return Err(source.error(format!("floor {number} already has a boss; only one boss's fall completes a floor, and any other is a field boss")));},
             "item"=>floor.items.push(ItemKindId(id)),
             "vendor"=>floor.vendors.push(VendorId(id)),
             "quest"=>floor.quests.push(QuestId(id)),
@@ -363,7 +395,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),43);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),26);assert_eq!(first.verbs.len(),43);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
@@ -396,7 +428,7 @@ mod tests {
         let trace=a2_sim::agent::trace(&view,&pack);
         assert!(!trace.methods.iter().find(|method|method.id==scout.0).unwrap().allowed,"boss scouting must not eclipse its level prerequisite");
         assert!(trace.methods.iter().find(|method|method.id==train.0).unwrap().allowed,"a known rewarding training source must remain available");
-        view.me.level=u8::try_from(pack.tuning.raid_min_level).unwrap();view.mind.intention=None;
+        view.me.level=u8::try_from(pack.bosses[pack.floors[0].boss.unwrap().index()].raid_min_level).unwrap();view.mind.intention=None;
         let trace=a2_sim::agent::trace(&view,&pack);
         assert!(trace.methods.iter().find(|method|method.id==scout.0).unwrap().allowed,"prepared players can still scout a subjectively safe novel frontier");
     }
@@ -912,7 +944,7 @@ mod tests {
 
     /// A second floor small enough to read: a boss room up a stair from the first lord's, its
     /// lord, and one thing only that floor sells.
-    const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    xp 2000\n    col 4000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
+    const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    xp 2000\n    col 4000\n    raid-min-level 13\n    raid-min-size 3\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
 
     #[test]
     fn the_shipped_pack_knows_what_its_one_floor_holds() {
@@ -955,7 +987,7 @@ mod tests {
         assert_eq!(with_token.floors.iter().map(|floor|floor.items.len()).collect::<Vec<_>>(),[lower.items.len(),0]);
         std::fs::write(&rules,source).unwrap();
         // A directory that is not a number is not a floor, and one floor has one boss.
-        std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    xp 2000\n    col 4000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
+        std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    xp 2000\n    col 4000\n    raid-min-level 13\n    raid-min-size 3\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
         let error=compile(&fixture.dir).unwrap_err().to_string();
         assert!(error.contains("floor 2 already has a boss")&&(error.contains("rival.kdl:1:")||error.contains("world.kdl:")),"{error}");
         std::fs::remove_file(fixture.dir.join("floors/2/rival.kdl")).unwrap();

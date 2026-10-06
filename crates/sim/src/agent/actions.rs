@@ -208,7 +208,10 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     let destination = match action { Action::Travel { to } => *to, _ => view.me.location };
     let hazardous = !content.locations[destination.index()].safe && matches!(action, Action::Travel { .. } | Action::Hunt { .. } | Action::Explore | Action::FightBoss);
     if hazardous && (risk(view, content, destination) > 0 || emergency(view, content)) { return true; }
-    if matches!(action, Action::FightBoss) && u16::from(view.me.level) < content.tuning.raid_min_level { return true; }
+    // Nobody follows a leader through a door they are not up to; what the door asks is its own boss's ask.
+    let asked = view.me.raid.as_ref().map(|raid| raid.boss).or_else(|| content.bosses.iter().find(|boss| boss.location == view.me.location && !content.is_retired(boss.id)).map(|boss| boss.id))
+        .map_or(0, |boss| content.bosses[boss.index()].raid_min_level);
+    if matches!(action, Action::FightBoss) && u16::from(view.me.level) < asked { return true; }
     if let Some(planned) = next_action(view, content, &mut Vec::new()) {
         let compatible = match (&planned, action) {
             (Action::Travel { to: own }, Action::Travel { to: group }) => own == group,
@@ -607,7 +610,7 @@ pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) ->
 
 pub(super) fn raid_recruit(view: &AgentView<'_>, content: &Content, player: &PerceivedPlayer) -> bool {
     player.player != view.me.id && player.raid.is_none()
-        && (u16::from(player.level) >= content.tuning.raid_min_level
+        && (u16::from(player.level) >= raid_level_asked(view, content)
             || view.relationships.iter().any(|edge| edge.player == player.player && edge.friend))
 }
 
@@ -1030,7 +1033,7 @@ mod tests {
         let mut content = pack();
         content.tuning.obligation_base = 1000;
         // The raid in these views is on a boss, so the pack has one.
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         for in_raid in [false, true] {
             let mut actor = view();
             actor.mind = review(&actor, &content);
@@ -1058,14 +1061,13 @@ mod tests {
         let mut content = pack();
         let mut actor = view();
         actor.mind = review(&actor, &content);
-        content.tuning.raid_min_level = 8;
         content.locations[1].safe = true;
         content.locations[1].kind = LocationKind::Town;
         let mut detour = content.locations[2].clone();
         detour.id = LocationId(3);
         detour.name = "detour".into();
         content.locations.push(detour);
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
         content.goals[0].name = "upgrade-weapon".into();
         content.goals[0].complete = "ongoing".into();
         content.goals.push(GoalDef { id: GoalKindId(1), name: "clear-boss".into(), complete: "boss-defeated".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![] });

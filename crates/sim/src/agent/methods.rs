@@ -140,13 +140,13 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                 VerbName::FightBoss => BoundStep::Action(Action::FightBoss),
                 VerbName::Wait => BoundStep::Action(Action::Wait { minutes }),
                 VerbName::AnnounceRaid => {
-                    let boss = content.bosses.iter().find(|b| knows_location(view, content, b.location))?;
+                    let boss = &content.bosses[raid_target(view, content)?.index()];
                     if let Some(existing) = raid_attendance(view, boss.id) {
                         if existing.proposer != view.me.id || existing.recipient != view.me.id { return None; }
                         return Some(vec![BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at: *existing.location.as_ref()?, window: existing.window.clone()? })]);
                     }
                     if !can_announce_raid(view, content, boss.id) { return None; }
-                    let at = safe_town(view, content, false)?;
+                    let at = muster_town(view, content, boss.id)?;
                     let start = now(view).plus_minutes(u32::from(content.tuning.raid_notice_minutes));
                     BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at, window: Window { start, end: start.plus_minutes(u32::from(content.tuning.max_episode_minutes)) } })
                 }
@@ -177,7 +177,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                                 .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min()).flatten())?
                         },
                         Selector::RaidMeeting => {
-                            content.bosses.iter().find_map(|boss| joinable_raid_meeting(view, content, boss.id).map(|(organizer, _)| organizer))?
+                            joinable_raid(view, content).map(|(_, organizer, _)| organizer)?
                         }
                         unknown => panic!("unregistered player selector {unknown:?}"),
                     };
@@ -185,7 +185,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         StepArgument::Friend => Proposal::Friend,
                         StepArgument::PartyInvite => Proposal::PartyInvite,
                         StepArgument::Meet => Proposal::Meet { at: view.me.location, window: window(view, content) },
-                        StepArgument::RaidSignUp => Proposal::RaidSignup { boss: content.bosses.iter().find(|boss| joinable_raid_meeting(view, content, boss.id).is_some_and(|(organizer, _)| organizer == to))?.id },
+                        StepArgument::RaidSignUp => Proposal::RaidSignup { boss: joinable_raid(view, content).filter(|(_, organizer, _)| *organizer == to)?.0 },
                         StepArgument::BuyUpgradedWeapon | StepArgument::BuyTargetItem => {
                             let seller = view.here.players.iter().find(|player| player.player == to)?;
                             let weapon = seller.weapon.as_ref()?;
@@ -798,7 +798,7 @@ mod tests {
         content.tuning.fatigue_penalty_at = 700;
         content.tuning.emergency_fatigue = 850;
         // The raid in these views is on a boss, so the pack has one.
-        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0 });
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         for in_raid in [false, true] {
             let mut actor = view();
             actor.mind = review(&actor, &content);

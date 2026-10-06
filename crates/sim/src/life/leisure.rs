@@ -719,7 +719,7 @@ mod tests {
         let mut c=fixture_content(count);
         c.population.wallet=300;c.tuning.rest_fatigue_per_hour=150;c.tuning.max_episode_minutes=360;
         c.locations.push(LocationDef {id:TOWN,name:"town".into(),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
-        c.edges.push(EdgeDef {id:EdgeId(0),from:FIELD,to:TOWN,minutes:20,hidden:false,encounter_rate:0});
+        c.edges.push(EdgeDef {id:EdgeId(0),from:FIELD,to:TOWN,minutes:20,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
         // Everyone stands in the middle of every axis until a test moves them.
         for (id,name) in ["boldness","sociability","longing"].into_iter().enumerate() {let id=TraitId(u16::try_from(id).unwrap());c.traits.push(TraitDef::axis(id,name));c.population.trait_ranges.push((id,500,500,500));}
         let scale=|stat,amount,per_level|ModifierDef {stat,kind:ModifierKind::Scale,amount,per_level};

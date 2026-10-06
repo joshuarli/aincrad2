@@ -1176,8 +1176,8 @@ pub(crate) mod tests {
         std::sync::Arc::make_mut(&mut world.content).verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:FactKindId(0),name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("boss-pattern".into()),track:true,floor:0,cap:1000});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut world.content).patterns=(0..3).map(|id|PatternDef {id:PatternId(id),name:format!("pattern-{id}")}).collect();
-        std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80,xp:0,col:0});
-        world.bosses.push(BossState {hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1});
+        std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
+        world.bosses.push(BossState {hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None});
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
         world

@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids,
-        commitments, messages, locations, bosses, market, queue, chronicle: _,
+        commitments, messages, locations, bosses, floors, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
@@ -77,7 +77,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 Duty::Give(bundle) => bundle_backing(bundle),
                 Duty::BePresent | Duty::Make {..} | Duty::Deliver | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
             }))
-        + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses)
+        + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + crate::life::home::dwellings_backing(dwellings)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns)
         + vec_backing(propagation) + table(stories, |story| vec_backing(&story.actors))
@@ -403,7 +403,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
-        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, raid_min_level: _, raid_min_size: _,
+        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, gate_minutes: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
         obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
         hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, last_attack_envy_divisor: _,
@@ -440,7 +440,7 @@ fn location_def_backing(value: &a2_content::LocationDef) -> u64 {
 
 fn edge_def_backing(value: &a2_content::EdgeDef) -> u64 {
     let a2_content::EdgeDef {
-        id: _, from: _, to: _, minutes: _, hidden: _, encounter_rate: _,
+        id: _, from: _, to: _, minutes: _, hidden: _, encounter_rate: _, difficulty: _, opens: _,
     } = value;
     0
 }
@@ -493,7 +493,7 @@ fn boss_phase_def_backing(value: &a2_content::BossPhaseDef) -> u64 {
 fn boss_def_backing(value: &a2_content::BossDef) -> u64 {
     let a2_content::BossDef {
         id: _, name, location: _, phases, sentinel: _, reward: _,
-        recommended_power: _, xp: _, col: _,
+        recommended_power: _, xp: _, col: _, field: _, raid_min_level: _, raid_min_size: _,
     } = value;
     string_backing(name)
         + table(phases, boss_phase_def_backing)

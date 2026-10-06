@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=25;
+pub const SAVE_FORMAT:u32=26;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
@@ -25,6 +25,8 @@ pub struct World {
     pub players:Vec<Player>, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
     pub commitments:Vec<Commitment>, pub messages:Vec<Message>,
     pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
+    /// One for each built floor of the pack, in its order.
+    pub floors:Vec<FloorState>,
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
     pub chronicle:Vec<ChronicleEvent>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
@@ -82,7 +84,7 @@ impl World {
         let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
-            bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0}).collect(),
+            bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
@@ -211,7 +213,7 @@ impl World {
                 EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
                 EventKind::CommitmentDeadline {id}=>self.deadline(id),
                 EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
-                EventKind::BossReset {boss}=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.engaged_by=None;},
+                EventKind::BossReset {boss} if self.bosses[boss.index()].fallen.is_none()=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.engaged_by=None;},
                 EventKind::DayStart=>{self.day_start();},
                 EventKind::ConditionEnd {player,condition,until}=>self.end_condition(player,condition,until),
                 _=>{}
@@ -318,6 +320,7 @@ impl World {
         if self.battle.bridge.is_some() {self.mend();}
         self.habits_day();
         self.life_day();
+        if self.front_stalled() {self.finish(EndReason::Stalled);return;}
         self.storylet_cooldowns.retain(|_,until|*until>self.time);for (state,def) in self.locations.iter_mut().zip(&self.content.locations){let elapsed=self.time.0-state.replenished.0;let groups=a2_base::fixed::mul_div(i64::from(def.respawn_per_hour),i64::from(elapsed),60);state.pool=u16::try_from((i64::from(state.pool)+groups).min(i64::from(def.spawn_pool))).expect("pool fits");state.replenished=self.time;}self.schedule(SimTime(self.time.0.checked_add(1440).expect("time fits")),EventKind::DayStart);}
     pub(crate) fn review_wealth(&mut self,id:PlayerId) {
         let p=&self.players[id.index()];let baseline=p.wealth_history[0];let wallet=p.wallet;
@@ -418,6 +421,7 @@ impl World {
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
         self.validate_fights()?;
         self.validate_life()?;
+        self.validate_floors()?;
         Ok(())
     }
 

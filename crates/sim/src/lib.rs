@@ -16,6 +16,7 @@ mod verbs;
 mod combat;
 pub mod bridge;
 mod boss;
+mod floors;
 mod social;
 mod conditions;
 mod fighting;

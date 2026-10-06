@@ -21,6 +21,8 @@ world {
         recommended-power 2400
         xp 2000
         col 9600
+        raid-min-level 13
+        raid-min-size 3
         phase 1 below-hp=1000 pattern="Opening Measure" hp=2764
         phase 2 below-hp=600 pattern="Broken Rhythm" hp=2073
         phase 3 below-hp=300 pattern="Last Gate" hp=2073

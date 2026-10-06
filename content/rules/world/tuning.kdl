@@ -58,9 +58,12 @@ tuning {
     // Initial combat policy: remaining HP thresholds in permille.
     default-retreat-below 300
     default-potion-below 400
-    // Raid preparation: minimum player level and participating player count.
-    raid-min-level 8
-    raid-min-size 3
+    // A run ends as stalled when the first floor has stood uncleared this many days, or
+    // a later one this many days since the way up to it opened.
+    stall-days-first 120
+    stall-days 75
+    // Stepping through the gate between two floors' towns, once it has opened.
+    gate-minutes 5
     // Career review count; assumed confidence and emergency HP/fatigue thresholds in permille.
     career-reviews 3
     assumption-confidence 500

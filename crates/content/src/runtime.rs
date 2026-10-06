@@ -22,6 +22,8 @@ macro_rules! names {
 names!(CommitmentName { RaidSignUp => "raid-sign-up" });
 
 names!(FactName {
+    // That a boss has fallen: the news of a clear.
+    BossFallen => "boss-fallen",
     BossPattern => "boss-pattern",
     BossStrength => "boss-strength",
     FishRises => "fish-rises",
@@ -52,6 +54,7 @@ names!(FactName {
 });
 
 names!(ChronicleName {
+    FloorReached => "floor-reached",
     MedicSaved => "medic-saved",
     RemedySaved => "remedy-saved",
     RemedyRanOut => "remedy-ran-out",
@@ -538,6 +541,7 @@ names!(StepArgument {
 });
 
 names!(Truth {
+    BossFallen => "boss-fallen",
     BossPattern => "boss-pattern",
     BossStrength => "boss-strength",
     ChestUnopened => "chest-unopened",
@@ -673,6 +677,11 @@ pub struct RuntimeRefs {
     steps: Vec<Vec<RuntimeStep>>,
     truths: Vec<Option<Truth>>,
     storylets: Vec<RuntimeStorylet>,
+    /// The floor each place was written under, by place; 0 for a place of no floor.
+    location_floors: Vec<u8>,
+    /// The bosses in the order a front meets them: by the floor they stand on, one that
+    /// bars a way before the one whose fall completes the floor, then by id.
+    boss_order: Vec<BossId>,
 }
 impl Default for RuntimeRefs {
     fn default() -> Self { Self {
@@ -688,7 +697,7 @@ impl Default for RuntimeRefs {
         career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
         verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
         commitment_ids: [None; CommitmentName::ALL.len()], scale_ids: [None; ScaleName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
-        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(),
+        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), boss_order: Vec::new(),
     } }
 }
 impl RuntimeRefs {
@@ -707,6 +716,7 @@ impl RuntimeRefs {
         bytes += backing(self.steps.capacity(), core::mem::size_of::<Vec<RuntimeStep>>());
         bytes += backing(self.truths.capacity(), core::mem::size_of::<Option<Truth>>());
         bytes += backing(self.storylets.capacity(), core::mem::size_of::<RuntimeStorylet>());
+        bytes += backing(self.location_floors.capacity(), 1) + backing(self.boss_order.capacity(), core::mem::size_of::<BossId>());
         bytes += backing(self.memory_classes.capacity(), core::mem::size_of::<MemoryClass>());
         bytes += backing(self.rel_memories.capacity(), core::mem::size_of::<Option<MemoryKindId>>());
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
@@ -745,6 +755,9 @@ impl RuntimeRefs {
     pub fn step(&self, id: MethodId, index: usize) -> &RuntimeStep { &self.steps[id.index()][index] }
     pub fn truth(&self, id: FactKindId) -> Option<Truth> { self.truths[id.index()] }
     pub fn storylet(&self, id: StoryletId) -> &RuntimeStorylet { &self.storylets[id.index()] }
+    /// The number of the floor a place was written under; 0 for a place of no floor.
+    pub fn floor_of(&self, location: LocationId) -> u8 { self.location_floors.get(location.index()).copied().unwrap_or(0) }
+    pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
 }
 impl Content {
     /// Rebuild after constructing or deliberately editing a pack. Missing named
@@ -804,6 +817,12 @@ impl Content {
         macro_rules! function {
             ($kind:ident, $name:expr) => { $kind::parse($name).ok_or_else(|| format!("unavailable {} function {}", stringify!($kind), $name))? };
         }
+        runtime.location_floors = vec![0; self.locations.len()];
+        // A small fixture may name a floor's places without defining them.
+        for floor in &self.floors { for location in &floor.locations { if let Some(slot) = runtime.location_floors.get_mut(location.index()) { *slot = floor.number; } } }
+        let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id)).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
+        order.sort();
+        runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();
         for fact in &self.facts { runtime.truths.push(fact.truth.as_deref().map(|name| Truth::parse(name).ok_or_else(|| format!("unavailable truth function {name}"))).transpose()?); }
         for consideration in &self.considerations { runtime.inputs.push(function!(Input, &consideration.input)); }
         for goal in &self.goals {

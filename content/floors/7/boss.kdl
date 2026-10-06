@@ -21,6 +21,8 @@ world {
         recommended-power 7000
         xp 2000
         col 28000
+        raid-min-level 33
+        raid-min-size 3
         phase 1 below-hp=1000 pattern="Opening Measure (Aghiera The Igneous Wyrm)" hp=6220
         phase 2 below-hp=600 pattern="Broken Rhythm (Aghiera The Igneous Wyrm)" hp=4665
         phase 3 below-hp=300 pattern="Last Gate (Aghiera The Igneous Wyrm)" hp=4665
