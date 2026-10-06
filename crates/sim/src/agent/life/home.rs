@@ -58,8 +58,10 @@ pub(in crate::agent) fn tenancy_value(view:&AgentView<'_>,content:&Content,dwell
     let refused=-i32::from(content.tuning.proposal_threshold)-1000;
     let Some(def)=content.dwellings.get(dwelling.index()) else {return refused;};
     let Some(tenure)=content.household.tenure(def.rung) else {return refused;};
-    // The one who asked lives there, so the rent of a shared place is split two ways at least.
-    let weekly=match tenure.dues {Dues::Each=>def.rent_weekly.unwrap_or(0),Dues::Shared=>def.rent_weekly.unwrap_or(0).div_ceil(2),Dues::Once=>0};
+    // What their share would be is plain where the place is; asked from afar, they reckon
+    // that the one who asked lives there, so a shared rent is split two ways at least.
+    let weekly=view.here.life.housing.dwellings.iter().find(|quote|quote.dwelling==dwelling).map_or_else(
+        ||match tenure.dues {Dues::Each=>def.rent_weekly.unwrap_or(0),Dues::Shared=>def.rent_weekly.unwrap_or(0).div_ceil(2),Dues::Once=>0},|quote|quote.weekly);
     if i64::from(uncommitted_col(view))<i64::from(weekly)*i64::from(content.household.reserve_weeks) {return refused;}
     if let Some(home)=&view.me.home && (home.comfort>=def.comfort&&home.share<=weekly) {return refused;}
     trait_value(view,content,TraitName::Sociability)
@@ -89,16 +91,29 @@ fn suits(view:&AgentView<'_>,content:&Content,def:&DwellingDef,tenants:&[PlayerI
     i32::try_from(trade).expect("a dwelling has few features")*2+i32::from(quiet)+i32::from(company)
 }
 
+/// What the person reckons a week of a place would cost them once they lived there. An
+/// empty place held for one rent between its tenants is reckoned as shared with the
+/// friends standing here who have no place in this town, as far as it has beds for them:
+/// whoever takes a house with friends about counts on asking them in.
+fn reckoned_weekly(view:&AgentView<'_>,content:&Content,quote:&DwellingQuote,friends:&[PlayerId])->u32 {
+    let def=&content.dwellings[quote.dwelling.index()];
+    if !quote.tenants.is_empty()||friends.is_empty()||content.household.tenure(def.rung).is_none_or(|tenure|tenure.dues!=Dues::Shared) {return quote.weekly;}
+    let housed=|who:PlayerId|view.here.life.housing.dwellings.iter().any(|other|other.tenants.contains(&who));
+    let company=view.here.players.iter().filter(|seen|friends.contains(&seen.player)&&!housed(seen.player)).count().min(usize::from(def.beds).saturating_sub(1));
+    quote.weekly.div_ceil(u32::try_from(company).expect("no more than its beds")+1)
+}
+
 /// The door the person would take of those open to them here: the one that suits them
 /// best among those their purse covers the pack's weeks of, and the cheapest of those.
 /// `than` is the home they have, which only something that suits them better, or as
 /// well and more comfortably, is worth leaving.
 fn door<'a>(view:&'a AgentView<'_>,content:&Content,spare:u32,than:Option<&HomeStatus>)->Option<&'a DwellingQuote> {
     let quotes=&view.here.life.housing.dwellings;
+    if !quotes.iter().any(|quote|quote.open&&quote.due<=spare) {return None;}
     let weeks=i64::from(content.household.reserve_weeks);
-    let within=|quote:&&DwellingQuote|quote.open&&than.is_none_or(|home|home.dwelling!=quote.dwelling)&&i64::from(spare)>=i64::from(quote.due)+i64::from(quote.weekly)*(weeks-i64::from(than.is_none())).max(0);
-    if !quotes.iter().any(|quote|within(&quote)) {return None;}
     let friends=friends(view);
+    let within=|quote:&&DwellingQuote|quote.open&&than.is_none_or(|home|home.dwelling!=quote.dwelling)&&i64::from(spare)>=i64::from(quote.due)+i64::from(reckoned_weekly(view,content,quote,&friends))*(weeks-i64::from(than.is_none())).max(0);
+    if !quotes.iter().any(|quote|within(&quote)) {return None;}
     let held=than.map(|home|{let def=&content.dwellings[home.dwelling.index()];(suits(view,content,def,&home.housemates,&friends),home.comfort)});
     quotes.iter().filter(within).map(|quote|(quote,&content.dwellings[quote.dwelling.index()]))
         .map(|(quote,def)|(quote,suits(view,content,def,&quote.tenants,&friends),def.comfort))
@@ -134,8 +149,9 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         return offered;
     }
     if at_home {
-        // Behind and unable to catch up: go somewhere cheaper, or go, before being put out.
-        if home.missed>0&&u64::from(spare)<u64::from(home.share)+u64::from(home.owed) {
+        // Behind, the week of grace is for finding the col. On its last day, still unable
+        // to catch up: go somewhere cheaper, or go, before being put out.
+        if home.missed>0&&view.time.day>=home.paid_through_day&&u64::from(spare)<u64::from(home.share)+u64::from(home.owed) {
             let mut acts=vec![Act::MoveOut];
             if let Some(quote)=housing.dwellings.iter().filter(|quote|quote.open&&quote.dwelling!=home.dwelling&&quote.weekly<home.share&&quote.due<=spare).min_by_key(|quote|(quote.weekly,quote.dwelling)) {acts.push(Act::Rent {dwelling:quote.dwelling});}
             offered.push(passing(LEAVE,acts));
@@ -162,14 +178,17 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
             && let Some(lot)=housing.estate.iter().filter(|lot|lot.item.is_some()&&keeps_things(content,lot.kind)&&u64::from(lot.price)+reserve<=u64::from(spare)).min_by_key(|lot|(lot.price,lot.item)) {
             offered.push(passing(CHEST,vec![Act::Buy {vendor:lot.vendor,item:lot.kind,qty:1}]));
         }
-        // Gear that is not worn is left at home, but for one weapon to fall back on.
+        // Gear that is not worn is left at home, but for one weapon to fall back on: once
+        // the best of what they hold is what they wear, so that nothing about to be put on
+        // is put away instead.
         let promised=|item:ItemId|view.commitments.iter().flat_map(|commitment|&commitment.offered_items).any(|offered|offered.item==item);
         let worn=|item:ItemId|view.me.weapon.as_ref().is_some_and(|weapon|weapon.item==item)||view.me.armor.as_ref().is_some_and(|armor|armor.item==item);
         let spares:Vec<_>=unique().filter(|entry|matches!(kind(entry),ItemKind::Weapon|ItemKind::Armor)).filter_map(|entry|entry.item.map(|item|(kind(&entry),item))).filter(|(_,item)|!worn(*item)&&!promised(*item)).collect();
         let kept=spares.iter().find(|(kind,_)|*kind==ItemKind::Weapon).map(|(_,item)|*item);
         let room=usize::from(home.places.saturating_sub(home.places_used)).min(crate::life::home::MAX_STORE.saturating_sub(home.store.len()));
         let goods:Vec<Good>=spares.iter().filter(|(_,item)|Some(*item)!=kept).map(|(_,item)|Good::Item {item:*item}).take(room).collect();
-        if !goods.is_empty() {offered.push(passing(STOW,vec![Act::Stow {goods:Bundle {goods}}]));}
+        let settled=||{let mut worn=Vec::new();crate::agent::actions::equip_owned(view,content,&mut worn);worn.is_empty()};
+        if !goods.is_empty()&&settled() {offered.push(passing(STOW,vec![Act::Stow {goods:Bundle {goods}}]));}
         // A friend who is here and has no place in this town is asked in, where a bed is
         // free and the place is not open to all: on the day a week of rent begins, so that
         // someone who said no is not asked again before the next.
