@@ -381,6 +381,18 @@ fn completed_proposals_do_not_reveal_later_changes_to_transferred_items() {
 }
 
 #[test]
+fn searching_a_place_teaches_searching_for_all_the_time_spent_though_nothing_was_fought() {
+    let mut c=fixture();c.tuning.explore_minutes=120;c.tuning.searching_skill_gain=20;
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();
+    w.players[0].body.location=LocationId(1);w.players[0].slots[1]=Some(SkillId(2));w.players[0].proficiency.insert(SkillId(2),Permille::ZERO);
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);
+    let ends=w.players[0].activity.as_ref().unwrap().ends;let minutes=ends.0-w.time.0;
+    w.time=ends;w.complete_episode(PlayerId(0));
+    assert_eq!(w.players[0].explored_locations,vec![LocationId(1)]);
+    assert_eq!(u32::from(w.players[0].proficiency[&SkillId(2)].get()),20*minutes/60,"twenty points an hour from nothing, with no fight to measure it by");
+}
+
+#[test]
 fn visits_and_pending_searches_do_not_imply_completed_exploration() {
     let mut c=fixture();c.tuning.explore_minutes=60;let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.join_party(PlayerId(0),PlayerId(1)).unwrap();
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);w.time=SimTime(20);w.complete_episode(PlayerId(0));for player in [PlayerId(0),PlayerId(1)]{let view=w.observe(player);assert!(view.me.visited_locations.contains(&LocationId(1)));assert!(view.me.explored_locations.is_empty());}

@@ -834,7 +834,10 @@ impl World {
             (0..sale.len()).filter(|&at|match &sale[at].good {Good::Item {item}=>self.items[item.index()].kind==kind,Good::Items {kind:held,..}|Good::Graded {kind:held,..}=>*held==kind,_=>false}).map(|at|(def.id,at)).collect::<Vec<_>>()
         }).collect();
         if found.is_empty() {return None;}
-        Some(self.buy_from_sale(id,location,&found,qty))
+        let purse=self.players[id.index()].wallet;
+        let bought=self.buy_from_sale(id,location,&found,qty);
+        if bought.is_ok() {self.note_spent(id,self.content.items[kind.index()].kind,purse-self.players[id.index()].wallet);}
+        Some(bought)
     }
     fn buy_from_sale(&mut self,id:PlayerId,location:LocationId,found:&[(DwellingId,usize)],qty:u16)->Result<(),Failure> {
         // What is bought of each lot, cheapest first; a lot is taken whole before the next is opened.

@@ -2,9 +2,6 @@ pack "world"
 
 // Imported from content cards.
 // The made parts one craft makes for another: hafts, grips, fittings, casks and pots.
-// The plainest part of each of the three crafts is in no book: it is that craft's own
-// trade, known to whoever takes the craft up, so that a beginner has something to
-// practise on before the primer is paid for and the other crafts have someone to buy from.
 
 recipe "make-ash-haft" {
     craft "carpentry"

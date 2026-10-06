@@ -10,7 +10,7 @@ use a2_content::stats::Stat;
 use a2_content::{BookDef, Content, ItemKind, Origin};
 use a2_protocol::{Act, Action, Bundle, CommitmentState, CommitmentStatus, Good, ObligationDuty, ObligationState, Proposal, Window};
 use crate::agent::life::Candidate;
-use crate::agent::{belief, bill_short, can_propose, fact_kind, now, risk, route, trait_value, uncommitted_col, Deliberation};
+use crate::agent::{belief, bill_short, bulk_price, can_propose, deals_in_bulk, fact_kind, now, risk, route, stock_to_part_with, trait_value, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
 /// How much each thing matters beside the rest of daily life. They are ranks, not
@@ -22,6 +22,8 @@ const WITHDRAW:i32=800;
 const TAKE_ERRAND:i32=700;
 const BUY_BOOK:i32=600;
 const BUY_STOCK:i32=550;
+const ASK_DEALER:i32=560;
+const SELL_BULK:i32=380;
 const FILL_ORDER:i32=500;
 const OPEN_CHEST:i32=450;
 const SEEK_KEY:i32=420;
@@ -90,6 +92,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     third_slot(view,content,&mut offered);
     errands(view,content,&mut offered);
     buy_stock(view,content,&mut offered);
+    sell_bulk(view,content,&mut offered);
     keys(view,content,&mut offered);
     chests(view,content,&mut offered);
     teach(view,content,&mut offered);
@@ -197,6 +200,19 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let (Some(market),Some(vendor))=(&view.here.life.market,view.here.vendors.first()) else {return;};
     let budget=a2_base::fixed::mul_div(i64::from(uncommitted_col(view)),i64::from(content.materials_rules.purchase_share),1000);
     let tempering=crate::agent::craft::next_tempering(view,content).filter(|_|means_to_temper(view,content)).map(|recipe|crate::agent::craft::shortfall(view,content,recipe)).filter(|short|short.other==0&&short.total()>0);
+    // Whoever deals in bulk and is here is asked first: they ask less than the shop does.
+    // One ask is out at a time, and after an ask that came to nothing the shop will do.
+    let wanted=tempering.or_else(||crate::agent::craft::fuel_wanted(view,content).map(|recipe|crate::agent::craft::shortfall(view,content,recipe))).and_then(|short|short.stock());
+    let asking=|commitment:&CommitmentStatus|commitment.proposer==view.me.id&&open(commitment)&&matches!(&commitment.proposal,Proposal::Exchange {want,..} if want.goods.iter().any(|good|matches!(good,Good::Stock {..})));
+    if view.commitments.iter().any(asking) {return;}
+    if let Some((stock,missing))=wanted&&view.failures.is_empty()&&!deals_in_bulk(view,content)&&let Some(dealer)=dealer_here(view,content) {
+        let each=i64::from(bulk_price(content,market.buy[stock.index()],market.sell[stock.index()],false));
+        let amount=i64::from(missing).min(budget/each).min(i64::from(bulk_room(view,content)));
+        if let Ok(amount)=u16::try_from(amount)&&amount>0 {
+            let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:u32::try_from(each*i64::from(amount)).expect("a price fits")}]},want:Bundle {goods:vec![Good::Stock {stock,amount}]},at:view.me.location,window:crate::agent::window(view,content)};
+            if can_propose(view,content,dealer,&proposal) {offered.push(Candidate {score:ASK_DEALER,acts:vec![Act::Propose {to:dealer,proposal,via:None}],action:None});return;}
+        }
+    }
     if let Some(short)=tempering {
         let mut cost=0u64;let mut acts=Vec::new();
         for stock in a2_base::Stock::ALL.iter().copied().filter(|stock|short.fuel[stock.index()]>0) {
@@ -215,6 +231,37 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if price<=0 {return;}
     let amount=i64::from(missing).min(budget/price).min(i64::from(bulk_room(view,content)));
     if let Ok(amount)=u16::try_from(amount)&&amount>0 {offered.push(Candidate {score:BUY_STOCK,acts:vec![Act::BuyStock {vendor:vendor.vendor,stock,amount}],action:None});}
+}
+
+/// Someone here who is believed to deal in bulk for a living and has not turned the person down.
+fn dealer_here(view:&AgentView<'_>,content:&Content)->Option<PlayerId> {
+    let merchant=content.runtime.career(CareerName::Merchant)?;
+    view.here.players.iter().map(|seen|seen.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player))
+        .filter(|player|belief(view,content,FactName::PlayerOccupation,player.0,0).is_some_and(|held|held.value==i32::from(merchant.0)&&held.confidence.get()>=content.tuning.assumption_confidence)).min()
+}
+/// Whether someone is believed to follow a craft that burns a stock.
+fn burns(view:&AgentView<'_>,content:&Content,player:PlayerId,stock:a2_base::Stock)->bool {
+    belief(view,content,FactName::PlayerOccupation,player.0,0).filter(|held|held.confidence.get()>=content.tuning.assumption_confidence).and_then(|held|usize::try_from(held.value).ok()).and_then(|career|content.careers.get(career)).and_then(|career|career.slot)
+        .is_some_and(|craft|content.recipes.iter().any(|recipe|recipe.craft==craft&&!content.bespoke(recipe)&&recipe.fuel.iter().any(|(asked,_)|*asked==stock)))
+}
+
+/// Bulk a person has no use for goes to another person before it goes to a shop, in a
+/// safe place and a small load at a time: to a maker here whose craft burns it, or else,
+/// from anyone who is not a dealer themself, to a dealer here. One offer is out at a time.
+fn sell_bulk(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
+    if content.stock_markets.is_empty()||!content.locations[view.me.location.index()].safe||!view.failures.is_empty() {return;}
+    let offering=|commitment:&CommitmentStatus|commitment.proposer==view.me.id&&open(commitment)&&matches!(&commitment.proposal,Proposal::Exchange {give,..} if give.goods.iter().any(|good|matches!(good,Good::Stock {..})));
+    if view.commitments.iter().any(offering) {return;}
+    let dealer=if deals_in_bulk(view,content) {None} else {dealer_here(view,content)};
+    let load=u32::from(content.materials_rules.carry_per_point.max(1));
+    for (stock,spare) in a2_base::Stock::ALL.iter().copied().zip(stock_to_part_with(view,content)).filter(|(_,spare)|*spare>0) {
+        let (buy,sell)=crate::agent::stock_worth(view,content,stock);
+        let maker=view.here.players.iter().map(|seen|seen.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player)&&burns(view,content,*player,stock)).min();
+        let Some((to,each))=maker.map(|maker|(maker,bulk_price(content,buy,sell,false))).or_else(||dealer.map(|dealer|(dealer,bulk_price(content,buy,sell,true)))) else {continue;};
+        let amount=u16::try_from(spare.min(load)).expect("a small load");
+        let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Stock {stock,amount}]},want:Bundle {goods:vec![Good::Col {amount:each*u32::from(amount)}]},at:view.me.location,window:crate::agent::window(view,content)};
+        if can_propose(view,content,to,&proposal) {offered.push(Candidate {score:SELL_BULK,acts:vec![Act::Propose {to,proposal,via:None}],action:None});return;}
+    }
 }
 
 /// Where a key is believed to come from, if it is somewhere the person would go and knows the way to.
@@ -460,6 +507,89 @@ mod tests {
         // Whoever knows the way goes themself and asks nobody.
         std::sync::Arc::make_mut(&mut world.content).edges[1].hidden=false;
         assert!(offered(&world,customer).iter().all(|candidate|candidate.score!=PLACE_ORDER));
+    }
+
+    /// The fixture with the callings a town's trades are known by: a hunter, a smith and
+    /// a dealer in bulk. A plain blade burns six of metal, and a stall holds three of a thing.
+    fn trading_world()->World {
+        let mut content=pack();
+        for (id,name,slot) in [(0,"hunter",None),(1,"smith",Some(SMITHING)),(2,"merchant",None)] {content.careers.push(CareerDef {id:CareerId(id),name:name.into(),slot,goals:Vec::new(),considerations:Vec::new()});}
+        content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:"player-occupation".into(),args:vec![FactType::Player],value:FactType::Occupation,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:1,cap:16});
+        content.crafting.stock_pieces=3;content.crafting.maker_discount=800;
+        content.recipes[BLADE.index()].fuel=vec![(Stock::Metal,6)];
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();world
+    }
+    fn calling(world:&mut World,id:PlayerId,career:u16) {world.players[id.index()].mind.career=Some(CareerId(career));}
+    fn proposed(candidate:&Candidate)->(PlayerId,Vec<Good>,Vec<Good>) {
+        let [Act::Propose {to,proposal:Proposal::Exchange {give,want,..},..}]=&candidate.acts[..] else {panic!("an exchange is proposed: {candidate:?}");};
+        (*to,give.goods.clone(),want.goods.clone())
+    }
+
+    #[test]
+    fn whoever_lives_by_a_craft_puts_their_whole_purse_into_its_book() {
+        let mut world=trading_world();let me=PlayerId(0);
+        smith(&mut world,me,0);
+        world.players[me.index()].completed_quests.push(world.content.errand_quest(ErrandId(0)));
+        world.players[me.index()].wallet=240;
+        assert!(offered(&world,me).is_empty(),"a book that costs all they have is too much to put into a pastime");
+        calling(&mut world,me,1);
+        assert_eq!(offered(&world,me),[Candidate {score:BUY_BOOK,acts:vec![Act::Buy {vendor:VendorId(0),item:PRIMER,qty:1}],action:None}]);
+    }
+
+    #[test]
+    fn a_maker_lays_in_the_fuel_the_next_piece_lacks_and_asks_a_dealer_before_the_shop() {
+        let mut world=trading_world();let (me,dealer)=(PlayerId(0),PlayerId(1));
+        smith(&mut world,me,0);calling(&mut world,me,1);world.learn_recipe(me,BLADE);
+        world.players[me.index()].wallet=200;
+        let price=world.observe(me).here.life.market.unwrap().buy[Stock::Metal.index()];
+        let amount=u16::try_from((100/price).min(6)).unwrap();
+        assert_eq!(offered(&world,me),[Candidate {score:BUY_STOCK,acts:vec![Act::BuyStock {vendor:VendorId(0),stock:Stock::Metal,amount}],action:None}],"as much of the six as half their purse runs to");
+        // Someone here known to deal in bulk is asked first, for a fifth less than the shop asks.
+        believe(&mut world,me,FactName::PlayerOccupation,dealer.0,0,2);
+        let each=price*4/5;
+        let asked=u16::try_from((100/each).min(6)).unwrap();
+        let [ask]=&offered(&world,me)[..] else {panic!("one thing is offered: {:?}",offered(&world,me));};
+        assert_eq!((ask.score,proposed(ask)),(ASK_DEALER,(dealer,vec![Good::Col {amount:each*u32::from(asked)}],vec![Good::Stock {stock:Stock::Metal,amount:asked}])));
+        // With the metal in hand there is nothing to buy, and none of it is to spare.
+        world.add_stock(me,Stock::Metal,6).unwrap();
+        assert!(offered(&world,me).is_empty());
+    }
+
+    #[test]
+    fn a_maker_orders_the_key_a_recipe_they_know_asks_for() {
+        let mut world=trading_world();let (maker,hunter)=(PlayerId(0),PlayerId(1));
+        smith(&mut world,maker,400);calling(&mut world,maker,1);
+        world.players[maker.index()].wallet=1000;
+        believe(&mut world,maker,FactName::PlayerOccupation,hunter.0,0,0);
+        assert!(offered(&world,maker).iter().all(|candidate|candidate.score!=PLACE_ORDER),"they know no recipe that asks for a key");
+        world.learn_recipe(maker,FALCHION);
+        let order=offered(&world,maker).into_iter().find(|candidate|candidate.score==PLACE_ORDER).expect("the key is ordered of the hunter");
+        let (to,give,want)=proposed(&order);
+        assert_eq!((to,give,want),(hunter,vec![Good::Col {amount:360}],vec![Good::Items {kind:AMBER,qty:1}]));
+        assert_eq!(world.wants_key(maker,AMBER),Some(None),"and one that falls to them in a fight is theirs before anyone's turn");
+    }
+
+    #[test]
+    fn bulk_to_spare_is_offered_to_a_maker_who_burns_it_and_else_to_a_dealer() {
+        let mut world=trading_world();let (me,other)=(PlayerId(0),PlayerId(1));
+        world.add_stock(me,Stock::Metal,20).unwrap();
+        assert!(offered(&world,me).is_empty(),"nobody here is known to have a use for it");
+        let market=world.observe(me).here.life.market.unwrap();
+        let (buy,sell)=(market.buy[Stock::Metal.index()],market.sell[Stock::Metal.index()]);
+        // Four of the twenty are kept for their own tempering; a small load of the rest is offered.
+        believe(&mut world,me,FactName::PlayerOccupation,other.0,0,2);
+        let [offer]=&offered(&world,me)[..] else {panic!("one thing is offered: {:?}",offered(&world,me));};
+        assert_eq!((offer.score,proposed(offer)),(SELL_BULK,(other,vec![Good::Stock {stock:Stock::Metal,amount:10}],vec![Good::Col {amount:(sell+buy/5)*10}])),"a dealer pays a fifth of the shop's price over what the shop would");
+        believe(&mut world,me,FactName::PlayerOccupation,other.0,0,1);
+        let [offer]=&offered(&world,me)[..] else {panic!("one thing is offered: {:?}",offered(&world,me));};
+        assert_eq!(proposed(offer),(other,vec![Good::Stock {stock:Stock::Metal,amount:10}],vec![Good::Col {amount:(buy*4/5)*10}]),"a smith, who burns metal, pays a fifth under the shop");
+        // A dealer sells to whoever burns it, and never to another dealer; nor is any of it to spare for a shop.
+        calling(&mut world,me,2);
+        let seen=world.observe(me);let view=AgentView::from_observation(&seen);
+        assert_eq!((crate::life::making::materials::stock_spare(&view,&world.content)[Stock::Metal.index()],crate::life::making::materials::stock_to_part_with(&view,&world.content)[Stock::Metal.index()]),(0,16));
+        assert_eq!(offered(&world,me).len(),1);
+        believe(&mut world,me,FactName::PlayerOccupation,other.0,0,2);
+        assert!(offered(&world,me).is_empty());
     }
 
     #[test]

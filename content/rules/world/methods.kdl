@@ -232,15 +232,18 @@ method "sell-to-known-buyers" {
     step "attend"
 }
 
-method "carry-materials" {
+// A dealer's day is spent where the hunters come in and the makers work: at a town's
+// tavern, taking bulk off whoever brings it for a little more than the shop pays and
+// letting whoever will burn it have it for less than the shop asks. Both come to the
+// dealer, so the trade is to be there. A shop pays a quarter of what it charges, which
+// leaves nothing in carrying bulk from one counter to another and a good deal in
+// standing between two people.
+method "keep-a-stall" {
     for "trade-for-profit"
     min-minutes 60
     consider "greedy"
-    step "propose" selector="best-known-material-seller" argument="buy-materials"
-    step "attend"
-    step "travel" selector="best-known-smith-location"
-    step "propose" selector="best-known-smith" argument="sell-materials"
-    step "attend"
+    step "travel" selector="tavern"
+    step "hang-out"
 }
 
 method "invite-friend" {

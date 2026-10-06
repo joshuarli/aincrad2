@@ -521,6 +521,31 @@ mod tests {
     }
 
     #[test]
+    fn a_furnishing_is_offered_to_someone_known_to_hold_a_home_and_a_thing_no_shop_prices_goes_for_its_makings() {
+        let (mut content, mut actor, _) = smithy();
+        // A lamp no shop sells, made from four of hide: a town charges twenty for a unit of it.
+        let lamp = ItemKindId(3);
+        content.items.push(ItemKindDef { id: lamp, name: "lamp".into(), kind: ItemKind::Furnishing, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+        recipe(&mut content, Made::Item(lamp), 4);
+        content.stock_markets.push(StockMarketDef { location: LocationId(0), prices: [20; 5] });
+        content.facts.push(FactKindDef { id: FactKindId(u16::try_from(content.facts.len()).unwrap()), name: "dwelling-holder".into(), args: vec![], value: FactType::Player, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 16, price: 0, lie_allowed: false, truth: None, track: false });
+        let holder = content.facts.last().unwrap().id;
+        assert_eq!((shop_worth(&content, lamp), asking_price(&content, lamp, 1)), (100, 100), "eighty of makings and a shop's margin over them, and nothing to undercut");
+        assert_eq!((shop_worth(&content, GOOD), asking_price(&content, GOOD, 1)), (900, 720), "what a shop sells is priced by the shop");
+        actor.me.inventory.push(made(7, lamp));
+        actor.here.players.push(armed(4, PLAIN));
+        let seen = subjective(&actor, &mut content);
+        assert!(!has_wares(&seen, &content) && offer_for(&seen, &content, &armed(4, PLAIN)).is_none(), "nobody here is known to have a home to stand it in");
+        let mut held = crate::agent::fixtures::zone_belief(0, 4);
+        held.fact.kind = holder;
+        actor.beliefs.push(held);
+        let seen = subjective(&actor, &mut content);
+        assert!(has_wares(&seen, &content));
+        assert_eq!(offer_for(&seen, &content, &armed(4, PLAIN)), Some((Bundle { goods: vec![Good::Item { item: ItemId(7) }] }, 100)));
+        assert_eq!(offer_for(&seen, &content, &armed(5, PLAIN)), None, "the one beside them holds no home");
+    }
+
+    #[test]
     fn a_maker_short_of_fuel_buys_it_from_a_shop_that_sells_it() {
         let (mut content, mut actor, _) = smithy();
         actor.me.col = 50;

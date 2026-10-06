@@ -606,11 +606,13 @@ fn recipe(at: At<'_>, card: &Recipe, pack: &Pack<'_>, have: &Inventory, report: 
         None => report.at(at, format!("craft `{}`: a recipe is a smith's, a tailor's or a carpenter's; dishes and drinks carry their own making", card.craft)),
         Some((_, stations)) => if !stations.contains(&card.station.as_str()) { report.at(at, format!("station `{}` is not where {} is done", card.station, card.craft)); },
     }
-    match pack.books.get(card.book.as_str()) {
-        None => report.at(at, format!("its book `{}` is no book of the pack", card.book)),
-        Some(book) => {
-            if !book.card.teaches.contains(&card.id) { report.at(at, format!("its book `{}` does not teach it", card.book)); }
-            if book.card.craft.as_deref() != Some(card.craft.as_str()) { report.at(at, format!("is {} in `{}`, a book of {}", card.craft, card.book, book.card.craft.as_deref().unwrap_or("facts"))); }
+    match card.book.as_deref().map(|name| (name, pack.books.get(name))) {
+        // A craft's own trade is what a beginner practises on: a plain part, and nothing a book is needed for.
+        None => if !PARTS.contains(&card.makes.as_str()) || !matches!(card.tier.as_str(), "poor" | "common") { report.at(at, "is in no book: only a common recipe for one of the five parts is a craft's own trade"); },
+        Some((name, None)) => report.at(at, format!("its book `{name}` is no book of the pack")),
+        Some((name, Some(book))) => {
+            if !book.card.teaches.contains(&card.id) { report.at(at, format!("its book `{name}` does not teach it")); }
+            if book.card.craft.as_deref() != Some(card.craft.as_str()) { report.at(at, format!("is {} in `{name}`, a book of {}", card.craft, book.card.craft.as_deref().unwrap_or("facts"))); }
         }
     }
     if card.fuel.is_empty() { report.at(at, "asks for no fuel"); }
@@ -670,7 +672,7 @@ fn book(at: At<'_>, card: &Book, pack: &Pack<'_>, have: &Inventory, report: &mut
         let floor_thing = |part: &str| floor_of(at.part).is_none() && floor_of(part).is_some();
         if let Some(recipe) = pack.recipes.get(taught.as_str()) {
             tiers.insert(recipe.card.tier.as_str());
-            if recipe.card.book != card.id { report.at(at, format!("teaches `{taught}`, whose book is `{}`", recipe.card.book)); }
+            if recipe.card.book.as_deref() != Some(card.id.as_str()) { report.at(at, format!("teaches `{taught}`, whose book is `{}`", recipe.card.book.as_deref().unwrap_or("none: it is the craft's own trade"))); }
             if floor_thing(recipe.part) { report.at(at, format!("belongs to no floor and teaches `{taught}`, a recipe of {}", recipe.part)); }
         } else if let Some(dish) = pack.dishes.get(taught.as_str()) {
             if card.craft.as_deref() != Some("cooking") { dishes += 1; }
@@ -916,7 +918,8 @@ fn closes(parts: &[Part], pack: &Pack<'_>, have: &Inventory, report: &mut Report
     }
     for (id, found) in &pack.recipes {
         let books = pack.teaching(id);
-        if books.len() != 1 { report.at(At { part: found.part, kind: Kind::Recipe, id }, format!("is taught by {} books; exactly one teaches a recipe", books.len())); }
+        if found.card.book.is_none() { if !books.is_empty() { report.at(At { part: found.part, kind: Kind::Recipe, id }, format!("is a craft's own trade and {} books teach it; none does", books.len())); } }
+        else if books.len() != 1 { report.at(At { part: found.part, kind: Kind::Recipe, id }, format!("is taught by {} books; exactly one teaches a recipe", books.len())); }
     }
     for (kind, taught) in pack.dishes.iter().map(|(id, found)| (Kind::Dish, (*id, found.part))).chain(pack.drinks.iter().map(|(id, found)| (Kind::Drink, (*id, found.part)))) {
         let (id, part) = taught;
@@ -1221,7 +1224,11 @@ mod tests {
             ("\"keys\": [{\"id\": \"lord-s-tail-spine\", \"qty\": 1}, {\"id\": \"hollow-amber\", \"qty\": 1}]", "\"keys\": [{\"id\": \"hollow-amber\", \"qty\": 1}]", "floor-01 / recipe make-the-lords-edge: is epic and asks for 1 keys; the tier rule says 2"),
             ("\"keys\": [{\"id\": \"lord-s-tail-spine\", \"qty\": 1}, {\"id\": \"hollow-amber\", \"qty\": 1}]", "\"keys\": [{\"id\": \"alpha-fang\", \"qty\": 1}, {\"id\": \"hollow-amber\", \"qty\": 1}]", "floor-01 / recipe make-the-lords-edge: is epic and none of its keys is from the boss or the named fish"),
             ("\"keys\": [{\"id\": \"queens-sting\", \"qty\": 1}]", "\"keys\": [{\"id\": \"alpha-fang\", \"qty\": 1}]", "floor-01 / key queens-sting: no recipe asks for it"),
-            ("\"teaches\": [\"make-plain-fittings\", ", "\"teaches\": [", "shared-larder / recipe make-plain-fittings: is taught by 0 books; exactly one teaches a recipe"),
+            ("\"teaches\": [\"make-fittings-by-the-set\", ", "\"teaches\": [", "shared-larder / recipe make-fittings-by-the-set: is taught by 0 books; exactly one teaches a recipe"),
+            // A craft's own trade is in no book, and is nothing but a plain part.
+            ("\"teaches\": [\"make-fittings-by-the-set\", ", "\"teaches\": [\"make-plain-fittings\", \"make-fittings-by-the-set\", ", "shared-larder / recipe make-plain-fittings: is a craft's own trade and 1 books teach it; none does"),
+            ("\"makes\": \"pot\", \"makes_qty\": 1, \"difficulty\": 60, \"minutes\": 50, \"fuel\": [{\"stock\": \"metal\", \"amount\": 5}], \"parts\": [], \"keys\": [], \"book\": \"hoops-and-hinges\"", "\"makes\": \"pot\", \"makes_qty\": 1, \"difficulty\": 60, \"minutes\": 50, \"fuel\": [{\"stock\": \"metal\", \"amount\": 5}], \"parts\": [], \"keys\": [], \"book\": null", "shared-larder / recipe make-pot: is a craft's own trade and 1 books teach it; none does"),
+            ("\"id\": \"make-tallow-lamp\", \"craft\": \"smithing\", \"station\": \"forge\", \"tier\": \"common\", \"makes\": \"tallow-lamp\", \"makes_qty\": 1, \"difficulty\": 30, \"minutes\": 60, \"fuel\": [{\"stock\": \"metal\", \"amount\": 8}], \"parts\": [], \"keys\": [], \"book\": \"hoops-and-hinges\"", "\"id\": \"make-tallow-lamp\", \"craft\": \"smithing\", \"station\": \"forge\", \"tier\": \"common\", \"makes\": \"tallow-lamp\", \"makes_qty\": 1, \"difficulty\": 30, \"minutes\": 60, \"fuel\": [{\"stock\": \"metal\", \"amount\": 8}], \"parts\": [], \"keys\": [], \"book\": null", "shared-larder / recipe make-tallow-lamp: is in no book: only a common recipe for one of the five parts is a craft's own trade"),
             ("\"loot\": {\"book\": \"the-hollow-notebook\", \"key\": null", "\"loot\": {\"book\": null, \"key\": null", "floor-01 / book the-hollow-notebook: is a chest's book and in no chest"),
             ("\"difficulty\": 30, \"minutes\": 90, \"servings\": 4, \"ingredients\": [{\"id\": \"flour\", \"group\": null, \"qty\": 2}, {\"id\": \"yeast\"", "\"difficulty\": 30, \"minutes\": 90, \"servings\": 4, \"ingredients\": [{\"id\": \"flour\", \"group\": null, \"qty\": 2}, {\"id\": \"boar-loin\"", "shared-larder / dish black-bread: belongs to no floor and names `boar-loin`, which is not a staple"),
             // Cast sheets.

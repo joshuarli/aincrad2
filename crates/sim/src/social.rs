@@ -458,7 +458,9 @@ impl World {
                 self.credit_bundle(c.created_by,c.recipient,give,&offered);self.credit_bundle(c.recipient,c.created_by,want,&requested);
                 for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}
                 self.record_paid_knowledge_exchange(c.created_by,c.recipient,give,want,id);self.record_paid_knowledge_exchange(c.recipient,c.created_by,want,give,id);
-                let event=self.record(ChronicleName::FairTrade,vec![c.created_by,c.recipient],self.players[c.created_by.index()].body.location,None,Some(id),0);
+                // A deal is told by the col that changed hands in it, whichever way it went.
+                let col:u64=give.goods.iter().chain(&want.goods).filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))}else{None}).sum();
+                let event=self.record(ChronicleName::FairTrade,vec![c.created_by,c.recipient],self.players[c.created_by.index()].body.location,None,Some(id),i32::try_from(col).unwrap_or(i32::MAX));
                 self.relation_effect(c.created_by,c.recipient,RelRuleName::FairTrade,event,Some(id));self.relation_effect(c.recipient,c.created_by,RelRuleName::FairTrade,event,Some(id));
             },
             Proposal::Commission {..}=> {

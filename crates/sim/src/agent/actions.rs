@@ -1009,6 +1009,52 @@ mod tests {
     }
 
     #[test]
+    fn a_follower_does_what_their_own_plan_has_them_do_where_they_stand() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "salt".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 10, sell_price: 2, weapon_type: None });
+        let mut actor = view();
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 10, sell_price: 2 }], buyback: vec![], services: vec![] });
+        actor.mind = review(&actor, &content);
+        // Their plan's next step is a purchase at the counter in front of them.
+        let purchase = Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 };
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.steps = vec![BoundStep::Act(purchase.clone())].into_iter().collect();
+        intention.step = 0;
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![], next_action: Some(Action::Wait { minutes: 60 }) });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&purchase), "it waits on nobody: {:?}", turn.acts);
+        assert!(!turn.acts.contains(&Act::LeaveParty) && matches!(turn.action, Action::Wait { .. }), "and where they go is still the leader's to say");
+    }
+
+    #[test]
+    fn a_hop_that_ends_where_it_was_headed_is_not_a_failed_journey_whatever_else_failed_on_the_way() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        // A journey of two hops: the plan names the far end, and the first hop has just ended where it was headed.
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.steps = vec![BoundStep::Action(Action::Travel { to: LocationId(2) })].into_iter().collect();
+        intention.step = 0;
+        actor.time.minute_of_day += 20;
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        // Something tried in passing on the way was refused.
+        actor.failures.push(Failure::TargetUnavailable);
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_ne!(cause, ReviewCause::Failure);
+        assert_eq!(mind.goals[0].failures, 0);
+        // Thrown back to where they set out from, the hop did fail.
+        actor.me.location = LocationId(0);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.last_outcome.as_mut().unwrap().action = Action::Travel { to: LocationId(1) };
+        let (mind, cause) = review_with_cause(&actor, &content);
+        assert_eq!((cause, mind.goals[0].failures), (ReviewCause::Failure, 1));
+    }
+
+    #[test]
     fn colocated_waits_with_different_durations_keep_the_group_without_missing_a_duty() {
         let mut content = pack();
         content.tuning.obligation_base = 1000;

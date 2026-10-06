@@ -809,7 +809,7 @@ method "join-raid" 28
 method "write-and-sell-guide" 29
 method "offer-facts-at-tavern" 30
 method "sell-to-known-buyers" 31
-method "carry-materials" 32
+method "keep-a-stall" 32
 method "invite-friend" 33
 method "visit-friend" 34
 method "tavern-company" 35

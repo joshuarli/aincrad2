@@ -35,7 +35,16 @@ pub(super) fn bundle_value(view: &AgentView<'_>, content: &Content, bundle: &Bun
 pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: &Bundle, incoming: bool) -> i64 {
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
-        Good::Stock { stock, amount } => stock_price(content, *stock) * i64::from(*amount),
+        // Bulk is worth what a shop would charge for it as far as the person has a use for it,
+        // and beyond that only what a shop would pay; to a dealer, what comes in beyond their
+        // own use is worth what someone who burns it would pay them.
+        Good::Stock { stock, amount } => {
+            let (buy, sell) = stock_worth(view, content, *stock);
+            let (held, needed, amount) = (i64::from(view.me.making.stocks[stock.index()]), i64::from(stock_needed(view, content)[stock.index()]), i64::from(*amount));
+            let used = if incoming { (needed - held).clamp(0, amount) } else { (amount - (held - needed).max(0)).clamp(0, amount) };
+            let rest = if incoming && deals_in_bulk(view, content) { bulk_price(content, buy, sell, false) } else { sell };
+            used * i64::from(buy) + (amount - used) * i64::from(rest)
+        }
         // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook.
         // Food and drink offered to someone who would otherwise buy its like are worth what a shop
         // asks for that, and to someone already provided for they are worth nothing.
@@ -373,6 +382,24 @@ mod tests {
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
         actor.me.inventory[0].qty = 2;
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+    }
+
+    #[test]
+    fn bulk_is_worth_a_shops_price_only_as_far_as_the_person_has_a_use_for_it() {
+        let mut content = pack();
+        content.tuning.proposal_threshold = 400;
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        // Their next tempering asks two of hide; a town charges twenty for a unit and pays five.
+        tempering(&mut content, 1, 2);
+        content.stock_markets.push(a2_content::StockMarketDef { location: LocationId(0), prices: [20; 5] });
+        content.materials_rules.stock_spread = 750;
+        let mut actor = view();
+        actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
+        let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Stock { stock: a2_base::Stock::Hide, amount: 2 }] }, want: Bundle { goods: vec![Good::Col { amount: 32 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(proposal), via: None, appeal: 0 });
+        assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }), "two they need, for a fifth under the shop");
+        actor.me.making.stocks[a2_base::Stock::Hide.index()] = 2;
+        assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }), "two they have no use for are worth what a shop would give");
     }
 
     #[test]

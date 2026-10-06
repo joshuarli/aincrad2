@@ -656,8 +656,9 @@ pub struct Recipe {
     pub fuel: Vec<Fuel>,
     pub parts: Vec<Need>,
     pub keys: Vec<Need>,
-    /// The one book that teaches it.
-    pub book: String,
+    /// The one book that teaches it. None for a craft's own trade, which whoever takes
+    /// the craft up knows: the plainest of the five parts.
+    pub book: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

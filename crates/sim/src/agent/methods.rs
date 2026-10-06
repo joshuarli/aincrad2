@@ -898,6 +898,28 @@ mod tests {
     }
 
     #[test]
+    fn work_in_hand_for_a_customer_is_done_before_another_appointment_is_kept() {
+        let mut content = pack();
+        content.tuning.obligation_base = 2000;
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        tempering(&mut content, 1, 0);
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 100, grade: 0 });
+        actor.here.life.stations = vec![forge()];
+        let smith = actor.me.id;
+        let hours = window(&subjective(&actor,&mut content), &content);
+        // A meeting agreed earlier is due in the same hours as the order.
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(2), recipient: smith, proposal: Proposal::Meet { at: actor.me.location, window: hours.clone() }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(hours.clone()), location: Some(actor.me.location) });
+        actor.mind = review(&actor, &content);
+        assert!(matches!(decide(&actor, &content).action, Action::Wait { .. }), "with nothing else in hand the meeting is waited for");
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(1), proposer: PlayerId(1), recipient: smith, proposal: Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(3)), materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: hours.clone() }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Make { recipe: RecipeId(0), item: Some(ItemId(3)) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(hours), location: Some(actor.me.location) });
+        assert_eq!(decide(&actor, &content).action, Action::Make { recipe: RecipeId(0), item: Some(ItemId(3)), patient: None, commission: Some(CommitmentId(1)) }, "the customer's piece is in hand: it is worked first");
+    }
+
+    #[test]
     fn a_follower_leaves_to_perform_ready_commission_work_at_the_same_town_however_little_they_care() {
         let mut content = pack();
         content.tuning.obligation_base = 2000;

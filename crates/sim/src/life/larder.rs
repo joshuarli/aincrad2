@@ -262,6 +262,7 @@ impl World {
         let spent=if drink {&mut player.larder.tally.spent_drink}else{&mut player.larder.tally.spent_food};
         *spent=spent.saturating_add(cost);
         self.money_sinks+=u64::from(cost);
+        self.note_spent(id,content.items[item.index()].kind,cost);
         Ok(())
     }
 
