@@ -17,7 +17,7 @@ use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,LotId,Mon
 use a2_content::runtime::ScaleName;
 use a2_sim::bridge::FightRecord;
 use a2_sim::state::Life;
-use super::codex::{class_name,place_name,NamedTerms,Term,Word};
+use super::codex::{class_name,NamedTerms,Term,Word};
 use super::{escape,gear_name,grouped,proper_name,rarity_name,Standings};
 use crate::storage::SavedRun;
 
@@ -177,6 +177,8 @@ pub(super) struct Ctx<'a> {
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
     /// What was made, sold, earned and spent, added up the first time it is asked for.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
+    /// What each place held, and where everyone was week by week, counted the first time a place or a map is drawn.
+    pub(super) places:OnceCell<Vec<a2_analysis::places::PlaceFigures>>,pub(super) traffic:OnceCell<Vec<Vec<u64>>>,
     /// How every fact of note travelled, read the first time one is asked for.
     pub(super) travels:OnceCell<Vec<a2_analysis::knowledge::Travel>>,
     /// The decisions kept beside the run, by whose they were.
@@ -188,7 +190,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new()}
+        Self {saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,fields:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -340,21 +342,10 @@ impl<'a> Ctx<'a> {
     pub(super) fn library(&self)->String {self.entries().values().map(|template|template.html(None)).collect()}
 
     fn entry(&self,target:Ref)->Entry {
-        let saved=self.saved;let kind=entity_kind(target);
+        let saved=self.saved;
         match target {
             Ref::Player(id)=>self.player_sheet(id),
-            Ref::Location(id)=>{
-                let place=&saved.content.locations[id.index()];
-                let visitors=saved.world.players.iter().filter(|p|p.visited.contains(&id)).count();
-                let ground=if place.safe {Word::SafeHaven} else {Word::DangerousGround};
-                let mut facts=Facts::default().add("Ground",self.mention(ground)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
-                    .add("Visited by",format!("{} of {} players",visitors,saved.world.players.len()));
-                if saved.content.floors.len()>1&&let Some(floor)=a2_analysis::floors::of_location(&saved.content,id) {facts=facts.add("Floor",floor.number);}
-                let creatures=self.creatures_at(place);
-                if !creatures.is_empty() {facts=facts.add("Creatures",creatures.into_iter().map(|monster|self.mention(Ref::Monster(monster))).collect::<Vec<_>>().join(" · "));}
-                Entry {kind,eyebrow:proper_name(&place_name(place.kind)),title:self.label(target),
-                    tip:format!("{} · {}",self.term_label(Term::Word(ground)),level_band(place)),body:facts.html(""),attrs:String::new()}
-            },
+            Ref::Location(id)=>self.place_sheet(id),
             Ref::Boss(id)=>self.boss_sheet(id),
             Ref::Monster(id)=>self.monster_sheet(id),
             Ref::Kind(id)=>self.item_sheet(id,None),
@@ -634,6 +625,6 @@ pub(super) fn rank_attrs(rank:usize)->String {
     if rank<=10 {format!(" data-rank=\"{rank}\"{medal}")} else {String::new()}
 }
 
-fn level_band(place:&a2_content::LocationDef)->String {
+pub(super) fn level_band(place:&a2_content::LocationDef)->String {
     if place.level_max>0 {format!("Levels {}–{}",place.level_min,place.level_max)} else {"No level band".into()}
 }

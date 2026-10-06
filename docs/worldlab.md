@@ -568,9 +568,10 @@ with fallen players included and ascending player ID breaking ties. It also has
 the bestiary, places and floor bosses of the floors reached (with one built
 floor, the compiled world's full lists); each entry opens its existing sheet.
 With more than one built floor a boss is listed with its floor and whether it
-had fallen, and a place's sheet names its floor. The story starts with the board
-of the best in each field (below) and then its chapters; it does not repeat the
-leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
+had fallen, and a place's sheet names its floor. The story starts with the run's
+timeline, the board of the best in each field, the economy and the floors as maps
+(all below), then its chapters, the notable groups, the world's knowledge, the
+notable works and the things with a history; it does not repeat the leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
 panel above the story. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
 The seed is in the page title and nowhere else. A sheet shows only what says
@@ -1025,6 +1026,47 @@ falsehood (or that nobody is recorded hurt by one), whose word was most often
 found false, and who was most often first to know; then the twelve tracked facts
 the most people came to hold and the twelve untracked ones the most hold now.
 
+### Where it happened
+
+Under the economy each tab draws the floors it has reached (`#places`;
+`a2_analysis::places`, `report/places.rs`). A floor is a **schematic** laid out
+from the pack alone, so it is the same drawing at every moment: its first town at
+the left, each place it is walked over in a column by how many ways it lies from
+that town, and its labyrinth and boss room as one column at the right, read from
+the foot up with the boss room at its head. A way between two places is a line: a
+hidden one dotted, a closed one dashed in the boss's colour, and both say in
+their title how long the way is and what a closed one waits on (a boss's fall, or
+someone standing on the floor it leads to). A way off the floor is a short spur
+with the floor it leads to. At the tab's moment a place is a disc tinted by its
+ground (the four steps of the lifeline), as large as the people in it, with their
+number inside, and a small square under it for each who died there, eight to a
+row, the same square as a death on the timeline. A place is a link: its tooltip
+adds how many are there, how many died there and how many hunts it has seen, and
+a click opens its sheet.
+
+Under each map a **strip of the floor's weeks** says where everyone was: a column
+for each week of the run so far, as tall as the time everyone together spent on
+the floor that week against its fullest week, divided by place in the order of
+the map and tinted by ground; each part's title gives its person-days. Where
+someone was is read from the chronicle's arrivals, as on a lifeline.
+
+A **place's sheet** gives its ground, level band, how many have ever stood there
+and how many are there at the tab's moment; what lives there (each group of its
+encounter table with its creature, how many, their level and its share of
+meetings; meetings an hour, and how many groups stand at once and return an
+hour); who hunted there most (the first five by hunts, with the fights won on
+them) of how many hunts by how many people; who died there, the day and of what,
+each opening their death; what is to be found (each chest and who opened it, each
+water with the hours fished, the fish landed, its named fish and what rises
+there, each view and how often one was found, each hidden way); what is sold and
+lived in (each vendor's stock and prices, the inn's bed, the tavern, the homes
+and how many live in them, and its households); how dangerous the living take it
+to be against what it is (how many hold a belief of its danger, the least, the
+middle and the most they take it for, what it is and how many take it for less,
+with a bar for each level believed and the level it is in the accent); and its
+own chronicle: the eight weightiest things recorded there, deaths apart, in the
+order they happened.
+
 ### Words before numbers
 
 A number is shown only where the reader could act on it: col, a count, a level, a
@@ -1176,7 +1218,8 @@ embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
 `codex.rs`, `fight.rs`, `board.rs` (the best in each field), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
 and living blocks of a person's sheet), `economy.rs`, `timeline.rs` (the run's timeline and a life's), `ties.rs` (the people who mattered and the groups),
-`why.rs` (whys and deaths), `knowledge.rs` (how facts travelled and what people knew) and `facts.rs` (a fact in words). The page follows the reader's color scheme and reduced-motion
+`why.rs` (whys and deaths), `knowledge.rs` (how facts travelled and what people knew), `facts.rs` (a fact in words) and
+`places.rs` (the floors as maps and a place's sheet). The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.
 

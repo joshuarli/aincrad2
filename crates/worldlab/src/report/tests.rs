@@ -10,6 +10,7 @@ mod board;
 mod economy;
 mod livelihood;
 mod knowledge;
+mod places;
 mod things;
 mod ties;
 mod timeline;

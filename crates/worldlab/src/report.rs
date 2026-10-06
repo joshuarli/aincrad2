@@ -19,6 +19,7 @@ mod timeline;
 mod facts;
 mod why;
 mod knowledge;
+mod places;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
@@ -416,6 +417,7 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     write!(out,"<li><a href=\"#{timeline}\" data-chapter=\"{timeline}\">The run in time</a></li>").expect("string write");
     out.push_str(&board::nav(ctx,tab));
     out.push_str(&economy::nav(ctx,tab));
+    if !ctx.saved.content.floors.is_empty() {let anchor=places::anchor(tab);write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",places::TITLE).expect("string write");}
     for (index,chapter) in chapters.iter().enumerate() {
         let anchor=tab.anchor(index);
         write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",escape(chapter.title)).expect("string write");
@@ -484,6 +486,7 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
     story.push_str("</header><main class=\"column\">");
     story.push_str(&ctx.board(&board::anchor(tab)));
     story.push_str(&ctx.economy_section(&economy::anchor(tab)));
+    story.push_str(&ctx.places_section(&places::anchor(tab)));
     for (index,chapter) in chapters.iter().enumerate() {
         write!(story,"<section id=\"{}\"><p class=\"label\">Chapter {}</p><h2>{}</h2>",tab.anchor(index),index+1,escape(chapter.title)).expect("string write");
         let mut shown=BTreeSet::new();
