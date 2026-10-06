@@ -1846,11 +1846,22 @@ In the first pack's kinds: `move` cards only, `user` the weapon type.
 | `knife` | 3 | 9 |
 | `unarmed` | 0 | 10, all of them taught: Martial Arts has no ordinary techniques |
 
-116 moves in all. For every one say its rank by `min_proficiency` (§4). Mark a
+116 moves in all, and fifteen ultimates after them (below): 131. For every one say its rank by `min_proficiency` (§4). Mark a
 technique **rare** by ending its `description` with the word "Rare." (the shape has
 no field for it); every rare technique must be taught by exactly one `manual` of a
 floor part or one errand. Give every technique tells. Within a rank, make the three
 different in what they are *for*. Write look-alike pairs within and across types.
+
+Beyond those, write **one ultimate for each of the fifteen weapon types** (15 moves):
+the technique a master is known by. It opens at Master (`min_proficiency` 850) and is
+always rare, taught by one manual or one errand of floors 7 to 10. It is paid for with
+what a fight builds and not with breath alone, can be used once or twice in a fight,
+takes long enough to begin that it can be read and punished, and leaves its user open
+afterwards; it should end a fight it is used well in and lose one it is used badly in.
+Mark it by ending its `description` with the word "Ultimate." in place of "Rare.".
+The tree already has an earlier, lesser ultimate for each type, opened around Adept;
+yours must not be the same move made bigger. Give each a name, a tell that is
+unmistakable, and a look-alike among that type's ordinary techniques.
 
 ### `floor-01-bestiary` and `floor-01`
 

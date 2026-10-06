@@ -195,6 +195,110 @@ fn fight_chips_use_explicit_event_ids_and_deduplicate_each_fight() {
     assert!(ctx.fights(&[EventId(901)],&mut shown).is_empty(),"a fight already shown is not repeated");
     assert!(ctx.library().contains("data-battle-sheet"),"a fight that was linked has its sheet");
 }
+/// A chronicle event of a named kind about something its value names, where it happened.
+fn work_event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32,value:i32,location:LocationId)->EventId {
+    let id=event(saved,name,actors,time);
+    let recorded=saved.world.chronicle.last_mut().unwrap();recorded.value=value;recorded.location=location;id
+}
+#[test]
+fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies() {
+    let mut saved=fixture();let start=saved.content.population.start;
+    let chest=saved.content.chests[0].clone();
+    let opened=work_event(&mut saved,"chest-opened",vec![PlayerId(2)],3000,i32::from(chest.id.0),chest.location);
+    saved.world.chests[chest.id.index()].opened_by=Some(PlayerId(2));
+    // Thirty practice bouts among six people are nobody's news.
+    let bouts:Vec<EventId>=(0..30).map(|bout|work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start)).collect();
+    let ctx=context(&saved);
+    let listed=works::section(&ctx,|_|true,"works");
+    let finder=ctx.mention(Ref::Player(PlayerId(2)));
+    assert!(listed.contains(&format!("<span class=\"day\">Day 2</span><span class=\"told\">{finder} found {} at {} and opened it.</span>",a2_sim::life::making::chest_words(&saved.content,chest.id),ctx.mention(Ref::Location(chest.location)))),"{listed}");
+    assert_eq!(listed.matches("class=\"chip work\"").count(),1,"one work is notable: {listed}");
+    assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&!listed.contains("practice bout"));
+    assert!(works::section(&ctx,|time|time.0<3000,"works").is_empty(),"a stretch with nothing notable has no section");
+    // The chip follows the evidence it is told in, as a fight's does, and a common event has none.
+    assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
+    assert!(ctx.work_chips(&bouts).is_empty());
+    let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
+    for said in ["<dt>Who</dt>","<dt>Where</dt>","<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<dt>What it held</dt>",&format!("<dd>1 of {} in this world at the end of the run</dd>",saved.content.chests.len())] {
+        assert!(sheet.contains(said),"{said}: {sheet}");
+    }
+    assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
+    assert!(tip_of(&library,&format!("w{}",opened.0)).starts_with("Day 2 · "));
+    // Whoever it happened to carries it on their own sheet.
+    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable works</h3><span class=\"fights\"><a class=\"chip work\" href=\"#w{}\"",opened.0)));
+    assert!(!sheet_in(&library,"p1").contains("<h3>Notable works</h3>"));
+    // The page lists it after its chapters and names the section in its guide.
+    let scores=history::significance_scores(&saved.world,&saved.content);
+    let page=html(&saved,&[],"Stalled",&scores,&[]);
+    assert!(page.contains("<section id=\"works\" class=\"works\">")&&page.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
+}
+#[test]
+fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
+    let (mut saved,first,_)=two_floors();
+    // The second floor never fell: the run stopped on it, and a chest was opened there on day 8.
+    saved.world.chronicle.pop();saved.world.ended=Some(EndReason::Stalled);
+    let chest=saved.content.chests[0].clone();
+    let opened=work_event(&mut saved,"chest-opened",vec![PlayerId(1)],8*1440,i32::from(chest.id.0),chest.location);
+    saved.floors=vec![first];
+    let html=render(&saved);
+    let (guide,story)=tab_panels(&html,"floor-2");
+    assert!(story.contains("<section id=\"works\" class=\"works\">")&&story.contains(&format!("data-ref=\"w{}\"",opened.0)));
+    assert!(guide.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
+    let (guide,story)=tab_panels(&html,"floor-1");
+    assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable works"),"nothing notable had happened when floor 1 fell");
+    let key=format!("w{}",opened.0);
+    let serving:Vec<_>=templates(&html).into_iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves).collect();
+    assert_eq!(serving,vec![Some(vec!["floor-2"])],"the sheet is stored once, for the tab that tells it");
+    assert!(entry_in(&html,"floor-2",&key).contains("<dt>When</dt><dd>Day 8, "));
+}
+#[test]
+fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
+    let mut saved=fixture();let content=saved.content.clone();let start=content.population.start;
+    // A trophy from a real water: the fish its table gives first.
+    let water=&content.waters[0];let line=&water.catches[0];
+    let trophy=work_event(&mut saved,"trophy-catch",vec![PlayerId(1)],2000,i32::from(line.fish.0),water.location);
+    let broken=content.leisure.broken.as_ref().unwrap();
+    let broke=work_event(&mut saved,"nerve-broken",vec![PlayerId(3)],3000,i32::from(broken.at)+7,start);
+    let kept=work_event(&mut saved,"outing-kept",vec![PlayerId(3),PlayerId(4)],4000,0,start);
+    let mended=work_event(&mut saved,"nerve-mended",vec![PlayerId(3)],3000+4*1440,12,start);
+    let ctx=context(&saved);
+    let fish=sheet(&ctx,Ref::Work(trophy));
+    for said in [format!("fishing {} or better",line.min_proficiency),format!("one better for each {} of fishing past {}",content.angling.grade_step,line.min_proficiency),format!("fished in {} at the end of the run",water.name),"<dt>The fish</dt>".to_owned()] {
+        assert!(unlinked(&fish).contains(&said),"{said}: {fish}");
+    }
+    let nerve=sheet(&ctx,Ref::Work(broke));let read=unlinked(&nerve);
+    assert!(read.contains(&format!("stress at {}; a nerve breaks at {}",broken.at+7,broken.at)),"{read}");
+    assert!(read.contains("<dt>What was done about it</dt><dd>an outing kept</dd>"),"{read}");
+    assert!(read.contains("<dt>How it ended</dt><dd>mended on day 6, 4 days later, at stress 12</dd>"),"{read}");
+    // The mending is the same story and is told there, not as a work of its own.
+    assert!(read.contains("<h3>The rest of it</h3>")&&read.contains("found their nerve again"));
+    assert!(ctx.work_chips(&[mended,kept]).is_empty());
+}
+#[test]
+fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
+    let content=crate::test_support::content();let (pack,text)=battle();
+    let mut told=0;
+    for seed in [1,2] {
+        let run=SavedRun {root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:corpus(seed).clone(),inputs:vec![],floors:vec![]};
+        let ctx=context(&run);
+        for work in a2_analysis::works::notable(&run.world,&run.content) {
+            for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
+                let recorded=&run.world.chronicle[id.index()];
+                // A death in another story is said plainly, and a trade by what it came to.
+                if matches!(run.content.chronicle_kinds[recorded.kind.index()].name.as_str(),"death"|"fair-trade") {continue;}
+                let plain=escape(&history::sentence(&run.world,&run.content,recorded,&[])).replace(" ()","");
+                let linked=ctx.told_event(recorded);
+                assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);
+                assert!(recorded.actors.is_empty()||linked.contains("data-kind=\"player\""),"{linked}");
+                told+=1;
+            }
+            // Every sheet a real run asks for can be written.
+            ctx.mention(Ref::Work(work.event));
+        }
+        assert!(ctx.library().contains("data-kind=\"work\""));
+    }
+    assert!(told>20,"two eight-day runs tell only {told} events of notable works");
+}
 #[test]
 fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
     use a2_base::ids::RaidId;
@@ -477,7 +581,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     let (pack,text)=battle();
     let (mut weighty,mut kept,mut fights,mut told_deaths)=(0u64,0u64,0usize,0usize);
     let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
-    let (mut clauses,mut tallies)=(0usize,0usize);
+    let (mut figures,mut between)=(0usize,0usize);
     let mut kinds=BTreeSet::new();let mut missed=std::collections::BTreeMap::new();
     for seed in [1,2] {
         let world=corpus(seed).clone();
@@ -531,11 +635,15 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
             let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
             assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
-            clauses+=told.matches("class=\"outcome clause\"").count();tallies+=told.matches("class=\"outcome\"").count();
-            // A blow's clause continues its sentence: it stands before the sentence's full stop and after what was struck.
-            for clause in told.split("<span class=\"outcome clause\"").skip(1) {
-                let text=clause.split("</span>.").next().unwrap();
-                assert!(clause.contains("</span>.")&&unlinked(text).contains(" damage"),"{label}: a clause ends its sentence: {clause}");
+            // Nothing is hung after a sentence: a blow's figure stands inside the sentence that tells the blow.
+            assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
+            for line in told.split("<span class=\"line\">").skip(1) {
+                let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|close|line.find(close)).min().unwrap()];
+                let said=unlinked(line);
+                assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
+                let here=line.matches("class=\"damage-value\" data-damage=").count();
+                if here>0 {assert!(said.contains(" damage"),"{label}: a figure without its damage: {said}");}
+                if line.contains(" damage between blows.") {between+=here;} else {figures+=here;}
             }
             fights+=1;
         }
@@ -546,7 +654,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} summaries recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    assert!(clauses>10&&tallies>10,"blows say what they did, in their sentence ({clauses}) or after it ({tallies})");
+    assert!(figures>50&&figures>between,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
 }
 #[test]
 fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
@@ -711,7 +819,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let style=include_str!("style.css");
     assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
     let (_,full,calculations)=panels(sheet);
-    let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">")).then_some(key)};
+    let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\"")).then_some(key)};
     assert!(calculations.contains("class=\"damage-value\""),"opened calculation traces color and tier the actual vitality loss");
     // A status the fight put on someone and the telling names.
     let (status,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>mentioned(Term::Rule(Rule::Status(status))).map(|key|(status,key)),_=>None}).expect("the log names a status");
@@ -723,8 +831,13 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     }
     if !def.periodic.is_empty() {assert!(text.contains(&format!("Every {} tick",def.interval)),"{text}");}
     assert!(text.contains("<dt>Caused by</dt>"),"what causes {}: {text}",def.name);
-    // Authored prose often tells a thing in other words; the step then names it beside the sentence.
-    assert!(full.contains("<span class=\"tag about\"><a data-term=\""),"what a step tells of without naming is named beside it");
+    // Authored prose often tells a status in other words; those words are then its link, and nothing is hung beside the sentence.
+    assert!(!full.contains("class=\"tag"),"no step carries a tag after its sentence");
+    let reworded=outcome.log.events.iter().filter_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>Some(status),_=>None}).any(|status|{
+        let (key,name)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),ctx.term_label(Term::Rule(Rule::Status(status))));
+        full.split(&format!("<a data-term=\"{key}\" href=\"#{key}\">")).skip(1).any(|rest|rest.split("</a>").next().unwrap()!=name)
+    });
+    assert!(reworded,"a status told in other words is linked from the words that tell it");
     // A wound a blow left.
     let (wound,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::WoundCreated {kind,..}=>mentioned(Term::Rule(Rule::Wound(kind))).map(|key|(kind,key)),_=>None}).expect("the log names a wound");
     let (def,text)=(&pack.wounds[wound.index()],entry_text(&library,&key));
@@ -734,6 +847,9 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     // A technique someone struck with.
     let (ability,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::AttackResolved {ability,..} if !pack.abilities[ability.index()].telegraph.is_empty()=>mentioned(Term::Rule(Rule::Ability(ability))).map(|key|(ability,key)),_=>None}).expect("the log names a technique with a tell");
     let (def,text)=(&pack.abilities[ability.index()],entry_text(&library,&key));
+    // Wherever it is named and on its own sheet, a technique says where it stands.
+    let standing=format!(" data-standing=\"{}\"",saved.text.standing(pack,ability).name());
+    assert!(full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&text.contains("<dt>Standing</dt>"),"{key} carries its standing: {text}");
     assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} tick",def.recovery)),"its timings: {text}");
     for (gauge,cost) in &def.costs {assert!(text.contains(&format!("{cost} {}",pack.gauges[gauge.index()].name.replace('-'," "))),"what it costs: {text}");}
     for tell in &def.telegraph {assert!(text.contains(&format!("at tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
@@ -823,7 +939,9 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
     for term in &terms {
         let link=ctx.mention(*term);let key=Ref::Term(*term).key();
         assert!(key.contains('-'),"{key}: a term's key cannot be an entity's");
-        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\">"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
+        // A technique's link also says where it stands; no other term's link says anything but its key.
+        let standing=match term {Term::Rule(a2_analysis::told::Rule::Ability(ability))=>format!(" data-standing=\"{}\"",saved.text.standing(&saved.battle,*ability).name()),_=>String::new()};
+        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
     }
     let library=ctx.library();
     for key in &keys {

@@ -8,6 +8,8 @@ battle {
     cue "shield-breaker-drive"
     cue "mace-high-reach"
     cue "pilgrims-fall-hop"
+    cue "mace-two-handed"
+    cue "trinity-first-fall"
 
     // Reliable against mail, shells and guards, with compact blows that stagger more than they cut.
     family "mace" {
@@ -22,6 +24,7 @@ battle {
         ability "mace-beat"
         ability "mace-return-blow"
         ability "mace-false-heft"
+        ability "trinity-arts"
     }
 
     // The plain mace attack.
@@ -179,6 +182,31 @@ battle {
         proficiency 450
     }
 
+    // The mace's last word: three blows on one swing, each using the rebound of the last. The
+    // first heft gives the other two away, and the third leaves the head of the mace on the
+    // ground and its user leaning on it.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "trinity-arts" tags="melee skill blunt ultimate" {
+        intent "damage" "control" "single"
+        phases startup=29 resolve=3 recovery=48
+        cost stamina=28 momentum=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=32 {
+            on-hit {
+                effect "apply-status" "dazed" ticks=40
+            }
+        }
+        telegraph at=0 cue="mace-high-reach" specificity=1
+        telegraph at=21 cue="mace-two-handed" specificity=2
+        telegraph at=25 cue="trinity-first-fall" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain mace: numbers derived from the timing of its basic attack.
     equipment "mace" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="mace" power=14 channel="blunt" penetration=100 reach=0 hands=1 block=4
@@ -206,6 +234,9 @@ text {
     term "ability" "mace-return-blow" "return blow"
     term "ability" "mace-short-return" "short return blow"
     term "ability" "mace-false-heft" "false heft" known="False Heft"
+    term "ability" "trinity-arts" "three falling blows" known="Trinity Arts"
+    term "cue" "mace-two-handed" "a mace taken in both hands"
+    term "cue" "trinity-first-fall" "a mace already falling with two more behind it"
     verbs "mace" family="mace" {
         tier 0 "clipped" "glanced off"
         tier 1 "struck" "clubbed" "battered"
@@ -242,5 +273,10 @@ text {
         tier 1 "crushed" "felled" "hammered"
         tier 2 "crushed" "felled" "hammered"
         tier 3 "crushed" "felled" "hammered"
+    }
+    verbs "trinity-arts" ability="trinity-arts" {
+        tier 1 "hammered" "battered" "pounded"
+        tier 2 "hammered" "battered" "pounded"
+        tier 3 "crushed" "broke" "stove in"
     }
 }

@@ -98,6 +98,7 @@ impl World {
             if let Some(retained)=pending {let index=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");beliefs.insert(index,retained.clone());}
         }
         if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).is_ok() {
+            crate::world::room_for_one(&mut self.propagation);
             self.propagation.push(PropagationRecord {time:self.time,learner:player,key:incoming.key,value:incoming.value,confidence:incoming.confidence,source:incoming.source.clone(),hops:incoming.hops});
             let event=self.record(ChronicleName::FactLearned,vec![player],self.players[player.index()].body.location,None,None,incoming.value);
             self.chronicle[event.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Belief(incoming.key.into()),weight:i32::from(incoming.confidence.get())});
@@ -312,6 +313,7 @@ impl World {
         let (window,location,obligations)=terms;
         if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
+        crate::world::room_for_one(&mut self.commitments);
         self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
         self.compact_commitment_refs(player);self.compact_commitment_refs(to);
         self.players[player.index()].commitments.push(id);self.players[to.index()].commitments.push(id);
@@ -324,6 +326,7 @@ impl World {
     pub(crate) fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
         let id=MessageId(u32::try_from(self.messages.len()).expect("messages fit"));
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
+        crate::world::room_for_one(&mut self.messages);
         self.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].inbox.push(id);
         if let Some(episode)=self.players[to.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Wait {..})).map(|activity|activity.id) {
             let mut waiting:Vec<_>=self.group_members(to).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode&&matches!(activity.action,Action::Wait {..}))).collect();
@@ -378,6 +381,7 @@ impl World {
         self.validate_commitment_capacity(player)?;
         let meeting_time=i32::try_from(window.start.0).map_err(|_|Failure::InvalidParams)?;
         let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
+        crate::world::room_for_one(&mut self.commitments);
         self.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:player,proposal:Proposal::RaidSignup {boss},window:window.clone(),location:Some(at),obligations:vec![obligation(player,Duty::BePresent)],phase:CPhase::Open,via:None});
         self.compact_commitment_refs(player);self.players[player.index()].commitments.push(id);
         self.schedule(window.start,EventKind::CommitmentWindowOpen {id});self.schedule(window.end,EventKind::CommitmentDeadline {id});
@@ -894,7 +898,7 @@ mod tests {
         c.curves.push(CurveDef {id:CurveId(3),name:"proposal-exchange-surplus".into(),curve:Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
         for (raw,name,points) in [(4,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(5,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(raw),name:name.into(),curve:Curve::new(&points).unwrap()});}
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30});
-        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10});
+        c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0});
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
     }
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}

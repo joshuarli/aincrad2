@@ -101,5 +101,10 @@ pub fn page(title: &str, sheets: &[(String, String)]) -> String {
 
 pub fn html(lab: &Lab, told: &Told, viewpoint: Viewpoint, title: &str) -> String {
     let reading = Reading::new(told.source(lab));
-    page(title, &[(title.to_owned(), sheet::sheet(&reading, viewpoint, &a2_battle_text::Plain))])
+    // Nothing here opens anything, but a technique still shows where it stands.
+    let links = |mention: a2_battle_text::Mention, label: &str| match mention {
+        a2_battle_text::Mention::Ability(ability) => format!("<span data-standing=\"{}\">{}</span>", lab.text.standing(&lab.pack, ability).name(), sheet::escape(label)),
+        _ => sheet::escape(label),
+    };
+    page(title, &[(title.to_owned(), sheet::sheet(&reading, viewpoint, &links))])
 }

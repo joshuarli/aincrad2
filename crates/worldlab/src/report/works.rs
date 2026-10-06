@@ -1,0 +1,476 @@
+//! Notable works: what a history tells beside its kept fights. A catch, a piece of work,
+//! a book, a home or a broken nerve that few in the world had is listed on the page and
+//! opens a sheet saying who, where, when, how rare it was, the rule and the figures it
+//! came by, and the rest of its story. Which works are notable is `a2_analysis::works`'s
+//! to say; this only words them.
+use std::collections::BTreeMap;
+use std::fmt::Write;
+use a2_analysis::scales::{numeral,percent};
+use a2_analysis::works::{self,Field,Work};
+use a2_base::SimTime;
+use a2_base::fixed::mul_div;
+use a2_base::ids::{EventId,ItemKindId,PlayerId,SkillId,TraitId};
+use a2_content::runtime::{ChronicleName,FactName,ScaleName,SkillName};
+use a2_content::{IngredientNeed,ItemRarity,Made,Origin,RecipeDef};
+use a2_sim::state::ChronicleEvent;
+use super::codex::Term;
+use super::sheets::{Ctx,Entry,Facts,Ref};
+use super::{escape,grouped,rarity_name,readable};
+use crate::storage::SavedRun;
+
+/// The most works a page lists of one field, and of one kind of event among them.
+const PER_FIELD:usize=3;
+const PER_KIND:usize=2;
+/// The most events of a work's story its sheet lists.
+const STORY_LINES:usize=12;
+
+/// The notable works of one history, by the event each is told at.
+pub(super) struct WorkIndex {works:Vec<Work>,by_event:BTreeMap<EventId,usize>}
+impl WorkIndex {
+    pub(super) fn new(saved:&SavedRun)->Self {
+        let works=works::notable(&saved.world,&saved.content);
+        let by_event=works.iter().enumerate().map(|(index,work)|(work.event,index)).collect();
+        Self {works,by_event}
+    }
+    fn of(&self,event:EventId)->Option<&Work> {self.by_event.get(&event).map(|index|&self.works[*index])}
+}
+
+fn day_and_hour(time:SimTime)->String {format!("Day {}, {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
+fn capital(text:&str)->String {let mut letters=text.chars();letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())}
+fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::try_from(amount.into().max(0)).expect("nonnegative")))}
+fn plural(count:impl Into<i64>,one:&str,many:&str)->String {let count=count.into();format!("{count} {}",if count==1 {one} else {many})}
+
+impl<'a> Ctx<'a> {
+    fn chronicled(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
+    fn work(&self,id:EventId)->&Work {self.works.of(id).expect("a mentioned work is one of the history's")}
+    /// The field a work's chip is tinted by.
+    pub(super) fn work_field(&self,id:EventId)->&'static str {self.work(id).field.name()}
+
+    /// What the chronicle says of an event, with the people, places and things it names as
+    /// links. A kind whose template says something this does not know how to link is told
+    /// in the chronicle's own plain words.
+    pub(super) fn told_event(&self,event:&ChronicleEvent)->String {
+        let saved=self.saved;let content=&saved.content;
+        // A death's own line is the monument's; in another story it is the plain fact.
+        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Death)&&let Some(dead)=event.actors.first() {
+            return format!("{} died in {}.",self.mention(Ref::Player(*dead)),self.mention(Ref::Location(event.location)));
+        }
+        // A trade's event does not hold what it came to; the terms it closed do.
+        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FairTrade)&&let [first,second]=event.actors[..] {
+            return format!("{} and {} traded as they had agreed, {} changing hands.",self.mention(Ref::Player(first)),self.mention(Ref::Player(second)),col(works::traded_col(&saved.world,event)));
+        }
+        // Why someone did it is the decision trace's to say; a work is told without it.
+        let template=content.chronicle_kinds[event.kind.index()].template.replace(" ({reasons})","");
+        let plain=||escape(&a2_analysis::history::sentence(&saved.world,content,event,&[]));
+        let (mut out,mut rest)=(String::new(),template.as_str());
+        while let Some(open)=rest.find('{') {
+            out.push_str(&escape(&rest[..open]));
+            let Some(close)=rest[open..].find('}') else {return plain();};
+            let Some(said)=self.token(event,&rest[open+1..open+close]) else {return plain();};
+            out.push_str(&said);rest=&rest[open+close+1..];
+        }
+        out.push_str(&escape(rest));out
+    }
+    fn token(&self,event:&ChronicleEvent,token:&str)->Option<String> {
+        let content=&self.saved.content;
+        let actor=|index:usize|event.actors.get(index).map_or_else(||"system".to_owned(),|id|self.mention(Ref::Player(*id)));
+        let named=usize::try_from(event.value).ok();
+        let kind=|at:usize|content.items.get(at).map(|item|self.mention_as(Ref::Kind(item.id),&item.name));
+        Some(match token {
+            "actor"|"p0"=>actor(0),"other"|"p1"=>actor(1),"p2"=>actor(2),
+            "loc"|"location"=>self.mention(Ref::Location(event.location)),
+            "fish"|"thing"=>kind(named?)?,
+            "held"|"item"=>{let item=event.item?;self.mention_as(Ref::Gear(item),&content.items[self.saved.world.items[item.index()].kind.index()].name)},
+            "trait"=>{let held=content.traits.get(named?)?;self.mention_as(Term::Trait(held.id),&held.title)},
+            "water"=>escape(&content.waters.get(named?)?.name),
+            "dwelling"=>escape(&content.dwellings.get(named?)?.name),
+            "chest"=>escape(&a2_sim::life::making::chest_words(content,content.chests.get(named?)?.id)),
+            "recipe"=>escape(&content.recipe_word(event.value)),
+            "pastime"=>escape(&content.pastimes.get(named?)?.title),
+            "feast"=>escape(&content.feast_days.get(named?)?.title),
+            "gear-grade"=>escape(content.grade_word(ScaleName::GearGrade,event.value)),
+            "fare-grade"=>escape(content.grade_word(ScaleName::FareGrade,event.value)),
+            "value"=>event.value.to_string(),
+            "reasons"=>String::new(),
+            _=>return None,
+        })
+    }
+
+    /// What a work is called on its chip and at the head of its sheet.
+    pub(super) fn work_label(&self,id:EventId)->String {
+        use ChronicleName as N;
+        let saved=self.saved;let content=&saved.content;let work=self.work(id);let event=self.chronicled(id);
+        let named=usize::try_from(event.value).ok();
+        let thing=||named.and_then(|at|content.items.get(at)).map_or_else(||"something".to_owned(),|item|item.name.clone());
+        let held=||event.item.map_or_else(||"something".to_owned(),|item|content.items[saved.world.items[item.index()].kind.index()].name.clone());
+        let home=||named.and_then(|at|content.dwellings.get(at)).map_or_else(||"a home".to_owned(),|dwelling|dwelling.name.clone());
+        let person=|index:usize|event.actors.get(index).map_or_else(||"someone".to_owned(),|id|a2_analysis::history::player_name(&saved.world,content,*id).to_owned());
+        let recipe=||works::recipe_of(&saved.world,content,work).map_or_else(||"something".to_owned(),|recipe|content.made_name(recipe));
+        let lifestyle=||named.and_then(|at|content.traits.get(at)).map_or_else(||"a name".to_owned(),|held|held.title.clone());
+        let habit=||named.and_then(|at|content.habits.get(at)).map_or_else(||"a habit".to_owned(),|habit|habit.title.to_lowercase());
+        match work.kind {
+            N::HiddenWaterFound=>format!("{} found",named.and_then(|at|content.waters.get(at)).map_or("A hidden water",|water|&water.name)),
+            N::RareCatch=>format!("The first {}",thing()),N::TrophyCatch=>format!("A trophy {}",thing()),
+            N::NamedFishLost=>format!("{} hooked and lost",thing()),N::NamedFishLanded=>format!("{} landed",thing()),
+            N::WaterSecretSold=>"The way to a hidden water sold".into(),
+            N::FineMeal=>format!("A fine meal: {}",thing()),N::TasteOfHome=>format!("A taste of home: {}",thing()),N::FirstDrunk=>"A first drunk night".into(),
+            N::SecretSlipped=>"A secret slipped".into(),N::DrunkPromise=>"A drunk promise".into(),
+            N::BecameDependent=>format!("Dependent on {}",habit()),N::GotOut=>format!("Free of {}",habit()),
+            N::FinestYet=>format!("{}: the finest {} yet",recipe(),works::recipe_of(&saved.world,content,work).map_or_else(||"work".to_owned(),|recipe|readable(&content.skills[recipe.craft.index()].name))),
+            N::RecipeFirst=>format!("The first {}",recipe()),N::MadeRare=>format!("{}, {} work",held(),content.grade_word(ScaleName::GearGrade,event.value)),
+            N::Masterwork=>format!("A masterwork: {}",held()),N::MadeToOrder=>format!("{} made to order",recipe()),
+            N::BatchOpened=>format!("The first {} batch",content.grade_word(ScaleName::FareGrade,event.value)),
+            N::RecipeWorkedOut=>format!("{} worked out",recipe()),N::TakenApart=>format!("{} taken apart",held()),N::ProstheticMade=>format!("{} made",held()),
+            N::KeyTaken if event.commitment.is_some()=>format!("{} taken to order",thing()),
+            N::KeyTaken=>format!("The first {}",thing()),N::HarvestSpoiled=>format!("{} spoiled",thing()),
+            N::ChestOpened=>format!("{} opened",capital(&named.and_then(|at|content.chests.get(at)).map_or_else(||"a chest".to_owned(),|chest|a2_sim::life::making::chest_words(content,chest.id)))),
+            N::ChestEmpty=>format!("{} found empty",capital(&named.and_then(|at|content.chests.get(at)).map_or_else(||"a chest".to_owned(),|chest|a2_sim::life::making::chest_words(content,chest.id)))),
+            N::BookRead=>format!("{} read",held()),N::BookBought=>format!("{} bought",held()),N::BookSold=>format!("{} sold",held()),N::BookLent=>format!("{} lent",held()),
+            N::BookCopied=>format!("{} copied",held()),N::BookFound=>format!("{} found",held()),N::BookLost=>format!("{} lost",held()),
+            N::LessonGiven=>format!("A lesson in {}",recipe()),N::LastReaderDied=>format!("{} without a reader",thing()),
+            N::HomeTaken=>format!("{} taken",home()),N::HouseholdFormed=>format!("A household at {}",home()),N::HouseholdSplit=>format!("{} left",home()),
+            N::RentMissed=>format!("Rent missed on {}",home()),N::Evicted=>format!("Put out of {}",home()),N::HomeFurnished=>format!("{} furnished",home()),
+            N::HeirNamed=>format!("{} names an heir",person(0)),N::HomeInherited=>format!("{} inherited",home()),N::EstateSale=>format!("{} cleared and sold",home()),
+            N::EstateBought=>"Bought from an estate".into(),N::StoreEmptied=>format!("The store of {} emptied",home()),
+            N::FairTrade=>format!("The largest deal between two people: {}",col(work.largest.map_or(0,|(came,_)|came))),
+            N::Sell=>format!("The largest sale to a shop: {}",col(event.value)),N::Buy=>format!("The largest purchase from a shop: {}",col(event.value)),N::FactSold=>format!("The dearest fact: {}",col(event.value)),
+            N::NerveBroken=>format!("{}'s nerve broke",person(0)),N::LifestyleEarned=>format!("The first {}",lifestyle()),N::LifestyleLost=>format!("{} no longer",lifestyle()),
+            N::OutingBroken=>"A plan that came to nothing".into(),N::Spar=>"A practice bout".into(),
+            N::FeastAlone=>format!("{} alone",named.and_then(|at|content.feast_days.get(at)).map_or("A feast day",|feast|&feast.title)),
+            N::Grief=>format!("{} mourned",person(1)),N::VistaFound=>"A view found".into(),
+            _=>capital(&readable(work.kind.name())),
+        }
+    }
+
+    /// How rare a work was, in the figures it was chosen by.
+    fn rarity(&self,work:&Work)->String {
+        let people=self.saved.world.players.len();
+        match (work.largest,work.times) {
+            (Some((_,middle)),times)=>format!("the largest of {times} in this world; the middle one came to {}",col(middle)),
+            (None,1)=>"the only one in this world".into(),
+            (None,times) if work.first=>format!("the first of {times} in this world"),
+            (None,times)=>format!("one of {times} in this world, among {} of {people} people",work.people),
+        }
+    }
+
+    /// Chips for the notable works among some evidence, after the fights' own.
+    pub(super) fn work_chips(&self,evidence:&[EventId])->String {
+        let mut shown=Vec::new();
+        for event in evidence {if self.works.of(*event).is_some()&&!shown.contains(event) {shown.push(*event);}}
+        if shown.is_empty() {return String::new();}
+        format!("<span class=\"fights\">{}</span>",shown.into_iter().map(|event|self.mention(Ref::Work(event))).collect::<String>())
+    }
+    /// Chips for the notable works someone is first in, in the order they happened.
+    pub(super) fn works_of(&self,player:PlayerId)->String {
+        let mut theirs:Vec<EventId>=self.works.works.iter().filter(|work|self.chronicled(work.event).actors.first()==Some(&player)).map(|work|work.event).collect();
+        theirs.sort();
+        self.work_chips(&theirs)
+    }
+
+    pub(super) fn work_sheet(&self,id:EventId)->Entry {
+        let saved=self.saved;let work=self.work(id).clone();let event=self.chronicled(id);
+        let title=self.work_label(id);let rarity=self.rarity(&work);
+        let told=a2_analysis::history::sentence(&saved.world,&saved.content,event,&[]).replace(" ()","");
+        let mut facts=Facts::default();
+        if !event.actors.is_empty() {facts=facts.add("Who",event.actors.iter().map(|actor|self.mention(Ref::Player(*actor))).collect::<Vec<_>>().join(" · "));}
+        facts=facts.add("Where",self.mention(Ref::Location(event.location))).add("When",day_and_hour(event.time)).add("How rare",capital(&rarity));
+        let mut figures=self.figures(&work,event);
+        if let Some(commitment)=event.commitment.and_then(|id|saved.world.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
+        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.told_event(event),facts.html(""),figures.html("wide"));
+        if !work.story.is_empty() {
+            body.push_str("<h3>The rest of it</h3><ol class=\"story\">");
+            for part in work.story.iter().take(STORY_LINES) {
+                let part=self.chronicled(*part);
+                write!(body,"<li><span class=\"day\">Day {}</span>{}</li>",part.time.day(),self.told_event(part)).expect("string write");
+            }
+            if work.story.len()>STORY_LINES {write!(body,"<li>And {} more of the same story in the chronicle.</li>",work.story.len()-STORY_LINES).expect("string write");}
+            body.push_str("</ol>");
+        }
+        Entry {kind:"work",eyebrow:format!("Notable work · {}",work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!(" data-field=\"{}\"",work.field.name())}
+    }
+
+    /// The rule a work came by and the figures in it, from the packs and from what the
+    /// world kept. Whatever is read of a person is as it stands at this history's moment.
+    fn figures(&self,work:&Work,event:&ChronicleEvent)->Facts {
+        use ChronicleName as N;
+        let saved=self.saved;let content=&saved.content;let world=&saved.world;
+        let named=usize::try_from(event.value).ok();
+        let who=event.actors.first().copied();
+        let name=|id:PlayerId|escape(a2_analysis::history::player_name(world,content,id));
+        let skill=|id:PlayerId,skill:SkillId|world.players[id.index()].proficiency.get(&skill).map_or(0,|held|i64::from(held.get()));
+        let stands=|id:PlayerId,craft:SkillId|format!("{} of 1000 in {} {}",skill(id,craft),self.mention(Term::Skill(craft)),self.moment.when());
+        let thing=|kind:ItemKindId|self.mention(Ref::Kind(kind));
+        let mut facts=Facts::default();
+        match work.kind {
+            N::RareCatch|N::TrophyCatch|N::NamedFishLost|N::NamedFishLanded=>{
+                let Some(fish)=named.and_then(|at|content.items.get(at)) else {return facts;};
+                let rules=&content.angling;
+                facts=facts.add("The fish",format!("{} · {} · a shop pays {} for a plain one",thing(fish.id),rarity_name(fish.rarity),col(fish.sell_price)));
+                for water in content.waters.iter().filter(|water|water.location==event.location) {
+                    let Some(line)=water.catches.iter().find(|line|line.fish==fish.id) else {continue;};
+                    let total:i64=water.catches.iter().map(|line|i64::from(line.weight)).sum();
+                    let mut asks=vec![format!("{} of what bites in {}",percent(mul_div(i64::from(line.weight),1000,total.max(1))),escape(&water.name)),format!("fishing {} or better",line.min_proficiency)];
+                    if let Some((from,to))=line.hours {asks.push(format!("between {from}:00 and {to}:59"));}
+                    if let Some(weather)=line.weather {asks.push(format!("in {} weather",weather.name()));}
+                    if let Some(bait)=line.bait {asks.push(format!("on {}",thing(bait)));}
+                    if content.tools.iter().any(|tool|tool.opens.contains(&fish.id)) {asks.push("on a rod that can hold it".into());}
+                    facts=facts.add("Where it bites",asks.join(" · "));
+                    let tally=&world.waters[water.id.index()].tally;
+                    let landed:u32=tally.caught[fish.rarity as usize].iter().sum();
+                    let mut kept=format!("{} fished in {} {}, {} of them for nothing; {} of this rarity landed",plural(tally.hours,"hour","hours"),escape(&water.name),self.moment.when(),tally.empty,plural(landed,"fish","fish"));
+                    if water.named_fish==Some(fish.id) {write!(kept,"; {} hooked {}, lost {} and landed {}",escape(&fish.name),plural(tally.hooked,"time","times"),tally.lost,tally.landed).expect("string write");}
+                    facts=facts.add("The water",kept);
+                    if matches!(work.kind,N::RareCatch|N::TrophyCatch) {
+                        facts=facts.add("How good a catch is",format!("grade I, one better for each {} of fishing past {}, one for each step of the rod, and one more {} of the time; a trophy is grade V",rules.grade_step,line.min_proficiency,percent(i64::from(rules.grade_luck))));
+                    }
+                }
+                if matches!(work.kind,N::NamedFishLost|N::NamedFishLanded) {
+                    let strength=content.fish.iter().find(|def|def.item==fish.id).and_then(|def|def.strength).unwrap_or(0);
+                    facts=facts.add("The fight",format!("{} rounds, and the line must hold in every one. A round holds {} of the time, more by a thousandth for each point of fishing and by {} for each step of the rod, less by the fish's strength of {strength}; never under {} nor over {}",rules.contest_rounds,percent(i64::from(rules.contest_even)),percent(i64::from(rules.rod_pull)),percent(i64::from(rules.contest_floor)),percent(i64::from(rules.contest_cap))));
+                    if let (Some(id),Some(fishing))=(who,content.runtime.skill(SkillName::Fishing)) {
+                        let round=(i64::from(rules.contest_even)+skill(id,fishing)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
+                        let all=(0..rules.contest_rounds).fold(1000,|held,_|mul_div(held,round,1000));
+                        facts=facts.add(format!("{}'s odds",name(id)),format!("{}: with a bare line {} a round, {} to land it",stands(id,fishing),percent(round),percent(all)));
+                    }
+                } else if let (Some(id),Some(fishing))=(who,content.runtime.skill(SkillName::Fishing)) {
+                    let best=world.players[id.index()].larder.angling.records.iter().find(|record|record.fish==fish.id).map(|record|record.grade);
+                    let worth=|grade:u8|col(mul_div(i64::from(fish.sell_price),i64::from(rules.worth_by_grade[usize::from(grade.clamp(1,5))-1]),1000));
+                    facts=facts.add(format!("{}'s hand",name(id)),format!("{}{}",stands(id,fishing),best.map_or(String::new(),|grade|format!("; their best {} is grade {}, worth {} at a shop",escape(&fish.name),numeral(grade),worth(grade)))));
+                }
+            },
+            N::HiddenWaterFound=>{
+                let Some(water)=named.and_then(|at|content.waters.get(at)) else {return facts;};
+                let knowing=content.runtime.fact(FactName::HiddenWater).map_or(0,|kind|world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==kind&&belief.key.a==u32::from(water.id.0)&&belief.value!=0)).count());
+                let tally=&world.waters[water.id.index()].tally;
+                let landed:u32=tally.caught.iter().flatten().sum();
+                facts=facts.add("The water",escape(&water.describe))
+                    .add("Finding it",format!("a search of the place turns it up {} of the time, more by a thousandth for each point of searching or of fishing, whichever is better",percent(i64::from(content.angling.find_base))))
+                    .add("Who knows of it",format!("{knowing} of {} people {}",world.players.len(),self.moment.when()))
+                    .add("What it has given",format!("{} fished and {} landed {}",plural(tally.hours,"hour","hours"),plural(landed,"fish","fish"),self.moment.when()));
+                if let Some(fish)=water.named_fish {facts=facts.add("Its great fish",thing(fish));}
+            },
+            N::FairTrade=>if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),format!("{} {}",col(world.players[id.index()].wallet),self.moment.when()));},
+            N::WaterSecretSold|N::BookSold|N::EstateBought|N::Sell|N::Buy|N::FactSold=>{
+                facts=facts.add("The price",col(event.value));
+                if matches!(work.kind,N::Sell|N::Buy) {
+                    // Only a thing that is one of a kind is named by the sale; loot and stock go over the counter uncounted.
+                    facts=facts.add("What changed hands",match event.item {
+                        Some(item)=>{let piece=&world.items[item.index()];format!("{}{}",self.mention(Ref::Gear(item)),if piece.grade>0 {format!(", grade {}",numeral(piece.grade))} else {String::new()})},
+                        None=>"loot, food or stock by the count; the chronicle keeps what the shop paid or was paid for it, and not what it was".to_owned(),
+                    });
+                }
+                if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),format!("{} {}",col(world.players[id.index()].wallet),self.moment.when()));}
+                if work.kind==N::BookSold {facts=self.book_figures(facts,event);}
+            },
+            N::FineMeal|N::TasteOfHome=>{
+                let Some(dish)=named.and_then(|at|content.items.get(at)) else {return facts;};
+                let served=content.dishes.iter().find(|def|def.item==dish.id);
+                facts=facts.add("The dish",format!("{}{}",thing(dish.id),served.and_then(|def|def.price).map_or(String::new(),|price|format!(" · {} at a tavern that serves it",col(price)))));
+                if let (N::TasteOfHome,Some(id))=(work.kind,who) {
+                    facts=facts.add(format!("What {} missed",name(id)),escape(&content.comfort_foods[world.players[id.index()].sheet.comfort_food.index()]));
+                }
+            },
+            N::BecameDependent|N::GotOut=>if let Some(habit)=named.and_then(|at|content.habits.get(at)) {
+                facts=facts.add("The habit",format!("{} · it has hold of someone from {} and lets go after {} without",self.mention(Term::Habit(habit.id)),habit.dependence_at,plural(habit.dry_days_to_clear,"day","days")));
+            },
+            N::SecretSlipped=>if let Some(fact)=named.and_then(|at|content.facts.get(at)) {facts=facts.add("What was said",self.mention(Term::Fact(fact.id)));},
+            N::FinestYet|N::RecipeFirst|N::MadeRare|N::Masterwork|N::MadeToOrder|N::RecipeWorkedOut|N::TakenApart|N::ProstheticMade|N::LessonGiven=>{
+                if work.kind==N::FinestYet {
+                    let (_,grade)=a2_sim::life::making::finest_of_value(event.value);
+                    facts=facts.add("How good it was",format!("grade {}; no one in this world had made anything of the craft above grade {} before, and a shop's plain work is grade {}",numeral(grade),numeral(grade-1),numeral(a2_content::making::PLAIN)));
+                }
+                if let Some(recipe)=works::recipe_of(world,content,work) {facts=self.recipe_figures(facts,recipe);}
+                if let Some(item)=event.item {
+                    let made=&world.items[item.index()];
+                    if made.grade>0 {facts=facts.add("The piece",format!("grade {} ({}) · {} since · {} killed with it",numeral(made.grade),escape(content.grade_word(ScaleName::GearGrade,i32::from(made.grade))),plural(i64::try_from(made.owners.len()).expect("owners fit"),"hand","hands"),made.kills));}
+                }
+                if let (Some(id),Some(recipe))=(who,works::recipe_of(world,content,work)) {facts=facts.add(format!("{}'s hand",name(id)),stands(id,recipe.craft));}
+                if work.kind==N::TakenApart {
+                    let rules=&content.crafting;
+                    facts=facts.add("Taking it apart",format!("the piece is destroyed; how it is made is learned {} of the time, more by a thousandth for each point of the craft over the recipe's difficulty, and never less than {}. {}",percent(i64::from(rules.take_apart_base)),percent(i64::from(rules.take_apart_floor)),if event.value>0 {"It was learned."} else {"Nothing was learned."}));
+                }
+                if work.kind==N::ProstheticMade {facts=facts.add("The fee",format!("{}, or as much of it as the patient had",col(content.tuning.prosthetic_fee)));}
+            },
+            N::BatchOpened=>{
+                let rules=&content.crafting;
+                facts=facts.add("The batch",format!("grade {} ({})",numeral(u8::try_from(event.value).unwrap_or(0)),escape(content.grade_word(ScaleName::FareGrade,event.value))))
+                    .add("Standing",format!("what ages is a grade better for every {} it is left once ready, to grade {} at most",plural(rules.age_days,"day","days"),numeral(rules.age_cap)));
+            },
+            N::KeyTaken|N::HarvestSpoiled=>{
+                let Some(key)=named.and_then(|at|content.items.get(at)).and_then(|item|content.keys.iter().find(|key|key.item==item.id)) else {return facts;};
+                let mut how=format!("{} · got {} of the time",self.origin(key.from),percent(i64::from(key.chance.get())));
+                if let Some(harvest)=&key.harvest {write!(how,", and only when the fight leaves the {} {}",escape(&readable(&harvest.part)),harvest.state.name()).expect("string write");}
+                facts=facts.add("The key",format!("{} · {}",thing(key.item),escape(&key.describe))).add("Where it comes from",how);
+                let asking:Vec<String>=content.recipes.iter().filter(|recipe|recipe.keys.iter().any(|(kind,_)|*kind==key.item)).map(|recipe|escape(&content.made_name(recipe))).collect();
+                if !asking.is_empty() {facts=facts.add("What asks for it",asking.join(" · "));}
+            },
+            N::ChestOpened|N::ChestEmpty=>{
+                let Some(chest)=named.and_then(|at|content.chests.get(at)) else {return facts;};
+                let mut held:Vec<String>=[chest.book,chest.key,chest.gear].into_iter().flatten().map(thing).collect();
+                if chest.col>0 {held.push(col(chest.col));}
+                let opened=world.chests.iter().filter(|state|state.opened_by.is_some()).count();
+                facts=facts.add("The chest",escape(&chest.describe)).add("Finding it",if chest.searching_min>0 {format!("a search of the place by someone with searching {} or better",chest.searching_min)} else {"any search of the place turns it up".to_owned()})
+                    .add("What it held",if held.is_empty() {"nothing".to_owned()} else {held.join(" · ")})
+                    .add("Chests opened",format!("{opened} of {} in this world {}",content.chests.len(),self.moment.when()));
+            },
+            N::BookRead|N::BookBought|N::BookLent|N::BookCopied|N::BookFound|N::BookLost=>{
+                facts=self.book_figures(facts,event);
+                if work.kind==N::BookRead {facts=facts.add("Learned from it",plural(event.value,"recipe","recipes"));}
+            },
+            N::LastReaderDied=>if let Some(book)=named.and_then(|at|content.items.get(at)) {facts=facts.add("The book",thing(book.id));},
+            N::HomeTaken|N::HouseholdFormed|N::HouseholdSplit|N::RentMissed|N::Evicted|N::HomeFurnished|N::HomeInherited|N::EstateSale|N::StoreEmptied=>{
+                let Some(dwelling)=named.and_then(|at|content.dwellings.get(at)) else {return facts;};
+                let rules=&content.household;
+                let terms=match (dwelling.rent_weekly,dwelling.price) {(Some(rent),_)=>format!("{} a week",col(rent)),(None,Some(price))=>format!("{} outright",col(price)),(None,None)=>"nothing".into()};
+                facts=facts.add("The place",format!("{} · {} · {} · comfort {} · {}",escape(&dwelling.name),readable(dwelling.rung.name()),terms,dwelling.comfort,plural(dwelling.beds,"bed","beds")));
+                let state=&world.dwellings[dwelling.id.index()];
+                facts=facts.add(format!("Living there {}",self.moment.when()),if state.tenants.is_empty() {"nobody".to_owned()} else {state.tenants.iter().map(|tenant|self.mention(Ref::Player(*tenant))).collect::<Vec<_>>().join(" · ")});
+                if matches!(work.kind,N::RentMissed|N::Evicted) {
+                    facts=facts.add("Rent",format!("due each week from whoever lives there; a tenant who cannot pay is given grace and is put out at the {} week missed, owing what was missed",ordinal(rules.evict_after)));
+                }
+                if work.kind==N::EstateSale {facts=facts.add("The sale",format!("what was kept there is sold in the town at {} of its price for {}",percent(i64::from(rules.estate_markdown)),plural(rules.estate_days,"day","days")));}
+                if work.kind==N::StoreEmptied&&event.actors.len()>1 {facts=facts.add("Whose it was",event.actors[1..].iter().map(|robbed|self.mention(Ref::Player(*robbed))).collect::<Vec<_>>().join(" · "));}
+            },
+            N::NerveBroken=>{
+                let Some(broken)=&content.leisure.broken else {return facts;};
+                facts=facts.add("At breaking",format!("{} at {}; a nerve breaks at {}",self.mention_as(Term::Scale(self.scale(ScaleName::Stress).def.id),"stress"),event.value,broken.at))
+                    .add("What it does",format!("{} for {} at least, and for as long after as stress stays at {} or over: they do not leave town",self.mention(Term::Condition(broken.condition)),plural(broken.days,"day","days"),broken.at));
+                let mended=work.story.iter().map(|part|self.chronicled(*part)).find(|part|content.runtime.chronicle_name(part.kind)==Some(N::NerveMended));
+                let until=mended.map_or(world.time,|mended|mended.time);
+                if let Some(id)=who {
+                    // What the chronicle kept of the days between: company, a feast, a bout, a view and care.
+                    let mut between=BTreeMap::<&str,u32>::new();
+                    for other in world.chronicle[event.id.index()+1..].iter().take_while(|other|other.time<=until).filter(|other|other.actors.contains(&id)) {
+                        let what=match content.runtime.chronicle_name(other.kind) {Some(N::OutingKept)=>"an outing kept",Some(N::FeastKept)=>"a feast day kept in company",Some(N::Spar)=>"a practice bout",Some(N::Treated)=>"a wound treated",Some(N::VistaFound)=>"a view found",_=>continue};
+                        *between.entry(what).or_default()+=1;
+                    }
+                    let mut pastimes:Vec<String>=world.players[id.index()].leisure.recent.iter().filter(|had|had.day>=event.time.day()&&had.day<=until.day()).map(|had|format!("{} (day {})",escape(&content.pastimes[had.pastime.index()].title.to_lowercase()),had.day)).collect();
+                    // An evening had in two sittings is one evening.
+                    pastimes.dedup();
+                    let mut done:Vec<String>=between.into_iter().map(|(what,count)|if count==1 {what.to_owned()} else {format!("{what} ×{count}")}).collect();
+                    if !pastimes.is_empty() {done.push(format!("of their last pastimes: {}",pastimes.join(", ")));}
+                    facts=facts.add("What was done about it",if done.is_empty() {"nothing the chronicle kept".to_owned()} else {done.join(" · ")});
+                    facts=facts.add("How it ended",match mended {
+                        Some(mended)=>format!("mended on day {}, {} later, at stress {}",mended.time.day(),plural(mended.time.day()-event.time.day(),"day","days"),mended.value),
+                        None if !world.players[id.index()].is_alive()=>"not mended: they died first".into(),
+                        None=>format!("not mended {}; stress stands at {}",self.moment.when(),world.players[id.index()].stress),
+                    });
+                }
+            },
+            N::LifestyleEarned|N::LifestyleLost=>if let Some(held)=named.and_then(|at|content.traits.get(at)) {
+                let holders=world.players.iter().filter(|player|player.leisure.lifestyle.iter().any(|(kind,_)|*kind==held.id)).count();
+                facts=facts.add("The name",format!("{} · {}",self.mention(Term::Trait(TraitId(held.id.0))),escape(&held.describe))).add(format!("Who is it {}",self.moment.when()),format!("{holders} of {} people",world.players.len()));
+            },
+            N::Grief=>{
+                facts=facts.add("What it cost",format!("{} of stress",event.value));
+                if let Some(grief)=&content.leisure.grief {facts=facts.add("Mourning",format!("{}; stress does not fade for {}",self.mention(Term::Condition(grief.condition)),plural(grief.days,"day","days")));}
+            },
+            N::OutingBroken=>if let Some(pastime)=named.and_then(|at|content.pastimes.get(at)) {facts=facts.add("What was planned",escape(&pastime.title));},
+            N::Spar=>facts=facts.add("The bout",if event.value>0 {"decided by a clean blow"} else {"called with no clean blow landed"}),
+            N::VistaFound=>if let Some(vista)=content.vistas.iter().find(|vista|vista.location==event.location) {facts=facts.add("The view",format!("{} · {} · best {}",escape(&vista.name),escape(&vista.describe),escape(&vista.best_at)));},
+            _=>{},
+        }
+        facts
+    }
+
+    /// What two people agreed, as their commitment keeps it: who asked whom, what each was
+    /// to give, and how it stands.
+    fn terms(&self,mut facts:Facts,commitment:&a2_sim::state::Commitment)->Facts {
+        use a2_protocol::{Good,Proposal};
+        use a2_sim::state::{CPhase,OStatus};
+        let content=&self.saved.content;
+        let goods=|bundle:&a2_protocol::Bundle|if bundle.goods.is_empty() {"nothing".to_owned()} else {bundle.goods.iter().map(|good|match good {
+            Good::Col {amount}=>col(*amount),
+            Good::Items {kind,qty}=>format!("{qty} {}",self.mention(Ref::Kind(*kind))),
+            Good::Item {item}=>self.mention(Ref::Gear(*item)),
+            Good::Fact {fact}=>format!("what they know of {}",self.mention(Term::Fact(fact.kind))),
+            Good::Stock {stock,amount}=>format!("{amount} {}",stock.name()),
+            Good::Parts {part,qty}=>format!("{qty} {}",part.name()),
+            Good::Graded {kind,grade,qty}=>format!("{qty} {} of grade {}",self.mention(Ref::Kind(*kind)),numeral(*grade)),
+        }).collect::<Vec<_>>().join(", ")};
+        let (asker,asked)=(self.mention(Ref::Player(commitment.created_by)),self.mention(Ref::Player(commitment.recipient)));
+        let agreed=match &commitment.proposal {
+            Proposal::Exchange {give,want,..}=>format!("{asker} gave {} and {asked} gave {}",goods(give),goods(want)),
+            Proposal::Commission {recipe,materials,payment,..}=>format!("{asker} asked {asked} to make {} from {} and to be paid {}",escape(&content.made_name(&content.recipes[recipe.index()])),goods(materials),goods(payment)),
+            Proposal::Lesson {recipe,fee,..}=>format!("{asker} was to teach {asked} to make {} for {}",escape(&content.made_name(&content.recipes[recipe.index()])),col(*fee)),
+            Proposal::Pay {amount,..}=>format!("{asker} was to pay {asked} {}",col(*amount)),
+            Proposal::Loan {item,..}=>format!("{asker} lent {asked} {}, to be given back",self.mention(Ref::Gear(*item))),
+            Proposal::Outing {pastime,..}=>format!("{asker} and {asked} were to meet: {}",escape(&content.pastimes[pastime.index()].title.to_lowercase())),
+            Proposal::Spar {..}=>format!("{asker} and {asked} were to meet for a practice bout"),
+            Proposal::Meet {at,..}=>format!("{asker} and {asked} were to meet at {}",self.mention(Ref::Location(*at))),
+            Proposal::Escort {to,payment,..}=>format!("{asker} and {asked} were to travel together to {}, for {}",self.mention(Ref::Location(*to)),goods(payment)),
+            Proposal::Tenancy {dwelling}=>format!("{asker} asked {asked} to share {}",escape(&content.dwellings[dwelling.index()].name)),
+            _=>return facts,
+        };
+        let (met,broken)=(commitment.obligations.iter().filter(|duty|duty.status==OStatus::Met).count(),commitment.obligations.iter().filter(|duty|matches!(duty.status,OStatus::Broken(_))).count());
+        let stands=match commitment.phase {CPhase::Closed if broken==0=>"kept on both sides".to_owned(),CPhase::Closed=>format!("closed with {} broken",plural(i64::try_from(broken).expect("duties fit"),"duty","duties")),_=>format!("still open {}, {} of {} done",self.moment.when(),met,plural(i64::try_from(commitment.obligations.len()).expect("duties fit"),"duty","duties"))};
+        facts=facts.add("What was agreed",agreed).add("How it stands",stands);
+        facts
+    }
+    /// Where something comes from, as the pack says it.
+    fn origin(&self,from:Origin)->String {
+        let content=&self.saved.content;
+        match from {
+            Origin::Drop(monster)=>format!("taken from {}",self.mention(Ref::Monster(monster))),
+            Origin::BossPart(boss)=>format!("taken from {}",self.mention(Ref::Boss(boss))),
+            Origin::Forage(place)=>format!("foraged at {}",self.mention(Ref::Location(place))),
+            Origin::Find(place)=>format!("found at {}",self.mention(Ref::Location(place))),
+            Origin::Fish(water)=>format!("left by the great fish of {}",escape(&content.waters[water.index()].name)),
+            Origin::Chest(chest)=>format!("kept in {}",escape(&a2_sim::life::making::chest_words(content,chest))),
+            Origin::Quest(errand)=>format!("given for {}",escape(&content.errands[errand.index()].title)),
+            Origin::Shop(_)=>"sold in a shop".into(),
+        }
+    }
+    fn recipe_figures(&self,mut facts:Facts,recipe:&RecipeDef)->Facts {
+        let content=&self.saved.content;let rules=&content.crafting;
+        let mut goes:Vec<String>=recipe.fuel.iter().map(|(stock,amount)|format!("{amount} {}",stock.name())).chain(recipe.parts.iter().map(|(part,count)|format!("{count} {}",part.name()))).collect();
+        goes.extend(recipe.keys.iter().map(|(kind,count)|format!("{count} {}",self.mention(Ref::Kind(*kind)))));
+        goes.extend(recipe.ingredients.iter().map(|(need,count)|match need {IngredientNeed::Item(kind)=>format!("{count} {}",self.mention(Ref::Kind(*kind))),IngredientNeed::AnyOf(group)=>format!("{count} of any {}",group.name())}));
+        let made=match recipe.makes {Made::Item(kind)=>self.mention(Ref::Kind(kind)),_=>escape(&content.made_name(recipe))};
+        facts=facts.add("The recipe",format!("{made} · {} · at the {} · {} work · difficulty {} · {} minutes",self.mention(Term::Skill(recipe.craft)),recipe.station.name(),rarity_name(recipe.tier),recipe.difficulty,recipe.minutes));
+        if !goes.is_empty() {facts=facts.add("What goes in",goes.join(" · "));}
+        if !matches!(recipe.makes,Made::Tempering {..}) {
+            facts=facts.add("How good it comes out",format!("grade I, and one better for each {} of the craft over the difficulty of {}, moved by the station it is made at; never more than {} above its main ingredient",rules.grade_step,recipe.difficulty,plural(rules.input_bonus,"grade","grades")));
+        }
+        if recipe.tier>=ItemRarity::Rare {facts=facts.add("Shops",if rules.npc_tier.is_some_and(|tier|recipe.tier>=tier) {"no shop does work of this rarity"} else {"a shop will do this work"});}
+        facts
+    }
+    fn book_figures(&self,mut facts:Facts,event:&ChronicleEvent)->Facts {
+        let content=&self.saved.content;
+        let Some(book)=event.item.map(|item|self.saved.world.items[item.index()].kind).and_then(|kind|content.books.iter().find(|book|book.item==kind)) else {return facts;};
+        let mut said=vec![self.mention(Ref::Kind(book.item))];
+        if let Some(craft)=book.craft {said.push(format!("a book of {}{}",self.mention(Term::Skill(craft)),if book.min_proficiency>0 {format!(" for a hand of {} or better",book.min_proficiency)} else {String::new()}));}
+        said.push(match book.copies {Some(copies)=>format!("{} in the world",plural(copies,"copy","copies")),None=>"any number of copies".into()});
+        if let Some(price)=book.price {said.push(format!("{} in a shop",col(price)));}
+        facts=facts.add("The book",said.join(" · ")).add("Where it comes from",self.origin(book.from));
+        if !book.teaches.is_empty() {facts=facts.add("What it teaches",book.teaches.iter().map(|recipe|escape(&content.made_name(&content.recipes[recipe.index()]))).collect::<Vec<_>>().join(" · "));}
+        facts
+    }
+}
+
+fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into(),3=>"third".into(),4=>"fourth".into(),n=>format!("{n}th")}}
+
+/// The page's list of notable works: the best of each field that `tells` admits, each a
+/// dated line of the chronicle with a chip that opens its sheet. Empty when nothing of
+/// the stretch is notable.
+pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
+    let shown=works::shown(&ctx.works.works,|work|tells(ctx.chronicled(work.event).time),PER_FIELD,PER_KIND);
+    if shown.is_empty() {return String::new();}
+    let people=ctx.saved.world.players.len();
+    let mut out=format!("<section id=\"{anchor}\" class=\"works\"><p class=\"label\">Beside the fights</p><h2>Notable works</h2><p class=\"works-note\">What was caught, made, found, kept and lost that few in this world did. Whatever happened more than {} among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it.</p>",plural(works::rare_limit(people),"time","times"));
+    let mut field=None::<Field>;
+    for work in shown {
+        if field!=Some(work.field) {
+            if field.is_some() {out.push_str("</ul>");}
+            write!(out,"<h3>{}</h3><ul class=\"worklist\">",work.field.title()).expect("string write");field=Some(work.field);
+        }
+        let event=ctx.chronicled(work.event);
+        write!(out,"<li data-field=\"{}\"><span class=\"day\">Day {}</span><span class=\"told\">{}</span>{}</li>",work.field.name(),event.time.day(),ctx.told_event(event),ctx.mention(Ref::Work(work.event))).expect("string write");
+    }
+    out.push_str("</ul></section>");out
+}
+
+/// What the guide's chapter list calls the section.
+pub(super) const TITLE:&str="Notable works";
+/// Whether a history has anything for the section to list.
+pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {ctx.works.works.iter().any(|work|tells(ctx.chronicled(work.event).time))}

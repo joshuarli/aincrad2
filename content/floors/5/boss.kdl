@@ -19,6 +19,8 @@ world {
         sentinel "Dust Skeleton"
         reward "Vacant Edge"
         recommended-power 5400
+        xp 2000
+        col 21600
         phase 1 below-hp=1000 pattern="Opening Measure (Fuscus The Vacant Colossus)" hp=4838
         phase 2 below-hp=600 pattern="Broken Rhythm (Fuscus The Vacant Colossus)" hp=3628
         phase 3 below-hp=300 pattern="Last Gate (Fuscus The Vacant Colossus)" hp=3628

@@ -673,7 +673,9 @@ and say whose hands made them.
   with a carpenter and a tailor. The death of the one person who had read *Kobold
   Ironwork* is an event for the whole front.
 - The world's first masterwork, the first of each rare recipe, and a book changing
-  hands are chronicle events.
+  hands are chronicle events. So is the finest work of a craft yet (`finest-yet`):
+  a piece better than a shop's plain and better than anyone in the world has made
+  in that craft, read from the makers' tallies, so at most three a craft in a world.
 - The system NPC smith keeps its place as the price ceiling for plain work. It knows
   no rare recipe.
 

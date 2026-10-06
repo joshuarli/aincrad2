@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 6;
+pub const NARRATION_FORMAT: u32 = 7;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -34,6 +34,39 @@ pub struct NarrationPack {
     pub terms: Vec<Term>,
     /// Recognizers of story shapes; a storylet's id is its index here.
     pub storylets: Vec<Storylet>,
+    /// The tags a technique's standing is read from.
+    pub ranks: Ranks,
+}
+
+/// The ability tags that say where a technique stands, as the battle pack numbers them.
+/// A pack that does not use one has none.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Ranks {
+    pub basic: Option<TagId>,
+    pub skill: Option<TagId>,
+    pub heavy: Option<TagId>,
+    pub ultimate: Option<TagId>,
+}
+
+/// How much a technique stands out among everything its user can do: what it costs and how
+/// seldom it can be used. A telling names whatever stands above `Basic`, and a page marks
+/// each rank its own way.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Standing {
+    /// An ordinary blow or action, free to repeat: told by its verb, not by a name.
+    Basic,
+    /// A technique with a name: learned to a proficiency, or not usable again at once.
+    Skill,
+    /// The heavy blow a fighter or creature is known for, or one that is rationed: a fixed
+    /// number of uses in a fight, or a price in momentum.
+    Signature,
+    Ultimate,
+}
+
+impl Standing {
+    pub const ALL: [Standing; 4] = [Standing::Basic, Standing::Skill, Standing::Signature, Standing::Ultimate];
+    /// The key a page marks the rank by.
+    pub fn name(self) -> &'static str { match self { Standing::Basic => "basic", Standing::Skill => "skill", Standing::Signature => "signature", Standing::Ultimate => "ultimate" } }
 }
 
 /// Index into `NarrationPack::keys`: an event kind key or a `present` key.
@@ -168,6 +201,23 @@ pub enum Hole {
     Maker,
     /// Who last mended it.
     Mender,
+    /// What a blow took from whoever it struck, said by a `dealt` phrase, with what it left
+    /// them in after it (a `left` phrase). Only a blow that took something fills it.
+    Damage,
+    /// The figure of the damage, inside a `dealt` phrase.
+    Amount,
+    /// The channel or channels that carried it, inside a `dealt` phrase.
+    Channel,
+    /// How the blow came out, by the pack's word for it: a graze, a precise hit, a miss.
+    Degree,
+    /// The pack's word for the guard the blow met: `{ward}`, a guard or a parry.
+    Ward,
+    /// The statuses a blow put on whoever it struck, inside a `left` phrase.
+    States,
+    /// Everyone a technique reached at once and what it did to each, inside a `sweep` phrase.
+    Reached,
+    /// Everyone such a technique was meant for and did not reach.
+    Missed,
 }
 
 /// Verbs for one way of striking, by how much the blow did.
@@ -196,6 +246,10 @@ pub enum TermKind {
     Gauge,
     Fact,
     Item,
+    /// How a blow came out, by `Degree as u16`.
+    Degree,
+    /// A way of guarding, by `GuardKind as u16`.
+    Guard,
 }
 
 /// How something in the rules pack is called in prose. Anything without a term is
@@ -218,7 +272,29 @@ impl NarrationPack {
     pub fn key(&self, name: &str) -> Option<KeyId> { self.keys.iter().position(|key| key == name).map(|index| KeyId(index as u16)) }
     pub fn weight(&self, kind: usize) -> i32 { self.weights.get(kind).copied().unwrap_or(0) }
     pub fn term(&self, kind: TermKind, id: u16) -> Option<&Term> { self.terms.iter().find(|term| term.kind == kind && term.id == id) }
+
+    /// Where a technique stands, from what the battle pack says of it. The `ultimate` tag
+    /// outranks everything. Then comes whatever is rationed: a `heavy` blow, one with a fixed
+    /// number of uses in a fight, or one paid for in momentum, which only fighting builds. A
+    /// technique tagged `basic` is basic whatever else it carries. Anything else is a skill
+    /// once it is tagged `skill`, has a cooldown or asks a proficiency. What is left (an aimed
+    /// blow, an answering cut, a guard, a step) is basic.
+    pub fn standing(&self, pack: &a2_battle::BattlePack, ability: AbilityId) -> Standing {
+        let def = &pack.abilities[ability.index()];
+        let tagged = |tag: Option<TagId>| tag.is_some_and(|tag| def.tags.contains(&tag));
+        let built = def.costs.iter().any(|(gauge, amount)| *amount > 0 && Some(*gauge) == pack.core.momentum);
+        if tagged(self.ranks.ultimate) { Standing::Ultimate }
+        else if tagged(self.ranks.heavy) || def.charges > 0 || built { Standing::Signature }
+        else if tagged(self.ranks.basic) { Standing::Basic }
+        else if tagged(self.ranks.skill) || def.cooldown > 0 || def.proficiency > 0 { Standing::Skill }
+        else { Standing::Basic }
+    }
 }
+
+/// Phrase keys that word a part of a sentence rather than a sentence: what a blow dealt and
+/// left behind it, how a blow that took nothing came out, and a technique that reached
+/// several at once with what it did to each.
+pub const CLAUSE_KEYS: [&str; 5] = ["dealt", "left", "spent", "sweep", "sweep-struck"];
 
 /// Which roles a phrase for an event kind may mention, and under what names.
 /// `actor` is whoever the event is about; the aliases read better in templates.
@@ -227,7 +303,7 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
     const T: Role = Role::Target;
     const O: Role = Role::Other;
     match key {
-        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-severed" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
+        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
         "guard-resolved" => &[("defender", A), ("actor", A), ("attacker", T), ("target", T)],
         "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
@@ -236,6 +312,36 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
         "recall-friend" | "recall-saved-by" => &[("actor", A), ("friend", T), ("savior", T), ("target", T)],
         "intercepted" => &[("protector", A), ("actor", A), ("protected", T), ("target", T), ("attacker", O), ("other", O)],
         _ => &[("actor", A)],
+    }
+}
+
+/// The holes a wording for `key` has or lacks according to the moment, never by taste: a
+/// strike says what it took when it took something and names its technique when the
+/// technique has a name; a clause says exactly what its sentence has left to say. A pack
+/// needs a wording for every combination that can arise.
+pub fn owed(key: &str) -> &'static [Hole] {
+    match key {
+        "attack-resolved" => &[Hole::Damage, Hole::Ability],
+        "sweep-struck" => &[Hole::Damage],
+        "sweep" => &[Hole::Reached, Hole::Missed],
+        "dealt" => &[Hole::Degree, Hole::Ward],
+        "left" => &[Hole::Wound, Hole::States],
+        "spent" => &[Hole::Degree],
+        _ => &[],
+    }
+}
+
+/// Whether a phrase for `key` may use `hole` at all: the holes that word a blow's outcome
+/// mean something only where a blow is being told.
+pub fn offered(key: &str, hole: Hole) -> bool {
+    match hole {
+        Hole::Damage => matches!(key, "attack-resolved" | "sweep-struck"),
+        Hole::Amount | Hole::Channel => key == "dealt",
+        Hole::Degree => matches!(key, "attack-resolved" | "sweep-struck" | "dealt" | "spent"),
+        Hole::Ward => matches!(key, "attack-resolved" | "sweep-struck" | "dealt"),
+        Hole::States => key == "left",
+        Hole::Reached | Hole::Missed => key == "sweep",
+        _ => true,
     }
 }
 
@@ -250,14 +356,17 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
         ("damage-applied" | "wound-created" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
-        ("attack-resolved" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
+        ("attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
         ("intercepted", Role::Other) => true,
         ("recall-friend" | "recall-saved-by", Role::Target) => true,
         _ => false,
     };
     match hole {
         Hole::Person(role, _) => person(role),
-        Hole::Verb => matches!(key, "attack-resolved"),
+        Hole::Verb => matches!(key, "attack-resolved" | "sweep-struck"),
+        Hole::Amount | Hole::Channel => key == "dealt",
+        // What a clause is for is owed to it, never guaranteed: the narrator picks the wording that says exactly what there is to say.
+        Hole::Damage | Hole::Degree | Hole::Ward | Hole::States | Hole::Reached | Hole::Missed => false,
         Hole::Count => matches!(key, "exchange-run" | "toll" | "meanwhile" | "held"),
         Hole::Parties => true,
         // A stalemate has no winners, so not even the ending can count on them.
@@ -268,7 +377,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Mender => key == "recall-mender",
         Hole::Item => matches!(key, "item-dropped" | "item-recovered" | "weapon-worn"),
         Hole::Armor => matches!(key, "armor-damaged"),
-        Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected"),
+        Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected" | "attack-resolved" | "sweep"),
         Hole::Status => matches!(key, "status-applied" | "status-expired"),
         Hole::Wound => matches!(key, "wound-created"),
         Hole::Cue => matches!(key, "action-intent-observed"),

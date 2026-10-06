@@ -797,6 +797,7 @@ impl World {
         if window.end<=self.time {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
         let obligations=vec![crate::state::Obligation {who:to,duty:Duty::Pay(self.joining_due(dwelling)),status:OStatus::Pending}];
+        crate::world::room_for_one(&mut self.commitments);
         self.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:None,obligations,phase:CPhase::Proposed,via:None});
         self.compact_commitment_refs(from);self.compact_commitment_refs(to);
         self.players[from.index()].commitments.push(id);self.players[to.index()].commitments.push(id);

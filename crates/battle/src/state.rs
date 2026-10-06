@@ -197,6 +197,8 @@ pub struct Fighter {
     /// Draws are keyed by this; it advances once per action or reaction.
     pub counter: u32,
     pub dealt: i32,
+    /// Vitality given back to others of their side by this fighter.
+    pub mended: i32,
     pub kills: u16,
     pub assists: u16,
     pub rescues: u16,

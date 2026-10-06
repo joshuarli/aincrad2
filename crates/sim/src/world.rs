@@ -49,6 +49,13 @@ pub struct World {
     #[serde(skip)] pub battle:Arc<BattlePack>,
     #[serde(skip)] pub links:crate::bridge::Links,
 }
+/// How many entries a list that keeps a run's history makes room for at a time.
+const HISTORY_STEP:usize=1024;
+/// Makes room for one more entry in a list that only grows and is kept for the whole
+/// run. Room is taken in fixed steps: doubling leaves up to half of a long history's
+/// allocation empty, which a world of a hundred people pays for in megabytes.
+pub(crate) fn room_for_one<T>(history:&mut Vec<T>) {if history.len()==history.capacity() {history.reserve_exact(HISTORY_STEP);}}
+
 impl World {
     pub fn new(content:&Content,battle:&BattlePack,seed:u64)->Self {
         let mut content=content.clone();content.resolve_runtime().expect("content runtime references must resolve");

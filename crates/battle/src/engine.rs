@@ -189,7 +189,7 @@ impl<'p> Battle<'p> {
             potion_below: if setup.potion_below > 0 { setup.potion_below } else { doctrine.potion_below },
             nodes: setup.build.nodes.clone(), proficiency: setup.build.proficiency.clone(), family_uses: Vec::new(),
             facts: Vec::new(), fact_capacity: crate::knowledge::CAPACITY, intents: Vec::new(), patterns: Vec::new(),
-            moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,
+            moments: [0; crate::expr::MOMENTS], counter: 0, dealt: 0, mended: 0, kills: 0, assists: 0, rescues: 0, last_hit: false,
             morale: MoraleState::Steady, downed_for: 0, stable: false, immune_until: 0, protecting: None, last_attacker: None,
             attackers: Vec::new(), threat: Vec::new(), reactions_this_tick: (0, 0), joined: self.st.now, vitality_start: 0,
         });
@@ -804,6 +804,7 @@ impl<'p> Battle<'p> {
         let mut contribution = Vec::with_capacity(self.st.actors.len());
         let mut learned = Vec::new();
         let dealt_by_side: Vec<i64> = (0..self.st.sides.len()).map(|side| self.st.actors.iter().filter(|actor| usize::from(actor.side) == side).map(|actor| i64::from(actor.dealt)).sum()).collect();
+        let effort_by_side: Vec<i64> = (0..self.st.sides.len()).map(|side| self.st.actors.iter().filter(|actor| usize::from(actor.side) == side).map(|actor| i64::from(actor.dealt) + i64::from(actor.mended)).sum()).collect();
         for actor in &self.st.actors {
             let mut injuries: Vec<Injury> = actor.wounds.iter().map(|wound| {
                 let def = &pack.wounds[wound.wound.index()];
@@ -834,9 +835,11 @@ impl<'p> Battle<'p> {
                 kills: actor.kills,
             });
             let total = dealt_by_side[usize::from(actor.side)];
+            let effort = effort_by_side[usize::from(actor.side)];
             contribution.push(Contribution {
                 actor: actor.id,
                 damage_share: if total > 0 { u16::try_from(i64::from(actor.dealt) * 1000 / total).expect("share fits") } else { 0 },
+                effort_share: if effort > 0 { u16::try_from((i64::from(actor.dealt) + i64::from(actor.mended)) * 1000 / effort).expect("share fits") } else { 0 },
                 assists: actor.assists, rescues: actor.rescues, last_hit: actor.last_hit,
             });
             for fact in actor.facts.iter().filter(|fact| fact.provenance == Provenance::Observed && fact.last_confirmed > 0) { learned.push((actor.id, *fact)); }
