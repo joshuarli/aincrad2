@@ -51,6 +51,14 @@ impl<'a> Ctx<'a> {
     /// in the chronicle's own plain words.
     pub(super) fn told_event(&self,event:&ChronicleEvent)->String {
         let saved=self.saved;let content=&saved.content;
+        // A death's own line is the monument's; in another story it is the plain fact.
+        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Death)&&let Some(dead)=event.actors.first() {
+            return format!("{} died in {}.",self.mention(Ref::Player(*dead)),self.mention(Ref::Location(event.location)));
+        }
+        // A trade's event does not hold what it came to; the terms it closed do.
+        if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FairTrade)&&let [first,second]=event.actors[..] {
+            return format!("{} and {} traded as they had agreed, {} changing hands.",self.mention(Ref::Player(first)),self.mention(Ref::Player(second)),col(works::traded_col(&saved.world,event)));
+        }
         // Why someone did it is the decision trace's to say; a work is told without it.
         let template=content.chronicle_kinds[event.kind.index()].template.replace(" ({reasons})","");
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,content,event,&[]));
@@ -108,6 +116,7 @@ impl<'a> Ctx<'a> {
             N::FineMeal=>format!("A fine meal: {}",thing()),N::TasteOfHome=>format!("A taste of home: {}",thing()),N::FirstDrunk=>"A first drunk night".into(),
             N::SecretSlipped=>"A secret slipped".into(),N::DrunkPromise=>"A drunk promise".into(),
             N::BecameDependent=>format!("Dependent on {}",habit()),N::GotOut=>format!("Free of {}",habit()),
+            N::FinestYet=>format!("{}: the finest {} yet",recipe(),works::recipe_of(&saved.world,content,work).map_or_else(||"work".to_owned(),|recipe|readable(&content.skills[recipe.craft.index()].name))),
             N::RecipeFirst=>format!("The first {}",recipe()),N::MadeRare=>format!("{}, {} work",held(),content.grade_word(ScaleName::GearGrade,event.value)),
             N::Masterwork=>format!("A masterwork: {}",held()),N::MadeToOrder=>format!("{} made to order",recipe()),
             N::BatchOpened=>format!("The first {} batch",content.grade_word(ScaleName::FareGrade,event.value)),
@@ -123,7 +132,8 @@ impl<'a> Ctx<'a> {
             N::RentMissed=>format!("Rent missed on {}",home()),N::Evicted=>format!("Put out of {}",home()),N::HomeFurnished=>format!("{} furnished",home()),
             N::HeirNamed=>format!("{} names an heir",person(0)),N::HomeInherited=>format!("{} inherited",home()),N::EstateSale=>format!("{} cleared and sold",home()),
             N::EstateBought=>"Bought from an estate".into(),N::StoreEmptied=>format!("The store of {} emptied",home()),
-            N::Sell=>format!("The largest sale: {}",col(event.value)),N::Buy=>format!("The largest purchase: {}",col(event.value)),N::FactSold=>format!("The dearest fact: {}",col(event.value)),
+            N::FairTrade=>format!("The largest deal between two people: {}",col(work.largest.map_or(0,|(came,_)|came))),
+            N::Sell=>format!("The largest sale to a shop: {}",col(event.value)),N::Buy=>format!("The largest purchase from a shop: {}",col(event.value)),N::FactSold=>format!("The dearest fact: {}",col(event.value)),
             N::NerveBroken=>format!("{}'s nerve broke",person(0)),N::LifestyleEarned=>format!("The first {}",lifestyle()),N::LifestyleLost=>format!("{} no longer",lifestyle()),
             N::OutingBroken=>"A plan that came to nothing".into(),N::Spar=>"A practice bout".into(),
             N::FeastAlone=>format!("{} alone",named.and_then(|at|content.feast_days.get(at)).map_or("A feast day",|feast|&feast.title)),
@@ -136,9 +146,9 @@ impl<'a> Ctx<'a> {
     fn rarity(&self,work:&Work)->String {
         let people=self.saved.world.players.len();
         match (work.largest,work.times) {
-            (Some(middle),times)=>format!("the largest of {times} in this world; the middle one was {}",col(middle)),
+            (Some((_,middle)),times)=>format!("the largest of {times} in this world; the middle one came to {}",col(middle)),
             (None,1)=>"the only one in this world".into(),
-            (None,times) if work.people<=1=>format!("the first of {times} in this world, all one person's"),
+            (None,times) if work.first=>format!("the first of {times} in this world"),
             (None,times)=>format!("one of {times} in this world, among {} of {people} people",work.people),
         }
     }
@@ -164,7 +174,9 @@ impl<'a> Ctx<'a> {
         let mut facts=Facts::default();
         if !event.actors.is_empty() {facts=facts.add("Who",event.actors.iter().map(|actor|self.mention(Ref::Player(*actor))).collect::<Vec<_>>().join(" · "));}
         facts=facts.add("Where",self.mention(Ref::Location(event.location))).add("When",day_and_hour(event.time)).add("How rare",capital(&rarity));
-        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.told_event(event),facts.html(""),self.figures(&work,event).html("wide"));
+        let mut figures=self.figures(&work,event);
+        if let Some(commitment)=event.commitment.and_then(|id|saved.world.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
+        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.told_event(event),facts.html(""),figures.html("wide"));
         if !work.story.is_empty() {
             body.push_str("<h3>The rest of it</h3><ol class=\"story\">");
             for part in work.story.iter().take(STORY_LINES) {
@@ -237,9 +249,16 @@ impl<'a> Ctx<'a> {
                     .add("What it has given",format!("{} fished and {} landed {}",plural(tally.hours,"hour","hours"),plural(landed,"fish","fish"),self.moment.when()));
                 if let Some(fish)=water.named_fish {facts=facts.add("Its great fish",thing(fish));}
             },
+            N::FairTrade=>if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),format!("{} {}",col(world.players[id.index()].wallet),self.moment.when()));},
             N::WaterSecretSold|N::BookSold|N::EstateBought|N::Sell|N::Buy|N::FactSold=>{
                 facts=facts.add("The price",col(event.value));
-                if let Some(middle)=work.largest {facts=facts.add("Held against",format!("the middle one of the {} such in this world, {}",work.times,col(middle)));}
+                if matches!(work.kind,N::Sell|N::Buy) {
+                    // Only a thing that is one of a kind is named by the sale; loot and stock go over the counter uncounted.
+                    facts=facts.add("What changed hands",match event.item {
+                        Some(item)=>{let piece=&world.items[item.index()];format!("{}{}",self.mention(Ref::Gear(item)),if piece.grade>0 {format!(", grade {}",numeral(piece.grade))} else {String::new()})},
+                        None=>"loot, food or stock by the count; the chronicle keeps what the shop paid or was paid for it, and not what it was".to_owned(),
+                    });
+                }
                 if let Some(id)=who {facts=facts.add(format!("{}'s purse",name(id)),format!("{} {}",col(world.players[id.index()].wallet),self.moment.when()));}
                 if work.kind==N::BookSold {facts=self.book_figures(facts,event);}
             },
@@ -255,7 +274,11 @@ impl<'a> Ctx<'a> {
                 facts=facts.add("The habit",format!("{} · it has hold of someone from {} and lets go after {} without",self.mention(Term::Habit(habit.id)),habit.dependence_at,plural(habit.dry_days_to_clear,"day","days")));
             },
             N::SecretSlipped=>if let Some(fact)=named.and_then(|at|content.facts.get(at)) {facts=facts.add("What was said",self.mention(Term::Fact(fact.id)));},
-            N::RecipeFirst|N::MadeRare|N::Masterwork|N::MadeToOrder|N::RecipeWorkedOut|N::TakenApart|N::ProstheticMade|N::LessonGiven=>{
+            N::FinestYet|N::RecipeFirst|N::MadeRare|N::Masterwork|N::MadeToOrder|N::RecipeWorkedOut|N::TakenApart|N::ProstheticMade|N::LessonGiven=>{
+                if work.kind==N::FinestYet {
+                    let (_,grade)=a2_sim::life::making::finest_of_value(event.value);
+                    facts=facts.add("How good it was",format!("grade {}; no one in this world had made anything of the craft above grade {} before, and a shop's plain work is grade {}",numeral(grade),numeral(grade-1),numeral(a2_content::making::PLAIN)));
+                }
                 if let Some(recipe)=works::recipe_of(world,content,work) {facts=self.recipe_figures(facts,recipe);}
                 if let Some(item)=event.item {
                     let made=&world.items[item.index()];
@@ -348,6 +371,40 @@ impl<'a> Ctx<'a> {
         facts
     }
 
+    /// What two people agreed, as their commitment keeps it: who asked whom, what each was
+    /// to give, and how it stands.
+    fn terms(&self,mut facts:Facts,commitment:&a2_sim::state::Commitment)->Facts {
+        use a2_protocol::{Good,Proposal};
+        use a2_sim::state::{CPhase,OStatus};
+        let content=&self.saved.content;
+        let goods=|bundle:&a2_protocol::Bundle|if bundle.goods.is_empty() {"nothing".to_owned()} else {bundle.goods.iter().map(|good|match good {
+            Good::Col {amount}=>col(*amount),
+            Good::Items {kind,qty}=>format!("{qty} {}",self.mention(Ref::Kind(*kind))),
+            Good::Item {item}=>self.mention(Ref::Gear(*item)),
+            Good::Fact {fact}=>format!("what they know of {}",self.mention(Term::Fact(fact.kind))),
+            Good::Stock {stock,amount}=>format!("{amount} {}",stock.name()),
+            Good::Parts {part,qty}=>format!("{qty} {}",part.name()),
+            Good::Graded {kind,grade,qty}=>format!("{qty} {} of grade {}",self.mention(Ref::Kind(*kind)),numeral(*grade)),
+        }).collect::<Vec<_>>().join(", ")};
+        let (asker,asked)=(self.mention(Ref::Player(commitment.created_by)),self.mention(Ref::Player(commitment.recipient)));
+        let agreed=match &commitment.proposal {
+            Proposal::Exchange {give,want,..}=>format!("{asker} gave {} and {asked} gave {}",goods(give),goods(want)),
+            Proposal::Commission {recipe,materials,payment,..}=>format!("{asker} asked {asked} to make {} from {} and to be paid {}",escape(&content.made_name(&content.recipes[recipe.index()])),goods(materials),goods(payment)),
+            Proposal::Lesson {recipe,fee,..}=>format!("{asker} was to teach {asked} to make {} for {}",escape(&content.made_name(&content.recipes[recipe.index()])),col(*fee)),
+            Proposal::Pay {amount,..}=>format!("{asker} was to pay {asked} {}",col(*amount)),
+            Proposal::Loan {item,..}=>format!("{asker} lent {asked} {}, to be given back",self.mention(Ref::Gear(*item))),
+            Proposal::Outing {pastime,..}=>format!("{asker} and {asked} were to meet: {}",escape(&content.pastimes[pastime.index()].title.to_lowercase())),
+            Proposal::Spar {..}=>format!("{asker} and {asked} were to meet for a practice bout"),
+            Proposal::Meet {at,..}=>format!("{asker} and {asked} were to meet at {}",self.mention(Ref::Location(*at))),
+            Proposal::Escort {to,payment,..}=>format!("{asker} and {asked} were to travel together to {}, for {}",self.mention(Ref::Location(*to)),goods(payment)),
+            Proposal::Tenancy {dwelling}=>format!("{asker} asked {asked} to share {}",escape(&content.dwellings[dwelling.index()].name)),
+            _=>return facts,
+        };
+        let (met,broken)=(commitment.obligations.iter().filter(|duty|duty.status==OStatus::Met).count(),commitment.obligations.iter().filter(|duty|matches!(duty.status,OStatus::Broken(_))).count());
+        let stands=match commitment.phase {CPhase::Closed if broken==0=>"kept on both sides".to_owned(),CPhase::Closed=>format!("closed with {} broken",plural(i64::try_from(broken).expect("duties fit"),"duty","duties")),_=>format!("still open {}, {} of {} done",self.moment.when(),met,plural(i64::try_from(commitment.obligations.len()).expect("duties fit"),"duty","duties"))};
+        facts=facts.add("What was agreed",agreed).add("How it stands",stands);
+        facts
+    }
     /// Where something comes from, as the pack says it.
     fn origin(&self,from:Origin)->String {
         let content=&self.saved.content;

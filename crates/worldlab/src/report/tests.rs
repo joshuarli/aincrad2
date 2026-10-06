@@ -233,6 +233,25 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert!(page.contains("<section id=\"works\" class=\"works\">")&&page.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
 }
 #[test]
+fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
+    let (mut saved,first,_)=two_floors();
+    // The second floor never fell: the run stopped on it, and a chest was opened there on day 8.
+    saved.world.chronicle.pop();saved.world.ended=Some(EndReason::Stalled);
+    let chest=saved.content.chests[0].clone();
+    let opened=work_event(&mut saved,"chest-opened",vec![PlayerId(1)],8*1440,i32::from(chest.id.0),chest.location);
+    saved.floors=vec![first];
+    let html=render(&saved);
+    let (guide,story)=tab_panels(&html,"floor-2");
+    assert!(story.contains("<section id=\"works\" class=\"works\">")&&story.contains(&format!("data-ref=\"w{}\"",opened.0)));
+    assert!(guide.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
+    let (guide,story)=tab_panels(&html,"floor-1");
+    assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable works"),"nothing notable had happened when floor 1 fell");
+    let key=format!("w{}",opened.0);
+    let serving:Vec<_>=templates(&html).into_iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves).collect();
+    assert_eq!(serving,vec![Some(vec!["floor-2"])],"the sheet is stored once, for the tab that tells it");
+    assert!(entry_in(&html,"floor-2",&key).contains("<dt>When</dt><dd>Day 8, "));
+}
+#[test]
 fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     let mut saved=fixture();let content=saved.content.clone();let start=content.population.start;
     // A trophy from a real water: the fish its table gives first.
@@ -265,6 +284,8 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
         for work in a2_analysis::works::notable(&run.world,&run.content) {
             for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
                 let recorded=&run.world.chronicle[id.index()];
+                // A death in another story is said plainly, and a trade by what it came to.
+                if matches!(run.content.chronicle_kinds[recorded.kind.index()].name.as_str(),"death"|"fair-trade") {continue;}
                 let plain=escape(&history::sentence(&run.world,&run.content,recorded,&[])).replace(" ()","");
                 let linked=ctx.told_event(recorded);
                 assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);

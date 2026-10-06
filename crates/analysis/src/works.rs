@@ -71,6 +71,7 @@ const RULES: &[Rule] = &[
     rule(ChronicleName::DrunkPromise, Field::Table, Same::Kind, Told::Each),
     rule(ChronicleName::BecameDependent, Field::Table, Same::Kind, Told::Each),
     rule(ChronicleName::GotOut, Field::Table, Same::Kind, Told::Each),
+    rule(ChronicleName::FinestYet, Field::Making, Same::Kind, Told::Each),
     rule(ChronicleName::RecipeFirst, Field::Making, Same::RecipeTier, Told::Each),
     rule(ChronicleName::MadeRare, Field::Making, Same::Kind, Told::Each),
     rule(ChronicleName::Masterwork, Field::Making, Same::Kind, Told::Each),
@@ -103,6 +104,7 @@ const RULES: &[Rule] = &[
     rule(ChronicleName::EstateSale, Field::Home, Same::Kind, Told::Each),
     rule(ChronicleName::EstateBought, Field::Home, Same::Kind, Told::Each),
     rule(ChronicleName::StoreEmptied, Field::Home, Same::Kind, Told::Each),
+    rule(ChronicleName::FairTrade, Field::Trade, Same::Kind, Told::Largest),
     rule(ChronicleName::Sell, Field::Trade, Same::Kind, Told::Largest),
     rule(ChronicleName::Buy, Field::Trade, Same::Kind, Told::Largest),
     rule(ChronicleName::FactSold, Field::Trade, Same::Kind, Told::Largest),
@@ -117,9 +119,10 @@ const RULES: &[Rule] = &[
 ];
 
 /// Kinds that are never told by themselves and belong to a work's story when they share
-/// its order, its thing or its people.
+/// its order, its thing or its people. A word kept is not among them: that an agreement
+/// was kept is how it stands, and only its breaking is an event of the story.
 const FOLLOWS: &[ChronicleName] = &[
-    ChronicleName::NerveMended, ChronicleName::BookReturned, ChronicleName::CommitmentKept, ChronicleName::CommitmentBroken, ChronicleName::CommitmentExcused,
+    ChronicleName::NerveMended, ChronicleName::BookReturned, ChronicleName::CommitmentBroken, ChronicleName::CommitmentExcused,
     ChronicleName::ItemTransferred, ChronicleName::LootAfterDeath, ChronicleName::Upgrade, ChronicleName::NpcUpgrade, ChronicleName::Death,
 ];
 
@@ -146,8 +149,11 @@ pub struct Work {
     /// How many times the same thing happened in this world, and to how many people.
     pub times: u32,
     pub people: u32,
-    /// When the work is the largest of its kind: the middle value of the kind, to hold it against.
-    pub largest: Option<i32>,
+    /// Whether it is told for being the first of those times.
+    pub first: bool,
+    /// When the work is the largest of its kind: what it came to, and the middle one of
+    /// the kind to hold it against.
+    pub largest: Option<(i64, i64)>,
     /// The kind's authored significance.
     pub weight: i32,
     /// What it ranks by: its weight as far as its rarity keeps it, more for a rare thing, and what came of it.
@@ -204,6 +210,11 @@ impl<'a> Index<'a> {
             Same::RecipeTier => usize::try_from(event.value).ok().and_then(|recipe| self.content.recipes.get(recipe)).map_or(-1, |recipe| recipe.tier as i64),
         }
     }
+    /// What an event of a kind told by its largest came to: the col that changed hands in
+    /// a trade between two people, and otherwise its value.
+    fn magnitude(&self, name: ChronicleName, event: &ChronicleEvent) -> i64 {
+        if name == ChronicleName::FairTrade { traded_col(self.world, event) } else { i64::from(event.value) }
+    }
     /// How many steps above common the thing an event is about is: the one item it names,
     /// or the kind its value names.
     fn steps_above_common(&self, name: ChronicleName, event: &ChronicleEvent) -> i64 {
@@ -241,7 +252,11 @@ impl<'a> Index<'a> {
             N::EstateSale => if let Some(of) = who { found.extend(self.of(N::EstateBought).iter().copied().filter(|bought| self.event(*bought).actors.get(1) == Some(&of))); found.extend(death(of)); },
             N::EstateBought => if let Some(of) = other { found.extend(self.of_person(of).filter(|sale| named(sale, &[N::EstateSale])).map(|sale| sale.id)); },
             N::BecameDependent | N::GotOut => if let Some(who) = who { found.extend(self.of_person(who).filter(|part| part.value == event.value && named(part, &[N::BecameDependent, N::GotOut])).map(|part| part.id)); },
-            N::LifestyleEarned | N::LifestyleLost => if let Some(who) = who { found.extend(self.of_person(who).filter(|part| part.value == event.value && named(part, &[N::LifestyleEarned, N::LifestyleLost])).map(|part| part.id)); },
+            // A name earned and the losing of it; earning it again a level higher is no consequence.
+            N::LifestyleEarned | N::LifestyleLost => if let Some(who) = who {
+                let other = if self.name(event) == Some(N::LifestyleEarned) { N::LifestyleLost } else { N::LifestyleEarned };
+                found.extend(self.of_person(who).filter(|part| part.value == event.value && named(part, &[other])).map(|part| part.id));
+            },
             // Whoever found the same water afterwards, and the finder selling the way to it.
             N::HiddenWaterFound => {
                 found.extend(self.of(N::HiddenWaterFound).iter().copied().filter(|later| self.event(*later).value == event.value));
@@ -249,7 +264,12 @@ impl<'a> Index<'a> {
             },
             // Every time the same great fish was hooked.
             N::NamedFishLost | N::NamedFishLanded => for kind in [N::NamedFishLost, N::NamedFishLanded] { found.extend(self.of(kind).iter().copied().filter(|hooked| self.event(*hooked).value == event.value)); },
-            N::Grief => found.extend(other.and_then(death)),
+            // One death, however many mourned it.
+            N::Grief => { found.extend(other.and_then(death)); found.extend(self.of(N::Grief).iter().copied().filter(|grief| self.event(*grief).actors.get(1) == other.as_ref())); },
+            // One piece of work can be a first, the finest yet, rare and to order at once.
+            N::FinestYet | N::RecipeFirst | N::MadeRare | N::Masterwork | N::MadeToOrder | N::RecipeWorkedOut => if let Some(who) = who {
+                found.extend(self.of_person(who).filter(|part| part.time == event.time && named(part, &[N::FinestYet, N::RecipeFirst, N::MadeRare, N::Masterwork, N::MadeToOrder, N::RecipeWorkedOut])).map(|part| part.id));
+            },
             N::LastReaderDied | N::BookLost => found.extend(who.and_then(death)),
             _ => {}
         }
@@ -270,14 +290,17 @@ pub fn notable(world: &World, content: &Content) -> Vec<Work> {
         for group in groups.values() {
             let times = u32::try_from(group.len()).expect("a chronicle fits");
             let people = u32::try_from(group.iter().filter_map(|id| index.event(*id).actors.first()).collect::<BTreeSet<_>>().len()).expect("a population fits");
-            let (told, largest): (Vec<EventId>, Option<i32>) = match rule.told {
+            let (told, largest): (Vec<EventId>, Option<(i64, i64)>) = match rule.told {
                 Told::Each => (group.clone(), None),
                 Told::First => (group[..1].to_vec(), None),
                 Told::Largest => {
-                    let mut values: Vec<i32> = group.iter().map(|id| index.event(*id).value).collect();
+                    let came = |id: &EventId| index.magnitude(rule.kind, index.event(*id));
+                    let mut values: Vec<i64> = group.iter().map(came).collect();
                     values.sort_unstable();
-                    let best = group.iter().copied().min_by_key(|id| (std::cmp::Reverse(index.event(*id).value), *id)).expect("a group holds an event");
-                    (vec![best], Some(values[values.len() / 2]))
+                    let best = group.iter().copied().min_by_key(|id| (std::cmp::Reverse(came(id)), *id)).expect("a group holds an event");
+                    // A kind in which nothing came to anything has no largest.
+                    if came(&best) <= 0 { continue; }
+                    (vec![best], Some((came(&best), values[values.len() / 2])))
                 }
             };
             for id in told {
@@ -288,7 +311,7 @@ pub fn notable(world: &World, content: &Content) -> Vec<Work> {
                 let kept = if largest.is_some() { i64::from(weight) } else { mul_div(i64::from(weight), limit + 1, limit + i64::from(times)) };
                 let came: i64 = story.iter().map(|part| mul_div(i64::from(index.weight(index.event(*part))), CONSEQUENCE_SHARE, 1000)).sum();
                 let fine = mul_div(i64::from(weight) * index.steps_above_common(rule.kind, event), RARITY_SHARE, 1000);
-                works.push(Work { event: id, kind: rule.kind, field: rule.field, times, people, largest, weight, score: kept + fine + came.min(i64::from(weight)), story });
+                works.push(Work { event: id, kind: rule.kind, field: rule.field, times, people, first: rule.told == Told::First, largest, weight, score: kept + fine + came.min(i64::from(weight)), story });
             }
         }
     }
@@ -323,11 +346,20 @@ pub fn shown<'a>(works: &'a [Work], tells: impl Fn(&Work) -> bool, per_field: us
     picked
 }
 
+/// The col that changed hands in a trade between two people, by the terms they agreed.
+/// The event of the trade does not say it; the commitment it closed does.
+pub fn traded_col(world: &World, event: &ChronicleEvent) -> i64 {
+    let Some(commitment) = event.commitment.and_then(|id| world.commitments.get(id.index())) else { return 0 };
+    let a2_protocol::Proposal::Exchange { give, want, .. } = &commitment.proposal else { return 0 };
+    give.goods.iter().chain(&want.goods).map(|good| match good { a2_protocol::Good::Col { amount } => i64::from(*amount), _ => 0 }).sum()
+}
+
 /// The recipe an event about a made thing was made by: the one its value names when its
 /// kind says so, else the one that makes the kind of its item.
 pub fn recipe_of<'a>(world: &World, content: &'a Content, work: &Work) -> Option<&'a a2_content::RecipeDef> {
     use ChronicleName as N;
     let event = &world.chronicle[work.event.index()];
+    if work.kind == N::FinestYet { return content.recipes.get(a2_sim::life::making::finest_of_value(event.value).0.index()); }
     if matches!(work.kind, N::RecipeFirst | N::Masterwork | N::MadeToOrder | N::RecipeWorkedOut | N::LessonGiven) {
         return usize::try_from(event.value).ok().and_then(|recipe| content.recipes.get(recipe));
     }
@@ -381,9 +413,26 @@ mod tests {
         let told: BTreeSet<_> = works.iter().map(|work| work.event).collect();
         assert_eq!(told, BTreeSet::from([first, other, largest.unwrap()]));
         let sale = works.iter().find(|work| work.kind == ChronicleName::Sell).unwrap();
-        assert_eq!((sale.times, sale.largest), (60, Some(34)), "the sale is held against the middle sale of sixty");
+        assert_eq!((sale.times, sale.largest), (60, Some((59, 34))), "the sale is held against the middle sale of sixty");
         let caught = works.iter().find(|work| work.event == first).unwrap();
-        assert_eq!((caught.times, caught.people), (2, 2));
+        assert_eq!((caught.times, caught.people, caught.first), (2, 2, true));
+    }
+
+    #[test]
+    fn one_death_mourned_by_many_is_one_work_and_a_name_earned_again_is_no_consequence() {
+        let (mut world, content) = world(40);
+        let first = push(&mut world, &content, ChronicleName::Grief, &[1, 9], 20);
+        let second = push(&mut world, &content, ChronicleName::Grief, &[2, 9], 25);
+        let alone = push(&mut world, &content, ChronicleName::Grief, &[3, 8], 22);
+        let earned = push(&mut world, &content, ChronicleName::LifestyleEarned, &[4], 5);
+        let again = push(&mut world, &content, ChronicleName::LifestyleEarned, &[4], 5);
+        let lost = push(&mut world, &content, ChronicleName::LifestyleLost, &[4], 5);
+        let works = notable(&world, &content);
+        let story = |event: EventId| works.iter().find(|work| work.event == event).map(|work| work.story.clone());
+        assert_eq!((story(first), story(second), story(alone)), (Some(vec![second]), None, Some(vec![])));
+        assert_eq!((story(earned), story(again)), (Some(vec![lost]), None), "the second level of a name is neither told nor counted for the first");
+        // Losing the name is told with the earning of it.
+        assert_eq!(story(lost), None);
     }
 
     #[test]

@@ -494,7 +494,8 @@ focus returns to the link that opened it. A link to something already open retur
 to it. While a dialog is open the page behind is inert and does not scroll. The
 address names the topmost dialog, so `history.html#p0` (player 0) or `#e12` (kept
 fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
-`m` (creature), `k` (kind of item) and `g` (a piece of gear). An address may
+`m` (creature), `k` (kind of item), `g` (a piece of gear) and `w` (a notable work,
+by the chronicle event it is told at). An address may
 name a tab before the key (see below); without one it means the last tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
@@ -502,6 +503,44 @@ however often it is mentioned, and a mention carries only its key, so file size 
 with entities and terms rather than with mentions. The term library contains
 only terms reachable from the rendered history, entity sheets and their nested
 explanations; it does not eagerly render the entire content vocabulary.
+
+### Notable works
+
+After its chapters a tab lists the notable works of its stretch, under `#works`: what
+was caught, made, found, kept and lost that few in the world did, beside the kept
+fights and chosen the same way, by a threshold and not by hand. `a2_analysis::works`
+reads them from the chronicle and resolves nothing again. Each kind of event the
+trades record (a catch, a first of a recipe, the finest work of a craft yet, a key, a
+chest, a book, a home taken or lost, an inheritance, a nerve broken) belongs to one of
+eight fields: water, table, bench, keys and chests, books, home, counter, nerve.
+
+- **Rarity.** An event keeps its kind's authored significance times
+  `(limit + 1) / (limit + times)`, where `times` is how often the same thing happened
+  in this world (the same fish, key, recipe tier, name or place where the kind is about
+  one, else the kind) and `limit` is one for every ten people. Kept below half its
+  weight it is not told, so what happens to more than about one person in ten is left
+  to the tallies.
+- **Firsts and largests.** Where being first is the point (a first catch of a fish, a
+  hidden water found, a first of a key) only the first is told. Of a common kind with
+  a price (a sale or purchase at a shop, a fact sold, a trade between two people by
+  the col in the terms they agreed) only the largest is told, against the middle one.
+- **Consequence.** The rest of a work's story counts for it: events of the same order,
+  the same thing, the same tenant in the same place, the same person's nerve, the same
+  death mourned. Each adds a quarter of its own weight, to at most the work's weight.
+  A thing a step rarer than common adds a quarter of the weight for each step. An
+  event that is part of a weightier work's story is told there and not again.
+
+A tab shows the best three of each field, no more than two of one kind, each a dated
+line of the chronicle with a chip. The chip opens a sheet: the line with its links,
+who, where, when and how rare (`the first of 3 in this world`), then the rule the
+thing came by and the figures in it from the packs and from what the world kept (a
+catch line's share of its water's table and the proficiency it asks, a fight for a
+named fish round by round, a recipe's difficulty and what a grade costs, what a chest
+held, a book's lessons, a home's rent and who lives there, the stress a nerve broke at
+and what was done before it mended), the terms two people agreed and how they stand,
+and the rest of the story as dated lines. Whatever is read of a person is said as of
+the tab's moment. A work chip also follows any life-story line or chapter paragraph
+whose evidence is the work, and a person's sheet lists the works they are first in.
 
 ### A tab per floor
 
