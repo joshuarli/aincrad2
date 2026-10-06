@@ -360,7 +360,7 @@
     "windwasp-dust-dart"
    ],
    "behavior": {
-    "doctrine": "mob",
+    "doctrine": "bold",
     "boldness": 850,
     "retreat_below": 0,
     "focus": "nearest",

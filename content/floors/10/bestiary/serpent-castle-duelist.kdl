@@ -32,7 +32,7 @@ battle {
         cooldown 400
     }
 
-    equipment "serpent-castle-duelist-blade" slot="main-hand" integrity=100 {
+    equipment "serpent-castle-duelist-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
         grants "samurai-shoulder-cut"
