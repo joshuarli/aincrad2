@@ -1006,6 +1006,11 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     assert!(!entries[0].contains("carried"),"the one who carried nothing enters as they are: {}",entries[0]);
     let grade=if condition.graded {format!(" {}",scales::numeral(2))} else {String::new()};
     assert!(entries[1].contains(&format!("<span class=\"meta carried\">enters <a data-term=\"{status_key}\" href=\"#{status_key}\">"))&&unlinked(entries[1]).contains(&format!("{grade} from {}</span>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    // Each fighter's entry says the way of fighting they went in with.
+    for (entry,combatant) in entries.iter().zip(&saved.world.fights[0].setup.combatants) {
+        let style=saved.battle.doctrines[combatant.doctrine.index()].name.replace('-'," ");
+        assert!(entry.contains(&format!("<dt>Fights as</dt><dd>{style}</dd>")),"{entry}");
+    }
     // The entry says what the definition says: its line, how long, what it changes and what it becomes.
     let text=entry_text(&library,&condition_key);
     assert!(text.contains(&condition.describe)&&text.contains(&format!("Lasts {}",scales::duration(u32::from(condition.lasts_minutes)))),"{text}");
