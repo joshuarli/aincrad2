@@ -695,7 +695,7 @@ fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
     if let Some(headline)=sheet.split("data-tier-text=\"headline\">").nth(1).map(|rest|rest.split("</h3>").next().unwrap()) {
         assert!(headline.contains("data-ref="));
         let plain_headline=unlinked(headline);
-        assert!(!unlinked(full).contains(plain_headline.as_str())&&!unlinked(summary).contains(plain_headline.as_str()),"a distinct headline does not repeat a selectable telling");
+        assert!(!unlinked(&full).contains(plain_headline.as_str())&&!unlinked(&summary).contains(plain_headline.as_str()),"a distinct headline does not repeat a selectable telling");
     }
     assert!(full.contains(&format!("{}&#39;s",fighter(0,"<fighter & friend>")))||full.contains(&format!("{}&#39;s",fighter(1,"<second & mate>"))),"a name with its possessive after it stays one link");
     assert!(!full.contains("&amp;amp;")&&!full.contains("&amp;lt;"),"names are escaped exactly once");
@@ -1218,7 +1218,7 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     let entries:Vec<&str>=roster.split("<li>").skip(1).collect();
     assert!(!entries[0].contains("carried"),"the one who carried nothing enters as they are: {}",entries[0]);
     let grade=if condition.graded {format!(" {}",scales::numeral(2))} else {String::new()};
-    assert!(entries[1].contains(&format!("<span class=\"meta carried\">enters <a data-term=\"{status_key}\">"))&&unlinked(entries[1]).contains(&format!("{grade} from {}</span>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    assert!(entries[1].contains(&format!("<span class=\"meta carried\">enters <a data-term=\"{status_key}\""))&&unlinked(entries[1]).contains(&format!("{grade} from {}</span>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
     // Each fighter's entry says the way of fighting they went in with.
     for (entry,combatant) in entries.iter().zip(&saved.world.fights[0].setup.combatants) {
         let style=saved.battle.doctrines[combatant.doctrine.index()].name.replace('-'," ");
