@@ -93,8 +93,6 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
   richest moment there is. Pressing flowers. Stargazing. Naming a sword, a boat, a cat.
 - **Gifts.** The right thing to the right person, by what they are known to like. The
   wrong thing is its own small story.
-- **A household's animal.** A cat that adopts a house, a dog that walks out with a
-  forager. Comfort at home, and one more thing to come back for.
 
 ## 5. Order
 
@@ -103,17 +101,24 @@ look-alike. In the spirit of a Big Apple or a Peeled Chestnut:
 | **W0** | Moments, Inspired, keepsakes, naming, the journal, the ways of life | about forty authored moments for the built floors |
 | **W1** | The whimsical larder and countryside: named ingredients, dishes, remedies, look-alikes, creatures' tastes, treats, weather- and hour-bound finds | a card pack |
 | **W2** | The bout outside a fight: cooking and the named fish first | the battle engine reused with a pack of its own; words for the telling |
-| **W3** | Rituals and company: picnics, gifts, a household's animal | W0 and W1 |
+| **W3** | Rituals and company: picnics, gifts | W0 and W1 |
 
 Every piece is told: in life stories, in a thing's own story, and on the history page (a
 naturalist's board of who found what first, each person's journal, a kept cooking bout
 read like a kept fight).
 
-## 6. Open questions
+## 6. Decisions
 
-1. How rare is a moment? Too common and it is a buff; too rare and nobody sees one.
-2. Does being inspired help in a fight at all, or only in life? (Proposed: only *Resolve*,
-   and only the next fight.)
-3. Should a bout outside a fight be watchable and playable by a human controller from the
-   first, or told only?
-4. Animals as company: comfort only, or do they come along and matter?
+1. **How rare a moment is.** A few a week for someone who wanders, almost none for someone
+   who never leaves town.
+2. **Inspiration and fights.** Only *Resolve* helps in a fight, and only in the next one.
+   Anything more would make a walk before a raid a chore everyone must do.
+3. **Animals as company are left out.** Creatures have tastes and can be bought off or
+   distracted with a treat; nothing is kept, tamed or brought along. Too much for what it
+   gives.
+4. **A bout outside a fight is told first.** Whether a human controller plays one is
+   decided when the first is built.
+
+The words all of this needs (moments, keepsakes, the named larder, creatures' tastes, the
+ways of life, the phases and tells of a dish and a fish, the lines that tell it) are asked
+for in one request: [content/WHIMSY-PROMPT.md](content/WHIMSY-PROMPT.md).
