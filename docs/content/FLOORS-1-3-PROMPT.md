@@ -411,15 +411,15 @@ Remedy and field tool ids taken on every floor: `herbal-draught`, `strong-draugh
 `bandage`, `quickening-tonic`, `smoke-pot`, `weighted-net`, `fire-flask`, `venom-phial`.
 
 **Body plans** and their parts (`*` can be severed; leave the asterisk out). `humanoid`:
-torso, head, left-arm\*, left-hand\*, right-arm\*, right-hand\*, left-leg\*, right-leg\*.
-`giant`: torso, head, left-arm\*, right-arm\*, left-leg, right-leg. `quadruped` and
-`tusker`: body, head, left-foreleg\*, right-foreleg\*, left-hindleg\*, right-hindleg\*.
-`burrower`: back, snout, left-digger\*, right-digger\*, left-hindleg\*, right-hindleg\*.
-`ox`: body, head, horns\*, forelegs, hindlegs, tail\*. `insect`: thorax, head, abdomen,
-left-wing\*, right-wing\*. `spider`: abdomen, thorax, head, left-legs, right-legs,
-spinnerets\*. `serpent`: body, head, neck, tail\*. `bat` and `bird`: body, head,
-left-wing\*, right-wing\*, legs. `lizard`: body, head, forelegs, hindlegs, tail\*. `turtle`:
-body, shell, head, forelegs, hindlegs. `plant`: stalk, bulb, left-vine\*, right-vine\*,
+torso, head, left-arm*, left-hand*, right-arm*, right-hand*, left-leg*, right-leg*.
+`giant`: torso, head, left-arm*, right-arm*, left-leg, right-leg. `quadruped` and
+`tusker`: body, head, left-foreleg*, right-foreleg*, left-hindleg*, right-hindleg*.
+`burrower`: back, snout, left-digger*, right-digger*, left-hindleg*, right-hindleg*.
+`ox`: body, head, horns*, forelegs, hindlegs, tail*. `insect`: thorax, head, abdomen,
+left-wing*, right-wing*. `spider`: abdomen, thorax, head, left-legs, right-legs,
+spinnerets*. `serpent`: body, head, neck, tail*. `bat` and `bird`: body, head,
+left-wing*, right-wing*, legs. `lizard`: body, head, forelegs, hindlegs, tail*. `turtle`:
+body, shell, head, forelegs, hindlegs. `plant`: stalk, bulb, left-vine*, right-vine*,
 roots.
 
 **Doctrines.** `bold`: presses whatever it costs, never covers up, never leaves. `mob`:
