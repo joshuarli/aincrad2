@@ -29,7 +29,6 @@ world {
         level 5
         col-min 20
         col-max 40
-        drop "Nepent Ovule" chance=200 quantity=1
         drop "Nepent Stalk" chance=600 quantity=1
         drop "Nepent Vine" chance=500 quantity=1
     }

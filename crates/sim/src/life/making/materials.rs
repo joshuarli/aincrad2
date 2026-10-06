@@ -68,6 +68,13 @@ pub fn bill_short(view:&AgentView<'_>,content:&Content,needs:&[(ItemKindId,u16)]
 pub fn good_for(content:&Content,kind:ItemKindId,qty:u16)->Good {
     match content.need(kind,qty) {Need::Stock(stock,amount)=>Good::Stock {stock,amount},Need::Items(..)=>Good::Items {kind,qty}}
 }
+/// Whether what a shop charges for a thing is carried away as a fact. It is for what
+/// people go somewhere to buy: arms, armor, draughts and pages. Bulk has one price to a
+/// stock and a town, kept only by whoever traded in it, and what a tavern, a grocer or
+/// a bookshelf charges is read from the shop by whoever stands in it.
+pub(crate) fn price_is_kept(content:&Content,item:ItemKindId)->bool {
+    matches!(content.items[item.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Consumable|ItemKind::Page)&&content.material(item).is_none()
+}
 /// What a unit of a stock costs someone and what it fetches them: the prices of the
 /// town they stand in, or else the last price they carried away from one, or else what
 /// the first town of the pack ordinarily charges.
@@ -295,6 +302,15 @@ impl World {
             if !listed(key.item)&&rng.roll(key.chance) {self.combat_drop(winners,location,key.item,None);}
         }
     }
+    /// The keys given up by the creatures that fell fighting beside a boss, each judged by
+    /// its own body as a creature met in the field is.
+    pub(crate) fn guard_keys(&mut self,winners:&[PlayerId],location:LocationId,monster:MonsterId,guard:&[Carryover],episode:EpisodeId) {
+        if !self.content.keys.iter().any(|key|key.from==Origin::Drop(monster)) {return;}
+        let mut rng=stream(self.seed,RngTag::Drop,2<<62|u64::from(monster.0),u64::from(episode.0));
+        let mut spoiled=Vec::new();
+        for fallen in guard.iter().filter(|carry|carry.status==a2_battle::LifeState::Dead) {self.key_drops(winners,location,monster,fallen,&mut rng,&mut spoiled);}
+        self.note_spoiled(winners,location,&spoiled);
+    }
     pub(crate) fn note_spoiled(&mut self,winners:&[PlayerId],location:LocationId,spoiled:&[ItemKindId]) {
         for &kind in spoiled {
             let Some(&wanted_by)=winners.iter().find(|member|self.wants_key(**member,kind).is_some()) else {continue;};
@@ -351,7 +367,9 @@ impl World {
     /// Where a key is to be had: where what carries it is met, or where it lies.
     pub(crate) fn key_source(&self,key:&KeyDef)->Option<LocationId> {
         match key.from {
-            Origin::Drop(monster)=>self.content.locations.iter().find(|location|location.encounter_table.is_some_and(|table|self.content.encounter_tables[table.index()].groups.iter().any(|group|group.monster==monster))).map(|location|location.id),
+            // Something met in the field is had where it is met; a boss's guard, in the boss's room.
+            Origin::Drop(monster)=>self.content.locations.iter().find(|location|location.encounter_table.is_some_and(|table|self.content.encounter_tables[table.index()].groups.iter().any(|group|group.monster==monster))).map(|location|location.id)
+                .or_else(||self.content.bosses.iter().find(|boss|boss.sentinel==monster).map(|boss|boss.location)),
             Origin::Forage(location)|Origin::Find(location)=>Some(location),
             Origin::BossPart(boss)=>Some(self.content.bosses[boss.index()].location),
             Origin::Fish(water)=>Some(self.content.waters[water.index()].location),
@@ -492,19 +510,21 @@ pub(crate) mod tests {
         content.recipes=vec![recipe(FALCHION,"a fang-edged falchion",vec![(AMBER,1)]),recipe(BLADE,"a plain blade",Vec::new())];
         content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),describe:String::new(),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},
             BookDef {item:PRIMER,craft:Some(SMITHING),describe:String::new(),teaches:vec![BLADE],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(Some(VendorId(0))),copies:None,price:Some(240)}];
-        content.chests.push(ChestDef {id:ChestId(0),name:"the root cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,col:250});
+        content.chests.push(ChestDef {id:ChestId(0),name:"root-cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,col:250});
         content.errands.push(ErrandDef {id:ErrandId(0),name:"hides".into(),title:"Hides for the Tanner".into(),giver:TOWN,summary:String::new(),needs:vec![(HIDE,10)],reward_book:Some(PRIMER),reward_ingredient:None,reward_key:None,reward_col:40});
         content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
         content.materials_rules=MaterialsDef {carry_base:60,carry_per_point:10,stock_spread:750,stock_swing:150,game_grades:[0,1000,0,0,0],third_slot_level:6,chest_notice:1000,lesson_minutes:60,lesson_fee:60,loan_minutes:120,
-            order_days:2,order_markup:3000,book_resale:600,purchase_share:500,hunt_hours:2,leaning:600,errand_grade:3};
+            order_days:2,order_markup:3000,order_offer:300,book_resale:600,purchase_share:500,hunt_hours:2,leaning:600,errand_grade:3};
         content.upgrades.push(UpgradeDef {plus:1,needs:vec![(HIDE,4),(IRON,1)],base_success:Permille::ONE});
-        for (name,args,value) in [("stock-price",vec![FactType::Location,FactType::Stock],FactType::Col),("key-source",vec![FactType::Item],FactType::Location),("chest-unopened",vec![FactType::Chest],FactType::Bool)] {
+        for (name,args,value) in [("stock-price",vec![FactType::Location,FactType::Stock],FactType::Col),("key-source",vec![FactType::Item],FactType::Location),("chest-unopened",vec![FactType::Chest],FactType::Bool),("player-skill",vec![FactType::Player,FactType::Skill],FactType::Proficiency)] {
             content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:10,lie_allowed:true,truth:Some(name.into()),track:false,floor:1,cap:16});
         }
         for name in ["key-taken","harvest-spoiled","chest-opened","chest-empty","book-read","book-bought","book-sold","book-lent","book-returned","book-copied","book-found","book-lost","lesson-given","last-reader-died","guide-copied"] {
             if content.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
             content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:"{p0}".into(),magnitude_curve:None});
         }
+        // What a person weighing a journey reads: nobody in this world is put off by a place they do not know.
+        for name in ["risk-levels-by-boldness","uncertainty-danger-by-travel-minutes"] {content.curves.push(CurveDef {id:CurveId(u16::try_from(content.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});}
         for name in ["taught-me","commitment-kept","commitment-broken","fair-trade","refused-my-proposal","withdrew-in-advance"] {
             content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:100,familiarity:10,memory:false});
         }
@@ -730,6 +750,35 @@ pub(crate) mod tests {
         let [Order::FocusPart(aimed)]=world.monster_orders(&[leader,seeker],BOAR)[..] else {panic!("one order is given");};
         let aimed=body.parts.iter().position(|part|part.name_tag==aimed).unwrap();
         assert!(aimed!=leaf&&aimed!=above&&body.parts[aimed].parent.map(|parent|parent.index())!=Some(leaf));
+    }
+
+    #[test]
+    fn every_key_of_the_shipped_pack_can_be_had_and_every_harvest_names_a_part_its_creature_has() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content=a2_cardinal::compile(&directory).unwrap();
+        let world=World::new(&content,crate::combat::tests::battle_pack(),1);
+        assert!(!content.keys.is_empty()&&!content.materials.is_empty()&&!content.chests.is_empty(),"the shipped pack has keys, bulk and chests");
+        for key in &content.keys {
+            let name=&content.items[key.item.index()].name;
+            assert!(world.key_source(key).is_some(),"{name} comes from somewhere a person can go");
+            let body=match key.from {
+                Origin::Drop(monster)=>{
+                    assert!(!content.monsters[monster.index()].drops.iter().any(|drop|drop.item==key.item),"{name} has one way into the world, not also a plain drop");
+                    let species=world.links.monsters[monster.index()].unwrap_or_else(||panic!("what carries {name} has a fighting side"));
+                    &world.battle.bodies[world.battle.species[species.index()].body.index()]
+                },
+                Origin::BossPart(boss)=>{
+                    let mapping=world.battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==content.bosses[boss.index()].name)).unwrap_or_else(||panic!("the boss {name} is taken from has a fighting side"));
+                    &world.battle.bodies[world.battle.species[mapping.species.index()].body.index()]
+                },
+                _=>{assert!(key.harvest.is_none(),"{name} is not taken from a body");continue;},
+            };
+            if let Some(harvest)=&key.harvest {assert!(body.parts.iter().any(|part|part.name==harvest.part),"{name} is taken from the {}, which its creature's body has",harvest.part);}
+        }
+        // Nothing that is bulk is asked for as a thing a person could hold, and every town that trades prices every stock.
+        for material in &content.materials {assert!(material.worth>0,"{} is worth something",content.items[material.item.index()].name);}
+        assert!(content.stock_markets.iter().all(|market|content.locations[market.location.index()].safe));
+        for chest in &content.chests {assert!(matches!(content.locations[chest.location.index()].kind,LocationKind::Field|LocationKind::Labyrinth),"{} stands where a search can be made",chest.name);}
     }
 
     #[test]

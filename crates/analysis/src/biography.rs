@@ -204,9 +204,33 @@ impl Context<'_> {
                 if (at,death)>=(event.time,event.id){return None;}
                 let mut line=self.point(event,"biography-inheritance",&[("{other}",self.player(other))]);line.evidence.push(death);Some((line,Emphasis::Recognition,Theme::Equipment))
             }
+            // Keys, chests, books and lessons. A key is told when it was taken to order, and
+            // otherwise only as something that happened to them.
+            "key-taken" if personal=>Some((self.point(event,if event.commitment.is_some() {"biography-key-ordered"} else {"biography-key-taken"},&[("{thing}",self.thing(event))]),if event.commitment.is_some() {Emphasis::Consequence} else {Emphasis::Recognition},Theme::Discovery)),
+            "chest-opened" if personal=>Some((self.point(event,"biography-chest-opened",&[("{chest}",self.chest(event))]),Emphasis::Consequence,Theme::Discovery)),
+            "chest-empty" if personal=>Some((self.point(event,"biography-chest-empty",&[("{chest}",self.chest(event))]),Emphasis::Consequence,Theme::Discovery)),
+            "book-read" if personal=>Some((self.point(event,"biography-book-read",&[("{book}",self.book(event))]),Emphasis::Consequence,Theme::Career)),
+            "book-copied" if personal=>Some((self.point(event,"biography-book-copied",&[("{book}",self.book(event))]),Emphasis::Recognition,Theme::Career)),
+            "book-found" if personal=>Some((self.point(event,"biography-book-found",&[("{book}",self.book(event))]),Emphasis::Consequence,Theme::Discovery)),
+            "book-lost" if personal=>Some((self.point(event,"biography-book-lost",&[("{book}",self.book(event))]),Emphasis::Consequence,Theme::Ending)),
+            // Whoever parted with the book is recorded before whoever got it.
+            "book-sold"|"book-lent" if event.actors.len()>=2&&(personal||event.actors[1]==player)=>{
+                let template=match (kind,personal) {("book-sold",true)=>"biography-book-sold",("book-sold",false)=>"biography-book-bought",(_,true)=>"biography-book-lent",(_,false)=>"biography-book-borrowed"};
+                Some((self.point(event,template,&[("{book}",self.book(event)),("{other}",self.player(if personal {event.actors[1]} else {primary}))]),Emphasis::Consequence,Theme::Relationships))
+            }
+            // The teacher is recorded before the pupil.
+            "lesson-given" if event.actors.len()>=2&&(personal||event.actors[1]==player)=>{
+                let recipe=a2_sim::life::making::recipe_words(self.content,a2_base::ids::RecipeId(u16::try_from(event.value).expect("a lesson names its recipe")));
+                Some((self.point(event,if personal {"biography-lesson-taught"} else {"biography-lesson-learned"},&[("{recipe}",recipe.into()),("{other}",self.player(if personal {event.actors[1]} else {primary}))]),Emphasis::Consequence,Theme::Relationships))
+            }
+            "last-reader-died" if personal=>Some((self.point(event,"biography-last-reader",&[("{thing}",self.thing(event))]),Emphasis::Consequence,Theme::Ending)),
             _=>None,
         }
     }
+    /// The kind of item an event's value names, the chest it names, and the kind of the one item it is about.
+    fn thing(&self,event:&ChronicleEvent)->Told {let kind=a2_base::ids::ItemKindId(u16::try_from(event.value).expect("the event names a kind of item"));Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind))}
+    fn chest(&self,event:&ChronicleEvent)->Told {a2_sim::life::making::chest_words(self.content,a2_base::ids::ChestId(u16::try_from(event.value).expect("the event names a chest"))).as_str().into()}
+    fn book(&self,event:&ChronicleEvent)->Told {let kind=self.world.items[event.item.expect("the event is about a book").index()].kind;Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind))}
     fn life(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)],detections:&[Detection])->Vec<BiographyLine> {
         if events.is_empty(){return Vec::new();}
         let mut candidates=Vec::new();

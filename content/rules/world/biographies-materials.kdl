@@ -1,0 +1,48 @@
+pack "world"
+
+// Keys, chests, books and lessons, as a life story tells them.
+template "biography-key-ordered" {
+    text "Brought {thing} out of {location} to fill an order."
+}
+template "biography-key-taken" {
+    text "Came away from {location} with {thing}."
+}
+template "biography-chest-opened" {
+    text "Found {chest} in {location} and opened it."
+}
+template "biography-chest-empty" {
+    text "Went to {location} for {chest} and found that someone had been there first."
+}
+template "biography-book-read" {
+    text "Read {book} and understood it."
+}
+template "biography-book-sold" {
+    text "Sold {book} to {other}."
+}
+template "biography-book-bought" {
+    text "Bought {book} from {other}."
+}
+template "biography-book-lent" {
+    text "Lent {book} to {other}."
+}
+template "biography-book-borrowed" {
+    text "Was lent {book} by {other}."
+}
+template "biography-book-copied" {
+    text "Copied out {book} by hand."
+}
+template "biography-book-found" {
+    text "Came on {book} in {location}."
+}
+template "biography-book-lost" {
+    text "Died carrying {book}, which lay where it fell."
+}
+template "biography-lesson-taught" {
+    text "Taught {other} to make {recipe}."
+}
+template "biography-lesson-learned" {
+    text "Learned to make {recipe} from {other}."
+}
+template "biography-last-reader" {
+    text "Was the last of the living who had read {thing}."
+}

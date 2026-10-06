@@ -25,10 +25,12 @@ materials-rules "world" {
     lesson-fee 60
     // A book is lent for an afternoon: long enough to read it through where it was handed over.
     loan-minutes 120
-    // An order for a key is due in two days, and offers three times what a shop would
-    // pay for the key: enough to be worth a hunter's journey, less than a shop charges.
+    // An order for a key is due in two days. It offers three times what the key is
+    // priced at, and never less than 300 col for each: no shop sells most keys, so most
+    // have no price, and 300 is some days of a hunter's ordinary takings.
     order-days 2
     order-markup 3000
+    order-offer 300
     // A reader asks another reader for six tenths of what the shop charges for a book.
     book-resale 600
     // Half of what someone has to spare may go on a book they can learn from, or on the

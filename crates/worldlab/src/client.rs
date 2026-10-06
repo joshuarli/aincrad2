@@ -77,13 +77,18 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             let vendor=VendorId(number(arg(1,"vendor ID")?,"vendor ID")?);let item=item_kind(content,arg(2,"item kind")?)?;let qty=number(arg(3,"quantity")?,"quantity")?;
             Command::Act(if command=="buy"{Act::Buy{vendor,item,qty}}else{Act::Sell{vendor,item,qty}})
         }
+        "buy-stock"|"sell-stock"=>{
+            let vendor=VendorId(number(arg(1,"vendor ID")?,"vendor ID")?);let name=arg(2,"stock")?;let amount=number(arg(3,"units")?,"units")?;
+            let stock=a2_base::Stock::parse(name).ok_or_else(||format!("unknown stock {name}; the stocks are hide, metal, wood, fibre and bone"))?;
+            Command::Act(if command=="buy-stock"{Act::BuyStock{vendor,stock,amount}}else{Act::SellStock{vendor,stock,amount}})
+        }
         "use"=>Command::Act(Act::Use{kind:item_kind(content,arg(1,"consumable kind")?)?}),
         "equip"|"read"=>{
             let item=ItemId(number(arg(1,"item ID")?,"item ID")?);
             Command::Act(if command=="equip"{Act::Equip{item}}else{Act::Read{item}})
         }
         "take-quest"|"turn-in"=>{
-            let value=arg(1,"quest")?;let quest=content.quests.iter().find(|quest|quest.name==value).map(|quest|quest.id).or_else(||value.parse::<u16>().ok().map(QuestId)).ok_or_else(||format!("unknown quest {value}"))?;
+            let value=arg(1,"quest")?;let quest=content.quests.iter().find(|quest|quest.name==value).map(|quest|quest.id).or_else(||content.errands.iter().find(|errand|errand.name==value).map(|errand|content.errand_quest(errand.id))).or_else(||value.parse::<u16>().ok().map(QuestId)).ok_or_else(||format!("unknown quest {value}"))?;
             Command::Act(if command=="take-quest"{Act::TakeQuest{quest}}else{Act::TurnIn{quest}})
         }
         "set-skill-slot"=>{
@@ -148,6 +153,15 @@ mod tests {
         let tell=format!("tell 1 location-exists {}",start.id.0);
         let Command::Act(Act::Tell{to,facts,..})=parse(&tell,&view,&world).unwrap() else{panic!("tell must produce an act");};
         assert_eq!(to,PlayerId(1));assert_eq!(facts[0].fact.a,u32::from(start.id.0));assert_eq!(facts[0].value,None);
+        // Bulk is traded by the stock, a book is lent by its item, and an errand is taken by its name.
+        assert!(matches!(parse("sell-stock 0 hide 9",&view,&world).unwrap(),Command::Act(Act::SellStock{vendor:VendorId(0),stock:a2_base::Stock::Hide,amount:9})));
+        assert!(matches!(parse("buy-stock 2 metal 4",&view,&world).unwrap(),Command::Act(Act::BuyStock{vendor:VendorId(2),stock:a2_base::Stock::Metal,amount:4})));
+        assert!(parse("buy-stock 2 stone 4",&view,&world).is_err());
+        let loan=r#"propose 1 {"loan":{"item":7,"at":0,"window":{"start":60,"end":180}}}"#;
+        assert!(matches!(parse(loan,&view,&world).unwrap(),Command::Act(Act::Propose{to:PlayerId(1),proposal:Proposal::Loan{item:ItemId(7),..},via:None})));
+        if let Some(errand)=content.errands.first() {
+            assert!(matches!(parse(&format!("take-quest {}",errand.name),&view,&world).unwrap(),Command::Act(Act::TakeQuest{quest}) if quest==content.errand_quest(errand.id)));
+        }
         assert_eq!(world.hash(),before);
     }
 }

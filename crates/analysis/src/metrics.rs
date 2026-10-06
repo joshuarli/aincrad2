@@ -216,6 +216,45 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         "misinformation_recorded_context_coverage_permille"] {
         if !values.contains_key(name){metrics.unavailable.push(name.into());}
     }
+    // What the world is made of and what is known about making it: keys by kind and how
+    // many were taken to fill an order, orders placed and kept, books that passed from one
+    // person to another, chests opened and walks to a chest someone had already emptied,
+    // recipes and books nobody living knows, and what each town charges for bulk.
+    {
+        use a2_content::runtime::ChronicleName;
+        use a2_protocol::{Good,Proposal};
+        use a2_sim::state::{CPhase,OStatus};
+        let kind=|name:ChronicleName|content.runtime.chronicle(name);
+        let count=|name:ChronicleName,keep:&dyn Fn(&a2_sim::ChronicleEvent)->bool|kind(name).map_or(0,|kind|world.chronicle.iter().filter(|event|event.kind==kind&&keep(event)).count() as i64);
+        for key in &content.keys {values.insert(format!("keys.taken.{}",content.items[key.item.index()].name),count(ChronicleName::KeyTaken,&|event|event.value==i32::from(key.item.0)));}
+        values.insert("keys.taken".into(),count(ChronicleName::KeyTaken,&|_|true));
+        values.insert("keys.taken_to_order".into(),count(ChronicleName::KeyTaken,&|event|event.commitment.is_some()));
+        let orders:Vec<_>=world.commitments.iter().filter(|commitment|matches!(&commitment.proposal,Proposal::Exchange {want,..} if commitment.window.start>commitment.created&&want.goods.iter().any(|good|matches!(good,Good::Items {kind,..} if content.key(*kind).is_some())))).collect();
+        values.insert("keys.orders_placed".into(),orders.len() as i64);
+        values.insert("keys.orders_taken".into(),orders.iter().filter(|order|!matches!(order.phase,CPhase::Proposed|CPhase::Refused|CPhase::Expired)).count() as i64);
+        values.insert("keys.orders_kept".into(),orders.iter().filter(|order|order.phase==CPhase::Closed&&order.obligations.iter().all(|duty|duty.status==OStatus::Met)).count() as i64);
+        let (sold,lent,found_again)=(count(ChronicleName::BookSold,&|_|true),count(ChronicleName::BookLent,&|_|true),count(ChronicleName::BookFound,&|event|event.value==1));
+        values.insert("books.changed_hands".into(),sold+lent+found_again);
+        values.insert("books.found_again".into(),found_again);
+        values.insert("chests.total".into(),world.chests.len() as i64);
+        values.insert("chests.opened".into(),world.chests.iter().filter(|chest|chest.opened_by.is_some()).count() as i64);
+        values.insert("chests.stale_walks".into(),count(ChronicleName::ChestEmpty,&|_|true));
+        let unknown=world.recipes_unknown();
+        let mut knowers=vec![0u32;content.recipes.len()];
+        for player in world.players.iter().filter(|player|player.is_alive()) {for recipe in &player.making.recipes {knowers[recipe.index()]+=1;}}
+        values.insert("recipes.total".into(),content.recipes.len() as i64);
+        values.insert("recipes.known_by_nobody".into(),unknown.len() as i64);
+        values.insert("recipes.known_by_one".into(),knowers.iter().filter(|known|**known==1).count() as i64);
+        values.insert("recipes.known_per_person_permille".into(),if world.players.is_empty() {0} else {mul_div(knowers.iter().map(|known|i64::from(*known)).sum(),1000,world.players.len() as i64)});
+        values.insert("books.without_a_reader".into(),content.books.iter().filter(|book|!book.teaches.is_empty()&&book.teaches.iter().all(|recipe|knowers[recipe.index()]==0)).count() as i64);
+        values.insert("people.third_skill".into(),world.players.iter().filter(|player|player.slots[2].is_some()).count() as i64);
+        for market in &content.stock_markets {
+            for &stock in a2_base::Stock::ALL {
+                if let Some(price)=world.stock_price(market.location,stock) {values.insert(format!("stock_price.{}.{}",content.locations[market.location.index()].name,stock.name()),i64::from(price));}
+            }
+        }
+        for &stock in a2_base::Stock::ALL {values.insert(format!("stock_held.{}",stock.name()),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.making.stocks[stock.index()])).sum());}
+    }
     for item in content.items.iter().filter(|item|item.kind==a2_content::ItemKind::Material) {
         let name=format!("material_price_spread.{}",item.name);
         if !values.contains_key(&name){metrics.unavailable.push(name);}

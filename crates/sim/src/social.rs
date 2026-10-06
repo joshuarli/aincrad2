@@ -133,7 +133,9 @@ impl World {
             Truth::ZoneMaterial=> {
                 let location=self.content.locations.get(usize::try_from(key.a).ok()?)?;
                 let table=self.content.encounter_tables.get(location.encounter_table?.index())?;
-                Some(i32::from(table.groups.iter().filter_map(|g|self.content.monsters[g.monster.index()].drops.iter().find(|d|u32::from(d.item.0)==key.b).map(|d|d.quantity)).max().unwrap_or(0)))
+                // A key something there carries is to be had there too, one at a time.
+                let carried=|monster:MonsterId|self.content.keys.iter().any(|def|u32::from(def.item.0)==key.b&&def.from==a2_content::Origin::Drop(monster)).then_some(1);
+                Some(i32::from(table.groups.iter().filter_map(|g|self.content.monsters[g.monster.index()].drops.iter().find(|d|u32::from(d.item.0)==key.b).map(|d|d.quantity).or_else(||carried(g.monster))).max().unwrap_or(0)))
             },
             Truth::QuestAvailable=>self.content.quests.get(usize::try_from(key.b).ok()?).map(|q|i32::from(u32::from(q.location.0)==key.a)),
             Truth::VendorPrice=>self.content.vendors.iter().filter(|v|u32::from(v.location.0)==key.a).flat_map(|v|&v.stock).find(|s|u32::from(s.item.0)==key.b).map(|s|i32::from(s.price)),
@@ -161,8 +163,7 @@ impl World {
                 Some(FactName::ZoneMaterial)=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
                 Some(FactName::Route)=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
                 Some(FactName::QuestAvailable)=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
-                // Bulk has one price to a stock and a town, carried away only by whoever traded in it.
-                Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|self.content.material(stock.item).is_none()) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
+                Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|crate::life::making::materials::price_is_kept(&self.content,stock.item)) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
                 Some(FactName::PlayerAlive)=>for p in &self.players {
                     if !self.content.locations[location.index()].monument&&!present.contains(&p.id){continue;}
                     let key=FactKey {kind:def.id,a:p.id.0,b:0};

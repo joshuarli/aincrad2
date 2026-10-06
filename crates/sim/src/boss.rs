@@ -145,6 +145,7 @@ impl World {
             let body=&pack.bodies[pack.species[mapping.species.index()].body.index()];
             let yielded:Vec<ItemKindId>=lord.broken.iter().flat_map(|part|self.links.boss_drops[boss.id.index()].iter().filter(|(tag,_)|body.parts[part.index()].tags.contains(tag)).map(|(_,item)|*item)).collect();
             for kind in yielded {self.combat_drop(&living,location,kind,None);}
+            self.guard_keys(&living,location,boss.sentinel,&outcome.carryover[party.len()+1..],episode);
         }
         let cleared=!lord.alive&&!living.is_empty();
         if cleared {

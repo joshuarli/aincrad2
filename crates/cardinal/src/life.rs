@@ -64,7 +64,7 @@ const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("nee
 // A town's price for a unit of each stock, and the numbers bulk, keys, books and chests run on.
 const STOCK_MARKET:&[Field]=&[many("price",TW)];
 const MATERIALS_RULES:&[Field]=&[req("carry-base",W),req("carry-per-point",W),req("stock-spread",W),req("stock-swing",W),many("game-grade",W),req("third-slot-level",W),req("chest-notice",W),
-    req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("book-resale",W),req("purchase-share",W),req("hunt-hours",W),req("leaning",W),req("errand-grade",W)];
+    req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("order-offer",W),req("book-resale",W),req("purchase-share",W),req("hunt-hours",W),req("leaning",W),req("errand-grade",W)];
 const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fee",W),req("eases-per-hour",W),opt("leaves",T),req("company",T),many("liked-by",T).with(&[("amount",Is::Whole,true)]),opt("also-gives-skill",T),opt("also-gives-habit",T)];
 
 fn shape(category:&str)->Option<&'static [Field]> {
@@ -257,7 +257,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             let permille=|field:&str|->Result<u16> {let found:u16=d.whole(field)?;if found>1000 {return Err(source.error(format!("{field} must be 0..1000")));}Ok(found)};
             pack.materials_rules=MaterialsDef {carry_base:d.whole("carry-base")?,carry_per_point:d.whole("carry-per-point")?,stock_spread:permille("stock-spread")?,stock_swing:permille("stock-swing")?,game_grades,
                 third_slot_level:d.whole("third-slot-level")?,chest_notice:permille("chest-notice")?,lesson_minutes:d.whole("lesson-minutes")?,lesson_fee:d.whole("lesson-fee")?,loan_minutes:d.whole("loan-minutes")?,
-                order_days:d.whole("order-days")?,order_markup:d.whole("order-markup")?,book_resale:permille("book-resale")?,purchase_share:permille("purchase-share")?,hunt_hours:d.whole("hunt-hours")?,leaning:permille("leaning")?,
+                order_days:d.whole("order-days")?,order_markup:d.whole("order-markup")?,order_offer:d.whole("order-offer")?,book_resale:permille("book-resale")?,purchase_share:permille("purchase-share")?,hunt_hours:d.whole("hunt-hours")?,leaning:permille("leaning")?,
                 errand_grade:{let grade:u8=d.whole("errand-grade")?;if !(1..=5).contains(&grade) {return Err(source.error("errand-grade must be 1..5"));}grade}};
         }
         _=>return Err(source.error("unsupported category")),

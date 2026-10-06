@@ -23,7 +23,8 @@ pub struct StockMarketDef { pub location:LocationId, pub prices:[u16;5] }
 /// that a search of a place notices a chest that is there. A lesson takes
 /// `lesson_minutes` and is offered to a stranger for `lesson_fee`; a loan is to be
 /// returned within `loan_minutes`; an order for a key is due after `order_days` and
-/// offers `order_markup` permille of what a shop pays for the key.
+/// offers `order_markup` permille of what the key is priced at, and never less than
+/// `order_offer` col for each: most keys are sold by no shop and have no price.
 /// `book_resale` is the permille of a shop book's price that a reader asks of another
 /// reader for it, and `purchase_share` the permille of what someone has to spare that
 /// they will put into a book or into the bulk their next tempering lacks. Someone hunting
@@ -34,7 +35,7 @@ pub struct StockMarketDef { pub location:LocationId, pub prices:[u16;5] }
 pub struct MaterialsDef {
     pub carry_base:u16, pub carry_per_point:u16, pub stock_spread:u16, pub stock_swing:u16, pub game_grades:[u16;5],
     pub third_slot_level:u8, pub chest_notice:u16, pub lesson_minutes:u16, pub lesson_fee:u16, pub loan_minutes:u16,
-    pub order_days:u8, pub order_markup:u16, pub book_resale:u16, pub purchase_share:u16, pub hunt_hours:u8, pub leaning:u16, pub errand_grade:u8,
+    pub order_days:u8, pub order_markup:u16, pub order_offer:u16, pub book_resale:u16, pub purchase_share:u16, pub hunt_hours:u8, pub leaning:u16, pub errand_grade:u8,
 }
 
 /// What a need for some count of an item comes to: so much of a stock, where the item

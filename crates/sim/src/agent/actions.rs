@@ -418,8 +418,9 @@ pub(super) fn routine_purchase_available(view: &AgentView<'_>, act: &Act, planne
 
 pub(super) fn reserved_material(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> u32 {
     let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-    let upgrade = content.upgrades.iter().find(|recipe| recipe.plus == plus)
-        .and_then(|recipe| recipe.needs.iter().find(|(needed, _)| *needed == kind)).map_or(0, |(_, quantity)| u32::from(*quantity));
+    // A key is kept for any tempering still ahead of the weapon, not only the next: it is not to be had for the asking.
+    let upgrade = content.upgrades.iter().filter(|recipe| recipe.plus == plus || recipe.plus > plus && content.key(kind).is_some())
+        .filter_map(|recipe| recipe.needs.iter().find(|(needed, _)| *needed == kind)).map(|(_, quantity)| u32::from(*quantity)).max().unwrap_or(0);
     let pledged = view.commitments.iter().filter(|commitment| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
         .flat_map(|commitment| &commitment.obligations).filter(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending)
         .filter_map(|obligation| if let ObligationDuty::Give { goods: bundle } = &obligation.duty { Some(bundle) } else { None })

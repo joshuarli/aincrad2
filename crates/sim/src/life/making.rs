@@ -32,6 +32,12 @@ pub struct ChestState { pub opened_by:Option<PlayerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Batch { pub owner:PlayerId, pub recipe:RecipeId, pub at:LocationId, pub grade:u8, pub ready:SimTime }
 
+/// A chest as it is told: its name is written as an id, so it is said as the words the id is made of.
+pub fn chest_words(content:&Content,chest:ChestId)->String {format!("the {}",content.chests[chest.index()].name.replace('-'," "))}
+/// A recipe as it is told: by the thing it makes, since its own name is only an id.
+pub fn recipe_words(content:&Content,recipe:RecipeId)->&str {
+    match content.recipes[recipe.index()].makes {a2_content::Made::Item(kind)=>&content.items[kind.index()].name,a2_content::Made::Part(part)=>part.name()}
+}
 /// Every chest the pack has, unopened.
 pub(crate) fn chests(content:&Content)->Vec<ChestState> {vec![ChestState::default();content.chests.len()]}
 pub(crate) fn chests_backing(chests:&Vec<ChestState>)->u64 {crate::memory::vec_backing(chests)}
@@ -79,8 +85,8 @@ impl World {
         let named=|what:&str|usize::try_from(event.value).unwrap_or_else(|_|panic!("an event told with {what} names one by its value"));
         if text.contains("{held}") {text=text.replace("{held}",&self.content.items[self.items[event.item.expect("an event told with {held} is about an item").index()].kind.index()].name);}
         if text.contains("{thing}") {text=text.replace("{thing}",&self.content.items[named("{thing}")].name);}
-        if text.contains("{chest}") {text=text.replace("{chest}",&self.content.chests[named("{chest}")].name);}
-        if text.contains("{recipe}") {text=text.replace("{recipe}",&self.content.recipes[named("{recipe}")].name);}
+        if text.contains("{chest}") {text=text.replace("{chest}",&chest_words(&self.content,ChestId(u16::try_from(named("{chest}")).expect("a chest fits an id"))));}
+        if text.contains("{recipe}") {text=text.replace("{recipe}",recipe_words(&self.content,RecipeId(u16::try_from(named("{recipe}")).expect("a recipe fits an id"))));}
         text
     }
     pub(crate) fn day_making(&mut self) {}
