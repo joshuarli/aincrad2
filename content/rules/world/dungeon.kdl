@@ -1,0 +1,215 @@
+pack "world"
+
+// What waits in a wild place beyond its creatures: traps, hidden rooms, and what
+// chance brings to whoever comes through. A floor says where each is in its own
+// dungeon.kdl; this file says what each kind is and the numbers they run on.
+
+// Noticing a trap is the best searching reach in the group plus `walking` or
+// `searching`, less the trap's difficulty, as odds in a thousand: `walking` when the
+// group is passing through, `searching` when it is exploring the place. A trap someone
+// in the group holds to be there is looked for and found. A trap noticed while walking
+// is gone round; one noticed while searching is made safe by whoever has the reach its
+// kind asks, and stays safe for `rearm-minutes`. A hidden room is found as a hidden way
+// is: the best searching reach plus 1000, less its difficulty. A room to rest in gives
+// back `heals` in a thousand of each person's hit points and takes `eases` off their
+// fatigue. `practice` is the searching gained for a trap noticed, a trap made safe and
+// a room found.
+dungeon "rules" {
+    notice walking=300 searching=700
+    rearm-minutes 4320
+    rest heals=250 eases=300
+    practice 6
+}
+
+// The kinds of trap. `disarm` is the searching reach it takes to make one safe, 0 for
+// a kind that can only be gone round. Sprung, it takes `harm` in a thousand of the
+// victim's most hit points, adds `fatigue`, may leave a `condition` or a `wound` (an
+// ordinary wound, open until it is dressed), and an alarm `brings` that many more
+// groups of the place's creatures down on everyone there.
+trap-kind "pit" {
+    title "Pit"
+    describe "A floor that is not one: boards or a skin of earth over a drop. Nothing makes it safe; whoever knows of it walks round."
+    disarm 0
+    harm 180
+    fatigue 120
+    wound part="left-leg" wound="sprain"
+}
+
+trap-kind "dart" {
+    title "Dart trap"
+    describe "A plate underfoot and a slot in the wall at chest height. A steady hand can wedge the plate."
+    disarm 350
+    harm 90
+    wound part="left-arm" wound="puncture"
+}
+
+trap-kind "snare" {
+    title "Snare"
+    describe "A loop of cord or wire laid where a foot will find it. It does little harm and costs a long struggle to get out of."
+    disarm 200
+    harm 20
+    fatigue 300
+}
+
+trap-kind "alarm" {
+    title "Alarm wire"
+    describe "A wire strung with bone rattles or a bell, low across a passage. It hurts nobody; what hears it does."
+    disarm 450
+    harm 0
+    brings 1
+}
+
+trap-kind "gas" {
+    title "Gas vent"
+    describe "A seam in the floor that breathes out something heavy when weight comes on it. Stopping the seam takes a practised eye."
+    disarm 550
+    harm 60
+    condition "gas-sick"
+}
+
+condition "gas-sick" {
+    title "Gas-sick"
+    describe "A lungful of something that came up out of the floor. The head swims, the eyes water and every flight of steps is longer than it was."
+    lasts-minutes 360
+    modifier stat="fatigue-rate" kind="scale" amount=30
+    modifier stat="perception" kind="flat" amount=-1
+    in-a-fight "Watering eyes and a slow head make everything coming a little harder to read."
+}
+
+// What chance brings. `amount` is the col a cache holds and a hurt party gives in
+// thanks, the hit points in a thousand a spring gives back, and the fatigue a fallen
+// passage costs each person digging through. A place says which can happen there and
+// the odds, in a thousand, each time a group comes in; at most one happens.
+chance "wounded-stranger" {
+    describe "A hurt party resting where they fell back to. Someone who has given a slot to first aid sees to them and is thanked with col; a group with nobody who can passes on."
+    amount 120
+}
+
+chance "collapsed-passage" {
+    describe "The way in has come down since anyone last used it, and has to be dug through."
+    amount 200
+}
+
+chance "spring" {
+    describe "Clean water running out of the rock, cold enough to drink."
+    amount 250
+}
+
+chance "cache" {
+    describe "A bundle somebody left behind a loose stone and never came back for."
+    amount 150
+}
+
+chance "met-in-the-dark" {
+    describe "Another group standing in the same place. Each tells the other what it knows of the traps and hidden rooms there."
+    amount 0
+}
+
+// Where a trap is and where a hidden room is are facts: seen by whoever is there when
+// one is found or sprung, told like any other, and worth col to someone going that way.
+fact "trap-set" {
+    args "trap"
+    value "bool"
+    truth "trap-set"
+    secrecy 400
+    news 600
+    floor 100
+    cap 24
+    decay-per-day 0
+    price 80
+    lie-allowed #true
+    track #true
+}
+
+fact "hidden-room" {
+    args "hidden-room"
+    value "bool"
+    truth "hidden-room"
+    secrecy 600
+    news 600
+    floor 100
+    cap 12
+    decay-per-day 0
+    price 140
+    lie-allowed #true
+    track #true
+}
+
+chronicle "trap-spotted" {
+    significance 40
+    template "{p0} saw the {trap} at {loc} before anyone stepped in it."
+}
+
+chronicle "trap-disarmed" {
+    significance 70
+    template "{p0} made the {trap} at {loc} safe."
+}
+
+chronicle "trap-sprung" {
+    significance 160
+    template "{p0} did not see the {trap} at {loc}, and it took them."
+}
+
+chronicle "room-found" {
+    significance 220
+    template "{p0} found the {room}, hidden off {loc}."
+}
+
+chronicle "room-rested" {
+    significance 20
+    template "{p0} rested in the {room}, off {loc}."
+}
+
+chronicle "chance-stranger" {
+    significance 80
+    template "{p0} came on a hurt party of strangers at {loc}."
+}
+
+chronicle "chance-collapse" {
+    significance 50
+    template "The way into {loc} had come down, and {p0} dug through."
+}
+
+chronicle "chance-spring" {
+    significance 50
+    template "{p0} found clean water running at {loc} and drank."
+}
+
+chronicle "chance-cache" {
+    significance 90
+    template "{p0} turned up a cache someone had left at {loc}."
+}
+
+chronicle "chance-meeting" {
+    significance 60
+    template "{p0} met {p1} in the dark at {loc}, and each told the other what they knew of the place."
+}
+
+// An outing that came to something is told as over when the last of its people is in
+// or dead. Its value is the expedition, which is what a history opens from the line.
+chronicle "expedition-ended" {
+    significance 120
+    template "The outing {p0} led was over at {loc}."
+}
+
+template "biography-expedition" {
+    text "Went out {how} as far as {where}: {what}."
+}
+template "biography-raid" {
+    text "Marched {how} as far as {where}: {what}."
+}
+template "biography-trap-sprung" {
+    text "Walked into a {trap} in {location}."
+    many "Walked into {count} traps: a {trap}, in {location}."
+}
+template "biography-trap-disarmed" {
+    text "Made a {trap} safe in {location}."
+    many "Made {count} traps safe: a {trap}, in {location}."
+}
+template "biography-room-found" {
+    text "Found the {room}, hidden off {location}."
+    many "Found {count} hidden rooms: the {room}, off {location}."
+}
+template "biography-killed-by-trap" {
+    text "Died in {location} of a trap nobody saw."
+}

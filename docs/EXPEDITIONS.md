@@ -55,6 +55,15 @@ member is home or dead.
 
 ## After the record
 
+*As built:* [architecture.md §3](architecture.md#traps-hidden-rooms-and-chance). No
+verb was added. A dungeon is met through `travel` (walk in: traps noticed in passing
+or sprung, and what chance brings) and `explore` (search: traps looked for and made
+safe, rooms found), and decided on through what a person holds: a trap believed to be
+set is found. Four of the five chance events are things that happen to a group and
+not offers one person makes another, so they are not storylets; the fifth, two groups
+met in the dark, is resolved the same way for both groups at once.
+
+
 Traps (pit, dart, snare, alarm, gas: what notices each, what disarms it, what it does),
 hidden rooms, and a few chance events, from content tables per place, noticed and decided
 on from each person's own view; where a trap or a room is, is a fact that can be told or

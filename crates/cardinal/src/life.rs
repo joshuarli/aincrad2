@@ -7,13 +7,14 @@ use a2_base::fixed::Permille;
 use a2_base::ids::*;
 
 /// The categories whose declarations get dense ids of their own.
-pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
+pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle","remedy","apothecary","dressing","medicine","trap-kind","chance","chance-at","dungeon"];
 mod leisure;
 mod apothecary;
 mod medicine;
+mod dungeon;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -88,7 +89,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
-        other=>return leisure::shape(other).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)),
+        other=>return leisure::shape(other).or_else(||apothecary::shape(other)).or_else(||medicine::shape(other)).or_else(||dungeon::shape(other)),
     })
 }
 
@@ -353,6 +354,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         category if leisure::KEYED.contains(&category)=>leisure::compile(&d,&name,pack)?,
         category if apothecary::KEYED.contains(&category)=>apothecary::compile(&d,&name,pack)?,
         category if medicine::KEYED.contains(&category)=>medicine::compile(&d,&name,pack)?,
+        category if dungeon::owns(category)=>dungeon::compile(&d,&name,pack)?,
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())
@@ -449,6 +451,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     }
     apothecary::validate(pack)?;
     medicine::validate(pack)?;
+    dungeon::validate(pack)?;
     leisure::validate(nodes,pack)
 }
 

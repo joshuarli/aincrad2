@@ -53,6 +53,8 @@ pub(super) enum Term {
     Pattern(PatternId),
     /// A named, timed state a person carries between fights.
     Condition(ConditionId),
+    /// A kind of trap, with what notices it, what makes it safe and what it does.
+    Trap(a2_content::TrapKind),
     /// Something a person can come to depend on.
     Habit(HabitId),
     /// The ladder of words a quantity is read on.
@@ -136,6 +138,7 @@ impl Term {
             Term::Skill(id)=>format!("skill-{}",id.0),Term::Fact(id)=>format!("fact-{}",id.0),Term::Career(id)=>format!("career-{}",id.0),Term::Trait(id)=>format!("trait-{}",id.0),Term::Pattern(id)=>format!("pattern-{}",id.0),
             Term::Background(id)=>format!("background-{}",id.0),Term::WeaponType(id)=>format!("weapon-{}",id.0),
             Term::Condition(id)=>format!("condition-{}",id.0),Term::Habit(id)=>format!("habit-{}",id.0),Term::Scale(id)=>format!("scale-{}",id.0),
+            Term::Trap(kind)=>format!("trap-{}",kind.name()),
             Term::PersonStat(stat)=>format!("stat-{}",stat_key(stat)),
             Term::Word(word)=>format!("word-{}",spaced(word).replace(' ',"-")),
         }
@@ -149,7 +152,7 @@ impl Term {
                 Rule::Family(_)|Rule::Equipment(_)=>"gear",Rule::Species(_)=>"creature",Rule::Fact(_)=>"lore",Rule::Concept(_)=>"rule",
             },
             Term::Consumable(_)|Term::WeaponType(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Body(_)=>"part",
-            Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Background(_)|Term::Pattern(_)|Term::Habit(_)|Term::Scale(_)=>"lore",
+            Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Background(_)|Term::Pattern(_)|Term::Habit(_)|Term::Scale(_)|Term::Trap(_)=>"lore",
             Term::Condition(_)=>"status",Term::PersonStat(_)=>"stat",
             Term::Word(_)=>"word",
         }
@@ -233,6 +236,7 @@ impl<'a> Ctx<'a> {
             // What an author gave a title goes by it, and a scale by the quantity it reads.
             Term::Trait(id)=>content.traits[id.index()].title.clone(),Term::Background(id)=>content.backgrounds[id.index()].title.clone(),Term::WeaponType(id)=>content.weapon_types[id.index()].title.clone(),
             Term::Condition(id)=>content.conditions[id.index()].title.clone(),Term::Habit(id)=>content.habits[id.index()].title.clone(),Term::Scale(id)=>content.scales[id.index()].quantity.clone(),
+            Term::Trap(kind)=>content.trap_kind(kind).map_or_else(||kind.name().to_owned(),|def|def.title.clone()),
             Term::PersonStat(stat)=>self.stat_name(stat),
             Term::Word(word)=>word_name(word).to_owned(),
         }
@@ -851,6 +855,26 @@ impl<'a> Ctx<'a> {
                     .fact("Becomes",def.then.map_or_else(Prose::default,|next|self.the(Term::Condition(next)).say(" when it runs out")))
                     .fact("Follows",self.list(content.conditions.iter().filter(|other|other.then==Some(id)).map(|other|Term::Condition(other.id))))
                     .fact("Brought on by",craved)
+            },
+            Term::Trap(kind)=>{
+                let rules=content.dungeon;
+                let Some(def)=content.trap_kind(kind) else {return Explained::new("Trap",kind.name().to_owned(),Prose::new("A kind of trap this world does not set."));};
+                let set:Vec<&a2_content::TrapDef>=content.traps.iter().filter(|trap|trap.kind==kind&&self.reached_location(trap.location)).collect();
+                let (sprung,spotted,disarmed)=set.iter().fold((0u32,0u32,0u32),|(sprung,spotted,disarmed),trap|{let state=saved.world.traps[trap.id.index()];(sprung+u32::from(state.sprung),spotted+u32::from(state.spotted),disarmed+u32::from(state.disarmed))});
+                let searching=content.runtime.skill(a2_content::runtime::SkillName::Searching).map(Term::Skill);
+                let reach=|said:&str|match searching {Some(skill)=>Prose::default().name(skill,said),None=>Prose::new(said)};
+                let mut does=Vec::new();
+                if def.harm>0 {does.push(Prose::new(format!("takes {} of the most hit points of whoever springs it",percent(i64::from(def.harm)))));}
+                if def.fatigue>0 {does.push(Prose::new(format!("adds {} to their fatigue",percent(i64::from(def.fatigue)))));}
+                if let Some((part,wound))=&def.wound {does.push(Prose::new(format!("leaves a {} in the {}, open until it is dressed",wound.replace('-'," "),part.replace('-'," "))));}
+                if let Some(condition)=def.condition {does.push(Prose::new("leaves them ").then(self.the(Term::Condition(condition))).say(format!(" for {}",scales::duration(u32::from(content.conditions[condition.index()].lasts_minutes)))));}
+                if def.brings>0 {does.push(Prose::new(format!("brings {} of the place's creatures down on everyone there",count(u32::from(def.brings),"more group"))));}
+                Explained::new("Trap",def.title.clone(),Prose::new(&def.describe))
+                    .fact("Noticed",Prose::new("by the best ").then(reach("searching reach")).say(format!(" in the group plus {} when walking through or {} when searching the place, less the trap's difficulty, as odds in a thousand; a trap anyone there holds to be set is found",rules.notice_walking,rules.notice_searching)))
+                    .fact("Made safe",if def.disarm==0 {Prose::new("by nobody: one that is noticed is gone round")} else {Prose::new("while searching, by a ").then(reach("searching reach")).say(format!(" of {} or more, for {}; noticed while walking, it is gone round",def.disarm,scales::duration(rules.rearm_minutes)))})
+                    .fact("Sprung",if does.is_empty() {Prose::new("it does nothing")} else {Prose::new("it ").then(Prose::join(does,"; "))})
+                    .fact("Set in",if set.is_empty() {Prose::new("nowhere this history has reached")} else {Prose::join(set.iter().map(|trap|self.the(Ref::Location(trap.location)).say(format!(" (difficulty {})",trap.difficulty))),", ")})
+                    .fact("So far",Prose::new(format!("sprung {sprung} times, spotted {spotted} and made safe {disarmed} {}",self.moment.when())))
             },
             Term::Habit(id)=>{
                 let def=&content.habits[id.index()];

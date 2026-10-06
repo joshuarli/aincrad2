@@ -65,6 +65,8 @@ pub enum Mark {
     /// A hidden way, a water, a view or a book come upon.
     Found,
     RoomFound,TrapSprung,TrapSpotted,TrapDisarmed,Chance,
+    /// A rest taken in a hidden room.
+    Rested,
     Wound,Dressed,Remedy,NearDeath,Death,Flight,Retreat,Saved,Abandoned,
     LeftBehind,PackFull,Foraged,Loot,
     /// Someone left the group while it was out.
@@ -151,6 +153,12 @@ pub(crate) struct Fought {pub fight:FightId,pub place:LocationId,pub monster:Mon
 pub fn mark_of(name:ChronicleName)->Option<Mark> {
     Some(match name {
         ChronicleName::ChestOpened=>Mark::Chest,
+        ChronicleName::TrapSpotted=>Mark::TrapSpotted,
+        ChronicleName::TrapDisarmed=>Mark::TrapDisarmed,
+        ChronicleName::TrapSprung=>Mark::TrapSprung,
+        ChronicleName::RoomFound=>Mark::RoomFound,
+        ChronicleName::RoomRested=>Mark::Rested,
+        ChronicleName::ChanceStranger|ChronicleName::ChanceCollapse|ChronicleName::ChanceSpring|ChronicleName::ChanceCache|ChronicleName::ChanceMeeting=>Mark::Chance,
         ChronicleName::ChestEmpty=>Mark::ChestEmpty,
         ChronicleName::Discovery|ChronicleName::HiddenWaterFound|ChronicleName::VistaFound|ChronicleName::BookFound=>Mark::Found,
         ChronicleName::TravelArrived=>Mark::Came,
@@ -281,6 +289,7 @@ impl World {
             ChronicleName::Retreated=>if expedition.ending==Ending::Home {expedition.ending=Ending::TurnedBack(Why::Hurt);},
             ChronicleName::PackFull=>if matches!(expedition.ending,Ending::Home|Ending::TurnedBack(_)) {expedition.ending=Ending::TurnedBack(Why::PackFull);},
             ChronicleName::RemedyRanOut=>if expedition.ending==Ending::Home {expedition.ending=Ending::TurnedBack(Why::RemediesGone);},
+            ChronicleName::TrapSprung=>if expedition.ending==Ending::Home {expedition.ending=Ending::TurnedBack(Why::Trapped);},
             ChronicleName::BossCleared=>if let Ok(boss)=u16::try_from(value) {expedition.ending=Ending::BossFell(BossId(boss));},
             _=>{},
         }
@@ -379,6 +388,15 @@ impl World {
         self.outings.count(&self.expeditions[at]);
         // An outing that weighs nothing is its count and no more.
         if self.expeditions[at].significance==0||rules.kept==0 {self.expeditions.remove(at);return;}
+        // One that weighs something is told as over: its people, its leader first, where the last of them came in or fell.
+        if self.content.runtime.chronicle(ChronicleName::ExpeditionEnded).is_some() {
+            let expedition=&self.expeditions[at];
+            let mut people=vec![expedition.leader];people.extend(expedition.members.iter().copied().filter(|member|*member!=expedition.leader));
+            let place=expedition.detail.as_ref().and_then(|detail|detail.path.last()).map_or(expedition.deepest,|(_,place)|*place);
+            let event=self.record(ChronicleName::ExpeditionEnded,people,place,None,None,i32::try_from(id.0).unwrap_or(i32::MAX));
+            // Nobody is out on it any more, so nobody's being out says whose event this is.
+            self.chronicle[event.index()].expedition=Some(id);
+        }
         let expedition=&mut self.expeditions[at];
         expedition.members.shrink_to_fit();expedition.lost.shrink_to_fit();
         if rules.told==0 {expedition.detail=None;}

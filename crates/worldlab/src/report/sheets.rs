@@ -493,6 +493,8 @@ impl<'a> Ctx<'a> {
         }
         let works=self.works_of(id);
         if !works.is_empty() {write!(body,"<h3>Notable works</h3>{works}").expect("string write");}
+        let outings=self.expeditions_of(id);
+        if !outings.is_empty() {write!(body,"<h3>Expeditions</h3>{outings}").expect("string write");}
         body.push_str(&self.things_of(id));
         // Only what is wielded or worn: a weapon, armor and any made part. Whatever else a
         // player owns is not equipment until it is put on.

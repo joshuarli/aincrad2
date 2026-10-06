@@ -1134,6 +1134,15 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
 pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()> {
     if pack.bridge.is_none() { return Err(Error::new("the battle pack has no `bridge` block: it cannot stand beside a world pack")); }
     let mut problems = Vec::new();
+    // A trap's wound is an ordinary one: a part of a person's body and a wound, by the names the battle rules give them.
+    if let Some(bridge) = &pack.bridge {
+        let person = &pack.bodies[pack.species[bridge.player_species.index()].body.index()];
+        for kind in &world.trap_kinds {
+            let Some((part, wound)) = &kind.wound else { continue; };
+            if !person.parts.iter().any(|def| def.name == *part) { problems.push(format!("trap-kind \"{}\" wounds the {part}, which is no part of a person", kind.kind.name())); }
+            if !pack.wounds.iter().any(|def| def.name == *wound) { problems.push(format!("trap-kind \"{}\" leaves a {wound}, which is no wound of the battle rules", kind.kind.name())); }
+        }
+    }
     let mut tally = |what: &str, name: &str, count: usize| match count { 1 => {} 0 => problems.push(format!("{what} \"{name}\" has no battle counterpart")), many => problems.push(format!("{what} \"{name}\" has {many} battle counterparts")) };
     for monster in world.monsters.iter().filter(|monster| !world.is_retired(monster.id)) {
         tally("monster", &monster.name, pack.species.iter().filter(|species| species.mirrors.as_deref() == Some(monster.name.as_str())).count());

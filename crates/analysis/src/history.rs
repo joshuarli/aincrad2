@@ -54,6 +54,9 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
     // A catch names its fish and a found water its water, each by the event's value.
     if text.contains("{fish}") { text = text.replace("{fish}", &usize::try_from(event.value).ok().and_then(|kind| content.items.get(kind)).expect("a catch names an item of the pack").name); }
     if text.contains("{water}") { text = text.replace("{water}", &usize::try_from(event.value).ok().and_then(|water| content.waters.get(water)).expect("a found water is one of the pack").name); }
+    // A trap is told by what kind it is, and a hidden room by its name.
+    if text.contains("{trap}") { text = text.replace("{trap}", &crate::expeditions::trap_words(content, event.value)); }
+    if text.contains("{room}") { text = text.replace("{room}", &crate::expeditions::room_words(content, event.value)); }
     if text.contains("{dwelling}") { text = text.replace("{dwelling}", &content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name); }
     a2_sim::life::leisure_words(content, &mut text, event.value);
     a2_sim::life::lots::lot_words(world, event, &mut text);

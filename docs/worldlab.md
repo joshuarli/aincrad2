@@ -370,6 +370,17 @@ decision context; `misinformation_recorded_context_coverage_permille` is
 wrong-belief-use and unknown-attribution events stay out of journals, outcomes and
 biographies; an attributed harm can appear in a biography.
 
+`expedition.*` counts outings beyond a safe place ([architecture.md
+§3](architecture.md#expeditions)): `begun`, `ended`, `out`, `kept` and `told`; the
+ended ones by `size.{1,2,3-4,5-plus}`, by `depth.{0..7}` (labyrinth levels got down
+to) and by `ending.{home,turned-back,fled,wiped-out,boss-fell}`; their `fights`,
+`lost`, `col` and `minutes_mean`; `raids` that marched; and `state_bytes_per_player`,
+what the run holds of them. `trap.*` is the traps `set`, how often they were `sprung`
+(and `sprung.<kind>`), `spotted` and `disarmed`, the `deaths` laid to them, and how
+many people hold where one is (`known_by`). `room.*` is the hidden rooms, how many
+were `found` and `emptied`; `chance.<kind>` how often each chance event happened. A
+death by trap is also `deaths.cause.trap`.
+
 ## 7. `bench`
 
 `bench` runs seed 42 at each population in `--players` (default `100,1000`) and
@@ -704,6 +715,10 @@ how far, how many fights and how it ended, and ends in a chip that opens its she
   and links back.
 - **Afterwards.** What happened to its people within a day of its end: who died, who
   left a party or a raid, whose nerve broke.
+
+A trap named in a line opens its kind in the codex: what notices it, what makes it safe
+and what it does, each with its number, where it is set and how often it has been
+sprung, spotted and made safe.
 
 An outing whose log the run kept is told from the log. One whose log was not kept (it
 weighed too little against the others) is told from the chronicle events that name it,

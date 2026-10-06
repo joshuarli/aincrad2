@@ -18,6 +18,7 @@ pub mod bridge;
 mod boss;
 mod floors;
 pub mod expedition;
+pub mod dungeon;
 mod social;
 mod conditions;
 mod fighting;

@@ -1,0 +1,117 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 1: the hollow under the forest, and the
+// four tiers of the kobolds' labyrinth, each worse than the one before.
+
+trap "hollow-vine-snare" {
+    location "Hidden Hollow"
+    kind "snare"
+    difficulty 200
+    describe "A loop of creeper drawn tight across the game trail, set by something that hunts here."
+}
+
+trap "watch-beat-rattle-wire" {
+    location "Town Watch Beat"
+    kind "alarm"
+    difficulty 200
+    describe "A wire hung with rat skulls across the sentries' own beat, at ankle height."
+}
+
+trap "watch-beat-cord-snare" {
+    location "Town Watch Beat"
+    kind "snare"
+    difficulty 250
+    describe "Cord laid in the dust of the side passage the sentries do not use."
+}
+
+trap "warrens-false-floor" {
+    location "Kobold Warrens"
+    kind "pit"
+    difficulty 300
+    describe "Planks under a skin of trodden earth where two tunnels cross."
+}
+
+trap "warrens-dart-plate" {
+    location "Kobold Warrens"
+    kind "dart"
+    difficulty 350
+    describe "A flagstone that rocks, and three holes in the wall beside it."
+}
+
+trap "spider-den-web-snare" {
+    location "Sunken Spider Den"
+    kind "snare"
+    difficulty 350
+    describe "Old web twisted into rope and strung between the pillars at knee height."
+}
+
+trap "spider-den-marsh-vent" {
+    location "Sunken Spider Den"
+    kind "gas"
+    difficulty 400
+    describe "A crack in the sunken floor that breathes when it is stood on."
+}
+
+trap "burrow-deadfall-pit" {
+    location "Burrow Depths"
+    kind "pit"
+    difficulty 400
+    describe "The burrow's own floor, dug out from beneath and left hanging."
+}
+
+trap "burrow-bone-rattle" {
+    location "Burrow Depths"
+    kind "alarm"
+    difficulty 450
+    describe "Bone chimes on a cord across the last corridor before the lord's door."
+}
+
+trap "burrow-dart-slot" {
+    location "Burrow Depths"
+    kind "dart"
+    difficulty 450
+    describe "A slot cut at throat height where the passage narrows to one abreast."
+}
+
+hidden-room "dry-cistern" {
+    location "Kobold Warrens"
+    difficulty 1100
+    describe "A cistern the kobolds stopped using, reached through a gap behind a fall of rubble. Dry, out of the draught, and with one way in."
+    rest
+}
+
+hidden-room "silk-store" {
+    location "Sunken Spider Den"
+    difficulty 1200
+    describe "A side chamber webbed shut from outside, where something was put by and its keeper never came back."
+    cache col=400
+}
+
+hidden-room "old-guardroom" {
+    location "Burrow Depths"
+    difficulty 1250
+    describe "A guardroom walled off behind a hanging. It is still kept."
+    lair "Ruin Kobold Vanguard" count=2
+}
+
+chance-at "Town Watch Beat" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=15
+}
+
+chance-at "Kobold Warrens" {
+    happens "collapsed-passage" odds=30
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Sunken Spider Den" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Burrow Depths" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=25
+    happens "met-in-the-dark" odds=60
+}

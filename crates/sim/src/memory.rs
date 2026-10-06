@@ -59,7 +59,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
-        waters, chests, batches, dwellings, weather: _, first_made, lots,
+        waters, chests, batches, dwellings, weather: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
         + table(players, player_backing)
@@ -91,12 +91,12 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 + vec_backing(&record.report.act_failures)
         })
         + table(fights, fight_backing)
-        + table(expeditions, crate::expedition::Expedition::backing) + vec_backing(told)
+        + table(expeditions, crate::expedition::Expedition::backing) + vec_backing(told) + vec_backing(traps) + vec_backing(rooms)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
         + bytes(1, size_of::<Content>()) + content_backing(content) + bytes(2,size_of::<usize>())
         // Shared packs live outside the World allocation and include their own inline storage.
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
-        + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics)
+        + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics) + vec_backing(&links.trap_wounds)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
         + vec_backing(&links.conditions) + vec_backing(&links.family_types)
         + vec_backing(&links.knacks) + vec_backing(&links.styles) + table(&links.monster_fears, vec_backing) + table(&links.boss_fears, vec_backing)
@@ -320,7 +320,9 @@ fn content_backing(content: &Content) -> u64 {
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // How much of its outings a run keeps: counts and weights, all inline.
-        expeditions: _,
+        expeditions: _, trap_kinds, traps, hidden_rooms, chances, chance_places,
+        // What traps and rooms run on: all inline.
+        dungeon: _,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
@@ -381,6 +383,10 @@ fn content_backing(content: &Content) -> u64 {
         + table(furnishings, furnishing_def_backing)
         + table(books, book_def_backing)
         + table(chests, chest_def_backing)
+        + table(trap_kinds, |def| string_backing(&def.title) + string_backing(&def.describe) + def.wound.as_ref().map_or(0, |(part, wound)| string_backing(part) + string_backing(wound)))
+        + table(traps, |def| string_backing(&def.name) + string_backing(&def.describe))
+        + table(hidden_rooms, |def| string_backing(&def.name) + string_backing(&def.describe))
+        + table(chances, |def| string_backing(&def.describe)) + vec_backing(chance_places)
         + table(dwellings, dwelling_def_backing)
         + table(vistas, vista_def_backing)
         + table(towns, town_def_backing)
@@ -1205,6 +1211,11 @@ mod tests {
         let expected=2*size_of::<Expedition>()+2*4*size_of::<PlayerId>()+size_of::<Detail>()+5*size_of::<(SimTime,LocationId)>()+7*size_of::<LogEntry>()+4*size_of::<ExpeditionId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
         assert_eq!(size_of::<crate::expedition::OutingCounts>(),88,"every ended outing is counted in 88 B the world holds once");
+        // What the world keeps of a dungeon: one entry for each trap and each hidden room of the pack.
+        let dungeon=state_allocation_bound(&world);
+        world.traps.reserve_exact(5);world.rooms.reserve_exact(3);
+        assert_eq!(state_allocation_bound(&world)-dungeon,u64::try_from(5*size_of::<crate::dungeon::TrapState>()+3*size_of::<crate::dungeon::RoomState>()).unwrap());
+        assert_eq!((size_of::<crate::dungeon::TrapState>(),size_of::<crate::dungeon::RoomState>()),(12,16),"a trap is 12 B of state and a hidden room 16 B");
         assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(136,36,56,36,8,88,96),
             "an expedition that is over, weighed something and is not told is 136 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 56 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 88 B and an action 96 B, 8 B of each the expedition it belongs to");
     }

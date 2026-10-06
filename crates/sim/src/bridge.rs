@@ -63,6 +63,8 @@ pub struct Links {
     /// by: one more than its place among the pack's fouls, 0 for nothing.
     pub monster_foul:Vec<u8>,
     pub boss_foul:Vec<u8>,
+    /// For each kind of trap, in the order of the kinds, the part of a person's body and the wound its kind leaves there, if it leaves one.
+    pub trap_wounds:Vec<Option<(u8,u8)>>,
 }
 
 impl Links {
@@ -76,7 +78,11 @@ impl Links {
             content.traits.iter().filter(|def|matches!(&def.about,a2_content::TraitAbout::Feared(feared) if feared.creatures.iter().any(carries))).map(|def|def.id).collect()
         };
         let monsters:Vec<Option<SpeciesId>>=content.monsters.iter().map(|monster|species(&monster.name)).collect();
+        // A trap's wound is named as the battle rules name a part of a person and a wound.
+        let person=battle.bridge.as_ref().map(|bridge|&battle.bodies[battle.species[bridge.player_species.index()].body.index()]);
+        let trap_wound=|names:&Option<(String,String)>|{let (part,wound)=names.as_ref()?;Some((u8::try_from(person?.parts.iter().position(|def|def.name==*part)?).ok()?,u8::try_from(battle.wounds.iter().position(|def|def.name==*wound)?).ok()?))};
         Links {
+            trap_wounds:a2_content::TrapKind::ALL.iter().map(|kind|content.trap_kind(*kind).and_then(|def|trap_wound(&def.wound))).collect(),
             monster_foul:monsters.iter().map(|species|crate::life::medicine::creature_foul(content,battle,*species)).collect(),
             boss_foul:content.bosses.iter().map(|boss|crate::life::medicine::creature_foul(content,battle,battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map(|mapped|mapped.species))).collect(),
             poisoners:crate::life::apothecary::poisoners(content,battle,&monsters),

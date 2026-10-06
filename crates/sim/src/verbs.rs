@@ -155,6 +155,8 @@ impl World {
             FactType::Water=>index.is_some_and(|i|i<self.content.waters.len()),
             FactType::Stock=>index.is_some_and(|i|i<a2_base::Stock::ALL.len()),
             FactType::Chest=>index.is_some_and(|i|i<self.content.chests.len()),
+            FactType::Trap=>index.is_some_and(|i|i<self.content.traps.len()),
+            FactType::Room=>index.is_some_and(|i|i<self.content.hidden_rooms.len()),
             FactType::Dwelling=>index.is_some_and(|i|i<self.content.dwellings.len()),
             FactType::Player=>index.is_some_and(|i|i<self.players.len()),
             FactType::Skill=>index.is_some_and(|i|i<self.content.skills.len()),
@@ -334,12 +336,17 @@ impl World {
                 self.expedition_arrived(&members,to);
                 // Coming to a wild place one of them had never stood in is told as that.
                 if first_steps&&!self.content.locations[to.index()].safe {for outing in self.outings_of(&members) {self.expedition_first_steps(outing,arrived);}}
+                // What the place has waiting for whoever walks in: its traps, and what chance brings.
+                if !self.content.locations[to.index()].safe {self.walk_into(&members,to,activity.id);}
                 if self.content.locations[to.index()].safe {for &member in &members {self.expedition_home(member);}}},
             Action::Rest {..}=>{self.rest(&members,minutes);self.slept(&members,minutes);self.record(ChronicleName::Rest,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"));},
             Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record(ChronicleName::PartyHunt,members.clone(),location,None,None,i32::from(wins));}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}self.record(ChronicleName::Hunt,members.clone(),location,None,None,i32::from(wins));},
             Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
-                self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000});self.observe_facts(member);}self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
+                self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000});self.observe_facts(member);}
+                // A place searched without being driven off gives up its traps and its hidden rooms to those with the eye for them.
+                if !encounter.retreated {self.search_dungeon(&members,location,activity.id);}
+                self.record(ChronicleName::Explore,members.clone(),location,None,None,0);},
             Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.players[id.index()].failures.push(Failure::MissingItems);}else{self.mend_item(item,Some(id));self.grow_skill(id,SkillName::Smithing,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,crate::world::MENDED_BY_HAND);}},
             Action::Treat {patient,care}=>{if let Err(failure)=self.complete_treat(id,patient,care){self.players[id.index()].failures.push(failure);}},
             Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id);},

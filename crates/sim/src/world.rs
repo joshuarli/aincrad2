@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=30;
+pub const SAVE_FORMAT:u32=31;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -57,6 +57,8 @@ pub struct World {
     /// What daily life keeps beyond its people: one entry for each water, chest and
     /// dwelling of the pack, whatever stands until it is ready, and today's weather.
     pub waters:Vec<crate::life::WaterState>, pub chests:Vec<crate::life::ChestState>, pub batches:Vec<crate::life::Batch>, pub dwellings:Vec<crate::life::DwellingState>, pub weather:a2_base::Weather,
+    /// One entry for each trap and each hidden room of the pack.
+    pub traps:Vec<crate::dungeon::TrapState>, pub rooms:Vec<crate::dungeon::RoomState>,
     /// The recipes something has been made by, ascending.
     pub first_made:Vec<RecipeId>,
     /// Every count of something made or caught that is followed from hand to hand, by its id.
@@ -104,7 +106,7 @@ impl World {
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
-            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
+            waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         world
@@ -444,6 +446,7 @@ impl World {
         self.validate_life()?;
         self.validate_floors()?;
         self.validate_expeditions()?;
+        self.validate_dungeon()?;
         Ok(())
     }
 

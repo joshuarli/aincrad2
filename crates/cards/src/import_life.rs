@@ -390,8 +390,8 @@ mod tests {
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
         assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), [1]);
         let built: Vec<Part> = shipped().into_iter().filter(|part| crate::life_check::floor_of(&part.part).is_none_or(|floor| floor == 1)).collect();
-        // The imported conditions and the one written by hand beside them, of being afraid.
-        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (16, 40, 4));
+        // The imported conditions and the two written by hand beside them: being afraid, and being gas-sick.
+        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (16, 41, 4));
         let rungs = |name: &str| world.scales.iter().find(|scale| scale.name == name).unwrap().rungs.iter().map(|rung| rung.at).collect::<Vec<_>>();
         assert_eq!(rungs("stress"), [20, 40, 60, 80, 95]);
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);

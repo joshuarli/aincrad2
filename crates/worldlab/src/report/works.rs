@@ -90,6 +90,8 @@ impl<'a> Ctx<'a> {
             "trait"=>{let held=content.traits.get(named?)?;self.mention_as(Term::Trait(held.id),&held.title)},
             "water"=>escape(&content.waters.get(named?)?.name),
             "dwelling"=>escape(&content.dwellings.get(named?)?.name),
+            "trap"=>{let trap=content.traps.get(named?)?;self.mention_as(Term::Trap(trap.kind),&a2_analysis::expeditions::trap_words(content,event.value))},
+            "room"=>escape(&a2_analysis::expeditions::room_words(content,event.value)),
             "chest"=>escape(&a2_sim::life::making::chest_words(content,content.chests.get(named?)?.id)),
             "recipe"=>escape(&content.recipe_word(event.value)),
             "pastime"=>escape(&content.pastimes.get(named?)?.title),

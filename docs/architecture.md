@@ -314,6 +314,49 @@ meet out there stay two, and a fight they share is in both logs and names the fi
 The fight a boss fell in is never dropped from the kept fights, so a raid's sheet can
 always open it.
 
+### Traps, hidden rooms and chance
+
+`crates/sim/src/dungeon.rs` is what a wild place has waiting beyond its creatures. All
+of it is from content (`rules/world/dungeon.kdl` for the kinds and the numbers,
+`floors/<n>/dungeon.kdl` for what is where), and none of it is a new verb: it happens
+to a group through the two things people already do in a place.
+
+- **Walking in** (the end of a `travel` into a wild place, `World::walk_into`). Each
+  armed trap of the place is noticed or sprung, in the order of the trap table: the odds
+  of noticing are the best searching reach in the group plus `notice walking=`, less the
+  trap's difficulty. A trap noticed is gone round. Then chance: at most one of the
+  chance events the place lists happens, the first whose odds come up.
+- **Searching** (the end of an `explore` that was not driven off,
+  `World::search_dungeon`). The same traps at `notice searching=`, and one that is
+  noticed is made safe by whoever in the group has the reach its kind asks, for
+  `rearm-minutes`. Then each hidden room off the place is looked for as a hidden way
+  is: the best reach plus 1000, less its difficulty.
+
+A trap sprung does what its kind says to one of the group: hit points, fatigue, a
+condition, an ordinary wound (made by `trap_wound` exactly as a fight's aftermath makes
+one, so medicine dresses it and it can go bad), and for an alarm one more fight with
+the place's creatures. A death is laid to the trap (`DEATH_TRAP` as the death's value,
+the springing as its reason). A hidden room holds nothing, a cache (there once), a rest
+(there every time) or a lair (cleared once). The chance events are a hurt party (tended
+only if someone has given a slot to first aid), a fallen passage, a spring, a cache, and
+another group met in the dark, which is two real groups standing in one place telling
+each other what they hold of its traps and rooms.
+
+**Where a trap or a room is, is a fact** (`trap-set`, `hidden-room`, each about its own
+kind of thing, with a truth function and a price). Everyone there when one is noticed,
+sprung or found holds it as observed; it is told, sold and written into guides by the
+machinery every other fact uses; and a trap someone in a group holds to be set is
+looked for and found, so that knowing is worth what it cost. Deciding how to meet a
+dungeon is therefore deciding with what one believes: explore before walking on, or
+buy what someone else saw.
+
+State: `World::traps` and `World::rooms`, 12 B for each trap and 16 B for each room
+of the pack. Random draws are `RngTag::Trap`, `Room` and `Chance`, keyed by episode and
+by the trap, room or place. A trap's or a lair's fight takes its place among an
+episode's fights past every encounter an hour's hunting can hold, so it resolves the
+same whoever else fought that hour, and stops for someone who fights by hand as any
+other does.
+
 ### Collections rules
 
 - Entity tables: `Vec<T>` indexed by ID. IDs are never reused.

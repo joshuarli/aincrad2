@@ -67,6 +67,14 @@ define_id!(CastId(u16));
 define_id!(WaterId(u16));
 define_id!(RecipeId(u16));
 define_id!(ChestId(u16));
+define_id!(
+    /// One trap set in a place.
+    TrapId(u16)
+);
+define_id!(
+    /// One hidden room off a place.
+    RoomId(u16)
+);
 define_id!(DwellingId(u16));
 define_id!(VistaId(u16));
 define_id!(FeastDayId(u16));

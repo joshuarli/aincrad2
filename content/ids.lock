@@ -91,6 +91,19 @@ pattern "Sentinels" 1
 pattern "Nodachi" 2
 pattern "Talwar" 3
 boss "Illfang the Kobold Lord" 0
+trap "hollow-vine-snare" 0
+trap "watch-beat-rattle-wire" 1
+trap "watch-beat-cord-snare" 2
+trap "warrens-false-floor" 3
+trap "warrens-dart-plate" 4
+trap "spider-den-web-snare" 5
+trap "spider-den-marsh-vent" 6
+trap "burrow-deadfall-pit" 7
+trap "burrow-bone-rattle" 8
+trap "burrow-dart-slot" 9
+hidden-room "dry-cistern" 0
+hidden-room "silk-store" 1
+hidden-room "old-guardroom" 2
 dwelling "The Dairy Loft" 0
 dwelling "Over the Whetstone" 1
 dwelling "The Bell Room" 2
@@ -369,6 +382,24 @@ pattern "Guard of the Throne" 5
 pattern "Wrath of Taurus" 6
 pattern "The Kneeling Guard" 7
 boss "Asterius The Taurus King" 1
+trap "gully-loose-shelf" 10
+trap "hornet-cave-rot-vent" 11
+trap "lapis-ramp-rattle" 12
+trap "lapis-ramp-snare" 13
+trap "blue-ramp-open-edge" 14
+trap "blue-ramp-dart-seam" 15
+trap "gallery-horn-wire" 16
+trap "gallery-dart-niche" 17
+trap "wind-shaft-loose-step" 18
+trap "wind-shaft-dust-vent" 19
+trap "ring-court-snare" 20
+trap "ring-court-rattle" 21
+trap "throne-approach-pit" 22
+trap "throne-approach-dart" 23
+hidden-room "herders-straw-hollow" 3
+hidden-room "rope-cache" 4
+hidden-room "ring-court-crawlspace" 5
+hidden-room "bandage-shelf" 6
 dwelling "The Trough Loft" 25
 dwelling "The Cream Room" 26
 dwelling "The West Lip Room" 27
@@ -657,6 +688,20 @@ pattern "The Saplings Rise" 12
 pattern "The Heartwood Shows" 13
 pattern "The Pale Bloom" 14
 boss "Nerius The Evil Treant" 3
+trap "glade-web-snare" 24
+trap "mist-gate-chime" 25
+trap "mist-gate-root-snare" 26
+trap "fogbound-false-step" 27
+trap "fogbound-spore-vent" 28
+trap "root-hall-dart-knot" 29
+trap "chapel-bell-wire" 30
+trap "belfry-web-snare" 31
+trap "belfry-rot-vent" 32
+trap "sanctum-stair-pit" 33
+trap "sanctum-stair-dart" 34
+hidden-room "root-cellar" 7
+hidden-room "vestry" 8
+hidden-room "sentinels-post" 9
 dwelling "The Root Crawl" 47
 dwelling "The Nettle Kitchen Room" 48
 dwelling "The Beech Window" 49
@@ -1311,32 +1356,46 @@ drift "betrayed" 2
 drift "saved" 3
 drift "wealth-loss" 4
 drift "party-member-died" 5
-fact "dwelling-holder" 1
-fact "stock-price" 2
-fact "key-source" 3
-fact "chest-unopened" 4
-fact "hidden-water" 5
-fact "fish-rises" 6
-fact "location-exists" 7
-fact "route" 8
-fact "zone-danger" 9
-fact "zone-material" 10
-fact "quest-available" 11
-fact "vendor-price" 12
-fact "market-price" 13
-fact "boss-pattern" 14
-fact "boss-strength" 15
-fact "raid-meeting" 16
-fact "raid-organizer" 17
-fact "player-alive" 18
-fact "player-location" 19
-fact "player-occupation" 20
-fact "player-skill" 21
-fact "reputation" 22
-fact "monster-technique" 23
-fact "boss-fallen" 24
-condition "afraid" 35
-chronicle "overcome-by-fear" 141
+condition "gas-sick" 35
+fact "trap-set" 1
+fact "hidden-room" 2
+chronicle "trap-spotted" 141
+chronicle "trap-disarmed" 142
+chronicle "trap-sprung" 143
+chronicle "room-found" 144
+chronicle "room-rested" 145
+chronicle "chance-stranger" 146
+chronicle "chance-collapse" 147
+chronicle "chance-spring" 148
+chronicle "chance-cache" 149
+chronicle "chance-meeting" 150
+chronicle "expedition-ended" 151
+fact "dwelling-holder" 3
+fact "stock-price" 4
+fact "key-source" 5
+fact "chest-unopened" 6
+fact "hidden-water" 7
+fact "fish-rises" 8
+fact "location-exists" 9
+fact "route" 10
+fact "zone-danger" 11
+fact "zone-material" 12
+fact "quest-available" 13
+fact "vendor-price" 14
+fact "market-price" 15
+fact "boss-pattern" 16
+fact "boss-strength" 17
+fact "raid-meeting" 18
+fact "raid-organizer" 19
+fact "player-alive" 20
+fact "player-location" 21
+fact "player-occupation" 22
+fact "player-skill" 23
+fact "reputation" 24
+fact "monster-technique" 25
+fact "boss-fallen" 26
+condition "afraid" 36
+chronicle "overcome-by-fear" 152
 item "Plank Bed" 416
 recipe "make-plank-bed" 237
 item "Box Bed" 417
@@ -1399,7 +1458,7 @@ rel-rule "housemates" 0
 rel-rule "housemate-noise" 1
 rel-rule "housemate-clutter" 2
 rel-rule "housemate-drink" 3
-fact "vista" 25
+fact "vista" 27
 rel-rule "outing" 4
 memory "outing" 0
 rel-rule "spar" 5
@@ -1410,17 +1469,17 @@ curve "longing-for-outside" 0
 curve "at-home-here" 1
 consideration "longs-for-outside" 79
 consideration "at-home-here" 80
-chronicle "nerve-broken" 142
-chronicle "nerve-mended" 143
-chronicle "lifestyle-earned" 144
-chronicle "lifestyle-lost" 145
-chronicle "outing-kept" 146
-chronicle "outing-broken" 147
-chronicle "spar" 148
-chronicle "feast-kept" 149
-chronicle "feast-alone" 150
-chronicle "grief" 151
-chronicle "vista-found" 152
+chronicle "nerve-broken" 153
+chronicle "nerve-mended" 154
+chronicle "lifestyle-earned" 155
+chronicle "lifestyle-lost" 156
+chronicle "outing-kept" 157
+chronicle "outing-broken" 158
+chronicle "spar" 159
+chronicle "feast-kept" 160
+chronicle "feast-alone" 161
+chronicle "grief" 162
+chronicle "vista-found" 163
 scale "temperament-level" 0
 item "Hoops and Hinges" 438
 item "Straight Seams" 439
@@ -1428,30 +1487,30 @@ item "The Joiner's Rule" 440
 item "The Common Pot" 441
 item "Small Beer and Better" 442
 item "On Keeping House" 443
-condition "bleeding-out" 36
-condition "inflamed" 37
-condition "fevered" 38
-condition "septic" 39
+condition "bleeding-out" 37
+condition "inflamed" 38
+condition "fevered" 39
+condition "septic" 40
 verb "forage" 1
 verb "practise" 2
-chronicle "wound-infected" 153
-chronicle "infection-worsened" 154
-chronicle "infection-cured" 155
-chronicle "infection-cured-by" 156
-chronicle "limb-taken" 157
-chronicle "limb-taken-by" 158
-chronicle "limb-lost-to-rot" 159
-chronicle "died-of-infection" 160
-chronicle "bled-out" 161
-chronicle "bleeding-stopped" 162
-chronicle "bleeding-stopped-by" 163
-chronicle "tended-self" 164
-chronicle "patient-seen" 165
-chronicle "healer-visited" 166
-chronicle "practice-opened" 167
-chronicle "practice-closed" 168
-chronicle "forage" 169
-chronicle "forage-found" 170
+chronicle "wound-infected" 164
+chronicle "infection-worsened" 165
+chronicle "infection-cured" 166
+chronicle "infection-cured-by" 167
+chronicle "limb-taken" 168
+chronicle "limb-taken-by" 169
+chronicle "limb-lost-to-rot" 170
+chronicle "died-of-infection" 171
+chronicle "bled-out" 172
+chronicle "bleeding-stopped" 173
+chronicle "bleeding-stopped-by" 174
+chronicle "tended-self" 175
+chronicle "patient-seen" 176
+chronicle "healer-visited" 177
+chronicle "practice-opened" 178
+chronicle "practice-closed" 179
+chronicle "forage" 180
+chronicle "forage-found" 181
 consideration "can-slot-first-aid" 81
 consideration "medic-interest" 82
 consideration "medic-motivation" 83
