@@ -488,7 +488,7 @@ mod tests {
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
-                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new() } },
+                vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], life: LocalLife { weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
             last_outcome: None, beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };

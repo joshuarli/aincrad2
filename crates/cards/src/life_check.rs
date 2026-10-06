@@ -31,7 +31,7 @@ pub const FEATURES: [&str; 14] = ["bath", "kitchen", "larder", "cellar", "forge"
 pub const FURNISHING_KINDS: [&str; 12] = ["bed", "bedding", "table", "chairs", "lamp", "rug", "shelf", "stove", "tub", "curtains", "chest", "mantel-piece"];
 pub const WEATHER: [&str; 7] = ["clear", "overcast", "rain", "fog", "snow", "wind", "heat"];
 pub const HARVEST_STATES: [&str; 3] = ["intact", "broken", "severed"];
-pub const STRESS_CAUSES: [&str; 10] = ["friend-died", "saw-death", "near-death", "betrayed", "debt", "slept-rough", "unfed", "craving", "homesick", "fear"];
+pub const STRESS_CAUSES: [&str; 11] = ["friend-died", "saw-death", "near-death", "betrayed", "debt", "slept-rough", "unfed", "craving", "homesick", "fear", "alone"];
 /// The person stats that take no argument.
 pub const PLAIN_STATS: [&str; 16] = ["fatigue-rate", "rest-rate", "mending-rate", "hp-recovery", "alcohol-tolerance", "carry", "stress-gain", "stress-fade", "shaken-at", "leisure-need", "xp-gain", "belief-capacity", "haggle", "warmth-gain", "persuasion", "comfort-need"];
 /// The person stats that are a fighter's attributes.

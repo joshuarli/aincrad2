@@ -378,7 +378,7 @@ impl World {
         for prior in before {
             let member=prior.id;let p=&self.players[member.index()];
             let hp=mul_div(i64::from(p.body.hp),1000,i64::from(p.body.hp_max));
-            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);}
+            if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);self.strain(member,a2_content::stats::StressCause::NearDeath);}
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();

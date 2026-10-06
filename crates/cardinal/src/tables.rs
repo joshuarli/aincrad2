@@ -573,9 +573,10 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     let talk=policy_curve("policy-talk-by-sociability")?;let share=policy_curve("policy-share-by-greed")?;
     let risk=policy_curve("risk-levels-by-boldness")?;
     for value in 0..=1000 {let p=potion.curve.eval(value);let r=retreat.curve.eval(value);if !(0..=1000).contains(&p) || !(0..=1000).contains(&r) || p<r || !(0..=4).contains(&talk.curve.eval(value)) || !(0..=2).contains(&share.curve.eval(value)) || !(0..=2).contains(&risk.curve.eval(value)){return Err(fail("trait policy curves violate potion, retreat, talk, share or risk bounds"));}}
+    // A curve that is missing is laid to the tuning that asks for it, whatever other curves the tree holds.
     for name in ["gossip-worth-by-price","gossip-stake-by-relevance"].into_iter().filter(|_|tuning.gossip_facts>0) {
         let source=nodes.iter().find(|source|source.category()=="curve" && source.name().ok()==Some(name))
-            .or_else(||nodes.iter().find(|source|source.category()=="curve")).expect("validated policy curve source");
+            .or_else(||nodes.iter().find(|source|source.category()=="tuning")).expect("gossip is switched on by a tuning declaration");
         if !pack.curves.iter().any(|curve|curve.name==name && !pack.is_retired(curve.id)){return Err(source.error(format!("missing active gossip curve {name}")));}
         let points=children(&source.node).iter().filter(|point|point.name()=="point").map(|point|(integer(point,0).expect("validated curve input"),integer(point,1).expect("validated curve output"))).collect::<Vec<_>>();
         if points.first()!=Some(&(0,0)) || points.iter().any(|(input,bonus)|*input<0 || *bonus<0) || points.windows(2).any(|pair|pair[0].1>pair[1].1) {

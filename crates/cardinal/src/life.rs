@@ -10,7 +10,8 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting","leisure","pastime-taste","lifestyle"];
+mod leisure;
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -85,7 +86,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
         "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
-        _=>return None,
+        other=>return leisure::shape(other),
     })
 }
 
@@ -347,6 +348,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 work_out_margin:d.whole("work-out-margin")?,work_out_minutes:d.whole("work-out-minutes")?,take_apart_base:d.whole("take-apart-base")?,take_apart_floor:d.whole("take-apart-floor")?,
                 npc_tier:d.opt_text("npc-tier").map(|tier|d.listed("item rarity",&tier,ItemRarity::parse)).transpose()?,maker_discount:d.whole("maker-discount")?,stock_pieces:d.whole("stock-pieces")?,collect_urgency:d.whole("collect-urgency")?,cook_urgency:d.whole("cook-urgency")?,stations};
         }
+        category if leisure::KEYED.contains(&category)=>leisure::compile(&d,&name,pack)?,
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())
@@ -356,6 +358,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
 pub(super) fn finish(pack:&mut Content) {
     macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
     sort!(waters,recipes,chests,dwellings,vistas,feast_days,errands,pastimes);
+    leisure::finish(pack);
 }
 
 /// What the tables say of each other, once all of them are full: every item is of the
@@ -440,7 +443,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             _=>{}
         }
     }
-    Ok(())
+    leisure::validate(nodes,pack)
 }
 
 #[cfg(test)]

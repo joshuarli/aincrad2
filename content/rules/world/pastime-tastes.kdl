@@ -1,0 +1,106 @@
+pack "world"
+
+// What each pastime is to a person beyond its card: who takes to it by temperament,
+// what it needs besides its place, and how the day bears on it. Written by hand.
+//
+// A liking is permille for each level a person leans toward that end of the axis, so
+// someone three levels along a 50 enjoys the thing 15% more. They are kept below what
+// the pastime's own regular gains by it, so that habit outweighs temperament in time.
+
+// The patient and the solitary sit by a water.
+pastime-taste "fishing" {
+    liked-by-temperament "ambition" end="low" amount=40
+    liked-by-temperament "sociability" end="low" amount=50
+    outdoors #true
+}
+
+// The sociable and the open-handed eat out.
+pastime-taste "meal-out" {
+    liked-by-temperament "sociability" end="high" amount=50
+    liked-by-temperament "greed" end="low" amount=30
+    feast #true
+}
+
+// The gregarious and the bold drink. Nobody under twenty is served.
+pastime-taste "evening-drinking" {
+    liked-by-temperament "sociability" end="high" amount=60
+    liked-by-temperament "boldness" end="high" amount=30
+    min-age 20
+}
+
+// The timid want hot water and a locked door, and so does anyone who misses home.
+pastime-taste "bath" {
+    liked-by-temperament "boldness" end="low" amount=60
+    liked-by-temperament "longing" end="high" amount=30
+}
+
+// The unhurried sleep in the sun, in a field that is no longer a danger to them.
+pastime-taste "nap-in-grass" {
+    liked-by-temperament "ambition" end="low" amount=60
+    wants "field"
+    wants "daylight"
+    outdoors #true
+    rests #true
+}
+
+// The bold and the driven want a bout.
+pastime-taste "sparring" {
+    liked-by-temperament "boldness" end="high" amount=60
+    liked-by-temperament "ambition" end="high" amount=40
+}
+
+// The bold like the risk and the grasping like the winnings.
+pastime-taste "dice" {
+    liked-by-temperament "boldness" end="high" amount=60
+    liked-by-temperament "greed" end="high" amount=40
+}
+
+// The solitary and the curious walk out to look at something.
+pastime-taste "walk-to-view" {
+    liked-by-temperament "sociability" end="low" amount=50
+    liked-by-temperament "curiosity" end="high" amount=50
+    outdoors #true
+}
+
+// The solitary and the curious read.
+pastime-taste "reading" {
+    liked-by-temperament "sociability" end="low" amount=60
+    liked-by-temperament "curiosity" end="high" amount=40
+    wants "book"
+}
+
+// The sociable and the loyal keep a table. On a feast day it is worth half again.
+pastime-taste "eating-together" {
+    liked-by-temperament "sociability" end="high" amount=50
+    liked-by-temperament "loyalty" end="high" amount=40
+    feast #true
+}
+
+// Whoever has made this world their home likes an evening in it, and so do the private.
+pastime-taste "evening-in" {
+    liked-by-temperament "longing" end="low" amount=60
+    liked-by-temperament "sociability" end="low" amount=40
+    wants "home"
+}
+
+// The settled and the unhurried grow things.
+pastime-taste "tending-plot" {
+    liked-by-temperament "longing" end="low" amount=50
+    liked-by-temperament "ambition" end="low" amount=30
+    wants "home"
+    outdoors #true
+}
+
+// The settled and the generous cook, in a kitchen of their own.
+pastime-taste "cooking-at-home" {
+    liked-by-temperament "longing" end="low" amount=40
+    liked-by-temperament "greed" end="low" amount=30
+    wants "home"
+}
+
+// The careful and the curious go round the stalls.
+pastime-taste "market-browsing" {
+    liked-by-temperament "greed" end="high" amount=40
+    liked-by-temperament "curiosity" end="high" amount=40
+    wants "market-day"
+}

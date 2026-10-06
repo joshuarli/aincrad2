@@ -1,0 +1,259 @@
+pack "world"
+
+// Nerve and leisure: what puts stress on a person, what it does to them, and how the
+// hours that ease it are worth what they are. Stress runs 0 to 100.
+
+leisure "rules" {
+    // What each cause puts on someone, in points of stress, before their own stats scale it.
+    // A friend's death is by how warm the tie was: this much for one just warm enough to
+    // be mourned, up to `warmest` under `grief`.
+    strain "friend-died" 20
+    strain "saw-death" 25
+    strain "near-death" 20
+    strain "betrayed" 15
+    strain "debt" 10
+    strain "slept-rough" 5
+    strain "unfed" 5
+    strain "craving" 8
+    strain "homesick" 10
+    // For each level of the fear, where the fight rules say it was met.
+    strain "fear" 5
+    // A feast day spent alone.
+    strain "alone" 6
+
+    // What a day begun in a condition puts on whoever holds it.
+    daily "slept-rough" cause="slept-rough"
+    daily "hungry" cause="unfed"
+
+    // Mourning: a tie of this warmth or more is mourned, and stress does not fade for the
+    // days it lasts.
+    grief "grieving" from=300 days=3 warmest=45
+    // Once a month, for whoever longs for outside this much.
+    homesick "homesick" every-days=30 from=650
+
+    // The moods stress brings on. A broken nerve keeps a person in town for its days.
+    good-spirits "in-good-spirits" below=20
+    worn-down "worn-down" at=80
+    broken "broken-nerve" at=100 days=3
+    // Holding one of these, nobody is in good spirits: they are not fed, or not rested.
+    unfed "hungry"
+    unrested "slept-rough"
+    unrested "slept-badly"
+
+    // Each time the same pastime was had in the last `days`, this much comes off what it
+    // is worth, permille, down to the floor.
+    freshness per-repeat=150 days=3 floor=400
+    // Someone this warm at the same thing in the same place adds this much, permille.
+    company from=300 bonus=250
+    // Each point of a place's comfort adds `step` permille; a town's tavern, bathhouse
+    // and kitchen have `town` points.
+    comfort step=40 town=2
+    // Added on a feast day to what is kept with one, permille: half again.
+    feast-bonus 500
+    // The practice an hour of a pastime gives of the skill it teaches, as the gains of
+    // hunting and searching are counted.
+    practice-per-hour 10
+    // The minutes of the day between which it is light.
+    daylight from=360 to=1080
+
+    // A clear day takes this much stress off whoever is in the fields as it begins. Rain
+    // adds this much, permille, to what a pastime under a roof is worth to someone
+    // choosing, and takes as much off one under the sky. Fog adds this many thousandths
+    // of a level to how dangerous a field looks.
+    weather clear-eases=2 rain-indoors=300 fog-danger=500
+    // A lifestyle trait left alone this many days loses a level.
+    lifestyle-fade-days 10
+
+    // Choosing. Leisure is sought from `relax-from` stress and matters `urge-per-stress`
+    // for each point of it; once the day's work is done (from `evening-from`, a minute of
+    // the day) it matters `evening-urge` more. What it comes to is weighed against what
+    // the person meant to do, on the scale plans are weighed on: most plans come to
+    // between 1,500 and 4,500, so an ordinary evening is given to it unless something
+    // matters a good deal, and a shaken nerve (60) comes before nearly anything. It is
+    // had `hours` at a time and for no more than `daily-minutes` a day unless nerve is
+    // shaken. From `travel-from` stress a person with nothing to hand walks to a town
+    // for it. A view someone knows of, in country that is no danger to them, is walked
+    // to from up to `walk-minutes` away when it would be worth more than what is to hand.
+    seek relax-from=40 urge-per-stress=60 evening-from=1080 evening-urge=3000 hours=2 daily-minutes=120 travel-from=80 walk-minutes=40
+    // An outing is proposed to begin this long from now and waits this long for both to come.
+    outing notice-minutes=30 window-minutes=180
+    // A bout is proposed only by someone under this much stress.
+    spar-below 40
+    // A pastime had on this many days is one the person returns to.
+    returns-days 3
+}
+
+// A place with a view, found by searching it and worth telling a friend about.
+fact "vista" {
+    args "location"
+    value "bool"
+    truth "none"
+    secrecy 100
+    news 400
+    floor 100
+    cap 4
+    decay-per-day 0
+    price 20
+    lie-allowed #false
+    track #false
+}
+
+// Time spent together by choice warms a tie, and is remembered.
+rel-rule "outing" {
+    trust 5
+    affinity 30
+    respect 0
+    familiarity 20
+    memory #true
+}
+
+memory "outing" {
+}
+
+// A bout fought for practice earns a little of each other's regard.
+rel-rule "spar" {
+    trust 5
+    affinity 10
+    respect 15
+    familiarity 15
+    memory #false
+}
+
+// Longing is where a person stands between the world outside and this one. Loss turns
+// them toward outside; a roof of their own, and people under it, toward here.
+drift "bereaved" {
+    trait "longing" 30
+}
+
+drift "housed" {
+    trait "longing" -10
+}
+
+drift "household" {
+    trait "longing" -10
+}
+
+// Longing as a pull either way from the middle of the axis, so that whoever stands in
+// the middle is moved by neither.
+curve "longing-for-outside" {
+    point 0 -1000
+    point 500 0
+    point 1000 1000
+}
+
+curve "at-home-here" {
+    point 0 1000
+    point 500 0
+    point 1000 -1000
+}
+
+// Someone who longs for outside wants the floor cleared.
+consideration "longs-for-outside" {
+    input "trait"
+    argument "longing"
+    curve "longing-for-outside"
+    weight 400
+}
+
+// Someone at home here turns to a trade and to a quiet life.
+consideration "at-home-here" {
+    input "trait"
+    argument "longing"
+    curve "at-home-here"
+    weight 400
+}
+
+chronicle "nerve-broken" {
+    significance 600
+    template "{p0}'s nerve broke at {loc}. They would not leave town."
+}
+
+chronicle "nerve-mended" {
+    significance 300
+    template "{p0} found their nerve again at {loc}."
+}
+
+chronicle "lifestyle-earned" {
+    significance 400
+    template "{p0} had earned a name by now: {trait}."
+}
+
+chronicle "lifestyle-lost" {
+    significance 300
+    template "{p0} was {trait} no longer."
+}
+
+chronicle "outing-kept" {
+    significance 150
+    template "{p0} and {p1} met at {loc} as they had planned: {pastime}."
+}
+
+chronicle "outing-broken" {
+    significance 300
+    template "{p0} never came to {loc}, where {p1} waited: {pastime}."
+}
+
+chronicle "spar" {
+    significance 150
+    template "{p0} and {p1} fought a practice bout at {loc}, to the first clean blow."
+}
+
+chronicle "feast-kept" {
+    significance 200
+    template "{p0} kept {feast} with {p1} at {loc}."
+}
+
+chronicle "feast-alone" {
+    significance 300
+    template "{p0} spent {feast} alone at {loc}."
+}
+
+chronicle "grief" {
+    significance 500
+    template "{p0} mourned {p1}."
+}
+
+chronicle "vista-found" {
+    significance 300
+    template "{p0} found a view worth the walk at {loc}."
+}
+
+template "biography-nerve-broken" {
+    text "Their nerve broke in {location}; for days they would not leave town."
+}
+template "biography-nerve-mended" {
+    text "Found their nerve again."
+}
+template "biography-lifestyle-earned" {
+    text "Came to be known as {trait}."
+}
+template "biography-lifestyle-lost" {
+    text "Was {trait} no longer."
+}
+template "biography-grief" {
+    text "Mourned {other}."
+}
+template "biography-outing-kept" {
+    text "Took to spending time with {other}: {pastime}."
+}
+template "biography-outing-broken" {
+    text "Left {other} waiting in {location}."
+}
+template "biography-stood-up" {
+    text "Waited in {location} for {other}, who never came."
+}
+template "biography-spar" {
+    text "Sparred with {other} in {location}."
+}
+template "biography-feast-kept" {
+    text "Kept {feast} with {other}."
+}
+template "biography-feast-alone" {
+    text "Spent {feast} alone."
+}
+template "biography-vista-found" {
+    text "Found a view worth the walk in {location}."
+}
+template "biography-pastime" {
+    text "Went back to it most days: {pastime}."
+}

@@ -1,0 +1,198 @@
+pack "world"
+
+// The ways of life a person comes to be known for, and how each is earned. This file
+// sorts after the one that holds the temperament axes, which must keep the first ids.
+
+// What happened to a person, as the chronicle tells it, and what they come to be for it.
+
+trait "scarred" {
+    family "lifestyle"
+    title "Scarred"
+    describe "Carries a wound that never fully left. Another close call lands on ground already broken in."
+    weight 0
+    levels "Scarred"
+    modifier stat="stress-gain:near-death" kind="scale" amount=-20 per-level=#true
+    earned-by "One lasting injury earns the first level, and every two more the next."
+}
+
+trait "survivor" {
+    family "lifestyle"
+    title "Survivor"
+    describe "Has come out of fights below a tenth of their life more than once, and knows what the edge feels like."
+    weight 0
+    levels "Survivor"
+    modifier stat="shaken-at" kind="flat" amount=1 per-level=#true
+    earned-by "Two near deaths earn the first level, and every two more the next."
+}
+
+trait "oathkeeper" {
+    family "lifestyle"
+    title "Oathkeeper"
+    describe "Has kept every promise made, often enough that people have stopped wondering."
+    weight 0
+    levels "Oathkeeper"
+    modifier stat="warmth-gain" kind="scale" amount=10 per-level=#true
+    modifier stat="persuasion" kind="flat" amount=1 per-level=#false
+    earned-by "Twenty promises kept earn the first level, and every twenty more the next. One broken by their own doing undoes all of it."
+}
+
+trait "oathbreaker" {
+    family "lifestyle"
+    title "Oathbreaker"
+    describe "Has made a practice of not being where they said they would be, and it has been noticed."
+    weight 0
+    levels "Oathbreaker"
+    modifier stat="warmth-gain" kind="scale" amount=-10 per-level=#true
+    modifier stat="persuasion" kind="flat" amount=-1 per-level=#false
+    earned-by "Six promises broken by their own doing earn the first level, and every six more the next."
+}
+
+lifestyle "scarred" {
+    event "lasting-injury"
+    counts "times"
+    first 1
+    each 2
+}
+
+lifestyle "survivor" {
+    event "near-death"
+    counts "times"
+    first 2
+    each 2
+}
+
+lifestyle "oathkeeper" {
+    event "commitment-kept"
+    counts "times"
+    first 20
+    each 20
+    lost-by "commitment-broken"
+}
+
+// A promise is broken by someone's own doing when they were not where they said they
+// would be, or could not give what they owed. People here miss a meeting or two in a
+// month as a matter of course; the name is for whoever makes a practice of it.
+lifestyle "oathbreaker" {
+    event "commitment-broken"
+    counts "times"
+    first 6
+    each 6
+}
+
+// What a person chose to do, often enough to be known for it. Each is counted as its
+// card says: hours at it, times it was had, or days it was had on. These fade when left
+// alone.
+
+lifestyle "angler" {
+    pastime "fishing"
+    counts "hours"
+    first 20
+    each 20
+    fades #true
+}
+
+lifestyle "tavern-regular" {
+    pastime "evening-drinking"
+    counts "days"
+    first 10
+    each 10
+    fades #true
+}
+
+lifestyle "bath-regular" {
+    pastime "bath"
+    counts "times"
+    first 8
+    each 8
+    fades #true
+}
+
+lifestyle "field-napper" {
+    pastime "nap-in-grass"
+    counts "times"
+    first 10
+    each 10
+    fades #true
+}
+
+lifestyle "sparring-hand" {
+    pastime "sparring"
+    counts "hours"
+    first 20
+    each 20
+    fades #true
+}
+
+lifestyle "dice-regular" {
+    pastime "dice"
+    counts "hours"
+    first 15
+    each 15
+    fades #true
+}
+
+// Its card asks for fifty kilometres walked on no errand. Nothing in the world has a
+// length, so an hour of the walk is taken for four of them.
+lifestyle "walker" {
+    pastime "walk-to-view"
+    counts "hours"
+    first 13
+    each 13
+    fades #true
+}
+
+lifestyle "reader" {
+    pastime "reading"
+    counts "hours"
+    first 20
+    each 40
+    fades #true
+}
+
+lifestyle "table-companion" {
+    pastime "eating-together"
+    counts "times"
+    first 20
+    each 20
+    fades #true
+}
+
+lifestyle "homebody" {
+    pastime "evening-in"
+    counts "days"
+    first 14
+    each 14
+    fades #true
+}
+
+lifestyle "gardener" {
+    pastime "tending-plot"
+    counts "hours"
+    first 20
+    each 30
+    fades #true
+}
+
+lifestyle "home-cook" {
+    pastime "cooking-at-home"
+    counts "times"
+    first 20
+    each 25
+    fades #true
+}
+
+lifestyle "market-regular" {
+    pastime "market-browsing"
+    counts "days"
+    first 8
+    each 6
+    fades #true
+}
+
+lifestyle "restaurant-regular" {
+    pastime "meal-out"
+    counts "times"
+    first 12
+    each 12
+    fades #true
+}

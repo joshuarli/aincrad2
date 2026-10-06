@@ -1409,7 +1409,7 @@ fn stress_cause_name(cause:StressCause)->&'static str {
     match cause {
         StressCause::FriendDied=>"a friend's death",StressCause::SawDeath=>"seeing a death",StressCause::NearDeath=>"nearly dying",StressCause::Betrayed=>"betrayal",
         StressCause::Debt=>"debt",StressCause::SleptRough=>"sleeping rough",StressCause::Unfed=>"going unfed",StressCause::Craving=>"a craving",
-        StressCause::Homesick=>"homesickness",StressCause::Fear=>"fear",
+        StressCause::Homesick=>"homesickness",StressCause::Fear=>"fear",StressCause::Alone=>"a feast day spent alone",
     }
 }
 

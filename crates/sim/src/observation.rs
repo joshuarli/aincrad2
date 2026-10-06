@@ -129,6 +129,7 @@ impl World {
             if text.contains("{dwelling}") {text=text.replace("{dwelling}",&self.content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name);}
             if text.contains("{recipe}") {text=text.replace("{recipe}",&self.content.recipe_word(event.value));}
             for (token,scale) in [("{gear-grade}",a2_content::runtime::ScaleName::GearGrade),("{fare-grade}",a2_content::runtime::ScaleName::FareGrade)] {if text.contains(token) {text=text.replace(token,self.content.grade_word(scale,event.value));}}
+            crate::life::leisure_words(&self.content,&mut text,event.value);
             assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}",kind.name);
             JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}
         }).collect()

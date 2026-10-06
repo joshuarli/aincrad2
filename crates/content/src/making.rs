@@ -4,7 +4,7 @@
 
 use a2_base::fixed::mul_div;
 use a2_base::ids::{ItemKindId, LocationId};
-use crate::{Content, DrinkKind, FoodGroup, ItemKind, ItemRarity, Made, RecipeDef, Station, StationPlace, TownDef};
+use crate::{Content, DrinkKind, FoodGroup, ItemKind, ItemRarity, Made, RecipeDef, Station, StationPlace};
 
 /// Where what a recipe makes is kept once it is made.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -23,7 +23,6 @@ pub enum Output {
 impl Content {
     /// The recipe that tempers a weapon to `plus`.
     pub fn tempering(&self, plus: u8) -> Option<&RecipeDef> { self.recipes.iter().find(|recipe| matches!(recipe.makes, Made::Tempering { plus: to, .. } if to == plus)) }
-    pub fn town(&self, location: LocationId) -> Option<&TownDef> { self.towns.iter().find(|town| town.location == location) }
     /// The food group a thing counts as when a recipe asks for any of one: an
     /// ingredient's own, and fish for whatever comes out of a water.
     pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
@@ -102,7 +101,7 @@ pub const PLAIN: u8 = 2;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{CraftingDef, StationRule};
+    use crate::{CraftingDef, StationRule, TownDef};
 
     #[test]
     fn a_grade_is_one_and_one_more_for_each_step_over_the_difficulty_held_to_five() {

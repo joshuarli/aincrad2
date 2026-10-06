@@ -384,7 +384,8 @@ mod tests {
         let cards = |kind: Kind| shipped().iter().flat_map(|part| &part.cards).filter(|card| card.kind() == kind).count();
         assert_eq!(world.pastimes.len(), cards(Kind::Pastime));
         assert_eq!(world.backgrounds.len(), cards(Kind::Background));
-        assert_eq!(world.traits.len(), cards(Kind::Trait));
+        // The tree also holds four ways of life no card wrote: what happened to someone, written by hand.
+        assert_eq!(world.traits.len(), cards(Kind::Trait) + 4);
         assert_eq!(world.materials.len(), cards(Kind::Material));
         assert_eq!(world.keys.len(), cards(Kind::Key));
         assert_eq!(world.ingredients.len(), cards(Kind::Ingredient));

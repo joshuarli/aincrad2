@@ -405,6 +405,7 @@ impl World {
         let mut others:Vec<PlayerId>=self.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.commitments[id.index()].created_by,self.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
         let mut actors=vec![who];actors.extend(others.iter().copied());
         let event=self.record(name,actors,self.players[who.index()].body.location,None,Some(id),0);
+        if let OStatus::Broken(reason)=&status {self.word_broken(id,who,&others,reason);}
         if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
         if self.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.commitments[id.index()].phase=CPhase::Closed;}
     }
@@ -485,7 +486,7 @@ impl World {
             Proposal::Tenancy {dwelling}=>self.settle_tenancy(id,*dwelling),
             Proposal::Lesson {..}=>self.settle_lesson(id),
             Proposal::Loan {..}=>self.settle_loan(id),
-            Proposal::Outing {..}|Proposal::Spar {..}=>unreachable!("none of these becomes a commitment yet: each is refused when it is proposed"),
+            Proposal::Outing {..}|Proposal::Spar {..}=>self.settle_leisure(id),
         }
     }
 
@@ -498,6 +499,7 @@ impl World {
         // Final-grace attendance precedes no-show penalties even when the
         // deadline event was queued before the formation event at this time.
         if matches!(self.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
+        if matches!(self.commitments[id.index()].proposal,Proposal::Outing {..}|Proposal::Spar {..}) {self.leisure_deadline(id);}
         let c=self.commitments[id.index()].clone();
         if c.phase!=CPhase::Open{return;}
         for (i,o) in c.obligations.iter().enumerate() {
@@ -681,7 +683,7 @@ impl World {
     }
 
     // Cancelling a social wait accounts only the elapsed time; the old wake becomes stale.
-    fn finish_wait(&mut self,player:PlayerId) {
+    pub(crate) fn finish_wait(&mut self,player:PlayerId) {
         if !matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..}|Action::HangOut {..})){return;}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let activity=self.players[player.index()].activity.take().expect("waiting activity");let p=&mut self.players[player.index()];

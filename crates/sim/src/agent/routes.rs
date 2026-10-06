@@ -200,7 +200,9 @@ pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId)
         });
         let tolerance = content.runtime.curve(CurveName::RiskLevelsByBoldness).map(|id| &content.curves[id.index()])
             .expect("risk tolerance curve exists").curve.eval(trait_value(view, content, TraitName::Boldness));
-        (estimate + feared_danger(view, content, location) - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow")
+        // Fog hides what is coming: a field looks a little more dangerous to someone judging it from under one.
+        let fog = if view.here.life.weather == a2_base::Weather::Fog && content.locations[location.index()].kind == a2_content::LocationKind::Field { i32::from(content.leisure.fog_danger) } else { 0 };
+        (estimate + feared_danger(view, content, location) - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow") + fog
     })
 }
 

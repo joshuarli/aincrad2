@@ -326,7 +326,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),23);assert_eq!(first.verbs.len(),42);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),24);assert_eq!(first.verbs.len(),42);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
@@ -697,10 +697,10 @@ mod tests {
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(91,16,15,36));
+        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(95,16,15,36));
         assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).max().unwrap().index(),35,"the dishes of the backgrounds come first, whoever else names one");
         let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
-        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,16,14,5,23,8,2,2,14]);
+        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,16,14,5,23,8,2,2,18]);
         // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.
         assert_eq!(pack.traits[..7].iter().map(|def|def.name.as_str()).collect::<Vec<_>>(),["boldness","ambition","curiosity","sociability","loyalty","greed","longing"]);
         assert_eq!(pack.population.trait_ranges.iter().map(|range|range.0).collect::<Vec<_>>(),pack.traits[..7].iter().map(|def|def.id).collect::<Vec<_>>());

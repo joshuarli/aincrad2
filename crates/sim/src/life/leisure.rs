@@ -1,58 +1,1228 @@
-//! Leisure: what a person does to ease, and the weather it is done in.
+//! Nerve and leisure: what puts stress on a person and what eases it, the pastimes and
+//! the days they are had on, and what a person comes to be known for by how they live.
 
 use a2_base::ids::*;
-use a2_base::Weather;
-use a2_content::stats::StressCause;
-use a2_protocol::{Failure, LeisureStatus, Window};
+use a2_base::fixed::{mul_div, Permille};
+use a2_base::{SimTime, Weather};
+use a2_content::runtime::{ChronicleName, DriftName, FactName, RelRuleName, TraitName};
+use a2_content::stats::{ConditionSlot, Stat, StressCause};
+use a2_content::{Company, Content, DwellingFeature, ItemKind, LeisureDef, LifestyleDef, LifestyleSource, LifestyleUnit, LocationKind, PastimeDef, PastimeGift, PastimeNeed, PastimeWant, TemperamentEnd};
+use a2_protocol::{Action, AtLeisure, Failure, LeisureStatus, LocalLeisure, OutingStatus, PastimeDone, PastimeOffer, Proposal, SheetTrait, Window};
 use serde::{Deserialize, Serialize};
-use crate::state::Player;
+use crate::rng::{stream, RngTag};
+use crate::state::{BreakReason, CPhase, Commitment, Duty, EventKind, FactKey, Belief, Obligation, OStatus, Player, Source};
 use crate::World;
 
-/// What a person's leisure has been. Nothing is kept yet.
+/// How many pastimes a person remembers having had. Freshness is read from these, so the
+/// bound is on how far back a repeat can be felt, whatever the pack's window.
+pub const RECENT_PASTIMES:usize=6;
+/// The highest level a lifestyle trait reaches, as any trait's.
+const TOP_LEVEL:u8=5;
+
+/// A pastime had on a day.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Had { pub pastime:PastimeId, pub day:u32 }
+/// How far a person is toward a lifestyle trait: the rule, by its place in the pack's
+/// table; what the rule counts (minutes where it counts hours); the days the thing was
+/// done on; and the last of them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Earning { pub rule:u8, pub days:u8, pub count:u16, pub last_day:u32 }
+
+/// What a person's leisure has been.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Leisure {}
+pub struct Leisure {
+    /// The lifestyle traits held and their levels, ascending by trait. They modify stats
+    /// as the traits of a sheet do, and are no part of it.
+    pub lifestyle:Vec<(TraitId,u8)>,
+    /// The last pastimes had, oldest first, at most [`RECENT_PASTIMES`].
+    pub recent:Vec<Had>,
+    /// Ascending by rule, one entry for each rule ever counted toward.
+    pub earning:Vec<Earning>,
+    /// Which pastime was last finished, where and when: how someone finishing the same
+    /// thing a moment later knows they had company.
+    pub last:Option<(PastimeId,LocationId,SimTime)>,
+    /// The last day a pastime was had in company, and with whom.
+    pub company:Option<(u32,PlayerId)>,
+    /// A day and the minutes of leisure taken on it.
+    pub minutes:(u32,u16),
+    /// The day a broken nerve keeps them in town until, and the day they mourn until; a
+    /// day already past (as day 0 always is) is neither.
+    pub withdrawn_until:u32, pub mourning_until:u32,
+    /// An outing both came to and have yet to have: the pastime, who with, and until when.
+    pub outing:Option<(PastimeId,PlayerId,SimTime)>,
+    /// The day they last asked someone out or to a bout.
+    pub asked_day:Option<u32>,
+    /// The days begun alive, and those of them begun with nerve shaken.
+    pub days:u16, pub shaken_days:u16,
+}
 impl Leisure {
     pub(crate) fn backing(&self)->u64 {
-        let Leisure {}=self;
-        0
+        let Leisure {lifestyle,recent,earning,last:_,company:_,minutes:_,withdrawn_until:_,mourning_until:_,outing:_,asked_day:_,days:_,shaken_days:_}=self;
+        crate::memory::vec_backing(lifestyle)+crate::memory::vec_backing(recent)+crate::memory::vec_backing(earning)
+    }
+    /// The level a lifestyle trait is held at, 0 for one not held.
+    pub fn level(&self,kind:TraitId)->u8 {self.lifestyle.binary_search_by_key(&kind,|held|held.0).map_or(0,|at|self.lifestyle[at].1)}
+    /// The pastimes this person returns to, ascending, with the days each was had on and
+    /// the last of them. Days are known as far as a way of life counts them, which in a
+    /// pack where every pastime has its regular is all of them.
+    pub fn returns_to(&self,content:&Content)->Vec<(PastimeId,u8,u32)> {
+        let from=content.leisure.returns_days;
+        let mut had:Vec<(PastimeId,u8,u32)>=self.earning.iter().filter_map(|entry|match content.lifestyles[usize::from(entry.rule)].source {
+            LifestyleSource::Pastime(pastime) if from>0&&entry.days>=from=>Some((pastime,entry.days,entry.last_day)),
+            _=>None,
+        }).collect();
+        had.sort_by_key(|&(pastime,days,last)|(pastime,std::cmp::Reverse(days),last));had.dedup_by_key(|entry|entry.0);
+        had
+    }
+    /// The one of them had on most days; between equals, the first in the pack.
+    pub fn favourite(&self,content:&Content)->Option<(PastimeId,u8,u32)> {
+        self.returns_to(content).into_iter().max_by_key(|&(pastime,days,_)|(days,std::cmp::Reverse(pastime)))
     }
 }
 /// The weather a world begins under, until a day draws its own.
 pub(crate) const FIRST_WEATHER:Weather=Weather::Clear;
 
+/// What a rule has counted when a level is reached: its unit is hours and it counts minutes.
+fn threshold(rule:&LifestyleDef,level:u8)->u32 {
+    let whole=u32::from(rule.first)+u32::from(rule.each)*u32::from(level.saturating_sub(1));
+    if rule.unit==LifestyleUnit::Hours {whole*60} else {whole}
+}
+/// The level a count has reached under a rule.
+fn level_reached(rule:&LifestyleDef,count:u16)->u8 {(1..=TOP_LEVEL).rev().find(|level|u32::from(count)>=threshold(rule,*level)).unwrap_or(0)}
+
+/// How much a person enjoys a pastime, permille of the ordinary: more for each level of a
+/// trait the pastime is liked by, more for each level they lean toward an end of
+/// temperament it suits, and then as their own stat for it says. `held` is the level a
+/// trait is held at, `leaning` where they stand on an axis, `stat` their value of a stat.
+pub(crate) fn enjoyment(content:&Content,pastime:&PastimeDef,held:impl Fn(TraitId)->u8,leaning:impl Fn(TraitId)->Option<Permille>,stat:impl Fn(Stat,i32)->i32)->i64 {
+    let mut liking=1000i64;
+    for &(liked,amount) in &pastime.liked_by {liking+=i64::from(held(liked))*i64::from(amount);}
+    if let Some(taste)=content.taste(pastime.id) {
+        for &(axis,high,amount) in &taste.temperament {
+            let Some(value)=leaning(axis) else {continue;};
+            let (end,level)=content.temperament_level(value);
+            if (end==TemperamentEnd::High)==high {liking+=i64::from(level)*i64::from(amount);}
+        }
+    }
+    i64::from(stat(Stat::Enjoys(pastime.id),i32::try_from(liking).expect("a liking fits"))).max(0)
+}
+/// How fresh a pastime is to someone who has had `recent`, permille: each time it was had
+/// within the window takes a share off, down to the floor.
+pub(crate) fn freshness(rules:&LeisureDef,recent:impl Iterator<Item=(PastimeId,u32)>,pastime:PastimeId,today:u32)->i64 {
+    let repeats=recent.filter(|(had,day)|*had==pastime&&today.saturating_sub(*day)<u32::from(rules.fresh_days)).count();
+    (1000-i64::from(rules.stale_per_repeat)*i64::try_from(repeats).expect("few pastimes are remembered")).max(i64::from(rules.stale_floor))
+}
+/// What a pastime is to one person at one place on one day: how much they enjoy it and
+/// how fresh it is to them, permille of the ordinary; whether someone warm is at it too;
+/// how comfortable the place is; and whether a feast day adds to it.
+pub(crate) struct Occasion {pub enjoys:i64,pub fresh:i64,pub company:bool,pub comfort:u8,pub feast:bool}
+/// What `minutes` of a pastime eases, in thousandths of a point of stress, so that someone
+/// comparing two pastimes sees differences a whole point would hide.
+pub(crate) fn eases(rules:&LeisureDef,pastime:&PastimeDef,minutes:u32,occasion:&Occasion)->i64 {
+    let Occasion {enjoys,fresh,company,comfort,feast}=*occasion;
+    let mut worth=i64::from(pastime.eases_per_hour)*i64::from(minutes)*1000;
+    for share in [enjoys,fresh,1000+if company {i64::from(rules.company_bonus)} else {0},1000+i64::from(comfort)*i64::from(rules.comfort_step),1000+if feast {i64::from(rules.feast_bonus)} else {0}] {worth=mul_div(worth,share,1000);}
+    mul_div(worth,1,60)
+}
+/// Whether a pastime is ever had in company: one had alone is worth no more for it.
+pub(crate) fn shared(pastime:&PastimeDef)->bool {pastime.company!=Company::Alone}
+/// Puts the words a chronicle kind of leisure asks for into its text: the trait, pastime
+/// or feast day the event's value names.
+pub fn leisure_words(content:&Content,text:&mut String,value:i32) {
+    let at=usize::try_from(value).ok();
+    for (token,word) in [("{trait}",at.and_then(|at|content.traits.get(at)).map(|def|def.title.as_str())),("{pastime}",at.and_then(|at|content.pastimes.get(at)).map(|def|def.title.as_str())),("{feast}",at.and_then(|at|content.feast_days.get(at)).map(|def|def.title.as_str()))] {
+        if text.contains(token) {*text=text.replace(token,word.unwrap_or_else(||panic!("a chronicle event's value names no {token}")));}
+    }
+}
+
+/// Where a person would have a pastime: what it costs them there and how comfortable it is.
+struct Place {fee:u32,comfort:u8}
+
 impl World {
-    pub(crate) fn observe_leisure(&self,_player:&Player)->LeisureStatus {LeisureStatus {}}
-    pub(crate) fn day_leisure(&mut self) {}
+    pub(crate) fn observe_leisure(&self,player:&Player)->LeisureStatus {
+        let (leisure,today)=(&player.leisure,self.time.day());
+        LeisureStatus {lifestyle:leisure.lifestyle.iter().map(|&(kind,level)|SheetTrait {kind,level}).collect(),recent:leisure.recent.iter().map(|had|PastimeDone {pastime:had.pastime,day:had.day}).collect(),
+            minutes_today:if leisure.minutes.0==today {leisure.minutes.1} else {0},withdrawn_until:Some(leisure.withdrawn_until).filter(|until|*until>today),mourning_until:Some(leisure.mourning_until).filter(|until|*until>today),
+            outing:leisure.outing.filter(|(_,_,until)|*until>self.time).map(|(pastime,with,until)|OutingStatus {pastime,with,until}),asked_day:leisure.asked_day}
+    }
+    /// What leisure finds where someone stands: the pastimes they could begin now, and who is at one.
+    pub(crate) fn observe_leisure_here(&self,player:&Player)->LocalLeisure {
+        if !player.is_alive()||self.content.pastimes.is_empty() {return LocalLeisure::default();}
+        let here=player.body.location;
+        let (mut withdrawn,mut at_leisure)=(Vec::new(),Vec::new());
+        for other in self.players.iter().filter(|other|other.id!=player.id&&other.is_alive()&&other.body.location==here) {
+            if self.withdrawn(other) {withdrawn.push(other.id);}
+            if let Some(Action::Relax {pastime,..})=other.activity.as_ref().map(|activity|&activity.action) {at_leisure.push(AtLeisure {player:other.id,pastime:*pastime});}
+        }
+        LocalLeisure {withdrawn,at_leisure,market_day:self.is_market_day(here),feast:self.content.feast_on(self.time.day()).map(|feast|feast.id),
+            pastimes:self.content.pastimes.iter().filter_map(|pastime|{self.pastime_hour(player,pastime).ok()?;let place=self.pastime_place(player,pastime).ok()?;Some(PastimeOffer {pastime:pastime.id,fee:place.fee,comfort:place.comfort})}).collect()}
+    }
+    /// Whether someone's nerve has broken and still keeps them to themselves.
+    pub(crate) fn withdrawn(&self,player:&Player)->bool {player.leisure.withdrawn_until>self.time.day()}
+
+    // ── The day ──────────────────────────────────────────────────────────────
+
+    pub(crate) fn day_leisure(&mut self) {
+        self.weather=self.drawn_weather();
+        let content=self.content.clone();
+        let rules=&content.leisure;
+        let today=self.time.day();
+        self.read_what_happened();
+        let shaken_at=self.battle.bridge.as_ref().map(|bridge|bridge.stress_shaken);
+        let feast=today.checked_sub(1).and_then(|yesterday|content.feast_on(yesterday).map(|feast|(yesterday,feast.id)));
+        let week_begins=self.week_begins();
+        let longing=content.runtime.trait_kind(TraitName::Longing);
+        for raw in 0..self.players.len() {
+            if !self.players[raw].is_alive() {continue;}
+            let id=self.players[raw].id;
+            let shaken=shaken_at.is_some_and(|base|i32::from(self.players[raw].stress)>=self.stat(id,Stat::ShakenAt,base));
+            let here=content.locations[self.players[raw].body.location.index()].kind;
+            let player=&mut self.players[raw];
+            player.leisure.days=player.leisure.days.saturating_add(1);
+            if shaken {player.leisure.shaken_days=player.leisure.shaken_days.saturating_add(1);}
+            // A clear day is felt by whoever is out under it as it begins.
+            if self.weather==Weather::Clear&&here==LocationKind::Field {player.stress=player.stress.saturating_sub(rules.clear_eases);}
+            let held:Vec<ConditionId>=player.conditions.iter().map(|held|held.kind).collect();
+            for &(condition,cause) in &rules.daily {if held.contains(&condition) {self.strain(id,cause);}}
+            if held.iter().any(|kind|content.habits.iter().any(|habit|habit.without==*kind)) {self.strain(id,StressCause::Craving);}
+            if let (Some(homesick),Some(longing))=(&rules.homesick,longing)&&homesick.every_days>0&&today>0&&today.is_multiple_of(u32::from(homesick.every_days))
+                &&self.players[raw].traits.get(&longing).is_some_and(|value|i32::from(value.get())>=i32::from(homesick.from)) {
+                self.strain(id,StressCause::Homesick);
+                if self.mood_is_free(id,homesick.condition) {self.apply_condition(id,homesick.condition,1);}
+            }
+            if let Some((yesterday,feast))=feast {self.feast_kept(id,yesterday,feast);}
+            // A roof of one's own, and people under it, make this world more of a home.
+            if week_begins&&let Some(dwelling)=self.players[raw].home.dwelling {
+                self.apply_drift(id,DriftName::Housed);
+                if self.dwellings[dwelling.index()].tenants.len()>1 {self.apply_drift(id,DriftName::Household);}
+            }
+            self.fade_lifestyles(id);
+            self.nerve_day(id);
+        }
+    }
     pub(crate) fn spawn_leisure(&mut self,_player:PlayerId) {}
-    pub(crate) fn death_leisure(&mut self,_dead:PlayerId) {}
-    /// The vistas a search of the place may find.
-    pub(crate) fn explore_leisure(&mut self,_player:PlayerId,_location:LocationId,_episode:EpisodeId) {}
-    /// Says that something put stress on someone. Every part of the world says so here
-    /// and nowhere else; no cause weighs anything yet.
-    pub fn strain(&mut self,_player:PlayerId,_cause:StressCause) {}
-    /// Whether today is market day in a town. Nowhere holds one yet.
-    pub fn is_market_day(&self,_location:LocationId)->bool {false}
+
+    /// One draw a day from the floor's shares. A pack that says nothing of its weather keeps the sky it has.
+    fn drawn_weather(&self)->Weather {
+        let Some(life)=self.content.floor_lives.first() else {return self.weather;};
+        let total:u32=life.weather.iter().map(|(_,share)|u32::from(*share)).sum();
+        if total==0 {return self.weather;}
+        let roll=stream(self.seed,RngTag::Weather,u64::from(self.time.day()),u64::from(life.floor)).range(0,total);
+        let mut reached=0;
+        life.weather.iter().find(|(_,share)|{reached+=u32::from(*share);roll<reached}).map(|(kind,_)|*kind).expect("a roll below the whole falls in a share")
+    }
+    /// Whether today is market day in a town: the day of the week its square fills.
+    pub fn is_market_day(&self,location:LocationId)->bool {self.content.town(location).and_then(|town|town.market_day).is_some_and(|day|self.time.day()%7==u32::from(day))}
     /// Today's weather, the same everywhere.
     pub fn weather(&self)->Weather {self.weather}
-    pub(crate) fn validate_leisure(&self)->Result<(),String> {Ok(())}
+
+    // ── Stress in ────────────────────────────────────────────────────────────
+
+    /// Says that something put stress on someone. Every part of the world says so here
+    /// and nowhere else: the cause's authored amount, scaled by how hard things land on
+    /// this person and how hard this cause does.
+    pub fn strain(&mut self,player:PlayerId,cause:StressCause) {self.strain_by(player,cause,i64::from(self.content.leisure.strain_of(cause)));}
+    fn strain_by(&mut self,player:PlayerId,cause:StressCause,amount:i64) {
+        if amount<=0||!self.players[player.index()].is_alive() {return;}
+        let felt=mul_div(mul_div(amount,self.rate(player,Stat::StressGain),1000),self.rate(player,Stat::StressGainFrom(cause)),1000);
+        let top=i64::from(self.stress_top());
+        let stress=&mut self.players[player.index()].stress;
+        *stress=u16::try_from((i64::from(*stress)+felt).min(top.max(i64::from(*stress)))).expect("stress fits");
+        self.settle_nerve(player);
+    }
+    /// The top of the scale stress is kept on: the fight rules' own where there are any,
+    /// and otherwise the level at which a nerve breaks.
+    fn stress_top(&self)->u16 {
+        match self.battle.core.stress {
+            Some(gauge)=>u16::try_from(self.battle.gauges[gauge.index()].max_base.max(0)).expect("a stress scale fits"),
+            None=>self.content.leisure.broken.as_ref().map_or(u16::MAX,|broken|broken.at),
+        }
+    }
+    /// Whether the day's fade passes this person by: they mourn, or want something they depend on.
+    pub(crate) fn stress_held(&self,id:PlayerId)->bool {
+        let (player,today)=(&self.players[id.index()],self.time.day());
+        today<player.leisure.mourning_until||player.habits.iter().any(|known|{
+            let habit=&self.content.habits[known.kind.index()];
+            let dry=today.saturating_sub(known.last_use_day);
+            known.level.saturating_sub(habit.fade_per_day)>=habit.dependence_at&&dry>=2&&dry<u32::from(habit.dry_days_to_clear)
+        })
+    }
+    /// Whether a promise to be somewhere found this person there when its time ran out.
+    /// When one of two does not come, the agreement fails for both; only the one who was
+    /// elsewhere broke their word.
+    fn came(&self,commitment:CommitmentId,who:PlayerId)->bool {self.commitments[commitment.index()].location==Some(self.players[who.index()].body.location)}
+    /// Someone's word was broken: it weighs on whoever broke it and on whoever kept
+    /// theirs, and a plan to spend time together that came to nothing is told as that.
+    /// Nothing weighs on someone who came and was failed along with the one who did not,
+    /// nor on someone who was let down by a person they did not wait for.
+    pub(crate) fn word_broken(&mut self,commitment:CommitmentId,by:PlayerId,others:&[PlayerId],reason:&BreakReason) {
+        let absent=*reason==BreakReason::NoShow;
+        if absent&&self.came(commitment,by) {return;}
+        self.strain(by,if *reason==BreakReason::InsufficientCol {StressCause::Debt} else {StressCause::Betrayed});
+        for &other in others {if !absent||self.came(commitment,other) {self.strain(other,StressCause::Betrayed);}}
+        let (pastime,location)=match &self.commitments[commitment.index()] {
+            Commitment {proposal:Proposal::Outing {pastime,at,..},..}=>(i32::from(pastime.0),*at),
+            Commitment {proposal:Proposal::Spar {at,..},..}=>match self.content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {Some(bout)=>(i32::from(bout.id.0),*at),None=>return},
+            _=>return,
+        };
+        let mut actors=vec![by];actors.extend(others.iter().copied().take(1));
+        self.record(ChronicleName::OutingBroken,actors,location,None,Some(commitment),pastime);
+    }
+    pub(crate) fn death_leisure(&mut self,dead:PlayerId) {
+        let content=self.content.clone();
+        let Some(grief)=&content.leisure.grief else {return;};
+        let (today,base,location)=(self.time.day(),i64::from(content.leisure.strain_of(StressCause::FriendDied)),self.players[dead.index()].body.location);
+        for raw in 0..self.players.len() {
+            let player=&self.players[raw];
+            if !player.is_alive() {continue;}
+            let Some(tie)=player.relations.binary_search_by_key(&dead,|tie|tie.to).ok().map(|at|&player.relations[at]) else {continue;};
+            let warmth=i64::from(tie.affinity.get());
+            if warmth<i64::from(grief.from) {continue;}
+            let id=player.id;
+            // From the cause's own amount, for a tie just warm enough, to the most for the warmest there can be.
+            let amount=base+mul_div((i64::from(grief.warmest)-base).max(0),warmth-i64::from(grief.from),(1000-i64::from(grief.from)).max(1));
+            self.players[raw].leisure.mourning_until=today+u32::from(grief.days)+1;
+            self.record(ChronicleName::Grief,vec![id,dead],location,None,None,i32::try_from(amount).expect("a grief fits"));
+            self.strain_by(id,StressCause::FriendDied,amount);
+            if !self.withdrawn(&self.players[raw]) {self.apply_condition(id,grief.condition,1);}
+            self.apply_drift(id,DriftName::Bereaved);
+        }
+    }
+
+    // ── Stress out, and what it does ─────────────────────────────────────────
+
+    /// Whether a mood may be put on someone without pushing out another they hold.
+    fn mood_is_free(&self,id:PlayerId,mood:ConditionId)->bool {
+        self.players[id.index()].conditions.iter().all(|held|held.kind==mood||self.content.conditions[held.kind.index()].slot!=Some(ConditionSlot::Mood))
+    }
+    /// What stress has come to for someone, as soon as it has: at the top a nerve breaks,
+    /// and they keep to town for some days; short of that they are worn down.
+    fn settle_nerve(&mut self,id:PlayerId) {
+        let content=self.content.clone();
+        let (rules,today,stress)=(&content.leisure,self.time.day(),self.players[id.index()].stress);
+        let withdrawn=self.withdrawn(&self.players[id.index()]);
+        if let Some(broken)=&rules.broken&&stress>=broken.at&&!withdrawn {
+            self.players[id.index()].leisure.withdrawn_until=today+u32::from(broken.days)+1;
+            self.apply_condition(id,broken.condition,1);
+            self.record(ChronicleName::NerveBroken,vec![id],self.players[id.index()].body.location,None,None,i32::from(stress));
+        } else if let Some(worn)=&rules.worn_down&&stress>=worn.at&&!withdrawn&&today>=self.players[id.index()].leisure.mourning_until&&!self.holds(id,worn.condition) {
+            self.apply_condition(id,worn.condition,1);
+        }
+    }
+    /// What a new day finds of someone's nerve. A broken one mends when its days are done
+    /// and stress has come down from the top; until then it shows each morning. Mourning
+    /// shows each morning too, unless something has lifted the mood. Whoever is easy in
+    /// themselves, fed, rested and lately pleased is in good spirits.
+    fn nerve_day(&mut self,id:PlayerId) {
+        let content=self.content.clone();
+        let (rules,today)=(&content.leisure,self.time.day());
+        let leisure=&self.players[id.index()].leisure;
+        let (withdrawn_until,mourning)=(leisure.withdrawn_until,today<leisure.mourning_until);
+        if let Some(broken)=&rules.broken&&withdrawn_until>0 {
+            if today<withdrawn_until {self.apply_condition(id,broken.condition,1);return;}
+            if self.players[id.index()].stress>=broken.at {
+                // Still at the top: the days begin again, and nothing new is told of it.
+                self.players[id.index()].leisure.withdrawn_until=today+u32::from(broken.days)+1;self.apply_condition(id,broken.condition,1);return;
+            }
+            self.players[id.index()].leisure.withdrawn_until=0;
+            self.record(ChronicleName::NerveMended,vec![id],self.players[id.index()].body.location,None,None,i32::from(self.players[id.index()].stress));
+        }
+        self.settle_nerve(id);
+        if self.withdrawn(&self.players[id.index()]) {return;}
+        if let Some(grief)=&rules.grief&&mourning {if self.mood_is_free(id,grief.condition) {self.apply_condition(id,grief.condition,1);}return;}
+        self.cheer(id);
+    }
+    /// Puts someone in good spirits if they are easy in themselves, fed, rested and were
+    /// pleased within the day, and no other mood has hold of them.
+    fn cheer(&mut self,id:PlayerId) {
+        let content=self.content.clone();
+        let (rules,today,player)=(&content.leisure,self.time.day(),&self.players[id.index()]);
+        let Some(good)=&rules.good_spirits else {return;};
+        let pleased=player.leisure.recent.last().is_some_and(|had|had.day+1>=today);
+        let wanting=player.conditions.iter().any(|held|rules.unfed.contains(&held.kind)||rules.unrested.contains(&held.kind));
+        if player.stress<good.at&&pleased&&!wanting&&player.body.fatigue<content.tuning.fatigue_penalty_at&&today>=player.leisure.mourning_until&&self.mood_is_free(id,good.condition) {self.apply_condition(id,good.condition,1);}
+    }
+
+    // ── Pastimes ─────────────────────────────────────────────────────────────
+
+    fn knows_vista(&self,player:&Player,location:LocationId)->bool {
+        let Some(kind)=self.content.runtime.fact(FactName::Vista) else {return false;};
+        player.beliefs.binary_search_by_key(&FactKey {kind,a:u32::from(location.0),b:0},|belief|belief.key).is_ok_and(|at|player.beliefs[at].value==1)
+    }
+    /// Where someone would have a pastime, if what it needs is where they stand and they
+    /// are of an age for it. What is had at home is had in one's own, and asks of that
+    /// home whatever feature the pastime needs; anything else a home has saves the fee,
+    /// and failing that a town's own will do.
+    fn pastime_place(&self,player:&Player,pastime:&PastimeDef)->Result<Place,Failure> {
+        let (content,here)=(&self.content,player.body.location);
+        let taste=content.taste(pastime.id);
+        if taste.is_some_and(|taste|player.sheet.age<taste.min_age) {return Err(Failure::NotAllowedHere);}
+        let wants=taste.map_or(&[][..],|taste|&taste.wants);
+        let town=content.town(here);
+        let home=player.home.dwelling.map(|dwelling|&content.dwellings[dwelling.index()]).filter(|dwelling|dwelling.location==here);
+        let at_home=wants.contains(&PastimeWant::Home);
+        if at_home&&home.is_none() {return Err(Failure::NotAllowedHere);}
+        let own=||Place {fee:0,comfort:self.home_comfort(player.id)};
+        let public=|charge:u32|Place {fee:charge.max(u32::from(pastime.fee)),comfort:content.leisure.town_comfort};
+        let open=Place {fee:u32::from(pastime.fee),comfort:0};
+        let place=match pastime.needs {
+            None=>if at_home {own()} else {open},
+            Some(PastimeNeed::Tavern)=>{town.ok_or(Failure::NotAllowedHere)?;public(0)},
+            Some(PastimeNeed::Feature(feature))=>if home.is_some_and(|dwelling|dwelling.features.contains(&feature)) {own()} else {
+                let town=town.filter(|_|!at_home).ok_or(Failure::NotAllowedHere)?;
+                public(match feature {DwellingFeature::Bath=>u32::from(town.bathhouse_fee.ok_or(Failure::NotAllowedHere)?),DwellingFeature::Kitchen=>u32::from(town.kitchen_fee),_=>return Err(Failure::NotAllowedHere)})
+            },
+            // A hidden water is found by those who fish it; nobody idles at one they were only told of.
+            Some(PastimeNeed::Water)=>if content.waters.iter().any(|water|water.location==here&&!water.hidden) {open} else {return Err(Failure::NotAllowedHere);},
+            Some(PastimeNeed::Vista)=>if content.vistas.iter().any(|vista|vista.location==here)&&self.knows_vista(player,here) {open} else {return Err(Failure::NotAllowedHere);},
+            // A bout is proposed to someone and fought when both have come.
+            Some(PastimeNeed::Partner)=>return Err(Failure::NotAllowedHere),
+        };
+        for want in wants {
+            match want {
+                PastimeWant::Field=>{let field=&content.locations[here.index()];if field.kind!=LocationKind::Field||field.level_max>u16::from(player.body.level) {return Err(Failure::NotAllowedHere);}},
+                PastimeWant::Book=>if !player.inventory.keys().any(|kind|content.items[kind.index()].kind==ItemKind::Book)&&!player.unique_items.iter().any(|item|matches!(content.items[self.items[item.index()].kind.index()].kind,ItemKind::Book|ItemKind::Guide)) {return Err(Failure::MissingItems);},
+                PastimeWant::Home|PastimeWant::Daylight|PastimeWant::MarketDay=>{},
+            }
+        }
+        Ok(place)
+    }
+    /// Whether this is an hour a pastime can be begun at.
+    fn pastime_hour(&self,player:&Player,pastime:&PastimeDef)->Result<(),Failure> {
+        let (from,to)=self.content.leisure.daylight;
+        let minute=self.time.minute_of_day();
+        for want in self.content.taste(pastime.id).map_or(&[][..],|taste|&taste.wants) {
+            let met=match want {PastimeWant::Daylight=>minute>=u32::from(from)&&minute<u32::from(to),PastimeWant::MarketDay=>self.is_market_day(player.body.location),PastimeWant::Home|PastimeWant::Field|PastimeWant::Book=>true};
+            if !met {return Err(Failure::NotAllowedHere);}
+        }
+        Ok(())
+    }
     /// Checks that `id` can begin the pastime now and says how many minutes it takes.
-    pub(crate) fn start_relax(&self,_id:PlayerId,_pastime:PastimeId,_hours:u8)->Result<u32,Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn complete_relax(&mut self,_id:PlayerId,_pastime:PastimeId,_minutes:u32)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn propose_outing(&mut self,_from:PlayerId,_to:PlayerId,_pastime:PastimeId,_at:LocationId,_window:&Window)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn propose_spar(&mut self,_from:PlayerId,_to:PlayerId,_at:LocationId,_window:&Window)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
+    pub(crate) fn start_relax(&self,id:PlayerId,pastime:PastimeId,hours:u8)->Result<u32,Failure> {
+        let (player,pastime)=(&self.players[id.index()],self.content.pastimes.get(pastime.index()).ok_or(Failure::InvalidParams)?);
+        if hours==0 {return Err(Failure::InvalidParams);}
+        self.pastime_hour(player,pastime)?;
+        if player.wallet<self.pastime_place(player,pastime)?.fee {return Err(Failure::InsufficientCol);}
+        Ok(u32::from(hours)*60)
+    }
+    /// The time has been spent: the fee is paid, stress eases by what the hours were worth
+    /// to this person here and today, and the pastime leaves what it leaves.
+    pub(crate) fn complete_relax(&mut self,id:PlayerId,pastime:PastimeId,minutes:u32)->Result<(),Failure> {
+        let content=self.content.clone();
+        let def=content.pastimes.get(pastime.index()).ok_or(Failure::InvalidParams)?;
+        let place=self.pastime_place(&self.players[id.index()],def)?;
+        if self.players[id.index()].wallet<place.fee {return Err(Failure::InsufficientCol);}
+        self.players[id.index()].wallet-=place.fee;self.money_sinks+=u64::from(place.fee);
+        let with=if shared(def) {self.company_at(id,pastime,SimTime(self.time.0.saturating_sub(minutes)))} else {None};
+        self.had(id,def,minutes,place.comfort,with);
+        Ok(())
+    }
+    /// Someone warm to `id` who is at the same pastime in the same place, or has finished
+    /// it there since `since`: the first by id.
+    fn company_at(&self,id:PlayerId,pastime:PastimeId,since:SimTime)->Option<PlayerId> {
+        let (me,from)=(&self.players[id.index()],self.content.leisure.company_from);
+        me.relations.iter().filter(|tie|tie.friend||tie.affinity.get()>=from).map(|tie|&self.players[tie.to.index()]).find(|other|other.is_alive()&&other.body.location==me.body.location
+            &&(matches!(other.activity.as_ref().map(|activity|&activity.action),Some(Action::Relax {pastime:theirs,..}) if *theirs==pastime)||other.leisure.last.is_some_and(|(theirs,at,ended)|theirs==pastime&&at==me.body.location&&ended>=since))).map(|other|other.id)
+    }
+    /// How much `id` enjoys a pastime, permille of the ordinary.
+    pub fn enjoys(&self,id:PlayerId,pastime:&PastimeDef)->i64 {
+        let player=&self.players[id.index()];
+        enjoyment(&self.content,pastime,|kind|player.sheet.traits.iter().chain(&player.leisure.lifestyle).find(|held|held.0==kind).map_or(0,|held|held.1),|axis|player.traits.get(&axis).copied(),|stat,base|self.stat(id,stat,base))
+    }
+    /// Someone has had `minutes` of a pastime: stress eases, the pastime leaves its
+    /// condition and gives what it also gives, and it is remembered and counted.
+    fn had(&mut self,id:PlayerId,pastime:&PastimeDef,minutes:u32,comfort:u8,with:Option<PlayerId>) {
+        let content=self.content.clone();
+        let (rules,today,taste)=(&content.leisure,self.time.day(),content.taste(pastime.id));
+        let fresh=freshness(rules,self.players[id.index()].leisure.recent.iter().map(|had|(had.pastime,had.day)),pastime.id,today);
+        let feast=taste.is_some_and(|taste|taste.feast)&&content.feast_on(today).is_some();
+        let eased=mul_div(eases(rules,pastime,minutes,&Occasion {enjoys:self.enjoys(id,pastime),fresh,company:with.is_some(),comfort,feast}),1,1000);
+        let here=self.players[id.index()].body.location;
+        let player=&mut self.players[id.index()];
+        player.stress=u16::try_from((i64::from(player.stress)-eased).max(0)).expect("stress fits");
+        let leisure=&mut player.leisure;
+        if leisure.recent.len()>=RECENT_PASTIMES {leisure.recent.remove(0);}
+        leisure.recent.push(Had {pastime:pastime.id,day:today});
+        leisure.last=Some((pastime.id,here,self.time));
+        let already=if leisure.minutes.0==today {leisure.minutes.1} else {0};
+        leisure.minutes=(today,already.saturating_add(u16::try_from(minutes).unwrap_or(u16::MAX)));
+        if let Some(with)=with {leisure.company=Some((today,with));}
+        if leisure.outing.is_some_and(|(planned,..)|planned==pastime.id) {leisure.outing=None;}
+        // Good spirits are for whoever is easy in themselves, which is asked below; and
+        // nothing had lifts a mood that mourning or a broken nerve has put on someone.
+        let held_mood=self.withdrawn(&self.players[id.index()])||today<self.players[id.index()].leisure.mourning_until;
+        if let Some(left)=pastime.leaves&&rules.good_spirits.as_ref().is_none_or(|good|good.condition!=left)&&!(held_mood&&content.conditions[left.index()].slot==Some(ConditionSlot::Mood)) {self.apply_condition(id,left,1);}
+        match pastime.also_gives {
+            Some(PastimeGift::Skill(skill))=>self.grow_skill_id(id,skill,u16::try_from(mul_div(i64::from(rules.practice_per_hour),i64::from(minutes),60)).expect("practice fits")),
+            Some(PastimeGift::Habit(habit))=>self.use_habit(id,habit),
+            None=>{},
+        }
+        if taste.is_some_and(|taste|taste.rests) {
+            let rested=mul_div(i64::from(minutes)*i64::from(content.tuning.rest_fatigue_per_hour),self.rate(id,Stat::RestRate),60_000);
+            let body=&mut self.players[id.index()].body;
+            body.fatigue=u16::try_from((i64::from(body.fatigue)-rested).max(0)).expect("fatigue fits");
+        }
+        self.count_pastime(id,pastime.id,minutes);
+        self.cheer(id);
+    }
+
+    // ── Lifestyle traits ─────────────────────────────────────────────────────
+
+    /// Counts something toward a lifestyle trait: `amount` is the minutes spent where the
+    /// rule counts hours, and ignored where it counts times or days.
+    fn count_toward(&mut self,id:PlayerId,rule:usize,amount:u16) {
+        let (today,unit)=(self.time.day(),self.content.lifestyles[rule].unit);
+        let key=u8::try_from(rule).expect("a pack has few lifestyle rules");
+        let earning=&mut self.players[id.index()].leisure.earning;
+        let at=match earning.binary_search_by_key(&key,|entry|entry.rule) {Ok(at)=>at,Err(at)=>{earning.insert(at,Earning {rule:key,days:0,count:0,last_day:today});at}};
+        let entry=&mut earning[at];
+        let new_day=entry.days==0||entry.last_day!=today;
+        if new_day {entry.days=entry.days.saturating_add(1);}
+        entry.count=entry.count.saturating_add(match unit {LifestyleUnit::Hours=>amount,LifestyleUnit::Times=>1,LifestyleUnit::Days=>u16::from(new_day)});
+        entry.last_day=today;
+        self.recognise(id,rule);
+    }
+    /// Counts time someone spent at what a pastime is, when it was spent through another
+    /// verb than `relax` (a line in the water, a meal cooked): it goes toward the ways of
+    /// life that pastime earns and eases nothing.
+    pub fn count_pastime(&mut self,id:PlayerId,pastime:PastimeId,minutes:u32) {
+        let content=self.content.clone();
+        for (rule,def) in content.lifestyles.iter().enumerate() {
+            if def.source==LifestyleSource::Pastime(pastime) {self.count_toward(id,rule,u16::try_from(minutes).unwrap_or(u16::MAX));}
+        }
+    }
+    /// Holds someone's lifestyle trait at the level their count has reached, and tells of a level gained or lost.
+    fn recognise(&mut self,id:PlayerId,rule:usize) {
+        let def=&self.content.lifestyles[rule];
+        let (earns,key)=(def.earns,u8::try_from(rule).expect("a pack has few lifestyle rules"));
+        let leisure=&mut self.players[id.index()].leisure;
+        let level=leisure.earning.iter().find(|entry|entry.rule==key).map_or(0,|entry|level_reached(def,entry.count));
+        let held=leisure.level(earns);
+        if level==held {return;}
+        match (leisure.lifestyle.binary_search_by_key(&earns,|known|known.0),level) {
+            (Ok(at),0)=>{leisure.lifestyle.remove(at);},
+            (Ok(at),_)=>leisure.lifestyle[at].1=level,
+            (Err(at),_)=>leisure.lifestyle.insert(at,(earns,level)),
+        }
+        self.record(if level>held {ChronicleName::LifestyleEarned} else {ChronicleName::LifestyleLost},vec![id],self.players[id.index()].body.location,None,None,i32::from(earns.0));
+    }
+    /// A lifestyle trait someone has left alone too long slips a level, and the wait begins again.
+    fn fade_lifestyles(&mut self,id:PlayerId) {
+        let content=self.content.clone();
+        let (fade,today)=(u32::from(content.leisure.lifestyle_fade_days),self.time.day());
+        if fade==0 {return;}
+        for at in 0..self.players[id.index()].leisure.earning.len() {
+            let entry=self.players[id.index()].leisure.earning[at];
+            let def=&content.lifestyles[usize::from(entry.rule)];
+            let level=level_reached(def,entry.count);
+            if !def.fades||level==0||today.saturating_sub(entry.last_day)<fade {continue;}
+            // Back to where the level below began; from the first level, to half of what it took.
+            let fallen=if level>1 {threshold(def,level-1)} else {threshold(def,1)/2};
+            let kept=&mut self.players[id.index()].leisure.earning[at];
+            kept.count=u16::try_from(fallen).expect("a count that was reached fits");kept.last_day=today;
+            self.recognise(id,usize::from(entry.rule));
+        }
+    }
+    /// Reads the day that has ended in the chronicle for what happened to people that a
+    /// lifestyle trait is recognised from, or undone by.
+    fn read_what_happened(&mut self) {
+        let content=self.content.clone();
+        if !content.lifestyles.iter().any(|rule|matches!(rule.source,LifestyleSource::Event(_))) {return;}
+        let (now,since)=(self.time,SimTime(self.time.0.saturating_sub(a2_base::time::MINUTES_PER_DAY)));
+        // An event of this very minute is read tomorrow, so that each is read once whichever side of the day's turn it fell.
+        let from=self.chronicle.partition_point(|event|event.time<since);
+        // A promise the rules failed for someone who had come to keep it is not theirs to answer for.
+        let blameless=|event:&crate::state::ChronicleEvent,actor:PlayerId|event.commitment.is_some_and(|id|{
+            let commitment=&self.commitments[id.index()];
+            commitment.location==Some(event.location)&&commitment.obligations.iter().filter(|obligation|obligation.who==actor).all(|obligation|obligation.status==OStatus::Broken(BreakReason::NoShow))
+        });
+        let happened:Vec<(ChronicleKindId,PlayerId)>=self.chronicle[from..].iter().filter(|event|event.time<now).filter_map(|event|event.actors.first().map(|actor|(event,*actor))).filter(|(event,actor)|!blameless(event,*actor)).map(|(event,actor)|(event.kind,actor)).collect();
+        for (kind,actor) in happened {
+            if !self.players[actor.index()].is_alive() {continue;}
+            for (rule,def) in content.lifestyles.iter().enumerate() {
+                if def.lost_by==Some(kind) {
+                    let key=u8::try_from(rule).expect("a pack has few lifestyle rules");
+                    if let Some(entry)=self.players[actor.index()].leisure.earning.iter_mut().find(|entry|entry.rule==key) {entry.count=0;}
+                    self.recognise(actor,rule);
+                }
+                if def.source==LifestyleSource::Event(kind) {self.count_toward(actor,rule,1);}
+            }
+        }
+    }
+
+    // ── The calendar ─────────────────────────────────────────────────────────
+
+    /// How someone spent the feast day that has ended: in company at something, or alone, which is felt.
+    fn feast_kept(&mut self,id:PlayerId,day:u32,feast:FeastDayId) {
+        let player=&self.players[id.index()];
+        let location=player.body.location;
+        match player.leisure.company.filter(|(kept,_)|*kept==day) {
+            // Two who kept it together are told of once.
+            Some((_,with))=>if id<with||self.players[with.index()].leisure.company!=Some((day,id)) {self.record(ChronicleName::FeastKept,vec![id,with],location,None,None,i32::from(feast.0));},
+            None=>{self.record(ChronicleName::FeastAlone,vec![id],location,None,None,i32::from(feast.0));self.strain(id,StressCause::Alone);},
+        }
+    }
+    /// The vistas a search of the place finds: whoever finds one knows of it, and can tell of it.
+    pub(crate) fn explore_leisure(&mut self,player:PlayerId,location:LocationId,_episode:EpisodeId) {
+        let Some(kind)=self.content.runtime.fact(FactName::Vista) else {return;};
+        if !self.content.vistas.iter().any(|vista|vista.location==location)||self.knows_vista(&self.players[player.index()],location) {return;}
+        self.learn(player,Belief {key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+        self.record(ChronicleName::VistaFound,vec![player],location,None,None,0);
+    }
+
+    // ── Outings and bouts ────────────────────────────────────────────────────
+
+    pub(crate) fn propose_outing(&mut self,from:PlayerId,to:PlayerId,pastime:PastimeId,at:LocationId,window:&Window)->Result<(),Failure> {
+        let def=self.content.pastimes.get(pastime.index()).ok_or(Failure::InvalidParams)?;
+        // Something had alone is no outing, and a bout is asked for as one.
+        if !shared(def)||def.needs==Some(PastimeNeed::Partner) {return Err(Failure::InvalidParams);}
+        self.propose_together(from,to,Proposal::Outing {pastime,at,window:window.clone()},at,window)
+    }
+    pub(crate) fn propose_spar(&mut self,from:PlayerId,to:PlayerId,at:LocationId,window:&Window)->Result<(),Failure> {
+        // A bout is fought where nobody else will join it.
+        if !self.content.locations.get(at.index()).is_some_and(|place|place.safe) {return Err(Failure::NotAllowedHere);}
+        self.propose_together(from,to,Proposal::Spar {at,window:window.clone()},at,window)
+    }
+    /// Puts to someone a plan to be at a place together in a window: both are to be there.
+    fn propose_together(&mut self,from:PlayerId,to:PlayerId,proposal:Proposal,at:LocationId,window:&Window)->Result<(),Failure> {
+        if window.start>window.end||window.end<=self.time||at.index()>=self.content.locations.len() {return Err(Failure::InvalidParams);}
+        let id=CommitmentId(u32::try_from(self.commitments.len()).expect("commitments fit"));
+        let duty=|who|Obligation {who,duty:Duty::BePresent,status:OStatus::Pending};
+        self.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:Some(at),obligations:vec![duty(from),duty(to)],phase:CPhase::Proposed,via:None});
+        self.compact_commitment_refs(from);self.compact_commitment_refs(to);
+        self.players[from.index()].commitments.push(id);self.players[to.index()].commitments.push(id);
+        self.players[from.index()].leisure.asked_day=Some(self.time.day());
+        self.send_proposal_message(from,to,id);
+        self.schedule(window.end,EventKind::CommitmentDeadline {id});
+        self.record(ChronicleName::CommitmentProposed,vec![from,to],self.players[from.index()].body.location,None,Some(id),0);
+        Ok(())
+    }
+    /// Both have come to where they said they would, in time. An outing is kept, and
+    /// theirs to have; a bout is fought there and then.
+    pub(crate) fn settle_leisure(&mut self,id:CommitmentId) {
+        let commitment=self.commitments[id.index()].clone();
+        let (pair,location)=([commitment.created_by,commitment.recipient],self.players[commitment.created_by.index()].body.location);
+        for index in 0..commitment.obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
+        match commitment.proposal {
+            Proposal::Outing {pastime,..}=>{
+                let event=self.record(ChronicleName::OutingKept,pair.to_vec(),location,None,Some(id),i32::from(pastime.0));
+                let until=self.time.plus_minutes(u32::from(self.content.leisure.outing_window_minutes));
+                for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
+                    if self.content.runtime.rel_rule(RelRuleName::Outing).is_some() {self.relation_effect(who,with,RelRuleName::Outing,event,Some(id));}
+                    self.players[who.index()].leisure.outing=Some((pastime,with,until));
+                }
+            },
+            Proposal::Spar {..}=>self.spar(pair,location,id),
+            _=>unreachable!("only a plan to spend time together is settled here"),
+        }
+        for who in pair {self.rouse(who);}
+    }
+    /// The time for a plan to spend time together has run out without both having come.
+    /// Whoever did come kept their word, and it is the other who broke theirs; a plan
+    /// nobody came to lapses, and nobody is wronged by it.
+    pub(crate) fn leisure_deadline(&mut self,id:CommitmentId) {
+        let commitment=&self.commitments[id.index()];
+        if commitment.phase!=CPhase::Open {return;}
+        let came:Vec<bool>=commitment.obligations.iter().map(|obligation|{let who=&self.players[obligation.who.index()];who.is_alive()&&commitment.location==Some(who.body.location)}).collect();
+        let nobody=!came.contains(&true);
+        for (index,came) in came.into_iter().enumerate() {
+            if nobody {self.terminal_obligation(id,index,OStatus::Void);} else if came {self.terminal_obligation(id,index,OStatus::Met);}
+        }
+    }
+    /// A bout between two who have met for one: an hour of the pastime that needs a
+    /// partner, each in the other's company, with the fight itself decided by the fight rules.
+    fn spar(&mut self,pair:[PlayerId;2],location:LocationId,commitment:CommitmentId) {
+        let content=self.content.clone();
+        let Some(bout)=self.bout(pair,location,commitment) else {return;};
+        // Told with whoever landed the blow first; nobody did in a bout that came to nothing.
+        let told=match bout.winner {Some(winner) if winner==pair[1]=>vec![pair[1],pair[0]],_=>pair.to_vec()};
+        let event=self.record(ChronicleName::Spar,told,location,None,Some(commitment),i32::from(bout.winner.is_some()));
+        if let Some(fight)=bout.fight&&let Some(kept)=self.fights.iter_mut().find(|kept|kept.id==fight) {kept.events.push(event);}
+        for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
+            if content.runtime.rel_rule(RelRuleName::Spar).is_some() {self.relation_effect(who,with,RelRuleName::Spar,event,Some(commitment));}
+            if let Some(pastime)=content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {
+                let warm=self.players[who.index()].relations.iter().any(|tie|tie.to==with&&(tie.friend||tie.affinity.get()>=content.leisure.company_from));
+                self.had(who,pastime,a2_base::time::MINUTES_PER_HOUR,0,warm.then_some(with));
+            }
+        }
+    }
+    /// Lets someone who was only waiting decide again now.
+    fn rouse(&mut self,player:PlayerId) {
+        if !matches!(self.players[player.index()].activity.as_ref().map(|activity|&activity.action),Some(Action::Wait {..})) {return;}
+        self.finish_wait(player);
+        let generation=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
+        self.players[player.index()].wake_gen=generation;
+        self.schedule(self.time,EventKind::Wake {player,generation});
+    }
+
+    pub(crate) fn validate_leisure(&self)->Result<(),String> {
+        let content=&self.content;
+        for player in &self.players {
+            let leisure=&player.leisure;
+            if leisure.recent.len()>RECENT_PASTIMES||leisure.recent.iter().any(|had|had.pastime.index()>=content.pastimes.len()||had.day>self.time.day()) {return Err("remembered pastimes violated".into());}
+            if leisure.earning.windows(2).any(|pair|pair[0].rule>=pair[1].rule)||leisure.earning.iter().any(|entry|usize::from(entry.rule)>=content.lifestyles.len()||entry.last_day>self.time.day()) {return Err("lifestyle counts violated".into());}
+            if leisure.lifestyle.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("lifestyle traits out of order".into());}
+            for &(kind,level) in &leisure.lifestyle {
+                // Each is held at exactly the level its rule's count has reached.
+                let reached=content.lifestyles.iter().enumerate().find(|(_,rule)|rule.earns==kind).and_then(|(rule,def)|leisure.earning.iter().find(|entry|usize::from(entry.rule)==rule).map(|entry|level_reached(def,entry.count)));
+                if level==0||reached!=Some(level) {return Err("a lifestyle trait is held at a level its count has not reached".into());}
+            }
+            if leisure.outing.is_some_and(|(pastime,with,_)|pastime.index()>=content.pastimes.len()||with.index()>=self.players.len()||with==player.id)||leisure.company.is_some_and(|(day,with)|day>self.time.day()||with.index()>=self.players.len())
+                ||leisure.shaken_days>leisure.days||leisure.minutes.0>self.time.day() {return Err("leisure state violated".into());}
+        }
+        Ok(())
+    }
 }
+
+/// What a bout came to: who landed the first clean blow, and the fight kept of it.
+pub(crate) struct Bout {pub winner:Option<PlayerId>,pub fight:Option<FightId>}
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
+    use a2_base::Signed;
+    use a2_content::stats::{ModifierDef, ModifierKind};
+    use a2_content::{ChronicleKindDef, ConditionDef, EdgeDef, FactKindDef, FactType, FeastDayDef, FloorLifeDef, LocationDef, RelRuleDef, ScaleDef, ScaleRung, TownDef, TraitDef, TraitFamily, VistaDef};
+    use a2_protocol::Turn;
+    use crate::combat::tests::{battle_pack, fixture_content};
+    use crate::state::{Life, Relationship};
+
+    const FIELD:LocationId=LocationId(0);
+    const TOWN:LocationId=LocationId(1);
+    const P:[PlayerId;4]=[PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)];
+    const SOCIABILITY:TraitId=TraitId(1);
+    const LONGING:TraitId=TraitId(2);
+    const BATH_REGULAR:TraitId=TraitId(3);
+    const SCARRED:TraitId=TraitId(4);
+    const OATHKEEPER:TraitId=TraitId(5);
+    const GRIEVING:ConditionId=ConditionId(0);
+    const GOOD:ConditionId=ConditionId(1);
+    const WORN:ConditionId=ConditionId(2);
+    const BROKEN:ConditionId=ConditionId(3);
+    const ROUGH:ConditionId=ConditionId(4);
+    const CLEAN:ConditionId=ConditionId(5);
+    const HOMESICK:ConditionId=ConditionId(6);
+    const BATH:PastimeId=PastimeId(0);
+    const DRINKING:PastimeId=PastimeId(1);
+    const NAP:PastimeId=PastimeId(2);
+    const SPARRING:PastimeId=PastimeId(3);
+    const WALK:PastimeId=PastimeId(4);
+    const EVENING_IN:PastimeId=PastimeId(5);
+    const COOKING:PastimeId=PastimeId(6);
+
+    /// The combat fixture with a town beside its field and a small life of leisure: a
+    /// bathhouse, a tavern and a loft with a bath in the town, a view in the field, seven
+    /// pastimes, three ways of life, a feast on day 20 and a market on the sixth day of each week.
+    fn pack(count:u16)->Content {
+        let mut c=fixture_content(count);
+        c.population.wallet=300;c.tuning.rest_fatigue_per_hour=150;c.tuning.max_episode_minutes=360;
+        c.locations.push(LocationDef {id:TOWN,name:"town".into(),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
+        c.edges.push(EdgeDef {id:EdgeId(0),from:FIELD,to:TOWN,minutes:20,hidden:false,encounter_rate:0});
+        // Everyone stands in the middle of every axis until a test moves them.
+        for (id,name) in ["boldness","sociability","longing"].into_iter().enumerate() {let id=TraitId(u16::try_from(id).unwrap());c.traits.push(TraitDef::axis(id,name));c.population.trait_ranges.push((id,500,500,500));}
+        let scale=|stat,amount,per_level|ModifierDef {stat,kind:ModifierKind::Scale,amount,per_level};
+        for (id,name,modifiers) in [(BATH_REGULAR,"bath-regular",vec![scale(Stat::Enjoys(BATH),60,true)]),(SCARRED,"scarred",vec![scale(Stat::StressGainFrom(StressCause::NearDeath),-500,false)]),(OATHKEEPER,"oathkeeper",Vec::new())] {
+            c.traits.push(TraitDef {family:TraitFamily::Lifestyle,modifiers,..TraitDef::axis(id,name)});
+        }
+        c.scales.push(ScaleDef {id:ScaleId(0),name:"temperament-level".into(),quantity:String::new(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
+        for (id,name,slot,lasts_minutes) in [(GRIEVING,"grieving",ConditionSlot::Mood,1440),(GOOD,"in-good-spirits",ConditionSlot::Mood,360),(WORN,"worn-down",ConditionSlot::Mood,720),(BROKEN,"broken-nerve",ConditionSlot::Mood,480),(ROUGH,"slept-rough",ConditionSlot::Sleep,720),(CLEAN,"clean-and-rested",ConditionSlot::Mood,480),(HOMESICK,"homesick",ConditionSlot::Mood,720)] {
+            c.conditions.push(ConditionDef {id,name:name.into(),title:name.into(),slot:Some(slot),describe:String::new(),lasts_minutes,graded:false,modifiers:Vec::new(),in_a_fight:None,then:None});
+        }
+        c.facts.push(FactKindDef {id:FactKindId(0),name:"vista".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::new(100),news:Permille::new(400),decay_per_day:0,price:20,lie_allowed:false,truth:None,track:false,floor:100,cap:4});
+        let pastime=|id:PastimeId,name:&str,needs,fee,eases_per_hour,leaves,company,liked_by,also_gives|PastimeDef {id,name:name.into(),title:name.into(),describe:String::new(),needs,fee,eases_per_hour,leaves,company,liked_by,also_gives};
+        c.pastimes=vec![pastime(BATH,"bath",Some(PastimeNeed::Feature(DwellingFeature::Bath)),15,14,Some(CLEAN),Company::Either,vec![(BATH_REGULAR,100)],None),
+            pastime(DRINKING,"drinking",Some(PastimeNeed::Tavern),24,12,None,Company::Together,Vec::new(),None),
+            pastime(NAP,"nap",None,0,6,None,Company::Alone,Vec::new(),None),
+            pastime(SPARRING,"sparring",Some(PastimeNeed::Partner),0,7,None,Company::Together,Vec::new(),Some(PastimeGift::Skill(SkillId(0)))),
+            pastime(WALK,"walk",Some(PastimeNeed::Vista),0,9,None,Company::Either,Vec::new(),None),
+            pastime(EVENING_IN,"evening-in",None,0,12,None,Company::Either,Vec::new(),None),
+            pastime(COOKING,"cooking",Some(PastimeNeed::Feature(DwellingFeature::Kitchen)),0,10,None,Company::Either,Vec::new(),None)];
+        let taste=|pastime,temperament,wants,outdoors,rests,feast|a2_content::PastimeTasteDef {pastime,temperament,wants,outdoors,rests,feast,min_age:if pastime==DRINKING {20} else {0}};
+        c.pastime_tastes=vec![taste(BATH,vec![(SOCIABILITY,false,50)],Vec::new(),false,false,false),taste(DRINKING,vec![(SOCIABILITY,true,60)],Vec::new(),false,false,true),
+            taste(NAP,Vec::new(),vec![PastimeWant::Field,PastimeWant::Daylight],true,true,false),taste(WALK,Vec::new(),Vec::new(),true,false,false),
+            taste(EVENING_IN,Vec::new(),vec![PastimeWant::Home],false,false,false),taste(COOKING,Vec::new(),vec![PastimeWant::Home],false,false,false)];
+        c.dwellings.push(a2_content::DwellingDef {id:DwellingId(0),name:"Loft".into(),location:TOWN,rung:a2_content::DwellingRung::LetRoom,rent_weekly:Some(300),price:None,beds:2,comfort:2,features:vec![DwellingFeature::Bath],furnish_slots:2,describe:String::new(),drawback:String::new()});
+        c.towns.push(TownDef {location:TOWN,tavern:"The Test Arms".into(),describe:String::new(),house_dish:ItemKindId(1),house_drink:ItemKindId(1),bathhouse_fee:Some(15),brewhouse:false,kitchen_fee:6,market_day:Some(5),grocer_lacks:Vec::new()});
+        c.vistas.push(VistaDef {id:VistaId(0),name:"The Stone".into(),location:FIELD,describe:String::new(),best_at:"dusk".into()});
+        c.floor_lives.push(FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:String::new(),scarce:None,tempering_keys:Vec::new()});
+        c.feast_days.push(FeastDayDef {id:FeastDayId(0),name:"midwinter".into(),title:"Midwinter".into(),day_of_year:20,describe:String::new(),served:ItemKindId(1)});
+        for name in ["nerve-broken","nerve-mended","lifestyle-earned","lifestyle-lost","outing-kept","outing-broken","spar","feast-kept","feast-alone","grief","vista-found","commitment-proposed","commitment-kept","commitment-broken","commitment-void"] {
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});
+        }
+        for (name,affinity) in [("commitment-kept",0),("commitment-broken",0),("outing",30),("spar",10)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity,respect:0,familiarity:0,memory:false});}
+        let chronicle=|name:&str|c.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
+        let rule=|earns,source,first,each,fades,lost_by|LifestyleDef {earns,source,unit:LifestyleUnit::Times,first,each,fades,lost_by};
+        c.lifestyles=vec![rule(BATH_REGULAR,LifestyleSource::Pastime(BATH),2,2,true,None),rule(SCARRED,LifestyleSource::Event(chronicle("lasting-injury")),1,2,false,None),
+            rule(OATHKEEPER,LifestyleSource::Event(chronicle("commitment-kept")),1,1,false,Some(chronicle("commitment-broken")))];
+        let state=|condition,at,days|Some(a2_content::NerveStateDef {condition,at,days});
+        c.leisure=LeisureDef {strain:vec![(StressCause::FriendDied,20),(StressCause::SawDeath,25),(StressCause::NearDeath,20),(StressCause::Betrayed,15),(StressCause::Debt,10),(StressCause::SleptRough,5),(StressCause::Homesick,10),(StressCause::Alone,6)],
+            daily:vec![(ROUGH,StressCause::SleptRough)],grief:Some(a2_content::GriefDef {condition:GRIEVING,from:300,days:3,warmest:45}),homesick:Some(a2_content::HomesickDef {condition:HOMESICK,every_days:2,from:650}),
+            good_spirits:state(GOOD,20,0),worn_down:state(WORN,80,0),broken:state(BROKEN,100,2),unfed:Vec::new(),unrested:vec![ROUGH],
+            stale_per_repeat:150,fresh_days:3,stale_floor:400,company_from:300,company_bonus:250,comfort_step:40,town_comfort:2,feast_bonus:500,practice_per_hour:10,
+            daylight:(360,1080),clear_eases:2,rain_indoors:300,fog_danger:500,lifestyle_fade_days:10,
+            relax_from:40,urge_per_stress:20,evening_from:1080,evening_urge:600,session_hours:2,daily_minutes:180,travel_from:80,walk_minutes:40,outing_notice_minutes:30,outing_window_minutes:180,spar_below:40,returns_days:3};
+        c
+    }
+    /// A world of the pack with everyone in the town and nothing scheduled.
+    fn world_of(content:&Content)->World {
+        let mut world=World::new(content,battle_pack(),4);
+        world.queue.clear();
+        for player in &mut world.players {player.body.location=TOWN;}
+        world
+    }
+    fn world(count:u16)->World {world_of(&pack(count))}
+    fn without_wakes(world:&mut World) {world.queue.retain(|_,event|!matches!(event,EventKind::Wake {..}|EventKind::DayStart));world.decision_queue.clear();}
+    fn begin(world:&mut World,id:PlayerId,action:Action) {
+        let report=world.apply(id,Turn {acts:Vec::new(),action});
+        assert_eq!((report.act_failures.len(),report.action_failure),(0,None));
+    }
+    /// The end of what someone began: nobody here decides anything, so everything else the
+    /// scheduler holds up to then runs, and no one is woken.
+    fn finish(world:&mut World,id:PlayerId) {
+        let ends=world.players[id.index()].activity.as_ref().expect("the action began").ends;
+        without_wakes(world);world.run_until(ends);
+        world.complete_episode(id);world.settle_commitments(id);without_wakes(world);
+        assert!(world.players[id.index()].failures.is_empty(),"{:?}",world.players[id.index()].failures);
+    }
+    fn act(world:&mut World,id:PlayerId,action:Action) {begin(world,id,action);finish(world,id);}
+    fn refused(world:&mut World,id:PlayerId,action:Action)->Option<Failure> {world.apply(id,Turn {acts:Vec::new(),action}).action_failure}
+    fn relax(pastime:PastimeId,hours:u8)->Action {Action::Relax {pastime,hours}}
+    /// Runs the world to the next turn of the day and through it.
+    fn next_day(world:&mut World) {
+        without_wakes(world);
+        let at=SimTime((world.time.day()+1)*MINUTES_PER_DAY-T0_MINUTE_OF_DAY);
+        world.schedule(at,EventKind::DayStart);world.run_until(at);without_wakes(world);
+    }
+    fn tie(world:&mut World,from:PlayerId,to:PlayerId,affinity:i32) {
+        let relations=&mut world.players[from.index()].relations;
+        relations.push(Relationship {to,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(affinity),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new()});
+        relations.sort_by_key(|tie|tie.to);
+    }
+    fn warm(world:&mut World,a:PlayerId,b:PlayerId) {tie(world,a,b,400);tie(world,b,a,400);}
+    fn told(world:&World,name:ChronicleName)->Vec<(Vec<PlayerId>,i32)> {
+        let kind=world.content.runtime.chronicle(name).unwrap();
+        world.chronicle.iter().filter(|event|event.kind==kind).map(|event|(event.actors.clone(),event.value)).collect()
+    }
+    fn holds(world:&World,id:PlayerId,condition:ConditionId)->bool {world.players[id.index()].conditions.iter().any(|held|held.kind==condition)}
+    fn stresses(world:&World)->Vec<u16> {world.players.iter().map(|player|player.stress).collect()}
+    fn fade(world:&World)->u16 {u16::try_from(world.bridge().stress_fade).unwrap()}
+    /// Puts a plan to someone and has them take it up.
+    fn agreed(world:&mut World,from:PlayerId,to:PlayerId,proposal:Proposal)->CommitmentId {
+        world.propose(from,to,proposal,None).unwrap();
+        let message=*world.players[to.index()].inbox.last().unwrap();
+        world.reply(to,message,true).unwrap();
+        world.messages[message.index()].commitment
+    }
 
     #[test]
-    fn a_world_begins_under_a_clear_sky_and_shows_it_to_everyone() {
-        let mut world=World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),7);
-        let before=world.players[0].stress;world.strain(PlayerId(0),StressCause::Unfed);assert_eq!(world.players[0].stress,before);
-        assert_eq!((world.weather,world.weather()),(Weather::Clear,Weather::Clear));
-        assert!(!world.is_market_day(LocationId(0)));
-        assert_eq!(world.observe(PlayerId(0)).here.life.weather,Weather::Clear);
-        assert_eq!(world.observe(PlayerId(0)).me.leisure,LeisureStatus {});
+    fn stress_lands_by_its_cause_and_by_who_it_lands_on() {
+        let mut world=world(3);
+        world.strain(P[0],StressCause::Betrayed);
+        world.strain(P[0],StressCause::Fear);
+        assert_eq!(world.players[0].stress,15,"a cause the pack does not weigh puts nothing on anyone");
+        world.players[1].sheet.traits.push((SCARRED,1));
+        world.strain(P[0],StressCause::NearDeath);world.strain(P[1],StressCause::NearDeath);
+        assert_eq!(stresses(&world),[35,10,0],"a cause lands as hard as this person takes that cause");
+        world.players[2].life=Life::Dead {at:world.time,event:EventId(0)};
+        world.strain(P[2],StressCause::SawDeath);
+        assert_eq!(world.players[2].stress,0);
+        assert!(told(&world,ChronicleName::NerveBroken).is_empty());
+    }
+
+    #[test]
+    fn stress_wears_a_person_down_and_at_the_top_breaks_their_nerve_for_some_days() {
+        let mut world=world(2);
+        let (top,fade)=(world.stress_top(),fade(&world));
+        world.players[0].stress=top-30;
+        world.strain(P[0],StressCause::Betrayed);
+        assert!(holds(&world,P[0],WORN)&&!world.withdrawn(&world.players[0]));
+        world.strain(P[0],StressCause::SawDeath);
+        assert_eq!(world.players[0].stress,top,"stress stops at the top of its scale");
+        assert!(holds(&world,P[0],BROKEN)&&!holds(&world,P[0],WORN));
+        assert_eq!(told(&world,ChronicleName::NerveBroken),[(vec![P[0]],i32::from(top))]);
+        assert_eq!(world.observe(P[0]).me.leisure.withdrawn_until,Some(3));
+        assert_eq!(world.observe(P[1]).here.life.leisure.withdrawn,[P[0]],"whoever is with them sees it");
+        world.strain(P[0],StressCause::Betrayed);
+        assert_eq!(told(&world,ChronicleName::NerveBroken).len(),1,"a nerve already broken is not told of again");
+        for day in 1..=2 {
+            next_day(&mut world);
+            assert!(world.withdrawn(&world.players[0])&&holds(&world,P[0],BROKEN),"day {day}");
+        }
+        assert!(told(&world,ChronicleName::NerveMended).is_empty());
+        next_day(&mut world);
+        assert_eq!((world.players[0].stress,world.withdrawn(&world.players[0])),(top-3*fade,false));
+        assert_eq!(told(&world,ChronicleName::NerveMended),[(vec![P[0]],i32::from(top-3*fade))]);
+        assert_eq!(world.observe(P[0]).me.leisure.withdrawn_until,None);
+        world.validate_leisure().unwrap();
+    }
+
+    #[test]
+    fn a_nerve_still_at_the_top_when_its_days_are_done_stays_broken() {
+        let mut world=world(1);
+        world.players[0].stress=world.stress_top();world.strain(P[0],StressCause::Betrayed);
+        for _ in 0..3 {world.players[0].stress=world.stress_top()+fade(&world);next_day(&mut world);}
+        assert_eq!((world.players[0].leisure.withdrawn_until,told(&world,ChronicleName::NerveMended).len(),told(&world,ChronicleName::NerveBroken).len()),(6,0,1));
+    }
+
+    #[test]
+    fn a_friends_death_is_mourned_by_how_warm_the_tie_was_and_stress_does_not_fade_while_it_is() {
+        let mut world=world(4);
+        for (who,affinity) in [(P[0],300),(P[1],1000),(P[2],299)] {tie(&mut world,who,P[3],affinity);}
+        world.players[3].life=Life::Dead {at:world.time,event:EventId(0)};
+        world.death_leisure(P[3]);
+        assert_eq!(stresses(&world),[20,45,0,0]);
+        assert_eq!(told(&world,ChronicleName::Grief),[(vec![P[0],P[3]],20),(vec![P[1],P[3]],45)]);
+        assert_eq!([0,1,2].map(|at|holds(&world,P[at],GRIEVING)),[true,true,false]);
+        assert_eq!(world.observe(P[0]).me.leisure.mourning_until,Some(4));
+        let fade=fade(&world);
+        world.players[2].stress=20;
+        for day in 1..=3 {
+            next_day(&mut world);
+            assert_eq!(stresses(&world)[..2],[20,45],"day {day}");
+            assert!(holds(&world,P[0],GRIEVING),"day {day}");
+        }
+        assert_eq!(world.players[2].stress,20u16.saturating_sub(3*fade),"whoever does not mourn settles as ever");
+        next_day(&mut world);
+        assert_eq!(stresses(&world)[..2],[20-fade,45-fade]);
+        assert_eq!(world.observe(P[0]).me.leisure.mourning_until,None);
+    }
+
+    #[test]
+    fn a_day_begun_rough_or_longing_for_home_weighs_on_a_person() {
+        let mut world=world(2);
+        world.players[0].traits.insert(LONGING,Permille::new(700));world.players[1].traits.insert(LONGING,Permille::new(600));
+        world.apply_condition(P[0],ROUGH,1);
+        next_day(&mut world);
+        assert_eq!(stresses(&world),[5,0],"a night slept rough is felt in the morning");
+        next_day(&mut world);
+        assert_eq!(stresses(&world),[5u16.saturating_sub(fade(&world))+10,0],"only whoever longs for outside is homesick when its day comes round");
+        assert_eq!([holds(&world,P[0],HOMESICK),holds(&world,P[1],HOMESICK)],[true,false]);
+    }
+
+    #[test]
+    fn an_hour_of_a_pastime_eases_by_what_it_is_worth_to_this_person_here_and_today() {
+        let mut world=world(1);
+        let bath=world.content.pastimes[BATH.index()].clone();
+        world.players[0].stress=50;
+        act(&mut world,P[0],relax(BATH,1));
+        // 14 an hour, in a town's bathhouse (comfort 2, 4% a point): 15.12.
+        assert_eq!((world.players[0].stress,world.players[0].wallet,world.money_sinks),(35,285,15));
+        assert!(holds(&world,P[0],CLEAN),"it leaves what it leaves");
+        world.players[0].stress=50;
+        act(&mut world,P[0],relax(BATH,1));
+        // The second in a day is 15% staler: 12.85.
+        assert_eq!(world.players[0].stress,38);
+        // Two baths make a regular, who likes one a tenth more and then 6% more again.
+        assert_eq!((world.players[0].leisure.lifestyle.clone(),told(&world,ChronicleName::LifestyleEarned)),(vec![(BATH_REGULAR,1)],vec![(vec![P[0]],i32::from(BATH_REGULAR.0))]));
+        assert_eq!((world.enjoys(P[0],&bath),world.stat(P[0],Stat::Enjoys(BATH),1000)),(1166,1060));
+        world.players[0].stress=50;
+        act(&mut world,P[0],relax(BATH,1));
+        // 14 × 1.166 × 0.70 × 1.08 = 12.34.
+        assert_eq!(world.players[0].stress,38);
+        let seen=world.observe(P[0]).me.leisure;
+        assert_eq!((seen.recent.len(),seen.minutes_today,seen.lifestyle),(3,180,vec![SheetTrait {kind:BATH_REGULAR,level:1}]));
+        world.validate_leisure().unwrap();
+        let total:u64=world.players.iter().map(|player|u64::from(player.wallet)).sum();
+        assert_eq!(total+world.money_sinks,world.money_initial+world.money_sources,"a fee leaves the world");
+    }
+
+    #[test]
+    fn freshness_falls_with_each_repeat_inside_its_days_and_no_further_than_its_floor() {
+        let rules=pack(1).leisure;
+        let fresh=|recent:&[(PastimeId,u32)],today|freshness(&rules,recent.iter().copied(),BATH,today);
+        assert_eq!(fresh(&[],5),1000);
+        assert_eq!(fresh(&[(BATH,5),(DRINKING,5),(BATH,3)],5),700);
+        assert_eq!(fresh(&[(BATH,2),(BATH,3)],5),850,"what was had three days ago is fresh again");
+        assert_eq!(fresh(&[(BATH,5);6],5),400);
+    }
+
+    #[test]
+    fn a_pastime_is_refused_where_what_it_needs_is_not() {
+        let mut world=world(1);
+        for (action,failure) in [(relax(BATH,0),Failure::InvalidParams),(relax(PastimeId(99),1),Failure::InvalidParams),(relax(SPARRING,1),Failure::NotAllowedHere),(relax(NAP,1),Failure::NotAllowedHere),(relax(WALK,1),Failure::NotAllowedHere)] {
+            assert_eq!(refused(&mut world,P[0],action.clone()),Some(failure),"{action:?}");
+        }
+        world.players[0].wallet=10;world.money_sinks=290;
+        assert_eq!(refused(&mut world,P[0],relax(BATH,1)),Some(Failure::InsufficientCol));
+        world.players[0].wallet=300;world.money_sinks=0;world.players[0].sheet.age=19;
+        assert_eq!(refused(&mut world,P[0],relax(DRINKING,1)),Some(Failure::NotAllowedHere),"nobody under twenty is served");
+        // Out in the field at ten in the morning.
+        world.players[0].body.location=FIELD;world.time=SimTime(MINUTES_PER_DAY-T0_MINUTE_OF_DAY+600);
+        for pastime in [BATH,DRINKING] {assert_eq!(refused(&mut world,P[0],relax(pastime,1)),Some(Failure::NotAllowedHere));}
+        assert_eq!(refused(&mut world,P[0],relax(NAP,1)),Some(Failure::NotAllowedHere),"nobody naps in a field that is still a danger to them");
+        world.players[0].body.level=4;world.players[0].body.fatigue=500;world.players[0].stress=30;
+        act(&mut world,P[0],relax(NAP,1));
+        assert_eq!((world.players[0].stress,world.players[0].body.fatigue),(24,350),"a nap rests as well as eases");
+        world.time=SimTime(2*MINUTES_PER_DAY-T0_MINUTE_OF_DAY+1200);
+        assert_eq!(refused(&mut world,P[0],relax(NAP,1)),Some(Failure::NotAllowedHere),"nor by night");
+        assert!(world.players[0].activity.is_none());
+    }
+
+    #[test]
+    fn what_is_had_at_home_asks_the_home_for_it_and_a_home_saves_the_fee() {
+        let mut world=world(1);
+        let offers=|world:&World|world.observe(P[0]).here.life.leisure.pastimes;
+        for pastime in [EVENING_IN,COOKING] {assert_eq!(refused(&mut world,P[0],relax(pastime,1)),Some(Failure::NotAllowedHere),"{pastime:?} without a home");}
+        world.players[0].home.dwelling=Some(DwellingId(0));world.dwellings[0].tenants.push(P[0]);
+        // The loft has a bath and no kitchen: the town's kitchen is no kitchen of one's own.
+        let comfort=world.home_comfort(P[0]);
+        assert_eq!(offers(&world),[PastimeOffer {pastime:BATH,fee:0,comfort},PastimeOffer {pastime:DRINKING,fee:24,comfort:2},PastimeOffer {pastime:EVENING_IN,fee:0,comfort}]);
+        world.players[0].stress=30;
+        act(&mut world,P[0],relax(BATH,1));
+        assert_eq!((world.players[0].wallet,world.money_sinks),(300,0));
+        world.players[0].body.location=FIELD;
+        assert!(offers(&world).is_empty(),"a home is where it is");
+    }
+
+    #[test]
+    fn a_view_is_found_by_searching_and_then_worth_the_walk() {
+        let mut world=world(2);
+        for player in &mut world.players {player.body.location=FIELD;}
+        assert_eq!(refused(&mut world,P[0],relax(WALK,1)),Some(Failure::NotAllowedHere));
+        world.explore_leisure(P[0],FIELD,EpisodeId(0));world.explore_leisure(P[0],FIELD,EpisodeId(1));world.explore_leisure(P[0],TOWN,EpisodeId(2));
+        assert_eq!(told(&world,ChronicleName::VistaFound),[(vec![P[0]],0)]);
+        let vista=world.content.runtime.fact(FactName::Vista).unwrap();
+        assert_eq!(world.players[0].beliefs.iter().filter(|belief|belief.key.kind==vista).map(|belief|(belief.key.a,belief.value)).collect::<Vec<_>>(),[(u32::from(FIELD.0),1)]);
+        assert_eq!(world.observe(P[0]).here.life.leisure.pastimes,[PastimeOffer {pastime:WALK,fee:0,comfort:0}]);
+        assert!(world.observe(P[1]).here.life.leisure.pastimes.is_empty(),"someone who does not know of it sees nothing there");
+        world.players[0].stress=30;
+        act(&mut world,P[0],relax(WALK,1));
+        assert_eq!(world.players[0].stress,21);
+    }
+
+    #[test]
+    fn someone_warm_at_the_same_thing_in_the_same_place_is_company() {
+        let mut world=world(3);
+        warm(&mut world,P[0],P[1]);
+        for player in &mut world.players {player.stress=60;}
+        for id in [P[1],P[2]] {begin(&mut world,id,relax(DRINKING,2));}
+        act(&mut world,P[0],relax(DRINKING,2));
+        world.complete_episode(P[1]);world.complete_episode(P[2]);
+        // 12 an hour for two hours in a tavern is 25.92; a quarter more in company is 32.4.
+        assert_eq!(stresses(&world),[28,28,35]);
+        let today=world.time.day();
+        assert_eq!(world.players.iter().map(|player|player.leisure.company).collect::<Vec<_>>(),[Some((today,P[1])),Some((today,P[0])),None]);
+    }
+
+    #[test]
+    fn temperament_makes_a_pastime_more_to_whoever_leans_its_way() {
+        let mut world=world(2);
+        let (bath,drinking)=(world.content.pastimes[BATH.index()].clone(),world.content.pastimes[DRINKING.index()].clone());
+        // Three levels toward company, and four toward keeping to oneself.
+        world.players[0].traits.insert(SOCIABILITY,Permille::new(800));world.players[1].traits.insert(SOCIABILITY,Permille::new(100));
+        assert_eq!([P[0],P[1]].map(|id|(world.enjoys(id,&bath),world.enjoys(id,&drinking))),[(1000,1180),(1200,1000)]);
+    }
+
+    #[test]
+    fn a_person_sees_what_can_be_had_where_they_stand_and_who_is_at_it() {
+        let mut world=world(2);
+        let offers=|world:&World|world.observe(P[0]).here.life.leisure;
+        assert_eq!(offers(&world).pastimes,[PastimeOffer {pastime:BATH,fee:15,comfort:2},PastimeOffer {pastime:DRINKING,fee:24,comfort:2}]);
+        assert_eq!((offers(&world).market_day,offers(&world).feast,offers(&world).at_leisure),(false,None,Vec::new()));
+        begin(&mut world,P[1],relax(DRINKING,1));
+        assert_eq!(offers(&world).at_leisure,[AtLeisure {player:P[1],pastime:DRINKING}]);
+        world.time=SimTime(5*MINUTES_PER_DAY);
+        assert!(offers(&world).market_day);
+        world.time=SimTime(20*MINUTES_PER_DAY);
+        assert_eq!(offers(&world).feast,Some(FeastDayId(0)));
+    }
+
+    #[test]
+    fn each_day_draws_its_weather_from_the_floors_shares() {
+        let mut world=world(1);
+        let draws=|world:&mut World|(1..=60u32).map(|day|{world.time=SimTime(day*MINUTES_PER_DAY);world.drawn_weather()}).collect::<Vec<_>>();
+        let drawn=draws(&mut world);
+        assert_eq!(drawn,draws(&mut world),"a day's weather is the day's, whenever it is asked for");
+        let clear=drawn.iter().filter(|weather|**weather==Weather::Clear).count();
+        assert!(drawn.iter().all(|weather|matches!(weather,Weather::Clear|Weather::Rain))&&(24..=48).contains(&clear),"{clear} clear days of 60 at six in ten");
+        let mut other=World::new(&pack(1),battle_pack(),5);
+        assert_ne!(drawn,draws(&mut other),"another world has its own weather");
+        let mut bare=pack(1);bare.floor_lives.clear();
+        let mut world=world_of(&bare);world.weather=Weather::Fog;
+        next_day(&mut world);
+        assert_eq!(world.weather(),Weather::Fog,"a pack that says nothing of its weather keeps the sky it has");
+    }
+
+    #[test]
+    fn a_town_has_its_market_day_each_week_and_the_year_its_feasts() {
+        let mut world=world(1);
+        let market:Vec<u32>=(0..15).filter(|day|{world.time=SimTime(day*MINUTES_PER_DAY);world.is_market_day(TOWN)}).collect();
+        assert_eq!(market,[5,12]);
+        assert!(!world.is_market_day(FIELD));
+        let content=&world.content;
+        assert_eq!([20,21,385].map(|day|content.feast_on(day).map(|feast|feast.id)),[Some(FeastDayId(0)),None,Some(FeastDayId(0))]);
+    }
+
+    #[test]
+    fn a_clear_day_eases_whoever_is_out_in_the_fields_as_it_begins() {
+        for (weather,eased) in [(Weather::Clear,2),(Weather::Rain,0)] {
+            let mut content=pack(2);content.floor_lives[0].weather=vec![(weather,1000)];
+            let mut world=world_of(&content);
+            world.players[0].body.location=FIELD;
+            for player in &mut world.players {player.stress=30;}
+            next_day(&mut world);
+            let fade=fade(&world);
+            assert_eq!((world.weather(),stresses(&world)),(weather,vec![30-fade-eased,30-fade]));
+            assert_eq!(world.observe(P[0]).here.life.weather,weather);
+        }
+    }
+
+    #[test]
+    fn a_feast_day_is_worth_more_in_company_and_is_felt_by_whoever_spent_it_alone() {
+        let mut world=world(3);
+        warm(&mut world,P[0],P[1]);
+        world.time=SimTime(20*MINUTES_PER_DAY-T0_MINUTE_OF_DAY+60);
+        for id in [P[0],P[1]] {world.players[id.index()].stress=60;}
+        begin(&mut world,P[1],relax(DRINKING,2));act(&mut world,P[0],relax(DRINKING,2));world.complete_episode(P[1]);
+        // The 32.4 of an evening in company, and half again for the day: 48.6.
+        assert_eq!(stresses(&world),[12,12,0]);
+        assert!(holds(&world,P[0],GOOD),"easy in themselves and lately pleased, they are in good spirits");
+        next_day(&mut world);
+        assert_eq!(told(&world,ChronicleName::FeastKept),[(vec![P[0],P[1]],0)],"two who kept it together are told of once");
+        assert_eq!(told(&world,ChronicleName::FeastAlone),[(vec![P[2]],0)]);
+        assert_eq!(world.players[2].stress,6);
+        next_day(&mut world);
+        assert_eq!((told(&world,ChronicleName::FeastKept).len(),told(&world,ChronicleName::FeastAlone).len()),(1,1),"the day after a feast is no feast");
+    }
+
+    #[test]
+    fn what_happened_to_someone_is_read_from_the_chronicle_once_and_can_be_undone() {
+        let mut world=world(2);
+        world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
+        world.record(ChronicleName::CommitmentKept,vec![P[1],P[0]],TOWN,None,None,0);
+        next_day(&mut world);
+        assert_eq!(world.players.iter().map(|player|player.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(SCARRED,1)],vec![(OATHKEEPER,1)]]);
+        assert_eq!(told(&world,ChronicleName::LifestyleEarned),[(vec![P[0]],i32::from(SCARRED.0)),(vec![P[1]],i32::from(OATHKEEPER.0))]);
+        assert_eq!(world.stat(P[0],Stat::StressGainFrom(StressCause::NearDeath),1000),500,"a way of life modifies stats as any trait does");
+        // Something that happens as the day turns is read the day after, and never twice.
+        world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
+        next_day(&mut world);next_day(&mut world);
+        assert_eq!(world.players[0].leisure.earning.iter().map(|entry|entry.count).collect::<Vec<_>>(),[2]);
+        world.record(ChronicleName::CommitmentBroken,vec![P[1],P[0]],TOWN,None,None,0);
+        next_day(&mut world);
+        assert!(world.players[1].leisure.lifestyle.is_empty());
+        assert_eq!(told(&world,ChronicleName::LifestyleLost),[(vec![P[1]],i32::from(OATHKEEPER.0))]);
+        world.validate_leisure().unwrap();
+    }
+
+    #[test]
+    fn a_way_of_life_left_alone_slips_and_one_that_was_not_chosen_stays() {
+        let mut world=world(1);
+        act(&mut world,P[0],relax(BATH,1));act(&mut world,P[0],relax(BATH,1));
+        world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
+        for _ in 0..9 {next_day(&mut world);}
+        assert_eq!(world.players[0].leisure.lifestyle,[(BATH_REGULAR,1),(SCARRED,1)]);
+        for _ in 0..3 {next_day(&mut world);}
+        assert_eq!(world.players[0].leisure.lifestyle,[(SCARRED,1)]);
+        assert_eq!(told(&world,ChronicleName::LifestyleLost),[(vec![P[0]],i32::from(BATH_REGULAR.0))]);
+        world.validate_leisure().unwrap();
+    }
+
+    #[test]
+    fn time_spent_at_what_a_pastime_is_through_another_verb_counts_toward_its_way_of_life() {
+        let mut world=world(1);
+        world.count_pastime(P[0],BATH,60);world.count_pastime(P[0],BATH,60);
+        assert_eq!((world.players[0].leisure.lifestyle.clone(),world.players[0].leisure.recent.len(),world.players[0].stress),(vec![(BATH_REGULAR,1)],0,0));
+    }
+
+    #[test]
+    fn an_outing_both_come_to_is_kept_warms_the_tie_and_is_theirs_to_have() {
+        let mut world=world(2);
+        warm(&mut world,P[0],P[1]);
+        let window=Window {start:world.time,end:world.time.plus_minutes(120)};
+        let plan=agreed(&mut world,P[0],P[1],Proposal::Outing {pastime:DRINKING,at:TOWN,window});
+        assert_eq!(world.commitments[plan.index()].phase,CPhase::Closed);
+        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Met));
+        assert_eq!(told(&world,ChronicleName::OutingKept),[(vec![P[0],P[1]],i32::from(DRINKING.0))]);
+        assert_eq!([(0,1),(1,0)].map(|(from,to)|world.players[from].relations.iter().find(|tie|tie.to==P[to]).unwrap().affinity.get()),[430,430]);
+        let until=world.time.plus_minutes(180);
+        assert_eq!(world.players.iter().map(|player|player.leisure.outing).collect::<Vec<_>>(),[Some((DRINKING,P[1],until)),Some((DRINKING,P[0],until))]);
+        assert_eq!(world.observe(P[0]).me.leisure.outing,Some(OutingStatus {pastime:DRINKING,with:P[1],until}));
+        begin(&mut world,P[1],relax(DRINKING,1));act(&mut world,P[0],relax(DRINKING,1));
+        assert_eq!((world.players[0].leisure.outing,world.players[0].leisure.company),(None,Some((world.time.day(),P[1]))));
+    }
+
+    #[test]
+    fn a_plan_to_spend_time_together_is_refused_when_it_is_no_such_thing() {
+        let mut world=world(2);
+        let window=Window {start:world.time,end:world.time.plus_minutes(120)};
+        let outing=|pastime|Proposal::Outing {pastime,at:TOWN,window:window.clone()};
+        for pastime in [NAP,SPARRING,PastimeId(99)] {assert_eq!(world.propose(P[0],P[1],outing(pastime),None),Err(Failure::InvalidParams),"{pastime:?}");}
+        assert_eq!(world.propose(P[0],P[1],Proposal::Spar {at:FIELD,window:window.clone()},None),Err(Failure::NotAllowedHere),"a bout is fought where nothing else will join it");
+        world.time=SimTime(200);
+        assert_eq!(world.propose(P[0],P[1],outing(DRINKING),None),Err(Failure::InvalidParams),"its time has gone");
+        assert!(world.commitments.is_empty()&&world.messages.is_empty());
+    }
+
+    #[test]
+    fn whoever_does_not_come_broke_their_word_and_a_plan_nobody_came_to_lapses() {
+        let window=Window {start:SimTime(60),end:SimTime(120)};
+        let mut world=world(2);
+        let plan=agreed(&mut world,P[0],P[1],Proposal::Outing {pastime:DRINKING,at:TOWN,window:window.clone()});
+        world.players[1].body.location=FIELD;
+        world.run_until(SimTime(120));
+        assert_eq!(world.commitments[plan.index()].obligations.iter().map(|obligation|obligation.status.clone()).collect::<Vec<_>>(),[OStatus::Met,OStatus::Broken(BreakReason::NoShow)]);
+        assert_eq!(told(&world,ChronicleName::OutingBroken),[(vec![P[1],P[0]],i32::from(DRINKING.0))]);
+        assert_eq!(stresses(&world),[15,15],"it weighs on the one who waited and on the one who did not come");
+
+        let mut world=world_of(&pack(2));
+        let plan=agreed(&mut world,P[0],P[1],Proposal::Spar {at:TOWN,window});
+        for player in &mut world.players {player.body.location=FIELD;}
+        world.run_until(SimTime(120));
+        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert_eq!((stresses(&world),told(&world,ChronicleName::OutingBroken).len(),told(&world,ChronicleName::CommitmentBroken).len()),(vec![0,0],0,0));
+    }
+
+    #[test]
+    fn a_promise_the_rules_failed_for_someone_who_came_is_not_theirs_to_answer_for() {
+        let mut world=world(2);
+        for id in [P[0],P[1]] {world.record(ChronicleName::CommitmentKept,vec![id],TOWN,None,None,0);}
+        let plan=agreed(&mut world,P[0],P[1],Proposal::Meet {at:TOWN,window:Window {start:SimTime(60),end:SimTime(120)}});
+        world.players[1].body.location=FIELD;
+        world.run_until(SimTime(120));
+        // Any agreement to meet fails for both when one does not come.
+        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Broken(BreakReason::NoShow)));
+        assert_eq!(stresses(&world),[15,15],"once for the one who waited, once for the one who did not come");
+        next_day(&mut world);
+        assert_eq!(world.players.iter().map(|player|player.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(OATHKEEPER,1)],Vec::new()],"only the one who was elsewhere broke their word");
+    }
+
+    #[test]
+    fn a_bout_is_a_real_fight_to_the_first_clean_blow_and_leaves_no_mark() {
+        let mut world=world(2);
+        warm(&mut world,P[0],P[1]);
+        let before:Vec<_>=world.players.iter().map(|player|(player.body.hp,player.injuries.clone(),player.stress)).collect();
+        let (gear,practice)=(world.items.clone(),world.players.iter().map(|player|player.build.proficiency.clone()).collect::<Vec<_>>());
+        let window=Window {start:world.time,end:world.time.plus_minutes(120)};
+        let plan=agreed(&mut world,P[0],P[1],Proposal::Spar {at:TOWN,window});
+        assert_eq!(world.commitments[plan.index()].phase,CPhase::Closed);
+        let bouts=told(&world,ChronicleName::Spar);
+        assert_eq!(bouts.len(),1);
+        let mut fought=bouts[0].0.clone();fought.sort();
+        assert_eq!(fought,[P[0],P[1]]);
+        assert_eq!(world.players.iter().map(|player|(player.body.hp,player.injuries.clone(),player.stress)).collect::<Vec<_>>(),before,"nothing a bout does to a body or a nerve leaves the ring");
+        assert_eq!(world.items,gear,"nor to a blade");
+        assert_ne!(world.players.iter().map(|player|player.build.proficiency.clone()).collect::<Vec<_>>(),practice,"what it leaves is practice with the weapon in hand");
+        assert_eq!((world.fight_count,world.fights.len()),(1,1));
+        assert_eq!((world.fights[0].count,world.fights[0].players.clone()),(0,vec![P[0],P[1]]));
+        for (who,with) in [(0,1),(1,0)] {
+            let leisure=&world.players[who].leisure;
+            assert_eq!((leisure.recent.iter().map(|had|had.pastime).collect::<Vec<_>>(),leisure.company),(vec![SPARRING],Some((world.time.day(),P[with]))));
+        }
+        world.validate_fights().expect("the bout kept is the bout fought");
+        world.validate_leisure().unwrap();
+    }
+
+    #[test]
+    fn a_snapshot_keeps_what_leisure_has_been() {
+        let (content,battle)=(pack(2),battle_pack());
+        let mut world=world_of(&content);
+        act(&mut world,P[0],relax(BATH,1));act(&mut world,P[0],relax(BATH,1));
+        world.players[1].stress=world.stress_top();world.strain(P[1],StressCause::Betrayed);
+        world.weather=Weather::Rain;
+        let restored=World::restore(&content,battle,&world.snapshot()).unwrap();
+        assert_eq!(restored.hash(),world.hash());
+        assert_eq!((restored.players[0].leisure.clone(),restored.players[1].leisure.clone(),restored.weather()),(world.players[0].leisure.clone(),world.players[1].leisure.clone(),Weather::Rain));
     }
 }

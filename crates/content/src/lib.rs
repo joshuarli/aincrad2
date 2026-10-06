@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 20;
+pub const PACK_FORMAT: u32 = 21;
 
 #[macro_use]
 pub mod stats;
@@ -105,6 +105,11 @@ pub struct Content {
     /// The rules of lodging and of keeping house together.
     pub household: HouseholdDef,
     pub crafting: CraftingDef,
+    /// What nerve and leisure run by; what each pastime is to a person beyond its card,
+    /// ascending by pastime; and how each lifestyle trait is earned, ascending by trait.
+    pub leisure: LeisureDef,
+    pub pastime_tastes: Vec<PastimeTasteDef>,
+    pub lifestyles: Vec<LifestyleDef>,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -206,6 +211,9 @@ impl Content {
             materials_rules: MaterialsDef::default(),
             household: HouseholdDef::default(),
             crafting: CraftingDef::default(),
+            leisure: LeisureDef::default(),
+            pastime_tastes: Vec::new(),
+            lifestyles: Vec::new(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

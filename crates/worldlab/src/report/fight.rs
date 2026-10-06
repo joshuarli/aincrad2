@@ -178,6 +178,8 @@ impl<'a> Ctx<'a> {
     fn fight_enemy(&self,fight:&FightRecord)->String {
         match fight.boss {
             Some(boss)=>proper_name(&self.saved.content.bosses[boss.index()].name),
+            // Two people and nothing met: a bout fought for practice.
+            None if fight.count==0=>"A practice bout".into(),
             None=>format!("{} ×{}",proper_name(&self.saved.content.monsters[fight.monster.index()].name),fight.count),
         }
     }
@@ -185,6 +187,7 @@ impl<'a> Ctx<'a> {
     fn fight_enemy_html(&self,fight:&FightRecord)->String {
         match fight.boss {
             Some(boss)=>self.mention(Ref::Boss(boss)),
+            None if fight.count==0=>"each other, for practice".into(),
             None=>format!("{} ×{}",self.mention(Ref::Monster(fight.monster)),fight.count),
         }
     }

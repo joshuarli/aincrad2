@@ -28,8 +28,9 @@ fn fixture()->Fixture {
     static SHIPPED:OnceLock<Content>=OnceLock::new();
     let mut content=SHIPPED.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap()).clone();
     // These worlds' queues are emptied, and where a pack has rules for eating a person
-    // arrives fed with that condition's end waiting in it, so this one has none.
-    content.population.count=4;content.population.cast=false;content.fare=None;
+    // arrives fed with that condition's end waiting in it, as grief has after a death, so
+    // this one has rules for neither.
+    content.population.count=4;content.population.cast=false;content.fare=None;content.leisure=Default::default();
     let town=content.population.start;
     let other=content.locations.iter().find(|location|location.safe&&location.id!=town).unwrap().id;
     let place=|raw:u16,name:&str,location,rung,rent:Option<u32>,price:Option<u32>,beds,comfort,features:&[DwellingFeature],furnish_slots|DwellingDef {id:DwellingId(raw),name:name.into(),location,rung,rent_weekly:rent,price,beds,comfort,features:features.to_vec(),furnish_slots,describe:String::new(),drawback:String::new()};

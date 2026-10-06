@@ -56,7 +56,7 @@ impl<'a> AgentView<'a> {
     /// The viewer's own value of `stat` over `base`, from the sheet and the conditions they
     /// see on themself. It is what the world would say of them.
     pub fn stat(&self,content:&Content,stat:a2_content::stats::Stat,base:i32)->i32 {
-        crate::conditions::stat_of(content,self.me.sheet.traits(),self.me.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+        crate::conditions::stat_of(content,self.me.sheet.traits().chain(self.me.leisure.lifestyle.iter().map(|held|(held.kind,held.level))),self.me.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
     }
 }
 

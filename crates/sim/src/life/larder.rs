@@ -234,7 +234,7 @@ impl World {
             self.record(ChronicleName::BecameDependent,vec![id],self.players[id.index()].body.location,None,None,i32::from(habit.0));
         }
     }
-    fn holds(&self,id:PlayerId,condition:ConditionId)->bool {self.players[id.index()].conditions.iter().any(|held|held.kind==condition)}
+    pub(in crate::life) fn holds(&self,id:PlayerId,condition:ConditionId)->bool {self.players[id.index()].conditions.iter().any(|held|held.kind==condition)}
     /// Whether someone is too drunk for work that takes skill.
     pub fn too_drunk_to_work(&self,id:PlayerId)->bool {self.content.fare.as_ref().is_some_and(|fare|self.holds(id,fare.drunk))}
 

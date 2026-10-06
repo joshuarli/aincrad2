@@ -12,7 +12,8 @@ use crate::World;
 use crate::state::*;
 
 /// Everything that modifies a person's stats, each with the level it is held at: the
-/// traits of their sheet and the conditions on them. Every reader of a stat goes through
+/// traits they hold (those of their sheet and the lifestyle traits they have earned) and
+/// the conditions on them. Every reader of a stat goes through
 /// this one list, so a new kind of source is added here.
 fn modifier_sources<'a>(content:&'a Content,traits:impl Iterator<Item=(TraitId,u8)>+'a,conditions:impl Iterator<Item=(ConditionId,u8)>+'a)->impl Iterator<Item=(&'a [ModifierDef],u8)>+'a {
     traits.map(|(kind,level)|(content.traits[kind.index()].modifiers.as_slice(),level)).chain(conditions.map(|(kind,grade)|(content.conditions[kind.index()].modifiers.as_slice(),grade)))
@@ -24,7 +25,7 @@ pub(crate) fn stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,c
     a2_content::stats::modified(stat,base,modifier_sources(content,traits,conditions))
 }
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
-    stat_of(content,player.sheet.traits.iter().copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
+    stat_of(content,player.sheet.traits.iter().chain(&player.leisure.lifestyle).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),stat,base)
 }
 /// How many kinds of stack this person can carry: the ordinary load, more or fewer by what they can carry.
 pub(crate) fn stack_kinds(content:&Content,player:&Player)->usize {
@@ -538,6 +539,8 @@ mod tests {
         // meeting what one fears is taking one on, so nobody here is made afraid; and where a
         // pack has rules for eating everyone arrives fed, so this one has none.
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;content.fighting.afraid=None;content.fare=None;
+        // Stress brings on moods of its own, so here nothing does.
+        content.leisure=a2_content::LeisureDef::default();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);

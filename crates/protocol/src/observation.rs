@@ -114,9 +114,40 @@ contract! {
     #[derive(Default)]
     pub struct LocalHousing { pub beds: Vec<BedQuote>, pub dwellings: Vec<DwellingQuote>, pub estate: Vec<EstateQuote> }
 
-    /// What the person's leisure has been.
+    /// A pastime had on a day.
+    pub struct PastimeDone { pub pastime: PastimeId, pub day: u32 }
+
+    /// An outing both came to and have yet to have: the pastime, who with, and until when.
+    pub struct OutingStatus { pub pastime: PastimeId, pub with: PlayerId, pub until: SimTime }
+
+    /// What the person's leisure has been: the lifestyle traits it has earned them,
+    /// ascending by kind; the pastimes of the last few days, oldest first; the minutes of
+    /// leisure taken today; the day a broken nerve keeps them in town until, and the day
+    /// they mourn until, while either lasts; an outing kept and not yet had; and the day
+    /// they last asked someone out or to a bout.
     #[derive(Default)]
-    pub struct LeisureStatus {}
+    pub struct LeisureStatus {
+        pub lifestyle: Vec<SheetTrait>,
+        pub recent: Vec<PastimeDone>,
+        pub minutes_today: u16,
+        pub withdrawn_until: Option<u32>,
+        pub mourning_until: Option<u32>,
+        pub outing: Option<OutingStatus>,
+        pub asked_day: Option<u32>,
+    }
+
+    /// A pastime that can be had here by this person now: what it would cost them and how
+    /// comfortable the place it is had in is.
+    pub struct PastimeOffer { pub pastime: PastimeId, pub fee: u32, pub comfort: u8 }
+
+    /// Someone here who is at a pastime.
+    pub struct AtLeisure { pub player: PlayerId, pub pastime: PastimeId }
+
+    /// What leisure finds at a place: whether its market is on, the feast day being kept,
+    /// the pastimes to be had, ascending, who is at one, and who is plainly keeping to
+    /// themselves because their nerve has broken.
+    #[derive(Default)]
+    pub struct LocalLeisure { pub market_day: bool, pub feast: Option<FeastDayId>, pub pastimes: Vec<PastimeOffer>, pub at_leisure: Vec<AtLeisure>, pub withdrawn: Vec<PlayerId> }
 
     /// A water of the place that the person could fish, and what is left in it of the day's fish.
     pub struct WaterHere { pub water: WaterId, pub stock: u16 }
@@ -127,7 +158,7 @@ contract! {
     pub struct LocalLife { pub weather: Weather, pub waters: Vec<WaterHere>,
         /// What the shops here charge this person for a unit of each stock and pay them
         /// for one, where the place trades in bulk.
-        pub market: Option<StockQuotes>, pub housing: LocalHousing, pub stations: Vec<StationQuote> }
+        pub market: Option<StockQuotes>, pub housing: LocalHousing, pub stations: Vec<StationQuote>, pub leisure: LocalLeisure }
 
     /// A town's prices for bulk by the unit, each in the order of the stocks.
     pub struct StockQuotes { pub buy: [u32; 5], pub sell: [u32; 5] }

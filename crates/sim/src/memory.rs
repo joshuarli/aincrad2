@@ -320,6 +320,7 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
+        leisure, pastime_tastes, lifestyles,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -380,6 +381,9 @@ fn content_backing(content: &Content) -> u64 {
         + fare.as_ref().map_or(0, |fare| vec_backing(&fare.savours))
         + vec_backing(stock_markets)
         + household_def_backing(household)
+        + leisure_def_backing(leisure)
+        + table(pastime_tastes, |taste| vec_backing(&taste.temperament) + vec_backing(&taste.wants))
+        + vec_backing(lifestyles)
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -622,6 +626,17 @@ fn errand_def_backing(value: &a2_content::ErrandDef) -> u64 {
         id: _, name, title, giver: _, summary, needs, reward_book: _, reward_ingredient: _, reward_key: _, reward_col: _,
     } = value;
     string_backing(name) + string_backing(title) + string_backing(summary) + vec_backing(needs)
+}
+
+fn leisure_def_backing(value: &a2_content::LeisureDef) -> u64 {
+    let a2_content::LeisureDef {
+        strain, daily, grief: _, homesick: _, good_spirits: _, worn_down: _, broken: _, unfed, unrested,
+        stale_per_repeat: _, fresh_days: _, stale_floor: _, company_from: _, company_bonus: _, comfort_step: _, town_comfort: _, feast_bonus: _, practice_per_hour: _,
+        daylight: _, clear_eases: _, rain_indoors: _, fog_danger: _, lifestyle_fade_days: _,
+        relax_from: _, urge_per_stress: _, evening_from: _, evening_urge: _, session_hours: _, daily_minutes: _, travel_from: _, walk_minutes: _,
+        outing_notice_minutes: _, outing_window_minutes: _, spar_below: _, returns_days: _,
+    } = value;
+    vec_backing(strain) + vec_backing(daily) + vec_backing(unfed) + vec_backing(unrested)
 }
 
 fn pastime_def_backing(value: &a2_content::PastimeDef) -> u64 {
@@ -1148,7 +1163,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2536,120,112,36,0,2,6,4),"a person is 2,536 B, 268 B of it daily life, 56 B of that the tally of what they have made; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2680,120,112,36,144,2,6,4),"a person is 2,680 B, 412 B of it daily life, 56 B of that the tally of what they have made; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]
