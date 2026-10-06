@@ -932,12 +932,16 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
             left = true;
             // The departure resolves on this tick: advance once more and read what it caused.
             let next = battle.advance();
-            let reacted: Vec<u16> = battle.log().events[before..].iter().filter_map(|event| match event.kind { EventKind::Reacted { actor, against, .. } if against.0 == 0 => Some(actor.0), _ => None }).collect();
+            // Completion transfers the recorder into the outcome; the live battle's
+            // log is empty after a fatal reaction finishes this departure.
+            let events=match &next {Step::Done(outcome)=>&outcome.log.events,_=>&battle.log().events};
+            let caused=&events[before..];
+            let reacted: Vec<u16> = caused.iter().filter_map(|event| match event.kind { EventKind::Reacted { actor, against, .. } if against.0 == 0 => Some(actor.0), _ => None }).collect();
             if careful { assert!(reacted.is_empty(), "seed {seed}: a careful withdrawal gave {reacted:?} an opening"); }
             else {
                 // A blow that drops the runner ends the departure: later watchers never get their turn.
-                let felled = battle.log().events[before..].iter().any(|event| matches!(event.kind, EventKind::Downed { actor, .. } | EventKind::Died { actor, .. } if actor.0 == 0))
-                    || battle.log().events[before..].iter().any(|event| matches!(event.kind, EventKind::StatusApplied { actor, status, .. } if actor.0 == 0 && lab.pack.statuses[status.index()].helpless));
+                let felled = caused.iter().any(|event| matches!(event.kind, EventKind::Downed { actor, .. } | EventKind::Died { actor, .. } if actor.0 == 0))
+                    || caused.iter().any(|event| matches!(event.kind, EventKind::StatusApplied { actor, status, .. } if actor.0 == 0 && lab.pack.statuses[status.index()].helpless));
                 if felled { assert!(!reacted.is_empty() && reacted.iter().all(|who| ready.contains(who)), "seed {seed}"); }
                 else { assert_eq!(reacted, ready, "seed {seed}: everyone able to react must, and nobody else may"); }
                 if ready.is_empty() { ineligible_cases += 1; } else { eligible_cases += 1; }
