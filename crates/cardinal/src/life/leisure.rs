@@ -19,7 +19,7 @@ const LEISURE:&[Field]=&[many("strain",TW),many("daily",T).with(&[("cause",Is::T
     props("freshness",&[("per-repeat",WHOLE,true),("days",WHOLE,true),("floor",WHOLE,true)]),props("company",&[("from",WHOLE,true),("bonus",WHOLE,true)]),
     props("comfort",&[("step",WHOLE,true),("town",WHOLE,true)]),opt("feast-bonus",W),opt("practice-per-hour",W),props("daylight",&[("from",WHOLE,true),("to",WHOLE,true)]),
     props("weather",&[("clear-eases",WHOLE,true),("rain-indoors",WHOLE,true),("fog-danger",WHOLE,true)]),opt("lifestyle-fade-days",W),
-    props("seek",&[("relax-from",WHOLE,true),("urge-per-stress",WHOLE,true),("evening-from",WHOLE,true),("evening-urge",WHOLE,true),("hours",WHOLE,true),("daily-minutes",WHOLE,true),("travel-from",WHOLE,true)]),
+    props("seek",&[("relax-from",WHOLE,true),("urge-per-stress",WHOLE,true),("evening-from",WHOLE,true),("evening-urge",WHOLE,true),("hours",WHOLE,true),("daily-minutes",WHOLE,true),("travel-from",WHOLE,true),("walk-minutes",WHOLE,true)]),
     props("outing",&[("notice-minutes",WHOLE,true),("window-minutes",WHOLE,true)]),opt("spar-below",W),opt("returns-days",W)];
 const PASTIME_TASTE:&[Field]=&[many("liked-by-temperament",T).with(&[("end",Is::Text,true),("amount",WHOLE,true)]),many("wants",T),opt("outdoors",F),opt("rests",F),opt("feast",F),opt("min-age",W)];
 const LIFESTYLE:&[Field]=&[opt("pastime",T),opt("event",T),req("counts",T),req("first",W),req("each",W),opt("fades",F),opt("lost-by",T)];
@@ -48,7 +48,7 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
                 feast_bonus:d.opt_whole("feast-bonus")?.unwrap_or(0),practice_per_hour:d.opt_whole("practice-per-hour")?.unwrap_or(0),daylight:(own("daylight","from")?,own("daylight","to")?),
                 clear_eases:own("weather","clear-eases")?,rain_indoors:own("weather","rain-indoors")?,fog_danger:own("weather","fog-danger")?,lifestyle_fade_days:d.opt_whole("lifestyle-fade-days")?.unwrap_or(0),
                 relax_from:own("seek","relax-from")?,urge_per_stress:own("seek","urge-per-stress")?,evening_from:own("seek","evening-from")?,evening_urge:own("seek","evening-urge")?,
-                session_hours:d.one("seek").map_or(Ok(0),|node|d.need(node,"hours"))?,daily_minutes:own("seek","daily-minutes")?,travel_from:own("seek","travel-from")?,
+                session_hours:d.one("seek").map_or(Ok(0),|node|d.need(node,"hours"))?,daily_minutes:own("seek","daily-minutes")?,travel_from:own("seek","travel-from")?,walk_minutes:own("seek","walk-minutes")?,
                 outing_notice_minutes:own("outing","notice-minutes")?,outing_window_minutes:own("outing","window-minutes")?,spar_below:d.opt_whole("spar-below")?.unwrap_or(0),returns_days:d.opt_whole("returns-days")?.unwrap_or(0)};
         }
         "pastime-taste"=>{

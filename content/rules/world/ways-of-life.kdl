@@ -33,18 +33,18 @@ trait "oathkeeper" {
     levels "Oathkeeper"
     modifier stat="warmth-gain" kind="scale" amount=10 per-level=#true
     modifier stat="persuasion" kind="flat" amount=1 per-level=#false
-    earned-by "Twenty promises kept earn the first level, and every twenty more the next. One broken undoes all of it."
+    earned-by "Twenty promises kept earn the first level, and every twenty more the next. One broken by their own doing undoes all of it."
 }
 
 trait "oathbreaker" {
     family "lifestyle"
     title "Oathbreaker"
-    describe "Has broken their word more than once, and it has been noticed."
+    describe "Has made a practice of not being where they said they would be, and it has been noticed."
     weight 0
     levels "Oathbreaker"
     modifier stat="warmth-gain" kind="scale" amount=-10 per-level=#true
     modifier stat="persuasion" kind="flat" amount=-1 per-level=#false
-    earned-by "Two promises broken earn the first level, and every two more the next."
+    earned-by "Six promises broken by their own doing earn the first level, and every six more the next."
 }
 
 lifestyle "scarred" {
@@ -69,11 +69,14 @@ lifestyle "oathkeeper" {
     lost-by "commitment-broken"
 }
 
+// A promise is broken by someone's own doing when they were not where they said they
+// would be, or could not give what they owed. People here miss a meeting or two in a
+// month as a matter of course; the name is for whoever makes a practice of it.
 lifestyle "oathbreaker" {
     event "commitment-broken"
     counts "times"
-    first 2
-    each 2
+    first 6
+    each 6
 }
 
 // What a person chose to do, often enough to be known for it. Each is counted as its

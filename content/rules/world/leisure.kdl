@@ -66,10 +66,15 @@ leisure "rules" {
 
     // Choosing. Leisure is sought from `relax-from` stress and matters `urge-per-stress`
     // for each point of it; once the day's work is done (from `evening-from`, a minute of
-    // the day) it matters `evening-urge` more. It is had `hours` at a time and for no more
-    // than `daily-minutes` a day unless nerve is shaken. From `travel-from` stress a
-    // person with nothing to hand walks to a town for it.
-    seek relax-from=40 urge-per-stress=20 evening-from=1080 evening-urge=600 hours=2 daily-minutes=180 travel-from=80
+    // the day) it matters `evening-urge` more. What it comes to is weighed against what
+    // the person meant to do, on the scale plans are weighed on: most plans come to
+    // between 1,500 and 4,500, so an ordinary evening is given to it unless something
+    // matters a good deal, and a shaken nerve (60) comes before nearly anything. It is
+    // had `hours` at a time and for no more than `daily-minutes` a day unless nerve is
+    // shaken. From `travel-from` stress a person with nothing to hand walks to a town
+    // for it. A view someone knows of, in country that is no danger to them, is walked
+    // to from up to `walk-minutes` away when it would be worth more than what is to hand.
+    seek relax-from=40 urge-per-stress=60 evening-from=1080 evening-urge=3000 hours=2 daily-minutes=120 travel-from=80 walk-minutes=40
     // An outing is proposed to begin this long from now and waits this long for both to come.
     outing notice-minutes=30 window-minutes=180
     // A bout is proposed only by someone under this much stress.

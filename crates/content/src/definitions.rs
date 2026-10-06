@@ -412,7 +412,8 @@ definition!(
     /// for each point of it, or with `evening_urge` once the day's work is done (from
     /// `evening_from`, a minute of the day), `session_hours` at a time and no more than
     /// `daily_minutes` a day unless nerve is shaken; from `travel_from` stress a person
-    /// will walk to a town for it. An outing is proposed to begin `outing_notice_minutes`
+    /// will walk to a town for it, and anyone will walk `walk_minutes` to a view they know
+    /// of when it would be worth more than what is to hand. An outing is proposed to begin `outing_notice_minutes`
     /// on and waits `outing_window_minutes`; a spar is proposed below `spar_below` stress.
     ///
     /// Telling: a pastime had on `returns_days` days or more is one the person returns to.
@@ -421,7 +422,7 @@ definition!(
     good_spirits:Option<NerveStateDef>, worn_down:Option<NerveStateDef>, broken:Option<NerveStateDef>, unfed:Vec<ConditionId>, unrested:Vec<ConditionId>,
     stale_per_repeat:u16, fresh_days:u8, stale_floor:u16, company_from:i16, company_bonus:u16, comfort_step:u16, town_comfort:u8, feast_bonus:u16, practice_per_hour:u16,
     daylight:(u16,u16), clear_eases:u16, rain_indoors:u16, fog_danger:u16, lifestyle_fade_days:u16,
-    relax_from:u16, urge_per_stress:u16, evening_from:u16, evening_urge:u16, session_hours:u8, daily_minutes:u16, travel_from:u16,
+    relax_from:u16, urge_per_stress:u16, evening_from:u16, evening_urge:u16, session_hours:u8, daily_minutes:u16, travel_from:u16, walk_minutes:u16,
     outing_notice_minutes:u16, outing_window_minutes:u16, spar_below:u16, returns_days:u8 });
 impl LeisureDef {
     /// What `cause` puts on someone before their own stats scale it; nothing for a cause the pack does not weigh.

@@ -62,9 +62,21 @@ impl Leisure {
     }
     /// The level a lifestyle trait is held at, 0 for one not held.
     pub fn level(&self,kind:TraitId)->u8 {self.lifestyle.binary_search_by_key(&kind,|held|held.0).map_or(0,|at|self.lifestyle[at].1)}
-    /// The days a pastime was had on, as far as any rule counted them.
-    pub fn days_at(&self,content:&Content,pastime:PastimeId)->u8 {
-        self.earning.iter().filter(|entry|content.lifestyles[usize::from(entry.rule)].source==LifestyleSource::Pastime(pastime)).map(|entry|entry.days).max().unwrap_or(0)
+    /// The pastimes this person returns to, ascending, with the days each was had on and
+    /// the last of them. Days are known as far as a way of life counts them, which in a
+    /// pack where every pastime has its regular is all of them.
+    pub fn returns_to(&self,content:&Content)->Vec<(PastimeId,u8,u32)> {
+        let from=content.leisure.returns_days;
+        let mut had:Vec<(PastimeId,u8,u32)>=self.earning.iter().filter_map(|entry|match content.lifestyles[usize::from(entry.rule)].source {
+            LifestyleSource::Pastime(pastime) if from>0&&entry.days>=from=>Some((pastime,entry.days,entry.last_day)),
+            _=>None,
+        }).collect();
+        had.sort_by_key(|&(pastime,days,last)|(pastime,std::cmp::Reverse(days),last));had.dedup_by_key(|entry|entry.0);
+        had
+    }
+    /// The one of them had on most days; between equals, the first in the pack.
+    pub fn favourite(&self,content:&Content)->Option<(PastimeId,u8,u32)> {
+        self.returns_to(content).into_iter().max_by_key(|&(pastime,days,_)|(days,std::cmp::Reverse(pastime)))
     }
 }
 /// The weather a world begins under, until a day draws its own.
@@ -230,11 +242,19 @@ impl World {
             known.level.saturating_sub(habit.fade_per_day)>=habit.dependence_at&&dry>=2&&dry<u32::from(habit.dry_days_to_clear)
         })
     }
-    /// Someone's word was broken: it weighs on whoever broke it and on whoever it was given
-    /// to, and a plan to spend time together that came to nothing is told as that.
+    /// Whether a promise to be somewhere found this person there when its time ran out.
+    /// When one of two does not come, the agreement fails for both; only the one who was
+    /// elsewhere broke their word.
+    fn came(&self,commitment:CommitmentId,who:PlayerId)->bool {self.commitments[commitment.index()].location==Some(self.players[who.index()].body.location)}
+    /// Someone's word was broken: it weighs on whoever broke it and on whoever kept
+    /// theirs, and a plan to spend time together that came to nothing is told as that.
+    /// Nothing weighs on someone who came and was failed along with the one who did not,
+    /// nor on someone who was let down by a person they did not wait for.
     pub(crate) fn word_broken(&mut self,commitment:CommitmentId,by:PlayerId,others:&[PlayerId],reason:&BreakReason) {
+        let absent=*reason==BreakReason::NoShow;
+        if absent&&self.came(commitment,by) {return;}
         self.strain(by,if *reason==BreakReason::InsufficientCol {StressCause::Debt} else {StressCause::Betrayed});
-        for &other in others {self.strain(other,StressCause::Betrayed);}
+        for &other in others {if !absent||self.came(commitment,other) {self.strain(other,StressCause::Betrayed);}}
         let (pastime,location)=match &self.commitments[commitment.index()] {
             Commitment {proposal:Proposal::Outing {pastime,at,..},..}=>(i32::from(pastime.0),*at),
             Commitment {proposal:Proposal::Spar {at,..},..}=>match self.content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {Some(bout)=>(i32::from(bout.id.0),*at),None=>return},
@@ -507,7 +527,12 @@ impl World {
         let (now,since)=(self.time,SimTime(self.time.0.saturating_sub(a2_base::time::MINUTES_PER_DAY)));
         // An event of this very minute is read tomorrow, so that each is read once whichever side of the day's turn it fell.
         let from=self.chronicle.partition_point(|event|event.time<since);
-        let happened:Vec<(ChronicleKindId,PlayerId)>=self.chronicle[from..].iter().filter(|event|event.time<now).filter_map(|event|event.actors.first().map(|actor|(event.kind,*actor))).collect();
+        // A promise the rules failed for someone who had come to keep it is not theirs to answer for.
+        let blameless=|event:&crate::state::ChronicleEvent,actor:PlayerId|event.commitment.is_some_and(|id|{
+            let commitment=&self.commitments[id.index()];
+            commitment.location==Some(event.location)&&commitment.obligations.iter().filter(|obligation|obligation.who==actor).all(|obligation|obligation.status==OStatus::Broken(BreakReason::NoShow))
+        });
+        let happened:Vec<(ChronicleKindId,PlayerId)>=self.chronicle[from..].iter().filter(|event|event.time<now).filter_map(|event|event.actors.first().map(|actor|(event,*actor))).filter(|(event,actor)|!blameless(event,*actor)).map(|(event,actor)|(event.kind,actor)).collect();
         for (kind,actor) in happened {
             if !self.players[actor.index()].is_alive() {continue;}
             for (rule,def) in content.lifestyles.iter().enumerate() {
@@ -732,7 +757,7 @@ mod tests {
             good_spirits:state(GOOD,20,0),worn_down:state(WORN,80,0),broken:state(BROKEN,100,2),unfed:Vec::new(),unrested:vec![ROUGH],
             stale_per_repeat:150,fresh_days:3,stale_floor:400,company_from:300,company_bonus:250,comfort_step:40,town_comfort:2,feast_bonus:500,practice_per_hour:10,
             daylight:(360,1080),clear_eases:2,rain_indoors:300,fog_danger:500,lifestyle_fade_days:10,
-            relax_from:40,urge_per_stress:20,evening_from:1080,evening_urge:600,session_hours:2,daily_minutes:180,travel_from:80,outing_notice_minutes:30,outing_window_minutes:180,spar_below:40,returns_days:3};
+            relax_from:40,urge_per_stress:20,evening_from:1080,evening_urge:600,session_hours:2,daily_minutes:180,travel_from:80,walk_minutes:40,outing_notice_minutes:30,outing_window_minutes:180,spar_below:40,returns_days:3};
         c
     }
     /// A world of the pack with everyone in the town and nothing scheduled.
@@ -1143,6 +1168,20 @@ mod tests {
         world.run_until(SimTime(120));
         assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
         assert_eq!((stresses(&world),told(&world,ChronicleName::OutingBroken).len(),told(&world,ChronicleName::CommitmentBroken).len()),(vec![0,0],0,0));
+    }
+
+    #[test]
+    fn a_promise_the_rules_failed_for_someone_who_came_is_not_theirs_to_answer_for() {
+        let mut world=world(2);
+        for id in [P[0],P[1]] {world.record(ChronicleName::CommitmentKept,vec![id],TOWN,None,None,0);}
+        let plan=agreed(&mut world,P[0],P[1],Proposal::Meet {at:TOWN,window:Window {start:SimTime(60),end:SimTime(120)}});
+        world.players[1].body.location=FIELD;
+        world.run_until(SimTime(120));
+        // Any agreement to meet fails for both when one does not come.
+        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Broken(BreakReason::NoShow)));
+        assert_eq!(stresses(&world),[15,15],"once for the one who waited, once for the one who did not come");
+        next_day(&mut world);
+        assert_eq!(world.players.iter().map(|player|player.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(OATHKEEPER,1)],Vec::new()],"only the one who was elsewhere broke their word");
     }
 
     #[test]

@@ -209,6 +209,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         let known=misinformation.injured_episodes.checked_sub(misinformation.unknown_episodes).expect("unknown injuries are a subset of injured episodes");
         values.insert("misinformation_recorded_context_coverage_permille".into(),mul_div(i64::from(known),1000,i64::from(misinformation.injured_episodes)));
     }
+    leisure(world,content,values);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
         "agent_days_above_seventy_percent_persistence_permille","method_5gram_diversity_permille",
@@ -221,6 +222,58 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if !values.contains_key(&name){metrics.unavailable.push(name);}
     }
     metrics
+}
+
+/// Nerve and leisure. Who has a pastime they return to, among the living; how much of
+/// their days people with one began shaken, against people without; which pastime each
+/// person favours and how many different sets of pastimes are returned to; who holds a
+/// way of life; and in how many life stories one is told.
+fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+    if content.pastimes.is_empty() {return;}
+    for pastime in &content.pastimes {values.insert(format!("leisure.favourite.{}",pastime.name),0);values.insert(format!("leisure.returned_to.{}",pastime.name),0);}
+    for rule in &content.lifestyles {values.insert(format!("leisure.lifestyle.{}",content.traits[rule.earns.index()].name),0);}
+    let (mut living,mut returning,mut holders)=(0i64,0i64,0i64);
+    // Days begun and days begun shaken, for those with a pastime they return to and those without.
+    let mut days=[(0i64,0i64);2];
+    let mut routines=BTreeSet::new();
+    for player in &world.players {
+        let returns=player.leisure.returns_to(content);
+        let group=&mut days[usize::from(returns.is_empty())];
+        group.0+=i64::from(player.leisure.days);group.1+=i64::from(player.leisure.shaken_days);
+        for (kind,_) in &player.leisure.lifestyle {*values.entry(format!("leisure.lifestyle.{}",content.traits[kind.index()].name)).or_default()+=1;}
+        if !player.is_alive() {continue;}
+        living+=1;returning+=i64::from(!returns.is_empty());holders+=i64::from(!player.leisure.lifestyle.is_empty());
+        for (pastime,..) in &returns {*values.entry(format!("leisure.returned_to.{}",content.pastimes[pastime.index()].name)).or_default()+=1;}
+        if let Some((favourite,..))=player.leisure.favourite(content) {*values.entry(format!("leisure.favourite.{}",content.pastimes[favourite.index()].name)).or_default()+=1;}
+        if !returns.is_empty() {routines.insert(returns.iter().map(|entry|entry.0).collect::<Vec<_>>());}
+    }
+    values.insert("leisure.returning".into(),returning);
+    values.insert("leisure.distinct_routines".into(),routines.len() as i64);
+    if living>0 {
+        values.insert("leisure.returning_share_permille".into(),mul_div(returning,1000,living));
+        values.insert("leisure.lifestyle_holders_share_permille".into(),mul_div(holders,1000,living));
+    }
+    if returning>0 {
+        let most=content.pastimes.iter().map(|pastime|values[&format!("leisure.favourite.{}",pastime.name)]).max().unwrap_or(0);
+        values.insert("leisure.top_favourite_share_permille".into(),mul_div(most,1000,returning));
+    }
+    for (name,(begun,shaken)) in [("with_pastime",days[0]),("without_pastime",days[1])] {
+        values.insert(format!("leisure.days_begun.{name}"),begun);
+        if begun>0 {values.insert(format!("leisure.shaken_days_share_permille.{name}"),mul_div(shaken,1000,begun));}
+    }
+    let stress:Vec<u32>=world.players.iter().filter(|player|player.is_alive()).map(|player|u32::from(player.stress)).collect();
+    if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
+    // A life story tells of a way of life when one of its lines rests on its being earned.
+    let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
+    let lives=crate::biography::BiographyIndex::new(world,content,&crate::history::significance_scores(world,content));
+    let (mut told,mut told_of)=(0i64,0i64);
+    for player in &world.players {
+        let lines=lives.lines(player.id);
+        if lines.is_empty() {continue;}
+        told+=1;
+        told_of+=i64::from(lines.iter().flat_map(|line|&line.evidence).any(|event|Some(world.chronicle[event.index()].kind)==earned));
+    }
+    if told>0 {values.insert("leisure.biographies_with_lifestyle_permille".into(),mul_div(told_of,1000,told));}
 }
 
 #[cfg(test)]

@@ -65,7 +65,7 @@ impl BiographyIndex {
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 enum Emphasis {Recognition,Consequence,CausalConsequence,Death}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
-enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Recognition,Ending}
+enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Recognition,Ending,Nerve,Living,Company}
 struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
@@ -204,12 +204,52 @@ impl Context<'_> {
                 if (at,death)>=(event.time,event.id){return None;}
                 let mut line=self.point(event,"biography-inheritance",&[("{other}",self.player(other))]);line.evidence.push(death);Some((line,Emphasis::Recognition,Theme::Equipment))
             }
-            _=>None,
+            _=>self.leisure_turn(event,player,kind,primary),
         }
+    }
+    /// The turns of a life that nerve and leisure tell: a nerve broken and mended, a
+    /// mourning, a way of life come by or lost, and time spent with someone or without.
+    fn leisure_turn(&self,event:&ChronicleEvent,player:PlayerId,kind:&str,primary:PlayerId)->Option<(BiographyLine,Emphasis,Theme)> {
+        let personal=primary==player;
+        let second=event.actors.get(1).copied();
+        // Of two who did a thing together, the other one.
+        let other=||if personal {second} else {Some(primary).filter(|_|second==Some(player))};
+        let named=|table:Option<&str>|->Option<Told> {Some(table?.to_lowercase().into())};
+        let at=usize::try_from(event.value).ok();
+        let pastime=||named(at.and_then(|at|self.content.pastimes.get(at)).map(|def|def.title.as_str()));
+        let feast=||->Option<Told> {Some(at.and_then(|at|self.content.feast_days.get(at))?.title.as_str().into())};
+        Some(match kind {
+            "nerve-broken" if personal=>(self.point(event,"biography-nerve-broken",&[]),Emphasis::Consequence,Theme::Nerve),
+            "nerve-mended" if personal=>(self.point(event,"biography-nerve-mended",&[]),Emphasis::Recognition,Theme::Nerve),
+            "grief" if personal=>(self.point(event,"biography-grief",&[("{other}",self.player(second?))]),Emphasis::Consequence,Theme::Nerve),
+            "lifestyle-earned"|"lifestyle-lost" if personal=>{
+                let held=self.content.traits.get(at?)?;
+                let template=if kind=="lifestyle-earned" {"biography-lifestyle-earned"} else {"biography-lifestyle-lost"};
+                (self.point(event,template,&[("{trait}",Told::naming(&held.title.to_lowercase(),Entity::Trait(held.id)))]),Emphasis::Recognition,Theme::Living)
+            }
+            "outing-kept"=>(self.point(event,"biography-outing-kept",&[("{other}",self.player(other()?)),("{pastime}",pastime()?)]),Emphasis::Recognition,Theme::Company),
+            "spar"=>(self.point(event,"biography-spar",&[("{other}",self.player(other()?))]),Emphasis::Recognition,Theme::Company),
+            // Whoever did not come is recorded before whoever waited.
+            "outing-broken" if personal=>(self.point(event,"biography-outing-broken",&[("{other}",self.player(second?))]),Emphasis::Consequence,Theme::Company),
+            "outing-broken" if second==Some(player)=>(self.point(event,"biography-stood-up",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Company),
+            "feast-kept"=>(self.point(event,"biography-feast-kept",&[("{other}",self.player(other()?)),("{feast}",feast()?)]),Emphasis::Recognition,Theme::Company),
+            "feast-alone" if personal=>(self.point(event,"biography-feast-alone",&[("{feast}",feast()?)]),Emphasis::Consequence,Theme::Company),
+            "vista-found" if personal=>(self.point(event,"biography-vista-found",&[]),Emphasis::Recognition,Theme::Discovery),
+            _=>return None,
+        })
+    }
+    /// The pastime someone went back to on most days, where there is one: told of the day
+    /// they last had it, and resting on no one event.
+    fn favourite(&self,player:PlayerId)->Option<Candidate> {
+        let (pastime,_,last_day)=self.world.players[player.index()].leisure.favourite(self.content)?;
+        let when=SimTime((last_day*a2_base::time::MINUTES_PER_DAY).saturating_sub(a2_base::time::T0_MINUTE_OF_DAY));
+        let told=self.template("biography-pastime",&[("{pastime}",self.content.pastimes[pastime.index()].title.to_lowercase().into())]);
+        Some(Candidate {line:BiographyLine::new(when,when,told,Vec::new()),emphasis:Emphasis::Recognition,theme:Theme::Living,score:0,mandatory:false})
     }
     fn life(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)],detections:&[Detection])->Vec<BiographyLine> {
         if events.is_empty(){return Vec::new();}
         let mut candidates=Vec::new();
+        candidates.extend(self.favourite(player));
         for (event,score) in events {
             if let Some((line,emphasis,theme))=self.turn(event,player) {candidates.push(Candidate {line,emphasis,theme,score:*score,mandatory:self.kind(event)=="death"&&event.actors.first()==Some(&player)});}
         }
