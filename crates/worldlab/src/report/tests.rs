@@ -166,7 +166,8 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     let full=sheet.split("data-tier-panel=\"full\"").nth(1).unwrap();
     assert!(full.matches("<details class=\"hit\"").count()>=2,"blows expand in place");
     assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every expandable blow carries its own calculation and nothing else does");
-    assert!(unlinked(full).contains("<section class=\"round\"><h4>Exchange 1</h4>"));
+    assert!(unlinked(full).contains("<ol class=\"steps\">"));
+    assert!(!unlinked(full).contains("<h4>Exchange "),"the tick-spaced log is one continuous timeline");
     assert!(!sheet.contains("recorded event #"));
     // The report's script switches tiers inside a sheet shown in a dialog.
     assert!(include_str!("app.js").contains("[data-battle-sheet] [data-tier]"));
@@ -840,7 +841,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     assert!(!full.contains("class=\"tag"),"no step carries a tag after its sentence");
     let reworded=outcome.log.events.iter().filter_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>Some(status),_=>None}).any(|status|{
         let (key,name)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),ctx.term_label(Term::Rule(Rule::Status(status))));
-        full.split(&format!("<a data-term=\"{key}\" href=\"#{key}\">")).skip(1).any(|rest|rest.split("</a>").next().unwrap()!=name)
+        full.split(&format!("<a data-term=\"{key}\" href=\"#{key}\"")).skip(1).any(|rest|rest.split_once('>').unwrap().1.split("</a>").next().unwrap()!=name)
     });
     assert!(reworded,"a status told in other words is linked from the words that tell it");
     // A wound a blow left.
@@ -944,9 +945,10 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
     for term in &terms {
         let link=ctx.mention(*term);let key=Ref::Term(*term).key();
         assert!(key.contains('-'),"{key}: a term's key cannot be an entity's");
-        // A technique's link also says where it stands; no other term's link says anything but its key.
+        // Techniques carry their standing; statuses carry their authored name for visual treatment.
         let standing=match term {Term::Rule(a2_analysis::told::Rule::Ability(ability))=>format!(" data-standing=\"{}\"",saved.text.standing(&saved.battle,*ability).name()),_=>String::new()};
-        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
+        let status=match term {Term::Rule(a2_analysis::told::Rule::Status(status))=>format!(" data-status=\"{}\"",saved.battle.statuses[status.index()].name),_=>String::new()};
+        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}{status}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
     }
     let library=ctx.library();
     for key in &keys {

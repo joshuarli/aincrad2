@@ -646,7 +646,8 @@ eight fields: water, table, bench, keys and chests, books, home, counter, nerve.
   and was at a boss's fall is told where one that sat in its maker's pack is not.
 
 A tab shows the best three of each field, no more than two of one kind, each a dated
-line of the chronicle with a chip. The chip opens a sheet: the line with its links,
+line of the chronicle with a chip: a sword for a fight, a star for a notable work.
+The chip opens a sheet: the line with its links,
 who, where, when and how rare (`the first of 3 in this world`), then the rule the
 thing came by and the figures in it from the packs and from what the world kept (a
 catch line's share of its water's table and the proficiency it asks, a fight for a
@@ -917,8 +918,10 @@ Below the summary: who went in, each with the strength they entered at as a word
 of the health scale and any status they entered in because of a condition
 ("enters hungry from Hungry"); expanding one gives the shares of strength below
 which they drink and leave, the draughts brought and old wounds. Then comes the
-fight as the battle narrator tells it from the record resolved again: a headline, a summary, and the blow-by-blow in exchanges,
-switched in place. A blow that wounded opens onto its own calculation (margin,
+fight as the battle narrator tells it from the record resolved again: a headline, a summary, and one continuous blow-by-blow,
+switched in place. Steps sit farther apart as their tick gap grows, at four pixels
+per tick up to a 32-pixel cap; steps from the same tick stay together. A faint rail
+follows each step through the telling. A blow that wounded opens onto its own calculation (margin,
 guard, armor, wound) taken from the engine's trace, never recomputed. The blow by
 blow also says what each blow did, in the sheet only; the narrator's words are
 never changed. A sentence telling one landed blow that ends on whatever was struck
@@ -946,8 +949,10 @@ rules, such as natural weapons, opens its codex entry. Only the name is the link
 ("the", ordinals, possessives and pronouns stay plain). Authored prose often tells
 a thing without naming it ("the venom took hold"), so each step also carries small
 tags for the techniques, statuses and wounds its events account for that its words
-do not name. Rendering a telling with no resolver gives exactly the text it always
-gave. Life stories link the players and places they name, and lines taken from a
+do not name. Status mentions carry their authored status name for a restrained battle-sheet
+effect: Flowing breathes with a cyan glow. Rendering a telling with no resolver gives
+exactly the text it always gave. Life stories link the players
+and places they name, and lines taken from a
 fight link what the fight's telling does. Titles are attributes and cannot hold
 links; a term's tooltip is read from its sheet and so has them. Repeated evidence
 for one fight produces one chip per biography line and per chapter. Routine fights

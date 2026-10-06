@@ -213,7 +213,14 @@ impl<'a> Ctx<'a> {
             // A term is mentioned far more often than anything else, so its link carries the
             // key and little more: the key's first word is what the stylesheet tints it by.
             // A technique also says where it stands, so that a skill does not read like a plain cut.
-            Ref::Term(term)=>format!("<a data-term=\"{key}\" href=\"#{key}\"{}{}>{label}</a>",self.standing_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
+            Ref::Term(term)=>format!("<a data-term=\"{key}\" href=\"#{key}\"{}{}{}>{label}</a>",self.standing_attr(term),self.status_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
+        }
+    }
+    /// A status keeps its authored name as a presentation hook; its numeric key changes with pack order.
+    fn status_attr(&self,term:Term)->String {
+        match term {
+            Term::Rule(Rule::Status(status))=>format!(" data-status=\"{}\"",escape(&self.saved.battle.statuses[status.index()].name)),
+            _=>String::new(),
         }
     }
     /// The attribute a technique is marked by wherever it is named or explained: where it
