@@ -38,14 +38,17 @@ impl Battle<'_> {
     /// Changes a gauge within its bounds and applies whatever thresholds it crossed.
     /// Returns the change that actually happened.
     pub(crate) fn change_gauge(&mut self, actor: usize, gauge: GaugeId, delta: i32, cause: EventId, announce: bool) -> i32 {
+        let delta=if Some(gauge)==self.pack.core.stress&&delta>0&&matches!(self.st.actors[actor].morale,MoraleState::Heartened|MoraleState::Exultant) {crate::num::pm(delta,self.pack.rules.tempo_heartened_stress)} else {delta};
+        let floor=if Some(gauge)==self.pack.core.morale&&self.cornered(actor) {self.cornered_floor(actor)} else {0};
         let state = &mut self.st.actors[actor].gauges[gauge.index()];
         if !state.present || delta == 0 { return 0; }
         let from = state.cur;
-        state.cur = (state.cur + delta).clamp(0, state.max);
+        state.cur = (state.cur + delta).clamp(floor, state.max);
         let to = state.cur;
         if to == from { return 0; }
-        if announce { let id = self.st.actors[actor].id; self.emit(EventKind::GaugeChanged { actor: id, gauge, from, to }, Some(cause)); }
+        if announce || gauge != self.pack.core.vitality { let id = self.st.actors[actor].id; self.emit(EventKind::GaugeChanged { actor: id, gauge, from, to }, Some(cause)); }
         self.gauge_thresholds(actor, gauge, cause);
+        if Some(gauge)==self.pack.core.morale {self.nerve_rung(actor,cause);}
         to - from
     }
 
@@ -115,7 +118,7 @@ impl Battle<'_> {
         let event = self.emit(EventKind::StatusApplied { actor: id, status, stacks: total, by: by_id }, Some(cause));
         if Some(status) == pack.core.shaken || Some(status) == pack.core.broken {
             let state = if Some(status) == pack.core.broken { MoraleState::Broken } else { MoraleState::Shaken };
-            if self.st.actors[actor].morale < state {
+            if self.st.actors[actor].morale != state && (state == MoraleState::Broken || self.st.actors[actor].morale != MoraleState::Broken) {
                 self.st.actors[actor].morale = state;
                 self.emit(EventKind::MoraleStateChanged { actor: id, state }, Some(event));
                 if state == MoraleState::Broken { self.emit(EventKind::Routed { actor: id }, Some(event)); }
@@ -137,7 +140,10 @@ impl Battle<'_> {
         if Some(state.status) == pack.core.staggered && let Some(poise) = pack.core.poise {
             // Footing regained: poise comes back so one stagger does not chain into the next.
             let gauge = &mut self.st.actors[actor].gauges[poise.index()];
+            let from=gauge.cur;
             gauge.cur = gauge.cur.max(crate::num::pm(gauge.max, pack.rules.poise_reset));
+            let to=gauge.cur;
+            if from!=to {self.emit(EventKind::GaugeChanged {actor:id,gauge:poise,from,to},Some(event));}
         }
         if Some(state.status) == pack.core.shaken || Some(state.status) == pack.core.broken {
             let fighter = &self.st.actors[actor];
@@ -207,6 +213,7 @@ impl Battle<'_> {
             let now = self.st.now;
             let fighter = &mut self.st.actors[owner];
             fighter.reactions_this_tick = if fighter.reactions_this_tick.0 == now { (now, fighter.reactions_this_tick.1 + 1) } else { (now, 1) };
+            let before:Vec<_>=def.costs.iter().map(|&(gauge,_)|(gauge,fighter.gauges[gauge.index()].cur)).collect();
             for &(gauge, amount) in &def.costs { let state = &mut fighter.gauges[gauge.index()]; state.cur = (state.cur - amount).max(0); }
             let known = fighter.abilities.iter_mut().find(|known| known.ability == ability).expect("known reaction");
             known.ready_at = now + def.cooldown;
@@ -214,6 +221,7 @@ impl Battle<'_> {
             let id = fighter.id;
             let against = other.map_or(id, |other| self.st.actors[other].id);
             let event = self.emit(EventKind::Reacted { actor: id, ability, against }, Some(cause));
+            for (gauge,from) in before {let to=self.st.actors[owner].gauges[gauge.index()].cur;if from!=to {self.emit(EventKind::GaugeChanged {actor:id,gauge,from,to},Some(event));}}
             for &(gauge, _) in &def.costs { self.gauge_thresholds(owner, gauge, event); }
             let ctx = Ctx { actor: owner, ability: Some(ability), via, aim: None, cause: event, depth: depth + 1, counter: self.bump(owner), quality: 1000 };
             self.apply_effects(&def.effects, ctx, other.unwrap_or(owner));
@@ -228,7 +236,7 @@ impl Battle<'_> {
     /// to the startup or recovery of its own action.
     pub(crate) fn can_react(&self, actor: usize) -> bool {
         let fighter = &self.st.actors[actor];
-        fighter.life == LifeState::Active && !self.helpless(actor)
+        fighter.life == LifeState::Active && !self.surprised(actor) && !self.helpless(actor)
             && fighter.clocks.iter().all(|clock| matches!(clock.phase, Phase::Idle | Phase::Active))
             && !(fighter.reactions_this_tick.0 == self.st.now && fighter.reactions_this_tick.1 >= REACTIONS_PER_TICK)
             && !self.has_flag(actor, |def| def.no_act)

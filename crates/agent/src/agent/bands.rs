@@ -19,7 +19,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     let candidate=view.here.players.iter().filter(|_|view.me.group.as_ref().is_none_or(|group|group.members.len()<6)).filter(|seen|seen.group.is_none()).filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
         .filter_map(|seen|view.relationships.with(seen.player).map(|edge|(seen.player,edge)))
         .filter(|(id,edge)|edge.affinity>=content.bands.invitation_affinity&&edge.trust>=0&&can_propose(view,content,*id,&Proposal::Membership))
-        .max_by(|a,b|(a.1.affinity,a.1.trust).cmp(&(b.1.affinity,b.1.trust)).then_with(||b.0.cmp(&a.0))).map(|(id,_)|id);
+        .max_by(|a,b|(i32::from(a.1.affinity)+super::social::name_standing(view,content,a.0),a.1.trust).cmp(&(i32::from(b.1.affinity)+super::social::name_standing(view,content,b.0),b.1.trust)).then_with(||b.0.cmp(&a.0))).map(|(id,_)|id);
     if let Some(to)=candidate {acts.push(Act::FoundBand {to});}
     else if let Some(group)=&view.me.group
         &&view.me.raid.is_none()&&view.me.party.as_ref().is_none_or(|party|party.leader==view.me.id&&party.members.len()<6) {
@@ -32,6 +32,28 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     use super::*;
     use super::super::fixtures::{pack,view,subjective};
     use a2_base::ids::PlayerId;
+    #[test] fn a_held_deed_changes_which_friend_is_invited() {
+        use a2_base::{ids::*,Permille,SimTime};
+        use a2_content::{FactKindDef,FactType,DeedDef,DeedWitness,DeedUnit};
+        use a2_protocol::{BeliefStatus,BeliefSource,FactRef};
+        let mut content=pack();let mut actor=view();
+        content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
+        content.renown.proposal_weight=1000;
+        let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef {id:kind,name:"deed".into(),args:vec![FactType::Player,FactType::Deed],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:24});
+        content.deeds.push(DeedDef {id:DeedKindId(0),name:"saved-life".into(),describe:"Saved a life.".into(),witness:DeedWitness::AllPresent,unit:DeedUnit::Event,every:1,weight:900,regard:900,news:Permille::ONE,decay_per_day:0});
+        content.resolve_runtime().unwrap();
+        for id in [PlayerId(1),PlayerId(2)] {
+            actor.here.players.push(a2_protocol::PerceivedPlayer {group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+            actor.relationships.push(a2_protocol::RelationshipStatus {player:id,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        }
+        let held=subjective(&actor,&mut content);let mut selected=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut selected);
+        assert_eq!(selected,vec![Act::FoundBand {to:PlayerId(1)}]);
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind,a:2,b:0},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(1)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
+        actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
+        let held=subjective(&actor,&mut content);let mut selected=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut selected);
+        assert_eq!(selected,vec![Act::FoundBand {to:PlayerId(2)}]);
+    }
     #[test] fn invitations_use_held_ties_and_skip_people_already_in_a_company() {
         let mut content=pack();let mut actor=view();
         content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};

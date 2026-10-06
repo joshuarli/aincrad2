@@ -288,6 +288,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let source = self.reading.source;
         let pack = source.pack;
         match *cond {
+            Cond::Deed(deed) => features.deed==Some(deed),
             Cond::Channel(channel) => features.channel == Some(channel),
             Cond::Family(family) => features.family == Some(family),
             Cond::AbilityTag(tag) => features.ability.is_some_and(|ability| pack.abilities[ability.index()].tags.contains(&tag)),
@@ -407,7 +408,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             }
             Hole::Morale => {
                 let EventKind::MoraleStateChanged { state, .. } = source.log.events.get(frame.lead)?.kind else { return None; };
-                match state { MoraleState::Steady => "steady", MoraleState::Shaken => "shaken", MoraleState::Broken => "broken" }.into()
+                match state { MoraleState::Steady => "steady", MoraleState::Shaken => "shaken", MoraleState::Broken => "broken", MoraleState::Heartened => "heartened", MoraleState::Exultant => "exultant" }.into()
             }
             Hole::Consumable => {
                 let item = features.consumable?;
@@ -569,6 +570,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// When every wording has been used up, an `essential` sentence is repeated rather
     /// than lost; anything else is left unsaid.
     pub fn realize(&mut self, key: &str, features: &Features, lead: usize, saying: Saying) -> Option<(Sentence, Vec<Cond>)> {
+        if matches!(self.viewpoint,Viewpoint::Participant(who) if self.reading.source.log.events.get(lead).is_some_and(|event|matches!(event.kind,EventKind::GaugeChanged {actor,..} if actor!=who))) {return None;}
         let Saying { beat, evidence, storylet, essential } = saying;
         let text = self.reading.source.text;
         let key_id = text.key(key)?;
@@ -628,6 +630,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
             EventKind::Caught { actor, by } | EventKind::SurrenderRefused { actor, by } | EventKind::Stabilized { actor, by } => { features.actor = Some(actor); features.target = Some(by); }
             EventKind::Intercepted { protector, protected, attacker } => { features.actor = Some(protector); features.target = Some(protected); features.other = Some(attacker); }
             EventKind::MercyShown { actor, to } => { features.actor = Some(actor); features.target = Some(to); }
+            EventKind::Deed {actor,target,kind}=>{features.actor=Some(actor);features.target=Some(target);features.deed=Some(kind);}
+            EventKind::GaugeChanged {actor,gauge,..}=>{features.actor=Some(actor);features.gauge=Some(gauge);}
+            EventKind::MoraleStateChanged {actor,..}|EventKind::SecondWind {actor,..}=>features.actor=Some(actor),
             _ => {}
         }
         features

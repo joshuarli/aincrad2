@@ -105,8 +105,8 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
     let held_by_threshold = |status: usize| pack.gauges.iter().any(|gauge| gauge.thresholds.iter().any(|threshold| threshold.status.index() == status));
     let held_by_ground = |status: usize| pack.zone_tags.iter().any(|zone| zone.status.is_some_and(|held| held.index() == status));
     // Statuses the engine itself applies and lifts as state changes.
-    let engine_held = |status: usize| [pack.core.downed, pack.core.disarmed, pack.core.stabilized].iter().any(|core| core.is_some_and(|core| core.index() == status));
-    let engine_applied = |status: usize| engine_held(status) || [pack.core.staggered, pack.core.shaken, pack.core.broken].iter().any(|core| core.is_some_and(|core| core.index() == status));
+    let engine_held = |status: usize| [pack.core.downed, pack.core.disarmed, pack.core.stabilized, pack.core.heartened, pack.core.exultant, pack.core.cornered].iter().any(|core| core.is_some_and(|core| core.index() == status));
+    let engine_applied = |status: usize| engine_held(status) || [pack.core.staggered, pack.core.shaken, pack.core.broken, pack.core.surprised].iter().any(|core| core.is_some_and(|core| core.index() == status));
     for (index, status) in pack.statuses.iter().enumerate() {
         let source = status_node(index);
         // A boss's phase puts its status on through the fight's script.

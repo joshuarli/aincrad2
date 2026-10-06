@@ -671,3 +671,53 @@ chronicle "fortune" {
     value "turn" type="fortune"
     second "lean" type="number"
 }
+
+chronicle "slipped-past" {
+    significance 300
+    template "{who} saw the {monster} first and slipped past at {loc}."
+    actors "who" max=48
+    value "monster" type="monster"
+}
+chronicle "turned-fight" {
+    significance 600
+    template "{who} turned a losing fight at {loc}."
+    actor "who"
+    deed "who" "turned-fight"
+    caused
+}
+chronicle "heartened" {
+    significance 400
+    template "{who} put heart back into {companion} at {loc}."
+    actor "who"
+    actor "companion"
+    caused
+}
+chronicle "lost-heart-first" {
+    significance 400
+    template "{who} lost heart first during the fight at {loc}."
+    actor "who"
+    caused
+}
+
+chronicle "fight-comeback" {
+    significance 450
+    template "{who} won from behind at {loc}, and found their nerve again."
+    actors "who" max=48
+    caused
+}
+chronicle "fight-rout" {
+    significance 450
+    template "{who} left the field in a rout at {loc}."
+    actors "who" max=48
+    caused
+}
+
+chronicle "encounter-disagreed" {
+    significance 200
+    template "{member} disagreed with {leader}'s choice about the {monster} at {loc}."
+    actor "member"
+    actor "leader"
+    value "monster" type="monster"
+    second "declined" type="number"
+    caused
+}

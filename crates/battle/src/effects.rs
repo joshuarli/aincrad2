@@ -40,6 +40,10 @@ impl Battle<'_> {
                 if *gauge == pack.core.vitality && value > 0 && self.st.actors[subject].life != LifeState::Active { return; }
                 let gained = self.change_gauge(subject, *gauge, value, ctx.cause, true);
                 if *gauge == pack.core.vitality && gained > 0 { self.mended(ctx.actor, subject, gained); }
+                if Some(*gauge)==pack.core.morale {
+                    if ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].intents.contains(&IntentKind::Speech)) {self.voiced_nerve(ctx.actor,subject,gained,ctx.cause);}
+                    else if self.st.actors[ctx.actor].side==self.st.actors[subject].side {self.note_lift(gained,self.st.actors[ctx.actor].id,self.st.actors[subject].id,ctx.cause);}
+                }
             }
             Effect::Treat { class, who } => {
                 let subject = pick(who);
@@ -317,7 +321,7 @@ impl Battle<'_> {
                     let perturbation = draws.range(0, spread) as i32 - draws.range(0, spread) as i32;
                     // Rates are permille and margins are near a hundred: a tenth of the difference puts them on one scale.
                     let fleet = |who: usize| pack.core.fleet.map_or(self.rate(who) as i32, |stat| self.st.actors[who].stats[stat.index()]);
-                    let margin = (fleet(actor) - fleet(engager)) / 10 + pack.rules.flee_edge + perturbation;
+                    let margin = crate::num::pm(fleet(actor)-fleet(engager),100) + pack.rules.flee_edge + perturbation - if self.on_ground(actor,crate::tempo::Ground::Broken) {pack.rules.tempo_broken_flee} else {0};
                     if margin < 0 {
                         let by = self.st.actors[engager].id;
                         self.emit(EventKind::Caught { actor: id, by }, Some(ctx.cause));

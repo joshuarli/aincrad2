@@ -231,11 +231,45 @@ mod damage_tier_tests {
     }
 }
 
+fn mechanic_notes(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,seen:&mut BTreeSet<String>)->String {
+    let source=reading.source;let mut out=String::new();
+    for event in sentence.evidence.iter().filter_map(|id|source.log.get(*id)) {
+        let note=match event.kind {
+            EventKind::GaugeChanged {actor,gauge,..}=>{
+                if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {continue;}
+                source.text.term(TermKind::Gauge,u16::from(gauge.0)).and_then(|term|term.note.as_deref())
+            },
+            EventKind::StatusApplied {status,..}=>source.text.term(TermKind::Status,status.0).and_then(|term|term.note.as_deref()),
+            _=>source.text.key(event.kind.key()).and_then(|key|source.text.phrases.iter().find(|phrase|phrase.key==key&&phrase.note.is_some())).and_then(|phrase|phrase.note.as_deref()),
+        };
+        if let Some(note)=note&&seen.insert(note.to_owned()) {write!(out,"<small class=\"mechanic-note\">↳ {}</small>",escape(note)).expect("string write");}
+    }
+    out
+}
+
+/// Only the largest three changes accompany a sentence; the complete ledger retains the rest.
+fn chips(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,links:&dyn Links)->String {
+    let source=reading.source;
+    let mut changes:Vec<_>=sentence.evidence.iter().filter_map(|id|source.log.get(*id)).filter_map(|event|match event.kind {
+        EventKind::GaugeChanged {actor,gauge,from,to} if gauge!=source.pack.core.vitality&&!matches!(viewpoint,Viewpoint::Participant(who) if who!=actor)=>Some((event,actor,gauge,from,to)),_=>None,
+    }).collect();
+    changes.sort_by_key(|(event,actor,gauge,from,to)|(std::cmp::Reverse((to-from).abs()),*actor,*gauge,event.id));
+    let mut out=String::new();
+    for (event,actor,gauge,from,to) in changes.iter().take(3) {
+        let name=naming::term(source,TermKind::Gauge,u16::from(gauge.0),&source.pack.gauges[gauge.index()].name);
+        write!(out,"<details class=\"gauge-chip\" data-cause=\"{}\"><summary>{}: {} {:+}</summary><p>{from} → {to}, at moment {}.</p></details>",event.cause.map_or(String::new(),|id|id.0.to_string()),name_of(source,*actor,links),links.link(Mention::Gauge(*gauge),&name),to-from,event.tick).expect("string write");
+    }
+    if changes.len()>3 {write!(out,"<span class=\"more-changes\">+{} more changes</span>",changes.len()-3).expect("string write");}
+    let tide=sentence.evidence.iter().filter_map(|id|source.log.get(*id)).find_map(|event|match event.kind {EventKind::TideChanged {from,to,..}=>Some((from,to)),_=>None});
+    if let Some((from,to))=tide {write!(out,"<span class=\"tide-chip\">{} {} → {}</span>",if from*to<0 {"◆"} else {"Tide"},a2_battle::tempo::TideBand::read(from,&source.pack.rules).words(),a2_battle::tempo::TideBand::read(to,&source.pack.rules).words()).expect("string write");}
+    out
+}
+
 /// A sentence as a step: the sentence and nothing after it, expandable in place when it
 /// has a calculation behind it. A sentence that tells several blows, whether one move
 /// reaching several targets or a series of attacks, opens each calculation under whoever
 /// that blow targeted.
-fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, links: &dyn Links, calc_links: &dyn Links) -> String {
+fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, viewpoint:Viewpoint, notes:&str, links: &dyn Links, calc_links: &dyn Links) -> String {
     let source = reading.source;
     let tick = reading.beats[sentence.beat as usize].span.0;
     let spacing = tick_spacing_attribute(tick_gap);
@@ -249,7 +283,8 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
         Some(EventKind::BattleStarted | EventKind::BattleEnded { .. }) => "frame",
         _ => "turn",
     };
-    let line = format!("<span class=\"line\">{}</span>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }));
+    let line = format!("<span class=\"line\">{}</span><aside class=\"step-ledger\">{}</aside>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }),chips(reading,sentence,viewpoint,links));
+    let line=format!("{line}{notes}");
     let blows: Vec<(ActorId, Vec<Line>)> = if kind == "strike" && source.trace.is_some() {
         sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind { EventKind::AttackResolved { target, .. } => Some((target, explain::explain(source, event.id))), _ => None }).collect()
     } else { Vec::new() };
@@ -280,6 +315,40 @@ pub fn sheet_deferred(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn D
     render_sheet(reading, viewpoint, links, &deferred)
 }
 
+/// Gauge entries retain their causal parent, including costs and changes between blows.
+fn ledger(reading: &Reading<'_>, viewpoint:Viewpoint, links: &dyn Links) -> String {
+    let source=reading.source;let mut out=String::from("<section class=\"fight-ledger\"><h4>Nerve and effort</h4><ol>");
+    for event in &source.log.events {
+        if let EventKind::GaugeChanged {actor,gauge,from,to}=event.kind {
+            if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {continue;}
+            let label=naming::term(source,TermKind::Gauge,u16::from(gauge.0),&source.pack.gauges[gauge.index()].name);
+            let delta=to-from;
+            write!(out,"<li data-event=\"{}\" data-cause=\"{}\" data-tick=\"{}\">{} <span class=\"gauge-chip\">{} {:+} ({from} → {to})</span></li>",event.id.0,event.cause.map_or(String::new(),|id|id.0.to_string()),event.tick,name_of(source,actor,links),escape(&label),delta).expect("string write");
+        }
+    }
+    out.push_str("</ol>");
+    let opened=source.opening();
+    if let Some(morale)=source.pack.core.morale {
+        out.push_str("<ul class=\"nerve-course\">");
+        for fighter in &opened.state().actors {
+            if !fighter.gauges[morale.index()].present||matches!(viewpoint,Viewpoint::Participant(who) if who!=fighter.id) {continue;}
+            let start=fighter.gauges[morale.index()].cur;
+            let mut last=start;let mut lowest=start;let mut stress=0;
+            for event in &source.log.events {if let EventKind::GaugeChanged {actor,gauge,from,to}=event.kind&&actor==fighter.id {if gauge==morale {last=to;lowest=lowest.min(to);}if Some(gauge)==source.pack.core.stress {stress+=to-from;}}}
+            let share=a2_battle::num::share(last,fighter.gauges[morale.index()].max);
+            let threshold=|status:Option<StatusId>|source.pack.gauges[morale.index()].thresholds.iter().find(|t|Some(t.status)==status).map_or(0,|t|t.share);
+            let rung=if share<threshold(source.pack.core.broken) {0} else if share<threshold(source.pack.core.shaken) {1} else if share<source.pack.rules.tempo_heartened_share {2} else if share<source.pack.rules.tempo_exultant_share {3} else {4};
+            write!(out,"<li>{}: <span class=\"nerve-pips\" aria-label=\"nerve: start {start}, lowest {lowest}, end {last}\">",name_of(source,fighter.id,links)).expect("string write");
+            for (index,label) in ["broken","shaken","steady","heartened","exultant"].iter().enumerate() {write!(out,"<span class=\"nerve-pip\" data-active=\"{}\" title=\"{label}\">{}</span>",index==rung,if index==rung {"●"} else {"○"}).expect("string write");}
+            write!(out,"</span> nerve {start} → {last}, lowest {lowest}; stress {stress:+}.</li>").expect("string write");
+        }
+        out.push_str("</ul>");
+    }
+    out.push_str("<details class=\"fight-notes\"><summary>What changed their nerve</summary>");
+    out.push_str("<p>The notes beside the exchanges explain each mechanic when it first matters.</p>");
+    out.push_str("</details></section>");out
+}
+
 fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links) -> String {
     let headline = narrate(reading, Tier::Headline, viewpoint);
     let summary = narrate(reading, Tier::Summary, viewpoint);
@@ -293,17 +362,33 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
     if !headline_repeats {
         write!(out, "<h3 class=\"headline\" data-tier-text=\"headline\">{}</h3>", headline.html(&quoted)).expect("string write");
     }
+    if let Some(event)=reading.source.log.events.iter().find(|event|matches!(event.kind,EventKind::Opening{..})) {
+        if let EventKind::Opening {kind,distance,parts,approaches,..}=event.kind {
+            write!(out,"<section class=\"opening\"><h4>How they met</h4><details><summary>{}; {} against {}, {} bands apart.</summary><dl>",kind.words(),approaches[0].words(),approaches[1].words(),distance).expect("string write");
+            for (side,part) in parts.iter().enumerate() {if let Viewpoint::Participant(who)=viewpoint {if usize::from(reading.source.opening().state().actors.iter().find(|a|a.id==who).expect("participant exists").side)!=side {continue;}}write!(out,"<dt>Side {} noticed</dt><dd>Watch {} + approach {} − stealth {} − concealment {} − ground {} + chance {} = {}</dd>",side+1,part.watch,part.approach,part.stealth,part.hidden,part.ground,part.perturbation,part.margin).expect("string write");}
+            out.push_str("</dl></details><ol>");
+            let mut first:Vec<_>=reading.source.log.events.iter().filter_map(|event|match event.kind {EventKind::FirstMove {actor,quickness,in_hand,surprise,at,..}=>Some((at,actor,quickness,in_hand,surprise)),_=>None}).collect();
+            first.sort_by_key(|(at,actor,..)|(*at,*actor));
+            for (at,actor,quickness,in_hand,surprise) in first {if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {write!(out,"<li>{}: first moment {at}.</li>",name_of(reading.source,actor,links)).expect("string write");continue;}write!(out,"<li>{}: first moment {at}, quickness {quickness}, weapon burden {in_hand}, surprise delay {surprise}.</li>",name_of(reading.source,actor,links)).expect("string write");}
+            out.push_str("</ol></section>");
+        }
+    }
+    out.push_str("<div class=\"tide-course\" aria-label=\"The tide\">");
+    for event in &reading.source.log.events {if let EventKind::TideChanged {from,to,..}=event.kind {write!(out,"<span data-tick=\"{}\" data-tide=\"{to}\" title=\"Moment {}: {from} → {to}\">{}</span>",event.tick,event.tick,if from*to<0 {"◆"} else if to>0 {"▸"} else if to<0 {"◂"} else {"·"}).expect("string write");}}
+    out.push_str("</div>");
     out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"false\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"true\">Blow by blow</button></div>");
     write!(out, "<section class=\"tier\" data-tier-panel=\"summary\" hidden><p>{}</p></section>", summary.html(&quoted)).expect("string write");
     out.push_str("<section class=\"tier\" data-tier-panel=\"full\">");
     out.push_str("<ol class=\"steps\">");
     let mut last_tick: Option<u32> = None;
+    let mut noted=BTreeSet::new();
     for (index, sentence) in full.sentences.iter().enumerate() {
         let span = reading.beats[sentence.beat as usize].span;
         let tick = span.0;
         let tick_gap = last_tick.map_or(0, |last| tick.saturating_sub(last));
         last_tick = Some(last_tick.map_or(span.1, |last| last.max(span.1)));
-        out.push_str(&step(reading, sentence, &accounts, tick_gap, links, calc_links));
+        let notes=mechanic_notes(reading,sentence,viewpoint,&mut noted);
+        out.push_str(&step(reading, sentence, &accounts, tick_gap, viewpoint, &notes, links, calc_links));
         for unsaid in &accounts.between[index] {
             let tick_gap = last_tick.map_or(0, |last| unsaid.first_tick.saturating_sub(last));
             out.push_str(&between_blows(reading.source, unsaid, tick_gap, links));
@@ -311,6 +396,8 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
         }
     }
     out.push_str("</ol>");
-    out.push_str("</section></article>");
+    out.push_str("</section>");
+    out.push_str(&ledger(reading,viewpoint,links));
+    out.push_str("</article>");
     out
 }

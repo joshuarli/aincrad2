@@ -34,6 +34,7 @@ pub enum Viewpoint {
 /// What can be said of a beat, for template conditions and holes.
 #[derive(Clone, Debug, Default)]
 pub struct Features {
+    pub deed: Option<a2_battle::tempo::Deed>,
     pub actor: Option<ActorId>,
     pub target: Option<ActorId>,
     pub other: Option<ActorId>,
@@ -177,7 +178,7 @@ fn weapon_family(pack: &BattlePack, equipment: EquipmentId) -> Option<FamilyId> 
 
 /// Event kinds that open a beat of their own rather than joining the beat that caused them.
 fn opens(kind: &EventKind) -> bool {
-    matches!(kind, EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
+    matches!(kind, EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
         | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. })
 }
 
@@ -384,7 +385,10 @@ impl<'a> Reading<'a> {
                 }
                 EventKind::ObjectiveMet { side } => features.side = Some(side),
                 EventKind::ItemUsed { actor, item } => { features.actor = Some(actor); features.consumable = Some(item); }
-                EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
+                EventKind::Deed {actor,target,kind} => {features.actor=Some(actor);features.target=Some(target);features.deed=Some(kind);}
+                EventKind::SecondWind {actor,..} | EventKind::FirstMove {actor,..} => features.actor=Some(actor),
+                EventKind::TideChanged {by,..} => features.actor=by,
+                EventKind::Opening {..} | EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
             }
         }
         // Blows struck by one action are one move, however many it reached.

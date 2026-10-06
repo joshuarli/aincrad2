@@ -77,7 +77,7 @@ impl World {
             consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:vec![(pack.core.vitality,share)],start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),doctrine:mapping.phases[0].doctrine,
             placement:Placement::default(),leader:false,retreat_below:0,potion_below:0});
         let script=mapping.script(pack,lord,MONSTERS,lord.0+1,party.len());
-        Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
+        Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.harvest_orders(party,a2_content::Origin::BossPart(boss),species.body)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script}
     }
 

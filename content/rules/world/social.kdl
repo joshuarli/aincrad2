@@ -184,3 +184,19 @@ rel-rule "loot-envy" {
 
 memory "loot-envy" {
 }
+
+rel-rule "heartened" {
+    affinity 20
+    trust 15
+    respect 30
+}
+
+rel-rule "encounter-disagreed" {
+    trust -10
+    affinity -5
+    respect 0
+    familiarity 5
+    memory #true
+}
+memory "encounter-disagreed" {
+}

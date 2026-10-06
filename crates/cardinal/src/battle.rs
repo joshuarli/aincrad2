@@ -158,6 +158,7 @@ impl Names {
             "threat-read" => Quantity::ThreatRead,
             "watched-read" => Quantity::WatchedRead,
             "proficiency" => Quantity::Proficiency,
+            "tide" => Quantity::Tide,
             "retreat-threshold" => Quantity::RetreatThreshold,
             "potion-threshold" => Quantity::PotionThreshold,
             "threat" => Quantity::Threat,
@@ -683,9 +684,10 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
 
     for source in of("species") {
         let at = At::top(source);
-        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale"])?;
+        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster", "nerve", "watch", "stealth"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale"])?;
         let mut def = SpeciesDef {
             name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
+            watch:at.int_or("watch",0)?, stealth:at.int_or("stealth",0)?, nerve: match at.prop_str("nerve").unwrap_or("ordinary") {"ordinary"=>a2_battle::tempo::NerveProfile::Ordinary,"undaunted"=>a2_battle::tempo::NerveProfile::Undaunted,"enraged-by-parts"=>a2_battle::tempo::NerveProfile::EnragedByParts,"sentinel"=>a2_battle::tempo::NerveProfile::Sentinel,other=>return Err(at.error(format!("unknown nerve profile {other}")))},
             doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, mirrors: at.prop_str("mirrors-monster").map(str::to_owned), ..SpeciesDef::default()
         };
         for attribute in at.named("attribute") { def.attributes[usize::from(names.get(attribute, "attribute", attribute.arg_str(0)?)?)] = attribute.arg_int(1)?; }
@@ -834,7 +836,7 @@ fn stat_order(stats: &[StatDef], nodes: &[SourceNode]) -> Result<Vec<StatId>> {
 fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
-        "cohesion-loss", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
+        "tempo-heartened-retreat-share", "tempo-first-ticks", "tempo-experience-delay", "tempo-open-distance", "tempo-wooded-distance", "tempo-close-distance", "tempo-tide-pressing", "tempo-tide-surging", "tempo-fallen-leader-share", "tempo-fatigue-watch", "tempo-stress-watch", "tempo-surprise-stress", "tempo-heartened-stress", "tempo-winded-share", "tempo-hunting-watch", "tempo-arrayed-watch", "tempo-occupied-watch", "tempo-roused-watch", "tempo-waiting-stealth", "tempo-party-noise", "tempo-ground-obscurity", "tempo-soft-toll", "tempo-broken-flee", "tempo-high-guard", "tempo-notice-drop", "tempo-notice-ambush", "tempo-notice-blunder", "tempo-notice-spread", "tempo-surprise-ticks", "tempo-surprise-morale", "tempo-first-blood-personal-share", "tempo-first-blood", "tempo-telling-deed", "tempo-fell-deed", "tempo-part-deed", "tempo-guard-deed", "tempo-rescue-deed", "tempo-telling-share", "tempo-tide-step", "tempo-tide-bound", "tempo-tide-settle", "tempo-tide-drift", "tempo-heartened-share", "tempo-exultant-share", "tempo-second-wind-share", "tempo-cornered-share", "tempo-leader-deed-share", "tempo-underdog-deed-share", "tempo-favourite-deed-share", "tempo-witness-watch", "tempo-first-quickness", "tempo-first-weight", "tempo-surprise-knowledge-share", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
         "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power", "pattern-read", "pattern-cap", "pattern-habit", "read-evasion", "misread-evasion", "read-slack", "read-lead", "resist-share", "resist-gain", "tempo-credits"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
@@ -848,7 +850,60 @@ fn rules(at: At<'_>) -> Result<Rules> {
         aim_focus: at.field_int("aim-focus", 1000)?, aim_penalty: at.field_int("aim-penalty", 0)?, capacity_wounded: at.field_int("capacity-wounded", 1000)?, capacity_crippled: at.field_int("capacity-crippled", 1000)?,
         debt_ticks: at.field_int("debt-ticks", 0)?, health_bands: at.field_int("health-bands", 4)?, shock_per_damage: 0, poise_reset: at.field_int("poise-reset", 1000)?, downed_upkeeps: at.field_int("downed-upkeeps", 0)?,
         read_thresholds: match at.kid("read-thresholds")? { Some(thresholds) => thresholds.args_int()?, None => Vec::new() },
-        flee_edge: at.field_int("flee-edge", 0)?, known_confidence: at.field_int("known-confidence", 128)?, cohesion_loss: at.field_int("cohesion-loss", 0)?, opening_ticks: at.field_int("opening-ticks", 0)?,
+        flee_edge: at.field_int("flee-edge", 0)?, known_confidence: at.field_int("known-confidence", 128)?, opening_ticks: at.field_int("opening-ticks", 0)?,
+        tempo_heartened_retreat_share:at.field_int("tempo-heartened-retreat-share",0)?,
+        tempo_first_ticks:at.field_int("tempo-first-ticks",0)?,
+        tempo_experience_delay:at.field_int("tempo-experience-delay",0)?,
+        tempo_open_distance:at.field_int("tempo-open-distance",0)?,
+        tempo_wooded_distance:at.field_int("tempo-wooded-distance",0)?,
+        tempo_close_distance:at.field_int("tempo-close-distance",0)?,
+        tempo_tide_pressing:at.field_int("tempo-tide-pressing",0)?,
+        tempo_tide_surging:at.field_int("tempo-tide-surging",0)?,
+        tempo_fallen_leader_share:at.field_int("tempo-fallen-leader-share",0)?,
+        tempo_fatigue_watch:at.field_int("tempo-fatigue-watch",0)?,
+        tempo_stress_watch:at.field_int("tempo-stress-watch",0)?,
+        tempo_surprise_stress:at.field_int("tempo-surprise-stress",0)?,
+        tempo_heartened_stress:at.field_int("tempo-heartened-stress",0)?,
+        tempo_winded_share:at.field_int("tempo-winded-share",0)?,
+        tempo_hunting_watch: at.field_int("tempo-hunting-watch", 0)?,
+        tempo_arrayed_watch: at.field_int("tempo-arrayed-watch", 0)?,
+        tempo_occupied_watch: at.field_int("tempo-occupied-watch", 0)?,
+        tempo_roused_watch: at.field_int("tempo-roused-watch", 0)?,
+        tempo_waiting_stealth: at.field_int("tempo-waiting-stealth", 0)?,
+        tempo_party_noise: at.field_int("tempo-party-noise", 0)?,
+        tempo_ground_obscurity: at.field_int("tempo-ground-obscurity", 0)?,
+        tempo_soft_toll: at.field_int("tempo-soft-toll", 0)?,
+        tempo_broken_flee: at.field_int("tempo-broken-flee", 0)?,
+        tempo_high_guard: at.field_int("tempo-high-guard", 0)?,
+        tempo_notice_drop: at.field_int("tempo-notice-drop", 0)?,
+        tempo_notice_ambush: at.field_int("tempo-notice-ambush", 0)?,
+        tempo_notice_blunder: at.field_int("tempo-notice-blunder", 0)?,
+        tempo_notice_spread: at.field_int("tempo-notice-spread", 0)?,
+        tempo_surprise_ticks: at.field_int("tempo-surprise-ticks", 0)?,
+        tempo_surprise_morale: at.field_int("tempo-surprise-morale", 0)?,
+        tempo_first_blood_personal_share: at.field_int("tempo-first-blood-personal-share", 0)?,
+        tempo_first_blood: at.field_int("tempo-first-blood", 0)?,
+        tempo_telling_deed: at.field_int("tempo-telling-deed", 0)?,
+        tempo_fell_deed: at.field_int("tempo-fell-deed", 0)?,
+        tempo_part_deed: at.field_int("tempo-part-deed", 0)?,
+        tempo_guard_deed: at.field_int("tempo-guard-deed", 0)?,
+        tempo_rescue_deed: at.field_int("tempo-rescue-deed", 0)?,
+        tempo_telling_share: at.field_int("tempo-telling-share", 0)?,
+        tempo_tide_step: at.field_int("tempo-tide-step", 0)?,
+        tempo_tide_bound: at.field_int("tempo-tide-bound", 0)?,
+        tempo_tide_settle: at.field_int("tempo-tide-settle", 0)?,
+        tempo_tide_drift: at.field_int("tempo-tide-drift", 0)?,
+        tempo_heartened_share: at.field_int("tempo-heartened-share", 0)?,
+        tempo_exultant_share: at.field_int("tempo-exultant-share", 0)?,
+        tempo_second_wind_share: at.field_int("tempo-second-wind-share", 0)?,
+        tempo_cornered_share: at.field_int("tempo-cornered-share", 0)?,
+        tempo_leader_deed_share: at.field_int("tempo-leader-deed-share", 0)?,
+        tempo_underdog_deed_share: at.field_int("tempo-underdog-deed-share", 0)?,
+        tempo_favourite_deed_share: at.field_int("tempo-favourite-deed-share", 0)?,
+        tempo_witness_watch: at.field_int("tempo-witness-watch", 0)?,
+        tempo_first_quickness: at.field_int("tempo-first-quickness", 0)?,
+        tempo_first_weight: at.field_int("tempo-first-weight", 0)?,
+        tempo_surprise_knowledge_share: at.field_int("tempo-surprise-knowledge-share", 0)?,
         morale_ally_fell: at.field_int("morale-ally-fell", 0)?, morale_leader_fell: at.field_int("morale-leader-fell", 0)?, morale_ally_fled: at.field_int("morale-ally-fled", 0)?, morale_hurt: at.field_int("morale-hurt", 0)?,
         momentum_gain: at.field_int("momentum-gain", 0)?, momentum_loss: at.field_int("momentum-loss", 0)?, rage_hurt: at.field_int("rage-hurt", 0)?, rage_ally_fell: at.field_int("rage-ally-fell", 0)?, stress_hurt: at.field_int("stress-hurt", 0)?, stress_ally_fell: at.field_int("stress-ally-fell", 0)?,
         precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?, unread_eta: at.field_int("unread-eta", 0)?, collision_poise: at.field_int("collision-poise", 0)?, threat_step: at.field_int("threat-step", 10)?, threshold_slack: at.field_int("threshold-slack", 0)?,
@@ -857,6 +912,15 @@ fn rules(at: At<'_>) -> Result<Rules> {
     if rules.rate_min <= 0 || rules.rate_min > rules.rate_max { return Err(at.error("rate-band needs 0 < min <= max")); }
     if rules.recovery_floor == 0 { return Err(at.error("recovery-floor must be positive so time always advances")); }
     if rules.health_bands == 0 { return Err(at.error("health-bands must be positive")); }
+    if rules.tempo_tide_bound>0 {
+        if !(0<rules.tempo_notice_drop&&rules.tempo_notice_drop<rules.tempo_notice_ambush&&rules.tempo_notice_spread>=0) {return Err(at.error("notice has positive ordered drop/ambush thresholds and a nonnegative spread"));}
+        if !(0<rules.tempo_tide_pressing&&rules.tempo_tide_pressing<rules.tempo_tide_surging&&rules.tempo_tide_surging<=rules.tempo_tide_bound&&rules.tempo_tide_settle>=0) {return Err(at.error("tide bands are ordered within its bound, and settling is nonnegative"));}
+        if !(0<rules.tempo_heartened_share&&rules.tempo_heartened_share<rules.tempo_exultant_share&&rules.tempo_exultant_share<=1000) {return Err(at.error("heartened and exultant are ordered shares within 1..=1000"));}
+        for share in [rules.tempo_cornered_share,rules.tempo_second_wind_share,rules.tempo_heartened_retreat_share,rules.tempo_heartened_stress,rules.tempo_winded_share] {if !(0..=1000).contains(&share) {return Err(at.error("nerve, recovery and retreat shares stay within 0..=1000"));}}
+        if rules.tempo_cornered_share+rules.threshold_slack>1000 {return Err(at.error("cornered nerve leaves room for threshold hysteresis"));}
+        for distance in [rules.tempo_open_distance,rules.tempo_wooded_distance,rules.tempo_close_distance] {if !(0..=253).contains(&distance) {return Err(at.error("world distances leave room for one chosen band"));}}
+    }
+
     Ok(rules)
 }
 
@@ -864,10 +928,10 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage", "stress"];
     const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership", "frame", "fleet"];
     const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
-    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "disarmed", "stabilized"];
+    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "surprised", "heartened", "exultant", "cornered", "disarmed", "stabilized"];
     const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head", "tag-bleeding"];
     const CAPACITIES: &[&str] = &["grip", "mobility"];
-    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "resists"]].concat();
+    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "resists", "ground", "experience"]].concat();
     at.allow(&[], &all)?;
     let bound = |name: &'static str| -> Result<Option<(At<'_>, &str)>> { match at.kid(name)? { Some(kid) => Ok(Some((kid, kid.arg_str(0)?))), None => Ok(None) } };
     let gauge = |name: &'static str| -> Result<Option<GaugeId>> { bound(name)?.map(|(kid, value)| names.gauge(kid, value)).transpose() };
@@ -876,13 +940,17 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     let status = |name: &'static str| -> Result<Option<StatusId>> { bound(name)?.map(|(kid, value)| names.status(kid, value)).transpose() };
     let capacity = |name: &'static str| -> Result<Option<CapacityId>> { bound(name)?.map(|(kid, value)| Ok(CapacityId(names.get(kid, "capacity", value)? as u8))).transpose() };
     let need = |name: &str| at.error(format!("core must bind {name}"));
-    let mut core = Core {
+    let ground=if let Some(ground)=at.kid("ground")? {
+        let args=ground.args_str()?;if args.len()!=5 {return Err(ground.error("ground binds narrow, soft, broken, dim, and high states, in that order"));}
+        let mut ids=[None;5];for (index,value) in args.iter().enumerate() {ids[index]=Some(names.get(ground,"zone-state",value)? as u8);}ids
+    } else {[None;5]};
+    let mut core = Core { experience:bound("experience")?.map(|(at,name)|names.get(at,"attribute",name).map(|id|AttributeId(id as u8))).transpose()?, ground,
         vitality: gauge("vitality")?.ok_or_else(|| need("vitality"))?, blood: gauge("blood")?, stamina: gauge("stamina")?, shock: gauge("shock")?, poise: gauge("poise")?, morale: gauge("morale")?,
         momentum: gauge("momentum")?, barrier: gauge("barrier")?, control: gauge("control")?, rage: gauge("rage")?, stress: gauge("stress")?,
         rate: stat("rate")?.ok_or_else(|| need("rate"))?, accuracy: stat("accuracy")?, evasion: stat("evasion")?, guard: stat("guard")?, power: stat("power")?, perception: stat("perception")?,
         resolve: stat("resolve")?, leadership: stat("leadership")?, frame: stat("frame")?, fleet: stat("fleet")?,
         wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
-        staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
+        heartened:status("heartened")?, exultant:status("exultant")?, cornered:status("cornered")?, surprised: status("surprised")?, staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
         signature: bound("signature")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         resists: bound("resists")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
@@ -974,12 +1042,18 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
     let mut scenarios = Vec::new();
     for source in &nodes {
         let at = At::top(source);
-        at.allow(&["determinism"], &["seeds", "swap-sides", "vary", "matrix", "kit", "briefing", "limits", "arena", "zone", "side", "script", "expect", "metric"])?;
+        at.allow(&["determinism"], &["seeds", "swap-sides", "vary", "matrix", "kit", "briefing", "limits", "arena", "opening", "zone", "side", "script", "expect", "metric"])?;
         let seeds = match at.kid("seeds")? { Some(seeds) => (seeds.arg_int(0)?, seeds.arg_int(1)?), None => (1, 2000) };
         if seeds.0 > seeds.1 { return Err(at.error("seed range is empty")); }
         let vary = match at.kid("vary")? { Some(vary) => { let values: Vec<i32> = vary.node.entries().iter().skip(1).map(|entry| entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).ok_or_else(|| vary.error("vary values are integers"))).collect::<Result<_>>()?; if values.is_empty() { return Err(vary.error("vary needs at least one value")); } Some(Vary { name: vary.arg_str(0)?.to_owned(), values }) } None => None };
         let limits = match at.kid("limits")? { Some(limits) => { limits.allow(&["ticks", "events"], &[])?; Limits { max_ticks: limits.int_or("ticks", 6000)?, max_events: limits.int_or("events", 20_000)? } } None => Limits { max_ticks: 6000, max_events: 20_000 } };
         let bands = match at.kid("arena")? { Some(arena) => { arena.allow(&["bands"], &[])?; arena.need_int("bands")? } None => 1 };
+        let opening=at.kid("opening")?.map(|o| -> Result<_> {
+            o.allow(&["left", "right", "left-watch", "right-watch", "left-stealth", "right-stealth", "obscurity", "distance", "ground", "escape", "left-shift", "right-shift"],&[])?;
+            let approach=|name:&str| -> Result<_> {Ok(match name {"hunting"=>a2_battle::tempo::Approach::Hunting,"travelling"=>a2_battle::tempo::Approach::Travelling,"occupied"=>a2_battle::tempo::Approach::Occupied,"lying-in-wait"=>a2_battle::tempo::Approach::LyingInWait,"arrayed"=>a2_battle::tempo::Approach::Arrayed,"roused"=>a2_battle::tempo::Approach::Roused,other=>return Err(o.error(format!("unknown approach {other}")))})};
+            let ground:Vec<a2_battle::tempo::Ground>=o.prop_str("ground").unwrap_or("").split_whitespace().map(|name|Ok(match name {"narrow"=>a2_battle::tempo::Ground::Narrow,"soft"=>a2_battle::tempo::Ground::Soft,"broken"=>a2_battle::tempo::Ground::Broken,"dim"=>a2_battle::tempo::Ground::Dim,"high-left"=>a2_battle::tempo::Ground::High(0),"high-right"=>a2_battle::tempo::Ground::High(1),other=>return Err(o.error(format!("unknown ground {other}")))})).collect::<Result<_>>()?;
+            Ok(a2_battle::tempo::Opening {escape:if o.node.prop("escape").is_some() {o.prop_bool("escape")?} else {true},ground,approaches:[approach(o.need_str("left")?)?,approach(o.need_str("right")?)?],watch:[o.int_or("left-watch",0)?,o.int_or("right-watch",0)?],stealth:[o.int_or("left-stealth",0)?,o.int_or("right-stealth",0)?],obscurity:o.int_or("obscurity",0)?,distance:o.int_or("distance",1)?,distance_shift:[o.int_or("left-shift",0)?,o.int_or("right-shift",0)?],warned:Vec::new()})
+        }).transpose()?;
         let mut zones = Vec::new();
         for zone in at.named("zone") {
             zone.allow(&["from", "to", "features", "states"], &[])?;
@@ -1119,7 +1193,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
         let timeouts_below = match at.kid("expect")? { Some(expect) => { expect.allow(&["timeouts-below"], &[])?; expect.int_or("timeouts-below", 10)? } None => 10 };
         let metrics = at.named("metric").map(|metric| { metric.allow(&["per"], &[])?; Ok(metric.arg_str(0)?.to_owned()) }).collect::<Result<_>>()?;
         scenarios.push(Scenario {
-            name: source.name()?.to_owned(), determinism: at.prop_bool("determinism")?, seeds, swap_sides: at.flag("swap-sides")?, vary, matrices, limits, bands, zones,
+            name: source.name()?.to_owned(), determinism: at.prop_bool("determinism")?, seeds, swap_sides: at.flag("swap-sides")?, vary, matrices, limits, bands, zones, opening,
             sides: built, script, timeouts_below, metrics,
         });
     }

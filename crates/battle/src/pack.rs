@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 10;
+pub const BATTLE_PACK_FORMAT: u32 = 11;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -186,6 +186,59 @@ pub struct RetainWeights {
 /// margin ladder or the rate band without an engine change.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Rules {
+    pub tempo_heartened_retreat_share:i32,
+    pub tempo_first_ticks: i32,
+    pub tempo_experience_delay: i32,
+    pub tempo_open_distance: i32,
+    pub tempo_wooded_distance: i32,
+    pub tempo_close_distance: i32,
+    pub tempo_tide_pressing: i32,
+    pub tempo_tide_surging: i32,
+    pub tempo_fallen_leader_share: i32,
+    pub tempo_fatigue_watch: i32,
+    pub tempo_stress_watch: i32,
+    pub tempo_surprise_stress: i32,
+    pub tempo_heartened_stress: i32,
+    pub tempo_winded_share: i32,
+    pub tempo_hunting_watch: i32,
+    pub tempo_arrayed_watch: i32,
+    pub tempo_occupied_watch: i32,
+    pub tempo_roused_watch: i32,
+    pub tempo_waiting_stealth: i32,
+    pub tempo_party_noise: i32,
+    pub tempo_ground_obscurity: i32,
+    pub tempo_soft_toll: i32,
+    pub tempo_broken_flee: i32,
+    pub tempo_high_guard: i32,
+    pub tempo_notice_drop: i32,
+    pub tempo_notice_ambush: i32,
+    pub tempo_notice_blunder: i32,
+    pub tempo_notice_spread: i32,
+    pub tempo_surprise_ticks: i32,
+    pub tempo_surprise_morale: i32,
+    pub tempo_first_blood: i32,
+    pub tempo_first_blood_personal_share: i32,
+    pub tempo_telling_deed: i32,
+    pub tempo_fell_deed: i32,
+    pub tempo_part_deed: i32,
+    pub tempo_guard_deed: i32,
+    pub tempo_rescue_deed: i32,
+    pub tempo_telling_share: i32,
+    pub tempo_tide_step: i32,
+    pub tempo_tide_bound: i32,
+    pub tempo_tide_settle: i32,
+    pub tempo_tide_drift: i32,
+    pub tempo_heartened_share: i32,
+    pub tempo_exultant_share: i32,
+    pub tempo_second_wind_share: i32,
+    pub tempo_cornered_share: i32,
+    pub tempo_leader_deed_share: i32,
+    pub tempo_underdog_deed_share: i32,
+    pub tempo_favourite_deed_share: i32,
+    pub tempo_witness_watch: i32,
+    pub tempo_first_quickness: i32,
+    pub tempo_first_weight: i32,
+    pub tempo_surprise_knowledge_share: i32,
     /// Ticks between a combatant's upkeep occurrences (regeneration, bleeding, periodic effects).
     pub upkeep_ticks: u32,
     /// Ordinary action-rate band, permille.
@@ -254,8 +307,6 @@ pub struct Rules {
     pub flee_edge: i32,
     /// Confidence (0..=255) at which a recalled fact is treated as known.
     pub known_confidence: u8,
-    /// Side cohesion lost per ally that dies, flees or surrenders, permille.
-    pub cohesion_loss: i32,
     /// Base ticks before a combatant's first decision, scaled by its rate.
     pub opening_ticks: u32,
     /// Morale lost when an ally falls, when the leader falls, and when an ally flees.
@@ -294,6 +345,13 @@ pub struct Rules {
 /// subsystem off when absent, so a tiny pack needs only vitality and a rate.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Core {
+    pub experience:Option<AttributeId>,
+    /// Narrow, soft, broken, dim, and high ground as environment-state IDs.
+    pub ground:[Option<u8>;5],
+    pub surprised: Option<StatusId>,
+    pub heartened: Option<StatusId>,
+    pub exultant: Option<StatusId>,
+    pub cornered: Option<StatusId>,
     pub vitality: GaugeId,
     pub blood: Option<GaugeId>,
     pub stamina: Option<GaugeId>,
@@ -927,6 +985,9 @@ pub struct DoctrineDef {
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct SpeciesDef {
+    pub watch:i32,
+    pub stealth:i32,
+    pub nerve: crate::tempo::NerveProfile,
     pub name: String,
     pub body: BodyPlanId,
     pub attributes: Vec<i32>,

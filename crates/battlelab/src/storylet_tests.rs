@@ -29,7 +29,7 @@ fn setup(lab: &Lab, fighters: &[(u16, u8)]) -> Setup {
     let mut sides: Vec<u8> = fighters.iter().map(|(_, side)| *side).collect();
     sides.sort();
     sides.dedup();
-    Setup { seed: 1, limits: a2_battle::Limits { max_events: 20_000, max_ticks: 3000 }, arena: a2_battle::Arena { zones: vec![], bands: 1 },
+    Setup { opening: None, seed: 1, limits: a2_battle::Limits { max_events: 20_000, max_ticks: 3000 }, arena: a2_battle::Arena { zones: vec![], bands: 1 },
         sides: sides.into_iter().map(|side| a2_battle::SideSetup { id: SideId(side), objective: a2_battle::Objective::Kill, orders: vec![] }).collect(),
         combatants: fighters.iter().map(|(id, side)| human(lab, *id, *side)).collect(), script: vec![] }
 }

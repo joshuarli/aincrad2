@@ -297,14 +297,14 @@ battle {
         boldness 1000
     }
 
-    species "illfang" body="kobold-lord" doctrine="lord-axe" bulk=12000 tags="kobold boss" {
+    species "illfang" body="kobold-lord" doctrine="lord-axe" bulk=12000 tags="kobold boss" nerve="enraged-by-parts" {
         attribute "might" 16
         attribute "agility" 10
         attribute "endurance" 14
         attribute "perception" 12
         attribute "experience" 13
         attribute "will" 16
-        gauges "blood" "stamina" "shock" "poise" "control"
+        gauges "blood" "stamina" "shock" "poise" "control" "rage"
         // Half again a man's height and several times his weight: it takes that much more to
         // bleed him out, to make him reel, to knock him off his feet or to hold him.
         scale "vitality" 4000

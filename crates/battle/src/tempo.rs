@@ -1,0 +1,322 @@
+//! The opening and witnessed deeds move nerve without modifying a blow's dice.
+use serde::{Deserialize, Serialize};
+use crate::{engine::Battle, ids::*, num::{pm, share, scaled, stream, RngTag}, record::{EventKind, MoraleState}, setup::{LifeState, SocialEvent, SocialKind}};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Approach { Hunting, Travelling, Occupied, LyingInWait, Arrayed, Roused }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Meeting { Meeting, Drop(u8), Ambush(u8), Blunder }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Deed { FirstBlood, TellingBlow, FoeFelled, PartBroken, TurnedAside, Interrupted, Rescued, Abandoned, ExpectedPhase, UnknownPhase, Rallied, Taunted }
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Opening {
+    pub escape: bool,
+    pub ground: Vec<Ground>,
+    pub approaches: [Approach; 2],
+    pub watch: [i32; 2],
+    pub stealth: [i32; 2],
+    pub obscurity: i32,
+    pub distance: u8,
+    pub distance_shift: [i8;2],
+    /// Preparedness from one's own recalled account of the enemy's techniques.
+    pub warned: Vec<ActorId>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Ground { Narrow, Soft, Broken, Dim, High(u8) }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum NerveProfile { #[default] Ordinary, Undaunted, EnragedByParts, Sentinel }
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Tempo {
+    pub escape: bool,
+    pub ground: Vec<Ground>,
+    pub prepared: Vec<(ActorId,u8)>,
+    pub voices: Vec<EventId>,
+    pub precise: Option<EventId>,
+    pub blood: bool,
+    pub first_blood_side: Option<SideId>,
+    pub first_heartened_side: Option<SideId>,
+    pub turns: u16,
+    pub tide: i32,
+    pub behind: [bool;2],
+    pub surprised: Vec<(ActorId, u32)>,
+    pub second_wind: Vec<ActorId>,
+    pub fallen: Vec<ActorId>,
+    pub last_settle: u32,
+    pub turn: Option<(ActorId, EventId, i8)>,
+    pub largest_lift: Option<(i32, ActorId, ActorId, EventId)>,
+    pub first_broken: Option<(ActorId, EventId, i32)>,
+}
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct NoticeParts {pub watch:i32,pub stealth:i32,pub approach:i32,pub hidden:i32,pub ground:i32,pub perturbation:i32,pub margin:i32}
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub enum TideBand {Routed,BackFoot,Even,Pressing,Surging}
+impl TideBand {
+    pub fn read(tide:i32,rules:&crate::pack::Rules)->Self {
+        if rules.tempo_tide_bound<=0 {return Self::Even;}
+        if tide<=-rules.tempo_tide_surging {Self::Routed} else if tide<=-rules.tempo_tide_pressing {Self::BackFoot} else if tide>=rules.tempo_tide_surging {Self::Surging} else if tide>=rules.tempo_tide_pressing {Self::Pressing} else {Self::Even}
+    }
+    pub fn words(self)->&'static str {match self {Self::Routed=>"routed",Self::BackFoot=>"on the back foot",Self::Even=>"even",Self::Pressing=>"pressing",Self::Surging=>"surging"}}
+}
+impl Ground {
+    pub fn index(self)->usize {match self {Self::Narrow=>0,Self::Soft=>1,Self::Broken=>2,Self::Dim=>3,Self::High(_)=>4}}
+}
+impl Approach {
+    pub fn words(self)->&'static str {match self {Self::Hunting=>"hunting",Self::Travelling=>"travelling",Self::Occupied=>"hands occupied",Self::LyingInWait=>"lying in wait",Self::Arrayed=>"formed up",Self::Roused=>"roused from their own place"}}
+}
+impl Meeting {
+    pub fn words(self)->&'static str {match self {Self::Meeting=>"a meeting, both sides ready",Self::Drop(_)=>"one side saw the other first",Self::Ambush(_)=>"an ambush",Self::Blunder=>"a blunder, both sides caught out"}}
+}
+impl Opening {
+    pub fn notice_parts(&self, pack:&crate::BattlePack,seed:u64)->[NoticeParts;2] {
+        std::array::from_fn(|side| {
+            let r=&pack.rules;
+            let spread=r.tempo_notice_spread;
+            let perturbation=if spread>0 {stream(seed,RngTag::OpeningNotice,side as u64,0).range(0,(spread*2+1) as u32) as i32-spread} else {0};
+            let approach=match self.approaches[side] {Approach::Hunting=>r.tempo_hunting_watch,Approach::Arrayed=>r.tempo_arrayed_watch,Approach::Occupied=>r.tempo_occupied_watch,Approach::Roused=>r.tempo_roused_watch,_=>0};
+            let hidden=if self.approaches[1-side]==Approach::LyingInWait {r.tempo_waiting_stealth} else {0};
+            let ground=self.obscurity+if self.ground.contains(&Ground::Dim) {r.tempo_ground_obscurity} else {0};
+            NoticeParts {watch:self.watch[side],stealth:self.stealth[1-side],approach,hidden,ground,perturbation,margin:self.watch[side]+approach-self.stealth[1-side]-hidden-ground+perturbation}
+        })
+    }
+    pub fn notice(&self,pack:&crate::BattlePack,seed:u64)->[i32;2] {self.notice_parts(pack,seed).map(|part|part.margin)}
+    pub fn reading(&self, pack: &crate::BattlePack, seed: u64) -> Meeting {
+        let n=self.notice(pack,seed);let r=&pack.rules;
+        if n.iter().all(|v| *v<r.tempo_notice_blunder) {Meeting::Blunder}
+        else {let ahead=if n[0]>n[1] {0} else {1};let margin=n[ahead]-n[1-ahead];
+            if margin>=r.tempo_notice_ambush {Meeting::Ambush(ahead as u8)} else if margin>=r.tempo_notice_drop {Meeting::Drop(ahead as u8)} else {Meeting::Meeting}}
+    }
+}
+impl Battle<'_> {
+    pub(crate) fn on_ground(&self,actor:usize,ground:Ground)->bool {
+        if let Ground::High(side)=ground {return self.st.actors[actor].side==side&&self.st.tempo.ground.contains(&ground);}
+        let Some(state)=self.pack.core.ground[ground.index()] else {return false;};
+        let band=self.st.actors[actor].band;
+        self.st.zones.iter().any(|zone|(zone.def.from..=zone.def.to).contains(&band)&&zone.states.contains(&state))
+    }
+    /// Rounding up and clearing hysteresis keep the protected floor out of broken nerve.
+    pub(crate) fn cornered_floor(&self,actor:usize)->i32 {
+        let Some(morale)=self.pack.core.morale else {return 0;};
+        let max=self.st.actors[actor].gauges[morale.index()].max;
+        let share=self.pack.rules.tempo_cornered_share+self.pack.rules.threshold_slack;
+        i32::try_from(a2_base::fixed::ceil_div(i64::from(max)*i64::from(share),1000)).expect("morale floor fits")
+    }
+    fn update_cornered(&mut self,actor:usize,cause:EventId) {
+        let wanted=self.cornered(actor);
+        if let Some(status)=self.pack.core.cornered {self.nerve_status(actor,status,wanted,cause);}
+        if wanted&&let Some(morale)=self.pack.core.morale {
+            let cur=self.st.actors[actor].gauges[morale.index()].cur;
+            let floor=self.cornered_floor(actor);
+            if cur<floor {self.change_gauge(actor,morale,floor-cur,cause,true);}
+        }
+    }
+    pub(crate) fn cornered(&self,actor:usize)->bool {
+        let side=self.st.actors[actor].side;
+        let behind=match side {0=>self.st.tempo.tide<0,1=>self.st.tempo.tide>0,_=>false};
+        behind&&(!self.st.tempo.escape||self.st.actors[actor].protecting.is_some_and(|(other,until)|until>self.st.now&&self.st.actors[usize::from(other)].life==LifeState::Downed))
+    }
+    pub(crate) fn surprised(&self, actor: usize)->bool {self.st.tempo.surprised.iter().any(|(id,until)| *id==self.st.actors[actor].id&&self.st.now<*until)}
+    pub(crate) fn open(&mut self, opening:&Opening) {
+        self.st.tempo.ground=opening.ground.iter().copied().filter(|ground|matches!(ground,Ground::High(_))).collect();
+        self.st.tempo.escape=opening.escape;
+        assert_eq!(self.st.sides.len(),2,"an opening requires two principal sides");
+        let r=&self.pack.rules;let kind=opening.reading(self.pack,self.st.seed);
+        let distance=match kind {Meeting::Blunder=>0,Meeting::Drop(side)|Meeting::Ambush(side)=>(i16::from(opening.distance)+i16::from(opening.distance_shift[usize::from(side)])).clamp(0,254) as u8,Meeting::Meeting=>opening.distance};
+        self.st.bands=self.st.bands.max(distance+1);
+        let mut states:Vec<_>=opening.ground.iter().map(|ground|self.pack.core.ground[ground.index()].expect("an opening's ground has a core binding")).collect();
+        states.sort_unstable();states.dedup();
+        if !states.is_empty()&&!self.st.zones.iter().any(|zone|states.iter().all(|state|zone.states.contains(state))) {
+            let id=ZoneId(u8::try_from(self.st.zones.len()).expect("zones fit"));
+            let def=crate::setup::ZoneDef {id,from:0,to:distance,features:Vec::new(),states:states.clone()};
+            self.st.zones.push(crate::state::ZoneState {def,states});
+        }
+
+        let cause=self.emit(EventKind::Opening {kind,distance,notice:opening.notice(self.pack,self.st.seed),parts:opening.notice_parts(self.pack,self.st.seed),approaches:opening.approaches},Some(self.st.root));
+        for actor in 0..self.st.actors.len() {
+            let side=self.st.actors[actor].side as usize;let id=self.st.actors[actor].id;
+            self.st.actors[actor].band=if side==0 {0} else {distance};
+            let watch=self.stat(actor,self.pack.core.perception);
+            let quickness=pm(self.rate(actor) as i32,r.tempo_first_quickness)+watch;
+            let in_hand=self.st.actors[actor].gear.iter().filter(|g|g.usable).map(|g|match &self.pack.equipment[g.def.index()].kind {crate::pack::EquipKind::Weapon(w)=>i32::from(w.hands),_=>0}).max().unwrap_or(0);
+            let approach=opening.approaches[side];
+            let prepared=matches!(approach,Approach::Arrayed|Approach::LyingInWait);
+            let unready=matches!(approach,Approach::Occupied|Approach::Roused);
+            let surprise=if matches!(kind,Meeting::Blunder)||matches!(kind,Meeting::Ambush(ahead) if usize::from(ahead)!=side) {
+                let experience=self.pack.core.experience.map_or(0,|attribute|self.st.actors[actor].attributes[attribute.index()]);
+                let delay=(r.tempo_surprise_ticks-pm(watch,r.tempo_first_quickness)-pm(experience,r.tempo_experience_delay)).max(1);
+                (if opening.warned.contains(&id) {pm(delay,r.tempo_surprise_knowledge_share).max(1)} else {delay}) as u32
+            } else {0};
+            let first=(r.tempo_first_ticks-pm(quickness,r.tempo_first_quickness)+pm(in_hand,r.tempo_first_weight)+if unready {r.tempo_surprise_ticks} else {0}).max(0) as u32;
+            let at=scaled(if prepared {0} else {first},self.rate(actor))+surprise;
+            if surprise>0 {
+                self.st.tempo.surprised.push((id,at));
+                if let Some(status)=self.pack.core.surprised {self.apply_status(actor,crate::statuses::Applying {ticks:at.max(1),..crate::statuses::Applying::new(status,None)},cause);}
+                if let Some(gauge)=self.pack.core.morale {self.change_gauge(actor,gauge,-r.tempo_surprise_morale,cause,true);}
+                if let Some(gauge)=self.pack.core.stress {self.change_gauge(actor,gauge,r.tempo_surprise_stress,cause,true);}
+            }
+            self.emit(EventKind::FirstMove {actor:id,approach,quickness,in_hand,surprise,at},Some(cause));
+            for clock in 0..self.st.actors[actor].clocks.len() {if prepared||matches!(kind,Meeting::Drop(ahead)|Meeting::Ambush(ahead) if usize::from(ahead)==side) {self.st.tempo.prepared.push((id,clock as u8));}self.reset_clock(actor,clock as u8,at);}
+        }
+    }
+    fn sees_deed(&self,watcher:usize,target:usize)->bool {
+        let me=&self.st.actors[watcher];
+        let toward=i16::from(self.st.actors[target].band)-i16::from(me.band);
+        if toward==0 {return true;}
+        // A committed target or the first engaged enemy fixes which way the body faces.
+        let facing=me.clocks.iter().filter_map(|clock|clock.action.and_then(|action|action.target)).chain(me.engaged.iter().copied()).find_map(|other|{
+            let direction=i16::from(self.st.actors[usize::from(other)].band)-i16::from(me.band);
+            (direction!=0).then_some(direction.signum())
+        });
+        facing.is_none_or(|facing|facing==toward.signum())
+    }
+    pub(crate) fn see_deed(&mut self, event:EventKind, cause:EventId, parent:Option<EventId>) {
+        let r=&self.pack.rules;
+        if r.tempo_tide_bound<=0 {return;}
+        if matches!(event,EventKind::AttackResolved {degree:crate::record::Degree::Precise,..}) {self.st.tempo.precise=Some(cause);}
+        let pair=match event {
+            EventKind::DamageApplied {target,by:Some(actor),vitality,..} if vitality>0=>{
+                let (Some(victim),Some(doer))=(self.index_of(target),self.index_of(actor)) else {return};
+                if self.st.actors[victim].side==self.st.actors[doer].side {return;}
+                if !self.st.tempo.blood {self.st.tempo.blood=true;self.st.tempo.first_blood_side=self.index_of(actor).map(|who|self.st.sides[usize::from(self.st.actors[who].side)].id);Some((actor,target,Deed::FirstBlood,r.tempo_first_blood,true))}
+                else if parent.is_some()&&parent==self.st.tempo.precise||share(vitality,self.st.actors[victim].gauges[self.pack.core.vitality.index()].max)>=r.tempo_telling_share {Some((actor,target,Deed::TellingBlow,r.tempo_telling_deed,false))} else {None}
+            },
+            EventKind::Downed {actor:target,by:Some(actor)}|EventKind::Died {actor:target,by:Some(actor)}=>Some((actor,target,Deed::FoeFelled,r.tempo_fell_deed,false)),
+            EventKind::Deed {actor,target,kind:Deed::PartBroken}=>Some((actor,target,Deed::PartBroken,r.tempo_part_deed,false)),
+            EventKind::Deed {actor,target,kind:Deed::TurnedAside}=>Some((actor,target,Deed::TurnedAside,r.tempo_guard_deed,false)),
+            EventKind::ActionInterrupted {actor:target,by:Some(actor),..}=>Some((actor,target,Deed::Interrupted,r.tempo_guard_deed,false)),
+            EventKind::Fled {actor}=>self.index_of(actor).and_then(|who|self.st.actors.iter().find(|other|other.side==self.st.actors[who].side&&other.life==LifeState::Downed)).map(|left|(actor,left.id,Deed::Abandoned,r.tempo_rescue_deed,false)),
+            EventKind::Intercepted {protector:actor,protected:target,..}|EventKind::Stabilized {actor:target,by:actor}=>Some((actor,target,Deed::Rescued,r.tempo_rescue_deed,false)),
+            EventKind::MoraleStateChanged {actor,state:MoraleState::Broken}=>{if let Some(who)=self.index_of(actor) {let g=self.st.actors[who].gauges[self.pack.core.vitality.index()];let left=share(g.cur,g.max);if self.st.tempo.first_broken.is_none_or(|(old_actor,_,old)|left>old||left==old&&actor<old_actor) {self.st.tempo.first_broken=Some((actor,cause,left));}}None},
+            _=>None,
+        };
+        let Some((doer,target,kind,weight,self_lift))=pair else {return};
+        let (Some(actor),Some(victim))=(self.index_of(doer),self.index_of(target)) else {return};
+        if actor==victim||weight<=0 {return;}
+        // A kill following a downing is one fall, and periodic damage remains the same deed's consequence.
+        if matches!(kind,Deed::FoeFelled) {
+            if self.st.tempo.fallen.contains(&target) {return;}
+            self.st.tempo.fallen.push(target);
+        }
+
+        let side=self.st.actors[actor].side;
+        let adverse=kind==Deed::Abandoned;
+        let sign=(if side==0 {1} else if side==1 {-1} else {0})*if adverse {-1} else {1};
+        let witnesses:Vec<usize>=(0..self.st.actors.len()).filter(|&who|who!=actor&&(self_lift||who!=victim)&&self.st.actors[who].life==LifeState::Active&&!self.surprised(who)&&self.sees_deed(who,victim)&&self.stat(who,self.pack.core.perception)>=r.tempo_witness_watch).collect();
+        let shared=witnesses.iter().any(|&who|who!=victim);
+        if !self_lift&&!shared {return;}
+        let deed=if matches!(event,EventKind::Deed{..}) {cause} else {self.emit(EventKind::Deed {actor:doer,target,kind},Some(cause))};
+        let against=self.st.tempo.tide*sign;
+        let scale=if against<0 {r.tempo_underdog_deed_share} else if against>0 {r.tempo_favourite_deed_share} else {1000};
+        let base_weight=weight;
+        let weight=pm(weight,scale);
+        for who in 0..self.st.actors.len() {
+            if who!=actor&&!witnesses.contains(&who) {continue;}
+            if who==actor&&!self_lift {continue;}
+            let friendly=self.st.actors[who].side==side;
+            let nerves=&self.pack.species[self.st.actors[who].species.index()];
+            // A species decides which sights daunt it; a broken part can instead kindle rage.
+            if !friendly&&(nerves.nerve==NerveProfile::Undaunted||nerves.nerve==NerveProfile::EnragedByParts&&kind!=Deed::PartBroken) {continue;}
+            if !friendly&&nerves.nerve==NerveProfile::EnragedByParts&&kind==Deed::PartBroken {if let Some(rage)=self.pack.core.rage {self.change_gauge(who,rage,weight,deed,true);}continue;}
+            if adverse&&!friendly {continue;}
+            let leader_scale=if friendly&&self.st.actors[actor].leader {r.tempo_leader_deed_share} else if !friendly&&kind==Deed::FoeFelled&&(self.st.actors[victim].leader||self.pack.species[self.st.actors[victim].species.index()].nerve==NerveProfile::Sentinel) {r.tempo_fallen_leader_share} else {1000};
+            let feeling_scale=if kind==Deed::FirstBlood&&(who==actor||who==victim) {r.tempo_first_blood_personal_share} else {1000};
+            let delta=pm(pm(weight,leader_scale),feeling_scale)*if friendly&&!adverse {1} else {-1};
+            if let Some(gauge)=self.pack.core.morale {
+                let entry=EventId(self.st.next_event);
+                let lift=self.change_gauge(who,gauge,delta,deed,true);
+                if lift!=0 {self.detail(entry,crate::record::Detail::Nerve {actor:self.st.actors[who].id,deed:kind,weight:base_weight,run_scale:scale,leader_scale,feeling_scale,delta:lift});}
+                if friendly {self.note_lift(lift,doer,self.st.actors[who].id,deed);}
+                self.nerve_rung(who,deed);
+            }
+        }
+        if shared&&sign!=0 {self.move_tide(pm(r.tempo_tide_step,scale)*sign,doer,deed);}
+    }
+    fn move_tide(&mut self,shift:i32,doer:ActorId,cause:EventId) {
+        if shift==0 {return;}
+        let r=&self.pack.rules;
+        let from=self.st.tempo.tide;let to=(from+shift).clamp(-r.tempo_tide_bound,r.tempo_tide_bound);
+        self.st.tempo.tide=to;
+        if to<0 {self.st.tempo.behind[0]=true;} else if to>0 {self.st.tempo.behind[1]=true;}
+        let event=self.emit(EventKind::TideChanged {from,to,by:Some(doer)},Some(cause));
+        for actor in 0..self.st.actors.len() {if self.st.actors[actor].life==LifeState::Active {self.update_cornered(actor,event);}}
+        let sign=shift.signum();
+        if from*sign<0&&to*sign>0 {self.st.tempo.turns+=1;self.st.tempo.turn=Some((doer,cause,sign as i8));}
+        if self.st.tempo.turn.is_some_and(|(_,_,direction)|to*i32::from(direction)<=0) {self.st.tempo.turn=None;}
+    }
+    pub(crate) fn note_lift(&mut self,lift:i32,doer:ActorId,witness:ActorId,cause:EventId) {
+        if self.pack.rules.tempo_tide_bound>0&&lift>0&&doer!=witness&&self.st.tempo.largest_lift.is_none_or(|(old,old_doer,old_witness,old_cause)|(-lift,witness,doer,cause)<(-old,old_witness,old_doer,old_cause)) {self.st.tempo.largest_lift=Some((lift,doer,witness,cause));}
+    }
+    pub(crate) fn voiced_nerve(&mut self,by:usize,target:usize,delta:i32,cause:EventId) {
+        let r=&self.pack.rules;if r.tempo_tide_bound<=0||by==target||delta==0 {return;}
+        let friendly=self.st.actors[by].side==self.st.actors[target].side;
+        if (delta>0)!=friendly {return;}
+        let actor=self.st.actors[by].id;let target_id=self.st.actors[target].id;
+        let deed=self.emit(EventKind::Deed {actor,target:target_id,kind:if friendly {Deed::Rallied} else {Deed::Taunted}},Some(cause));
+        if friendly {self.note_lift(delta,actor,target_id,deed);}
+        if self.st.tempo.voices.contains(&cause) {return;}
+        self.st.tempo.voices.push(cause);
+        let side=self.st.actors[by].side;let sign=match side {0=>1,1=>-1,_=>0};
+        let against=self.st.tempo.tide*sign;
+        let scale=if against<0 {r.tempo_underdog_deed_share} else if against>0 {r.tempo_favourite_deed_share} else {1000};
+        self.move_tide(pm(r.tempo_tide_step,scale)*sign,actor,deed);
+    }
+
+    pub(crate) fn see_phase(&mut self,boss:usize,doctrine:DoctrineId,cause:EventId) {
+        let r=&self.pack.rules;if r.tempo_tide_bound<=0 {return;}
+        let target=self.st.actors[boss].id;let side=self.st.actors[boss].side;
+        let mut net=0i32;let mut best:Option<(i32,ActorId,EventId)>=None;
+        for who in 0..self.st.actors.len() {
+            if self.st.actors[who].side==side||self.st.actors[who].life!=LifeState::Active||self.surprised(who)||self.stat(who,self.pack.core.perception)<r.tempo_witness_watch {continue;}
+            let expected=self.st.actors[who].facts.iter().any(|fact|Some(fact.key)==self.pack.core.signature&&fact.confidence>=r.known_confidence&&match fact.subject {
+                crate::setup::Subject::Ability(ability)=>self.pack.doctrines[doctrine.index()].rules.iter().any(|rule|match rule.ability {crate::pack::AbilityRef::Id(id)=>id==ability,crate::pack::AbilityRef::Tag(tag)=>self.pack.abilities[ability.index()].tags.contains(&tag)}),_=>false,
+            });
+            let actor=self.st.actors[who].id;
+            let deed=self.emit(EventKind::Deed {actor,target,kind:if expected {Deed::ExpectedPhase} else {Deed::UnknownPhase}},Some(cause));
+            if let Some(morale)=self.pack.core.morale {
+                let delta=self.change_gauge(who,morale,if expected {r.tempo_guard_deed} else {-r.tempo_telling_deed},deed,true);
+                let sign=match self.st.actors[who].side {0=>1,1=>-1,_=>0};net+=delta*sign;
+                if sign!=0&&delta>0&&best.is_none_or(|(old,old_actor,_)|delta>old||delta==old&&actor<old_actor) {best=Some((delta,actor,deed));}
+            }
+        }
+        let boss_sign=match side {0=>1,1=>-1,_=>0};
+        if net!=0&&boss_sign!=0 {
+            let (doer,cause)=if net*boss_sign>0 {(target,cause)} else {{let (_,actor,deed)=best.expect("a positive phase swing has a steady witness");(actor,deed)}};
+            let scale=if self.st.tempo.tide*net.signum()<0 {r.tempo_underdog_deed_share} else if self.st.tempo.tide*net.signum()>0 {r.tempo_favourite_deed_share} else {1000};
+            self.move_tide(pm(r.tempo_tide_step,scale)*net.signum(),doer,cause);
+        }
+    }
+    pub(crate) fn nerve_rung(&mut self, actor:usize, cause:EventId) {
+        let Some(morale)=self.pack.core.morale else {return};let r=&self.pack.rules;
+        let g=self.st.actors[actor].gauges[morale.index()];if !g.present {return;}
+        let portion=share(g.cur,g.max);let old=self.st.actors[actor].morale;
+        let state=if portion>=r.tempo_exultant_share&&r.tempo_exultant_share>0 {MoraleState::Exultant} else if portion>=r.tempo_heartened_share&&r.tempo_heartened_share>0 {MoraleState::Heartened} else if matches!(old,MoraleState::Heartened|MoraleState::Exultant) {MoraleState::Steady} else {old};
+        if matches!(state,MoraleState::Heartened|MoraleState::Exultant)&&self.st.tempo.first_heartened_side.is_none() {self.st.tempo.first_heartened_side=Some(self.st.sides[usize::from(self.st.actors[actor].side)].id);}
+        for (status,wanted) in [(self.pack.core.heartened,matches!(state,MoraleState::Heartened|MoraleState::Exultant)),(self.pack.core.exultant,state==MoraleState::Exultant)] {
+            if let Some(status)=status {self.nerve_status(actor,status,wanted,cause);}
+        }
+        if old!=state {self.st.actors[actor].morale=state;self.emit(EventKind::MoraleStateChanged {actor:self.st.actors[actor].id,state},Some(cause));}
+        if matches!(state,MoraleState::Heartened|MoraleState::Exultant)&&!self.st.tempo.second_wind.contains(&self.st.actors[actor].id)&&let Some(stamina)=self.pack.core.stamina {
+            let g=self.st.actors[actor].gauges[stamina.index()];
+            if share(g.cur,g.max)<r.tempo_winded_share {self.st.tempo.second_wind.push(self.st.actors[actor].id);let amount=self.change_gauge(actor,stamina,pm(g.max,r.tempo_second_wind_share),cause,true);self.emit(EventKind::SecondWind {actor:self.st.actors[actor].id,amount},Some(cause));}
+        }
+    }
+    fn nerve_status(&mut self,actor:usize,status:StatusId,wanted:bool,cause:EventId) {
+        let known=self.st.actors[actor].statuses.iter().position(|held|held.status==status);
+        match (known,wanted) {(None,true)=>{self.apply_status(actor,crate::statuses::Applying {held:true,..crate::statuses::Applying::new(status,None)},cause);},(Some(index),false)=>self.remove_status(actor,index,cause),_=>{}}
+    }
+    pub(crate) fn tempo_upkeep(&mut self, actor:usize,cause:EventId) {
+        let r=&self.pack.rules;if r.tempo_tide_bound<=0 {return;}
+        if self.st.now>self.st.tempo.last_settle {self.st.tempo.last_settle=self.st.now;let from=self.st.tempo.tide;let to=from-from.signum()*from.abs().min(r.tempo_tide_settle);self.st.tempo.tide=to;if from!=to {self.emit(EventKind::TideChanged {from,to,by:None},Some(cause));}}
+        let side=self.st.actors[actor].side;let tide=if side==0 {self.st.tempo.tide} else if side==1 {-self.st.tempo.tide} else {0};
+        self.update_cornered(actor,cause);
+        if let Some(morale)=self.pack.core.morale {
+            if tide>0 {self.change_gauge(actor,morale,r.tempo_tide_drift,cause,true);}
+            if self.cornered(actor) {let g=self.st.actors[actor].gauges[morale.index()];let floor=self.cornered_floor(actor);if g.cur<floor {self.change_gauge(actor,morale,floor-g.cur,cause,true);}if let Some(rage)=self.pack.core.rage {self.change_gauge(actor,rage,r.tempo_tide_drift,cause,true);}}
+            self.nerve_rung(actor,cause);
+        }
+    }
+    pub(crate) fn tempo_aftermath(&mut self) {
+        if let Some((subject,cause,direction))=self.st.tempo.turn&&self.st.tempo.tide*i32::from(direction)>0 {self.st.social.push(SocialEvent {kind:SocialKind::TurnedFight,subject,object:None,cause});}
+        if let Some((_,subject,object,cause))=self.st.tempo.largest_lift {self.st.social.push(SocialEvent {kind:SocialKind::Heartened,subject,object:Some(object),cause});}
+        if let Some((subject,cause,_))=self.st.tempo.first_broken {self.st.social.push(SocialEvent {kind:SocialKind::LostHeartFirst,subject,object:None,cause});}
+    }
+}

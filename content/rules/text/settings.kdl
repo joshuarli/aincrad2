@@ -57,3 +57,10 @@ weight "caught" 500
 weight "item-recovered" 500
 weight "weapon-worn" 450
 weight "entered-hurt" 320
+
+weight "opening" 600
+weight "first-move" 50
+weight "deed" 400
+weight "tide-changed" 100
+
+weight "second-wind" 300

@@ -63,6 +63,8 @@ pub enum Quantity {
     /// The same reading of the sharpest hostile action the subject has seen coming at
     /// someone else: what there is to warn a companion of.
     WatchedRead,
+    /// The run of play from the subject's own side.
+    Tide,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -153,6 +155,7 @@ pub trait Lens {
     fn expects(&self, tag: TagId) -> bool;
     fn watched_read(&self) -> i32;
     fn leads(&self) -> bool;
+    fn tide(&self) -> i32;
     /// Evaluates a quantity against the acting combatant.
     fn of_actor(&self, quantity: &Quantity) -> i32;
 }
@@ -163,6 +166,7 @@ pub const FAR: i32 = 1_000_000;
 pub fn quantity(q: &Quantity, lens: &dyn Lens) -> i32 {
     match q {
         Quantity::Const(value) => *value,
+        Quantity::Tide => lens.tide(),
         Quantity::Stat(stat) => lens.stat(*stat),
         Quantity::Gauge(gauge) => lens.gauge(*gauge).0,
         Quantity::GaugeShare(gauge) => { let (cur, max) = lens.gauge(*gauge); crate::num::share(cur, max) }

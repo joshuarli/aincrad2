@@ -352,6 +352,22 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("injuries.light".into(),i64::from(injuries.light));
     values.insert("encounters.fought".into(),i64::from(world.fight_count));
     values.insert("encounters.kept".into(),world.fights.len() as i64);
+    let tempo=&world.combat_metrics.tempo;
+    values.insert("tempo.openings".into(),i64::from(tempo.openings));
+    values.insert("tempo.ambushes".into(),i64::from(tempo.ambushes));
+    values.insert("tempo.blunders".into(),i64::from(tempo.blunders));
+    values.insert("tempo.declined".into(),i64::from(tempo.declined));
+    values.insert("tempo.unchosen-fights".into(),i64::from(tempo.unchosen_fights));
+    values.insert("tempo.unchosen-deaths".into(),i64::from(tempo.unchosen_deaths));
+    values.insert("tempo.ambush-deaths".into(),i64::from(tempo.ambush_deaths));
+    values.insert("tempo.meeting-deaths".into(),i64::from(tempo.meeting_deaths));
+    values.insert("tempo.first-blood-wins".into(),i64::from(tempo.first_blood_wins));
+    values.insert("tempo.first-blood-fights".into(),i64::from(tempo.first_blood_fights));
+    values.insert("tempo.first-heartened-wins".into(),i64::from(tempo.first_heartened_wins));
+    values.insert("tempo.first-heartened-fights".into(),i64::from(tempo.first_heartened_fights));
+    values.insert("tempo.no-turn".into(),i64::from(tempo.no_turn));
+    values.insert("tempo.one-turn".into(),i64::from(tempo.one_turn));
+    values.insert("tempo.several-turns".into(),i64::from(tempo.several_turns));
     values.insert("encounters.flights".into(),i64::from(world.combat_metrics.flights));
     values.insert("encounters.rescues".into(),i64::from(world.combat_metrics.rescues));
     // How people fight. The living who would fight by each doctrine now; and for each

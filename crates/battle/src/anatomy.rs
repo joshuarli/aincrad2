@@ -107,6 +107,7 @@ impl Battle<'_> {
         // A lost part takes its armor and whatever it held; stats that read gear follow.
         self.st.actors[actor].mods_dirty = true;
         let event = self.emit(EventKind::PartConditionChanged { actor: id, part: PartId(part as u8), from, to }, Some(cause));
+        if to>=Condition::Crippled && from<Condition::Crippled && let Some(by)=by {self.emit(EventKind::Deed {actor:self.st.actors[by].id,target:id,kind:crate::tempo::Deed::PartBroken},Some(event));}
         // Everything that hangs from the part shares its fate: gone with it, or useless below a break.
         let mut below = vec![part];
         for (child, def) in body.parts.iter().enumerate().skip(part + 1) {
@@ -217,17 +218,14 @@ impl Battle<'_> {
     fn allies_see_fall(&mut self, actor: usize, loss: i32, cause: EventId, by: Option<usize>) {
         let pack = self.pack;
         let side = self.st.actors[actor].side;
-        let leader = self.st.actors[actor].leader;
-        self.st.sides[usize::from(side)].cohesion = (self.st.sides[usize::from(side)].cohesion - pack.rules.cohesion_loss).max(0);
+        let leader = self.st.actors[actor].leader||pack.species[self.st.actors[actor].species.index()].nerve==crate::tempo::NerveProfile::Sentinel;
         for ally in 0..self.st.actors.len() {
             if ally == actor || self.st.actors[ally].side != side || self.st.actors[ally].life != LifeState::Active { continue; }
             self.st.actors[ally].moments[Moment::AllyFell as usize] = self.st.now + 1;
-            if let Some(morale) = pack.core.morale {
+            if (by.is_none()||pack.rules.tempo_tide_bound==0)&&let Some(morale) = pack.core.morale {
                 // Leaders steady those who can see them, so their loss is felt on top of the death itself.
                 let steadied = self.st.actors.iter().enumerate().filter(|(index, other)| *index != ally && other.side == side && other.leader && other.life == LifeState::Active).map(|(index, _)| self.stat(index, pack.core.leadership)).max().unwrap_or(0);
-                // The thinner a side's cohesion has worn, the harder each further loss lands.
-                let cohesion = self.st.sides[usize::from(side)].cohesion;
-                let hit = pm(pm(loss + if leader { pack.rules.morale_leader_fell } else { 0 }, (1000 - steadied).max(0)), 2000 - cohesion);
+                let hit = pm(loss + if leader { pack.rules.morale_leader_fell } else { 0 }, (1000 - steadied).max(0));
                 self.change_gauge(ally, morale, -hit, cause, false);
             }
             if let Some(rage) = pack.core.rage { self.change_gauge(ally, rage, pack.rules.rage_ally_fell, cause, false); }
@@ -274,7 +272,6 @@ impl Battle<'_> {
         if how == Leave::Surrender { self.st.social.push(crate::setup::SocialEvent { kind: crate::setup::SocialKind::Surrendered, subject: id, object: None, cause: event }); }
         self.remove_from_fight(actor);
         let side = self.st.actors[actor].side;
-        self.st.sides[usize::from(side)].cohesion = (self.st.sides[usize::from(side)].cohesion - pack.rules.cohesion_loss).max(0);
         // Seeing an ally leave is itself an event.
         if let Some(morale) = pack.core.morale {
             for ally in 0..self.st.actors.len() {

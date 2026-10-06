@@ -310,7 +310,10 @@ pub fn participants(source: Source<'_>, position: usize) -> Participants {
         | EventKind::Moved { actor, .. } | EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::TriggerCapped { actor } | EventKind::ItemUsed { actor, .. }
         | EventKind::IntentRejected { actor, .. } | EventKind::FactLearned { actor, .. } | EventKind::Left { actor, .. } => Participants { actor: Some(actor), target: None, other: None, on: Some(actor), by: agent() },
         EventKind::ScriptEvent { actor, .. } => Participants { actor, target: None, other: None, on: actor, by: None },
-        EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. } | EventKind::ZoneChanged { .. } => Participants::default(),
+        EventKind::Deed {actor,target,..} => doing(actor,Some(target)),
+        EventKind::SecondWind {actor,..} | EventKind::FirstMove {actor,..} => doing(actor,None),
+        EventKind::TideChanged {by,..} => Participants {actor:by,..Participants::default()},
+        EventKind::Opening {..} | EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. } | EventKind::ZoneChanged { .. } => Participants::default(),
     }
 }
 

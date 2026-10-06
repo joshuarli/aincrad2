@@ -75,7 +75,8 @@ impl Battle<'_> {
                 if (other.side == me.side && !confused) || target == actor { return false; }
                 // A body can only be pressed by so many at once: latecomers must wait for room.
                 let melee = reach == 0;
-                let room = other.engaged.len() < usize::from(pack.bodies[other.body.index()].engage.max(1));
+                let capacity=if self.on_ground(target,crate::tempo::Ground::Narrow) {pack.bodies[other.body.index()].engage.max(1).min(2)} else {pack.bodies[other.body.index()].engage.max(1)};
+                let room = other.engaged.len() < usize::from(capacity);
                 !melee || room || me.engaged.binary_search(&(target as u16)).is_ok()
             }
             TargetKind::Ally => other.side == me.side,
@@ -87,6 +88,7 @@ impl Battle<'_> {
     pub(crate) fn unusable(&self, actor: usize, clock: u8, ability: AbilityId) -> Option<LegalityReason> {
         let pack = self.pack;
         let fighter = &self.st.actors[actor];
+        if Some(ability)==pack.core.flee&&!self.st.tempo.escape {return Some(LegalityReason::Requirement);}
         let known = fighter.abilities.iter().find(|known| known.ability == ability)?;
         let def = &pack.abilities[ability.index()];
         if known.clock.is_some_and(|only| only != clock) { return Some(LegalityReason::WrongClock); }

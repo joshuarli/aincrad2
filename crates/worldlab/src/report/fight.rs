@@ -14,6 +14,7 @@ use crate::storage::SavedRun;
 mod summary;
 mod roster;
 mod told;
+mod tempo;
 
 struct Section {
     title:&'static str,
@@ -22,6 +23,7 @@ struct Section {
 
 const SECTIONS:&[Section]=&[
     Section {title:"Summary",render:|ctx,fight,outcome,_,_|ctx.fight_summary(fight,outcome)},
+    Section {title:"Heart in the fight",render:|ctx,fight,outcome,_,title|ctx.fight_tempo(fight,outcome,title)},
     Section {title:"Fighters",render:|ctx,fight,_,_,title|ctx.fight_roster(fight,title)},
     Section {title:"The fight, as told",render:|ctx,fight,outcome,deferred,title|ctx.fight_told(fight,outcome,deferred,title)},
 ];

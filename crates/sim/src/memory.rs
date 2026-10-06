@@ -121,7 +121,7 @@ fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics)
 }
 
 fn combat_metrics_backing(metrics: &crate::state::CombatMetrics) -> u64 {
-    let crate::state::CombatMetrics {bands, wins_by_level, injuries: crate::state::InjuryCounts {permanent: _, serious: _, light: _}, flights: _, rescues: _, styles, families, afraid: crate::state::StyleCounts {entered: _, deaths: _, flights: _, wins: _}} = metrics;
+    let crate::state::CombatMetrics {tempo: _,bands, wins_by_level, injuries: crate::state::InjuryCounts {permanent: _, serious: _, light: _}, flights: _, rescues: _, styles, families, afraid: crate::state::StyleCounts {entered: _, deaths: _, flights: _, wins: _}} = metrics;
     tree_backing(bands) + bands.values().map(encounter_counts_backing).sum::<u64>()
         + tree_backing(wins_by_level) + tree_backing(styles) + tree_backing(families)
 }
@@ -1126,7 +1126,7 @@ mod tests {
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
         world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,
-            players:Vec::with_capacity(2),setup:Setup {seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
+            players:Vec::with_capacity(2),setup:Setup { opening: None,seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
             result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new(),rewards:vec![crate::bridge::FightReward {player:PlayerId(0),xp:20,col:15,loot:Vec::with_capacity(3)}]});
         let fight=&world.fights[0];let entered=&fight.setup.combatants[0];
         let expected=world.fights.capacity()*size_of::<crate::bridge::FightRecord>()+fight.players.capacity()*size_of::<PlayerId>()+fight.events.capacity()*size_of::<EventId>()
@@ -1224,7 +1224,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3320,232,136,36,144,112,2,6,4,8,20),"a person is 3,320 B, including 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 732 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3328,240,136,36,144,112,2,6,4,8,20),"a person is 3,328 B, including 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 740 B of it daily life, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
     }
 
     #[test]

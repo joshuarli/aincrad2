@@ -112,5 +112,5 @@ impl Heap for crate::setup::ScriptStep {
 
 impl crate::setup::Setup {
     /// Heap bytes the setup owns beyond its own inline size.
-    pub fn heap_bytes(&self) -> u64 { self.arena.zones.heap() + self.sides.heap() + self.combatants.heap() + self.script.heap() }
+    pub fn heap_bytes(&self) -> u64 { self.arena.zones.heap() + self.sides.heap() + self.combatants.heap() + self.script.heap() + self.opening.as_ref().map_or(0,|o|(o.warned.capacity()*size_of::<crate::ids::ActorId>()+o.ground.capacity()*size_of::<crate::tempo::Ground>()) as u64) }
 }

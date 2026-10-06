@@ -66,10 +66,62 @@ rules {
 
     // Morale is a gauge of about a hundred points. Wounds alone never break anyone
     // (losing every point of vitality costs half of it); losing companions does.
-    cohesion-loss 150
     morale-ally-fell 25
     morale-leader-fell 30
     morale-ally-fled 12
+    tempo-heartened-retreat-share 750
+    tempo-first-ticks 24
+    tempo-experience-delay 150
+    tempo-open-distance 2
+    tempo-wooded-distance 1
+    tempo-close-distance 0
+    tempo-tide-pressing 25
+    tempo-tide-surging 75
+    tempo-fallen-leader-share 2000
+    tempo-fatigue-watch 20
+    tempo-stress-watch 200
+    tempo-surprise-stress 8
+    tempo-heartened-stress 800
+    tempo-winded-share 300
+    tempo-hunting-watch 20
+    tempo-arrayed-watch 15
+    tempo-occupied-watch -20
+    tempo-roused-watch -15
+    tempo-waiting-stealth 25
+    tempo-party-noise 3
+    tempo-ground-obscurity 20
+    tempo-soft-toll 2
+    tempo-broken-flee 15
+    tempo-high-guard 10
+    tempo-notice-drop 20
+    tempo-notice-ambush 55
+    tempo-notice-blunder -30
+    tempo-notice-spread 8
+    tempo-surprise-ticks 24
+    tempo-surprise-morale 8
+    tempo-first-blood 5
+    tempo-first-blood-personal-share 1500
+    tempo-telling-deed 10
+    tempo-fell-deed 16
+    tempo-part-deed 12
+    tempo-guard-deed 5
+    tempo-rescue-deed 12
+    tempo-telling-share 200
+    tempo-tide-step 25
+    tempo-tide-bound 100
+    tempo-tide-settle 2
+    tempo-tide-drift 1
+    tempo-heartened-share 750
+    tempo-exultant-share 950
+    tempo-second-wind-share 200
+    tempo-cornered-share 150
+    tempo-leader-deed-share 1250
+    tempo-underdog-deed-share 1500
+    tempo-favourite-deed-share 750
+    tempo-witness-watch 15
+    tempo-first-quickness 100
+    tempo-first-weight 1000
+    tempo-surprise-knowledge-share 500
     morale-hurt 50
     collision-poise 15
     threshold-slack 60
@@ -83,6 +135,8 @@ rules {
 }
 
 core {
+    experience "experience"
+    ground "narrow" "soft" "broken" "dim" "high"
     vitality "vitality"
     blood "blood"
     stamina "stamina"
@@ -113,6 +167,10 @@ core {
     stabilized "stabilized"
     shaken "shaken"
     broken "broken"
+    surprised "surprised"
+    heartened "heartened"
+    exultant "exultant"
+    cornered "cornered"
     tag-vital "vital"
     tag-limb "limb"
     tag-head "head"
@@ -327,8 +385,9 @@ gauge "control" {
 }
 
 gauge "morale" {
+    start 600
     max stat="resolve"
-    regen 1
+    regen 1 rest=600
     visibility "hidden"
     threshold below=400 status="shaken"
     threshold below=150 status="broken"
@@ -349,7 +408,13 @@ zone-state "smoke" status="smoke-blind"
 zone-state "oil"
 zone-state "burning-ground" status="burning"
 
-// The whole reaction table: fire meeting oil.
+// Fire meeting oil leaves burning ground.
 reaction state="oil" channel="fire" becomes="burning-ground" {
     effect "apply-status" "burning" ticks=40
 }
+
+zone-state "narrow"
+zone-state "soft"
+zone-state "broken"
+zone-state "dim"
+zone-state "high"

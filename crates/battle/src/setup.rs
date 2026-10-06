@@ -17,6 +17,8 @@ pub struct Setup {
     pub combatants: Vec<CombatantSetup>,
     /// Authored interventions by the game layer, recorded in the log as their own causes.
     pub script: Vec<ScriptStep>,
+    /// Absent in legacy duel fixtures, preserving their ready, close opening.
+    pub opening: Option<crate::tempo::Opening>,
 }
 
 /// Structural bounds that end a stuck fight as a recorded stalemate. Never tuning knobs.
@@ -267,6 +269,9 @@ pub enum SocialKind {
     FriendlyFire,
     MercyShown,
     Surrendered,
+    TurnedFight,
+    Heartened,
+    LostHeartFirst,
 }
 
 /// A rule-level fact about how combatants treated each other. `subject` did it to `object`.
@@ -299,6 +304,7 @@ pub struct Contribution {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Outcome {
+    pub tempo: crate::tempo::Tempo,
     pub results: Vec<(SideId, SideResult)>,
     pub duration: u32,
     pub carryover: Vec<Carryover>,

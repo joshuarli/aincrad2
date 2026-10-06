@@ -11,7 +11,7 @@ use crate::ids::*;
 use crate::pack::{BattlePack, LoadError, frame, unframe};
 use crate::setup::*;
 
-pub const SCENARIO_FORMAT: u32 = 3;
+pub const SCENARIO_FORMAT: u32 = 4;
 pub const SCENARIO_MAGIC: [u8; 4] = *b"A2BS";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -40,6 +40,7 @@ pub struct Scenario {
     pub vary: Option<Vary>,
     pub matrices: Vec<Matrix>,
     pub limits: Limits,
+    pub opening: Option<crate::tempo::Opening>,
     pub bands: u8,
     pub zones: Vec<ZoneDef>,
     pub sides: Vec<ScenarioSide>,
@@ -281,7 +282,7 @@ impl Scenario {
             script.extend(steps);
         }
         Instance {
-            setup: Setup { seed, limits: self.limits, arena: Arena { zones: self.zones.clone(), bands: self.bands }, sides, combatants, script },
+            setup: Setup { opening: self.opening.clone(), seed, limits: self.limits, arena: Arena { zones: self.zones.clone(), bands: self.bands }, sides, combatants, script },
             actors,
             sides: self.sides.iter().enumerate().map(|(index, side)| (side.name.clone(), SideId(index as u8))).collect(),
         }

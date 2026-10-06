@@ -21,6 +21,11 @@ impl Ctx<'_> {
             let draughts=combatant.consumables.iter().map(|(_,count)|u32::from(*count)).sum::<u32>();
             // The way of fighting their own sheet gave them when this fight began.
             let mut facts=Facts::default().add("Fights as",escape(&readable(&pack.doctrines[combatant.doctrine.index()].name)));
+            if let Some(opening)=&fight.setup.opening {
+                facts=facts.add("Approach",opening.approaches[0].words());
+                let in_hand=combatant.equipment.iter().filter(|piece|matches!(pack.equipment[piece.equipment.index()].kind,a2_battle::pack::EquipKind::Weapon(_))).map(|piece|self.mention(Rule::Equipment(piece.equipment))).collect::<Vec<_>>();
+                if !in_hand.is_empty() {facts=facts.add("In hand",in_hand.join(" · "));}
+            }
             if draughts>0 {facts=facts.add(self.mention_as(Word::Draughts,"Draughts"),draughts).add(self.mention_as(Word::DrinkBelow,"Drinks"),format!("below {}",scales::percent(i64::from(combatant.potion_below))));}
             facts=facts.add(self.mention_as(Word::LeaveBelow,"Leaves"),format!("below {}",scales::percent(i64::from(combatant.retreat_below))));
             if !wounds.is_empty() {facts=facts.add(self.mention_as(Word::OldWounds,"Old wounds"),wounds.join(" · "));}

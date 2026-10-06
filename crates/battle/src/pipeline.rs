@@ -56,7 +56,7 @@ impl Battle<'_> {
         let mut power = pm(pm(base, spec.scale + tuned_power), if spec.unavoidable { 1000 } else { power_stat }).max(0);
 
         // Stage: the margin ladder.
-        let helpless = self.helpless(target);
+        let helpless = self.helpless(target) || self.surprised(target);
         let mut degree = Degree::Hit;
         let mut margin = 0;
         let event;
@@ -96,6 +96,7 @@ impl Battle<'_> {
             }
             let now = self.st.now + 1;
             if degree == Degree::Miss {
+                if self.on_ground(attacker,crate::tempo::Ground::Soft)&&ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].startup>pack.rules.opening_ticks)&&let Some(staggered)=pack.core.staggered {self.apply_status(attacker,crate::statuses::Applying::new(staggered,Some(attacker)),event);}
                 self.st.actors[attacker].moments[Moment::Missed as usize] = now;
                 if let Some(momentum) = pack.core.momentum { self.change_gauge(attacker, momentum, -rules.momentum_loss, event, false); }
                 return Struck { degree, delivered: 0, target, event };
@@ -120,7 +121,7 @@ impl Battle<'_> {
         // Stage: guard. A held block soaks force for stamina; a parry is all or nothing.
         if !spec.unavoidable && !helpless && let Some((status, defend)) = self.guard_of(target) {
             let block = (0..self.st.actors[target].gear.len()).filter(|&index| !self.st.actors[target].gear[index].lost).filter_map(|index| match &pack.equipment[self.st.actors[target].gear[index].def.index()].kind { EquipKind::Weapon(weapon) => Some(pm(weapon.block, self.gear_worth(target, index))), EquipKind::Armor(_) => None }).max().unwrap_or(0);
-            let guard = self.stat(target, pack.core.guard) + defend.bonus + self.tuned(target, held, Tuned::Guard);
+            let guard = self.stat(target, pack.core.guard) + if self.on_ground(target,crate::tempo::Ground::High(self.st.actors[target].side)) {pack.rules.tempo_high_guard} else {0} + defend.bonus + self.tuned(target, held, Tuned::Guard);
             let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy + tuned_accuracy;
             let toll = (1000 + self.tuned(target, held, Tuned::Toll)).max(0);
             let (stopped, absorbed) = match defend.kind {
@@ -132,6 +133,7 @@ impl Battle<'_> {
             let poise = if stopped { pm(pm(absorbed, defend.poise), toll) } else { 0 };
             delivered -= absorbed;
             let guard_event = self.emit(EventKind::GuardResolved { defender: target_id, attacker: attacker_id, kind: defend.kind, held: stopped, absorbed }, Some(event));
+            if stopped&&delivered==0&&absorbed>=rules.tempo_telling_deed {self.emit(EventKind::Deed {actor:target_id,target:attacker_id,kind:crate::tempo::Deed::TurnedAside},Some(guard_event));}
             for what in [Tuned::Guard, Tuned::Toll] { self.note_tuned(target, held, what, guard_event); }
             self.detail(guard_event, Detail::Guard { kind: defend.kind, guard, attack, absorbed, stamina, poise });
             if stopped {

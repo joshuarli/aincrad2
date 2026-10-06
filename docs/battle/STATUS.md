@@ -179,9 +179,9 @@ style places its blows without an order to go for a part: `opportunist`'s rule f
 measured blow sits behind a rule that always fires first for a weapon that can parry, so
 `knack-aimed-blow` is measured under such an order. And a blow that closes the distance
 needs distance: only the sword family has one (`sonic-leap`), only `bold` uses it, and
-every world fight is fought on one band, where nobody starts apart. To close it, give
+world fights now start at the place’s distance, with approaches, notice and ground. To close it, give
 `cautious` a guard for when it has no breath left to parry, move `opportunist`'s measured
-blow ahead of its pause, start world fights a band apart, and re-run the tournament and a
+blow ahead of its pause, and re-run the tournament and a
 world batch for each: all three change how a style fights with every weapon.
 
 **The style tables hold as measured and not by much.** A duel between two fixed ways of
@@ -323,3 +323,11 @@ rate advantage wins 85% of duels. The authored numbers are in `content/rules/bat
 4. [AUTHORING.md](AUTHORING.md): how to add a creature, a weapon, a status, a doctrine, a
    phrase or a story shape. Every example in it is compiled by a test.
 5. `make battle-check` (`FULL=1` for the heavy suites) and the gates in BATTLE.md §10.
+
+## Tempo wave one
+
+Openings, surprise, first moves, distance and five ground readers are built.
+The fight sheet shows the opening calculation, witnessed deeds, causal gauge
+chips, authored notes, tide and private nerve pips. Cohesion is replaced by
+tide and two upper morale rungs with explicit counterweights. Focused behavioral
+checks pass; integrated duel and world calibration measurements are pending.

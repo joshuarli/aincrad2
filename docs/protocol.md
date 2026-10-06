@@ -110,7 +110,7 @@ The example is abridged: `self` also carries `injuries`, `stress`,
                "members": [ 17, 23, 61 ],
                "next_action": { "hunt": { "hours": 3 } } },
     "raid": null,
-    "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded", "fights": "habit" }
+    "policy": { "potion_below": 450, "retreat_below": 250, "tavern_talk": 2, "share": "guarded", "fights": "habit", "encounters": "avoid-stronger" }
   },
   "last_outcome": {
     "action": { "hunt": { "hours": 3 } }, "minutes": 210, "encounters_won": 4,
@@ -415,6 +415,7 @@ pub struct Policy {
     pub retreat_below: Permille,    // HP fraction (any member) at which a led group retreats
     pub tavern_talk: u8,            // conversations wanted per session (0–4)
     pub share: ShareMode,           // Open | Guarded | Secretive
+    pub encounters: EncounterPolicy, // AvoidStronger | TakeWeaker | AlwaysFight
     pub fights: FightMode,          // Habit (a fight never waits) | ByHand (each choice is asked for)
 }
 ```
@@ -433,3 +434,8 @@ pub struct Policy {
 
 This keeps "no protagonist exceptions" honest: the human has the same
 reflexes as everyone else, and controls them through the same verb set.
+
+Encounter policy is a shared reflex, updated through `set-policy` and returned
+in `SelfStatus.policy`. With the drop, the party follows its leader’s policy:
+`avoid-stronger` declines stronger creatures, `take-weaker` declines equal or
+stronger ones, and `always-fight` enters. The default is `avoid-stronger`.

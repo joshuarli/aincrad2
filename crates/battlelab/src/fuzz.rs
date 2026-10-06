@@ -51,7 +51,7 @@ pub fn random_setup(pack: &BattlePack, seed: u64) -> Setup {
             });
         }
     }
-    Setup {
+    Setup { opening: None,
         seed, limits: Limits { max_events: 6000, max_ticks: 3000 }, arena: Arena { zones: Vec::new(), bands },
         sides: (0..sides).map(|side| SideSetup { id: SideId(side as u8), objective: Objective::Kill, orders: Vec::new() }).collect(),
         combatants, script: Vec::new(),

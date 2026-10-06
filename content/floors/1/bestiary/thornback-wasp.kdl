@@ -87,7 +87,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=-51
     }
 
-    species "thornback-wasp" body="insect" doctrine="mob" bulk=700 tags="insect flying" mirrors-monster="Thornback Wasp" {
+    species "thornback-wasp" body="insect" doctrine="mob" bulk=700 tags="insect flying" mirrors-monster="Thornback Wasp" nerve="undaunted" stealth=-15 {
         attribute "might" 7
         attribute "agility" 13
         attribute "endurance" 2

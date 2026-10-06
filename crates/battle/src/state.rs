@@ -232,8 +232,6 @@ pub struct Side {
     pub id: SideId,
     pub objective: Objective,
     pub orders: Vec<Order>,
-    /// Shared nerve of the side, permille.
-    pub cohesion: i32,
     /// Which end of the line the side started nearer: -1 the low bands, 1 the high, 0 neither.
     pub home: i8,
     pub result: Option<SideResult>,
@@ -284,6 +282,7 @@ pub struct ZoneState {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct State {
+    pub tempo: crate::tempo::Tempo,
     pub seed: u64,
     pub now: u32,
     pub limits: Limits,

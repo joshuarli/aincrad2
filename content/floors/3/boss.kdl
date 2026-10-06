@@ -214,14 +214,14 @@ battle {
     }
 
     // Sever the black left vine and take its heartwood, but know the price: it is his longest arm, and he will spend it freely before you take it.
-    species "nerius-the-evil-treant" body="plant" doctrine="vanguard" bulk=11000 tags="plant boss fieldboss" {
+    species "nerius-the-evil-treant" body="plant" doctrine="vanguard" bulk=11000 tags="plant boss fieldboss" nerve="enraged-by-parts" {
         attribute "might" 18
         attribute "agility" 6
         attribute "endurance" 17
         attribute "perception" 12
         attribute "experience" 20
         attribute "will" 16
-        gauges "blood" "stamina" "shock" "poise"
+        gauges "blood" "stamina" "shock" "poise" "rage"
         scale "vitality" 9166
         scale "blood" 6874
         scale "shock" 4583

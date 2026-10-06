@@ -128,7 +128,7 @@ fn duel(lab: &Lab, human: SpeciesId, first: &Entrant, second: &Entrant, seed: u6
     let mut combatants = vec![fighter(lab, human, first, 0), fighter(lab, human, second, 1)];
     if terms.apart { combatants[1].placement = Placement { band: 1, ..Placement::default() }; }
     let side = |id: u8| SideSetup { id: SideId(id), objective: Objective::Kill, orders: terms.aim.map(Order::FocusPart).into_iter().collect() };
-    Setup { seed, limits: Limits { max_events: 40_000, max_ticks: 6000 }, arena: Arena { zones: Vec::new(), bands: if terms.apart { 2 } else { 1 } }, sides: vec![side(0), side(1)], combatants, script: Vec::new() }
+    Setup { opening: None, seed, limits: Limits { max_events: 40_000, max_ticks: 6000 }, arena: Arena { zones: Vec::new(), bands: if terms.apart { 2 } else { 1 } }, sides: vec![side(0), side(1)], combatants, script: Vec::new() }
 }
 
 /// Fights every pairing from both sides over `seeds` seeds.

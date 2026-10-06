@@ -1,0 +1,37 @@
+// The same party, met with three different preparations.
+scenario "tempo-ambush" determinism=#true {
+    seeds 1 20
+    opening left="travelling" right="lying-in-wait" left-watch=0 right-watch=100 distance=1
+    side "party" objective="kill" {
+        combatant "scout" species="human" doctrine="adventurer" count=2 level=3 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+        }
+    }
+    side "wolves" objective="kill" {
+        combatant "wolf" species="hill-wolf" count=2
+    }
+}
+scenario "tempo-prepared" determinism=#true {
+    seeds 1 20
+    opening left="hunting" right="roused" left-watch=100 right-watch=0 distance=1 ground="narrow"
+    side "party" objective="kill" {
+        combatant "scout" species="human" doctrine="adventurer" count=2 level=3 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+        }
+    }
+    side "wolves" objective="kill" {
+        combatant "wolf" species="hill-wolf" count=2
+    }
+}
+scenario "tempo-blunder" determinism=#true {
+    seeds 1 20
+    opening left="occupied" right="roused" left-watch=0 right-watch=0 obscurity=100 distance=2 ground="dim broken"
+    side "party" objective="kill" {
+        combatant "scout" species="human" doctrine="adventurer" count=2 level=3 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+        }
+    }
+    side "wolves" objective="kill" {
+        combatant "wolf" species="hill-wolf" count=2
+    }
+}

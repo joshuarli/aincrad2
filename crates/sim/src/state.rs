@@ -35,6 +35,7 @@ pub struct EncounterCounts { pub attempts:u32, pub deaths:u32 }
 // These passive counters use encounter-start state and never feed decisions or combat.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct CombatMetrics {
+    pub tempo: crate::bridge::TempoMetrics,
     pub bands:BTreeMap<(i32,u16),EncounterCounts>,
     pub wins_by_level:BTreeMap<u8,u32>,
     pub injuries:InjuryCounts,

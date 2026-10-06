@@ -129,6 +129,9 @@ impl<'p> Doctrine<'p> {
         let threat = crate::expr::Lens::threat_eta(&lens);
         let target = legal.target.and_then(|id| view.other(id));
         let mut score = 0i64;
+        if def.intents.contains(&IntentKind::Damage) && matches!(view.me.morale,MoraleState::Heartened|MoraleState::Exultant) {score += i64::from(def.startup);}
+        if view.tide>0 && def.intents.contains(&IntentKind::Damage) {score+=i64::from(def.startup)*i64::from(view.tide);}
+        if view.tide<0 && def.intents.contains(&IntentKind::Defense) {score-=i64::from(view.tide);}
         for &kind in &def.intents {
             let situation: i64 = match kind {
                 IntentKind::Damage => {

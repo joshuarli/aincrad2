@@ -366,6 +366,7 @@ impl<'a> Ctx<'a> {
             Quantity::Threat=>Prose::new("harm taken from them"),
             Quantity::Distance=>Prose::new("distance in bands"),
             Quantity::ThreatRead=>Prose::new("how well the blow coming was read (0–3)"),
+            Quantity::Tide=>Prose::new("the run of play from this fighter's side"),
             Quantity::WatchedRead=>Prose::new("how well a blow at someone else was read (0–3)"),
         }
     }

@@ -1034,3 +1034,12 @@ main > section > p + p { margin-top: var(--space-4); }
     main > section { break-inside: avoid; }
     #page { display: block; }
 }
+
+.step-ledger { display: flex; flex-wrap: wrap; gap: .35rem; font-size: .8em; }
+.gauge-chip { border: 1px solid currentColor; border-radius: .3rem; padding: .1rem .35rem; }
+.nerve-pips { white-space: nowrap; letter-spacing: .12rem; }
+.nerve-pip[data-active="true"] { font-weight: bold; }
+.tide-course { display: flex; flex-wrap: wrap; gap: .12rem; padding: .5rem 0; }
+.tide-course [data-tide] { color: var(--muted); }
+
+.mechanic-note { display: block; margin: .3rem 0; color: var(--muted); }

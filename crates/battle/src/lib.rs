@@ -28,6 +28,7 @@ pub mod space;
 pub mod state;
 pub mod stats;
 pub mod statuses;
+pub mod tempo;
 
 pub use decide::{ActionIntent, ChoiceRequest, Decider, Deciders, Doctrine, LegalityReason, Reject, Step, TargetSpec};
 pub use engine::{Battle, resolve};

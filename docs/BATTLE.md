@@ -345,10 +345,13 @@ Effect = Damage(packet) | Heal(vitality) | Treat(bleed|fracture|poison|...)
   taken or inactivity decay it; it feeds accuracy through a curve of modest size.
 - **Rage**: builds when hurt or when an ally falls; a high threshold applies a
   berserk status (damage up, defense down, retreat suppressed per doctrine).
-- **Morale**: individual gauge plus a side-level cohesion value. Ally death, leader
-  loss, overwhelming force, injuries and intimidation lower it; leadership, rally and
-  victory raise it. Thresholds move a combatant to *shaken*, then *broken* (rout or
-  surrender per doctrine and traits). Seeing an ally flee is itself an event.
+- **Morale**: an individual gauge with broken, shaken, steady, heartened and
+  exultant rungs. Witnessed deeds lift companions and daunt opponents, with leader
+  and run-of-play weights. The principal sides share a signed tide; it changes
+  morale drift and choices, never accuracy, damage or speed. First blood acts once
+  even in duels. Heartened fighters hold longer and recover one second wind;
+  exultant fighters guard a stage worse. Cornered fighters retain shaken nerve.
+  Species declare ordinary, undaunted, part-enraged or sentinel nerve.
 - **Stress** persists after the fight and shifts later behavior through a deterministic
   threshold outcome (no random affliction table; §6 says what it is).
 - **Status**: tags, stacking rule (refresh, add, replace, independent, caps), duration,

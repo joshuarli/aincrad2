@@ -37,6 +37,7 @@ pub enum RngTag {
     DoctrineTie = 5,
     ScriptSpawn = 6,
     Coverage = 7,
+    OpeningNotice = 8,
 }
 
 /// Battle streams live in their own key space so they can never collide with a

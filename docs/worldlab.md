@@ -1558,3 +1558,12 @@ The text client accepts `found-band <PLAYER>`, `leave-group <cost|leader|company
 `pay-from-purse <PLAYER> <COL>`, and `group-stow` / `group-take` followed by a Bundle
 JSON object. The corresponding acts and `membership` proposal have the same wire
 shape for external programs and the native controller.
+
+The kept fight sheet includes how the sides met, recorded notice calculations,
+first moments, a tide strip, and causal gauge chips. Three inline changes are
+shown beside each step, followed by an overflow count; the full ledger remains
+available below. Authored mechanic notes appear once per fight. Nerve rows show
+start, low and end values with five pips and accumulated stress. Participant
+views hide other fighters’ exact gauges and opening inputs; the chronicler sees
+all of them. The roster records approach and what was in hand. The heart panel
+attributes the sustained turn, largest lift and earliest loss of heart.

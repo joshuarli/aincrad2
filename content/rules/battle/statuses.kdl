@@ -236,3 +236,15 @@ status "slept-rough" tags="carried" mirrors-condition="slept-rough" {
     duration 60
     modifier stat="rate" kind="permille" amount=-40 category="stiffness"
 }
+
+// A caught-out fighter cannot act or react until their own first moment.
+status "surprised" {
+    duration 24
+    no-act
+}
+
+status "heartened" tags="heartened" {}
+status "exultant" tags="exultant" {
+    modifier stat="guard" kind="stage" amount=-1 category="morale"
+}
+status "cornered" tags="cornered" {}

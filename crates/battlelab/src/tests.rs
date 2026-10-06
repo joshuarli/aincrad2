@@ -435,7 +435,7 @@ pub(crate) fn setup(combatants: Vec<a2_battle::CombatantSetup>, seed: u64) -> a2
     let mut sides: Vec<u8> = combatants.iter().map(|combatant| combatant.side.0).collect();
     sides.sort();
     sides.dedup();
-    a2_battle::Setup { seed, limits: a2_battle::Limits { max_events: 20_000, max_ticks: 3000 }, arena: a2_battle::Arena { zones: vec![], bands: 1 },
+    a2_battle::Setup { opening: None, seed, limits: a2_battle::Limits { max_events: 20_000, max_ticks: 3000 }, arena: a2_battle::Arena { zones: vec![], bands: 1 },
         sides: sides.into_iter().map(|side| a2_battle::SideSetup { id: a2_battle::SideId(side), objective: a2_battle::Objective::Kill, orders: vec![] }).collect(), combatants, script: vec![] }
 }
 
@@ -1215,4 +1215,154 @@ fn the_engine_never_names_a_kind_of_controller() {
         read += 1;
     }
     assert!(read >= 15, "the engine's sources were read: {read} files");
+}
+
+#[test]
+fn tempo_openings_delay_only_the_surprised_side_and_knowledge_shortens_it() {
+    use a2_battle::{Battle,EventKind,ActorId};
+    use a2_battle::tempo::Meeting;
+    let lab=lab();let scenario=lab.scenario("tempo-ambush").unwrap();let mut instance=scenario.instantiate(&lab.pack,1,&scenario.cells()[0]);
+    let battle=Battle::new(&lab.pack,&instance.setup,Recorder::Log);
+    assert!(battle.log().events.iter().any(|e|matches!(e.kind,EventKind::Opening {kind:Meeting::Ambush(1),..})));
+    let delay=battle.state().actors[0].clocks[0].ready_at;
+    assert!(battle.state().tempo.surprised.iter().any(|(actor,_)|*actor==ActorId(0)));
+    assert!(battle.state().actors[2].clocks[0].ready_at<delay);
+    instance.setup.opening.as_mut().unwrap().warned.push(ActorId(0));
+    let informed=Battle::new(&lab.pack,&instance.setup,Recorder::Log);
+    assert!(informed.state().actors[0].clocks[0].ready_at<delay);
+}
+
+#[test]
+fn tempo_first_blood_happens_once_and_witnesses_gain_morale_with_a_cause() {
+    use a2_battle::{EventKind,ActorId};
+    use a2_battle::tempo::Deed;
+    let lab=lab();let scenario=lab.scenario("tempo-prepared").unwrap();
+    let (_,outcome)=lab.fight(scenario,1,&scenario.cells()[0],Recorder::Log);
+    let first:Vec<_>=outcome.log.events.iter().filter(|e|matches!(e.kind,EventKind::Deed {kind:Deed::FirstBlood,..})).collect();
+    assert_eq!(first.len(),1);
+    let EventKind::Deed {actor,..}=first[0].kind else {unreachable!()};
+    let morale=lab.pack.core.morale.unwrap();
+    assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::GaugeChanged {actor:who,gauge,from,to} if who==actor&&gauge==morale&&to>from)&&e.cause==Some(first[0].id)));
+    assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::GaugeChanged {actor:ActorId(1),gauge,from,to} if gauge==morale&&to>from)));
+    assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::TideChanged {by:Some(_),..})));
+}
+
+#[test]
+fn tempo_rules_and_facts_do_not_depend_on_the_recorder() {
+    let lab=lab();let scenario=lab.scenario("tempo-prepared").unwrap();let cell=&scenario.cells()[0];
+    let (_,off)=lab.fight(scenario,3,cell,Recorder::Off);
+    let (_,logged)=lab.fight(scenario,3,cell,Recorder::Log);
+    assert_eq!(off.state_digest,logged.state_digest);
+    assert_eq!(off.social,logged.social);
+    assert_eq!(off.carryover,logged.carryover);
+}
+
+#[test]
+fn tempo_blunders_surprise_everyone_at_arms_length() {
+    use a2_battle::{Battle,EventKind};use a2_battle::tempo::Meeting;
+    let lab=lab();let scenario=lab.scenario("tempo-blunder").unwrap();let instance=scenario.instantiate(&lab.pack,2,&scenario.cells()[0]);
+    let battle=Battle::new(&lab.pack,&instance.setup,Recorder::Log);
+    assert_eq!(battle.state().tempo.surprised.len(),4);
+    assert!(battle.state().actors.iter().all(|a|a.band==0));
+    assert!(battle.log().events.iter().any(|e|matches!(e.kind,EventKind::Opening {kind:Meeting::Blunder,distance:0,..})));
+}
+
+#[test]
+fn tempo_underdog_deeds_are_worth_more_and_do_not_change_the_first_blows_dice() {
+    use a2_battle::{Battle,EventKind};use a2_battle::tempo::Deed;
+    let lab=lab();let scenario=lab.scenario("tempo-prepared").unwrap();let instance=scenario.instantiate(&lab.pack,1,&scenario.cells()[0]);
+    let run=|tide| {
+        let battle=Battle::new(&lab.pack,&instance.setup,Recorder::Full);
+        let mut state=battle.state().clone();state.tempo.tide=tide;
+        let mut battle=Battle::restore(&lab.pack,&postcard::to_allocvec(&state).unwrap());
+        battle.run(&mut a2_battle::Doctrine::new(&lab.pack))
+    };
+    let behind=run(-80);let ahead=run(80);
+    let first=|out:&a2_battle::Outcome|out.log.events.iter().find(|e|matches!(e.kind,EventKind::Deed {kind:Deed::FirstBlood,..})).unwrap().clone();
+    let b=first(&behind);let a=first(&ahead);
+    assert_eq!(b.kind,a.kind);
+    let EventKind::Deed {actor,..}=b.kind else {unreachable!()};
+    let lift=|out:&a2_battle::Outcome,deed|out.log.events.iter().find_map(|e|match e.kind {EventKind::GaugeChanged {actor:who,gauge,from,to} if who==actor&&Some(gauge)==lab.pack.core.morale&&e.cause==Some(deed)=>Some(to-from),_=>None}).unwrap();
+    assert!(lift(&behind,b.id)>lift(&ahead,a.id));
+    let attack=|out:&a2_battle::Outcome|out.log.events.iter().find_map(|e|match e.kind {EventKind::AttackResolved {attacker,target,margin,degree,..}=>Some((attacker,target,margin,degree)),_=>None}).unwrap();
+    assert_eq!(attack(&behind),attack(&ahead));
+}
+
+#[test]
+fn tempo_a_second_wind_is_paid_once_and_cornered_nerve_has_a_floor() {
+    use a2_battle::{Battle,EventKind,ActorId,ScriptStep,ScriptWhen,ScriptAction};
+    use a2_battle::pack::{Effect,Who};use a2_battle::expr::Quantity;
+    let lab=lab();let scenario=lab.scenario("tempo-prepared").unwrap();let mut instance=scenario.instantiate(&lab.pack,1,&scenario.cells()[0]);
+    let morale=lab.pack.core.morale.unwrap();let stamina=lab.pack.core.stamina.unwrap();
+    let battle=Battle::new(&lab.pack,&instance.setup,Recorder::Log);let mut state=battle.state().clone();
+    let max=state.actors[0].gauges[morale.index()].max;
+    state.actors[0].gauges[morale.index()].cur=a2_battle::num::pm(max,lab.pack.rules.tempo_heartened_share)-1;
+    state.actors[0].gauges[stamina.index()].cur=0;
+    let mut battle=Battle::restore(&lab.pack,&postcard::to_allocvec(&state).unwrap());let outcome=battle.run(&mut a2_battle::Doctrine::new(&lab.pack));
+    assert_eq!(outcome.tempo.second_wind.iter().filter(|id|**id==ActorId(0)).count(),1);
+    assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::GaugeChanged {actor:ActorId(0),gauge,from,to} if gauge==stamina&&to>from)));
+    let will=a2_battle::AttributeId(lab.pack.attributes.iter().position(|name|name=="will").unwrap() as u8);
+    if let Some(value)=instance.setup.combatants[0].attributes.iter_mut().find(|(id,_)|*id==will) {value.1=5;} else {instance.setup.combatants[0].attributes.push((will,5));}
+    instance.setup.script.push(ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(0),Effect::Gauge {gauge:morale,amount:Quantity::Const(-1000),share:false,who:Who::Target})});
+    let battle=Battle::new(&lab.pack,&instance.setup,Recorder::Log);let mut state=battle.state().clone();let max=state.actors[0].gauges[morale.index()].max;state.tempo.escape=false;state.tempo.tide=-80;
+    let mut battle=Battle::restore(&lab.pack,&postcard::to_allocvec(&state).unwrap());let outcome=battle.run(&mut a2_battle::Doctrine::new(&lab.pack));
+    let floor=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::GaugeChanged {actor:ActorId(0),gauge,from,to} if gauge==morale&&to<from=>Some(to),_=>None}).expect("the scripted loss reached the protected floor");
+    assert!(a2_battle::num::share(floor,max)>=lab.pack.rules.tempo_cornered_share+lab.pack.rules.threshold_slack,"the protected floor must not round into broken nerve or keep its status held");
+    assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::StatusApplied {actor:ActorId(0),status,..} if Some(status)==lab.pack.core.cornered)));
+}
+
+#[test]
+fn tempo_sheet_shows_causes_notes_pips_and_keeps_other_peoples_hidden_gauges_private() {
+    use a2_battle_text::{Reading,Viewpoint};
+    let lab=lab();let told=crate::tell::Told::new(&lab,lab.scenario("tempo-prepared").unwrap(),1,0).unwrap();let reading=Reading::new(told.source(&lab));
+    let full=a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&a2_battle_text::Plain);
+    for hook in ["step-ledger","gauge-chip","data-cause","nerve-pips","tide-course","How they met","What changed their nerve"] {assert!(full.contains(hook),"missing {hook}");}
+    let note=lab.text.term(a2_battle_text::pack::TermKind::Gauge,u16::from(lab.pack.core.morale.unwrap().0)).unwrap().note.as_ref().unwrap();
+    assert_eq!(full.matches(note).count(),1);
+    let own=a2_battle_text::sheet::sheet(&reading,Viewpoint::Participant(a2_battle::ActorId(0)),&a2_battle_text::Plain);
+    let ledger=own.split("<section class=\"fight-ledger\">").nth(1).unwrap();
+    assert!(!ledger.contains("scout 2"));
+    assert!(full.contains("drew the first blood"));
+}
+
+#[test]
+fn tempo_a_known_phase_steadies_its_witness_and_exultation_lowers_guard_by_one_stage() {
+    use a2_battle::{Battle,EventKind,ActorId,ScriptStep,ScriptWhen,ScriptAction,KnowledgeFact,Subject,Provenance,Step};
+    use a2_battle::pack::{AbilityRef,Effect,Who};use a2_battle::expr::Quantity;use a2_battle::tempo::Deed;
+    let lab=lab();let scenario=lab.scenario("tempo-prepared").unwrap();let mut instance=scenario.instantiate(&lab.pack,1,&scenario.cells()[0]);
+    let doctrine=a2_battle::DoctrineId(lab.pack.doctrines.iter().position(|d|d.name=="lord-nodachi").unwrap() as u16);
+    let ability=lab.pack.doctrines[doctrine.index()].rules.iter().find_map(|rule|match rule.ability {AbilityRef::Id(id)=>Some(id),AbilityRef::Tag(tag)=>lab.pack.abilities.iter().position(|a|a.tags.contains(&tag)).map(|id|a2_battle::AbilityId(id as u16))}).unwrap();
+    instance.setup.combatants[0].knowledge.push(KnowledgeFact {key:lab.pack.core.signature.unwrap(),subject:Subject::Ability(ability),value:1,confidence:255,provenance:Provenance::Briefed,last_confirmed:0});
+    instance.setup.script.push(ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Doctrine(ActorId(2),doctrine)});
+    let mut battle=Battle::new(&lab.pack,&instance.setup,Recorder::Log);let outcome=battle.run(&mut a2_battle::Doctrine::new(&lab.pack));
+    assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::Deed {actor:ActorId(0),kind:Deed::ExpectedPhase,..})));
+    assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::Deed {actor:ActorId(1),kind:Deed::UnknownPhase,..})));
+    instance.setup.script.clear();
+    let morale=lab.pack.core.morale.unwrap();let guard=lab.pack.core.guard.unwrap();
+    let baseline=Battle::new(&lab.pack,&instance.setup,Recorder::Off).state().actors[0].stats[guard.index()];
+    instance.setup.script.push(ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(0),Effect::Gauge {gauge:morale,amount:Quantity::Const(1000),share:false,who:Who::Target})});
+    let mut battle=Battle::new(&lab.pack,&instance.setup,Recorder::Log);
+    let Step::Need(request)=battle.advance() else {panic!("the first actor must have a choice");};
+    assert_eq!(request.actor,ActorId(0));assert_eq!(request.view.me.morale,a2_battle::MoraleState::Exultant);
+    assert_eq!(request.view.me.stats[guard.index()],a2_battle::num::pm(baseline,1000-lab.pack.stats[guard.index()].stage_step));
+}
+
+#[test]
+fn tempo_both_sides_can_turn_a_fight_and_the_turn_has_a_doer() {
+    use a2_battle::{Battle,EventKind};
+    let lab=lab();
+    for (name,start,wanted) in [("tempo-prepared",-10,1),("tempo-prepared",10,-1)] {
+        let scenario=lab.scenario(name).unwrap();
+        let mut found=false;
+        for seed in 1..=8 {
+            let mut instance=scenario.instantiate(&lab.pack,seed,&scenario.cells()[0]);
+            if wanted<0 {for actor in &mut instance.setup.combatants {actor.side=a2_battle::SideId(1-actor.side.0);}if let Some(opening)=&mut instance.setup.opening {opening.approaches.swap(0,1);opening.watch.swap(0,1);opening.stealth.swap(0,1);opening.distance_shift.swap(0,1);}}
+            let battle=Battle::new(&lab.pack,&instance.setup,Recorder::Log);
+            let mut state=battle.state().clone();state.tempo.tide=start;
+            let mut battle=Battle::restore(&lab.pack,&postcard::to_allocvec(&state).unwrap());
+            let outcome=battle.run(&mut a2_battle::Doctrine::new(&lab.pack));
+            if outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::TideChanged {from,to,by:Some(_)} if from*to<0&&to.signum()==wanted)&&e.cause.is_some()) {found=true;break;}
+        }
+        assert!(found,"{name} must show a witnessed turn against the initial run of play");
+    }
 }

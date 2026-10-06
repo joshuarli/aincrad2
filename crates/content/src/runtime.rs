@@ -58,6 +58,7 @@ names!(FactName {
 });
 
 names!(ChronicleName {
+    EncounterDisagreed => "encounter-disagreed",
     MomentFound => "moment-found",
     MomentEcho => "moment-echo",
     MomentShared => "moment-shared",
@@ -71,6 +72,13 @@ names!(ChronicleName {
     BandFounded => "band-founded", GroupJoined => "group-joined", GroupLeft => "group-left",
     GroupDues => "group-dues", GroupDuesBroken => "group-dues-broken", GroupPolicyChanged => "group-policy-changed",
     PurseGiven => "purse-given", PursePaid => "purse-paid", GroupStored => "group-stored", GroupTaken => "group-taken",
+
+    FightComeback => "fight-comeback",
+    FightRout => "fight-rout",
+    SlippedPast => "slipped-past",
+    TurnedFight => "turned-fight",
+    Heartened => "heartened",
+    LostHeartFirst => "lost-heart-first",
     FloorReached => "floor-reached",
     ExpeditionEnded => "expedition-ended",
     TrapSpotted => "trap-spotted",
@@ -287,6 +295,7 @@ names!(TraitName {
 });
 
 names!(MemoryName {
+    EncounterDisagreed => "encounter-disagreed",
     Abandoned => "abandoned",
     BossClear => "boss-clear",
     CommitmentBroken => "commitment-broken",
@@ -316,8 +325,11 @@ names!(DriftName {
 });
 
 names!(RelRuleName {
+    EncounterDisagreed => "encounter-disagreed",
     MomentShared => "moment-shared",
     KeepsakeGiven => "keepsake-given",
+
+    Heartened => "heartened",
     Abandoned => "abandoned",
     BossClear => "boss-clear",
     CommitmentBroken => "commitment-broken",

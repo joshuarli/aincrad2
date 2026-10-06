@@ -70,7 +70,7 @@ battle {
         focus
     }
 
-    species "dire-wolf" body="quadruped" doctrine="mob" bulk=750 tags="beast" mirrors-monster="Dire Wolf" {
+    species "dire-wolf" body="quadruped" doctrine="mob" bulk=750 tags="beast" mirrors-monster="Dire Wolf" stealth=8 {
         attribute "might" 7
         attribute "agility" 11
         attribute "endurance" 3
@@ -82,7 +82,7 @@ battle {
         ability "advance"
     }
 
-    species "hill-wolf" body="quadruped" doctrine="hill-pack" bulk=900 tags="beast" mirrors-monster="Hill Wolf" {
+    species "hill-wolf" body="quadruped" doctrine="hill-pack" bulk=900 tags="beast" mirrors-monster="Hill Wolf" stealth=12 {
         attribute "might" 9
         attribute "agility" 12
         attribute "endurance" 4

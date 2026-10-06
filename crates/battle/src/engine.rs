@@ -53,7 +53,7 @@ pub(crate) struct Ctx {
 
 impl<'p> Battle<'p> {
     pub fn new(pack: &'p BattlePack, setup: &Setup, recorder: Recorder) -> Battle<'p> {
-        let mut sides: Vec<Side> = setup.sides.iter().map(|side| Side { id: side.id, objective: side.objective, orders: side.orders.clone(), cohesion: 1000, home: 0, result: None }).collect();
+        let mut sides: Vec<Side> = setup.sides.iter().map(|side| Side { id: side.id, objective: side.objective, orders: side.orders.clone(), home: 0, result: None }).collect();
         sides.sort_by_key(|side| side.id);
         assert!(sides.windows(2).all(|pair| pair[0].id != pair[1].id), "side ids must be unique");
         let mut combatants: Vec<&CombatantSetup> = setup.combatants.iter().collect();
@@ -61,7 +61,7 @@ impl<'p> Battle<'p> {
         combatants.sort_by_key(|combatant| combatant.id);
         assert!(combatants.windows(2).all(|pair| pair[0].id != pair[1].id), "combatant ids must be unique");
         let st = State {
-            seed: setup.seed, now: 0, limits: setup.limits, bands: setup.arena.bands.max(1),
+            tempo: crate::tempo::Tempo {escape:true,..crate::tempo::Tempo::default()}, seed: setup.seed, now: 0, limits: setup.limits, bands: setup.arena.bands.max(1),
             zones: setup.arena.zones.iter().map(|zone| ZoneState { def: zone.clone(), states: zone.states.clone() }).collect(),
             sides, actors: Vec::with_capacity(combatants.len()), queue: BinaryHeap::new(), seq: 0, next_event: 0, next_uid: 0,
             pending: None, over: false, stalled: false, recount: true,
@@ -72,6 +72,7 @@ impl<'p> Battle<'p> {
         let mut battle = Battle { pack, st, scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new(), reads: Vec::new(), read_of: None };
         battle.st.root = battle.emit(EventKind::BattleStarted, None);
         for combatant in combatants { battle.enter(combatant); }
+        if let Some(opening) = &setup.opening { battle.open(opening); }
         battle.orient();
         for index in 0..battle.st.script.len() {
             if let ScriptWhen::At(tick) = battle.st.script[index].0.when {
@@ -270,6 +271,7 @@ impl<'p> Battle<'p> {
         let id = EventId(self.st.next_event);
         self.st.next_event += 1;
         if self.st.recorder != Recorder::Off { self.st.log.events.push(Event { id, tick: self.st.now, cause, kind }); }
+        self.see_deed(kind, id, cause);
         id
     }
 
@@ -459,12 +461,17 @@ impl<'p> Battle<'p> {
         let id = fighter.id;
         let target_id = target.map(|target| self.st.actors[target].id);
         let event = self.emit(EventKind::ActionStarted { actor: id, ability: intent.ability, target: target_id, aim: intent.aim }, None);
+        for &(gauge,take) in paid.iter().take(def.costs.len()) {
+            if take>0 {let to=self.st.actors[actor].gauges[gauge.index()].cur;self.emit(EventKind::GaugeChanged {actor:id,gauge,from:to+take,to},Some(event));}
+        }
+        if self.on_ground(actor,crate::tempo::Ground::Soft)&&def.startup>self.pack.rules.opening_ticks&&let Some(stamina)=self.pack.core.stamina {self.change_gauge(actor,stamina,-self.pack.rules.tempo_soft_toll,event,true);}
         if let Some(item) = item { self.emit(EventKind::ItemUsed { actor: id, item }, Some(event)); }
         for &(gauge, _) in &def.costs { self.gauge_thresholds(actor, gauge, event); }
         if self.st.actors[actor].mods_dirty { self.refresh(actor); }
         let rate = self.rate(actor);
         let base = self.tuned_ticks(actor, intent.ability, Tuned::Startup, def.startup);
-        let startup = scaled(base, rate);
+        let credit=self.st.tempo.prepared.iter().position(|source|*source==(id,clock));
+        let startup=if let Some(at)=credit {self.st.tempo.prepared.remove(at);0} else {scaled(base, rate)};
         self.note_tuned(actor, Some(intent.ability), Tuned::Startup, event);
         if self.tracing() { self.detail(event, Detail::Timing { base, rate: rate as i32, debt: 0, ticks: startup }); }
         let generation = self.st.actors[actor].clocks[usize::from(clock)].generation;
@@ -580,9 +587,10 @@ impl<'p> Battle<'p> {
             let def = &pack.abilities[action.ability.index()];
             if !(stagger && def.interrupt.by_stagger || !stagger && def.interrupt.by_damage) { continue; }
             let action = *action;
+            let mut refunded=Vec::new();
             if def.interrupt.refund {
                 let fighter = &mut self.st.actors[actor];
-                for &(gauge, amount) in &action.paid[..usize::from(action.costs)] { let state = &mut fighter.gauges[gauge.index()]; state.cur = (state.cur + amount).min(state.max); }
+                for &(gauge, amount) in &action.paid[..usize::from(action.costs)] { let state = &mut fighter.gauges[gauge.index()];let from=state.cur;state.cur = (state.cur + amount).min(state.max);if from!=state.cur {refunded.push((gauge,from,state.cur));} }
                 if let Some(item) = action.item { let held = fighter.items.iter_mut().find(|held| held.0 == item).expect("carried item"); held.2 -= 1; }
                 let known = fighter.abilities.iter_mut().find(|known| known.ability == action.ability).expect("known ability");
                 known.uses -= 1;
@@ -590,7 +598,8 @@ impl<'p> Battle<'p> {
             }
             let id = self.st.actors[actor].id;
             let by_id = by.map(|by| self.st.actors[by].id);
-            self.emit(EventKind::ActionInterrupted { actor: id, ability: action.ability, by: by_id, refund: def.interrupt.refund }, Some(cause));
+            let interrupted=self.emit(EventKind::ActionInterrupted { actor: id, ability: action.ability, by: by_id, refund: def.interrupt.refund }, Some(cause));
+            for (gauge,from,to) in refunded {self.emit(EventKind::GaugeChanged {actor:id,gauge,from,to},Some(interrupted));}
             self.forget_intents(id, clock as u8);
             // The interrupted actor still pays the recovery of the action it lost.
             let ticks = scaled(def.recovery, self.rate(actor)).max(pack.rules.recovery_floor.max(1));
@@ -637,6 +646,7 @@ impl<'p> Battle<'p> {
                 let delta = if state.cur < rest { step.abs().min(rest - state.cur) } else { -(step.abs().min(state.cur - rest)) };
                 if delta != 0 { self.change_gauge(actor, gauge, delta, cause, false); }
             }
+            self.tempo_upkeep(actor,cause);
             self.status_upkeep(actor);
             self.zone_upkeep(actor, cause);
         } else if !self.st.actors[actor].stable {
@@ -682,7 +692,7 @@ impl<'p> Battle<'p> {
                     self.apply_effect(&effect, ctx, actor);
                 }
             }
-            ScriptAction::Doctrine(id, doctrine) => { if let Some(actor) = self.index_of(id) { self.st.actors[actor].doctrine = doctrine; } }
+            ScriptAction::Doctrine(id, doctrine) => { if let Some(actor) = self.index_of(id) { self.see_phase(actor,doctrine,event);self.st.actors[actor].doctrine = doctrine; } }
         }
         self.settle(event);
     }
@@ -798,6 +808,7 @@ impl<'p> Battle<'p> {
             let (id, result) = (self.st.sides[side].id, self.st.sides[side].result.expect("every side has a result"));
             self.emit(EventKind::SideResolved { side: id, result }, None);
         }
+        self.tempo_aftermath();
         self.st.stalled = stalled;
         self.st.over = true;
         self.st.pending = None;
@@ -853,12 +864,12 @@ impl<'p> Battle<'p> {
             });
             for fact in actor.facts.iter().filter(|fact| fact.provenance == Provenance::Observed && fact.last_confirmed > 0) { learned.push((actor.id, *fact)); }
         }
-        let digest = postcard::to_allocvec(&(&results, self.st.now, &carryover, &self.st.social, &contribution, &learned, self.st.stalled, self.st.next_event)).expect("outcome serializes");
+        let digest = postcard::to_allocvec(&(&results, self.st.now, &carryover, &self.st.social, &contribution, &learned, &self.st.tempo, self.st.stalled, self.st.next_event)).expect("outcome serializes");
         let log = std::mem::take(&mut self.st.log);
         let trace = std::mem::take(&mut self.st.trace);
         let recorder = self.st.recorder;
         Outcome {
-            results, duration: self.st.now, carryover, social: self.st.social.clone(), contribution, learned,
+            tempo:self.st.tempo.clone(), results, duration: self.st.now, carryover, social: self.st.social.clone(), contribution, learned,
             log_digest: (recorder != Recorder::Off).then(|| *blake3::hash(&postcard::to_allocvec(&log).expect("log serializes")).as_bytes()),
             log, trace: (recorder == Recorder::Full).then_some(trace),
             state_digest: *blake3::hash(&digest).as_bytes(), stalled: self.st.stalled,

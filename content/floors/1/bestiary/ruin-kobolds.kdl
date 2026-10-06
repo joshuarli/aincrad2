@@ -281,7 +281,7 @@ battle {
         ability "recover-weapon"
     }
 
-    species "ruin-kobold-sentinel" body="humanoid" doctrine="ruin-sentinel" bulk=1100 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentinel" {
+    species "ruin-kobold-sentinel" body="humanoid" doctrine="ruin-sentinel" bulk=1100 tags="humanoid kobold" mirrors-monster="Ruin Kobold Sentinel" nerve="sentinel" {
         attribute "might" 12
         attribute "agility" 10
         attribute "endurance" 8

@@ -178,8 +178,17 @@ contract! {
         pub tavern_talk: u8,
         pub share: ShareMode,
         pub fights: FightMode,
+        /// Applied only when this side notices its opponent first.
+        pub encounters: EncounterPolicy,
         /// Where the player lies down when they rest away from a home of their own.
         pub lodging: Lodging,
+    }
+
+    #[serde(rename_all = "kebab-case")]
+    pub enum EncounterPolicy {
+        AvoidStronger,
+        TakeWeaker,
+        AlwaysFight,
     }
 
     /// Who makes this player's choices inside a fight.

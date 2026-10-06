@@ -508,7 +508,7 @@ mod tests {
         let battle=a2_battle::Battle::new(pack,&setup,Recorder::Off);
         let fighter=&battle.state().actors[0];
         assert_eq!(fighter.statuses.iter().map(|held|held.status).collect::<Vec<_>>(),[status("hungry"),status("slept-rough")],"held at the start, before any tick");
-        let unburdened=a2_battle::Battle::new(pack,&a2_battle::Setup {combatants:vec![before.clone(),setup.combatants[1].clone()],..setup.clone()},Recorder::Off);
+        let unburdened=a2_battle::Battle::new(pack,&a2_battle::Setup { opening: None,combatants:vec![before.clone(),setup.combatants[1].clone()],..setup.clone()},Recorder::Off);
         let wind=pack.stats.iter().position(|stat|stat.name=="wind").unwrap();
         assert!(fighter.stats[wind]<unburdened.state().actors[0].stats[wind],"and already telling on what the fighter can do");
         // The same fight twice is the same fight.

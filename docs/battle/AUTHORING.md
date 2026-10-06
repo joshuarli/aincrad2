@@ -367,3 +367,17 @@ docs/content/pack-prompt.template.md --examples tests/cards/sample`, check what 
 with `a2-cards check-cards`, and write it into the tree with `a2-cards
 import-cards`; see `docs/content-cardinal.md` §1, "Content cards". What an import writes is ordinary
 source in the shapes above, and is yours to tune from then on.
+
+### Openings and nerve
+
+A scenario can provide `opening left="hunting" right="lying-in-wait"` with
+`left-watch`, `right-watch`, `left-stealth`, `right-stealth`, `obscurity`,
+`distance`, `left-shift`, `right-shift`, `escape`, and space-separated `ground`.
+Omitting the node preserves the ready start. Approaches are hunting, travelling,
+occupied, lying-in-wait, arrayed and roused. Ground is narrow, soft, broken, dim,
+or high-left / high-right (owned by that principal side). Rules bind their five state IDs with
+`ground`; tune openings, witness weights and nerve counterweights with the
+`tempo-*` rows in the battle rules. Species accept `watch`, `stealth` and `nerve`
+(ordinary, undaunted, enraged-by-parts or sentinel). `tide` is a doctrine quantity.
+Narration terms and phrases can author a single `note`; deed phrases select a
+`deed=` condition. Notes explain the rule once per fight.

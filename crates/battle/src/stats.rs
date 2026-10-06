@@ -69,12 +69,15 @@ impl Battle<'_> {
         }
         let fighter = &mut self.st.actors[actor];
         fighter.stats = values;
+        let mut changes=Vec::new();
         for gauge in 0..pack.gauges.len() {
             if !fighter.gauges[gauge].present || pack.gauges[gauge].max_stat.is_none() { continue; }
             let max = pm(pack.gauges[gauge].max_base + pack.gauges[gauge].max_stat.map_or(0, |stat| fighter.stats[stat.index()]), pack.species[fighter.species.index()].gauge_scale(GaugeId(gauge as u8)));
             let state = &mut fighter.gauges[gauge];
-            if state.max != 0 && state.max != max.max(0) { state.max = max.max(0); state.cur = state.cur.min(state.max); }
+            if state.max != 0 && state.max != max.max(0) { let from=state.cur; state.max = max.max(0); state.cur = state.cur.min(state.max); if from!=state.cur {changes.push((GaugeId(gauge as u8),from,state.cur));} }
         }
+        let id=fighter.id;
+        for (gauge,from,to) in changes {self.emit(crate::record::EventKind::GaugeChanged {actor:id,gauge,from,to},None);}
     }
 
     pub(crate) fn gauge_max(&self, actor: usize, gauge: GaugeId) -> i32 {
@@ -381,6 +384,7 @@ impl Lens for TruthLens<'_, '_> {
     }
     fn expects(&self, tag: TagId) -> bool { self.battle.expects(self.who, tag) }
     fn watched_read(&self) -> i32 { self.battle.st.actors[self.who].intents.iter().filter(|intent| !intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) }
+    fn tide(&self) -> i32 {match self.battle.st.actors[self.who].side {0=>self.battle.st.tempo.tide,1=>-self.battle.st.tempo.tide,_=>0}}
     fn leads(&self) -> bool { self.battle.st.actors[self.who].leader }
     fn proficiency(&self) -> i32 { self.battle.wielded_proficiency(self.who) }
     fn thresholds(&self) -> (i32, i32) { let fighter = &self.battle.st.actors[self.who]; (fighter.retreat_below, fighter.potion_below) }

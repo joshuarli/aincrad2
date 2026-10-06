@@ -93,6 +93,7 @@ fn cond_text(lab: &Lab, cond: &Cond) -> String {
     let pack = &lab.pack;
     let truth = |value: bool| if value { "true" } else { "false" };
     match *cond {
+        Cond::Deed(deed) => format!("deed={deed:?}"),
         Cond::Channel(channel) => format!("channel={}", pack.channels[channel.index()].name),
         Cond::Family(family) => format!("family={}", pack.families[family.index()].name),
         Cond::AbilityTag(tag) => format!("ability-tag={}", pack.tags[tag.index()]),

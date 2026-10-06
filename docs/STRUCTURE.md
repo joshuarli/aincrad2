@@ -159,10 +159,10 @@ Current versions:
 |---|---|---|
 | `PROTOCOL_VERSION` | 21 | `crates/protocol/src/lib.rs` |
 | `PACK_FORMAT` | 36 | `crates/content/src/lib.rs` |
-| `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
-| `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
+| `BATTLE_PACK_FORMAT` | 11 | `crates/battle/src/pack.rs` |
+| `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
-| `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
+| `SCENARIO_FORMAT` | 4 | `crates/battle/src/scenario.rs` |
 | `SAVE_FORMAT` | 38 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 11 | `crates/worldlab/src/storage.rs` |
 

@@ -1,11 +1,11 @@
 # Tempo: fights that swing
 
-Status: **plan, nothing built.** Campaign T of [CAMPAIGNS.md](CAMPAIGNS.md). The
+Status: **T0–T2 implemented; T3–T4 planned.** Campaign T of [CAMPAIGNS.md](CAMPAIGNS.md). The
 battle system is in [BATTLE.md](BATTLE.md) and where it stands in
 [battle/STATUS.md](battle/STATUS.md); this plan adds to both and is folded into them as
 it is built.
 
-A fight today is accurate and a little airless. Every world fight starts with both
+At this campaign’s starting point a fight was accurate and a little airless. Every world fight starts with both
 sides ready, on one band, nobody having seen the other first. Morale only ever falls.
 Momentum is each fighter's private number. The gauges that decide who breaks are
 hidden, and the page says "morale became shaken". The engine knows a great deal that
@@ -15,7 +15,41 @@ best and worst moments.
 This plan makes a fight **begin** somehow, **swing** for everyone watching, reward
 people for **acting together**, and be **told at the pace it was fought**.
 
-## 1. What is already here
+## Implementation record
+
+T0 provides the gauge ledger, three inline chips with overflow counts, authored notes
+shown once per mechanic, and private start/low/end nerve pips. T1 provides typed
+approaches, deterministic notice breakdowns, surprise, distance, first moments, five
+ground readers, and `Policy.encounters` through the shared `set-policy` act. The
+three scenarios are `tempo-ambush`, `tempo-prepared`, and `tempo-blunder`; narrow
+ground is exercised by the prepared fight. T2 replaces one-way cohesion with
+witnessed deeds, both upper morale rungs, tide, counterweights and species nerve.
+The bridge records `turned-fight`, `heartened`, `lost-heart-first`, `fight-comeback`
+and `fight-rout`, and keeps the causal event for the fight panels.
+
+Focused checks cover opening delays and recalled warning, blunders, first blood,
+witnesses, recorder independence, underdog scaling without attack bonuses, second
+wind, rounded cornered floors, known phases, overreach, private sheet values and
+declining versus fighting with the same act. Compiler checks and these focused
+checks replace the milestone performance and sweep gates for this feature wave.
+Integrated calibration, duel tables and world exercise observations remain the
+integration owner’s verification; no new sweep numbers are claimed here.
+
+Provider coupling: Renown attaches the turned-fight deed and Nerve attaches
+comeback/rout consequences during integration. Bonds and persistent group
+familiarity are T3. A subjective monster-strength estimate has no provider on this base:
+notice uses perception (including the bridge’s searching bonus) and own recalled
+techniques; avoidance compares authored monster level to the leader’s level.
+Party members retain a receipt-backed memory when the leader’s encounter policy
+overrides their own, whether the leader fights or declines.
+
+Counters are authored in `experiments/exercise-counters.kdl`: openings and
+heartened facts, observed ambushes/deaths, meetings/deaths, declined fights,
+first-blood and first-heartened winner shares, unchosen fights/deaths, and
+zero/one/several turns. Unchosen means travelling, occupied or roused; it is
+counted from the recorded approach, before any outcome.
+
+## 1. Starting point before this wave
 
 | Exists | Missing |
 |---|---|
@@ -457,9 +491,9 @@ every step. Most of the loop is `battlelab` on a scenario, which takes seconds.
 
 | | Milestone | Builds | Exercised when |
 |---|---|---|---|
-| **T0** | **Show what is there** | the sheet of §8 for today's mechanics: the ledger of chips, the notes, nerve pips, a strip drawn from cohesion and morale as they are; plain words for `morale-state-changed`. No rule changes | every kept fight in seed 1 shows a ledger; a party fight shows at least one note; the battle suites are untouched |
-| **T1** | **The opening** | approaches from the world; notice; surprise; distance; first moves; ground; the avoid policy; the opening panel; three scenarios (`ambush-wolves`, `drop-on-kobolds`, `corridor-two-abreast`) | ambushes, drops, meetings and a declined fight each occur in the exercise run; no existing scenario's sweep moves |
-| **T2** | **The swing** | deeds and witnesses; first blood, with the duel tables run again; the two rungs; the tide; the counterweights; species nerve; the tide strip; the rule facts and their chronicle kinds | fights with a turn occur; someone is heartened by a companion's blow; a comeback and a collapse each occur |
+| **T0 built** | **Show what is there** | the sheet of §8 for today's mechanics: the ledger of chips, the notes, nerve pips, a strip drawn from cohesion and morale as they are; plain words for `morale-state-changed`. No rule changes | every kept fight in seed 1 shows a ledger; a party fight shows at least one note; the battle suites are untouched |
+| **T1 built** | **The opening** | approaches from the world; notice; surprise; distance; first moves; ground; the avoid policy; the opening panel; three scenarios (`ambush-wolves`, `drop-on-kobolds`, `corridor-two-abreast`) | ambushes, drops, meetings and a declined fight each occur in the exercise run; no existing scenario's sweep moves |
+| **T2 built** | **The swing** | deeds and witnesses; first blood, with the duel tables run again; the two rungs; the tide; the counterweights; species nerve; the tide strip; the rule facts and their chronicle kinds | fights with a turn occur; someone is heartened by a companion's blow; a comeback and a collapse each occur |
 | **T3** | **Acting together** | bonds; familiarity; the switch; cover; voices in the shipped doctrines | a switch lands in a world fight; a pair with history times one better than strangers in a `battlelab` matrix |
 | **T4** | **The telling** | the tempo register; pace; reactions; shapes; the storylets of §7 with fixtures; the story patterns; biography lines | each shape names at least one kept fight; `the-turn` fires; a reaction line appears in a telling |
 

@@ -109,7 +109,7 @@ impl World {
             let group=groups.iter().find(|group|{cumulative+=u32::from(group.weight);roll<cumulative}).expect("weighted group");
             self.locations[location.index()].pool-=1;
             let share=self.danger_share(&members,group.monster,group.count);
-            let fight=FightId(self.fight_count);
+                    let fight=FightId(self.fight_count);
             let decision=self.decision_events[id.index()];
             let fought=self.combat(&members,location,group.monster,group.count,episode,index,decision);
             if fought.won {outcome.wins+=1;danger_total+=u32::from(share);}
@@ -133,6 +133,17 @@ impl World {
         self.engage(members,location,Met::Monsters {monster,count},episode,index,decision).fought
     }
 
+    fn encounter_policy_avoids(&self,id:PlayerId,level:u16)->bool {
+        let own=u16::from(self.players[id.index()].body.level);
+        match self.players[id.index()].policy.encounters {a2_protocol::EncounterPolicy::AlwaysFight=>false,a2_protocol::EncounterPolicy::AvoidStronger=>level>own,a2_protocol::EncounterPolicy::TakeWeaker=>level>=own}
+    }
+    fn remember_encounter_disagreement(&mut self,party:&[PlayerId],leader:PlayerId,monster:MonsterId,level:u16,avoid:bool,location:LocationId,decision:Option<EventId>) {
+        for &member in party {if member!=leader&&self.encounter_policy_avoids(member,level)!=avoid {
+            let causes=decision.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();
+            let event=self.record_with_slots_and_evidence(ChronicleName::EncounterDisagreed,vec![member,leader],location,None,None,None,i32::from(monster.0),Some(i32::from(avoid)),Some(Vec::new()),causes,None);
+            self.relation_effect(member,leader,RelRuleName::EncounterDisagreed,event,None);
+        }}
+    }
     /// Resolves a meeting, whatever was met, and applies everything the fight left on the
     /// people in it. What only a kind of meeting has (a hunt's experience and drops, a
     /// boss's phases and prize) is settled around this, not inside the fight.
@@ -146,6 +157,26 @@ impl World {
         let mut harm_done=0u32;
         let levels:Vec<_>=party.iter().map(|&id|(id,self.players[id.index()].body.level)).collect();
         let party_size=u16::try_from(party.len()).expect("party fits population limit");
+        let share=hunted.as_ref().map_or(0,|&(monster,count,_)|self.danger_share(members,monster,count));
+        // Whoever fears what they have met takes that into the fight with them.
+        let frightened=self.frighten(&party,location,met);
+        let mut setup=match met {Met::Monsters {monster,count}=>self.encounter_setup(&party,monster,count,episode,index),Met::Boss(boss)=>self.boss_setup(&party,boss,episode,index)};
+        self.prepare_opening(&mut setup,&party,matches!(met,Met::Boss(_)),location);
+        if let (Some(opening),Some((monster,_,definition)))=(&setup.opening,&hunted) {
+            let reading=opening.reading(&self.battle,setup.seed);
+            if matches!(reading,a2_battle::tempo::Meeting::Drop(0)|a2_battle::tempo::Meeting::Ambush(0)) {
+                let leader=party.iter().copied().find(|id|self.players[id.index()].party.is_some_and(|group|self.parties[group.index()].leader==*id)).or(party.first().copied());
+                if let Some(leader)=leader {
+                    let avoid=self.encounter_policy_avoids(leader,definition.level);
+                    self.remember_encounter_disagreement(&party,leader,*monster,definition.level,avoid,location,decision);
+                    if avoid {
+                        self.combat_metrics.tempo.declined+=1;
+                        self.record(ChronicleName::SlippedPast,party.clone(),location,None,None,i32::from(monster.0));
+                        return Engaged {fought:Fought {won:false,broke_off:false},outcome:None,party};
+                    }
+                }
+            }
+        }
         // A boss is not an encounter of a level: it is left out of what the floor's fights are calibrated by.
         if let Some((_,_,definition))=&hunted {
             for &(_,level) in &levels {
@@ -154,10 +185,6 @@ impl World {
                 counts.attempts=counts.attempts.checked_add(1).expect("combat attempts fit");
             }
         }
-        let share=hunted.as_ref().map_or(0,|&(monster,count,_)|self.danger_share(members,monster,count));
-        // Whoever fears what they have met takes that into the fight with them.
-        let frightened=self.frighten(&party,location,met);
-        let setup=match met {Met::Monsters {monster,count}=>self.encounter_setup(&party,monster,count,episode,index),Met::Boss(boss)=>self.boss_setup(&party,boss,episode,index)};
         // Whoever fights by hand fights by the choices they have made; everyone else by habit.
         let choosers:Vec<ActorId>=party.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==a2_protocol::FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("party fits"))).collect();
         let choices:Vec<(ActorId,a2_battle::ActionIntent)>=self.battle_inputs.iter().filter(|input|input.episode==episode&&input.index==index).map(|input|(ActorId(input.actor),input.intent.clone())).collect();
@@ -172,6 +199,16 @@ impl World {
             }
             outcome
         };
+        let tempo=&mut self.combat_metrics.tempo;tempo.openings+=1;
+        let meeting=setup.opening.as_ref().map(|o|o.reading(&self.battle,setup.seed));
+        let deaths=outcome.carryover.iter().take(party.len()).filter(|carry|!carry.alive).count() as u32;
+        if matches!(meeting,Some(a2_battle::tempo::Meeting::Ambush(_))) {tempo.ambushes+=1;tempo.ambush_deaths+=deaths;} else if matches!(meeting,Some(a2_battle::tempo::Meeting::Meeting)) {tempo.meeting_deaths+=deaths;}
+        if setup.opening.as_ref().is_some_and(|opening|matches!(opening.approaches[0],a2_battle::tempo::Approach::Travelling|a2_battle::tempo::Approach::Occupied|a2_battle::tempo::Approach::Roused)) {tempo.unchosen_fights+=1;tempo.unchosen_deaths+=deaths;}
+        if matches!(meeting,Some(a2_battle::tempo::Meeting::Blunder)) {tempo.blunders+=1;}
+        let won_side=|side:a2_battle::SideId|outcome.results.iter().any(|(id,result)|*id==side&&*result==a2_battle::SideResult::Won);
+        if let Some(side)=outcome.tempo.first_blood_side {tempo.first_blood_fights+=1;tempo.first_blood_wins+=u32::from(won_side(side));}
+        if let Some(side)=outcome.tempo.first_heartened_side {tempo.first_heartened_fights+=1;tempo.first_heartened_wins+=u32::from(won_side(side));}
+        match outcome.tempo.turns {0=>tempo.no_turn+=1,1=>tempo.one_turn+=1,_=>tempo.several_turns+=1}
         let fight=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
         let zone_reasons:Vec<_>=self.content.runtime.fact(FactName::ZoneDanger).map(|id|&self.content.facts[id.index()]).into_iter().map(|fact|Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:0}).collect();
         let combatant=match met {Met::Monsters {monster,..}=>Combatant::Monster(monster),Met::Boss(boss)=>Combatant::Boss(boss)};
@@ -334,6 +371,8 @@ impl World {
         // What people did to each other, as the engine's rules saw it.
         let who=|actor:ActorId|party.get(usize::from(actor.0)).copied();
         let fight_cause:Vec<_>=hunt.or(decision).into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();
+        if won&&outcome.tempo.behind[0] {self.record_with_evidence(ChronicleName::FightComeback,survivors.clone(),location,None,None,0,fight_cause.clone(),None);}
+        if outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Fled)&&!survivors.is_empty() {self.record_with_evidence(ChronicleName::FightRout,survivors.clone(),location,None,None,0,fight_cause.clone(),None);}
         let mut social=0u32;
         for act in &outcome.social {
             let Some(subject)=who(act.subject) else {continue;};
@@ -360,6 +399,9 @@ impl World {
                     if self.players[spared.index()].is_alive() {self.relation_effect(spared,subject,RelRuleName::Spared,event,None);}
                     event
                 },
+                (SocialKind::TurnedFight,_)=>self.record_with_evidence(ChronicleName::TurnedFight,vec![subject],location,None,None,0,fight_cause.clone(),None),
+                (SocialKind::Heartened,Some(lifted))=>{let event=self.record_with_evidence(ChronicleName::Heartened,vec![subject,lifted],location,None,None,0,fight_cause.clone(),None);self.relation_effect(lifted,subject,RelRuleName::Heartened,event,None);event},
+                (SocialKind::LostHeartFirst,_)=>self.record_with_evidence(ChronicleName::LostHeartFirst,vec![subject],location,None,None,0,fight_cause.clone(),None),
                 (SocialKind::Surrendered,_)=>self.record_with_evidence(ChronicleName::Surrender,vec![subject],location,None,None,cause,fight_cause.clone(),None),
                 _=>continue,
             };
@@ -527,8 +569,11 @@ pub(crate) mod tests {
         content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
-        for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
+        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim","slipped-past","turned-fight","heartened","lost-heart-first","fight-comeback","fight-rout","encounter-disagreed"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy","heartened"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
+        let kind=MemoryKindId(u16::try_from(content.memory_kinds.len()).unwrap());
+        content.memory_kinds.push(a2_content::MemoryKindDef {id:kind,name:"encounter-disagreed".into()});
+        content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:"encounter-disagreed".into(),trust:-10,affinity:-5,respect:0,familiarity:5,memory:true});
         content
     }
 
@@ -579,6 +624,45 @@ pub(crate) mod tests {
         assert!(world.players[id.index()].failures.is_empty(),"{:?}",world.players[id.index()].failures);
     }
     const DAY:u32=1440;
+
+    #[test]
+    fn a_party_member_remembers_when_the_leaders_policy_overrides_theirs() {
+        let mut world=fixture(2);let leader=PlayerId(0);let member=PlayerId(1);let location=LocationId(0);
+        world.players[member.index()].policy.encounters=a2_protocol::EncounterPolicy::AlwaysFight;
+        let before=world.players[member.index()].relations.iter().find(|edge|edge.to==leader).map_or(0,|edge|edge.memories.len());
+        world.remember_encounter_disagreement(&[leader,member],leader,BOAR,20,true,location,None);
+        let edge=world.players[member.index()].relations.iter().find(|edge|edge.to==leader).unwrap();
+        assert_eq!(edge.memories.len(),before+1);
+        let event=&world.chronicle[edge.memories.last().unwrap().event.index()];
+        assert_eq!((event.actors.as_slice(),event.second),(&[member,leader][..],Some(1)));
+        assert_eq!(world.content.runtime.chronicle_name(event.kind),Some(ChronicleName::EncounterDisagreed));
+        let count=world.chronicle.len();
+        world.remember_encounter_disagreement(&[leader,member],leader,BOAR,20,false,location,None);
+        assert_eq!(world.chronicle.len(),count);
+    }
+
+    #[test]
+    fn tempo_a_standing_policy_can_decline_and_the_same_act_can_choose_to_fight() {
+        use a2_protocol::{EncounterPolicy,Act,Turn,Action};
+        let mut world=fixture(1);world.queue.clear();
+        let me=PlayerId(0);let location=LocationId(0);
+        let species=world.battle.bridge.as_ref().unwrap().player_species;
+        std::sync::Arc::make_mut(&mut world.battle).species[species.index()].watch=200;
+        std::sync::Arc::make_mut(&mut world.content).monsters[BOAR.index()].level=20;
+        let hp=world.players[0].body.hp;
+        let declined=world.engage(&[me],location,Met::Monsters {monster:BOAR,count:1},EpisodeId(100),0,None);
+        assert!(declined.outcome.is_none());assert_eq!(world.players[0].body.hp,hp);
+        assert_eq!(world.combat_metrics.tempo.declined,1);
+        assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::SlippedPast)));
+        world.players[0].activity=None;
+        let policy=a2_protocol::Policy {encounters:EncounterPolicy::AlwaysFight,..world.players[0].policy.clone()};
+        let report=world.apply(me,Turn {acts:vec![Act::SetPolicy {policy}],action:Action::Wait {minutes:30}});
+        assert!(report.act_failures.is_empty());
+        assert_eq!(world.players[0].policy.encounters,EncounterPolicy::AlwaysFight);
+        let fought=world.engage(&[me],location,Met::Monsters {monster:BOAR,count:1},EpisodeId(101),0,None);
+        assert_eq!(world.fight_count,1);assert_eq!(world.combat_metrics.tempo.openings,1);
+        assert_eq!(fought.party,vec![me]);
+    }
 
     #[test]
     fn a_bruise_mends_in_its_days_an_unset_bone_takes_twice_its_days_and_what_is_lost_stays_lost() {

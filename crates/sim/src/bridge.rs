@@ -292,6 +292,17 @@ pub(crate) struct Aftermath {pub hp:u32,pub harm:u32,pub fresh:Vec<Wounding>,
     /// Parts whose made replacement did not come back out of the fight.
     pub unmade:Vec<u8>}
 
+/// Counts every world fight, including those whose full record is not retained.
+#[derive(Clone,PartialEq,Eq,Debug,Default,serde::Serialize,serde::Deserialize)]
+pub struct TempoMetrics {
+    pub openings:u32, pub ambushes:u32, pub blunders:u32, pub declined:u32,
+    pub ambush_deaths:u32, pub meeting_deaths:u32,
+    pub unchosen_fights:u32, pub unchosen_deaths:u32,
+    pub first_blood_wins:u32, pub first_blood_fights:u32,
+    pub first_heartened_wins:u32, pub first_heartened_fights:u32,
+    pub no_turn:u32, pub one_turn:u32, pub several_turns:u32,
+}
+
 impl World {
     pub(crate) fn bridge(&self)->&BridgeDef {self.battle.bridge.as_ref().expect("a world's battle pack declares a bridge")}
 
@@ -376,10 +387,54 @@ impl World {
         let leader=party.first().and_then(|id|{let player=&self.players[id.index()];player.raid.filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(player.party.filter(|group|self.parties[group.index()].active).map(|group|self.parties[group.index()].leader))});
         let mut combatants:Vec<_>=party.iter().enumerate().map(|(slot,&id)|self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id),&[monster])).collect();
         for extra in 0..usize::from(count) {combatants.push(self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits"))));}
-        Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
+        Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
             arena:Arena {zones:Vec::new(),bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.monster_orders(party,monster)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],
             combatants,script:Vec::new()}
+    }
+
+    /// The bridge knows why the meeting occurred; the engine receives only its opening.
+    pub(crate) fn prepare_opening(&self, setup:&mut Setup, party:&[PlayerId], boss:bool, location:a2_base::ids::LocationId) {
+        use a2_battle::tempo::{Approach,Opening,Ground};
+        let actor=party.first().map(|id|&self.players[id.index()]);
+        let approach=if boss {Approach::Arrayed} else {match actor.and_then(|p|p.activity.as_ref()).map(|a|&a.action) {
+            Some(a2_protocol::Action::Hunt {..})=>Approach::Hunting,
+            Some(a2_protocol::Action::Travel {..})=>Approach::Travelling,
+            _=>Approach::Occupied,
+        }};
+        let enemy=if boss {Approach::Arrayed} else {Approach::LyingInWait};
+        let initial=a2_battle::Battle::new(&self.battle,setup,a2_battle::Recorder::Off);
+        let perception=self.battle.core.perception;
+        let rules=&self.battle.rules;
+        let watch=std::array::from_fn(|side|initial.state().actors.iter().filter(|a|usize::from(a.side)==side).map(|a|{
+            let worn=if side==0 {party.get(usize::from(a.id.0)).map_or(0,|id|{let p=&self.players[id.index()];pm(i32::from(p.body.fatigue),rules.tempo_fatigue_watch)+self.battle.core.stress.map_or(0,|stress|pm(a.gauges[stress.index()].cur,rules.tempo_stress_watch))})} else {0};
+            perception.map_or(0,|stat|a.stats[stat.index()])+self.battle.species[a.species.index()].watch-worn
+        }).max().unwrap_or(0));
+        let stealth=std::array::from_fn(|side|{
+            let actors:Vec<_>=initial.state().actors.iter().filter(|a|usize::from(a.side)==side).collect();
+            actors.iter().map(|a|perception.map_or(0,|stat|a.stats[stat.index()])+self.battle.species[a.species.index()].stealth).min().unwrap_or(0)-i32::try_from(actors.len().saturating_sub(1)).expect("side fits")*rules.tempo_party_noise
+        });
+        let warned=setup.combatants.iter().filter(|a|a.side==PARTY&&a.knowledge.iter().any(|fact|fact.confidence>=self.battle.rules.known_confidence)).map(|a|a.id).collect();
+        let ground=self.content.ground(location);
+        let mut terrain=Vec::new();
+        for tag in ground {match tag {
+            a2_content::Ground::Narrow=>terrain.push(Ground::Narrow),
+            a2_content::Ground::LooseFooting=>terrain.push(Ground::Broken),
+            a2_content::Ground::Dark=>terrain.push(Ground::Dim),
+            a2_content::Ground::Heights|a2_content::Ground::Overlooked=>terrain.push(Ground::High(1)),
+            _=>{},
+        }}
+        if self.weather==a2_base::Weather::Rain {terrain.push(Ground::Soft);}
+        if self.weather==a2_base::Weather::Fog {terrain.push(Ground::Dim);}
+        let distance=u8::try_from(if ground.contains(&a2_content::Ground::Narrow)||boss {rules.tempo_close_distance} else if ground.contains(&a2_content::Ground::Wooded) {rules.tempo_wooded_distance} else {rules.tempo_open_distance}).expect("authored opening distance fits a band");
+        setup.opening=Some(Opening {escape:true,ground:terrain,approaches:[approach,enemy],watch,stealth,obscurity:0,distance,distance_shift:std::array::from_fn(|side|{let reach=setup.combatants.iter().filter(|actor|if side==0 {actor.side==PARTY} else {actor.side==MONSTERS}).flat_map(|actor|actor.equipment.iter()).filter_map(|gear|match &self.battle.equipment[gear.equipment.index()].kind {EquipKind::Weapon(weapon)=>Some(weapon.reach),_=>None}).max().unwrap_or(0);if reach>distance {1} else {-1}}),warned});
+        setup.arena.bands=distance.checked_add(2).expect("the field has room for a distance choice");
+        if let Some(opening)=&setup.opening {
+            let mut states:Vec<_>=opening.ground.iter().map(|ground|self.battle.core.ground[ground.index()].expect("world ground has a battle state")).collect();
+            states.sort_unstable();states.dedup();
+            if !states.is_empty() {setup.arena.zones.push(a2_battle::ZoneDef {id:a2_battle::ZoneId(0),from:0,to:distance.saturating_add(1),features:Vec::new(),states});}
+        }
+
     }
 
     /// Reads one person's carryover as hit points and new injuries. Only the change in
@@ -495,7 +550,7 @@ impl World {
             entered
         }).collect();
         // Keyed by the agreement, apart from every episode's fights.
-        let setup=Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,(1u64<<32)|u64::from(commitment.0),0),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
+        let setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,(1u64<<32)|u64::from(commitment.0),0),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Rout,orders:Vec::new()},SideSetup {id:MONSTERS,objective:Objective::Rout,orders:Vec::new()}],combatants,script:Vec::new()};
         let outcome=crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(&self.battle,&setup,&mut a2_battle::Doctrine::new(&self.battle),a2_battle::Recorder::Off));
         for (slot,&id) in pair.iter().enumerate() {self.practise_families(id,&outcome.carryover[slot].proficiency);}

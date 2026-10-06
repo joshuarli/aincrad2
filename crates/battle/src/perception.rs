@@ -16,6 +16,8 @@ use crate::state::Phase;
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct CombatView {
+    /// Signed run of play from the viewer's side; zero for a third side.
+    pub tide: i32,
     pub now: u32,
     pub me: SelfState,
     pub allies: Vec<PerceivedAlly>,
@@ -185,6 +187,7 @@ impl Battle<'_> {
         own.items.clear();
         own.items.extend(me.items.iter().map(|&(item, carried, used)| (item, carried - used)));
         own.morale = me.morale;
+        view.tide = match me.side {0=>self.st.tempo.tide,1=>-self.st.tempo.tide,_=>0};
         own.leader = me.leader;
         for (slot, &moment) in own.since.iter_mut().zip(&me.moments) {
             *slot = if moment == 0 { FAR } else { i32::try_from(self.st.now + 1 - moment).expect("tick distance fits") };
@@ -341,8 +344,9 @@ impl Lens for ViewLens<'_> {
             .is_some_and(|pattern| u32::from(pattern.seen) >= self.rules.pattern_habit && self.pack.abilities[pattern.ability.index()].tags.contains(&tag))
     }
     fn proficiency(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.me.proficiency } }
-    fn thresholds(&self) -> (i32, i32) { if self.other.is_some() { (0, 0) } else { (self.view.me.retreat_below, self.view.me.potion_below) } }
+    fn thresholds(&self) -> (i32, i32) { if self.other.is_some() { (0, 0) } else { (if matches!(self.view.me.morale,MoraleState::Heartened|MoraleState::Exultant) {crate::num::pm(self.view.me.retreat_below,self.pack.rules.tempo_heartened_retreat_share)} else {self.view.me.retreat_below}, self.view.me.potion_below) } }
     fn watched_read(&self) -> i32 { if self.other.is_some() { 0 } else { self.view.intents.iter().filter(|intent| !intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) } }
+    fn tide(&self) -> i32 {self.view.tide}
     fn leads(&self) -> bool { self.other.map_or(self.view.me.leader, |other| other.leader) }
     fn regard(&self) -> (i32, i32) { self.other.map_or((0, 0), |other| (i32::from(other.threat), i32::from(other.distance))) }
     fn has_tag(&self, tag: TagId) -> bool {
@@ -375,7 +379,7 @@ impl Battle<'_> {
         let pack = self.pack;
         let known = pack.core.signature.map_or(0, |key| i32::from(crate::knowledge::confidence(&self.st.actors[observer], key, Subject::Ability(ability))));
         let perception = self.stat(observer, pack.core.perception) + pack.rules.signature_read * known / 255;
-        pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8
+        (pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8).saturating_sub(u8::from(self.on_ground(observer,crate::tempo::Ground::Dim)))
     }
 
     /// The same, when it is `source` doing it: whoever has watched this one opponent do
@@ -386,7 +390,7 @@ impl Battle<'_> {
         if seen == 0 || pack.rules.pattern_read == 0 { return self.reading(observer, ability); }
         let known = pack.core.signature.map_or(0, |key| i32::from(crate::knowledge::confidence(&self.st.actors[observer], key, Subject::Ability(ability))));
         let perception = self.stat(observer, pack.core.perception) + pack.rules.signature_read * known / 255 + pack.rules.pattern_read * seen.min(pack.rules.pattern_cap);
-        pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8
+        (pack.rules.read_thresholds.iter().take_while(|threshold| perception >= **threshold).count() as u8).saturating_sub(u8::from(self.on_ground(observer,crate::tempo::Ground::Dim)))
     }
 
     /// Whether `actor` has watched a standing opponent do something carrying `tag` often enough to expect it.
