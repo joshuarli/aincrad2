@@ -1,6 +1,7 @@
 mod cards;
 mod import;
 mod import_floors;
+mod import_goods;
 mod import_life;
 mod life;
 mod life_check;
@@ -27,8 +28,9 @@ Commands:
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
   import-cards <DIR> --into <INTO> [--dry-run]
       Write a checked directory of content-card parts into a content tree as its own source files.
-      An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes the
-      world pack's scales, conditions and habits, and its other kinds are noted and left.
+      An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes every
+      kind the world pack has a table for, and its cast is checked and left to the files kept by hand.
+      What is written is tried on a copy first, and the tree is touched only if the copy builds.
       --into is the content tree to read what exists from and to write into; --dry-run says what
       would be written and changes nothing.
   check-cards <DIR> --world <WORLD> --battle <BATTLE>
@@ -150,20 +152,11 @@ fn run(cmd: Cmd) -> Result<()> {
         Cmd::ImportCards { dir, into, dry_run } => {
             let (imported, kept) = match pack::read(&dir)? {
                 pack::Pack::Arsenal(parts) => {
-                    if !dry_run { import::clear(&into, import::owns)?; }
-                    // What exists is read without touching the locks: they describe the tree with the
-                    // pack in it, which is only true again once the import has been written.
-                    let battle = a2_cardinal::battle::compile_battle_unlocked(&into)?.0;
-                    let inventory = cards::Inventory::of(&a2_cardinal::compile(&into)?, &battle);
-                    let engine = import::Engine::of(&battle);
+                    // The cards are read against the tree without what an earlier arsenal import
+                    // wrote into it: that is the pack's own, to be written again.
+                    let (inventory, engine) = import::authored(&into, import::owns)?;
                     let imported = import::import(&parts, &inventory, &engine);
-                    let kept = if dry_run { Vec::new() } else { import::write(&into, &imported)? };
-                    if !dry_run {
-                        // What was written has to build, and the locks have to say so.
-                        let battle = a2_cardinal::battle::compile_battle(&into)?;
-                        a2_cardinal::battle::text::compile_text(&into, &battle)?;
-                        a2_cardinal::battle::check_bridge(&a2_cardinal::compile(&into)?, &battle)?;
-                    }
+                    let kept = if dry_run { Vec::new() } else { import::apply(&into, &imported, import::owns)? };
                     (imported, kept)
                 }
                 pack::Pack::Life(parts) => import_life::into(&into, &parts, dry_run)?,
@@ -178,9 +171,16 @@ fn run(cmd: Cmd) -> Result<()> {
         }
         Cmd::CheckCards { dir, world, battle } => {
             let inventory = cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
+            // A pack is checked against what the packs hold apart from what an import of its own
+            // kind wrote into them: a card is not a second definition of what it became.
+            let authored = |owns: fn(&str) -> bool| -> Result<cards::Inventory> {
+                let mut own = import::brought(&world, owns)?;
+                if battle != world { own.extend(import::brought(&battle, owns)?); }
+                Ok(inventory.clone().without(&own))
+            };
             let (parts, cards, problems, allowed) = match pack::read(&dir)? {
-                pack::Pack::Arsenal(parts) => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &inventory), Vec::new()),
-                pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &inventory); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
+                pack::Pack::Arsenal(parts) => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new()),
+                pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
             };
             #[allow(clippy::print_stdout)]
             {

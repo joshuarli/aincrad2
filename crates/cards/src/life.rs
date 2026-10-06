@@ -586,6 +586,15 @@ pub struct GearArmor {
     pub durability: u32,
 }
 
+/// How rare a made thing is: nothing made is plainer than uncommon.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Rank { Uncommon, Rare, Epic }
+
+impl Rank {
+    pub fn name(self) -> &'static str { match self { Rank::Uncommon => "uncommon", Rank::Rare => "rare", Rank::Epic => "epic" } }
+}
+
 /// A made thing no shop sells. Exactly one of `weapon` and `armor` is written.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -593,7 +602,7 @@ pub struct Gear {
     pub id: String,
     pub name: String,
     pub floor: u8,
-    pub rarity: Fine,
+    pub rarity: Rank,
     pub describe: String,
     #[serde(deserialize_with = "nullable")]
     pub weapon: Option<GearWeapon>,

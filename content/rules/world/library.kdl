@@ -1,0 +1,151 @@
+pack "world"
+
+// Imported from content cards.
+// The primers: the books of plain recipes and plain facts that are sold everywhere.
+
+item "Hoops and Hinges" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 180
+    sell-price 45
+}
+
+book "Hoops and Hinges" {
+    craft "smithing"
+    describe "A blacksmith's first-year book: fittings singly and by the set, a cooking pot, two lamps, two stoves. Every page ends with what the finished piece ought to weigh."
+    teaches "make-plain-fittings"
+    teaches "make-fittings-by-the-set"
+    teaches "make-pot"
+    teaches "make-tallow-lamp"
+    teaches "make-horn-lantern"
+    teaches "make-iron-brazier"
+    teaches "make-box-stove"
+    min-proficiency 0
+    from how="shop"
+    price 180
+}
+
+item "Straight Seams" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 180
+    sell-price 45
+}
+
+book "Straight Seams" {
+    craft "tailoring"
+    describe "A sewing primer with the stitches drawn life size. Its author holds that anyone who can sew a straight seam can make a bed worth sleeping in, and spends ninety pages proving it."
+    teaches "make-cord-grip"
+    teaches "make-leather-grips"
+    teaches "make-straw-tick"
+    teaches "make-quilt-and-bolster"
+    teaches "make-rag-rug"
+    teaches "make-hide-rug"
+    teaches "make-sacking-curtains"
+    min-proficiency 0
+    from how="shop"
+    price 180
+}
+
+item "The Joiner's Rule" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 220
+    sell-price 55
+}
+
+book "The Joiner's Rule" {
+    craft "carpentry"
+    describe "A carpenter's primer that opens with how to tell whether a board is square and does not reach a joint until the reader can. Hafts, casks, a plain two-piece fishing rod and the plain furniture of a room, each with its cutting list."
+    teaches "make-ash-haft"
+    teaches "make-riven-hafts"
+    teaches "make-cask"
+    teaches "make-firkins"
+    teaches "make-plank-bed"
+    teaches "make-box-bed"
+    teaches "make-trestle-table"
+    teaches "make-joined-table"
+    teaches "make-stools"
+    teaches "make-ladder-back-chairs"
+    teaches "make-wall-shelf"
+    teaches "make-standing-bookcase"
+    teaches "make-washtub"
+    teaches "make-soaking-tub"
+    teaches "make-plank-chest"
+    teaches "make-iron-bound-chest"
+    teaches "make-mantel-shelf"
+    teaches "make-trout-rod"
+    min-proficiency 0
+    from how="shop"
+    price 220
+}
+
+item "The Common Pot" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 150
+    sell-price 37
+}
+
+book "The Common Pot" {
+    craft "cooking"
+    describe "A stained kitchen book of plain fare, with a second half in a different hand: attempts at the food of home from a grocer's shelf, each marked with how near it came."
+    teaches "black-bread"
+    teaches "plain-stew"
+    teaches "fish-on-a-stick"
+    teaches "rice-balls"
+    teaches "tea-over-rice"
+    teaches "sweet-bean-buns"
+    teaches "egg-fried-rice"
+    teaches "cream-cake"
+    teaches "rice-cake-soup"
+    teaches "three-colour-dumplings"
+    teaches "red-bean-rice"
+    min-proficiency 0
+    from how="shop"
+    price 150
+}
+
+item "Small Beer and Better" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 200
+    sell-price 50
+}
+
+book "Small Beer and Better" {
+    craft "mixing"
+    describe "A brewer's primer that starts with the weakest thing a cask can hold and works up to wine, then turns without warning to herbs and the still. The author sees no difference between the two trades."
+    teaches "small-beer"
+    teaches "barley-ale"
+    teaches "rough-cider"
+    teaches "table-wine"
+    teaches "herbal-draught"
+    teaches "strong-draught"
+    min-proficiency 0
+    from how="shop"
+    price 200
+}
+
+item "On Keeping House" {
+    rarity "common"
+    kind "book"
+    buy-price 60
+    sell-price 15
+}
+
+book "On Keeping House" {
+    describe "A thin practical book for anyone renting a room for the first time: what is owed and when, what furniture is worth, and how a household shares a store without a quarrel."
+    fact "Rent is taken at the turn of each week."
+    fact "A tenant who misses one week's rent is given a week's grace, and nobody but the tenant is told."
+    fact "A second missed week means eviction, and whatever was in the room is held against the debt."
+    fact "A person may hold only one home at a time."
+    fact "The comfort of a home is its own plus that of its furnishings, up to a limit set by what kind of place it is."
+    fact "A home has a fixed number of places for furnishings, so one fine piece is worth more than two plain ones."
+    fact "One thing may be displayed on the mantel, and every guest sees it."
+    fact "The chest in a shared home is common to the household, and what each tenant takes out of it is recorded."
+    fact "A tenant may name an heir to what they keep at home, and may change the name whenever they like."
+    min-proficiency 0
+    from how="shop"
+    price 60
+}

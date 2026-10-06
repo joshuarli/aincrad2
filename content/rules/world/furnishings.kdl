@@ -1,0 +1,539 @@
+pack "world"
+
+// Imported from content cards.
+// The furnishings anyone can make, each with its recipe.
+
+item "Plank Bed" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Plank Bed" {
+    kind "bed"
+    comfort 1
+    describe "Four posts, a frame and six boards. It keeps a sleeper off the floor and tells them about every knot in the wood."
+}
+
+recipe "make-plank-bed" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Plank Bed" qty=1
+    difficulty 40
+    minutes 90
+    fuel "wood" 12
+    in-book "The Joiner's Rule"
+}
+
+item "Box Bed" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Box Bed" {
+    kind "bed"
+    comfort 2
+    describe "A bed built into a wooden cupboard with a sliding door. Shut inside, a sleeper has their own warm dark whatever the rest of the room is doing."
+}
+
+recipe "make-box-bed" {
+    craft "carpentry"
+    station "bench"
+    tier "uncommon"
+    makes "Box Bed" qty=1
+    difficulty 260
+    minutes 180
+    fuel "wood" 20
+    part "fittings" 1
+    in-book "The Joiner's Rule"
+}
+
+item "Straw Tick" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Straw Tick" {
+    kind "bedding"
+    comfort 1
+    describe "A sack of ticking stuffed with clean straw. It rustles at every turn and flattens by the month."
+}
+
+recipe "make-straw-tick" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Straw Tick" qty=1
+    difficulty 20
+    minutes 60
+    fuel "fibre" 8
+    in-book "Straight Seams"
+}
+
+item "Quilt and Bolster" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Quilt and Bolster" {
+    kind "bedding"
+    comfort 2
+    describe "A stitched quilt, a long bolster and a wool under-blanket. On the first night under it most people sleep through the morning bell."
+}
+
+recipe "make-quilt-and-bolster" {
+    craft "tailoring"
+    station "loom"
+    tier "uncommon"
+    makes "Quilt and Bolster" qty=1
+    difficulty 230
+    minutes 170
+    fuel "fibre" 18
+    in-book "Straight Seams"
+}
+
+item "Trestle Table" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Trestle Table" {
+    kind "table"
+    comfort 1
+    describe "A board on two folding trestles. It seats four, wobbles for all of them, and stands against the wall when the floor is wanted."
+}
+
+recipe "make-trestle-table" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Trestle Table" qty=1
+    difficulty 30
+    minutes 70
+    fuel "wood" 9
+    in-book "The Joiner's Rule"
+}
+
+item "Joined Table" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Joined Table" {
+    kind "table"
+    comfort 2
+    describe "A heavy table pegged at every joint, with a drawer under one end. It does not shift when leaned on, which is most of what a table is for."
+}
+
+recipe "make-joined-table" {
+    craft "carpentry"
+    station "bench"
+    tier "uncommon"
+    makes "Joined Table" qty=1
+    difficulty 240
+    minutes 160
+    fuel "wood" 16
+    in-book "The Joiner's Rule"
+}
+
+item "Three-Legged Stools" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Three-Legged Stools" {
+    kind "chairs"
+    comfort 1
+    describe "A pair of round stools on three splayed legs, which sit level on any floor. Nobody stays on one longer than a meal."
+}
+
+recipe "make-stools" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Three-Legged Stools" qty=1
+    difficulty 20
+    minutes 60
+    fuel "wood" 8
+    in-book "The Joiner's Rule"
+}
+
+item "Ladder-Back Chairs" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Ladder-Back Chairs" {
+    kind "chairs"
+    comfort 2
+    describe "Two chairs with slatted backs and rush seats. A guest who can lean back stays for a second cup."
+}
+
+recipe "make-ladder-back-chairs" {
+    craft "carpentry"
+    station "bench"
+    tier "uncommon"
+    makes "Ladder-Back Chairs" qty=1
+    difficulty 220
+    minutes 150
+    fuel "wood" 12
+    fuel "fibre" 3
+    in-book "The Joiner's Rule"
+}
+
+item "Tallow Lamp" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Tallow Lamp" {
+    kind "lamp"
+    comfort 1
+    describe "A shallow iron dish with a rag wick in rendered fat. It lights one end of a table, smokes the ceiling and smells of supper."
+}
+
+recipe "make-tallow-lamp" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Tallow Lamp" qty=1
+    difficulty 30
+    minutes 60
+    fuel "metal" 8
+    in-book "Hoops and Hinges"
+}
+
+item "Horn Lantern" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Horn Lantern" {
+    kind "lamp"
+    comfort 2
+    describe "A hooped iron lantern with panes of scraped horn. The flame stands still inside it, so a page can be read from the far side of the room."
+}
+
+recipe "make-horn-lantern" {
+    craft "smithing"
+    station "forge"
+    tier "uncommon"
+    makes "Horn Lantern" qty=1
+    difficulty 250
+    minutes 150
+    fuel "metal" 10
+    fuel "bone" 3
+    in-book "Hoops and Hinges"
+}
+
+item "Rag Rug" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Rag Rug" {
+    kind "rug"
+    comfort 1
+    describe "Worn cloth torn into strips and braided into an oval. It covers the cold boards between the bed and the door."
+}
+
+recipe "make-rag-rug" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Rag Rug" qty=1
+    difficulty 10
+    minutes 80
+    fuel "fibre" 9
+    in-book "Straight Seams"
+}
+
+item "Hide Rug" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Hide Rug" {
+    kind "rug"
+    comfort 2
+    describe "A whole cured hide with the hair left on, laid before the hearth. It is the first thing bare feet look for on a winter morning."
+}
+
+recipe "make-hide-rug" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "uncommon"
+    makes "Hide Rug" qty=1
+    difficulty 210
+    minutes 120
+    fuel "hide" 14
+    in-book "Straight Seams"
+}
+
+item "Wall Shelf" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Wall Shelf" {
+    kind "shelf"
+    comfort 1
+    describe "A plank on two brackets. A room with one has somewhere for a cup, a book and a whetstone that is not the floor."
+}
+
+recipe "make-wall-shelf" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Wall Shelf" qty=1
+    difficulty 10
+    minutes 60
+    fuel "wood" 8
+    in-book "The Joiner's Rule"
+}
+
+item "Standing Bookcase" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Standing Bookcase" {
+    kind "shelf"
+    comfort 1
+    describe "Five shelves in an upright frame as tall as a door. It takes a crafter's whole library, with the bottom shelf left over for jars."
+}
+
+recipe "make-standing-bookcase" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Standing Bookcase" qty=1
+    difficulty 120
+    minutes 120
+    fuel "wood" 15
+    in-book "The Joiner's Rule"
+}
+
+item "Iron Brazier" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Iron Brazier" {
+    kind "stove"
+    comfort 1
+    describe "A footed iron basket for charcoal. It warms whoever sits nearest and nobody else."
+}
+
+recipe "make-iron-brazier" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Iron Brazier" qty=1
+    difficulty 70
+    minutes 90
+    fuel "metal" 10
+    in-book "Hoops and Hinges"
+}
+
+item "Box Stove" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Box Stove" {
+    kind "stove"
+    comfort 2
+    describe "A closed iron stove on four legs, with a flat top and a pipe through the wall. It holds a fire overnight and keeps a kettle hot on the lid."
+}
+
+recipe "make-box-stove" {
+    craft "smithing"
+    station "forge"
+    tier "uncommon"
+    makes "Box Stove" qty=1
+    difficulty 300
+    minutes 180
+    fuel "metal" 20
+    part "fittings" 2
+    in-book "Hoops and Hinges"
+}
+
+item "Washtub" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Washtub" {
+    kind "tub"
+    comfort 1
+    describe "A coopered half-barrel with rope handles. It takes one standing person and four kettles of water, and is a wash, not a bath."
+}
+
+recipe "make-washtub" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Washtub" qty=1
+    difficulty 80
+    minutes 70
+    fuel "wood" 8
+    part "fittings" 1
+    in-book "The Joiner's Rule"
+}
+
+item "Soaking Tub" {
+    rarity "uncommon"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Soaking Tub" {
+    kind "tub"
+    comfort 2
+    describe "A deep iron-hooped tub, long enough to sit in up to the shoulders. Filling it is an hour's work with a kettle, and nobody has ever minded."
+}
+
+recipe "make-soaking-tub" {
+    craft "carpentry"
+    station "bench"
+    tier "uncommon"
+    makes "Soaking Tub" qty=1
+    difficulty 280
+    minutes 180
+    fuel "wood" 20
+    part "fittings" 2
+    in-book "The Joiner's Rule"
+}
+
+item "Sacking Curtains" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Sacking Curtains" {
+    kind "curtains"
+    comfort 1
+    describe "Two lengths of sacking on a pole. They keep out the draught, the neighbours, and a little of the dawn."
+}
+
+recipe "make-sacking-curtains" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sacking Curtains" qty=1
+    difficulty 10
+    minutes 60
+    fuel "fibre" 8
+    in-book "Straight Seams"
+}
+
+item "Plank Chest" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Plank Chest" {
+    kind "chest"
+    comfort 1
+    describe "Six boards nailed into a box, with a rope loop for a handle. It holds a pack's worth and has no lock."
+}
+
+recipe "make-plank-chest" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Plank Chest" qty=1
+    difficulty 20
+    minutes 60
+    fuel "wood" 9
+    in-book "The Joiner's Rule"
+}
+
+item "Iron-Bound Chest" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Iron-Bound Chest" {
+    kind "chest"
+    comfort 1
+    describe "An oak chest strapped with iron, with a hasp for a padlock. Tenants buy it the week they first own something worth taking."
+}
+
+recipe "make-iron-bound-chest" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Bound Chest" qty=1
+    difficulty 150
+    minutes 150
+    fuel "wood" 14
+    part "fittings" 2
+    in-book "The Joiner's Rule"
+}
+
+item "Mantel Shelf" {
+    rarity "common"
+    kind "furnishing"
+    buy-price 0
+    sell-price 0
+}
+
+furnishing "Mantel Shelf" {
+    kind "mantel-piece"
+    comfort 1
+    describe "A thick shelf fixed over the hearth at eye height. One thing goes on it, and every guest looks there first."
+}
+
+recipe "make-mantel-shelf" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Mantel Shelf" qty=1
+    difficulty 60
+    minutes 70
+    fuel "wood" 8
+    in-book "The Joiner's Rule"
+}

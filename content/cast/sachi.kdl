@@ -7,28 +7,23 @@ cast "sachi" {
     tier "core"
     age 16
     background "high-schooler"
-    // 30 points when everything below can be held; 15 is what the sheet costs until then.
-    budget 15
+    budget 30
     comfort-food "cream stew with bread"
     weapon-type "spear"
     temperament "boldness" end="low" level=5
     temperament "loyalty" end="high" level=4
     temperament "sociability" end="low" level=1
     temperament "longing" end="high" level=2
-    // Weak nerve II when the sheet is whole. Until then it cannot be: at II this sheet would cost 9 points and
-    // give back 10, and a sheet is given back at most a third of what it costs. Whole, it gives back 10 of 30,
-    // which is one more than 30 points allow, so something of hers will have to move then too.
-    trait "weak-nerve" 1
+    trait "weak-nerve" 2
     trait "restless-sleeper" 1
     trait "aptitude-spear" 1
     trait "warm-hearted" 4
     trait "quick-study" 2
     trait "small-appetite" 1
     trait "aptitude-searching" 1
-    // The world has no such trait yet:
-    // trait "deft-fingers" 3
-    // trait "aptitude-tailoring" 3
-    // trait "aptitude-cooking" 2
+    trait "deft-fingers" 3
+    trait "aptitude-tailoring" 3
+    trait "aptitude-cooking" 2
     friend "keita"
     friend "tetsuo"
     friend "sasamaru"
@@ -98,8 +93,7 @@ cast "sasamaru" {
     tier "tied"
     age 16
     background "high-schooler"
-    // 30 points when everything below can be held; 29 is what the sheet costs until then.
-    budget 29
+    budget 30
     comfort-food "shoyu ramen"
     weapon-type "spear"
     temperament "sociability" end="high" level=2
@@ -115,8 +109,7 @@ cast "sasamaru" {
     trait "fast-healer" 1
     trait "travels-light" 1
     trait "aptitude-searching" 1
-    // The world has no such trait yet:
-    // trait "aptitude-carpentry" 1
+    trait "aptitude-carpentry" 1
     friend "sachi"
     friend "keita"
     friend "tetsuo"
@@ -129,8 +122,7 @@ cast "ducker" {
     tier "tied"
     age 16
     background "high-schooler"
-    // 30 points when everything below can be held; 28 is what the sheet costs until then.
-    budget 28
+    budget 30
     comfort-food "yakisoba bread from the school shop"
     weapon-type "knife"
     temperament "curiosity" end="high" level=4
@@ -144,8 +136,7 @@ cast "ducker" {
     trait "light-footed" 2
     trait "knack-first-strike" 1
     trait "quick-study" 1
-    // The world has no such trait yet:
-    // trait "deft-fingers" 1
+    trait "deft-fingers" 1
     friend "sachi"
     friend "keita"
     friend "tetsuo"

@@ -8,8 +8,7 @@ cast "asuna" {
     tier "core"
     age 15
     background "middle-schooler"
-    // 40 points when everything below can be held; 33 is what the sheet costs until then.
-    budget 33
+    budget 40
     comfort-food "the housekeeper's miso soup with plain white rice"
     weapon-type "rapier"
     temperament "ambition" end="high" level=5
@@ -24,9 +23,8 @@ cast "asuna" {
     trait "slight-build" 2
     trait "afraid-of-dark-places" 1
     trait "restless-sleeper" 1
-    // The world has no such trait yet:
-    // trait "aptitude-cooking" 3
-    // trait "aptitude-tailoring" 1
+    trait "aptitude-cooking" 3
+    trait "aptitude-tailoring" 1
     friend "mito"
     starts "Shut in a rented room in the Town of Beginnings with a broken nerve and a rapier she has barely drawn, never having played a game before this one; she would pay anything for a bath."
     starts-with "broken-nerve"

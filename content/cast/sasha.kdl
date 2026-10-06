@@ -7,8 +7,7 @@ cast "sasha" {
     tier "core"
     age 24
     background "teacher"
-    // 30 points when everything below can be held; 27 is what the sheet costs until then.
-    budget 27
+    budget 30
     comfort-food "rice and miso soup"
     weapon-type "knife"
     temperament "loyalty" end="high" level=5
@@ -19,7 +18,6 @@ cast "sasha" {
     trait "iron-will" 2
     trait "persuasive" 2
     trait "capacious-memory" 2
-    // The world has no such trait yet:
-    // trait "aptitude-cooking" 2
+    trait "aptitude-cooking" 2
     starts "At the church in the Town of Beginnings with a short blade she does not want, counting the children who have nobody and deciding they will have her."
 }
