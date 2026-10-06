@@ -9,3 +9,5 @@ pub mod stories;
 pub mod fights;
 pub mod told;
 pub mod scales;
+pub mod character;
+pub mod trait_value;

@@ -10,7 +10,7 @@ use std::cell::{Cell,OnceCell,RefCell};
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
 use std::fmt::{Display,Write};
 use std::ops::Range;
-use a2_analysis::{biography::BiographyIndex,history,scales};
+use a2_analysis::{biography::BiographyIndex,character,history,scales};
 use a2_analysis::told::{Entity,Mentioned,Rule};
 use a2_base::fixed::mul_div;
 use a2_base::ids::{BossId,EventId,FightId,ItemId,ItemKindId,LocationId,MonsterId,PlayerId};
@@ -356,11 +356,23 @@ impl<'a> Ctx<'a> {
         if !held.is_empty() {
             held_facts=held_facts.add(self.mention_as(Word::Belief,"Beliefs"),held.into_iter().map(|(kind,count)|format!("{} ×{count}",self.mention(Term::Fact(kind)))).collect::<Vec<_>>().join(" · "));
         }
+        // Who they are: the life they had outside, where their temperament leans and what
+        // their sheet holds, each in the pack's word for it and each opening what it means.
+        let content=&saved.content;let sheet=&player.sheet;
+        let mut who=Facts::default().add("Outside",escape(&character::first_line(content,sheet.background,sheet.age)))
+            .add("Background",format!("{} · age {} · comfort food: {}",self.mention(Term::Background(sheet.background)),sheet.age,escape(&content.comfort_foods[sheet.comfort_food.index()])));
+        let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|self.mention_as(Term::Trait(*axis),word))).collect();
+        if !leanings.is_empty() {who=who.add(character::family_words(a2_content::TraitFamily::Temperament).1,leanings.join(" · "));}
+        for (family,held) in character::by_family(content,&sheet.traits) {
+            who=who.add(character::family_words(family).1,held.iter().map(|(kind,level)|format!("{} {}",self.mention_as(Term::Trait(*kind),character::word(&content.traits[kind.index()],*level)),scales::numeral(*level))).collect::<Vec<_>>().join(" · "));
+        }
         let life_line=self.life_line(player);
-        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"));
+        let mut body=format!("<p class=\"lede\">{}</p>{}{}<h3>Who they are</h3>{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"),who.html("wide"));
         let life=self.biographies.lines(id);
         if !life.is_empty() {
             body.push_str("<h3>Life story</h3><ol class=\"story\">");
+            let opening=self.biographies.opening(id);
+            write!(body,"<li>{}</li>",self.told(&opening.text,&opening.mentions)).expect("string write");
             for line in life {
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
                 write!(body,"<li><span class=\"day\">{days}</span>{}{}</li>",self.told(&line.text,&line.mentions),self.fights(&line.evidence,&mut BTreeSet::new())).expect("string write");

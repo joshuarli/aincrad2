@@ -1,10 +1,10 @@
 //! Curated turning points assembled from recorded events and authored presentation templates.
 use std::collections::{BTreeMap,BTreeSet};
-use a2_base::{SimTime,ids::{EventId,PlayerId}};
-use a2_content::{Content,LocationKind,StoryletKind};
+use a2_base::{SimTime,ids::{EventId,PlayerId,TraitId}};
+use a2_content::{Content,LocationKind,StoryletKind,TraitFamily};
 use a2_protocol::ReasonRef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason,Life}};
-use crate::{history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
+use crate::{character,history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
 
 // This is a display ceiling, never a target number of beats for a life.
 pub const MAX_BIOGRAPHY_LINES:usize=12;
@@ -33,7 +33,7 @@ impl BiographyLine {
 
 /// Build once per saved run so all cards share event indexing and story recognition.
 /// Text never uses current memory-ring slots to explain an earlier decision.
-pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>}
+pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>,openings:Vec<Told>}
 impl BiographyIndex {
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {
         Self::with_detections(world,content,scores,&stories::detect(world,content))
@@ -53,9 +53,13 @@ impl BiographyIndex {
         let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template.text.as_str())).collect();
         let context=Context {world,content,templates,by_id,commitments,promoted};
         let players=events.iter().enumerate().map(|(index,events)|context.life(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
-        Self {players}
+        let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
+        Self {players,openings}
     }
     pub fn lines(&self,player:PlayerId)->&[BiographyLine] {&self.players[player.index()]}
+    /// Who the person was when they arrived, which a life story opens on. It is of no day
+    /// and no event, so it stands apart from the lines and is never one of the twelve.
+    pub fn opening(&self,player:PlayerId)->&Told {&self.openings[player.index()]}
 }
 
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
@@ -84,6 +88,29 @@ impl Context<'_> {
         told.push(rest);told
     }
     fn player(&self,player:PlayerId)->Told {Told::naming(history::player_name(self.world,self.content,player),Entity::Player(player))}
+    /// Who a person was, in one line: the life they had outside, the two things most marked
+    /// in them, and what they fear if they fear anything. Most marked is the highest level
+    /// among where they lean on each temperament axis and the gifts and flaws they hold;
+    /// a tie goes to the lower trait id. Every word of it is the pack's, in lower case.
+    fn opening(&self,player:PlayerId)->Told {
+        let (content,person)=(self.content,&self.world.players[player.index()]);
+        let named=|kind:TraitId,word:&str|Told::naming(&word.to_lowercase(),Entity::Trait(kind));
+        let mut marked:Vec<(u8,TraitId,Told)>=person.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,level)|(level,*axis,named(*axis,word)))).collect();
+        let mut fears=Vec::new();
+        for &(kind,level) in &person.sheet.traits {
+            let def=&content.traits[kind.index()];
+            match def.family {
+                TraitFamily::Gift|TraitFamily::Flaw=>marked.push((level,kind,named(kind,character::word(def,level)))),
+                TraitFamily::Fear=>fears.push((level,kind,named(kind,character::word(def,level)))),
+                _=>{},
+            }
+        }
+        for held in [&mut marked,&mut fears] {held.sort_by_key(|(level,kind,_)|(std::cmp::Reverse(*level),*kind));}
+        let traits=Told::join(marked.into_iter().take(2).map(|(_,_,told)|told)," and ");
+        let fear=fears.into_iter().next().map(|(_,_,told)|told);
+        let template=match (traits.text.is_empty(),fear.is_some()) {(false,true)=>"biography-opening-marked-afraid",(false,false)=>"biography-opening-marked",(true,true)=>"biography-opening-afraid",(true,false)=>"biography-opening"};
+        self.template(template,&[("{background}",character::first_line(content,person.sheet.background,person.sheet.age).into()),("{traits}",traits),("{fear}",fear.unwrap_or_default())])
+    }
     fn place(&self,location:a2_base::ids::LocationId)->Told {Told::naming(&self.content.locations[location.index()].name,Entity::Location(location))}
     fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,Told)])->BiographyLine {
         let mut values=vec![("{location}",self.place(event.location)),("{value}",event.value.to_string().into())];
@@ -137,7 +164,7 @@ impl Context<'_> {
                     ("biography-career-turn",vec![("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{cause}",cause_text)],Theme::Career)
                 }else{
                     if event.value==0{return None;}
-                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&self.content.traits[trait_.index()].name.replace('-'," "),Entity::Trait(*trait_))),_=>None}).expect("trait change records its affected trait");
+                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&self.content.traits[trait_.index()].title.to_lowercase(),Entity::Trait(*trait_))),_=>None}).expect("trait change records its affected trait");
                     ("biography-trait-turn",vec![("{trait}",trait_),("{direction}",if event.value<0{"decreased"}else{"increased"}.into()),("{cause}",cause_text)],Theme::Personality)
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
@@ -300,6 +327,30 @@ mod tests {
         assert_eq!(lines.len(),1);assert_eq!(lines[0].evidence,vec![EventId(1),EventId(0)]);
         assert_eq!(lines[0].from,SimTime(2*1440));assert_eq!(lines[0].from,lines[0].to);
         assert!(lines[0].text.contains("Riku Sasaki"));assert!(!lines[0].text.contains("Shun Ito"));
+    }
+
+    #[test]
+    fn a_life_opens_on_who_the_person_was_in_the_packs_words_and_outside_the_twelve_lines() {
+        let (content,mut world)=fixture();
+        let named=|name:&str|content.traits.iter().find(|def|def.name==name).unwrap();
+        let background=content.backgrounds.iter().find(|def|def.name=="athlete").unwrap();
+        let (bold,social,hardy,slow,insects,sword)=(named("boldness"),named("sociability"),named("hardy"),named("slow-learner"),named("afraid-of-insects"),named("aptitude-sword"));
+        for value in world.players[0].traits.values_mut() {*value=a2_base::Permille::new(500);}
+        world.players[0].traits.insert(bold.id,a2_base::Permille::new(880));world.players[0].traits.insert(social.id,a2_base::Permille::new(430));
+        world.players[0].sheet.background=background.id;world.players[0].sheet.age=19;
+        // An aptitude is not a mark of character however high it stands, and an equal level goes to the lower id.
+        world.players[0].sheet.traits=vec![(hardy.id,2),(slow.id,2),(insects.id,1),(sword.id,5)];world.players[0].sheet.traits.sort();
+        let lives=index(&world,&content);
+        let who=background.first_line.replace("{age}","19");
+        let opening=lives.opening(PlayerId(0));
+        assert_eq!(opening.text,format!("{who}, {} and {}, {}",bold.levels[3].to_lowercase(),hardy.levels[0].to_lowercase(),insects.levels[0].to_lowercase()));
+        assert_eq!(opening.mentions.iter().map(|mention|mention.entity).collect::<Vec<_>>(),[Entity::Trait(bold.id),Entity::Trait(hardy.id),Entity::Trait(insects.id)]);
+        assert!(lives.lines(PlayerId(0)).is_empty(),"who someone was is not an event of their life");
+        // With nothing marked and nothing feared it is the life outside alone.
+        world.players[0].traits.insert(bold.id,a2_base::Permille::new(500));world.players[0].traits.insert(social.id,a2_base::Permille::new(500));world.players[0].sheet.traits=vec![(sword.id,5)];
+        assert_eq!(index(&world,&content).opening(PlayerId(0)).text,who);
+        world.players[0].sheet.traits=vec![(insects.id,1)];
+        assert_eq!(index(&world,&content).opening(PlayerId(0)).text,format!("{who}, {}",insects.levels[0].to_lowercase()));
     }
 
     #[test]

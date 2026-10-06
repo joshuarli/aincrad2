@@ -1,7 +1,10 @@
 //! The text client's reading of an observation for a person: the same subjective
 //! fields a controller receives, said in words. A quantity the pack has a scale for is
 //! given as the scale's word; col, counts, levels, days, hours and the ids a command takes
-//! stay numbers. The world is asked only for what things are called and for the pack.
+//! stay numbers. Who the person is reads as their character sheet does everywhere: a
+//! temperament axis as the word for how far it leans, anything else held as its word and
+//! level. The world is asked only for what things are called and for the pack.
+use a2_analysis::character;
 use a2_analysis::scales::{self,percent};
 use a2_base::SimTime;
 use a2_base::fixed::mul_div;
@@ -120,6 +123,7 @@ impl Reader<'_> {
     fn status(&self)->Vec<String> {
         let (me,content)=(&self.view.me,self.content());
         let mut lines=vec![format!("{} ({}){} · level {} · {} of {} XP toward the next · {} col",me.name,me.id.0,if me.alive {""} else {" · dead"},me.level,me.xp,me.xp_next,me.col)];
+        lines.extend(self.sheet());
         let health=i32::try_from(mul_div(i64::from(me.hp),1000,i64::from(me.hp_max.max(1)))).expect("a share fits");
         lines.push(format!("Health {} · fatigue {} · stress {}{}",self.read(ScaleName::HealthBetweenFights,health),self.read(ScaleName::Fatigue,i32::from(me.fatigue)),self.read(ScaleName::Stress,i32::from(me.stress)),
             if me.stress>=me.stress_shaken {" (nerve shaken: fights are left sooner)"} else {""}));
@@ -154,6 +158,15 @@ impl Reader<'_> {
         if me.knowledge_sales_this_week>0 {lines.push(format!("Knowledge sold this week: {}",me.knowledge_sales_this_week));}
         lines
     }
+    /// The character sheet: the life the person had outside, then what they hold, family by family.
+    fn sheet(&self)->Vec<String> {
+        let (sheet,content)=(&self.view.me.sheet,self.content());
+        let held:Vec<(TraitId,u8)>=sheet.traits.iter().map(|held|(held.kind,held.level)).collect();
+        let mut lines=vec![format!("Outside: {}",character::first_line(content,sheet.background,sheet.age)),
+            format!("Background: {} · age {} · comfort food: {}",content.backgrounds[sheet.background.index()].title,sheet.age,content.comfort_foods[sheet.comfort_food.index()])];
+        lines.extend(character::by_family(content,&held).into_iter().map(|(family,held)|format!("{}: {}",character::family_words(family).1,each(&held,|(kind,level)|character::held(content,*kind,*level)))));
+        lines
+    }
     fn quest(&self,quest:&QuestStatus)->String {
         format!("{} ({}) at {}: bring {} ×{} for {}{}",self.content().quests[quest.quest.index()].name,quest.quest.0,self.place(quest.location),self.kind(quest.needs.kind),quest.needs.qty,self.kind(quest.reward),
             if quest.completed {", done"} else if quest.accepted {", taken"} else {""})
@@ -161,8 +174,9 @@ impl Reader<'_> {
     fn mind(&self)->Vec<String> {
         let (mind,content)=(&self.view.mind,self.content());
         let mut lines=Vec::new();
-        // A trait has no scale of its own; it is said as how much of the trait there is.
-        if !mind.traits.is_empty() {lines.push(format!("Character: {}",each(&mind.traits,|held|format!("{} {}",content.traits[held.kind.index()].name,percent(i64::from(held.value.get()))))));}
+        // An axis is said as the word for how far it leans, and one near its middle is not said.
+        let leanings:Vec<&str>=mind.traits.iter().filter_map(|held|character::temperament_word(content,held.kind,held.value).map(|(word,_)|word)).collect();
+        if !leanings.is_empty() {lines.push(format!("{}: {}",character::family_words(a2_content::TraitFamily::Temperament).1,leanings.join(" · ")));}
         lines.push(match mind.career {Some(career)=>format!("Career: {} since day {}",content.careers[career.index()].name,mind.career_since.day()),None=>"Career: none settled".into()});
         if let Some(candidate)=mind.candidate_career {lines.push(format!("Weighing a change to {}: better on {} review{} running",content.careers[candidate.index()].name,mind.candidate_reviews,if mind.candidate_reviews==1 {""} else {"s"}));}
         if let Some(shock)=&mind.recent_shock {lines.push(format!("Shaken by event #{} on day {}",shock.event.0,shock.time.day()));}
@@ -301,7 +315,13 @@ mod tests {
 
     #[test]
     fn a_person_is_shown_words_for_what_the_protocol_carries_as_figures() {
-        let world=world();let content=&world.content;let view=world.observe(PlayerId(0));
+        let mut world=world();
+        // One axis at its middle and one far along, whatever this seed dealt.
+        let axes:Vec<TraitId>=world.players[0].traits.keys().copied().collect();
+        world.players[0].traits.insert(axes[0],Permille::new(500));world.players[0].traits.insert(axes[1],Permille::new(900));
+        // What a person is shown of their own temperament is the copy their mind keeps.
+        world.players[0].mind.traits=world.players[0].traits.iter().map(|(&kind,&value)|TraitStatus {kind,value}).collect();
+        let content=&world.content;let view=world.observe(PlayerId(0));
         let status=Inspect::Status.read(&view,&world);
         let word=|scale,value|scales::read(content,scale,value).short();
         let graded=content.conditions.iter().find(|condition|condition.graded).unwrap();
@@ -312,6 +332,13 @@ mod tests {
         let rung=scales::read(content,ScaleName::SkillProficiency,312);
         assert!(rung.rank().is_some()&&status.contains(&format!("slot {} {} {}",skill.slot,content.skills[skill.skill.index()].name,rung.short())),"a skill by rank and word: {status}");
         assert!(status.contains(&format!("Health {} · fatigue {} · stress {}",word(ScaleName::HealthBetweenFights,i32::try_from(view.me.hp*1000/view.me.hp_max).unwrap()),word(ScaleName::Fatigue,i32::from(view.me.fatigue)),word(ScaleName::Stress,i32::from(view.me.stress)))),"{status}");
+        // Who they are reads as their sheet does: the life outside, an age, and each trait held by its word and level.
+        let sheet=&world.players[0].sheet;
+        assert!(status.contains(&format!("Outside: {}\nBackground: {} · age {} · comfort food: {}\n",character::first_line(content,sheet.background,sheet.age),content.backgrounds[sheet.background.index()].title,sheet.age,content.comfort_foods[sheet.comfort_food.index()])),"{status}");
+        for (kind,level) in &sheet.traits {assert!(status.contains(&format!("{} {}",content.traits[kind.index()].levels[0],scales::numeral(*level))),"{status}");}
+        let mind=Inspect::Mind.read(&view,&world);
+        let leanings:Vec<&str>=world.players[0].traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|word)).collect();
+        assert!(leanings.contains(&content.traits[axes[1].index()].levels[3].as_str())&&leanings.len()<axes.len()&&mind.starts_with(&format!("Temperament: {}\n",leanings.join(" · "))),"an axis that leans is its word and one in the middle is left out: {mind}");
         // What a person acts on stays a number.
         assert!(status.contains(&format!("level {} · {} of {} XP toward the next · {} col",view.me.level,view.me.xp,view.me.xp_next,view.me.col)),"{status}");
         assert!(status.contains(&format!("drinks below {} of health",percent(i64::from(view.me.policy.potion_below.get())))),"{status}");

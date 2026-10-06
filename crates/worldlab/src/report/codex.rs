@@ -9,9 +9,10 @@
 //! file: how a change to a person's stat is said, the engine's own notions, the roles
 //! the engine gives named gauges and stats, and the report's own vocabulary.
 use std::collections::BTreeMap;
+use a2_analysis::character;
 use a2_analysis::scales::{self,percent,signed_percent,times};
 use a2_analysis::told::Rule;
-use a2_base::ids::{CareerId,ConditionId,FactKindId,HabitId,PatternId,ScaleId,SkillId,TraitId};
+use a2_base::ids::{BackgroundId,CareerId,ConditionId,FactKindId,HabitId,PatternId,ScaleId,SkillId,TraitId,WeaponTypeId};
 use a2_battle::expr::{Op,Predicate,Quantity};
 use a2_battle::pack::{AbilityDef,Bias,Effect,EquipKind,GuardKind,Leave,ModKind,Modifier,MoveDir,Power,Stacking,StatSource,Visibility,Who};
 use a2_battle::{AbilityId,BattlePack,BodyPlanId,DoctrineId,GaugeId,ItemRef,PartId,StatId,StatusId,TagId};
@@ -19,7 +20,7 @@ use a2_battle_text::Concept;
 use a2_battle_text::pack::TermKind;
 use a2_content::runtime::ScaleName;
 use a2_content::stats::{ModifierDef,ModifierKind,Stat,StressCause};
-use a2_content::{ItemKind,LocationKind};
+use a2_content::{ItemKind,LocationKind,TraitAbout,TraitFamily};
 use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
 use super::{escape,proper_name,readable};
 
@@ -36,8 +37,13 @@ pub(super) enum Term {
     /// A kind of fact a player can hold a belief about.
     Fact(FactKindId),
     Career(CareerId),
-    /// A dimension of a player's character.
+    /// Something a person is: a temperament axis everyone stands somewhere on, or a gift,
+    /// flaw, fear, aptitude or knack a character sheet holds at a level.
     Trait(TraitId),
+    /// A life someone had outside.
+    Background(BackgroundId),
+    /// A kind of weapon the world knows.
+    WeaponType(WeaponTypeId),
     /// A named way a boss fights through one of its phases.
     Pattern(PatternId),
     /// A named, timed state a person carries between fights.
@@ -93,6 +99,7 @@ impl Term {
             },
             Term::Consumable(id)=>format!("draught-{}",id.0),Term::Doctrine(id)=>format!("doctrine-{}",id.0),Term::Body(id)=>format!("body-{}",id.0),
             Term::Skill(id)=>format!("skill-{}",id.0),Term::Fact(id)=>format!("fact-{}",id.0),Term::Career(id)=>format!("career-{}",id.0),Term::Trait(id)=>format!("trait-{}",id.0),Term::Pattern(id)=>format!("pattern-{}",id.0),
+            Term::Background(id)=>format!("background-{}",id.0),Term::WeaponType(id)=>format!("weapon-{}",id.0),
             Term::Condition(id)=>format!("condition-{}",id.0),Term::Habit(id)=>format!("habit-{}",id.0),Term::Scale(id)=>format!("scale-{}",id.0),
             Term::Word(word)=>format!("word-{}",spaced(word).replace(' ',"-")),
         }
@@ -105,8 +112,8 @@ impl Term {
                 Rule::Stat(_)|Rule::Attribute(_)|Rule::Capacity(_)|Rule::Stance(_)=>"stat",Rule::Channel(_)=>"channel",Rule::Ability(_)|Rule::Cue(_)=>"technique",
                 Rule::Family(_)|Rule::Equipment(_)=>"gear",Rule::Species(_)=>"creature",Rule::Fact(_)=>"lore",Rule::Concept(_)=>"rule",
             },
-            Term::Consumable(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Body(_)=>"part",
-            Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Pattern(_)|Term::Habit(_)|Term::Scale(_)=>"lore",
+            Term::Consumable(_)|Term::WeaponType(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Body(_)=>"part",
+            Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Background(_)|Term::Pattern(_)|Term::Habit(_)|Term::Scale(_)=>"lore",
             Term::Condition(_)=>"status",
             Term::Word(_)=>"word",
         }
@@ -178,8 +185,9 @@ impl<'a> Ctx<'a> {
             },
             Term::Consumable(id)=>readable(&pack.items[id.index()].name),Term::Doctrine(id)=>readable(&pack.doctrines[id.index()].name),Term::Body(id)=>readable(&pack.bodies[id.index()].name),
             Term::Skill(id)=>readable(&content.skills[id.index()].name),Term::Fact(id)=>readable(&content.facts[id.index()].name),Term::Career(id)=>readable(&content.careers[id.index()].name),
-            Term::Pattern(id)=>readable(&content.patterns[id.index()].name),Term::Trait(id)=>readable(&content.traits[id.index()].name),
-            // A condition and a habit go by the title their author gave them, a scale by the quantity it reads.
+            Term::Pattern(id)=>readable(&content.patterns[id.index()].name),
+            // What an author gave a title goes by it, and a scale by the quantity it reads.
+            Term::Trait(id)=>content.traits[id.index()].title.clone(),Term::Background(id)=>content.backgrounds[id.index()].title.clone(),Term::WeaponType(id)=>content.weapon_types[id.index()].title.clone(),
             Term::Condition(id)=>content.conditions[id.index()].title.clone(),Term::Habit(id)=>content.habits[id.index()].title.clone(),Term::Scale(id)=>content.scales[id.index()].quantity.clone(),
             Term::Word(word)=>word_name(word).to_owned(),
         }
@@ -263,13 +271,14 @@ impl<'a> Ctx<'a> {
         let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage{}",modifier.amount,if modifier.amount.abs()==1 {""} else {"s"}),ModKind::Permille=>format!(" {}",signed_percent(i64::from(modifier.amount)))};
         self.rule(Rule::Stat(modifier.stat)).say(amount).say(if modifier.per_stack {" per stack"} else {""})
     }
-    /// One change a condition makes to whoever carries it, in words: "tires 1.5% slower
-    /// per grade". A rate is kept in thousandths of the ordinary rate, so a flat amount
-    /// on one and a scaling of one are the same share of it; a flat amount on a stat
-    /// counted in points is that many points.
-    fn person_modifier(&self,modifier:&ModifierDef)->Prose {
+    /// One change a condition or a trait makes to whoever carries it, in words: "tires
+    /// 1.5% slower per grade". `step` is what the carrier counts it in, a condition's
+    /// grade or a trait's level. A rate is kept in thousandths of the ordinary rate, so a
+    /// flat amount on one and a scaling of one are the same share of it; a flat amount on
+    /// a stat counted in points is that many points.
+    fn person_modifier(&self,modifier:&ModifierDef,step:&str)->Prose {
         let amount=i64::from(modifier.amount);
-        let per=if modifier.per_level {" per grade"} else {""};
+        let per=if modifier.per_level {format!(" per {step}")} else {String::new()};
         let said=match (modifier.stat,modifier.kind) {
             (Stat::Fight(attribute),kind)=>{
                 let known=self.pack().attributes.iter().position(|name|name==attribute.name()).map(|index|Rule::Attribute(a2_battle::AttributeId(index as u8)));
@@ -279,7 +288,12 @@ impl<'a> Ctx<'a> {
             (Stat::ShakenAt,ModifierKind::Flat)=>Prose::new(format!("nerve is shaken {} of stress {}",count(amount.abs(),"point"),if amount>0 {"later"} else {"sooner"})),
             (stat,kind)=>{
                 let (lead,more,less)=stat_words(stat);
-                let lead=match stat {Stat::HabitGain(habit)=>self.the(Term::Habit(habit)).say(format!(" {lead}")),_=>Prose::new(lead)};
+                let lead=match stat {
+                    Stat::HabitGain(habit)=>self.the(Term::Habit(habit)).say(format!(" {lead}")),
+                    Stat::ProficiencyGain(skill)=>Prose::new(format!("{lead} ")).then(self.the(Term::Skill(skill))),
+                    Stat::FamilyGain(kind)=>Prose::new(format!("{lead} the ")).name(Term::WeaponType(kind),self.term_label(Term::WeaponType(kind)).to_lowercase()),
+                    _=>Prose::new(lead),
+                };
                 let by=if kind==ModifierKind::Flat&&matches!(stat,Stat::Persuasion|Stat::LeisureNeed|Stat::ComfortNeed|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle) {count(amount.abs(),"point")} else {percent(amount.abs())};
                 let said=lead.say(format!(" {by} {}",if amount>0 {more} else {less}));
                 match stat {
@@ -718,9 +732,60 @@ impl<'a> Ctx<'a> {
                 Explained::new("Career",title,summary)
             },
             Term::Trait(id)=>{
-                let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==id).map(move |(_,amount)|format!("{} {}",readable(&rule.name),signed_percent(i64::from(*amount))))).collect::<Vec<_>>().join(" · ");
-                let summary=Prose::new(format!("A dimension of a player's character, from none of it to all of it. It is set when the player arrives and drifts with what happens to them, never more than {} of the whole from where it began; a week's drift past {} is a turn worth telling in a life.",percent(i64::from(content.tuning.trait_drift_limit)),percent(i64::from(content.tuning.trait_drift_significance))));
-                Explained::new("Trait",title,summary).fact("Moved by",Prose::new(moved))
+                let def=&content.traits[id.index()];
+                // The words for the levels: one for each from I to V, or one that serves them all.
+                let ladder=|names:&[String]|Prose::new(match names {
+                    [name]=>format!("{name} at every level, {} to {}",scales::numeral(1),scales::numeral(5)),
+                    names=>names.iter().zip(1..=5u8).map(|(name,level)|format!("{} {name}",scales::numeral(level))).collect::<Vec<_>>().join(" · "),
+                });
+                let eyebrow=character::family_words(def.family).0;
+                if def.family==TraitFamily::Temperament {
+                    let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==id).map(move |(_,amount)|format!("{} {}",readable(&rule.name),signed_percent(i64::from(*amount))))).collect::<Vec<_>>().join(" · ");
+                    let summary=Prose::new(&def.describe).say(format!(" Everyone stands somewhere on it, and is called by the word for how far they lean toward either end; in the middle there is no word. It is set when the player arrives and drifts with what happens to them, never more than {} of the whole from where it began; a week's drift past {} is a turn worth telling in a life.",percent(i64::from(content.tuning.trait_drift_limit)),percent(i64::from(content.tuning.trait_drift_significance))));
+                    return Explained::new(eyebrow,def.title.clone(),summary).fact("Toward one end",ladder(&def.low)).fact("Toward the other",ladder(&def.levels))
+                        .fact("Levels",self.the(Term::Scale(self.scale(ScaleName::TemperamentLevel).def.id)).say(": how far from the middle each level begins"))
+                        .fact("Moved by",Prose::new(moved));
+                }
+                let summary=Prose::new(&def.describe).say(format!(" Held at a level from {} to {}. {}",scales::numeral(1),scales::numeral(5),
+                    if def.family==TraitFamily::Lifestyle {"It is earned by how a person lives and fades when they stop."} else {"It is part of the sheet a person arrives with and never changes."}));
+                let about=match &def.about {
+                    TraitAbout::Nothing=>None,
+                    TraitAbout::Weapon(kind)=>Some(("For",self.the(Term::WeaponType(*kind)))),
+                    TraitAbout::Skill(skill)=>Some(("For",self.the(Term::Skill(*skill)))),
+                    // A knack is for a technique of the fight rules, where they have one of that name.
+                    TraitAbout::Technique(name)=>Some(("Technique",pack.abilities.iter().position(|ability|ability.name==*name).map_or_else(||Prose::new(readable(name)),|index|self.rule(Rule::Ability(AbilityId(index as u16)))))),
+                    TraitAbout::Feared(what)=>Some(("Feared",Prose::new(what))),
+                };
+                let prices=(1..=5u8).map(|level|{let points=def.cost(level).abs();if level==1 {format!("{} at level {}",count(points,"point"),scales::numeral(level))} else {format!("{points} at {}",scales::numeral(level))}}).collect::<Vec<_>>().join(", ");
+                let (costs,refunds)=match def.weight.signum() {1=>(prices,String::new()),-1=>(String::new(),prices),_=>(String::new(),String::new())};
+                let holders=saved.world.players.iter().filter(|player|player.sheet.level(id)>0).count();
+                let mut told=Explained::new(eyebrow,def.title.clone(),summary).fact("Levels",ladder(&def.levels))
+                    .fact("What it does",Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier,"level")),"; "));
+                if let Some((label,value))=about {told=told.fact(label,value);}
+                told.fact("Opposite",def.opposite.map_or_else(Prose::default,|opposite|self.the(Term::Trait(opposite)).say(": nobody holds both")))
+                    .fact("Costs",Prose::new(costs)).fact("Gives back",Prose::new(refunds))
+                    .fact("Comes with",self.list(content.backgrounds.iter().filter(|background|background.grants.iter().any(|(granted,_)|*granted==id)).map(|background|Term::Background(background.id))))
+                    .fact("Held by",Prose::new(format!("{holders} of {} players in this run",saved.world.players.len())))
+            },
+            Term::Background(id)=>{
+                let def=&content.backgrounds[id.index()];
+                let lived=saved.world.players.iter().filter(|player|player.sheet.background==id).count();
+                let summary=Prose::new(format!("A life someone had outside, which a life story opens on: “{}”. {lived} of {} players in this run came from it.",character::first_line_of_all(def),saved.world.players.len()));
+                Explained::new("Background",def.title.clone(),summary).fact("Ages",Prose::new(if def.age_min==def.age_max {def.age_min.to_string()} else {format!("{} to {}",def.age_min,def.age_max)}))
+                    .fact("Costs",Prose::new(format!("{} of the {} a sheet is built from",count(def.cost,"point"),content.population.sheet_budget)))
+                    .fact("Comes with",Prose::join(def.grants.iter().map(|(kind,level)|self.the(Term::Trait(*kind)).say(format!(" {}",scales::numeral(*level))))," · "))
+                    .fact("Comfort foods",Prose::new(def.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · ")))
+            },
+            Term::WeaponType(id)=>{
+                let def=&content.weapon_types[id.index()];
+                let aptitudes:Vec<&a2_content::TraitDef>=content.traits.iter().filter(|held|held.about==TraitAbout::Weapon(id)).collect();
+                let apt=saved.world.players.iter().filter(|player|aptitudes.iter().any(|held|player.sheet.level(held.id)>0)).count();
+                let family=saved.world.links.family_types.iter().position(|kind|*kind==Some(id)).map(|index|Rule::Family(a2_battle::FamilyId(index as u8)));
+                let summary=Prose::new(format!("A kind of weapon the world knows: what an aptitude is for and what a weapon is one of. {apt} of {} players in this run hold an aptitude for it.",saved.world.players.len()));
+                Explained::new("Weapon type",def.title.clone(),summary)
+                    .fact("Aptitude",self.list(aptitudes.iter().map(|held|Term::Trait(held.id))))
+                    .fact("Weapons",Prose::join(content.items.iter().filter(|item|item.weapon_type==Some(id)).map(|item|self.the(Ref::Kind(item.id)))," · "))
+                    .fact("In a fight",family.map_or_else(Prose::default,|family|self.rule(family).say(": the family whose techniques its weapons share")))
             },
             Term::Pattern(id)=>{
                 let phases:Vec<Prose>=content.bosses.iter().flat_map(|boss|boss.phases.iter().enumerate().filter(|(_,phase)|phase.pattern==id).map(move |(index,phase)|(boss,index,phase)))
@@ -742,7 +807,7 @@ impl<'a> Ctx<'a> {
                 let craved=Prose::join(content.habits.iter().filter(|habit|habit.without==id).map(|habit|Prose::new("a day without, once dependent on ").then(self.the(Term::Habit(habit.id))))," · ");
                 Explained::new("Condition",def.title.clone(),summary)
                     .fact("Slot",def.slot.map_or_else(Prose::default,|slot|Prose::new(format!("{}: another {} condition takes its place",slot.name(),slot.name()))))
-                    .fact("While it lasts",Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier)),"; "))
+                    .fact("While it lasts",Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier,"grade")),"; "))
                     .fact("In a fight",fight)
                     .fact("Becomes",def.then.map_or_else(Prose::default,|next|self.the(Term::Condition(next)).say(" when it runs out")))
                     .fact("Follows",self.list(content.conditions.iter().filter(|other|other.then==Some(id)).map(|other|Term::Condition(other.id))))
@@ -882,7 +947,7 @@ fn stat_words(stat:Stat)->(&'static str,&'static str,&'static str) {
         Stat::WarmthGain=>("warms to people","faster","slower"),Stat::Persuasion=>("persuades","better","worse"),
         Stat::ComfortNeed=>("needs","more comfort","less comfort"),Stat::Speed(_)=>("works","faster","slower"),
         Stat::HabitGain(_)=>("takes hold","faster","slower"),Stat::Fight(_)=>("fights","better","worse"),
-        Stat::XpGain=>("gains experience","faster","slower"),Stat::ProficiencyGain(_)=>("learns a skill","faster","slower"),Stat::FamilyGain(_)=>("learns a kind of weapon","faster","slower"),
+        Stat::XpGain=>("gains experience","faster","slower"),Stat::ProficiencyGain(_)|Stat::FamilyGain(_)=>("learns","faster","slower"),
         Stat::Carry=>("carries","more","less"),Stat::BeliefCapacity=>("remembers","more","less"),Stat::Haggle=>("bargains","better","worse"),
         Stat::Reach(_)=>("searches","better","worse"),Stat::Yield(_)=>("finds","more","less"),
     }

@@ -25,7 +25,7 @@ use std::sync::Arc;
 #[allow(clippy::disallowed_types)]
 use std::time::Instant;
 
-use a2_analysis::{biography::BiographyIndex,history::{self, ChronicleFilter}, metrics::{self, Metrics}, statistics, stories};
+use a2_analysis::{biography::BiographyIndex,history::{self, ChronicleFilter}, metrics::{self, Metrics}, statistics, stories, trait_value};
 use a2_base::ids::{EventId, ItemId, PlayerId};
 use a2_base::SimTime;
 use a2_content::Content;
@@ -57,6 +57,7 @@ Commands:
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
   batch [--seeds <SEEDS>] [RUN OPTIONS]
   compare <A> <B>
+  trait-value <BATCH> [--json]
   bench [--players <PLAYERS>] [--content <CONTENT>] [--day-cap <DAYS>] [-o <OUTPUT>]
   play --as <PLAYER> [--json] [RUN OPTIONS]
   help
@@ -80,7 +81,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","mvp","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","bench","play"];
+const COMMANDS:&[&str]=&["run","mvp","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -120,6 +121,8 @@ enum Cmd {
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions },
     Compare { a:PathBuf, b:PathBuf },
+    /// `json` prints every measured row as data in place of the tables.
+    TraitValue { batch:PathBuf, json:bool },
     Bench { players:String, content:PathBuf, day_cap:u32, output:PathBuf },
     /// `json` prints what a controller receives, for a program driving the client, in place of the reading for a person.
     Play { player:String, options:RunOptions, json:bool },
@@ -192,7 +195,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("deep") if name=="why"=>deep=true,
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
-            Long("json") if name=="play"=>json=true,
+            Long("json") if matches!(name.as_str(),"play"|"trait-value")=>json=true,
             arg=>return Err(arg.unexpected().into()),
         }
     }
@@ -216,6 +219,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..10".to_owned()),options}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
+        "trait-value"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::TraitValue {batch:batch.into(),json}}
         "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into()),day_cap:bench_day_cap.unwrap_or(60),output:options.output.unwrap_or_else(||"experiments/bench.json".into())}}
         "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options,json}}
         other=>unreachable!("{other} is in COMMANDS but has no case"),
@@ -302,6 +306,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
         Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
+        Cmd::TraitValue { batch,json } => trait_value(&batch,json)?,
         Cmd::Bench { players,content,day_cap,output } => bench(&players,&content,day_cap,&output)?,
         Cmd::Play { player,options,json } => play(&player,&options,json)?,
     }
@@ -490,6 +495,7 @@ fn print_bio(saved:&SavedRun,player:PlayerId,why:bool,biographies:&BiographyInde
         .filter_map(|event|u16::try_from(event.value).ok().and_then(|id|saved.content.careers.get(usize::from(id))).map(|career|career.name.as_str())).collect();careers.dedup();
     let outcome=match p.life {a2_sim::state::Life::Alive=>format!("survived to day {}",saved.world.time.day()),a2_sim::state::Life::Dead{at,..}=>format!("died day {}",at.day())};
     println!("{} ({}) — {}; {}",history::player_name(&saved.world,&saved.content,player),player.0,careers.join(" → "),outcome);
+    println!("{}",biographies.opening(player).text);
     for line in biographies.lines(player) {println!("{}",line.render(why));}println!();
 }
 fn print_summary(saved:&SavedRun)->Result<()> {
@@ -579,6 +585,7 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
             for player in players.into_iter().take(5) {
                 sampled+=1;
                 biographies.push_str(&format!("Seed {} / {} ({}) / {}\n",row.seed,history::player_name(&saved.world,&saved.content,player),player.0,if living {"survived"}else{"died"}));
+                biographies.push_str(&index.opening(player).text);biographies.push('\n');
                 for line in index.lines(player){biographies.push_str(&line.render(true));biographies.push('\n');}
                 biographies.push('\n');grades.push_str(&format!("{},{},{},,,,,,\n",row.seed,player.0,living));
             }
@@ -659,6 +666,59 @@ fn bootstrap(differences:&[i64],key:u64)->(i64,i64) {
     let mut rng=a2_sim::rng::stream(0,a2_sim::rng::RngTag::Storylet,key,1000);let mut samples=Vec::with_capacity(1000);
     for _ in 0..1000 {let sample:Vec<_>=(0..differences.len()).map(|_|differences[rng.range(0,differences.len() as u32) as usize]).collect();samples.push(statistics::median(&sample).expect("nonempty differences"));}
     samples.sort_unstable();(samples[25],samples[974])
+}
+/// The fewest people of a batch who must hold a trait at a level for it to be measured:
+/// fewer than this say nothing an interval could tell from luck.
+const HANDFUL:usize=5;
+/// One measure of a group as a table shows it: the group's mean, then how far that is from
+/// everyone else's and the interval the difference lies in. `say` words thousandths of
+/// what the measure counts.
+fn effect_cell(effect:Option<&trait_value::Effect>,say:&dyn Fn(i64)->String)->String {
+    let Some(effect)=effect else {return "n/a".into();};
+    // A difference too small to show is not shown as a loss.
+    let signed=|value:i64|{let said=say(value.abs());format!("{}{said}",if value<0&&said.contains(|digit:char|('1'..='9').contains(&digit)) {"-"} else {"+"})};
+    format!("{} ({}{})",say(effect.group),signed(effect.difference),effect.interval.map_or(String::new(),|(low,high)|format!(" [{}, {}]",signed(low),signed(high))))
+}
+fn effect_cells(measured:&trait_value::Measured)->String {
+    trait_value::Measure::ALL.iter().map(|&measure|effect_cell(measured.of(measure),match measure {
+        trait_value::Measure::Alive=>&a2_analysis::scales::percent,
+        // Respect moves little, so standing is shown as finely as a level is.
+        trait_value::Measure::Level|trait_value::Measure::Standing=>&|thousandths|format!("{}.{:02}",thousandths/1000,thousandths%1000/10),
+        trait_value::Measure::Col=>&|thousandths|((thousandths+500)/1000).to_string(),
+    })).collect::<Vec<_>>().join(" | ")
+}
+/// What each trait did to those who hold it, from the final state of every run saved in a
+/// batch directory, and whether that agrees with what the trait costs.
+fn trait_value(root:&Path,json:bool)->Result<()> {
+    let mut seeds:Vec<u64>=fs::read_dir(root)?.filter_map(|entry|entry.ok()?.file_name().to_str()?.strip_prefix('s')?.parse().ok()).collect();
+    seeds.sort_unstable();
+    if seeds.is_empty() {return Err(format!("{} holds no saved runs (directories named s<seed>)",root.display()).into());}
+    let runs:Vec<(usize,u64)>=seeds.into_iter().enumerate().collect();
+    let loaded:Vec<Result<(String,Vec<trait_value::Person>,Content)>>=a2_base::native_parallel::map(&runs,|&(index,seed)|{
+        let saved=storage::load(&root.join(format!("s{seed}")))?;
+        Ok((saved.meta.content_fingerprint,trait_value::people(&saved.world,index),saved.content))
+    });
+    let loaded=loaded.into_iter().collect::<Result<Vec<_>>>()?;
+    if loaded.iter().any(|(fingerprint,_,_)|*fingerprint!=loaded[0].0) {return Err("the runs of the batch were played under different content, so their traits are not the same traits".into());}
+    let people:Vec<trait_value::Person>=loaded.iter().flat_map(|(_,people,_)|people.iter().cloned()).collect();
+    let value=trait_value::measure(&loaded[0].2,&people,loaded.len(),HANDFUL);
+    if json {return print_json(&value);}
+    println!("{} people in {} runs. Each row sets those who hold a trait against everyone else; a cell is the holders' mean, then the difference and its 95% bootstrap interval over runs.",value.people,value.runs);
+    println!("Standing is the mean respect, out of 1000, of everyone who holds an opinion of the person. Points are what the level costs; a negative price is given back.");
+    println!("trait | level | points | holders | alive | level reached | col held | standing | verdict");
+    for row in &value.traits {
+        let (level,points)=row.level.map_or_else(||("any".to_owned(),format!("{:+} a unit",row.weight)),|level|(a2_analysis::scales::numeral(level).to_owned(),format!("{:+}",i32::from(row.weight)*a2_content::LEVEL_COST[usize::from(level)-1])));
+        let verdict=match row.verdict {trait_value::Verdict::Liability=>"LIABILITY at a price",trait_value::Verdict::Advantage=>"ADVANTAGE for a refund",trait_value::Verdict::AsPriced=>"as priced",trait_value::Verdict::WithinNoise=>"within noise",trait_value::Verdict::TooFew=>"too few to judge"};
+        println!("{} | {level} | {points} | {} | {} | {verdict}",row.title,row.measured.people,effect_cells(&row.measured));
+    }
+    let (flagged,judged)=(value.traits.iter().filter(|row|row.verdict.flagged()).count(),value.traits.iter().filter(|row|row.verdict!=trait_value::Verdict::TooFew).count());
+    println!("{flagged} of {judged} judged rows flagged; a row held by fewer than {} is shown and not judged. Each is judged on survival and level at 95%, so about {} would be flagged by luck alone.",trait_value::JUDGED,judged/20);
+    if !value.scarce.is_empty() {println!("Not measured, held by fewer than {} people: {}",value.handful,value.scarce.iter().map(|(name,holders)|format!("{name} ({holders})")).collect::<Vec<_>>().join(", "));}
+    println!();
+    println!("Temperament, by where on the axis a person stood when they arrived: low below 334 of 1000, high from 667, each third against the other two.");
+    println!("axis | third | people | alive | level reached | col held | standing");
+    for row in &value.temperament {println!("{} | {} | {} | {}",row.title,row.third,row.measured.people,effect_cells(&row.measured));}
+    Ok(())
 }
 fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     let _=cap_time(day_cap)?;
@@ -968,6 +1028,13 @@ mod tests {
         let Cmd::Play {json,..}=command(&["play","--as","17","--json"]) else {panic!("not play")};
         assert!(json);
         assert!(error(&["run","--json"]).contains("--json"),"only the client has a wire form to print");
+    }
+    #[test]
+    fn trait_value_takes_a_batch_and_may_print_data() {
+        let Cmd::TraitValue {batch,json}=command(&["trait-value","batches/a","--json"]) else {panic!("not trait-value")};
+        assert_eq!((batch,json),(PathBuf::from("batches/a"),true));
+        assert!(matches!(command(&["trait-value","batches/a"]),Cmd::TraitValue {json:false,..}));
+        assert_eq!(error(&["trait-value"]),"missing argument <BATCH>");
     }
     #[test]
     fn help_is_accepted_at_the_top_and_after_a_command() {

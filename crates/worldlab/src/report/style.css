@@ -441,9 +441,9 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-kind="stat"], [data-term^="stat-"], [data-term^="attribute-"], [data-term^="capacity-"], [data-term^="stance-"] { --term: var(--k-stat); }
 [data-kind="channel"], [data-term^="channel-"] { --term: var(--k-channel); }
 [data-kind="technique"], [data-term^="move-"], [data-term^="cue-"] { --term: var(--k-technique); }
-[data-kind="gear"], [data-term^="family-"], [data-term^="arm-"], [data-term^="draught-"] { --term: var(--k-gear); }
+[data-kind="gear"], [data-term^="family-"], [data-term^="arm-"], [data-term^="draught-"], [data-term^="weapon-"] { --term: var(--k-gear); }
 [data-kind="creature"], [data-term^="kind-"], [data-term^="doctrine-"] { --term: var(--k-creature); }
-[data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="pattern-"], [data-term^="habit-"], [data-term^="scale-"] { --term: var(--k-lore); }
+[data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="background-"], [data-term^="pattern-"], [data-term^="habit-"], [data-term^="scale-"] { --term: var(--k-lore); }
 /* The report's own words and the engine's notions keep the colour of the text around them. */
 [data-term^="rule-"], [data-term^="word-"] { color: inherit; }
 /* In a label the dotted rule is enough: the label keeps its own colour and weight. */

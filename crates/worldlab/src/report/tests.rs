@@ -736,6 +736,7 @@ fn every_term(saved:&SavedRun)->Vec<Term> {
     terms.extend(content.skills.iter().map(|skill|Term::Skill(skill.id)));terms.extend(content.facts.iter().map(|fact|Term::Fact(fact.id)));
     terms.extend(content.careers.iter().map(|career|Term::Career(career.id)));terms.extend(content.patterns.iter().map(|pattern|Term::Pattern(pattern.id)));
     terms.extend(content.traits.iter().map(|kind|Term::Trait(kind.id)));
+    terms.extend(content.backgrounds.iter().map(|background|Term::Background(background.id)));terms.extend(content.weapon_types.iter().map(|kind|Term::WeaponType(kind.id)));
     terms.extend(content.conditions.iter().map(|condition|Term::Condition(condition.id)));terms.extend(content.habits.iter().map(|habit|Term::Habit(habit.id)));
     terms.extend(content.scales.iter().map(|scale|Term::Scale(scale.id)));
     terms.extend(Word::ALL.map(Term::Word));
@@ -1032,4 +1033,64 @@ fn what_a_condition_changes_is_said_in_words() {
     let habit=&saved.content.habits[0].title;let skill=saved.content.skills[skill.index()].name.replace('-'," ");
     assert_eq!(changes,format!("tires 1.5% slower per grade; wounds mend 12.5% faster; takes 4% more stress from going unfed; works 10% slower at {skill}; {habit} takes hold 50% faster; nerve is shaken 5 points of stress later per grade; +1 will in a fight per grade; needs 1 point less comfort; persuades 20% better"));
     assert!(text.contains("Lasts 1 h 30 min, held at a grade from I to V."),"{text}");
+}
+#[test]
+fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_that_is_right_for_it() {
+    use a2_base::Permille;
+    let mut saved=fixture();
+    let content=saved.content.clone();
+    let named=|name:&str|content.traits.iter().find(|def|def.name==name).unwrap();
+    let background=content.backgrounds.iter().find(|def|def.name=="kendo-club-member").unwrap();
+    let (bold,hardy,frail,insects,sword,parry)=(named("boldness"),named("hardy"),named("tires-easily"),named("afraid-of-insects"),named("aptitude-sword"),named("knack-parry"));
+    let player=&mut saved.world.players[0];
+    for value in player.traits.values_mut() {*value=Permille::new(500);}
+    player.traits.insert(bold.id,Permille::new(120));
+    player.sheet.background=background.id;player.sheet.age=16;player.sheet.comfort_food=background.comfort_foods[0];
+    player.sheet.traits=vec![(hardy.id,2),(insects.id,1),(sword.id,3),(parry.id,1)];player.sheet.traits.sort();
+    event(&mut saved,"death",vec![PlayerId(0)],100);
+    let ctx=context(&saved);ctx.mention(Ref::Player(PlayerId(0)));ctx.mention(Term::Trait(frail.id));
+    let library=ctx.library();
+    let sheet=sheet_in(&library,"p0");
+    let outside=background.first_line.replace("{age}","16");
+    let who=sheet.split("<h3>Who they are</h3>").nth(1).unwrap().split("<h3>").next().unwrap();
+    assert_eq!(unlinked(who),format!("<dl class=\"facts wide\"><div><dt>Outside</dt><dd>{outside}</dd></div><div><dt>Background</dt><dd>{} · age 16 · comfort food: {}</dd></div><div><dt>Temperament</dt><dd>{}</dd></div><div><dt>Gifts</dt><dd>Hardy II</dd></div><div><dt>Fears</dt><dd>Afraid of insects I</dd></div><div><dt>Aptitudes</dt><dd>Sword Aptitude III</dd></div><div><dt>Knacks</dt><dd>Parry I</dd></div></dl>",
+        background.title,content.comfort_foods[background.comfort_foods[0].index()],bold.low[3]),"an axis in its middle band is not listed");
+    let key=|term:Term|Ref::Term(term).key();
+    for term in [Term::Background(background.id),Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
+    // The life story opens on who they were, before its first day.
+    let story=unlinked(sheet.split("<h3>Life story</h3>").nth(1).unwrap());
+    assert!(story.starts_with(&format!("<ol class=\"story\"><li>{outside}, {} and hardy, afraid of insects</li><li><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
+    // Each entry says what its kind of trait is, in the pack's words and the stats' own.
+    let row=|text:&str,label:&str|text.split(&format!("<dt>{label}</dt><dd>")).nth(1).map(|rest|rest.split("</dd>").next().unwrap().to_owned());
+    let entry=|term:Term|{let key=key(term);(sheet_in(&library,&key).split("data-eyebrow=\"").nth(1).unwrap().split('"').next().unwrap().to_owned(),entry_text(&library,&key))};
+    let (eyebrow,text)=entry(Term::Trait(bold.id));
+    assert!(eyebrow=="Temperament"&&text.contains("data-title=\"Courage\"")&&text.contains(&bold.describe),"{text}");
+    assert_eq!((row(&text,"Toward one end"),row(&text,"Toward the other")),(Some("I Wary · II Cautious · III Timid · IV Fearful · V Craven".into()),Some("I Bold · II Brave · III Daring · IV Fearless · V Audacious".into())));
+    assert!(row(&text,"Moved by").is_some()&&row(&text,"Costs").is_none()&&row(&text,"Held by").is_none(),"an axis drifts and has no price: {text}");
+    let (eyebrow,text)=entry(Term::Trait(hardy.id));
+    assert!(eyebrow=="Gift"&&text.contains(&hardy.describe)&&text.contains("Held at a level from I to V."),"{text}");
+    assert_eq!(row(&text,"Levels").unwrap(),"Hardy at every level, I to V");
+    assert_eq!(row(&text,"Costs").unwrap(),"2 points at level I, 6 at II, 12 at III, 20 at IV, 30 at V");
+    assert_eq!((row(&text,"Opposite").unwrap(),row(&text,"Gives back")),("Tires easily: nobody holds both".to_owned(),None));
+    assert!(row(&text,"What it does").unwrap().contains(" per level")&&row(&text,"Comes with").unwrap().contains("Athlete"),"{text}");
+    assert_eq!(row(&text,"Held by").unwrap(),format!("{} of 6 players in this run",saved.world.players.iter().filter(|player|player.sheet.level(hardy.id)>0).count()));
+    let (eyebrow,text)=entry(Term::Trait(frail.id));
+    assert_eq!((eyebrow.as_str(),row(&text,"Gives back").unwrap(),row(&text,"Costs")),("Flaw","2 points at level I, 6 at II, 12 at III, 20 at IV, 30 at V".to_owned(),None));
+    let (eyebrow,text)=entry(Term::Trait(insects.id));
+    assert_eq!((eyebrow.as_str(),row(&text,"Feared").unwrap(),row(&text,"Gives back").unwrap()),("Fear","large insects, swarms and webbed nests".to_owned(),"1 point at level I, 3 at II, 6 at III, 10 at IV, 15 at V".to_owned()));
+    assert_eq!(row(&text,"What it does").unwrap(),"takes 2.5% more stress from fear per level");
+    let a2_content::TraitAbout::Weapon(kind)=sword.about else {panic!("a weapon aptitude is about a kind of weapon")};
+    let blade=&content.weapon_types[kind.index()].title;
+    let (eyebrow,text)=entry(Term::Trait(sword.id));
+    assert_eq!((eyebrow.as_str(),row(&text,"For").unwrap(),row(&text,"What it does").unwrap()),("Aptitude",blade.clone(),format!("learns the {} {} faster per level",blade.to_lowercase(),scales::percent(i64::from(sword.modifiers[0].amount)))));
+    let (eyebrow,text)=entry(Term::Trait(parry.id));
+    assert_eq!((eyebrow.as_str(),row(&text,"Technique").unwrap(),row(&text,"What it does")),("Knack","parry".to_owned(),None));
+    assert!(row(&text,"Comes with").unwrap().contains(&background.title),"{text}");
+    // A background and a kind of weapon are entries too.
+    let (eyebrow,text)=entry(Term::Background(background.id));
+    assert!(eyebrow=="Background"&&text.contains(&format!("“{}”",background.first_line.replace("{age}",&format!("{}-to-{}",background.age_min,background.age_max))))&&text.contains(&format!("{} of 6 players in this run came from it.",saved.world.players.iter().filter(|player|player.sheet.background==background.id).count())),"{text}");
+    assert_eq!((row(&text,"Ages").unwrap(),row(&text,"Costs").unwrap(),row(&text,"Comes with").unwrap()),(format!("{} to {}",background.age_min,background.age_max),"2 points of the 20 a sheet is built from".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
+    assert_eq!(row(&text,"Comfort foods").unwrap(),background.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · "));
+    let (eyebrow,text)=entry(Term::WeaponType(kind));
+    assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"In a fight").unwrap().starts_with("sword"),"{text}");
 }
