@@ -8,6 +8,8 @@ battle {
     cue "hooking-moon-return"
     cue "curved-sword-high-draw"
     cue "falling-reed-drop"
+    cue "fell-crescent-coil"
+    cue "fell-crescent-sweep"
 
     // A mobile cutting blade that carries through arcs and disengages well, at the cost of weaker thrusts and armor work.
     family "curved-sword" {
@@ -22,6 +24,7 @@ battle {
         ability "curved-sword-slide"
         ability "curved-sword-draw-answer"
         ability "curved-sword-false-arc"
+        ability "fell-crescent"
     }
 
     // The plain curved sword attack.
@@ -179,6 +182,31 @@ battle {
         proficiency 450
     }
 
+    // The curved sword's last word: a full turn of the body with the blade trailing, let go as one
+    // falling arc. The turn is long enough to step out of, and the arc leaves its user bent over the
+    // blade for a long moment after.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "fell-crescent" tags="melee skill edged ultimate" {
+        intent "damage" "single"
+        phases startup=27 resolve=3 recovery=45
+        cost stamina=27 momentum=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=37 {
+            on-hit {
+                effect "drain" gauge="poise" amount=200
+            }
+        }
+        telegraph at=0 cue="curved-sword-high-draw" specificity=1
+        telegraph at=19 cue="fell-crescent-coil" specificity=2
+        telegraph at=23 cue="fell-crescent-sweep" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain curved sword: numbers derived from the timing of its basic attack.
     equipment "curved-sword" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="curved-sword" power=12 channel="slash" penetration=0 reach=0 hands=1 block=7
@@ -206,6 +234,9 @@ text {
     term "ability" "curved-sword-draw-answer" "drawn answering cut"
     term "ability" "curved-sword-back-edge" "back-edge return"
     term "ability" "curved-sword-false-arc" "false arc" known="False Arc"
+    term "ability" "fell-crescent" "great falling arc" known="Fell Crescent"
+    term "cue" "fell-crescent-coil" "the whole body coiling round a trailing blade"
+    term "cue" "fell-crescent-sweep" "a curved blade coming over in a great arc"
     verbs "curved-sword" family="curved-sword" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "sliced" "cut" "slashed"
@@ -242,5 +273,10 @@ text {
         tier 1 "cleaved" "split" "hewed"
         tier 2 "cleaved" "split" "hewed"
         tier 3 "cleaved" "split" "hewed"
+    }
+    verbs "fell-crescent" ability="fell-crescent" {
+        tier 1 "carved" "laid open" "hewed"
+        tier 2 "carved" "laid open" "hewed"
+        tier 3 "cleaved" "split" "hewed through"
     }
 }

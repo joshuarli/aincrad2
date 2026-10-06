@@ -8,6 +8,8 @@ battle {
     cue "vaulting-blow-lift"
     cue "staff-rear-chamber"
     cue "rooted-thrust-drive"
+    cue "staff-vault-run"
+    cue "staff-vault-top"
 
     // Low damage but excellent reach, defense and footing control, rewarding timing rather than armor penetration.
     family "staff" {
@@ -22,6 +24,7 @@ battle {
         ability "staff-bind"
         ability "staff-bind-strike"
         ability "staff-end-switch"
+        ability "falling-heaven"
     }
 
     // The plain staff attack.
@@ -178,6 +181,31 @@ battle {
         proficiency 400
     }
 
+    // The staff's last word: planted, vaulted over, and brought down from the top of the vault
+    // with both hands at one end. The planting says what is coming, and the landing is on one
+    // knee.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "falling-heaven" tags="melee skill blunt ultimate" {
+        intent "damage" "control" "single"
+        phases startup=27 resolve=2 recovery=44
+        cost stamina=26 momentum=12
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=37 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=14
+            }
+        }
+        telegraph at=0 cue="staff-ground-plant" specificity=1
+        telegraph at=19 cue="staff-vault-run" specificity=2
+        telegraph at=23 cue="staff-vault-top" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain staff: numbers derived from the timing of its basic attack.
     equipment "staff" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
         weapon family="staff" power=18 channel="blunt" penetration=100 reach=1 hands=2 block=5
@@ -205,6 +233,9 @@ text {
     term "ability" "staff-bind-strike" "strike out of the bind"
     term "ability" "staff-butt-strike" "butt strike"
     term "ability" "staff-end-switch" "switch of ends" known="End Switch"
+    term "ability" "falling-heaven" "vaulting two-handed fall" known="Falling Heaven"
+    term "cue" "staff-vault-run" "someone running at a planted staff"
+    term "cue" "staff-vault-top" "someone at the top of a vault with the staff above them"
     verbs "staff" family="staff" {
         tier 0 "clipped" "glanced off"
         tier 1 "rapped" "struck" "smacked"
@@ -241,5 +272,10 @@ text {
         tier 1 "drove back" "thrust" "rammed"
         tier 2 "drove back" "thrust" "rammed"
         tier 3 "drove back" "thrust" "rammed"
+    }
+    verbs "falling-heaven" ability="falling-heaven" {
+        tier 1 "hammered" "battered" "cracked"
+        tier 2 "hammered" "battered" "cracked"
+        tier 3 "crushed" "broke" "stove in"
     }
 }

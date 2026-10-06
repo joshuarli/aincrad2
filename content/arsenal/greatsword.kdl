@@ -8,6 +8,8 @@ battle {
     cue "half-sword-point"
     cue "greatsword-overhead-set"
     cue "kings-fall-drop"
+    cue "greatsword-shouldered"
+    cue "avalanche-crest"
 
     // Long reach and heavy poise damage with broad defensive presence, paid for in startup and recovery.
     family "greatsword" {
@@ -22,6 +24,7 @@ battle {
         ability "greatsword-ward"
         ability "greatsword-ward-cut"
         ability "greatsword-false-wind"
+        ability "avalanche"
     }
 
     // The plain two-handed sword attack.
@@ -179,6 +182,31 @@ battle {
         proficiency 500
     }
 
+    // The greatsword's last word: the blade carried all the way up and back and brought down with
+    // everything. It is the slowest thing a person can do with a sword, and the blade is in the
+    // ground when it is over.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "avalanche" tags="melee skill edged ultimate" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=54
+        cost stamina=30 momentum=12
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=30 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=24
+            }
+        }
+        telegraph at=0 cue="greatsword-overhead-set" specificity=1
+        telegraph at=24 cue="greatsword-shouldered" specificity=2
+        telegraph at=28 cue="avalanche-crest" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain two-handed sword: numbers derived from the timing of its basic attack.
     equipment "greatsword" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
         weapon family="greatsword" power=18 channel="slash" penetration=0 reach=1 hands=2 block=5
@@ -206,6 +234,9 @@ text {
     term "ability" "greatsword-ward-cut" "cut out of the ward"
     term "ability" "greatsword-pommel-strike" "pommel strike"
     term "ability" "greatsword-false-wind" "false wind-up" known="False Wind"
+    term "ability" "avalanche" "great overhead fall" known="Avalanche"
+    term "cue" "greatsword-shouldered" "a great blade laid back over the shoulder"
+    term "cue" "avalanche-crest" "a great blade at the top of its rise"
     verbs "greatsword" family="greatsword" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "hewed" "cut" "cleaved"
@@ -242,5 +273,10 @@ text {
         tier 1 "crushed" "split" "felled"
         tier 2 "crushed" "split" "felled"
         tier 3 "crushed" "split" "felled"
+    }
+    verbs "avalanche" ability="avalanche" {
+        tier 1 "hewed into" "cleaved into" "split open"
+        tier 2 "hewed into" "cleaved into" "split open"
+        tier 3 "cleaved through" "split" "hewed through"
     }
 }

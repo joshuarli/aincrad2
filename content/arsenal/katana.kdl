@@ -8,6 +8,8 @@ battle {
     cue "crossing-cut-step"
     cue "katana-high-guard"
     cue "falling-reed-katana-line"
+    cue "hiougi-settle"
+    cue "hiougi-fan"
 
     // A precise two-handed cutter built around draw timing and decisive single arcs; it is unforgiving when forced into repeated blocks.
     family "katana" {
@@ -22,6 +24,7 @@ battle {
         ability "katana-deflection"
         ability "katana-returning-cut"
         ability "katana-false-draw"
+        ability "hiougi"
     }
 
     // The plain katana attack.
@@ -173,6 +176,31 @@ battle {
         proficiency 500
     }
 
+    // The katana's last word: up, down and through, three cuts on one breath. The hilt settles
+    // at the hip for a long moment first, and whoever throws it is rooted where the last cut
+    // ended until the breath comes back.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "hiougi" tags="melee skill edged ultimate" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=46
+        cost stamina=27 momentum=12
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=38 {
+            on-hit {
+                effect "apply-status" "staggered" ticks=18
+            }
+        }
+        telegraph at=0 cue="katana-high-guard" specificity=1
+        telegraph at=18 cue="hiougi-settle" specificity=2
+        telegraph at=22 cue="hiougi-fan" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain katana: numbers derived from the timing of its basic attack.
     equipment "katana" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
         weapon family="katana" power=16 channel="slash" penetration=0 reach=0 hands=2 block=7
@@ -200,6 +228,9 @@ text {
     term "ability" "katana-returning-cut" "returning cut"
     term "ability" "katana-draw-return" "short return cut"
     term "ability" "katana-false-draw" "false draw" known="False Draw"
+    term "ability" "hiougi" "three cuts flowing as one" known="Hiougi"
+    term "cue" "hiougi-settle" "the hilt settling at the hip and the breath going out"
+    term "cue" "hiougi-fan" "a long blade opening like a fan"
     verbs "katana" family="katana" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "cut" "sliced" "hewed"
@@ -236,5 +267,10 @@ text {
         tier 1 "split" "cut down" "hewed"
         tier 2 "split" "cut down" "hewed"
         tier 3 "split" "cut down" "hewed"
+    }
+    verbs "hiougi" ability="hiougi" {
+        tier 1 "carved" "laid open" "cut deep into"
+        tier 2 "carved" "laid open" "cut deep into"
+        tier 3 "cleaved" "split" "hewed through"
     }
 }

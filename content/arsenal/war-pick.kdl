@@ -8,6 +8,8 @@ battle {
     cue "plate-cracker-turn"
     cue "war-pick-high-cock"
     cue "quarry-stroke-drop"
+    cue "war-pick-both-hands"
+    cue "war-pick-spike-set"
 
     // A narrow armor-breaking point with excellent penetration and poor forgivingness: misses leave the wielder badly open.
     family "war-pick" {
@@ -22,6 +24,7 @@ battle {
         ability "war-pick-beak-catch"
         ability "war-pick-beak-rip"
         ability "war-pick-false-cock"
+        ability "adamant-breaker"
     }
 
     // The plain war pick attack.
@@ -176,6 +179,32 @@ battle {
         proficiency 450
     }
 
+    // The war pick's last word: the spike set, both hands found, and everything driven through
+    // one point. It goes through plate, and it stays there: the pick has to be worked loose
+    // before its user can do anything else.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "adamant-breaker" tags="melee skill pointed ultimate" {
+        intent "damage" "single"
+        phases startup=31 resolve=2 recovery=52
+        cost stamina=29 momentum=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=31 {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=90
+                effect "drain" gauge="poise" amount=200
+            }
+        }
+        telegraph at=0 cue="war-pick-high-cock" specificity=1
+        telegraph at=23 cue="war-pick-both-hands" specificity=2
+        telegraph at=27 cue="war-pick-spike-set" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain war pick: numbers derived from the timing of its basic attack.
     equipment "war-pick" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="war-pick" power=14 channel="pierce" penetration=300 reach=0 hands=1 block=7
@@ -203,6 +232,9 @@ text {
     term "ability" "war-pick-beak-rip" "ripping return"
     term "ability" "war-pick-back-spike" "back-spike return"
     term "ability" "war-pick-false-cock" "false cock" known="False Cock"
+    term "ability" "adamant-breaker" "two-handed spike driven home" known="Adamant Breaker"
+    term "cue" "war-pick-both-hands" "a war pick taken in both hands"
+    term "cue" "war-pick-spike-set" "a spike lined up and already coming down"
     verbs "war-pick" family="war-pick" {
         tier 0 "pricked" "grazed"
         tier 1 "punctured" "spiked" "picked"
@@ -239,5 +271,10 @@ text {
         tier 1 "spiked" "punched through" "cracked"
         tier 2 "spiked" "punched through" "cracked"
         tier 3 "spiked" "punched through" "cracked"
+    }
+    verbs "adamant-breaker" ability="adamant-breaker" {
+        tier 1 "drove into" "punched into" "spiked"
+        tier 2 "drove into" "punched into" "spiked"
+        tier 3 "punched through" "drove through" "transfixed"
     }
 }

@@ -8,6 +8,8 @@ battle {
     cue "grave-arc-lift"
     cue "greataxe-deep-wind"
     cue "red-wedge-step"
+    cue "greataxe-arms-length"
+    cue "whirlwind-turn"
 
     // The hardest edge weapon to stop once committed, trading accuracy, speed and defense for enormous poise-breaking blows.
     family "greataxe" {
@@ -22,6 +24,7 @@ battle {
         ability "greataxe-haft-catch"
         ability "greataxe-haft-shove"
         ability "greataxe-false-hew"
+        ability "whirlwind"
     }
 
     // The plain two-handed axe attack.
@@ -180,6 +183,31 @@ battle {
         proficiency 500
     }
 
+    // The greataxe's last word: a full turn with the axe at arm's length, through everyone in the
+    // front rank. The wind-up shows the whole of it, and the axe takes its user a step and a half
+    // round before it stops.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "whirlwind" tags="melee skill edged area ultimate" {
+        intent "damage" "area"
+        phases startup=32 resolve=3 recovery=54
+        cost stamina=30 momentum=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2200 accuracy=29 {
+            on-hit {
+                effect "drain" gauge="poise" amount=200
+            }
+        }
+        telegraph at=0 cue="greataxe-deep-wind" specificity=1
+        telegraph at=24 cue="greataxe-arms-length" specificity=2
+        telegraph at=28 cue="whirlwind-turn" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain two-handed axe: numbers derived from the timing of its basic attack.
     equipment "greataxe" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
         weapon family="greataxe" power=18 channel="slash" penetration=0 reach=1 hands=2 block=5
@@ -207,6 +235,9 @@ text {
     term "ability" "greataxe-haft-shove" "shove of the haft"
     term "ability" "greataxe-back-swing" "back swing"
     term "ability" "greataxe-false-hew" "false hew" known="False Hew"
+    term "ability" "whirlwind" "full turn of the axe" known="Whirlwind"
+    term "cue" "greataxe-arms-length" "an axe swung out to arm's length"
+    term "cue" "whirlwind-turn" "an axeman already turning on the heel"
     verbs "greataxe" family="greataxe" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "hewed" "chopped" "cleaved"
@@ -243,5 +274,10 @@ text {
         tier 1 "split" "crushed" "clove"
         tier 2 "split" "crushed" "clove"
         tier 3 "split" "crushed" "clove"
+    }
+    verbs "whirlwind" ability="whirlwind" {
+        tier 1 "hewed into" "chopped into" "tore into"
+        tier 2 "hewed into" "chopped into" "tore into"
+        tier 3 "cleaved through" "split" "hewed through"
     }
 }

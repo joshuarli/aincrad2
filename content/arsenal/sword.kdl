@@ -14,6 +14,8 @@ battle {
     cue "wide-wind-up"
     cue "sweeping-arc"
     cue "leaping"
+    cue "blade-drawn-back"
+    cue "crimson-point"
 
     family "sword" {
         ability "slash"
@@ -27,6 +29,7 @@ battle {
         ability "horizontal"
         ability "sonic-leap"
         ability "feint"
+        ability "vorpal-strike"
     }
 
     ability "slash" tags="melee basic edged" {
@@ -167,6 +170,27 @@ battle {
         proficiency 500
     }
 
+    // The sword's last word: the blade drawn far back beside the ear, then the whole body thrown
+    // down one line behind the point. Nothing the sword does hits harder, and nothing leaves
+    // its user standing still for so long afterwards.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "vorpal-strike" tags="melee skill pointed ultimate" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=44
+        cost stamina=26 momentum=12
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=35 channel="pierce" penetration=200
+        telegraph at=0 cue="skill-stance" specificity=1
+        telegraph at=18 cue="blade-drawn-back" specificity=2
+        telegraph at=22 cue="crimson-point" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     equipment "longsword" slot="main-hand" integrity=120 encumbrance=0 tags="able-to-parry" {
         weapon family="sword" power=14 channel="slash" penetration=0 reach=0 hands=1 block=8
     }
@@ -188,6 +212,9 @@ text {
     term "cue" "blade-angled" "a blade angled to turn a blow"
     term "cue" "blade-light" "light gathering on a blade"
     term "cue" "diagonal-arc" "a blade already falling on the diagonal"
+    term "ability" "vorpal-strike" "long lunging thrust" known="Vorpal Strike"
+    term "cue" "blade-drawn-back" "a blade drawn far back beside the ear"
+    term "cue" "crimson-point" "the point of a blade burning red"
 
     verbs "edge" family="sword" channel="slash" {
         tier 0 "nicked" "grazed" "scored"
@@ -195,5 +222,10 @@ text {
         tier 2 "gashed" "cut deep into" "laid open" "sliced into" "opened up" "ripped" "carved into" "bit into" "tore"
         tier 3 "carved through" "hewed into" "split"
         finisher "cut down" "felled" "finished"
+    }
+    verbs "vorpal-strike" ability="vorpal-strike" {
+        tier 1 "ran into" "drove into" "lanced"
+        tier 2 "ran into" "drove into" "lanced"
+        tier 3 "ran through" "transfixed" "drove through"
     }
 }

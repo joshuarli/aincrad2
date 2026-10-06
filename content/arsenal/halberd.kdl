@@ -8,6 +8,8 @@ battle {
     cue "gate-break-butt"
     cue "halberd-high-banner"
     cue "banner-fall-tilt"
+    cue "halberd-wheeling"
+    cue "halberd-flat-release"
 
     // The most versatile long weapon: hook, point and edge control distance well, but every change of line costs time.
     family "halberd" {
@@ -22,6 +24,7 @@ battle {
         ability "halberd-haft-set"
         ability "halberd-hook-pull"
         ability "halberd-false-chop"
+        ability "revolve-arts"
     }
 
     // The plain halberd attack.
@@ -180,6 +183,30 @@ battle {
         proficiency 500
     }
 
+    // The halberd's last word: the shaft wheeled overhead and let go flat, through everyone in the
+    // front rank. The wheeling is plain to anyone, and the head carries its user round after it.
+    // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
+    // momentum, two blows landed running, once a fight. Its wind-up shows from the first
+    // tick and its exact moment only in the last few: time enough to cover up or to break it, too
+    // little to have been set for it all along, which a sharp eye would turn into a clean miss.
+    ability "revolve-arts" tags="melee skill edged area ultimate" {
+        intent "damage" "control" "area"
+        phases startup=32 resolve=3 recovery=54
+        cost stamina=30 momentum=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2100 accuracy=31 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="halberd-high-banner" specificity=1
+        telegraph at=24 cue="halberd-wheeling" specificity=2
+        telegraph at=28 cue="halberd-flat-release" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain halberd: numbers derived from the timing of its basic attack.
     equipment "halberd" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
         weapon family="halberd" power=20 channel="slash" penetration=0 reach=1 hands=2 block=5
@@ -207,6 +234,9 @@ text {
     term "ability" "halberd-hook-pull" "pull of the hook"
     term "ability" "halberd-butt-jab" "butt jab"
     term "ability" "halberd-false-chop" "false chop" known="False Chop"
+    term "ability" "revolve-arts" "wheeling sweep" known="Revolve Arts"
+    term "cue" "halberd-wheeling" "a halberd wheeling overhead"
+    term "cue" "halberd-flat-release" "a halberd let go flat at full reach"
     verbs "halberd" family="halberd" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "hewed" "cut" "swept"
@@ -243,5 +273,10 @@ text {
         tier 1 "felled" "cleaved" "split"
         tier 2 "felled" "cleaved" "split"
         tier 3 "felled" "cleaved" "split"
+    }
+    verbs "revolve-arts" ability="revolve-arts" {
+        tier 1 "hewed into" "swept into" "tore into"
+        tier 2 "hewed into" "swept into" "tore into"
+        tier 3 "cleaved through" "split" "hewed through"
     }
 }
