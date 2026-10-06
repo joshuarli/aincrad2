@@ -169,15 +169,32 @@ fn bed(view:&Deliberation,content:&Content)->Option<Candidate> {
         else if at_home&&!leads_company(view)&&view.me.party.is_none()&&view.me.fatigue>=rules.bedtime_fatigue&&view.me.fatigue>0 {(tired,u32::from(content.tuning.max_episode_minutes))}
         else {return None;};
     let asleep=u8::try_from(minutes.div_ceil(60).clamp(1,6)).expect("a rest is a few hours");
-    if !outweighs(view,content,score,u32::from(asleep)*60) {return None;}
-    if !content.locations[view.me.location.index()].safe {
-        let to=safe_town(view,content,false).and_then(|town|route(view,content,town))?.0;
-        return Some(Candidate {score,acts:Vec::new(),action:Some(Action::Travel {to})});
-    }
-    // Nobody asks for a bed they cannot pay for: the bed they would take is the one their purse allows.
-    let fee=if at_home {0} else {let bed=lodging(view,content);view.here.life.housing.beds.iter().find(|quote|quote.bed==bed).map(|quote|quote.fee).or(view.here.inn.as_ref().map(|quote|quote.fee))?};
-    if fee>view.me.col {return None;}
-    Some(Candidate {score,acts:Vec::new(),action:Some(Action::Rest {hours:asleep})})
+    let action=if content.locations[view.me.location.index()].safe {
+        // Nobody asks for a bed they cannot pay for: the bed they would take is the one their purse allows.
+        let fee=if at_home {0} else {let bed=lodging(view,content);view.here.life.housing.beds.iter().find(|quote|quote.bed==bed).map(|quote|quote.fee).or(view.here.inn.as_ref().map(|quote|quote.fee))?};
+        if fee>view.me.col {return None;}
+        Action::Rest {hours:asleep}
+    } else {Action::Travel {to:safe_town(view,content,false).and_then(|town|route(view,content,town))?.0}};
+    outweighs(view,content,score,&action).then(||Candidate {score,acts:Vec::new(),action:Some(action)})
+}
+
+/// Someone who holds a close friend to be dead, and holds that friend to have had a
+/// place in another town, goes there to see to what was left: whoever was named heir
+/// finds what is theirs and the bed kept for them. Nobody knows whether they were named,
+/// so it is the friends who were close enough to have been who go. It weighs as a promise
+/// does. Standing in the town shows them who holds the place now, and that ends it.
+fn to_a_dead_friends_door(view:&Deliberation,content:&Content)->Option<Candidate> {
+    let holder=content.runtime.fact(FactName::DwellingHolder)?;
+    let close=|player:PlayerId|view.relationships.iter().any(|tie|tie.player==player&&tie.friend&&tie.affinity>=content.household.heir_affinity);
+    let (_,to,_)=view.beliefs.iter().filter(|held|held.fact.kind==holder).filter_map(|held|{
+        let friend=PlayerId(u32::try_from(held.value).ok()?);
+        let place=content.dwellings.get(usize::try_from(held.fact.a).ok()?)?.location;
+        if place==view.me.location||!close(friend)||!believed_dead(view,content,friend) {return None;}
+        route(view,content,place).map(|(to,walk)|(place,to,walk))
+    }).min_by_key(|(place,_,walk)|(*walk,*place))?;
+    let score=i32::from(content.tuning.obligation_base);
+    let action=Action::Travel {to};
+    (!group_follower(view)&&!leads_company(view)&&outweighs(view,content,score,&action)).then(||Candidate {score,acts:Vec::new(),action:Some(action)})
 }
 
 pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
@@ -186,7 +203,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     let housing=&view.here.life.housing;
     let spare=uncommitted_col(view);
     let passing=|score:i32,acts:Vec<Act>|Candidate {score,acts,action:None};
-    let mut offered=Vec::new();
+    let mut offered:Vec<Candidate>=to_a_dead_friends_door(view,content).into_iter().collect();
     // What a dead friend left in a place the person does not live in is fetched when they are there.
     if let Some(left)=housing.dwellings.iter().find(|quote|!quote.left.is_empty()) {
         let room=16usize.saturating_sub(view.me.inventory.iter().filter(|entry|entry.item.is_some()).count());
@@ -194,10 +211,10 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         if !goods.is_empty() {offered.push(passing(BEQUEST,vec![Act::Take {goods:Bundle {goods}}]));}
     }
     let Some(home)=view.me.home.as_deref() else {
-        // A door is looked for in the town they last paid to sleep in, while that stay
-        // still stands, and in one where they would lie down out of doors tonight: where
-        // their nights are spent is where a home is worth having.
-        let slept_here=view.here.inn.as_ref().is_some_and(|stay|stay.fee==0&&stay.minutes<content.tuning.inn_stay_minutes);
+        // A door is looked for in the town where they have a bed paid for tonight, and in
+        // one where they would lie down out of doors: where their nights are spent is
+        // where a home is worth having.
+        let slept_here=housing.beds.iter().any(|quote|matches!(quote.bed,Lodging::Bunk|Lodging::Room)&&quote.fee==0);
         let sleeps_out=!housing.beds.is_empty()&&lodging(view,content)==Lodging::Rough;
         if (slept_here||sleeps_out) && let Some(quote)=door(view,content,spare,None) {offered.push(passing(DOOR,vec![Act::Rent {dwelling:quote.dwelling}]));}
         offered.extend(bed(view,content));

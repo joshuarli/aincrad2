@@ -11,7 +11,7 @@
 //! - Something that takes **time** (an action) displaces the plan, and one is done at
 //!   most. Whoever offers it weighs it first with [`outweighs`]: it is offered only when
 //!   its score is at least the utility of what the person meant to do, or when that
-//!   leaves the time free. What a need is worth: a night's sleep the pack's `night-urge`
+//!   leaves the time free, and never when doing it would break a promise. What a need is worth: a night's sleep the pack's `night-urge`
 //!   and more by tiredness, an evening's ease its `evening-urge`, each point of stress
 //!   `urge-per-stress`, earning one's keep `work-urge`.
 //!
@@ -30,8 +30,8 @@ use a2_base::ids::{ItemKindId, LocationId};
 use a2_base::Lodging;
 use a2_content::runtime::{ScaleName, TraitName};
 use a2_content::{Content, ItemKind, TemperamentEnd};
-use a2_protocol::{Act, Action, BoundStep, CommitmentState, MAX_ACTS_PER_TURN};
-use super::{now, quest_ready, tavern_attendance, uncommitted_col, Deliberation};
+use a2_protocol::{Act, Action, BoundStep, CommitmentState, ObligationState, Proposal, MAX_ACTS_PER_TURN};
+use super::{action_minutes, now, obligation_score, quest_ready, tavern_attendance, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
 mod making;
@@ -107,7 +107,7 @@ fn plain_meal(view: &AgentView<'_>, content: &Content) -> u32 {
 /// What a bunk costs at a place for a stay not yet paid for.
 fn bunk_price(content: &Content, at: LocationId) -> u32 {
     let price = u32::from(content.locations[at.index()].inn_price);
-    content.household.bed(Lodging::Bunk).map_or(price, |bed| price * u32::from(bed.price) / 1000)
+    content.household.bed(Lodging::Bunk).map_or(price, |bed| u32::try_from(a2_base::fixed::mul_div(i64::from(price), i64::from(bed.price), 1000)).expect("a bed's price fits"))
 }
 /// What a night costs this person: a seventh of their week's rent if they have a home,
 /// otherwise a bunk where they stand, or the cheapest inn of the pack when they stand
@@ -118,17 +118,20 @@ fn plain_bed(view: &AgentView<'_>, content: &Content) -> u32 {
     if content.locations[view.me.location.index()].safe { return bunk_price(content, view.me.location); }
     content.locations.iter().filter(|place| place.safe && place.inn_price > 0).map(|place| bunk_price(content, place.id)).min().unwrap_or(0)
 }
-/// What this person's purse allows them.
+/// What this person's purse allows them. Someone with a home keeps the whole of the
+/// week's rent to come back, and whatever they are behind with: it falls due at once.
 pub(in crate::agent) fn means(view: &AgentView<'_>, content: &Content) -> Means {
     let day = &content.leisure.day;
     let (board, bed) = (plain_meal(view, content) * u32::from(day.meals_a_day), plain_bed(view, content));
-    Means { free: uncommitted_col(view), keep: (board + bed) * u32::from(day.keep_days), board, bed }
+    let roof = view.me.home.as_ref().map_or(bed * u32::from(day.keep_days), |home| home.share.saturating_add(home.owed));
+    Means { free: uncommitted_col(view), keep: board * u32::from(day.keep_days) + roof, board, bed }
 }
 
 /// Whether what the person means to do leaves them the next `minutes` free: they mean to
-/// do nothing, or their plan waits on an answer, or on a meeting they are already at the
-/// place of that does not begin before then. Nobody is free while the tavern's talk is
-/// on or about to be, which is where someone with nothing to do goes.
+/// do nothing, or their plan waits on an answer, or on the tavern's next talk, or on a
+/// meeting they are already at the place of that does not begin before then. Nobody is
+/// free while the tavern's talk is on or about to be, which is where someone with
+/// nothing to do goes.
 pub(in crate::agent) fn free_for(view: &Deliberation, content: &Content, minutes: u32) -> bool {
     match tavern_attendance(view, content) {
         None => {},
@@ -138,6 +141,8 @@ pub(in crate::agent) fn free_for(view: &Deliberation, content: &Content, minutes
     let Some(intention) = &view.mind.intention else { return true; };
     match intention.steps.get(usize::from(intention.step)) {
         Some(BoundStep::Pending { .. }) => true,
+        // The talk this plan has come to is neither on nor about to be, or the tavern would have said so above.
+        Some(BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. }) => true,
         Some(BoundStep::Attend { commitment }) => view.commitments.iter().find(|plan| plan.id == *commitment).is_some_and(|plan| {
             matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active) && plan.location.is_none_or(|at| at == view.me.location)
                 && plan.window.as_ref().is_some_and(|window| now(view).plus_minutes(minutes) <= window.start)
@@ -145,14 +150,32 @@ pub(in crate::agent) fn free_for(view: &Deliberation, content: &Content, minutes
         _ => false,
     }
 }
-/// Whether something that matters `score` and would take `minutes` of the person's time
-/// is worth leaving what they meant to do for. Something the plan would do this instant
-/// is done first, and so is an errand that only wants handing in: nothing outweighs
-/// either, since both are over in a moment.
-pub(in crate::agent) fn outweighs(view: &Deliberation, content: &Content, score: i32, minutes: u32) -> bool {
+/// Whether doing `action` now would break a promise the person means to keep: to be
+/// somewhere that it would keep them from reaching in time, or take them away from, or
+/// at a muster they would have to be standing ready for. Whoever is where they promised
+/// to be stays there by sleeping or taking their ease there; whoever is mustered for a
+/// raid is counted only if they are waiting.
+fn breaks_a_promise(view: &Deliberation, content: &Content, action: &Action) -> bool {
+    let alternative = view.mind.intention.as_ref().map_or(0, |intention| intention.utility);
+    let (minutes, leaves) = (action_minutes(view, content, action), matches!(action, Action::Travel { .. }));
+    view.commitments.iter().filter(|plan| matches!(plan.state, CommitmentState::Accepted | CommitmentState::Active))
+        .filter(|plan| plan.obligations.iter().any(|duty| duty.player == view.me.id && duty.state == ObligationState::Pending)).any(|plan| {
+            let (Some(window), Some(at)) = (&plan.window, plan.location) else { return false; };
+            if now(view) > window.end { return false; }
+            let begun_by = |later: u32| window.start <= now(view).plus_minutes(later);
+            let due = if at != view.me.location { super::route(view, content, at).is_some_and(|(_, walk)| begun_by(minutes.saturating_add(walk))) }
+                else { begun_by(minutes) && (leaves || matches!(plan.proposal, Proposal::RaidSignup { .. })) };
+            due && obligation_score(view, content, plan, alternative).keep >= alternative
+        })
+}
+/// Whether something that matters `score` is worth leaving what the person meant to do
+/// for, to do `action` now. Something the plan would do this instant is done first, and
+/// so is an errand that only wants handing in: nothing outweighs either, since both are
+/// over in a moment. Nor does anything outweigh a promise it would break.
+pub(in crate::agent) fn outweighs(view: &Deliberation, content: &Content, score: i32, action: &Action) -> bool {
     let step = view.mind.intention.as_ref().and_then(|intention| intention.steps.get(usize::from(intention.step)));
-    if matches!(step, Some(BoundStep::Act(_))) || view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)) { return false; }
-    free_for(view, content, minutes) || view.mind.intention.as_ref().is_none_or(|intention| intention.utility <= score)
+    if matches!(step, Some(BoundStep::Act(_))) || view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)) || breaks_a_promise(view, content, action) { return false; }
+    free_for(view, content, action_minutes(view, content, action)) || view.mind.intention.as_ref().is_none_or(|intention| intention.utility <= score)
 }
 /// What ease matters to this person now: each point of stress, and the evening's own
 /// pull once their working day is done or while their time is `free`.
@@ -271,21 +294,43 @@ mod tests {
         actor.me.col = 53;
         let purse = means(&subjective(&actor, &mut content), &content);
         assert_eq!((purse.spare(), purse.hard_up()), (0, true));
-        // A home's rent is the bed, by the night.
-        actor.me.home = Some(HomeStatus { dwelling: DwellingId(0), housemates: Vec::new(), paid_through_day: 6, share: 30, missed: 0, owed: 0, nights_away: 0, comfort: 1, furnishings: Vec::new(), store: Vec::new(), places: 4, places_used: 0 });
-        assert_eq!(means(&subjective(&actor, &mut content), &content).keep, (8 + 5) * 3);
+        // A home's rent is the bed, by the night; the week to come is kept back whole, with anything owed.
+        actor.me.home = Some(HomeStatus { dwelling: DwellingId(0), housemates: Vec::new(), paid_through_day: 6, share: 30, missed: 1, owed: 30, nights_away: 0, comfort: 1, furnishings: Vec::new(), store: Vec::new(), places: 4, places_used: 0 });
+        let purse = means(&subjective(&actor, &mut content), &content);
+        assert_eq!((purse.bed, purse.keep), (5, 8 * 3 + 30 + 30));
     }
 
     #[test]
     fn what_takes_time_is_weighed_against_the_plan_unless_the_plan_only_waits() {
         let mut content = shaped();
         let mut actor = at(600);
-        let weighed = |actor: &Observation, content: &mut Content, score: i32| { let subject = subjective(actor, content); outweighs(&Deliberation::new(&subject, content), content, score, 120) };
+        let weighed_to = |actor: &Observation, content: &mut Content, score: i32, action: Action| { let subject = subjective(actor, content); outweighs(&Deliberation::new(&subject, content), content, score, &action) };
+        let weighed = |actor: &Observation, content: &mut Content, score: i32| weighed_to(actor, content, score, Action::Wait { minutes: 120 });
         assert!(weighed(&actor, &mut content, 1), "someone who means to do nothing is free");
         actor.mind.intention = Some(IntentionStatus { goal: 0, method: MethodId(0), step: 0, steps: [BoundStep::Action(Action::Explore)].into(), last_step_at: a2_base::SimTime::ZERO, assumptions: [].into(), utility: 2000, started: a2_base::SimTime::ZERO, protected_until: a2_base::SimTime::ZERO, failures: 0, reasons: [].into() });
         assert_eq!((weighed(&actor, &mut content, 1999), weighed(&actor, &mut content, 2000)), (false, true));
         actor.mind.intention.as_mut().unwrap().steps = [BoundStep::Act(Act::LeaveParty)].into();
         assert!(!weighed(&actor, &mut content, 9000), "what the plan would do this instant is done first");
+        // A promise that would come due before the time was up is kept clear of: here a meeting in ninety minutes, twenty minutes' walk away.
+        let mut bound = at(600);
+        bound.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        bound.me.visited_locations = vec![LocationId(0), LocationId(1)];
+        let meeting = |start: u32| { let window = Window { start: a2_base::SimTime(start), end: a2_base::SimTime(start + 600) };
+            CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: PlayerId(0), proposal: Proposal::Meet { at: LocationId(1), window: window.clone() }, state: CommitmentState::Accepted,
+                obligations: vec![ObligationStatus { player: PlayerId(0), duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: Vec::new(), window: Some(window), location: Some(LocationId(1)) } };
+        // Ten in the morning of day 1 is minute 960 of the world.
+        bound.time.day = 1;
+        bound.commitments = vec![meeting(960 + 140)];
+        assert!(!weighed(&bound, &mut content, 9000), "two hours and the walk would run past its start");
+        bound.commitments = vec![meeting(960 + 141)];
+        assert!(weighed(&bound, &mut content, 9000));
+        // Where they promised to be, they keep it by staying: sleeping or taking their ease there breaks nothing, and walking off does.
+        bound.commitments = vec![meeting(960 + 10)];
+        bound.commitments[0].location = Some(LocationId(0));
+        assert!(weighed(&bound, &mut content, 9000) && !weighed_to(&bound, &mut content, 9000, Action::Travel { to: LocationId(1) }));
+        // A muster counts only those standing ready.
+        bound.commitments[0].proposal = Proposal::RaidSignup { boss: BossId(0) };
+        assert!(!weighed(&bound, &mut content, 9000));
         // Stress urges ease at any hour, and the evening adds its own pull.
         actor.me.stress = 10;
         let urge = |actor: &Observation, content: &mut Content| ease_urge(&subjective(actor, content), content, false);

@@ -834,6 +834,7 @@ impl World {
         let attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
         let exchange_facts=self.content.tuning.gossip_facts>0;
         self.slips(location,&attendees);
+        self.sat_together(&attendees);
         // Everyone in this conversation can perceive these players directly;
         // traveling players are absent from the departure location's perception.
         let visible:BTreeSet<PlayerId>=self.players.iter().filter(|p|exchange_facts&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel {..}))).map(|p|p.id).collect();

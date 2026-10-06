@@ -5,9 +5,10 @@
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::{CareerName, FactName, SkillName, VerbName};
-use a2_content::{CatchDef, Content, ItemKind, ItemRarity, LocationKind, ToolKind, WaterDef};
-use a2_protocol::{Act, Action, BoundStep, Bundle, Good, IntentionStatus, Proposal};
+use a2_content::{CatchDef, Content, FoodGroup, ItemKind, ItemRarity, LocationKind, ToolKind, WaterDef};
+use a2_protocol::{Act, Action, BoundStep, Bundle, CommitmentState, Good, IntentionStatus, Proposal};
 use super::{hours, means, outweighs, Candidate, Hours};
+use crate::agent::social::can_propose;
 use crate::agent::{belief, knows_location, leads_company, group_follower, risk, route, uncommitted_col, window, Deliberation};
 use crate::life::water::{bites_at, graded_worth, has_a_secret, wants_a_rod};
 
@@ -182,10 +183,37 @@ pub(in crate::agent) fn catch_offer(view: &Deliberation, content: &Content) -> O
     Some(Proposal::Exchange { give, want: Bundle { goods: vec![Good::Col { amount: asked }] }, at: view.me.location, window: window(view, content) })
 }
 /// What graded things are worth to the person: what a vendor pays for them, and more
-/// for an ingredient coming to someone who cooks.
+/// for an ingredient coming to someone who cooks. Bait coming to an angler who wants it
+/// is worth more than a shop would ask for it, by as much as an ingredient is to a cook.
 pub(in crate::agent) fn graded_value(view: &Deliberation, content: &Content, kind: ItemKindId, grade: u8, qty: u16, incoming: bool) -> i64 {
+    if incoming && bait_wanted(view, content, kind) { return mul_div(i64::from(content.items[kind.index()].buy_price) * i64::from(qty), i64::from(content.angling.cook_premium), 1000); }
     let worth = i64::from(graded_worth(content, kind, grade)) * i64::from(qty);
     if incoming && content.items[kind.index()].kind == ItemKind::Ingredient && skill(view, content, SkillName::Cooking).is_some() { mul_div(worth, i64::from(content.angling.cook_premium), 1000) } else { worth }
+}
+
+/// Whether an angler wants more of a bait: they keep fewer by them than an angler keeps,
+/// and a water they know of has a line that takes it which they are skilled enough to work.
+pub(in crate::agent) fn bait_wanted(view: &Deliberation, content: &Content, kind: ItemKindId) -> bool {
+    let skill = proficiency(view, content);
+    is_angler(view, content) && held(view, kind) < u32::from(content.angling.bait_stock) && content.waters.iter().any(|water| knows_water(view, content, water)
+        && water.catches.iter().any(|line| line.bait == Some(kind) && skill >= i32::from(line.min_proficiency)))
+}
+/// What someone who does not fish for a living does with bait in their pantry that no
+/// shelf where they stand sells: they offer it to someone here they hold to be an angler,
+/// as many as an angler keeps, for what a shop would ask if one sold it. One offer to a
+/// person stands at a time.
+fn bait_for_an_angler(view: &Deliberation, content: &Content) -> Option<Act> {
+    let angler = content.runtime.career(CareerName::Angler)?;
+    let on_a_shelf = |kind: ItemKindId| view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|stock| stock.kind == kind));
+    let bait = view.me.larder.pantry.iter().filter(|entry| !on_a_shelf(entry.kind)
+        && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == FoodGroup::Bait) && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
+    let asked = |to: PlayerId| view.commitments.iter().any(|plan| plan.proposer == view.me.id && plan.recipient == to && matches!(plan.proposal, Proposal::Exchange { .. }) && matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active));
+    let buyer = view.here.players.iter().map(|seen| seen.player).filter(|player| *player != view.me.id && !asked(*player)
+        && belief(view, content, FactName::PlayerOccupation, player.0, 0).is_some_and(|held| held.value == i32::from(angler.0))).min()?;
+    let qty = bait.qty.min(content.angling.bait_stock);
+    let price = u32::from(content.items[bait.kind.index()].buy_price) * u32::from(qty);
+    let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: bait.kind, grade: bait.grade, qty }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: view.me.location, window: window(view, content) };
+    (price > 0 && can_propose(view, content, buyer, &proposal)).then_some(Act::Propose { to: buyer, proposal, via: None })
 }
 
 /// Whether what the person means to do is work that brings something in: a hunt, a line,
@@ -208,8 +236,7 @@ fn for_their_keep(view: &Deliberation, content: &Content) -> Option<Candidate> {
         Some(bout) => bout,
         None => { let water = fishing_water(view, content, false).filter(|water| water.location != view.me.location)?; Action::Travel { to: route(view, content, water.location)?.0 } },
     };
-    let minutes = match action { Action::Fish { hours, .. } => u32::from(hours) * 60, _ => u32::from(bout_hours(content)) * 60 };
-    if !outweighs(view, content, score, minutes) { return None; }
+    if !outweighs(view, content, score, &action) { return None; }
     let fishing = content.runtime.skill(SkillName::Fishing).filter(|_| skill(view, content, SkillName::Fishing).is_none() && matches!(action, Action::Fish { .. }));
     let slot = (0..2u8).find(|slot| !view.me.skills.iter().any(|held| held.slot == *slot));
     let acts = fishing.zip(slot).map(|(skill, slot)| Act::SetSkillSlot { slot, skill }).into_iter().collect();
@@ -249,17 +276,16 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if angler {
         // Bait for a line the angler could work, where it is on a shelf here.
         let wanted = u32::from(content.angling.bait_stock);
-        let skill = proficiency(view, content);
         let bait = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |stock| (vendor.vendor, stock)))
-            .filter(|(_, stock)| held(view, stock.kind) < wanted && content.waters.iter().any(|water| knows_water(view, content, water)
-                && water.catches.iter().any(|line| line.bait == Some(stock.kind) && skill >= i32::from(line.min_proficiency))))
-            .min_by_key(|(vendor, stock)| (stock.buy_price, stock.kind, *vendor));
+            .filter(|(_, stock)| bait_wanted(view, content, stock.kind)).min_by_key(|(vendor, stock)| (stock.buy_price, stock.kind, *vendor));
         if let Some((vendor, stock)) = bait {
             let qty = wanted - held(view, stock.kind);
             if stock.buy_price.saturating_mul(qty) <= uncommitted_col(view) {
                 offered.push(Candidate { score: BAIT, acts: vec![Act::Buy { vendor, item: stock.kind, qty: u16::try_from(qty).expect("a bait stock fits") }], action: None });
             }
         }
+    } else if let Some(offer) = bait_for_an_angler(view, content) {
+        offered.push(Candidate { score: BAIT, acts: vec![offer], action: None });
     }
     offered.extend(for_their_keep(view, content));
     offered
@@ -305,7 +331,7 @@ mod tests {
             catches: vec![line(MINNOW, 700, 0), CatchDef { hours: Some((17, 20)), ..line(TROUT, 200, 100) }, CatchDef { bait: Some(WORM), weather: Some(Weather::Fog), ..line(KING, 100, 500) }] });
         content.waters.push(WaterDef { id: POOL, name: "pool".into(), location: FIELD, hidden: true, describe: String::new(), stock_per_day: 20, named_fish: None, catches: vec![line(TROUT, 1000, 0)] });
         content.angling = AnglingDef { skill_gain: 12, empty_at_novice: 550, empty_at_master: 150, rare_shift: 400, grade_step: 150, grade_luck: 150, contest_rounds: 3, contest_even: 500, contest_floor: 50, contest_cap: 950, rod_pull: 60, find_base: 150,
-            worth_by_grade: [700, 1000, 1300, 1700, 2500], cook_premium: 1500, ask_premium: 1200, casual_stress: 30, bait_stock: 6, creel: 12 };
+            worth_by_grade: [700, 1000, 1300, 1700, 2500], cook_premium: 1500, ask_premium: 1200, bait_stock: 6, creel: 12 };
         content.tuning.fatigue_penalty_at = 700;
         for name in ["fishing", "cooking"] { content.skills.push(SkillDef { id: SkillId(u16::try_from(content.skills.len()).unwrap()), name: name.into() }); }
         for name in ["hidden-water", "fish-rises", "player-skill", "player-location"] {
@@ -471,9 +497,9 @@ mod tests {
             assert_eq!(offered(&other), []);
         }
         // What they meant to do is weighed against it.
-        actor.mind.intention = Some(plan(BoundStep::Action(Action::HangOut { slot: 0 }), 3001));
+        actor.mind.intention = Some(plan(BoundStep::Action(Action::Travel { to: LocationId(2) }), 3001));
         assert_eq!(offered(&actor), []);
-        actor.mind.intention = Some(plan(BoundStep::Action(Action::HangOut { slot: 0 }), 3000));
+        actor.mind.intention = Some(plan(BoundStep::Action(Action::Travel { to: LocationId(2) }), 3000));
         assert_eq!(offered(&actor).len(), 1);
         // From town they walk to the water most worth it that they dare.
         let mut townsman = view();
@@ -483,6 +509,36 @@ mod tests {
         townsman.beliefs.iter_mut().find(|held| held.fact == zone_belief(1, 0).fact).unwrap().value = 9;
         assert_eq!(offered(&townsman), [], "a field they would not dare is no place to earn a living");
     }
+    #[test]
+    fn bait_nobody_sells_is_offered_to_an_angler_by_whoever_carries_it_and_is_worth_more_to_them_than_its_price() {
+        let mut content = waters();
+        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None), raw_risk: None, describe: String::new() });
+        const PLAYER_OCCUPATION: FactKindId = FactKindId(7);
+        content.facts.push(FactKindDef { id: PLAYER_OCCUPATION, name: "player-occupation".into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        let offered = |actor: &Observation| asked(actor, &content, candidates);
+        // A hunter with worms in their pantry, and someone here they hold to be an angler.
+        let mut hunter = view();
+        hunter.me.larder.pantry.push(fish(WORM, 2, 9));
+        hunter.here.players.push(PerceivedPlayer { player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
+        assert_eq!(offered(&hunter), [], "nobody here is known to fish for a living");
+        hunter.beliefs.push(belief(PLAYER_OCCUPATION, 7, 0, i32::from(ANGLER.0)));
+        let found = offered(&hunter);
+        let [Candidate { acts, action: None, .. }] = &found[..] else { panic!("an offer in passing: {found:?}") };
+        let [Act::Propose { to: PlayerId(7), proposal: proposal @ Proposal::Exchange { give, want, .. }, via: None }] = &acts[..] else { panic!("to the angler: {acts:?}") };
+        assert_eq!((&give.goods, &want.goods), (&vec![Good::Graded { kind: WORM, grade: 2, qty: 6 }], &vec![Good::Col { amount: 12 }]), "as many as an angler keeps, at what a shop would ask");
+        // Not where a shelf sells it, and not by someone who fishes for a living themself.
+        let mut sold = hunter.clone();
+        sold.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: WORM, buy_price: 2, sell_price: 1 }], buyback: vec![], services: vec![] });
+        assert_eq!(offered(&sold), []);
+        // To an angler with a line for it and few by them it is worth half again its price; to anyone else, its price.
+        let value = |actor: &Observation| asked(actor, &content, |view, content| crate::agent::bundle_value_for(view, content, give, true));
+        let mut wanting = angler(600);
+        assert_eq!((value(&wanting), value(&view())), (18, 6), "and to anyone else what a vendor would pay");
+        wanting.me.larder.pantry.push(fish(WORM, 1, 6));
+        assert_eq!(value(&wanting), 6, "with a stock of it already, no more than that");
+        assert!(asked(&angler(600), &content, |view, content| crate::agent::proposal_value(view, content, proposal)) > 0, "the angler gains by the exchange");
+    }
+
     fn plan(step: BoundStep, utility: i32) -> IntentionStatus {
         IntentionStatus { goal: 0, method: MethodId(0), step: 0, steps: [step].into(), last_step_at: a2_base::SimTime::ZERO, assumptions: [].into(), utility, started: a2_base::SimTime::ZERO, protected_until: a2_base::SimTime::ZERO, failures: 0, reasons: [].into() }
     }

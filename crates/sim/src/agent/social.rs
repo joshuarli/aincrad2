@@ -35,11 +35,13 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
         Good::Stock { stock, amount } => stock_price(content, *stock) * i64::from(*amount),
-        // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook;
-        // food and drink offered to someone already provided for are worth nothing to them.
+        // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook.
+        // A dish offered is worth what a shop would charge for one as good to someone who keeps none as
+        // good by them, and nothing to someone who does; drink offered to someone who has some is worth nothing.
         Good::Graded { kind, grade, qty } => {
             let class = content.items[kind.index()].kind;
-            let provided = incoming && matches!(class, ItemKind::Food | ItemKind::Drink) && view.me.larder.pantry.iter().any(|held| content.items[held.kind.index()].kind == class);
+            if incoming && class == ItemKind::Food { return life::larder::served_value(view, content, *kind, *grade, *qty); }
+            let provided = incoming && class == ItemKind::Drink && view.me.larder.pantry.iter().any(|held| content.items[held.kind.index()].kind == class);
             if provided { 0 } else { life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming) }
         }
         // A part is worth what the cheapest way of making one costs; one offered is worth that only as far as the person's own craft wants more of it.

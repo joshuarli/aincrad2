@@ -563,6 +563,19 @@ impl World {
 
     // ── The calendar ─────────────────────────────────────────────────────────
 
+    /// A tavern's talk has ended. Whoever sat through it with someone warm to them was in
+    /// company today, as they would have been at any pastime had together: the first such
+    /// by id, for someone not already counted in company today.
+    pub(crate) fn sat_together(&mut self,attendees:&[PlayerId]) {
+        if self.content.pastimes.is_empty() {return;}
+        let (today,from)=(self.time.day(),self.content.leisure.company_from);
+        for &id in attendees {
+            let person=&self.players[id.index()];
+            if person.leisure.company.is_some_and(|(day,_)|day==today) {continue;}
+            let with=person.relations.iter().filter(|tie|tie.friend||tie.affinity.get()>=from).map(|tie|tie.to).find(|other|attendees.contains(other));
+            if let Some(with)=with {self.players[id.index()].leisure.company=Some((today,with));}
+        }
+    }
     /// How someone spent the feast day that has ended: in company at something, or alone, which is felt.
     fn feast_kept(&mut self,id:PlayerId,day:u32,feast:FeastDayId) {
         let player=&self.players[id.index()];
@@ -1084,6 +1097,17 @@ mod tests {
         assert_eq!(world.players[2].stress,6);
         next_day(&mut world);
         assert_eq!((told(&world,ChronicleName::FeastKept).len(),told(&world,ChronicleName::FeastAlone).len()),(1,1),"the day after a feast is no feast");
+    }
+
+    #[test]
+    fn an_evening_at_the_taverns_talk_beside_someone_warm_is_company_and_keeps_a_feast() {
+        let mut world=world(3);
+        warm(&mut world,P[0],P[1]);
+        world.time=SimTime(20*MINUTES_PER_DAY-T0_MINUTE_OF_DAY+60);
+        world.sat_together(&[P[0],P[1],P[2]]);
+        assert_eq!(world.players.iter().map(|player|player.leisure.company).collect::<Vec<_>>(),[Some((20,P[1])),Some((20,P[0])),None],"a stranger at the same table is no company");
+        next_day(&mut world);
+        assert_eq!((told(&world,ChronicleName::FeastKept),told(&world,ChronicleName::FeastAlone)),(vec![(vec![P[0],P[1]],0)],vec![(vec![P[2]],0)]));
     }
 
     #[test]

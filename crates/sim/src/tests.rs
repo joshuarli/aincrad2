@@ -10,7 +10,7 @@ pub(crate) fn fixture()->Content {
     let mut c=Content::empty("fixture");
     c.tuning.player_upgrade_success_base=500;c.tuning.player_upgrade_skill_divisor=2;c.tuning.smithing_success_gain_multiplier=2;c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.encounter_group_danger_after=2;c.tuning.encounter_group_danger_cap=2;
     c.tuning.hp_base=200;c.tuning.hp_per_level=40;c.tuning.xp_per_level=1000;c.tuning.max_episode_minutes=360;
-    c.tuning.rest_full_hp_minutes=360;c.tuning.rest_fatigue_per_hour=150;c.tuning.inn_stay_minutes=720;
+    c.tuning.rest_full_hp_minutes=360;c.tuning.rest_fatigue_per_hour=150;
     c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.confidence_tell=600;
     c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;
     c.tuning.raid_min_size=2;c.tuning.trait_drift_limit=200;
@@ -352,8 +352,8 @@ fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
 #[test]
 fn local_quotes_cover_owned_goods_services_and_actual_inn_coverage() {
     let mut c=fixture();c.vendors[0].smith=true;c.tuning.npc_repair_fee=10;c.tuning.npc_upgrade_fee=30;c.tuning.npc_success_multiplier=500;workshop(&mut c,LocationId(0));let temper=recipe(&mut c,SkillId(1),a2_content::Station::Forge,a2_content::Made::Tempering {plus:1,success:Permille::new(600)});
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,recipe:temper,success:Permille::new(300)}]);
-    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}}).action_failure,None);w.time=SimTime(60);assert_eq!(w.observe(PlayerId(0)).here.inn,Some(InnQuote {fee:0,minutes:660}));w.players[0].body.location=LocationId(1);let outside=w.observe(PlayerId(0));assert!(outside.here.inn.is_none());assert!(outside.here.vendors.is_empty());
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:1080}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,recipe:temper,success:Permille::new(300)}]);
+    assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}}).action_failure,None);w.time=SimTime(60);assert_eq!(w.observe(PlayerId(0)).here.inn,Some(InnQuote {fee:0,minutes:1020}));w.players[0].body.location=LocationId(1);let outside=w.observe(PlayerId(0));assert!(outside.here.inn.is_none());assert!(outside.here.vendors.is_empty());
 }
 
 #[test]

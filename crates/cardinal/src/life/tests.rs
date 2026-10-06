@@ -33,7 +33,8 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     assert_eq!(pack.materials,[MaterialDef {item:pelt,stock:Stock::Hide,worth:2}]);
     let wolf=pack.monsters.iter().find(|def|def.name=="Hill Wolf").unwrap().id;
     assert_eq!(pack.keys,[KeyDef {item:fang,describe:"A fang.".into(),from:Origin::Drop(wolf),harvest:Some(HarvestDef {part:"head".into(),state:HarvestState::Intact}),chance:Permille::new(80)}]);
-    assert_eq!(pack.ingredients,[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None),raw_risk:None,describe:"Barley.".into()},
+    // The shipped bestiary keeps one ingredient of its own, beside the creature that carries it; the rest are the sample's.
+    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None),raw_risk:None,describe:"Barley.".into()},
         IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field")),raw_risk:Some(condition("food-poisoned")),describe:"Grubs.".into()}]);
     assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None,describe:"A perch.".into()},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into()),describe:"The king.".into()}]);
     assert_eq!(pack.waters,[WaterDef {id:WaterId(0),name:"Test Mere".into(),location:place("West Field"),hidden:true,describe:"A mere.".into(),stock_per_day:160,named_fish:Some(king),catches:vec![
@@ -80,7 +81,7 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
     assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing"]);
     assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
-        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,124,28,19,2,25,16,8,10,2,3,1,5,3,14]);
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,124,28,19,2,25,16,8,13,2,3,1,5,3,14]);
     // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
     let makes=|kind:ItemKind|pack.recipes.iter().filter(|recipe|matches!(recipe.makes,Made::Item(item) if pack.items[item.index()].kind==kind)).count();
     assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink)+makes(ItemKind::Consumable)),(pack.dishes.len(),pack.drinks.len()));

@@ -98,6 +98,8 @@ fn sleep(world:&mut World,id:PlayerId) {
     assert_eq!(report.action_failure,None);
     world.time=world.time.plus_minutes(360);world.complete_episode(id);
 }
+/// Moves the world on a day, to the same hour of the next night.
+fn next_night(world:&mut World) {world.time=world.time.plus_minutes(1440);}
 
 #[test]
 fn a_rest_is_slept_in_the_bed_the_sleeper_can_pay_for() {
@@ -115,7 +117,7 @@ fn a_rest_is_slept_in_the_bed_the_sleeper_can_pay_for() {
     assert_eq!(world.observe(A).here.inn.unwrap().fee,0);
     world.players[0].policy.lodging=Lodging::Room;
     assert_eq!(world.observe(A).here.inn.unwrap().fee,0,"and it is that bed they lie down in until the stay is out");
-    world.players[0].last_inn=None;
+    next_night(&mut world);
     let room=world.observe(A).here.inn.unwrap().fee;
     assert!(room>price);
     sleep(&mut world,A);
@@ -124,17 +126,54 @@ fn a_rest_is_slept_in_the_bed_the_sleeper_can_pay_for() {
     // Out of doors costs nothing, restores less, and is felt.
     world.players[0].policy.lodging=Lodging::Rough;world.players[1].policy.lodging=Lodging::Bunk;
     fund(&mut world,B,10_000);
-    for id in [A,B] {world.players[id.index()].body.fatigue=900;world.players[id.index()].last_inn=None;}
+    next_night(&mut world);
+    for id in [A,B] {world.players[id.index()].body.fatigue=900;}
     let before=world.players[0].wallet;
     sleep(&mut world,A);sleep(&mut world,B);
     assert_eq!((world.players[0].wallet,world.players[0].home.nights),(before,[1,1,1,0]));
     assert!(holds(&world,A,"slept-rough"));
     assert!(world.players[0].body.fatigue>world.players[1].body.fatigue,"a night on the ground restores less than a bunk");
     // Someone who cannot pay for the bed they chose is refused, and nobody of their group is charged.
-    world.players[0].policy.lodging=Lodging::Room;fund(&mut world,A,1);world.players[0].last_inn=None;world.players[1].last_inn=None;
+    next_night(&mut world);
+    world.players[0].policy.lodging=Lodging::Room;fund(&mut world,A,1);
     let purse=world.players[1].wallet;
     assert_eq!(world.take_beds(&[B,A]),Err(Failure::InsufficientCol));
     assert_eq!(world.players[1].wallet,purse);
+}
+
+#[test]
+fn a_night_is_one_a_day_and_a_bed_is_paid_for_once_for_it_and_a_rest_by_day_is_no_night() {
+    let mut fixture=fixture();
+    fixture.content.leisure.daylight=(360,1080);
+    let mut world=world(&fixture);
+    let price=u32::from(world.content.locations[world.players[0].body.location.index()].inn_price);
+    fund(&mut world,A,10_000);
+    world.players[0].policy.lodging=Lodging::Bunk;
+    let at=|day:u32,minute:u32|SimTime(day*1440+minute-a2_base::time::T0_MINUTE_OF_DAY);
+    let kept=|world:&World|(world.players[0].home.nights,10_000-world.players[0].wallet);
+    // Eleven at night till five: a night in a bunk, paid for.
+    world.time=at(0,1380);sleep(&mut world,A);
+    assert_eq!((world.time,kept(&world)),(at(1,300),([0,1,0,0],price)));
+    // Lying on till eleven is the same night and the same bed.
+    sleep(&mut world,A);
+    assert_eq!(kept(&world),([0,1,0,0],price));
+    // An afternoon's rest is no night. Last night's bed was theirs till noon: this is the bed for the night to come, taken early.
+    world.time=at(1,780);sleep(&mut world,A);
+    assert_eq!(kept(&world),([0,1,0,0],2*price),"one in the afternoon till seven");
+    // That night is another night, in the bed already paid for.
+    world.time=at(1,1380);sleep(&mut world,A);
+    assert_eq!(kept(&world),([0,2,0,0],2*price));
+    // Two long rests in one dark are one night and one night's bed.
+    world.time=at(2,1140);sleep(&mut world,A);sleep(&mut world,A);
+    assert_eq!((world.time,kept(&world)),(at(3,420),([0,3,0,0],3*price)),"seven till one and one till seven");
+    // Out of doors it is the same: one night a day, and one night's hardship.
+    let mut rough=self::world(&fixture);
+    rough.players[0].policy.lodging=Lodging::Rough;
+    rough.time=at(0,1140);sleep(&mut rough,A);
+    let after=rough.players[0].stress;
+    rough.players[0].conditions.clear();sleep(&mut rough,A);
+    assert_eq!((rough.players[0].home.nights,rough.players[0].stress),([1,0,0,0],after));
+    world.queue.clear();world.validate_invariants().unwrap();
 }
 
 #[test]
@@ -159,10 +198,10 @@ fn a_home_is_slept_in_for_nothing_and_by_its_comfort() {
     assert_eq!(world.players[0].home.nights[3],1);
     // Nights slept anywhere but home are counted in a row, and a night at home ends the count.
     world.players[0].body.location=world.content.dwellings[AWAY.index()].location;world.players[0].policy.lodging=Lodging::Bunk;
-    sleep(&mut world,A);sleep(&mut world,A);
+    next_night(&mut world);sleep(&mut world,A);next_night(&mut world);sleep(&mut world,A);
     assert_eq!(world.observe(A).me.home.unwrap().nights_away,2);
     world.players[0].body.location=world.content.population.start;
-    sleep(&mut world,A);
+    next_night(&mut world);sleep(&mut world,A);
     assert_eq!(world.observe(A).me.home.unwrap().nights_away,0);
 }
 

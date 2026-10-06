@@ -12,7 +12,7 @@ use a2_content::stats::{ConditionSlot, Stat};
 use a2_content::{Content, DrinkKind, FareDef, FoodGroup, ItemKind};
 use a2_protocol::{Act, Action, BoundStep, Reason, ReasonRef};
 use super::{ease_urge, means, outweighs, Candidate};
-use crate::agent::{action_minutes, Deliberation};
+use crate::agent::Deliberation;
 use crate::life::larder::{drunk_at, sold_grade};
 use crate::view::AgentView;
 
@@ -156,7 +156,7 @@ fn evening(view: &Deliberation, content: &Content, fare: &FareDef, free: u32, sp
     if !(strained || wanting) { return Some(Candidate { score: i32::from(fare.cup_score), acts, action: None }); }
     let ease = ease_urge(view, content, false);
     let score = if wanting { ease.max(i32::from(fare.drink_score)) } else { ease };
-    outweighs(view, content, score, action_minutes(view, content, &action)).then_some(Candidate { score, acts, action: Some(action) })
+    outweighs(view, content, score, &action).then_some(Candidate { score, acts, action: Some(action) })
 }
 
 /// What the larder offers a decision: what is eaten and drunk in passing, and beside it
@@ -184,6 +184,18 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if !acts.is_empty() { found.push(Candidate { score, acts, action: None }); }
     found.extend(evening(view, content, fare, free, spare));
     found
+}
+
+/// What dishes served to the person by someone else are worth to them: what a shop would
+/// charge for as many of a dish that good as they would put by and eat, and nothing for
+/// the rest or to someone who already keeps that many as good. A cook's dish is chosen
+/// over the shop's when it is asked less for.
+pub(in crate::agent) fn served_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, grade: u8, qty: u16) -> i64 {
+    let Some(fare) = content.fare.as_ref() else { return 0; };
+    let kept: u32 = view.me.larder.pantry.iter().filter(|held| is_dish(content, held.kind) && held.grade >= grade).map(|held| u32::from(held.qty)).sum();
+    let wanted = (u32::from(fare.reserve_meals) + 1).saturating_sub(kept).min(u32::from(qty));
+    let share = content.angling.worth_by_grade[usize::from(grade.clamp(1, 5)) - 1];
+    mul_div(i64::from(content.items[kind.index()].buy_price) * i64::from(wanted), i64::from(share), 1000)
 }
 
 /// What being drunk adds to how readily a proposal is agreed to.
@@ -454,6 +466,24 @@ mod tests {
         let mut acts = Vec::new();
         assert_eq!(super::super::upkeep(&Deliberation::new(&subject, &content), &content, &mut acts, false), None);
         assert_eq!(acts, supper);
+    }
+
+    #[test]
+    fn a_dish_served_by_someone_is_worth_what_a_shop_would_charge_for_one_as_good() {
+        let (mut content, table) = laid();
+        content.items[table.chowder.index()].buy_price = 20;
+        content.angling.worth_by_grade = [700, 1000, 1300, 1700, 2500];
+        let worth = |actor: &Observation, grade: u8, qty: u16| { let mut content = content.clone(); served_value(&subjective(actor, &mut content), &content, table.chowder, grade, qty) };
+        let mut actor = view();
+        assert_eq!((worth(&actor, 2, 1), worth(&actor, 4, 1)), (20, 34), "the shop's price, by how good it is");
+        assert_eq!(worth(&actor, 2, 5), 60, "three are eaten and put by; the rest are nothing to them");
+        // Someone who keeps as good by them wants none; plain bread in the pack does not stand in for a good stew.
+        actor.me.larder.pantry = vec![kept(table.bread, 2, 3)];
+        assert_eq!((worth(&actor, 2, 1), worth(&actor, 3, 1)), (0, 26));
+        // An exchange that asks less than the shop does is one the eater gains by.
+        let offer = |price: u32| Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: table.chowder, grade: 3, qty: 1 }] }, want: Bundle { goods: vec![Good::Col { amount: price }] }, at: LocationId(0), window: Window { start: SimTime::ZERO, end: SimTime(60) } };
+        let gain = |price: u32| { let mut content = content.clone(); crate::agent::proposal_value(&subjective(&actor, &mut content), &content, &offer(price)) };
+        assert!(gain(20) > 0 && gain(26) == 0 && gain(30) < 0);
     }
 
     #[test]

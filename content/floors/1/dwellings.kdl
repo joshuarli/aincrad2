@@ -67,11 +67,11 @@ dwelling "The Church Dormitory" {
     location "Town of Beginnings"
     rung "let-room"
     rent-weekly 30
-    beds 16
+    beds 24
     comfort 1
     furnish-slots 2
-    describe "The long upper room of the church in the Town of Beginnings: six cots in a row, one shared table, and a stove that someone always keeps lit. It is let for almost nothing to those who have nothing, and nobody in it eats alone."
-    drawback "Six beds and no door between them. Nothing left on a cot is private, and the youngest are awake at dawn."
+    describe "The long upper room of the church in the Town of Beginnings: two dozen cots in rows, one shared table, and a stove that someone always keeps lit. It is let for almost nothing to those who have nothing, and nobody in it eats alone."
+    drawback "Rows of cots and no door between them. Nothing left on a cot is private, and the youngest are awake at dawn."
 }
 
 dwelling "Miller's Rest" {
@@ -98,13 +98,13 @@ dwelling "The Chandler's Shop" {
     feature "larder"
     furnish-slots 6
     describe "A narrow shop on Tolbana's market square with a counter, a shuttered front and three small rooms above it. On market day the whole floor walks past its window."
-    drawback "The dearest lease in the town. The rooms upstairs are an afterthought, and a tenant with nothing to sell is paying for a counter they do not use."
+    drawback "A dear lease for three beds. The rooms upstairs are an afterthought, and a tenant with nothing to sell is paying for a counter they do not use."
 }
 
 dwelling "The Old Forge" {
     location "Tolbana"
     rung "lease"
-    rent-weekly 800
+    rent-weekly 900
     beds 2
     comfort 2
     feature "forge"
@@ -126,4 +126,37 @@ dwelling "Hollow Farm" {
     furnish-slots 8
     describe "A farmhouse with a walled garden and a barn on the track between Horunka and the forest, sold outright with its fields. Five beds, a kitchen with its own well, and no neighbour within a shout."
     drawback "It costs what a raid party earns in a season. The nearest smith is two and a half hours' walk away, and the forest's edge is close enough to hear at night."
+}
+
+dwelling "The Lamplighters' Hall" {
+    location "Town of Beginnings"
+    rung "let-room"
+    rent-weekly 56
+    beds 28
+    comfort 2
+    furnish-slots 2
+    describe "A long upper hall off the fountain square where the town's lamplighters once slept between rounds: twenty-eight curtained cots, a stove at each end and a peg for every tenant's coat. As good a night as the inn's bunks, for less by the week."
+    drawback "A curtain is not a wall. Whoever comes in late is heard by everyone, and the stove at the far end is never lit before the near one."
+}
+
+dwelling "The Woodcutters' Bunkhouse" {
+    location "Horunka"
+    rung "let-room"
+    rent-weekly 150
+    beds 12
+    comfort 2
+    furnish-slots 2
+    describe "A low log house at the forest end of Horunka, built for the cutting gangs the game never sent: twelve bunks along two walls, an iron stove, and axes nobody has claimed still hanging by the door."
+    drawback "The forest starts where the yard ends, and at night it can be heard. Boots dry by the stove in a row, and the whole house smells of them."
+}
+
+dwelling "The Carters' Yard" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 300
+    beds 22
+    comfort 2
+    furnish-slots 2
+    describe "Rooms over the stables of a carters' yard behind Tolbana's square, two and three beds to a room, let by the bed to whoever is in town for more than a night. Most of the people who go up to the labyrinth every morning come down these stairs."
+    drawback "The yard gate is barred at midnight and opened at five, with a noise, and the rooms keep whatever weather the stables below them have."
 }

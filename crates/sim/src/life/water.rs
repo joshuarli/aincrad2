@@ -190,8 +190,11 @@ impl World {
                 return;
             }
         }
-        let lucky=u8::from(rng.roll(Permille::new(i32::from(rules.grade_luck))));
-        let grade=u8::try_from((1+mul_div(proficiency-i64::from(line.min_proficiency),1,i64::from(rules.grade_step))+i64::from(shift)+i64::from(lucky)).clamp(1,5)).expect("a grade fits");
+        // Skill and a rod bring a fish to prime and no further. A trophy is luck on top of
+        // that: no angler lands them as a matter of course.
+        let lucky=i64::from(rng.roll(Permille::new(i32::from(rules.grade_luck))));
+        let earned=(1+mul_div(proficiency-i64::from(line.min_proficiency),1,i64::from(rules.grade_step))+i64::from(shift)).clamp(1,4);
+        let grade=u8::try_from(earned+lucky).expect("a grade fits");
         // A fish there is no room for goes back, and the water keeps it.
         let kept=self.add_graded(id,line.fish,grade,1).is_ok();
         if kept {
@@ -326,7 +329,7 @@ mod tests {
             catches:vec![line(minnow,600,0),CatchDef {hours:Some((17,20)),..line(trout,200,100)},line(char,100,100),CatchDef {bait:Some(worm),..line(king,100,500)}]});
         content.waters.push(WaterDef {id:POOL,name:"Pool".into(),location:FIELD,hidden:true,describe:String::new(),stock_per_day:5,named_fish:None,catches:vec![CatchDef {weather:Some(Weather::Clear),..line(koi,1000,0)}]});
         content.angling=AnglingDef {skill_gain:12,empty_at_novice:550,empty_at_master:150,rare_shift:400,grade_step:150,grade_luck:150,contest_rounds:3,contest_even:500,contest_floor:50,contest_cap:950,rod_pull:60,find_base:1000,
-            worth_by_grade:[700,1000,1300,1700,2500],cook_premium:1500,ask_premium:1200,casual_stress:30,bait_stock:6,creel:12};
+            worth_by_grade:[700,1000,1300,1700,2500],cook_premium:1500,ask_premium:1200,bait_stock:6,creel:12};
         for name in ["commitment-kept","fair-trade"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}
         content.skills.push(SkillDef {id:FISHING,name:"fishing".into()});content.skills.push(SkillDef {id:COOKING,name:"cooking".into()});
         content.pastimes.push(PastimeDef {id:PastimeId(0),name:"fishing".into(),title:"Fishing".into(),describe:String::new(),needs:Some(PastimeNeed::Water),fee:0,eases_per_hour:8,leaves:None,company:Company::Either,liked_by:Vec::new(),also_gives:Some(PastimeGift::Skill(FISHING))});
@@ -445,9 +448,13 @@ mod tests {
         let master=bouts(&mut world,ME,400);
         assert_eq!((novice.hours,master.hours),(400,400));
         assert!(master.empty*2<novice.empty,"{} empty hours against {}",master.empty,novice.empty);
-        assert!(grade_sum(&master)*count(&novice)>grade_sum(&novice)*count(&master)*2,"a master's catch is far better graded");
+        assert!(grade_sum(&master)*count(&novice)*2>grade_sum(&novice)*count(&master)*3,"a master's catch is far better graded");
         assert!(better(&master)*count(&novice)>better(&novice)*count(&master),"and more of it is from the rare end");
         assert_eq!(novice.caught.iter().flat_map(|row|&row[3..]).sum::<u32>(),0,"a beginner with a rod lands nothing past good");
+        // Skill and a rod bring a fish to prime and no further: a trophy is luck on top, about one catch in seven.
+        let by_grade=|grade:usize|master.caught.iter().map(|row|row[grade-1]).sum::<u32>();
+        assert_eq!(by_grade(4)+by_grade(5),count(&master),"a master's every fish is prime at the least");
+        assert!(by_grade(5)*10>count(&master)&&by_grade(5)*5<count(&master),"{} trophies of {}",by_grade(5),count(&master));
     }
 
     #[test]
@@ -650,23 +657,23 @@ mod tests {
         content.waters[BANK.index()].catches=only("minnow");
         let mut world=world_of(&content);
         skilled(&mut world,ME,1000);
-        for _ in 0..3 {fish(&mut world,ME,BANK,6).unwrap();}
+        for _ in 0..12 {fish(&mut world,ME,BANK,6).unwrap();}
         let angling=world.players[ME.index()].larder.angling.clone();
-        assert!(angling.caught>5);
-        assert_eq!((events(&world,"trophy-catch"),events(&world,"rare-catch")),(1,0),"every minnow a master lands is a trophy, and one is told");
+        assert!(angling.caught>20);
+        assert_eq!((events(&world,"trophy-catch"),events(&world,"rare-catch")),(1,0),"a master lands a trophy minnow now and then, and the first is told");
         assert_eq!(angling.records,[Record {fish:kind("minnow"),grade:5}]);
         assert_eq!(held(&world,ME,"minnow"),u32::from(angling.caught));
         world.validate_invariants().unwrap();
         // A trophy of another everyday kind is remembered and is no longer news; a rare kind's is, and is told as the trophy it is.
         let mut later=world.clone();
         std::sync::Arc::make_mut(&mut later.content).waters[BANK.index()].catches=only("trout");
-        for _ in 0..2 {fish(&mut later,ME,BANK,6).unwrap();}
+        for _ in 0..12 {fish(&mut later,ME,BANK,6).unwrap();}
         assert_eq!(later.players[ME.index()].larder.angling.records,[Record {fish:kind("minnow"),grade:5},Record {fish:kind("trout"),grade:5}]);
         assert_eq!((events(&later,"trophy-catch"),events(&later,"rare-catch")),(1,0));
         std::sync::Arc::make_mut(&mut later.content).waters[BANK.index()].catches=only("koi");
         for _ in 0..2 {fish(&mut later,ME,BANK,6).unwrap();}
         assert!(held(&later,ME,"koi")>1);
-        assert_eq!((events(&later,"trophy-catch"),events(&later,"rare-catch")),(2,0));
+        assert_eq!((events(&later,"trophy-catch"),events(&later,"rare-catch")),(2,1),"the first koi is told as the rare catch it is, and the trophy koi that follows as a trophy");
         let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
         assert_eq!(restored.hash(),world.hash());
         assert_eq!((&restored.players[ME.index()].larder.angling,&restored.waters),(&angling,&world.waters));

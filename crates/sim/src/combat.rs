@@ -308,6 +308,7 @@ impl World {
                     if let Some((owner,loot))=self.combat_drop(&winners,location,drop.item,claimant.map(|by|(by,monster))) {record_loot(&mut rewards,owner,loot);}
                 }}}
                 self.key_drops(&winners,location,monster,fallen,&mut rng,&mut spoiled);
+                self.game_drops(&winners,monster,&mut rng);
             }
             self.note_spoiled(&winners,location,&spoiled);
         }
@@ -499,7 +500,7 @@ pub(crate) mod tests {
         // Each made part has its recipe, in the order the parts were named, and the town has a forge for it.
         crate::tests::workshop(&mut content,TOWN);
         for name in ["Iron Hand","Braced Arm","Peg Leg"] {let made=content.items.iter().find(|item|item.name==name).unwrap().id;crate::tests::recipe(&mut content,SMITHING,a2_content::Station::Forge,a2_content::Made::Item(made));}
-        content.tuning=TuningDef {prosthetic_fee:200,repair_minutes:20,smithing_skill_gain:20,max_episode_minutes:360,rest_fatigue_per_hour:150,rest_full_hp_minutes:360,inn_stay_minutes:720,..content.tuning};
+        content.tuning=TuningDef {prosthetic_fee:200,repair_minutes:20,smithing_skill_gain:20,max_episode_minutes:360,rest_fatigue_per_hour:150,rest_full_hp_minutes:360,..content.tuning};
         let mut world=world_of(&content);
         for player in &mut world.players {player.body.location=TOWN;}
         world

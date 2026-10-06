@@ -1,8 +1,7 @@
 pack "world"
 
 // Imported from content cards.
-// The days of the year people keep, counted from the day the world began: a fortnight
-// before midwinter, so that the first feast falls inside the first floor's weeks.
+// The days of the year people keep.
 
 feast-day "midwinter" {
     title "Midwinter"

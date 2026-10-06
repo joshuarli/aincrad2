@@ -41,7 +41,7 @@ definition!(#[derive(Default)] TuningDef {
 
     hunt_fatigue: u16, explore_fatigue: u16, travel_fatigue: u16,
     fatigue_penalty_at: u16,
-    rest_fatigue_per_hour: u16, rest_full_hp_minutes: u16, inn_stay_minutes: u16,
+    rest_fatigue_per_hour: u16, rest_full_hp_minutes: u16,
     explore_minutes: u16, repair_minutes: u16,
     write_guide_minutes: u16, copy_guide_minutes: u16, max_episode_minutes: u16,
     npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16, prosthetic_fee: u16,
@@ -357,13 +357,13 @@ definition!(
     /// point of a rod's grade shift adds to the pull. `find_base` is the chance that a
     /// search with no skill turns up a hidden water. `worth_by_grade` is what a vendor
     /// pays for a graded thing of each grade against its listed price. A cook values an
-    /// ingredient at `cook_premium` of that and an angler asks `ask_premium` of it.
-    /// `casual_stress` is the stress at which someone by a water takes an hour with a line,
-    /// `bait_stock` how many of a bait an angler keeps by them, and `creel` how many fish
-    /// an angler carries before taking them to be sold.
+    /// ingredient at `cook_premium` of that, as an angler does bait, and an angler asks
+    /// `ask_premium` of it. `bait_stock` is how many of a bait an angler keeps by them, and
+    /// `creel` how many fish an angler carries before taking them to be sold. A catch
+    /// better than skill and rod bring by `grade_luck` is the only way to a trophy.
     #[derive(Default)] AnglingDef { skill_gain:u16, empty_at_novice:u16, empty_at_master:u16, rare_shift:u16, grade_step:u16, grade_luck:u16,
     contest_rounds:u8, contest_even:u16, contest_floor:u16, contest_cap:u16, rod_pull:u16, find_base:u16,
-    worth_by_grade:[u16;5], cook_premium:u16, ask_premium:u16, casual_stress:u16, bait_stock:u16, creel:u16 });
+    worth_by_grade:[u16;5], cook_premium:u16, ask_premium:u16, bait_stock:u16, creel:u16 });
 definition!(
     /// The one way anything is made: gear, a part, a furnishing, a tool, a dish, a drink.
     /// `tier` is the rarity of what it makes. `servings` is what a dish feeds, absent on

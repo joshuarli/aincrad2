@@ -9,7 +9,8 @@
 use std::collections::BTreeMap;
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
-use a2_base::Lodging;
+use a2_base::{Lodging, SimTime};
+use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
 use a2_content::runtime::{ChronicleName, FactName, RelRuleName, ScaleName};
 use a2_content::stats::{Stat, StressCause};
 use a2_base::Part;
@@ -40,15 +41,36 @@ impl Bed {
 /// Where a person lives and who what is theirs there goes to; the bed they last lay down
 /// in, which a rest keeps from its start to its end; and what their sleeping has come to:
 /// the nights spent rough, in a bunk, in an inn room and at home, the nights in a row
-/// spent anywhere but the home they have, the col paid in rent and for nights at an inn,
-/// and where they lived on the day the world counts addresses.
+/// spent anywhere but the home they have, the last night they slept (a night runs from
+/// one noon to the next and is known by the day it ends in), the col paid in rent and for
+/// nights at an inn, and where they lived on the day the world counts addresses.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Home { pub dwelling:Option<DwellingId>, pub heir:Option<PlayerId>, pub bed:Bed, pub nights:[u16;4], pub away:u8, pub rent_paid:u32, pub inn_paid:u32, pub counted_at:Option<DwellingId> }
+pub struct Home { pub dwelling:Option<DwellingId>, pub heir:Option<PlayerId>, pub bed:Bed, pub nights:[u16;4], pub away:u8, pub slept:Option<Night>, pub rent_paid:u32, pub inn_paid:u32, pub counted_at:Option<DwellingId> }
 impl Home {
     pub(crate) fn backing(&self)->u64 {
-        let Home {dwelling:_,heir:_,bed:_,nights:_,away:_,rent_paid:_,inn_paid:_,counted_at:_}=self;
+        let Home {dwelling:_,heir:_,bed:_,nights:_,away:_,slept:_,rent_paid:_,inn_paid:_,counted_at:_}=self;
         0
     }
+}
+/// A night: one runs from noon to noon, and is known by the day it ends in. The first
+/// is the night the world's first day ends in.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Night(std::num::NonZeroU16);
+/// The night a moment belongs to.
+fn night_of(time:SimTime)->Night {
+    let ends=time.day()+u32::from(time.minute_of_day()>=MINUTES_PER_DAY/2);
+    Night(u16::try_from(ends+1).ok().and_then(std::num::NonZeroU16::new).expect("a world's nights fit"))
+}
+/// How long the night a moment belongs to still has to run, in minutes.
+fn night_left(time:SimTime)->u32 {let noon=MINUTES_PER_DAY/2;let minute=time.minute_of_day();if minute<noon {noon-minute} else {MINUTES_PER_DAY-minute+noon}}
+/// How many of the `minutes` up to `end` were in daylight, which lasts from `from` to
+/// `to` of each day; none where a pack names no daylight.
+fn daylight_in(end:SimTime,minutes:u32,(from,to):(u16,u16))->u32 {
+    let end=u64::from(end.0)+u64::from(T0_MINUTE_OF_DAY);
+    let start=end.saturating_sub(u64::from(minutes));
+    let day=u64::from(MINUTES_PER_DAY);
+    let lit:u64=(start/day..=end/day).map(|at|(end.min(at*day+u64::from(to))).saturating_sub(start.max(at*day+u64::from(from)))).sum();
+    u32::try_from(lit).expect("no more than the minutes asked about")
 }
 /// A member who is behind: the weeks they have missed and what they owe for them.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -301,14 +323,15 @@ impl World {
 
     /// The bed someone resting where they are would lie down in, and what it costs them
     /// now. Their own home is free. Otherwise it is the bed they have chosen, at the
-    /// place's inn price by the bed's authored share of it, and a stay already paid for
-    /// covers the bed it was paid for. A pack that says nothing of beds has the one the
-    /// inn always had.
+    /// place's inn price by the bed's authored share of it. A bed at an inn is paid for
+    /// by the night: what was paid covers the bed it was paid for until that night is
+    /// over, however often they lie down in it. A pack that says nothing of beds has the
+    /// one the inn always had.
     pub(crate) fn bed_for(&self,player:&Player)->(Bed,u32) {
         let location=player.body.location;
         if player.home.dwelling.is_some_and(|dwelling|self.dwelling_place(dwelling)==location) {return (Bed::Home,0);}
         let price=u32::from(self.content.locations[location.index()].inn_price);
-        let covered=player.last_inn.is_some_and(|paid|self.time.0-paid.0<u32::from(self.content.tuning.inn_stay_minutes));
+        let covered=player.last_inn.is_some_and(|paid|night_of(paid)==night_of(self.time));
         if self.content.household.beds.is_empty() {return (Bed::Bunk,if covered {0} else {price});}
         if covered&&matches!(player.home.bed,Bed::Bunk|Bed::Room) {return (player.home.bed,0);}
         (Bed::of(player.policy.lodging),self.bed_fee(location,player.policy.lodging))
@@ -317,14 +340,11 @@ impl World {
         let price=i64::from(self.content.locations[location.index()].inn_price);
         self.content.household.bed(bed).map_or(0,|def|u32::try_from(mul_div(price,i64::from(def.price),1000)).expect("a bed's price fits"))
     }
-    /// What resting here would cost someone now and how long what they pay covers.
+    /// What resting here would cost someone now and how long what they pay covers: until
+    /// the night is over.
     pub(crate) fn lodging_quote(&self,player:&Player)->Option<InnQuote> {
         if !self.content.locations[player.body.location.index()].safe {return None;}
-        let duration=u32::from(self.content.tuning.inn_stay_minutes);
-        let covered=player.last_inn.map_or(0,|paid|duration.saturating_sub(self.time.0-paid.0));
-        let (bed,fee)=self.bed_for(player);
-        let stays=covered>0&&fee==0&&matches!(bed,Bed::Bunk|Bed::Room);
-        Some(InnQuote {fee,minutes:u16::try_from(if stays {covered} else {duration}).expect("inn duration fits")})
+        Some(InnQuote {fee:self.bed_for(player).1,minutes:u16::try_from(night_left(self.time)).expect("a night fits")})
     }
     /// Puts everyone about to rest at `location` to bed, each in their own, and takes
     /// what the beds cost. Nobody is charged unless everyone can pay.
@@ -332,7 +352,7 @@ impl World {
         let beds:Vec<_>=members.iter().map(|member|self.bed_for(&self.players[member.index()])).collect();
         if members.iter().zip(&beds).any(|(member,(_,fee))|self.players[member.index()].wallet<*fee) {return Err(Failure::InsufficientCol);}
         for (member,(bed,fee)) in members.iter().zip(beds) {
-            let fresh=!matches!(bed,Bed::Bunk|Bed::Room)||self.players[member.index()].home.bed!=bed||self.players[member.index()].last_inn.is_none_or(|paid|self.time.0-paid.0>=u32::from(self.content.tuning.inn_stay_minutes));
+            let fresh=!matches!(bed,Bed::Bunk|Bed::Room)||self.players[member.index()].home.bed!=bed||self.players[member.index()].last_inn.is_none_or(|paid|night_of(paid)!=night_of(self.time));
             let person=&mut self.players[member.index()];
             person.wallet-=fee;person.home.inn_paid=person.home.inn_paid.saturating_add(fee);person.home.bed=bed;
             if matches!(bed,Bed::Bunk|Bed::Room)&&fresh {person.last_inn=Some(self.time);}
@@ -344,15 +364,19 @@ impl World {
     pub(crate) fn bed_rest(&self,player:PlayerId)->i64 {
         self.players[player.index()].home.bed.lodging().and_then(|bed|self.content.household.bed(bed)).map_or(1000,|def|i64::from(def.rest))
     }
-    /// What a rest of `minutes` leaves on those who took it: a night is counted, and the
-    /// bed and the sleeper's own need of comfort decide how they slept.
+    /// What a rest of `minutes` leaves on those who took it. A rest is a night's sleep
+    /// when a night's worth of it was in the dark, and a person has one night in each
+    /// noon to noon: it is counted once, and the bed and the sleeper's own need of comfort
+    /// decide how they slept. A long rest by day is only a rest, and lying on after a
+    /// night's sleep is the same night.
     pub(crate) fn slept(&mut self,members:&[PlayerId],minutes:u32) {
         let rules=&self.content.household;
-        if rules.beds.is_empty()||minutes<u32::from(rules.night_minutes) {return;}
+        if rules.beds.is_empty()||minutes-daylight_in(self.time,minutes,self.content.leisure.daylight)<u32::from(rules.night_minutes) {return;}
         let (well,badly,short)=(rules.slept_well,rules.slept_badly,i32::from(rules.badly_short));
+        let night=night_of(self.time);
         for &member in members {
             let person=&self.players[member.index()];
-            if !person.is_alive() {continue;}
+            if !person.is_alive()||person.home.slept==Some(night) {continue;}
             let bed=person.home.bed;
             let (place,comfort,leaves)=match bed {
                 Bed::Nowhere=>continue,
@@ -361,6 +385,7 @@ impl World {
             };
             let need=self.comfort_need(member);
             let home=&mut self.players[member.index()].home;
+            home.slept=Some(night);
             home.nights[place]=home.nights[place].saturating_add(1);
             home.away=if bed==Bed::Home||home.dwelling.is_none() {0} else {home.away.saturating_add(1)};
             let left=leaves.or(if comfort>=need {well} else if comfort+short<=need {badly} else {None});

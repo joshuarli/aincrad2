@@ -57,15 +57,11 @@ fn offers<'c>(view: &Deliberation, content: &'c Content) -> Vec<Offer<'c>> {
 /// first in the pack wins. A line in the water is not taken up for ease by someone who
 /// has had the day's measure of it already, as whoever fishes for a living has.
 fn best<'o, 'c>(view: &Deliberation, content: &Content, offers: &'o [Offer<'c>], minutes: u32, spare: u32) -> Option<(&'o Offer<'c>, i64)> {
-    let rules = &content.leisure;
     let mut found: Option<(&Offer, i64)> = None;
     for offer in offers {
         let pastime = offer.pastime;
         if offer.fee > spare { continue; }
-        if matches!(offer.action, Action::Fish { .. }) && view.me.stress < view.me.stress_shaken {
-            let had = view.me.leisure.recent.iter().filter(|had| had.pastime == pastime.id && had.day == view.time.day).count();
-            if u32::try_from(had).expect("few pastimes are remembered") * minutes >= u32::from(rules.daily_minutes) { continue; }
-        }
+        if matches!(offer.action, Action::Fish { .. }) && fished_out(view, content, pastime, minutes) { continue; }
         let company = shared(pastime) && view.here.life.leisure.at_leisure.iter().any(|other| other.pastime == pastime.id && warm(view, content, other.player));
         let value = worth(view, content, pastime, offer.comfort, minutes, company);
         if value > 0 && found.is_none_or(|held| value > held.1) { found = Some((offer, value)); }
@@ -73,16 +69,28 @@ fn best<'o, 'c>(view: &Deliberation, content: &Content, offers: &'o [Offer<'c>],
     found
 }
 
-/// The way to a view the person knows of and is not at, when it lies near enough, in
-/// country that is no danger to them, and the walk would be worth more than `value`: the
-/// nearest such, and the lower id between two as near.
-fn way_to_a_view(view: &Deliberation, content: &Content, minutes: u32, value: i64) -> Option<LocationId> {
-    let walk = content.pastimes.iter().find(|pastime| pastime.needs == Some(PastimeNeed::Vista))?;
-    if content.taste(walk.id).is_some_and(|taste| view.me.sheet.age() < taste.min_age) || worth(view, content, walk, 0, minutes, false) <= value { return None; }
-    content.vistas.iter().map(|vista| vista.location).filter(|place| *place != view.me.location)
-        .filter(|place| belief(view, content, FactName::Vista, u32::from(place.0), 0).is_some_and(|known| known.value == 1) && risk(view, content, *place) <= 0)
-        .filter_map(|place| route(view, content, place).filter(|(_, away)| *away <= u32::from(content.leisure.walk_minutes)).map(|(to, away)| (away, place, to)))
-        .min().map(|(_, _, to)| to)
+/// Whether the person has had the day's measure of a line in the water already, as
+/// whoever fishes for a living has: it is not then taken up for ease, unless nerve is shaken.
+fn fished_out(view: &Deliberation, content: &Content, fishing: &PastimeDef, minutes: u32) -> bool {
+    if view.me.stress >= view.me.stress_shaken { return false; }
+    let had = view.me.leisure.recent.iter().filter(|had| had.pastime == fishing.id && had.day == view.time.day).count();
+    u32::try_from(had).expect("few pastimes are remembered") * minutes >= u32::from(content.leisure.daily_minutes)
+}
+
+/// The way to somewhere worth walking out to that the person knows of and is not at: a
+/// view, or a water to put a line in. It must lie near enough, in country that is no
+/// danger to them, and what is had there must be worth more than `value`. Of a kind the
+/// nearest is gone to, and the lower id between two as near; between a view and a water,
+/// whichever is worth more.
+fn way_out(view: &Deliberation, content: &Content, minutes: u32, value: i64) -> Option<LocationId> {
+    let of_age = |pastime: &&PastimeDef| content.taste(pastime.id).is_none_or(|taste| view.me.sheet.age() >= taste.min_age);
+    let had_by = |need: PastimeNeed| content.pastimes.iter().find(|pastime| pastime.needs == Some(need)).filter(of_age).map(|pastime| (pastime, worth(view, content, pastime, 0, minutes, false))).filter(|(_, worth)| *worth > value);
+    let near = |place: LocationId| if place == view.me.location || risk(view, content, place) > 0 { None } else { route(view, content, place).filter(|(_, away)| *away <= u32::from(content.leisure.walk_minutes)).map(|(to, away)| (away, place, to)) };
+    let vista = had_by(PastimeNeed::Vista).and_then(|(_, worth)| content.vistas.iter().map(|vista| vista.location)
+        .filter(|place| belief(view, content, FactName::Vista, u32::from(place.0), 0).is_some_and(|known| known.value == 1)).filter_map(near).min().map(|(_, _, to)| (worth, to)));
+    let water = had_by(PastimeNeed::Water).filter(|(fishing, _)| !fished_out(view, content, fishing, minutes)).and_then(|(_, worth)| content.waters.iter()
+        .filter(|water| !water.hidden || belief(view, content, FactName::HiddenWater, u32::from(water.id.0), 0).is_some_and(|known| known.value != 0)).filter_map(|water| near(water.location)).min().map(|(_, _, to)| (worth, to)));
+    match (vista, water) { (Some(view), Some(water)) if water.0 > view.0 => Some(water.1), (Some(view), _) => Some(view.1), (None, water) => water.map(|(_, to)| to) }
 }
 
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
@@ -113,21 +121,23 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     // A plan made with someone and taken up is kept before anything else is begun here; attending sees to it.
     if view.commitments.iter().any(|plan| matches!(plan.proposal, Proposal::Outing { .. } | Proposal::Spar { .. }) && matches!(plan.state, CommitmentState::Accepted | CommitmentState::Active)) { return Vec::new(); }
     let step = view.mind.intention.as_ref().and_then(|intention| intention.steps.get(usize::from(intention.step)));
-    // Time at the tavern's talk is spoken for: a plan that has come to it is not broken off for a pastime.
-    if stress < view.me.stress_shaken && matches!(step, Some(BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. })) { return Vec::new(); }
     // Ease is sought when stress asks for it, in the evening, and in time the plan leaves
     // free. The night is for sleep: only stress keeps a person from it.
     let free = free_for(view, content, session);
+    // Time at the tavern's talk is spoken for: a plan that has come to it is not broken off
+    // for a pastime while the talk is on or about to be. The hours before it are free.
+    if !free && stress < view.me.stress_shaken && matches!(step, Some(BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. })) { return Vec::new(); }
     let part = hours(view, content);
     if stress < rules.relax_from && (part == Hours::Night || part == Hours::Work && !free) { return Vec::new(); }
     // A day holds only so much leisure, unless nerve is shaken.
     if stress < view.me.stress_shaken && leisure.minutes_today >= rules.daily_minutes { return Vec::new(); }
     let score = ease_urge(view, content, free);
-    if !outweighs(view, content, score, session) { return Vec::new(); }
+    // What it comes to is weighed against what they meant to do, whatever form it takes.
+    let only = |score: i32, action: Option<Action>| if action.as_ref().is_some_and(|action| outweighs(view, content, score, action)) { only(score, action) } else { Vec::new() };
     let found = best(view, content, &offers, session, spare);
     // Someone whose plan waits on a meeting stays where it is to be.
     let stays = free && view.mind.intention.is_some();
-    if !stays && let Some(to) = way_to_a_view(view, content, session, found.map_or(0, |(_, value)| value)) { return only(score, Some(Action::Travel { to })); }
+    if !stays && let Some(to) = way_out(view, content, session, found.map_or(0, |(_, value)| value)) { return only(score, Some(Action::Travel { to })); }
     let Some((offer, value)) = found else {
         // Nothing to be had here: from a level of stress a person walks to a town for it.
         if stress < rules.travel_from || safe || stays { return Vec::new(); }
@@ -145,8 +155,9 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         let bout = content.pastimes.iter().find(|bout| bout.needs == Some(PastimeNeed::Partner));
         let proposal = if stress < rules.spar_below && bout.is_some_and(|bout| worth(view, content, bout, 0, session, true) > value) { Some(Proposal::Spar { at: here, window }) }
             else if shared(pastime) { Some(Proposal::Outing { pastime: pastime.id, at: here, window }) } else { None };
-        if let Some(proposal) = proposal.filter(|proposal| can_propose(view, content, friend.player, proposal)) {
-            return vec![Candidate { score, acts: vec![Act::Propose { to: friend.player, proposal, via: None }], action: Some(Action::Wait { minutes: rules.outing_notice_minutes.max(1) }) }];
+        let wait = Action::Wait { minutes: rules.outing_notice_minutes.max(1) };
+        if let Some(proposal) = proposal.filter(|proposal| can_propose(view, content, friend.player, proposal)) && outweighs(view, content, score, &offer.action) {
+            return vec![Candidate { score, acts: vec![Act::Propose { to: friend.player, proposal, via: None }], action: Some(wait) }];
         }
     }
     only(score, Some(offer.action.clone()))
@@ -274,9 +285,11 @@ mod tests {
         let mut talking = person(50);
         busy(&mut talking, 100);
         talking.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::HangOut { slot: 0 })].into();
-        assert_eq!(offered(&talking), [], "a plan that has come to the tavern is not broken off for a pastime");
+        assert_eq!(at_the_tavern(&talking, vec![(660, 780)]), [], "a plan that has come to the tavern's talk is not broken off for a pastime");
         talking.me.stress = 60;
-        assert_eq!(offered(&talking), only(1200, relax(BATH)), "unless nerve is shaken");
+        assert_eq!(at_the_tavern(&talking, vec![(660, 780)]), only(1200, relax(BATH)), "unless nerve is shaken");
+        talking.me.stress = 50;
+        assert_eq!(at_the_tavern(&talking, vec![(720, 780)]), only(1600, relax(BATH)), "and the hours before the talk are free");
     }
 
     #[test]
@@ -426,6 +439,30 @@ mod tests {
         actor.here.life.leisure.pastimes = vec![offer(CARDS, 0, 0)];
         actor.here.life.weather = a2_base::Weather::Rain;
         assert_eq!(offered(&actor), only(1000, relax(CARDS)), "and nobody walks out to look at rain");
+    }
+
+    #[test]
+    fn a_water_near_by_is_walked_out_to_when_a_line_in_it_is_worth_more_than_what_is_to_hand() {
+        let offered = |actor: &Observation| {
+            let mut content = content();
+            content.leisure.walk_minutes = 25;
+            content.pastimes.push(PastimeDef { id: PastimeId(5), name: "fishing".into(), title: "fishing".into(), describe: String::new(), needs: Some(PastimeNeed::Water), fee: 0, eases_per_hour: 20, leaves: None, company: Company::Either, liked_by: Vec::new(), also_gives: None });
+            let water = |id: u16, at: LocationId, hidden: bool| a2_content::WaterDef { id: WaterId(id), name: String::new(), location: at, hidden, describe: String::new(), stock_per_day: 10, named_fish: None, catches: Vec::new() };
+            content.waters = vec![water(0, FIELD, false), water(1, LocationId(2), false), water(2, FIELD, true)];
+            candidates(&Deliberation::new(&subjective(actor, &mut content), &content), &content)
+        };
+        // The nearer field is twenty minutes off and no danger to someone of level 3; the farther is both too far and too dangerous.
+        let mut actor = person(50);
+        assert_eq!(offered(&actor), only(1000, Action::Travel { to: FIELD }), "worth more than the bath");
+        actor.here.life.leisure.pastimes.clear();
+        assert_eq!(offered(&actor), only(1000, Action::Travel { to: FIELD }), "and a good deal more than nothing: a free hour for someone with no col for a fee");
+        // Not by someone who has had the day's measure of it.
+        actor.me.leisure.recent = vec![PastimeDone { pastime: PastimeId(5), day: 1 }, PastimeDone { pastime: PastimeId(5), day: 1 }];
+        assert_eq!(offered(&actor), []);
+        // Nor to a field they would not dare.
+        let mut wary = person(50);
+        wary.beliefs.iter_mut().find(|held| held.fact == crate::agent::fixtures::zone_belief(1, 0).fact).unwrap().value = 9;
+        assert_eq!(offered(&wary), only(1000, relax(BATH)));
     }
 
     #[test]

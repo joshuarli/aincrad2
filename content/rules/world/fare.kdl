@@ -14,6 +14,9 @@ fare {
     // thing that carries a risk brings it on.
     raw "peckish"
     raw-risk 250
+    // Three creatures in ten that fall leave what the larder says comes from their kind:
+    // a loin, a haunch, shoots, the grubs of a comb.
+    game-chance 300
     savour "fish" "fish-savour"
     savour "red-meat" "red-meat-savour"
     savour "greens" "greens-savour"
