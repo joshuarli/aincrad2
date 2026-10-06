@@ -130,12 +130,13 @@ fn evening(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, a
     let need = target - i64::from(view.me.larder.drunk_today);
     if need <= 0 { return None; }
     let strength = |kind: ItemKindId| content.drinks.iter().find(|drink| drink.item == kind).map_or(0, |drink| i64::from(drink.strength));
-    // Each as the round it would take of it, priced as a round.
+    // Each as the round it would take of it, priced as a round. A drink too weak to get
+    // there in one sitting is taken only when nothing stronger is to be had.
     let rounds: Vec<Serving> = servings(view, content, fare, &|kind| content.items[kind.index()].kind == ItemKind::Drink && strength(kind) > 0).into_iter().filter_map(|serving| {
         let qty = u16::try_from(a2_base::fixed::ceil_div(need, strength(serving.kind)).min(i64::from(MAX_ROUND.min(serving.qty)))).expect("a round is a few drinks");
         Some(Serving { qty, price: serving.price.checked_mul(u32::from(qty))?, ..serving })
     }).collect();
-    let round = best(&rounds, |serving| serving.grade, share(free, fare.drink_budget), free, wanting)?;
+    let round = best(&rounds, |serving| (strength(serving.kind) * i64::from(serving.qty) >= need, serving.grade), share(free, fare.drink_budget), free, wanting)?;
     round.take(round.qty, acts);
     Some(action)
 }
@@ -331,13 +332,16 @@ mod tests {
         actor.me.habits.clear();
         actor.me.stress = 40;
         actor.me.col = 400;
-        assert_eq!(offered(&actor, &content), [], "the cheapest round to be drunk on costs forty-eight");
+        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.beer, 2, 8), "small beer all evening, which will not quite do it, when forty col buy nothing that would");
+        actor.me.col = 200;
+        assert_eq!(offered(&actor, &content), [], "and at twenty, nothing");
         actor.me.conditions.push(holding(table.craving, 5000));
-        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.ale, 2, 4));
+        assert_eq!(offered(&actor, &content)[0].acts, round(&table, table.beer, 2, 8), "in want of it, the cheapest round there is");
+        actor.me.col = 400;
         // What is in the pantry is drunk first when it will do.
         actor.me.conditions.pop();
         actor.me.larder.pantry.push(kept(table.ale, 2, 8));
-        assert_eq!(offered(&actor, &content)[0].acts, vec![eat(table.ale, 2); 4]);
+        assert_eq!(offered(&actor, &content)[0].acts, vec![eat(table.ale, 2); 4], "four ales do it and cost nothing more");
     }
 
     #[test]

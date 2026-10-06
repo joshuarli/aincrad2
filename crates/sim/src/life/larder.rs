@@ -319,33 +319,33 @@ pub(crate) mod fixture {
         pub alcohol:HabitId, pub caffeine:HabitId,
         /// Plain grain fare; the house's fish dish, which is also the dish of home; a rare dish.
         pub bread:ItemKindId, pub chowder:ItemKindId, pub feast:ItemKindId,
-        /// A stimulant, an ale of strength 250, and the house's cider of strength 300.
-        pub coffee:ItemKindId, pub ale:ItemKindId, pub cider:ItemKindId,
+        /// A stimulant, an ale of strength 250, the house's cider of strength 300, and a small beer of 100.
+        pub coffee:ItemKindId, pub ale:ItemKindId, pub cider:ItemKindId, pub beer:ItemKindId,
         /// An ingredient that is a risk raw, and one that is not.
         pub loin:ItemKindId, pub cress:ItemKindId,
         pub tavern:VendorId,
     }
-    pub(crate) const PRICES:[(u16,u16);7]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3)];
+    pub(crate) const PRICES:[(u16,u16);8]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3),(8,3)];
 
     /// What a tavern laid in `at` sells, and two ingredients it does not.
-    pub(crate) struct Served { pub bread:ItemKindId, pub chowder:ItemKindId, pub feast:ItemKindId, pub coffee:ItemKindId, pub ale:ItemKindId, pub cider:ItemKindId, pub loin:ItemKindId, pub cress:ItemKindId, pub tavern:VendorId }
+    pub(crate) struct Served { pub bread:ItemKindId, pub chowder:ItemKindId, pub feast:ItemKindId, pub coffee:ItemKindId, pub ale:ItemKindId, pub cider:ItemKindId, pub loin:ItemKindId, pub cress:ItemKindId, pub beer:ItemKindId, pub tavern:VendorId }
     /// Adds the food and drink and the tavern in `at` that sells them, under whatever
     /// rules for eating the pack has. `risk` is what the loin may bring on eaten raw.
     pub(crate) fn serve(content:&mut Content,at:LocationId,risk:Option<ConditionId>)->Served {
         let first=u16::try_from(content.items.len()).unwrap();
-        for (index,(name,kind,rarity)) in [("Bread",ItemKind::Food,ItemRarity::Common),("Chowder",ItemKind::Food,ItemRarity::Uncommon),("Feast",ItemKind::Food,ItemRarity::Rare),("Coffee",ItemKind::Drink,ItemRarity::Common),("Ale",ItemKind::Drink,ItemRarity::Common),("Cider",ItemKind::Drink,ItemRarity::Common),("Loin",ItemKind::Ingredient,ItemRarity::Common),("Cress",ItemKind::Ingredient,ItemRarity::Common)].into_iter().enumerate() {
+        for (index,(name,kind,rarity)) in [("Bread",ItemKind::Food,ItemRarity::Common),("Chowder",ItemKind::Food,ItemRarity::Uncommon),("Feast",ItemKind::Food,ItemRarity::Rare),("Coffee",ItemKind::Drink,ItemRarity::Common),("Ale",ItemKind::Drink,ItemRarity::Common),("Cider",ItemKind::Drink,ItemRarity::Common),("Loin",ItemKind::Ingredient,ItemRarity::Common),("Cress",ItemKind::Ingredient,ItemRarity::Common),("Small Beer",ItemKind::Drink,ItemRarity::Common)].into_iter().enumerate() {
             content.items.push(ItemKindDef {id:ItemKindId(first+u16::try_from(index).unwrap()),name:name.into(),kind,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
         }
         let item=|index:u16|ItemKindId(first+index);
-        let (bread,chowder,feast,coffee,ale,cider,loin,cress)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7));
+        let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
         content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,describe:String::new()}));
-        content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None,describe:String::new()}));
+        content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None,describe:String::new()}));
         content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk,describe:String::new()}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
         content.vendors.push(VendorDef {id:tavern,name:"Tavern".into(),location:at,smith:false,stock:PRICES.iter().map(|&(index,price)|VendorStockDef {item:item(index),price}).collect()});
         content.towns.push(TownDef {location:at,tavern:"The Table".into(),describe:String::new(),house_dish:chowder,house_drink:cider,bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
-        Served {bread,chowder,feast,coffee,ale,cider,loin,cress,tavern}
+        Served {bread,chowder,feast,coffee,ale,cider,loin,cress,beer,tavern}
     }
 
     pub(crate) fn lay(content:&mut Content)->Table {
@@ -375,7 +375,7 @@ pub(crate) mod fixture {
         };
         let alcohol=habit("alcohol",50,craving,3);
         let caffeine=habit("caffeine",100,withdrawal,3);
-        let Served {bread,chowder,feast,coffee,ale,cider,loin,cress,tavern}=serve(content,LocationId(0),Some(poisoned));
+        let Served {bread,chowder,feast,coffee,ale,cider,loin,cress,beer,tavern}=serve(content,LocationId(0),Some(poisoned));
         content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,
             alert,jittery,caffeine,tipsy,drunk,alcohol,drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:1000,loose_proposals:200,
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
@@ -383,7 +383,7 @@ pub(crate) mod fixture {
             let id=ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
             content.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into()});
         }
-        Table {fed,peckish,hungry,poisoned,fish_savour,grain_savour,alert,jittery,withdrawal,tipsy,drunk,hungover,craving,homesick,alcohol,caffeine,bread,chowder,feast,coffee,ale,cider,loin,cress,tavern}
+        Table {fed,peckish,hungry,poisoned,fish_savour,grain_savour,alert,jittery,withdrawal,tipsy,drunk,hungover,craving,homesick,alcohol,caffeine,bread,chowder,feast,coffee,ale,cider,beer,loin,cress,tavern}
     }
 }
 
