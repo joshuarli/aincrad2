@@ -177,7 +177,7 @@ title text**.
 
 ## 3. Production method
 
-Do not generate 220 unrelated images independently and hope that they match.
+Do not generate 232 unrelated images independently and hope that they match.
 
 ### Pass A — style benchmark
 
@@ -1144,7 +1144,8 @@ Create exactly these keys:
 | `ui/hunt` | seek monsters in a zone; tracks + weapon |
 | `ui/explore` | search a place; compass/torch/search mark |
 | `ui/hang-out` | spend time socially at a tavern; table/cup + people |
-| `ui/upgrade` | improve equipment; hammer + incremental notch |
+| `ui/make` | make a thing from a recipe at a station: any craft; hands + workpiece, no single trade's tool |
+| `ui/temper` | improve a finished weapon; hammer + incremental notch |
 | `ui/repair` | restore damaged gear; hammer/anvil or mend |
 | `ui/write-guide` | create a guide; quill + booklet |
 | `ui/copy-guide` | duplicate a guide; two pages/books |
@@ -1168,7 +1169,18 @@ Create exactly these keys:
 | `ui/announce-raid` | call a raid; horn/banner-like call + group |
 | `ui/treat` | treat wound/injury; bandage/medical wrap, no modern cross required |
 | `ui/rest-to-heal` | bed/rest + bandage |
-| `ui/craft-prosthetic` | forged artificial limb; hand/leg + hammer |
+| `ui/fish` | fish a water for an hour or more; rod + line to a float |
+| `ui/eat` | eat a meal; bowl + spoon or chopsticks |
+| `ui/drink` | drink a cup of something; plain cup, steam or no steam left ambiguous |
+| `ui/share-meal` | eat together from one pot; pot + several bowls |
+| `ui/relax` | spend an hour at a pastime; a seated figure at ease, no specific pastime |
+| `ui/rent` | take a room or a house; key + door |
+| `ui/move-out` | give up a home; door + outward step |
+| `ui/furnish` | put a made thing in a home; chair/lamp entering a room outline |
+| `ui/store` | put into or take from a home's chest; open chest + two-way mark |
+| `ui/name-heir` | name who inherits; sealed note passing to a second figure |
+| `ui/teach` | teach someone a recipe; open book between two figures |
+| `ui/yield` | let habit finish the present fight; weapon lowered to guard + repeat mark |
 | `ui/battle-move` | choose offered battle option; weapon + target/cursor |
 
 ## 7.2 System/navigation glyphs
@@ -1447,7 +1459,7 @@ aincrad2-webgame-graphics-v1/
       ...
 ```
 
-`art/` holds exactly the 220 files of §§6–10 and nothing else: no atlases, no sprite
+`art/` holds exactly the 232 files of §§6–10 and nothing else: no atlases, no sprite
 sheets, no JSON, no second copies at other sizes. Do not rename the top-level
 contract.
 
@@ -1564,12 +1576,12 @@ Run these checks before zipping.
 | §6.7 | location vignettes | 12 |
 | §6.8 | map marks | 6 |
 | §6.9 | person marks | 4 |
-| §7.1 | action glyphs | 31 |
+| §7.1 | action glyphs | 43 |
 | §7.2 | system/navigation glyphs | 23 |
 | §8 | combat status icons | 39 |
 | §9 | world condition icons | 29 |
 | §10 | fallbacks | 17 |
-| | **total** | **220** |
+| | **total** | **232** |
 
 Also:
 
@@ -1755,5 +1767,5 @@ Do not substitute a prose explanation, mood board, external gallery or list of i
 prompts.
 
 The ZIP must be usable without contacting you again and without access to any private
-repository: the 220 files under `art/`, the proof sheets, `README.md` and
+repository: the 232 files under `art/`, the proof sheets, `README.md` and
 `PROVENANCE.md` must all be included.
