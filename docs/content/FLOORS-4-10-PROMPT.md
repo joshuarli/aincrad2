@@ -13,9 +13,9 @@ rejected. Read all of this first.
 **You may be asked for a run of floors, not all seven**: "write floors 4 to 6", then later
 "write floors 7 to 10". Everything here holds for either; write only the floors you are
 asked for, each from its own section of §5 and its own row of §6. A later run agrees with
-an earlier one: its new ids are none of the earlier run's, and its creatures take no pair
-of body and doctrine the earlier run took (§5). You are given the earlier run's reply
-lines for that.
+an earlier one: its new ids are none of the earlier run's, and its lowest floor's creatures
+keep §5's rule of body and doctrine against the earlier run's highest floor. You are given
+the earlier run's reply lines for that.
 
 ## 1. The game, and what you are for
 
@@ -439,34 +439,29 @@ holds the line and goes for whoever hurt it (any creature may; the name is old).
 `vanguard`: stands where the enemy must come. `captain`: as the vanguard, and steadies the
 others when one falls. `support`: stays behind the line and strikes past it.
 
-**Body and doctrine: no pair twice in the castle.** No two ordinary creatures, on any
-floors, have the same body plan and the same doctrine; the game refuses the second. Bosses
-are outside this. Taken by floors 1 to 3:
+**Body and doctrine: never the same pair on one floor or the next.** No two ordinary
+creatures that stand on the same floor, or on floors next to each other, have the same body
+plan and the same doctrine: the same people meet both, and the game refuses the second. The
+same pair may come again two or more floors away, for a creature with techniques of its own:
+no two creatures anywhere in the castle share a body plan, a doctrine and every move. Bosses
+are outside this. Floor 3's creatures, which floor 4's must not repeat, are:
 
-| Body plan | Doctrines taken |
+| Body plan | Doctrines floor 3 has |
 |---|---|
-| `humanoid` | `opportunist` `skilled` `duelist` `honorable` `kobold-guard` `vanguard` `captain` `support` |
-| `quadruped` | `mob` `guard-when-low` `opportunist` `wolf-pack` |
-| `ox` | `bold` `cautious` `guard-when-low` |
-| `insect` | `mob` `bold` `duelist` `support` |
-| `plant` | `mob` `bold` `vanguard` `captain` |
-| `serpent` | `skilled` `honorable` |
+| `humanoid` | `duelist` `honorable` `opportunist` `skilled` |
+| `plant` | `captain` `mob` `vanguard` |
+| `quadruped` | `guard-when-low` `wolf-pack` |
 | `spider` | `bold` `cautious` |
-| `burrower` | `mob` `wolf-pack` |
+| `insect` | `support` |
 | `bat` | `mob` |
-| `tusker` | `mob` |
-| `giant` `bird` `lizard` `turtle` `fish` `ooze` | none |
 
-Every creature you write takes a pair that is not in that table and that no other creature
-of your answer, on any floor, takes. `humanoid` and `giant` are the only plans a
-person-shaped creature can have, they have eighteen pairs left between them, and these
-floors have more armed peoples than that. So each floor's section **reserves** the pairs
-its creatures may use with those two plans, and no creature is `humanoid` or `giant` with
-any other. Only `humanoid` has hands and only those two have arms: a creature whose key
-wants a hand or an arm takes a reserved pair whose plan has it. Whatever of a people that
-leaves over is written as what it is besides a person: the least of the fish-men as a
-`fish`, a golem or a statue as the beast or the block it was carved as, an ape as a
-`quadruped`, a snake-bodied soldier as a `serpent`.
+So a floor's fourteen creatures take fourteen different pairs, none of them a pair of the
+floor below or the floor above (in one run you write both neighbours; across runs you are
+given the earlier run's). Give a creature the body it has: only `humanoid` has hands, and
+only `humanoid` and `giant` have arms, so a creature whose key wants a hand or an arm has
+one of those plans. Where one people fills a floor (the fish-men, the dark elves, the
+samurai), tell its kinds apart by doctrine, and let the least or the strangest of them be
+what it also is: a fish-man fry as a `fish`, a statue as the block it was carved from.
 
 ### Floor 4, The Waterways: canals, lakes and reed marsh. Levels 17 to 23
 
@@ -513,8 +508,6 @@ no level.
 - **Bulk materials**: common `reed-crab-shell`, `iron-shell-plate`, `marsh-serpent-scale`;
   uncommon `lake-serpent-fang`, `fishman-cord`, `marsh-oil`. Each must be left by at least
   one creature.
-- **Reserved for person-shaped bodies**: `humanoid` with `cautious`, `humanoid` with
-  `guard-when-low`, `giant` with `captain`.
 - **Armor an armed creature may wear**: `reed-cap` (head), `shell-lamellar` (torso),
   `canal-mail-sleeves` (arms), `boatmans-leggings` (legs), `floodgate-buckler` (shield).
 - **Shops**, all in `rovia`: `rovia-smith` sells `rovia-rapier` (rapier), `reed-sabre`
@@ -580,8 +573,6 @@ Chests of the labyrinth, with how hard each is to find: `lower-catacomb-tool-che
 - **Bulk materials**: common `grave-bone`, `old-bronze-clasp`, `gargoyle-stone`; uncommon
   `guardian-core`, `ash-scorpion-stinger`, `reaver-buckle`. Each must be left by at least
   one creature.
-- **Reserved for person-shaped bodies**: `humanoid` with `mob`, `giant` with `vanguard`,
-  `giant` with `guard-when-low`, `giant` with `bold`.
 - **Armor an armed creature may wear**: `dust-veil` (head), `grave-mail` (torso),
   `stoneguard-vambraces` (arms), `reaver-greaves` (legs), `ossuary-shield` (shield).
 - **Shops**, all in `karluin`: `karluin-smith` sells `karluin-pick` (war-pick), `grave-mace`
@@ -648,7 +639,6 @@ Chests of the labyrinth, with how hard each is to find: `mason-vault-socket-ches
 - **Bulk materials**: common `quarry-scale`, `redscale-plate`, `cliff-vulture-quill`;
   uncommon `golem-chiselstone`, `warden-joint-pin`, `scree-chitin`. Each must be left by at
   least one creature.
-- **Reserved for person-shaped bodies**: `giant` with `kobold-guard`.
 - **Armor an armed creature may wear**: `quarry-helm` (head), `redscale-vest` (torso),
   `mason-bracers` (arms), `cliffwalker-greaves` (legs), `block-ward-shield` (shield).
 - **Shops**, all in `stachion`: `stachion-smith` sells `stachion-war-pick` (war-pick),
@@ -715,7 +705,6 @@ no level.
 - **Bulk materials**: common `lizardman-scale`, `shieldbearer-rivet`, `palm-ape-sinew`;
   uncommon `crocodile-tooth`, `tide-shell`, `red-dune-hide`. Each must be left by at least
   one creature.
-- **Reserved for person-shaped bodies**: `giant` with `skilled`, `giant` with `opportunist`.
 - **Armor an armed creature may wear**: `riverguard-helm` (head), `lizard-scale-coat`
   (torso), `tide-bracers` (arms), `dune-greaves` (legs), `sunscale-shield` (shield).
 - **Shops**, all in `rixio`: `rixio-smith` sells `rixio-sabre` (curved-sword), `river-pike`
@@ -782,7 +771,6 @@ Chests of the labyrinth, with how hard each is to find: `hollow-trunk-iron-box` 
 - **Bulk materials**: common `ape-sinew`, `ironarm-knuckle`, `resin-shell`; uncommon
   `mantis-blade`, `tree-serpent-scale`, `canopy-feather`. Each must be left by at least one
   creature.
-- **Reserved for person-shaped bodies**: `giant` with `mob`.
 - **Armor an armed creature may wear**: `canopy-cap` (head), `resin-shell-vest` (torso),
   `ironarm-bracers` (arms), `bridgewalker-greaves` (legs), `barkcloak` (cloak).
 - **Shops**, all in `frieven`: `frieven-smith` sells `frieven-fleuret` (rapier),
@@ -849,8 +837,6 @@ no level.
 - **Bulk materials**: common `black-hound-hide`, `iron-jaw-fang`, `wyvern-membrane`;
   uncommon `ash-wing-talon`, `dark-elf-rivet`, `basalt-horn`. Each must be left by at least
   one creature.
-- **Reserved for person-shaped bodies**: `giant` with `duelist`, `giant` with `honorable`,
-  `giant` with `support`.
 - **Armor an armed creature may wear**: `black-iron-coif` (head), `dark-elf-cuirass`
   (torso), `ridge-vambraces` (arms), `houndskin-greaves` (legs), `queens-road-cloak`
   (cloak).
@@ -918,8 +904,6 @@ on no level.
 - **Bulk materials**: common `green-scale-plate`, `white-coil-fang`, `castle-rivet`;
   uncommon `samurai-mask-shard`, `bamboo-viper-venom`, `razorback-tusk`. Each must be left
   by at least one creature.
-- **Reserved for person-shaped bodies**: `humanoid` with `bold`, `humanoid` with
-  `wolf-pack`, `giant` with `cautious`, `giant` with `wolf-pack`.
 - **Armor an armed creature may wear**: `sazanka-headguard` (head), `serpent-scale-do`
   (torso), `castle-kote` (arms), `hill-traveler-greaves` (legs), `white-coil-cloak` (cloak).
 - **Shops**, all in `sazanka`: `sazanka-smith` sells `sazanka-rapier` (rapier),
@@ -1035,9 +1019,9 @@ floors 4 to 6 and 410 for floors 7 to 10.
 - Every number is within §4 for its own floor, and every word from a closed list is
   spelled as §5 spells it. An elite has 72 hit points a level and no wandering group is of
   more than four.
-- No two creatures of your answer share a body plan and a doctrine, none takes a pair
-  floors 1 to 3 or an earlier run took, and none is `humanoid` or `giant` outside the
-  pairs its floor reserves.
+- No two creatures of one floor, or of two floors next to each other (floor 3 and an
+  earlier run's highest floor included), share a body plan and a doctrine; and no two
+  creatures of your answer share a body plan, a doctrine and the same list of moves.
 - Every creature is met: it is in the `encounters` of a zone or a level, or it is a boss, or
   it is a boss's `adds`. Its `zones` say the same. No boss is in any `encounters`.
 - Every `breakable.part` is a part of the creature's body plan, and every `disables` and

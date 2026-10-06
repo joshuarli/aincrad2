@@ -1273,10 +1273,16 @@ mod tests {
         assert_eq!(scenarios.battle, layered.fingerprint());
     }
 
-    /// A floor that is built is one somebody has finished: no two monsters of the built
-    /// floors are the same body fighting the same way with different numbers, and no two
-    /// pieces of armor a person can own on the first floor cover the same places at the
-    /// same depth.
+    /// A floor that is built is one somebody has finished: no two monsters are the same
+    /// body fighting the same way with different numbers, and no two pieces of armor a
+    /// person can own on the first floor cover the same places at the same depth.
+    ///
+    /// Two monsters are one thing twice when they share a body plan and a doctrine and
+    /// either stand on the same floor or on floors next to each other, where the same
+    /// people meet both, or fight with the same techniques and natural weapons wherever
+    /// they stand. A castle of many floors has more creatures than it has pairs of body
+    /// and doctrine, and a frame and a temper met again five floors up with other moves is
+    /// another creature.
     ///
     /// Armor is asked this of the first floor alone, whose pieces are written by hand. A
     /// floor that comes from cards has a shop's cap and a made cap of the same leather
@@ -1289,14 +1295,25 @@ mod tests {
         let world = crate::compile(&root().join("content")).unwrap();
         let first = world.floors.iter().find(|floor| floor.number == 1).expect("the first floor is built");
         let of_first: Vec<&str> = first.items.iter().map(|item| world.items[item.index()].name.as_str()).collect();
-        let mut monsters = BTreeMap::new();
+        let floor_of = |name: &str| world.floors.iter().find(|floor| floor.monsters.iter().any(|id| world.monsters[id.index()].name == name)).map(|floor| floor.number);
+        let mut monsters: BTreeMap<_, Vec<(String, Option<u8>, (Vec<_>, Vec<_>))>> = BTreeMap::new();
+        let mut counted = 0;
         for species in &pack.species {
-            let Some(world) = &species.mirrors else { continue };
-            if let Some(other) = monsters.insert((species.body, species.doctrine), world.clone()) {
-                panic!("{world} and {other} share a body plan and a doctrine: give one of them its own");
+            let Some(name) = &species.mirrors else { continue };
+            counted += 1;
+            let (mut moves, mut weapons) = (species.abilities.clone(), species.equipment.clone());
+            moves.sort();
+            weapons.sort();
+            let (floor, fights_with) = (floor_of(name), (moves, weapons));
+            let alike = monsters.entry((species.body, species.doctrine)).or_default();
+            for (other, stands, with) in alike.iter() {
+                let near = match (floor, *stands) { (Some(a), Some(b)) => a.abs_diff(b) <= 1, _ => true };
+                assert!(!near, "{name} and {other} share a body plan and a doctrine on one floor or on floors next to each other: give one of them its own");
+                assert!(*with != fights_with, "{name} and {other} share a body plan, a doctrine and every technique: they are one creature twice");
             }
+            alike.push((name.clone(), floor, fights_with));
         }
-        assert_eq!(monsters.len(), world.monsters.len(), "every monster of the built floors is here");
+        assert_eq!(counted, world.monsters.len(), "every monster of the built floors is here");
         let mut armors = BTreeMap::new();
         for equipment in &pack.equipment {
             let (Some(world), EquipKind::Armor(armor)) = (&equipment.mirrors, &equipment.kind) else { continue };
