@@ -1,0 +1,188 @@
+pack "world"
+
+// Imported from content cards.
+// The fish of floor 6 and the waters they are caught in.
+
+item "Quarry Pool Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 10
+    sell-price 10
+}
+
+fish "Quarry Pool Minnow" {
+    describe "The tiny fish shelters in the shadow cast by a single submerged chiselstone."
+}
+
+item "Seep Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 10
+    sell-price 10
+}
+
+fish "Seep Loach" {
+    describe "A flat-bellied loach follows the damp gravel where the ravine seep broadens into a pool."
+}
+
+item "Ochre Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 73
+    sell-price 73
+}
+
+fish "Ochre Carp" {
+    describe "Yellow-brown scales take the colour of the quarry dust washed into its pool."
+}
+
+item "Splitfin Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 84
+    sell-price 84
+}
+
+fish "Splitfin Bream" {
+    describe "The rear fin has a natural notch that makes this bream easy to distinguish in a mixed catch."
+}
+
+item "Shadow Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 63
+    sell-price 63
+}
+
+fish "Shadow Dace" {
+    describe "The dace keeps just inside the moving shade line along the ravine pool."
+}
+
+item "Pebble Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 84
+    sell-price 84
+}
+
+fish "Pebble Chub" {
+    describe "A thick-lipped chub turns small pale stones while feeding near the seep mouth."
+}
+
+item "Cold Step Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 262
+    sell-price 262
+}
+
+fish "Cold Step Trout" {
+    describe "Trout gather below the flooded quarry steps where cold water wells up through the deepest joint."
+}
+
+item "Ravine Barbel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 273
+    sell-price 273
+}
+
+fish "Ravine Barbel" {
+    describe "Long barbels probe between slabs that fell from opposite canyon walls."
+}
+
+item "Cleft Char" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 336
+    sell-price 336
+}
+
+fish "Cleft Char" {
+    describe "A dark red belly is hidden until the char rolls beneath the cleft's narrow opening."
+}
+
+item "Slatejaw Catfish" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 1311
+    sell-price 1311
+}
+
+fish "Slatejaw Catfish" {
+    describe "Its lower jaw is nearly flat, well suited to feeding against the quarry's dressed stone."
+}
+
+item "Long Quarry Eel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 1468
+    sell-price 1468
+}
+
+fish "Long Quarry Eel" {
+    describe "Old abrasions stripe the eel where it has squeezed between close-set stone blocks."
+}
+
+item "Quarry Sleeper" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 9018
+    sell-price 9018
+}
+
+fish "Quarry Sleeper" {
+    named #true
+    strength 795
+    lore "The quarry hands swear they have laid a measuring line over it before realising their bottom mark was breathing."
+    describe "A broad catfish lies so still that dust settles along the top of its head."
+}
+
+item "Pale Mouth" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 9647
+    sell-price 9647
+}
+
+fish "Pale Mouth" {
+    named #true
+    strength 810
+    lore "A bait that vanishes without moving the float is called a greeting from Pale Mouth, though most are merely stolen by char."
+    describe "Only the open white mouth can be seen when this long eel rises beneath the cleft ledge."
+}
+
+water "Flooded Quarry Steps" {
+    location "Sun Quarry"
+    describe "An abandoned cut has filled to the fourth stone step, leaving the lower stairs visible only in the clearest weather."
+    stock-per-day 135
+    named-fish "Quarry Sleeper"
+    catch "Quarry Pool Minnow" weight=280 min-proficiency=0
+    catch "Ochre Carp" weight=300 min-proficiency=170
+    catch "Splitfin Bream" weight=230 min-proficiency=190
+    catch "Cold Step Trout" weight=150 min-proficiency=340 from-hour=4 to-hour=8
+    catch "Slatejaw Catfish" weight=39 min-proficiency=590 bait="Lizard Fat Bait"
+    catch "Quarry Sleeper" weight=1 min-proficiency=900 from-hour=12 to-hour=14 weather="heat" bait="Chickpea Bait Paste"
+}
+
+water "Split Ravine Seep" {
+    location "Split Ravine"
+    describe "Cold seep water gathers behind two fallen slabs before escaping under the road."
+    stock-per-day 50
+    catch "Seep Loach" weight=300 min-proficiency=0
+    catch "Shadow Dace" weight=350 min-proficiency=220
+    catch "Pebble Chub" weight=220 min-proficiency=240
+    catch "Ravine Barbel" weight=130 min-proficiency=400 from-hour=17 to-hour=21 bait="Lizard Fat Bait"
+}
+
+water "Gale Cleft Underpool" {
+    location "Gale Cleft"
+    hidden #true
+    describe "A draught through a low crack reveals water beneath the cleft floor, reached by lying flat to cast."
+    stock-per-day 75
+    named-fish "Pale Mouth"
+    catch "Cold Step Trout" weight=400 min-proficiency=340
+    catch "Cleft Char" weight=420 min-proficiency=470 weather="wind"
+    catch "Long Quarry Eel" weight=178 min-proficiency=760 from-hour=19 to-hour=23 bait="Lizard Fat Bait"
+    catch "Pale Mouth" weight=2 min-proficiency=950 from-hour=3 to-hour=5 weather="clear" bait="Chickpea Bait Paste"
+}

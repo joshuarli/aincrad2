@@ -26,16 +26,21 @@ Commands:
   pack-prompt --world <WORLD> --battle <BATTLE> --template <TEMPLATE> --examples <EXAMPLES>
       Print the prompt that asks for a content-card pack, from its template and what exists now.
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
-  import-cards <DIR> --into <INTO> [--dry-run]
-      Write a checked directory of content-card parts into a content tree as its own source files.
+  import-cards <DIR>... --into <INTO> [--dry-run]
+      Write a checked pack of content-card parts into a content tree as its own source files.
       An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes every
       kind the world pack has a table for, and its cast is checked and left to the files kept by hand.
-      What is written is tried on a copy first, and the tree is touched only if the copy builds.
+      A pack that lies in several directories is given as all of them, and they are read as one pack:
+      an import writes the whole of its kind of pack, so what is left out is removed from the tree.
+      What is written is tried on a copy first, and the tree is touched only if the copy builds, both
+      as the tree builds and with every floor the tree holds built.
       --into is the content tree to read what exists from and to write into; --dry-run says what
       would be written and changes nothing.
-  check-cards <DIR> --world <WORLD> --battle <BATTLE>
-      Check a directory of content-card parts (`*.json`) against themselves and against what the packs already define.
-      The cards say which kind of pack the directory is: an arsenal pack or a life pack, never both.
+  check-cards <DIR>... --world <WORLD> --battle <BATTLE>
+      Check a pack of content-card parts (`*.json`) against themselves and against what the packs already define.
+      The cards say which kind of pack it is: an arsenal pack or a life pack, never both. Several
+      directories are read as one pack. A life pack is checked against the trees with every floor it
+      describes built, whether or not a tree's manifest lists that floor.
 
 Options:
   -h, --help  Print this help (also accepted after a command)
@@ -48,8 +53,8 @@ enum Cmd {
     Inventory { world: PathBuf, battle: PathBuf },
     CardsSchema,
     PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf },
-    ImportCards { dir: PathBuf, into: PathBuf, dry_run: bool },
-    CheckCards { dir: PathBuf, world: PathBuf, battle: PathBuf },
+    ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool },
+    CheckCards { dirs: Vec<PathBuf>, world: PathBuf, battle: PathBuf },
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -68,6 +73,12 @@ fn positionals<const N: usize>(values: Vec<OsString>, names: [&str; N]) -> Parse
     if values.len() > N { return Err(format!("unexpected argument '{}'", values[N].to_string_lossy()).into()); }
     let values = <[OsString; N]>::try_from(values).map_err(|values| format!("missing argument <{}>", names[values.len()]))?;
     Ok(values.map(PathBuf::from))
+}
+
+/// The directories a pack lies in: one at least.
+fn directories(values: Vec<OsString>) -> ParseResult<Vec<PathBuf>> {
+    if values.is_empty() { return Err("missing argument <DIR>".into()); }
+    Ok(values.into_iter().map(PathBuf::from).collect())
 }
 
 fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
@@ -100,8 +111,8 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "inventory" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::Inventory { world, battle } }
         "cards-schema" => { positionals(values, [])?; Cmd::CardsSchema }
         "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")? } }
-        "import-cards" => { let [dir] = positionals(values, ["DIR"])?; Cmd::ImportCards { dir, into: required(into, "--into")?, dry_run } }
-        "check-cards" => { let [dir] = positionals(values, ["DIR"])?; Cmd::CheckCards { dir, world: required(world, "--world")?, battle: required(battle, "--battle")? } }
+        "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run },
+        "check-cards" => Cmd::CheckCards { dirs: directories(values)?, world: required(world, "--world")?, battle: required(battle, "--battle")? },
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -149,8 +160,8 @@ fn run(cmd: Cmd) -> Result<()> {
             }
             Ok(())
         }
-        Cmd::ImportCards { dir, into, dry_run } => {
-            let (imported, kept) = match pack::read(&dir)? {
+        Cmd::ImportCards { dirs, into, dry_run } => {
+            let (imported, kept) = match pack::read(&dirs)? {
                 pack::Pack::Arsenal(parts) => {
                     // The cards are read against the tree without what an earlier arsenal import
                     // wrote into it: that is the pack's own, to be written again.
@@ -169,16 +180,23 @@ fn run(cmd: Cmd) -> Result<()> {
             }
             Ok(())
         }
-        Cmd::CheckCards { dir, world, battle } => {
-            let inventory = cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
+        Cmd::CheckCards { dirs, world, battle } => {
+            let pack = pack::read(&dirs)?;
+            // A life pack names the zones, creatures and shops of every floor it describes,
+            // so it is read against the trees with those floors built.
+            let floors = match &pack { pack::Pack::Arsenal(_) => std::collections::BTreeSet::new(), pack::Pack::Life(parts) => import_life::floors(parts) };
+            let read_world = import::Reading::of(&world, &floors)?;
+            let read_battle = if battle == world { None } else { Some(import::Reading::of(&battle, &floors)?) };
+            let (world, battle) = (read_world.path(), read_battle.as_ref().map_or(read_world.path(), import::Reading::path));
+            let inventory = cards::Inventory::of(&a2_cardinal::compile(world)?, &a2_cardinal::battle::compile_battle(battle)?);
             // A pack is checked against what the packs hold apart from what an import of its own
             // kind wrote into them: a card is not a second definition of what it became.
             let authored = |owns: fn(&str) -> bool| -> Result<cards::Inventory> {
-                let mut own = import::brought(&world, owns)?;
-                if battle != world { own.extend(import::brought(&battle, owns)?); }
+                let mut own = import::brought(world, owns)?;
+                if battle != world { own.extend(import::brought(battle, owns)?); }
                 Ok(inventory.clone().without(&own))
             };
-            let (parts, cards, problems, allowed) = match pack::read(&dir)? {
+            let (parts, cards, problems, allowed) = match pack {
                 pack::Pack::Arsenal(parts) => (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), cards::check(&parts, &authored(import::owns)?), Vec::new()),
                 pack::Pack::Life(parts) => { let checked = life_check::check(&parts, &authored(import_life::owns)?); (parts.len(), parts.iter().map(|part| part.cards.len()).sum::<usize>(), checked.problems, checked.allowed) }
             };
@@ -216,5 +234,15 @@ mod tests {
         assert!(error(&["build"]).contains("unknown command"));
         assert!(matches!(parsed(&["cards-schema", "--help"]), Ok(Parsed::Help)));
         assert!(matches!(command(&["inventory", "world", "battle"]), Cmd::Inventory { .. }));
+    }
+
+    #[test]
+    fn a_pack_is_given_as_every_directory_it_lies_in() {
+        let Cmd::CheckCards { dirs, .. } = command(&["check-cards", "first", "second", "--world", "w", "--battle", "b"]) else { panic!("not check-cards") };
+        assert_eq!(dirs, [PathBuf::from("first"), PathBuf::from("second")]);
+        let Cmd::ImportCards { dirs, .. } = command(&["import-cards", "first", "--into", "content", "second"]) else { panic!("not import-cards") };
+        assert_eq!(dirs, [PathBuf::from("first"), PathBuf::from("second")]);
+        assert!(error(&["check-cards", "--world", "w", "--battle", "b"]).contains("<DIR>"));
+        assert!(error(&["import-cards", "--into", "content"]).contains("<DIR>"));
     }
 }

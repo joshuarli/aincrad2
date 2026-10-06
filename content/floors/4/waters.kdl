@@ -1,0 +1,188 @@
+pack "world"
+
+// Imported from content cards.
+// The fish of floor 4 and the waters they are caught in.
+
+item "Canal Sprat" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 4
+    sell-price 4
+}
+
+fish "Canal Sprat" {
+    describe "Small translucent fish collect against the lake's outflow where the surface hardly seems to move."
+}
+
+item "Reed Goby" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 4
+    sell-price 4
+}
+
+fish "Reed Goby" {
+    describe "A speckled goby perches on the cut ends of drowned reeds along the canal shelf."
+}
+
+item "Lake Mullet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 25
+    sell-price 25
+}
+
+fish "Lake Mullet" {
+    describe "Broad silver mullet graze the silt film on stones just below the bright water."
+}
+
+item "Caldera Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 29
+    sell-price 29
+}
+
+fish "Caldera Roach" {
+    describe "A brass tint spreads across the sides of roach from the warm northern lake margin."
+}
+
+item "Canal Eel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 33
+    sell-price 33
+}
+
+fish "Canal Eel" {
+    describe "The eel noses along the mortar joints beneath Rovia's busiest boat steps."
+}
+
+item "Reed Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 29
+    sell-price 29
+}
+
+fish "Reed Bream" {
+    describe "This bream turns sideways to pass through gaps between the reed roots."
+}
+
+item "Blue Gill Bass" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 94
+    sell-price 94
+}
+
+fish "Blue Gill Bass" {
+    describe "A blue crescent behind each gill cover shows briefly before the fish slips under a floating leaf mat."
+}
+
+item "Gold Barbel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 98
+    sell-price 98
+}
+
+fish "Gold Barbel" {
+    describe "The canal barbel's four feelers are bright yellow even in water stained by boat traffic."
+}
+
+item "Chapel Tench" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 115
+    sell-price 115
+}
+
+fish "Chapel Tench" {
+    describe "A pale belly and dark green back divide sharply along the fish's broad flank."
+}
+
+item "Deep Lake Pike" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 451
+    sell-price 451
+}
+
+fish "Deep Lake Pike" {
+    describe "A long pike waits below the layer where the lake's bright colour changes to blue-black."
+}
+
+item "Pear Orchard Eel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 512
+    sell-price 512
+}
+
+fish "Pear Orchard Eel" {
+    describe "The eel's thick tail is scarred by the forked roots beneath the flooded orchard."
+}
+
+item "Caldera Grandfather" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 3195
+    sell-price 3195
+}
+
+fish "Caldera Grandfather" {
+    named #true
+    strength 717
+    lore "Boatmen say the oldest stone mooring was built where this fish first broke a line."
+    describe "A huge bream rises almost vertically, showing a blunt head before the rest of its broad body."
+}
+
+item "Chapel Bride" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 3523
+    sell-price 3523
+}
+
+fish "Chapel Bride" {
+    named #true
+    strength 732
+    lore "Those who see a pale shape beside the submerged doorway disagree whether it entered the chapel or came out."
+    describe "A white tench with a pink-edged scale line circles the drowned chapel step without touching it."
+}
+
+water "Caldera Mooring Water" {
+    location "Caldera Lake"
+    describe "A stone mooring reaches beyond the shallow shelf, giving a line access to the lake's sudden blue drop."
+    stock-per-day 180
+    named-fish "Caldera Grandfather"
+    catch "Canal Sprat" weight=280 min-proficiency=0
+    catch "Lake Mullet" weight=300 min-proficiency=110
+    catch "Caldera Roach" weight=230 min-proficiency=130
+    catch "Blue Gill Bass" weight=150 min-proficiency=280
+    catch "Deep Lake Pike" weight=39 min-proficiency=530 from-hour=18 to-hour=22 bait="Crab Offcut Bait"
+    catch "Caldera Grandfather" weight=1 min-proficiency=840 from-hour=5 to-hour=7 weather="clear" bait="Rice Paste Bait"
+}
+
+water "Canal Reed Bend" {
+    location "Canal Reach"
+    describe "The bend below a low footbridge catches leaf litter, small fish and the wake of every passing gondola."
+    stock-per-day 100
+    catch "Reed Goby" weight=300 min-proficiency=0
+    catch "Canal Eel" weight=350 min-proficiency=160
+    catch "Reed Bream" weight=220 min-proficiency=180
+    catch "Gold Barbel" weight=130 min-proficiency=340 from-hour=7 to-hour=11 bait="Crab Offcut Bait"
+}
+
+water "Chapel Step Pool" {
+    location "Sunken Chapel"
+    hidden #true
+    describe "A submerged stair leads into a sheltered pool concealed by the chapel's fallen outer wall."
+    stock-per-day 95
+    named-fish "Chapel Bride"
+    catch "Blue Gill Bass" weight=400 min-proficiency=280
+    catch "Chapel Tench" weight=420 min-proficiency=410 weather="overcast"
+    catch "Pear Orchard Eel" weight=178 min-proficiency=700 from-hour=20 to-hour=23 bait="Crab Offcut Bait"
+    catch "Chapel Bride" weight=2 min-proficiency=920 from-hour=4 to-hour=6 weather="fog" bait="Rice Paste Bait"
+}

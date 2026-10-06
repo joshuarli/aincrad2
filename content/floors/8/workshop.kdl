@@ -1,0 +1,746 @@
+// Imported from content cards.
+// What is made on floor 8: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Ape Sinew" {
+        stock "fibre"
+        worth 22
+    }
+
+    material "Ironarm Knuckle" {
+        stock "bone"
+        worth 28
+    }
+
+    material "Resin Shell" {
+        stock "wood"
+        worth 25
+    }
+
+    material "Mantis Blade" {
+        stock "bone"
+        worth 58
+    }
+
+    material "Tree Serpent Scale" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Canopy Feather" {
+        stock "fibre"
+        worth 54
+    }
+
+    key "Orun Crown Tooth" {
+        describe "The long tooth mounted on Orun's left arm brace comes free once that arm is broken, root and all."
+        from how="boss-part" id="Orun The Canopy King"
+        harvest part="left-arm" state="broken"
+        chance 1000
+    }
+
+    key "Matron Silk Bundle" {
+        describe "The matron's close-laid silk can be drawn as one bundle only while her spinning parts remain whole and able to cast more web."
+        from how="drop" id="Silk Matron"
+        harvest part="spinnerets" state="intact"
+        chance 200
+    }
+
+    item "Ironarm Joint Crown" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ironarm Joint Crown" {
+        describe "A broad hard joint crown stays with the severed striking arm; taking it requires closing with the ape's stronger side."
+        from how="drop" id="Ironarm Ape"
+        harvest part="right-arm" state="severed"
+        chance 80
+    }
+
+    item "Tree Serpent Tail Sheath" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tree Serpent Tail Sheath" {
+        describe "A long sleeve of joined scales can be stripped from the cut tail, but not from a tail crushed against a branch."
+        from how="drop" id="Green Tree Serpent"
+        harvest part="tail" state="severed"
+        chance 130
+    }
+
+    item "Bowlback Cheek Shield" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bowlback Cheek Shield" {
+        describe "The great nut-eating fish has a rounded cheek shield whose inner curve fits a palm without cutting."
+        from how="fish" id="Floodroot Nut Reach"
+        chance 1000
+    }
+
+    item "Fallen Bough Fin Strut" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fallen Bough Fin Strut" {
+        describe "A long, flat strut supports the hidden fish's heavy rear fin and flexes most strongly near its broad root."
+        from how="fish" id="Hollow Trunk Backwater"
+        chance 1000
+    }
+
+    item "High Nest Dry Silk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "High Nest Dry Silk" {
+        describe "A folded silk sheet survives in a covered nest chest well above the damp that spoils ordinary stored cloth."
+        from how="chest" id="high-nest-silk-chest"
+        chance 1000
+    }
+
+    item "Trunk Keeper's Bronze Loop" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Trunk Keeper's Bronze Loop" {
+        describe "An old bronze loop from the hollow-trunk store has a wide bearing surface polished by a rope that is no longer there."
+        from how="chest" id="trunk-keeper-s-store"
+        chance 1000
+    }
+
+    item "Sluve Bridge Wedge" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sluve Bridge Wedge" {
+        describe "A bridge carpenter gives this resin-hardened wedge after a repair, its matched faces still bearing the marks of his fitting knife."
+        from how="quest" id="the-wedge-after-supper"
+        chance 1000
+    }
+
+    item "Ironarm Crown Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 94
+        per-plus 4
+        max-plus 22
+        durability 186
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ironarm-crown-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ironarm Crown Mace" qty=1
+        difficulty 740
+        minutes 270
+        fuel "metal" 389
+        fuel "bone" 91
+        part "haft" 1
+        part "grip" 1
+        key "Ironarm Joint Crown" 1
+        in-book "Iron in a Narrow Crown"
+    }
+
+    item "Tail Sheath Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 94
+        per-plus 4
+        max-plus 22
+        durability 186
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tail-sheath-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tail Sheath Spear" qty=1
+        difficulty 740
+        minutes 270
+        fuel "metal" 389
+        fuel "bone" 91
+        part "haft" 1
+        part "grip" 1
+        key "Tree Serpent Tail Sheath" 1
+        in-book "Iron in a Narrow Crown"
+    }
+
+    item "High Nest Silk Cap" {
+        rarity "rare"
+        kind "armor"
+        defense 18
+        durability 160
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-high-nest-silk-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "High Nest Silk Cap" qty=1
+        difficulty 740
+        minutes 270
+        fuel "hide" 600
+        fuel "fibre" 150
+        part "fittings" 1
+        key "High Nest Dry Silk" 1
+        in-book "Cloth Kept High"
+    }
+
+    item "Trunk Loop Vest" {
+        rarity "rare"
+        kind "armor"
+        defense 18
+        durability 160
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-trunk-loop-vest" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Trunk Loop Vest" qty=1
+        difficulty 740
+        minutes 270
+        fuel "hide" 600
+        fuel "fibre" 150
+        part "fittings" 1
+        key "Trunk Keeper's Bronze Loop" 1
+        in-book "Cloth Kept High"
+    }
+
+    item "Bridge Wedge Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 94
+        per-plus 4
+        max-plus 22
+        durability 186
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bridge-wedge-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Bridge Wedge Staff" qty=1
+        difficulty 740
+        minutes 270
+        fuel "wood" 412
+        fuel "fibre" 68
+        part "fittings" 1
+        key "Sluve Bridge Wedge" 1
+        in-book "Wedges and Long Fins"
+    }
+
+    item "Matron Bound Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 94
+        per-plus 4
+        max-plus 22
+        durability 186
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-matron-bound-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Matron Bound Halberd" qty=1
+        difficulty 740
+        minutes 270
+        fuel "metal" 389
+        fuel "bone" 91
+        part "haft" 1
+        part "grip" 1
+        key "Matron Silk Bundle" 1
+        in-book "Iron in a Narrow Crown"
+    }
+
+    item "Bowlback Crown Axe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 102
+        per-plus 4
+        max-plus 24
+        durability 236
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bowlback-crown-axe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Bowlback Crown Axe" qty=1
+        difficulty 900
+        minutes 480
+        fuel "metal" 549
+        fuel "bone" 91
+        part "haft" 1
+        part "grip" 1
+        key "Orun Crown Tooth" 1
+        key "Bowlback Cheek Shield" 1
+        in-book "The Canopy King's Arm Brace"
+    }
+
+    item "High Nest Silk Greatsword" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 102
+        per-plus 4
+        max-plus 24
+        durability 236
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-high-nest-silk-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "High Nest Silk Greatsword" qty=1
+        difficulty 900
+        minutes 480
+        fuel "metal" 549
+        fuel "bone" 91
+        part "haft" 1
+        part "grip" 1
+        key "Matron Silk Bundle" 1
+        key "Fallen Bough Fin Strut" 1
+        in-book "The Canopy King's Arm Brace"
+    }
+
+    item "Floodroot Short Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Floodroot Short Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "A short rod clears the roots behind a crouching angler, though its plain backbone cannot stop either great fish."
+    }
+
+    recipe "make-floodroot-short-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Floodroot Short Rod" qty=1
+        difficulty 540
+        minutes 160
+        fuel "wood" 260
+        fuel "fibre" 60
+        part "fittings" 1
+        in-book "Wedges and Long Fins"
+    }
+
+    item "Fallen Bough Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Fallen Bough Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Bowlback"
+        opens "The Fallen Bough"
+        describe "A dry silk sheet from High Nest wraps the joint in alternating directions, taking the sideways pull when a large fish turns between flooded roots."
+    }
+
+    recipe "make-fallen-bough-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Fallen Bough Rod" qty=1
+        difficulty 740
+        minutes 270
+        fuel "wood" 420
+        fuel "fibre" 60
+        part "fittings" 1
+        key "High Nest Dry Silk" 1
+        in-book "Wedges and Long Fins"
+    }
+
+    item "Frieven Hanging Shelf" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Frieven Hanging Shelf" {
+        kind "shelf"
+        comfort 1
+        describe "Four short hangers keep the shelf level when the living wall behind it is not."
+    }
+
+    recipe "make-frieven-hanging-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Frieven Hanging Shelf" qty=1
+        difficulty 540
+        minutes 160
+        fuel "wood" 350
+        fuel "fibre" 50
+        part "fittings" 1
+        in-book "Wedges and Long Fins"
+    }
+
+    item "Sluve Dry Silk Bedding" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Sluve Dry Silk Bedding" {
+        kind "bedding"
+        comfort 2
+        describe "A silk inner cover dries quickly enough to be folded before the next warm shower reaches the bridges."
+    }
+
+    recipe "make-sluve-dry-silk-bedding" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Sluve Dry Silk Bedding" qty=1
+        difficulty 540
+        minutes 160
+        fuel "fibre" 300
+        fuel "hide" 100
+        part "fittings" 1
+        in-book "Cloth Kept High"
+    }
+
+    item "Canopy Lash Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Canopy Lash Table" {
+        kind "table"
+        comfort 1
+        describe "Replaceable lashings hold the table firmly while allowing its feet to sit on slightly moving bridge-house boards."
+    }
+
+    recipe "make-canopy-lash-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Canopy Lash Table" qty=1
+        difficulty 540
+        minutes 160
+        fuel "wood" 350
+        fuel "fibre" 50
+        part "fittings" 1
+        in-book "Wedges and Long Fins"
+    }
+
+    recipe "make-frieven-fleuret" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Frieven Fleuret" qty=1
+        difficulty 360
+        minutes 110
+        fuel "metal" 275
+        fuel "bone" 45
+        part "grip" 1
+        in-book "The Bridge House Bench"
+    }
+
+    recipe "make-branch-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Branch Sabre" qty=1
+        difficulty 360
+        minutes 110
+        fuel "metal" 275
+        fuel "bone" 45
+        part "grip" 1
+        in-book "The Bridge House Bench"
+    }
+
+    recipe "make-resin-mace" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Resin Mace" qty=1
+        difficulty 360
+        minutes 110
+        fuel "metal" 275
+        fuel "bone" 45
+        part "haft" 1
+        part "grip" 1
+        in-book "The Bridge House Bench"
+    }
+
+    recipe "make-mantis-pick" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Mantis Pick" qty=1
+        difficulty 360
+        minutes 110
+        fuel "metal" 275
+        fuel "bone" 45
+        part "haft" 1
+        part "grip" 1
+        in-book "The Bridge House Bench"
+    }
+
+    recipe "make-canopy-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Canopy Spear" qty=1
+        difficulty 540
+        minutes 160
+        fuel "metal" 275
+        fuel "bone" 45
+        part "haft" 1
+        part "grip" 1
+        in-book "The Bridge House Bench"
+    }
+
+    recipe "make-ironarm-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Ironarm Staff" qty=1
+        difficulty 540
+        minutes 160
+        fuel "wood" 275
+        fuel "fibre" 45
+        part "grip" 1
+        in-book "Wedges and Long Fins"
+    }
+
+    recipe "make-canopy-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Canopy Cap" qty=1
+        difficulty 360
+        minutes 110
+        fuel "hide" 350
+        fuel "fibre" 150
+        part "fittings" 1
+        in-book "Cloth Kept High"
+    }
+
+    recipe "make-resin-shell-vest" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Resin-Shell Vest" qty=1
+        difficulty 360
+        minutes 110
+        fuel "metal" 450
+        fuel "hide" 50
+        part "fittings" 1
+        in-book "The Bridge House Bench"
+    }
+
+    recipe "make-ironarm-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Ironarm Bracers" qty=1
+        difficulty 540
+        minutes 160
+        fuel "hide" 350
+        fuel "fibre" 150
+        part "fittings" 1
+        in-book "Cloth Kept High"
+    }
+
+    recipe "make-bridgewalker-greaves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Bridgewalker Greaves" qty=1
+        difficulty 540
+        minutes 160
+        fuel "hide" 350
+        fuel "fibre" 150
+        part "fittings" 1
+        in-book "Cloth Kept High"
+    }
+
+    recipe "make-barkcloak" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Barkcloak" qty=1
+        difficulty 540
+        minutes 160
+        fuel "hide" 350
+        fuel "fibre" 150
+        part "fittings" 1
+        in-book "Cloth Kept High"
+    }
+
+    recipe "make-crown-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Crown Halberd" qty=1
+        difficulty 740
+        minutes 270
+        fuel "metal" 389
+        fuel "bone" 91
+        part "haft" 1
+        part "grip" 1
+        key "Sluve Bridge Wedge" 1
+        in-book "The Bridge Carpenter's Blade"
+    }
+
+    recipe "make-canopy-kings-axe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Canopy King's Axe" qty=1
+        difficulty 900
+        minutes 480
+        fuel "metal" 549
+        fuel "bone" 91
+        part "haft" 1
+        part "grip" 1
+        key "Orun Crown Tooth" 1
+        key "Bowlback Cheek Shield" 1
+        in-book "The Canopy King's Arm Brace"
+    }
+
+    recipe "shape-canopy-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 540
+        minutes 50
+        fuel "wood" 120
+        part "fittings" 1
+        in-book "Wedges and Long Fins"
+    }
+
+    recipe "fit-canopy-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 540
+        minutes 60
+        fuel "metal" 120
+        in-book "The Bridge House Bench"
+    }
+}
+
+battle {
+    equipment "ironarm-crown-mace" slot="main-hand" integrity=186 encumbrance=5 tags="able-to-parry" mirrors-item="Ironarm Crown Mace" {
+        weapon family="mace" power=29 channel="blunt" penetration=280 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "tail-sheath-spear" slot="main-hand" integrity=186 encumbrance=5 tags="able-to-parry" mirrors-item="Tail Sheath Spear" {
+        weapon family="spear" power=29 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "high-nest-silk-cap" slot="head" integrity=160 encumbrance=2 mirrors-item="High Nest Silk Cap" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "trunk-loop-vest" slot="torso" integrity=160 encumbrance=2 mirrors-item="Trunk Loop Vest" {
+        armor layer=1 {
+            covers "torso" 950
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    equipment "bridge-wedge-staff" slot="main-hand" integrity=186 encumbrance=3 tags="able-to-parry" mirrors-item="Bridge Wedge Staff" {
+        weapon family="staff" power=29 channel="blunt" penetration=280 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "matron-bound-halberd" slot="main-hand" integrity=186 encumbrance=7 tags="able-to-parry" mirrors-item="Matron Bound Halberd" {
+        weapon family="halberd" power=30 channel="slash" penetration=280 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "bowlback-crown-axe" slot="main-hand" integrity=236 encumbrance=8 tags="able-to-parry" mirrors-item="Bowlback Crown Axe" {
+        weapon family="greataxe" power=35 channel="slash" penetration=340 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "high-nest-silk-greatsword" slot="main-hand" integrity=236 encumbrance=7 tags="able-to-parry" mirrors-item="High Nest Silk Greatsword" {
+        weapon family="greatsword" power=33 channel="slash" penetration=340 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "ironarm-crown-mace" "Ironarm Crown Mace"
+    term "equipment" "tail-sheath-spear" "Tail Sheath Spear"
+    term "equipment" "high-nest-silk-cap" "High Nest Silk Cap"
+    term "equipment" "trunk-loop-vest" "Trunk Loop Vest"
+    term "equipment" "bridge-wedge-staff" "Bridge Wedge Staff"
+    term "equipment" "matron-bound-halberd" "Matron Bound Halberd"
+    term "equipment" "bowlback-crown-axe" "Bowlback Crown Axe"
+    term "equipment" "high-nest-silk-greatsword" "High Nest Silk Greatsword"
+}

@@ -659,13 +659,15 @@ pub struct Plan {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum GoodKind { Material, Key, Weapon, Armor, Other }
 
-/// An item kind of the world, with its rarity as the cards spell one.
+/// An item kind of the world, with its rarity as the cards spell one. `dropped` says
+/// some creature's drop table lists it.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Good {
     pub id: String,
     pub name: String,
     pub kind: GoodKind,
     pub rarity: String,
+    pub dropped: bool,
 }
 
 /// Someone who sells: where their counter is, and what is on it, each by id.
@@ -677,12 +679,16 @@ pub struct Shop {
     pub sells: Vec<String>,
 }
 
-/// What a made weapon of one type starts from in a fight: the numbers of the dearest
-/// weapon of the type that a shop sells, or of the plain weapon of the type where no
-/// shop sells one. `parries` says a weapon of the type held in the main hand can parry.
+/// What a made weapon of one type is measured against in a fight: the numbers of the
+/// dearest weapon of the type that the shops of one floor sell, or of the plain weapon
+/// of the type, which is of no floor. `rank` is the power a card would give a shop
+/// weapon, by its attack in the world; the plain weapon has none. `parries` says a
+/// weapon of the type held in the main hand can parry.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Arm {
     pub weapon_type: String,
+    pub floor: Option<u8>,
+    pub rank: Option<i32>,
     pub power: i32,
     pub hands: u8,
     pub reach: u8,
@@ -794,25 +800,34 @@ impl Inventory {
             id: hyphenated(&item.name), name: item.name.clone(),
             kind: match item.kind { a2_content::ItemKind::Material => GoodKind::Material, a2_content::ItemKind::Key => GoodKind::Key, a2_content::ItemKind::Weapon => GoodKind::Weapon, a2_content::ItemKind::Armor => GoodKind::Armor, _ => GoodKind::Other },
             rarity: match item.rarity { a2_content::ItemRarity::Poor => "poor", a2_content::ItemRarity::Common => "common", a2_content::ItemRarity::Uncommon => "uncommon", a2_content::ItemRarity::Rare => "rare", a2_content::ItemRarity::Epic => "epic", a2_content::ItemRarity::Legendary => "legendary" }.to_owned(),
+            dropped: world.monsters.iter().any(|monster| monster.drops.iter().any(|drop| drop.item == item.id)),
         }).collect();
         let part_drops = bosses.flat_map(|bridge| bridge.drops.iter().map(|(part, item)| PartDrop { boss: hyphenated(&bridge.mirrors), part: battle.tags[part.index()].clone(), item: hyphenated(item) })).collect();
         let shops = world.vendors.iter().map(|vendor| Shop {
             id: hyphenated(&vendor.name), name: vendor.name.clone(), zone: hyphenated(&world.locations[vendor.location.index()].name),
             sells: vendor.stock.iter().map(|stock| hyphenated(&world.items[stock.item.index()].name)).collect(),
         }).collect();
-        // The dearest weapon of a type on any counter is the one a made weapon is measured
-        // against; ties go to the first written.
-        let sold = |kind| world.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| world.items[stock.item.index()].weapon_type == Some(kind))
-            .min_by_key(|stock| (std::cmp::Reverse(stock.price), stock.item)).map(|stock| world.items[stock.item.index()].name.as_str());
+        // The dearest weapon of a type on the counters of one floor is the one a made weapon
+        // of that floor is measured against; ties go to the first written. A world weapon's
+        // attack is 14 and 8 more for each point of power a card gives it.
+        let sold = |floor: &a2_content::FloorDef, kind| floor.vendors.iter().flat_map(|vendor| &world.vendors[vendor.index()].stock).filter(|stock| world.items[stock.item.index()].weapon_type == Some(kind))
+            .min_by_key(|stock| (std::cmp::Reverse(stock.price), stock.item)).map(|stock| &world.items[stock.item.index()]);
         let tagged = |equipment: &a2_battle::pack::EquipmentDef| equipment.tags.iter().any(|tag| battle.tags[tag.index()] == "able-to-parry");
-        let arms = world.weapon_types.iter().filter_map(|kind| {
+        let mut arms = Vec::new();
+        for kind in &world.weapon_types {
             let of_type = |equipment: &&a2_battle::pack::EquipmentDef| matches!(&equipment.kind, a2_battle::pack::EquipKind::Weapon(weapon) if battle.families[weapon.family.index()].name == kind.name);
             let held = |equipment: &&a2_battle::pack::EquipmentDef| !equipment.natural && battle.slots[equipment.slot.index()] == "main-hand";
-            let shop = sold(kind.id).and_then(|name| battle.equipment.iter().filter(of_type).find(|equipment| equipment.mirrors.as_deref() == Some(name)));
-            let from = shop.or_else(|| battle.equipment.iter().filter(of_type).filter(held).find(|equipment| equipment.mirrors.is_none()))?;
-            let a2_battle::pack::EquipKind::Weapon(weapon) = &from.kind else { return None; };
-            Some(Arm { weapon_type: kind.name.clone(), power: weapon.power, hands: weapon.hands, reach: weapon.reach, block: weapon.block, parries: battle.equipment.iter().filter(of_type).filter(held).any(tagged) })
-        }).collect();
+            let parries = battle.equipment.iter().filter(of_type).filter(held).any(tagged);
+            let mut arm = |floor: Option<u8>, rank: Option<i32>, from: &a2_battle::pack::EquipmentDef| {
+                let a2_battle::pack::EquipKind::Weapon(weapon) = &from.kind else { return; };
+                arms.push(Arm { weapon_type: kind.name.clone(), floor, rank, power: weapon.power, hands: weapon.hands, reach: weapon.reach, block: weapon.block, parries });
+            };
+            for floor in &world.floors {
+                let Some(item) = sold(floor, kind.id) else { continue; };
+                if let Some(from) = battle.equipment.iter().filter(of_type).find(|equipment| equipment.mirrors.as_deref() == Some(item.name.as_str())) { arm(Some(floor.number), Some((i32::from(item.attack) - 14) / 8), from); }
+            }
+            if let Some(from) = battle.equipment.iter().filter(of_type).filter(held).find(|equipment| equipment.mirrors.is_none()) { arm(None, None, from); }
+        }
         Inventory {
             entries, gauges: battle.gauges.iter().map(|gauge| gauge.name.clone()).collect(), stats: battle.stats.iter().map(|stat| stat.name.clone()).collect(), part_tags: part_tags.into_iter().collect(),
             zones, creatures, plans, goods, part_drops,

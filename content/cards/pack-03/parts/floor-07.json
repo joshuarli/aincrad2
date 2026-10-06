@@ -1,0 +1,3238 @@
+{
+  "part": "floor-07",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 7,
+      "weather": [
+        {
+          "kind": "clear",
+          "weight": 340
+        },
+        {
+          "kind": "heat",
+          "weight": 240
+        },
+        {
+          "kind": "rain",
+          "weight": 220
+        },
+        {
+          "kind": "wind",
+          "weight": 100
+        },
+        {
+          "kind": "overcast",
+          "weight": 70
+        },
+        {
+          "kind": "fog",
+          "weight": 30
+        }
+      ],
+      "weather_note": "Salt dries white on the quay by noon, then heavy showers send warm brown water out across the estuary.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "mudjaw-tail-ridge",
+        "shieldbearer-arm-loop",
+        "rixio-netmaker-s-needle"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "lizardman-scale",
+      "floor": 7,
+      "stock": "hide",
+      "worth": 14
+    },
+    {
+      "card": "material",
+      "id": "shieldbearer-rivet",
+      "floor": 7,
+      "stock": "metal",
+      "worth": 18
+    },
+    {
+      "card": "material",
+      "id": "palm-ape-sinew",
+      "floor": 7,
+      "stock": "fibre",
+      "worth": 16
+    },
+    {
+      "card": "material",
+      "id": "crocodile-tooth",
+      "floor": 7,
+      "stock": "bone",
+      "worth": 38
+    },
+    {
+      "card": "material",
+      "id": "tide-shell",
+      "floor": 7,
+      "stock": "bone",
+      "worth": 35
+    },
+    {
+      "card": "material",
+      "id": "red-dune-hide",
+      "floor": 7,
+      "stock": "hide",
+      "worth": 42
+    },
+    {
+      "card": "key",
+      "id": "aghiera-ember-scale",
+      "name": "Aghiera Ember Scale",
+      "floor": 7,
+      "rarity": "epic",
+      "describe": "A dark red scale at the left wing root stays whole when the wing is severed, but shatters under repeated blows to its face.",
+      "from": {
+        "how": "boss-part",
+        "id": "aghiera-the-igneous-wyrm"
+      },
+      "harvest": {
+        "part": "left-wing",
+        "state": "severed"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-harbour-gill-greatblade",
+        "make-igneous-greatblade"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "sunscale-jawplate",
+      "name": "Sunscale Jawplate",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "The crocodile's broad jaw plate retains its full bite surface only when the head is left uncrippled through the fight.",
+      "from": {
+        "how": "boss-part",
+        "id": "sunscale-crocodile"
+      },
+      "harvest": {
+        "part": "head",
+        "state": "intact"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-sunscale-jaw-mace",
+        "make-cove-jaw-greataxe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "mudjaw-tail-ridge",
+      "name": "Mudjaw Tail Ridge",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "A row of joined hard scales follows the tail's upper edge; taking it means cutting behind the crocodile while it can still turn.",
+      "from": {
+        "how": "drop",
+        "id": "mudjaw-crocodile"
+      },
+      "harvest": {
+        "part": "tail",
+        "state": "severed"
+      },
+      "chance": 100,
+      "wanted_for": [
+        "make-tail-ridge-halberd"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "shieldbearer-arm-loop",
+      "name": "Shieldbearer Arm Loop",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "The shield loop sits beneath the left forearm and survives removal only when the arm is severed instead of battered against its shield.",
+      "from": {
+        "how": "drop",
+        "id": "lizardman-shieldbearer"
+      },
+      "harvest": {
+        "part": "left-arm",
+        "state": "severed"
+      },
+      "chance": 80,
+      "wanted_for": [
+        "make-arm-loop-rapier"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "old-harbour-gill-bone",
+      "name": "Old Harbour Gill Bone",
+      "floor": 7,
+      "rarity": "epic",
+      "describe": "The great estuary fish has a curved gill bone thick enough to brace a long blade socket.",
+      "from": {
+        "how": "fish",
+        "id": "red-dune-river-mouth"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-harbour-gill-greatblade",
+        "make-igneous-greatblade"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "red-wake-tooth",
+      "name": "Red Wake Tooth",
+      "floor": 7,
+      "rarity": "epic",
+      "describe": "A heavy tooth from Red Wake has a dark red root and a clean white point worn blunt by shellfish.",
+      "from": {
+        "how": "fish",
+        "id": "smugglers-red-pool"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-cove-jaw-greataxe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "cove-sailcloth-fold",
+      "name": "Cove Sailcloth Fold",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "A tarred chest in the hidden cove protects a square of densely woven sailcloth, with its original folded edges still sound.",
+      "from": {
+        "how": "chest",
+        "id": "smugglers-tarred-chest"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-sailcloth-brow-cap",
+        "make-red-root-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "tide-bronze-swivel",
+      "name": "Tide Bronze Swivel",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "A bronze swivel was packed with a tide-cave store; its two eyes still turn without scraping the pin between them.",
+      "from": {
+        "how": "chest",
+        "id": "tide-store-swivel-box"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-swivel-tie-bracers"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "rixio-netmaker-s-needle",
+      "name": "Rixio Netmaker's Needle",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "The netmaker's old bone needle has lost its point but retains the smooth long eye that makes it useful to other trades.",
+      "from": {
+        "how": "quest",
+        "id": "supper-before-the-tide"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-netmaker-s-palm-staff",
+        "make-estuary-halberd"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "river-crocodile-cut",
+      "name": "River Crocodile Cut",
+      "floor": 7,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "river-crocodile"
+      },
+      "price": 117,
+      "raw_risk": "food-poisoned",
+      "describe": "The firm tail-side cut is pale inside and needs a short rest after cooking before it will slice cleanly."
+    },
+    {
+      "card": "ingredient",
+      "id": "tide-crab-flesh",
+      "name": "Tide Crab Flesh",
+      "floor": 7,
+      "rarity": "common",
+      "group": "fish",
+      "from": {
+        "how": "drop",
+        "id": "tide-crab"
+      },
+      "price": 101,
+      "raw_risk": "food-poisoned",
+      "describe": "Salt-sweet body meat comes packed between thin shell walls and keeps its shape in a hot broth."
+    },
+    {
+      "card": "ingredient",
+      "id": "surf-turtle-meat",
+      "name": "Surf Turtle Meat",
+      "floor": 7,
+      "rarity": "uncommon",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "surf-turtle"
+      },
+      "price": 151,
+      "raw_risk": "food-poisoned",
+      "describe": "Several textures come from one carcass, so shore cooks sort the firmer pieces into the pot first."
+    },
+    {
+      "card": "ingredient",
+      "id": "river-cucumber",
+      "name": "River Cucumber",
+      "floor": 7,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "river-levee"
+      },
+      "price": 50,
+      "raw_risk": null,
+      "describe": "Short ridged cucumbers grow on vines that climb the dry side of the levee fence."
+    },
+    {
+      "card": "ingredient",
+      "id": "shore-coconut",
+      "name": "Shore Coconut",
+      "floor": 7,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "palm-shore"
+      },
+      "price": 67,
+      "raw_risk": null,
+      "describe": "The shell has a broad flat end where it lands in sand, enclosing firm white flesh and a small drink of clear water."
+    },
+    {
+      "card": "ingredient",
+      "id": "coast-lime",
+      "name": "Coast Lime",
+      "floor": 7,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "salt-marsh"
+      },
+      "price": 50,
+      "raw_risk": null,
+      "describe": "Little limes hang above the marsh's salt line, their thin rind carrying more scent than their size suggests."
+    },
+    {
+      "card": "ingredient",
+      "id": "river-papaya",
+      "name": "River Papaya",
+      "floor": 7,
+      "rarity": "uncommon",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "river-levee"
+      },
+      "price": 84,
+      "raw_risk": null,
+      "describe": "Orange flesh surrounds a dark seed cavity; the partly green fruit is saved for savoury cooking."
+    },
+    {
+      "card": "ingredient",
+      "id": "salt-glasswort",
+      "name": "Salt Glasswort",
+      "floor": 7,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "salt-marsh"
+      },
+      "price": 34,
+      "raw_risk": null,
+      "describe": "Jointed green stems hold enough salt that the cook tastes the pot before adding any more."
+    },
+    {
+      "card": "ingredient",
+      "id": "shore-ginger",
+      "name": "Shore Ginger",
+      "floor": 7,
+      "rarity": "uncommon",
+      "group": "spice",
+      "from": {
+        "how": "forage",
+        "id": "red-dune-estuary"
+      },
+      "price": 84,
+      "raw_risk": null,
+      "describe": "A knotty pale root grows behind the estuary's first dry dune and stains the cutting board with juice."
+    },
+    {
+      "card": "ingredient",
+      "id": "coconut-bait-paste",
+      "name": "Coconut Bait Paste",
+      "floor": 7,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "rixio-general"
+      },
+      "price": 50,
+      "raw_risk": null,
+      "describe": "Ground coconut is pressed into a firm pellet with grain meal; unhooked portions toast well in a shallow pan."
+    },
+    {
+      "card": "ingredient",
+      "id": "crab-roe-bait",
+      "name": "Crab Roe Bait",
+      "floor": 7,
+      "rarity": "uncommon",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "razor-claw-crab"
+      },
+      "price": 67,
+      "raw_risk": "food-poisoned",
+      "describe": "Clean orange roe is kept apart from the bait shell scraps and can enrich a cooked sauce as readily as a hook."
+    },
+    {
+      "card": "ingredient",
+      "id": "volupta-brown-sugar",
+      "name": "Volupta Brown Sugar",
+      "floor": 7,
+      "rarity": "uncommon",
+      "group": "sweet",
+      "from": {
+        "how": "quest",
+        "id": "sugar-behind-the-counter"
+      },
+      "price": 134,
+      "raw_risk": null,
+      "describe": "A coarse dark sugar is reserved by Volupta's confectioner, who trades small sacks rather than putting it on the gaming-room counter."
+    },
+    {
+      "card": "fish",
+      "id": "glass-estuary-goby",
+      "name": "Glass Estuary Goby",
+      "floor": 7,
+      "rarity": "poor",
+      "describe": "The almost clear goby disappears against wet sand until its two dark eyes turn.",
+      "price": 17,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "sand-anchovy",
+      "name": "Sand Anchovy",
+      "floor": 7,
+      "rarity": "poor",
+      "describe": "Small anchovies enter the shore shallows in a bright ribbon behind the first returning wave.",
+      "price": 17,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "coast-mullet",
+      "name": "Coast Mullet",
+      "floor": 7,
+      "rarity": "common",
+      "describe": "Thick-lipped mullet feed where river silt spreads over the estuary's sand.",
+      "price": 117,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "river-mouth-bream",
+      "name": "River Mouth Bream",
+      "floor": 7,
+      "rarity": "common",
+      "describe": "A high back and dark tail mark bream moving between the fresh outflow and the salt edge.",
+      "price": 134,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "striped-shore-grunt",
+      "name": "Striped Shore Grunt",
+      "floor": 7,
+      "rarity": "common",
+      "describe": "Thin yellow stripes stay visible beneath the shade of the palm-shore landing.",
+      "price": 117,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "pale-whiting",
+      "name": "Pale Whiting",
+      "floor": 7,
+      "rarity": "common",
+      "describe": "A pointed nose probes the wash line just beyond the exposed sand.",
+      "price": 134,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "silver-snook",
+      "name": "Silver Snook",
+      "floor": 7,
+      "rarity": "uncommon",
+      "describe": "One dark lateral stripe divides the snook's silver flank from gill to tail.",
+      "price": 453,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "mangrove-jack",
+      "name": "Mangrove Jack",
+      "floor": 7,
+      "rarity": "uncommon",
+      "describe": "Its copper-red body hides well beneath the roots overhanging the shore pool.",
+      "price": 470,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "black-cove-drum",
+      "name": "Black Cove Drum",
+      "floor": 7,
+      "rarity": "uncommon",
+      "describe": "A blunt black fish carries a row of short feelers beneath its chin.",
+      "price": 570,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "estuary-tarpon",
+      "name": "Estuary Tarpon",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "Large hard scales throw back the light whenever this long fish rolls at the river mouth.",
+      "price": 2181,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "deep-cove-grouper",
+      "name": "Deep Cove Grouper",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "A broad mottled head remains just inside the cove's deepest rock cleft.",
+      "price": 2433,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "old-harbour",
+      "name": "Old Harbour",
+      "floor": 7,
+      "rarity": "epic",
+      "describe": "A huge tarpon has one missing scale that leaves a dark thumbprint behind the leading fin.",
+      "price": 15099,
+      "named": true,
+      "strength": 834,
+      "lore": "Rixio boatmen call any sudden line of empty moorings proof that Old Harbour has passed beneath them."
+    },
+    {
+      "card": "fish",
+      "id": "red-wake",
+      "name": "Red Wake",
+      "floor": 7,
+      "rarity": "epic",
+      "describe": "The hidden grouper is red-brown from head to tail, with pale scars around a crushing mouth.",
+      "price": 15938,
+      "named": true,
+      "strength": 849,
+      "lore": "People who fish the cove say its wake looks red only because nobody notices it before sunset."
+    },
+    {
+      "card": "water",
+      "id": "red-dune-river-mouth",
+      "name": "Red Dune River Mouth",
+      "floor": 7,
+      "zone": "red-dune-estuary",
+      "hidden": false,
+      "describe": "Brown river water spreads over a pale sand shelf, leaving a visible seam between fresh current and salt water.",
+      "stock_per_day": 190,
+      "named_fish": "old-harbour",
+      "catch": [
+        {
+          "fish": "glass-estuary-goby",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "coast-mullet",
+          "weight": 300,
+          "min_proficiency": 200,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "river-mouth-bream",
+          "weight": 230,
+          "min_proficiency": 220,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "silver-snook",
+          "weight": 150,
+          "min_proficiency": 370,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "estuary-tarpon",
+          "weight": 39,
+          "min_proficiency": 620,
+          "hours": [
+            5,
+            9
+          ],
+          "weather": null,
+          "bait": "crab-roe-bait"
+        },
+        {
+          "fish": "old-harbour",
+          "weight": 1,
+          "min_proficiency": 930,
+          "hours": [
+            6,
+            8
+          ],
+          "weather": "rain",
+          "bait": "coconut-bait-paste"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "palm-shore-landing",
+      "name": "Palm Shore Landing",
+      "floor": 7,
+      "zone": "palm-shore",
+      "hidden": false,
+      "describe": "The landing's shaded pilings shelter fish through the hottest hours, though bathers claim the easy steps.",
+      "stock_per_day": 110,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "sand-anchovy",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "striped-shore-grunt",
+          "weight": 350,
+          "min_proficiency": 250,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "pale-whiting",
+          "weight": 220,
+          "min_proficiency": 270,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "mangrove-jack",
+          "weight": 130,
+          "min_proficiency": 430,
+          "hours": [
+            17,
+            21
+          ],
+          "weather": null,
+          "bait": "crab-roe-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "smugglers-red-pool",
+      "name": "Smugglers' Red Pool",
+      "floor": 7,
+      "zone": "smugglers-cove",
+      "hidden": true,
+      "describe": "A low rock lip divides this sheltered pocket from the open cove, hiding its deep red-stone bottom from passing boats.",
+      "stock_per_day": 95,
+      "named_fish": "red-wake",
+      "catch": [
+        {
+          "fish": "silver-snook",
+          "weight": 400,
+          "min_proficiency": 370,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "black-cove-drum",
+          "weight": 420,
+          "min_proficiency": 500,
+          "hours": null,
+          "weather": "overcast",
+          "bait": null
+        },
+        {
+          "fish": "deep-cove-grouper",
+          "weight": 178,
+          "min_proficiency": 790,
+          "hours": [
+            18,
+            23
+          ],
+          "weather": null,
+          "bait": "crab-roe-bait"
+        },
+        {
+          "fish": "red-wake",
+          "weight": 2,
+          "min_proficiency": 950,
+          "hours": [
+            17,
+            19
+          ],
+          "weather": "clear",
+          "bait": "crab-roe-bait"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "ginger-crocodile-strips",
+      "name": "Ginger Crocodile Strips",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Rested crocodile is sliced over cucumber, with hot ginger oil poured across the cool green pieces.",
+      "station": "kitchen",
+      "difficulty": 345,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "river-crocodile-cut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "shore-ginger",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "river-cucumber",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 587,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "tide-crab-coconut-pot",
+      "name": "Tide Crab Coconut Pot",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Grated coconut is pressed into the crab broth, while glasswort supplies most of the salt.",
+      "station": "kitchen",
+      "difficulty": 348,
+      "minutes": 55,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "tide-crab-flesh",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "shore-coconut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "salt-glasswort",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 604,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "turtle-and-green-papaya",
+      "name": "Turtle and Green Papaya",
+      "floor": 7,
+      "rarity": "uncommon",
+      "savour": "red-meat",
+      "describe": "The firm turtle pieces begin cooking first; pale green papaya enters later and holds its shape beside them.",
+      "station": "kitchen",
+      "difficulty": 531,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "surf-turtle-meat",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "river-papaya",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "shore-ginger",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1611,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "river-mouth-fish-with-lime",
+      "name": "River Mouth Fish with Lime",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Mullet and bream are split flat above the coals, with lime squeezed onto their opened sides rather than the skin.",
+      "station": "campfire",
+      "difficulty": 354,
+      "minutes": 35,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "coast-mullet",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "river-mouth-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "coast-lime",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 537,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "shore-fish-rice-pan",
+      "name": "Shore Fish Rice Pan",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Grunt and whiting cook above a thin rice layer whose edges crisp against the wide pan.",
+      "station": "kitchen",
+      "difficulty": 322,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "striped-shore-grunt",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "pale-whiting",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "salt-glasswort",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 570,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "three-water-coconut-soup",
+      "name": "Three-Water Coconut Soup",
+      "floor": 7,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Snook, mangrove jack and black drum are portioned separately into coconut broth fragrant with fresh ginger.",
+      "station": "kitchen",
+      "difficulty": 505,
+      "minutes": 75,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "silver-snook",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "mangrove-jack",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "black-cove-drum",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "shore-coconut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "shore-ginger",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2181,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "tarpon-and-grouper-under-salt",
+      "name": "Tarpon and Grouper under Salt",
+      "floor": 7,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "The cook loosens the salt crust with a wooden spoon before lifting out the firm tarpon and soft grouper.",
+      "station": "kitchen",
+      "difficulty": 708,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "estuary-tarpon",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "deep-cove-grouper",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "coast-lime",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 3355,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-harbour-return-feast",
+      "name": "The Harbour Return Feast",
+      "floor": 7,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Old Harbour is carved into rice bowls while Red Wake is served in a coconut-and-papaya pot for the same twelve diners.",
+      "station": "kitchen",
+      "difficulty": 871,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "old-harbour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "red-wake",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "shore-coconut",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "river-papaya",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 5
+        }
+      ],
+      "price": 15603,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "glasswort-shore-broth",
+      "name": "Glasswort Shore Broth",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Tiny shore fish are strained from a broth that tastes of the marsh before it receives a pinch of salt.",
+      "station": "campfire",
+      "difficulty": 334,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "salt-glasswort",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "river-cucumber",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "glass-estuary-goby",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "sand-anchovy",
+          "group": null,
+          "qty": 3
+        }
+      ],
+      "price": 117,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "brown-sugar-papaya",
+      "name": "Brown Sugar Papaya",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Papaya halves catch a thin brown-sugar crust under the hot lid, with lime served on the uncaramelised edge.",
+      "station": "kitchen",
+      "difficulty": 337,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "river-papaya",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "volupta-brown-sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "coast-lime",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 621,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "coast-crocodile-rice-bowl",
+      "name": "Coast Crocodile Rice Bowl",
+      "floor": 7,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "Fourth-floor player-made soy sauce arrives by trade and glazes ginger crocodile in an attempt at a familiar rice bowl.",
+      "station": "kitchen",
+      "difficulty": 520,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "river-crocodile-cut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "canal-soy-sauce",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "shore-ginger",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "volupta-brown-sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1762,
+      "home_food": "teriyaki chicken rice"
+    },
+    {
+      "card": "dish",
+      "id": "roe-and-coconut-cakes",
+      "name": "Roe and Coconut Cakes",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Unhooked coconut paste and fresh roe make orange-flecked cakes, all cooked through before they leave the pan.",
+      "station": "kitchen",
+      "difficulty": 343,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "coconut-bait-paste",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "crab-roe-bait",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 134,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "rixio-crab-supper-rice",
+      "name": "Rixio Crab Supper Rice",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Crab is folded into rice at the tavern's back hearth and topped with cool cucumber cut to the width of a spoon.",
+      "station": "kitchen",
+      "difficulty": 346,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "tide-crab-flesh",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "river-cucumber",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt-glasswort",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 654,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "volupta-lime-cream-cake",
+      "name": "Volupta Lime Cream Cake",
+      "floor": 7,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "The cake has no bright icing, only pale lime cream pressed into the cracks of its brown-sugar top.",
+      "station": "kitchen",
+      "difficulty": 349,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "coast-lime",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "volupta-brown-sugar",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 638,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "rixio-toasted-coconut-milk",
+      "name": "Rixio Toasted Coconut Milk",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "The tavern browns a little coconut before pressing it, leaving a toasted edge to an otherwise mild cup.",
+      "price": 134,
+      "station": "kitchen",
+      "difficulty": 320,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "shore-coconut",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "volupta-lime-crush",
+      "name": "Volupta Lime Crush",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Lime rind is rubbed into brown sugar at the counter, then washed into the cup with cold water.",
+      "price": 151,
+      "station": "kitchen",
+      "difficulty": 323,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "coast-lime",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "volupta-brown-sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "shore-ginger-ale",
+      "name": "Shore Ginger Ale",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "This is fermented grain ale scented with ginger, served only to adults rather than mistaken for a soft drink.",
+      "price": 252,
+      "station": "cellar",
+      "difficulty": 326,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "shore-ginger",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "papaya-cellar-wine",
+      "name": "Papaya Cellar Wine",
+      "floor": 7,
+      "rarity": "uncommon",
+      "kind": "wine",
+      "strength": 400,
+      "heals": null,
+      "describe": "The pale orange wine is drawn off early enough that the fruit pulp does not cloud every cup.",
+      "price": 872,
+      "station": "cellar",
+      "difficulty": 509,
+      "batch_days": 10,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "river-papaya",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "glasswort-herb-draught",
+      "name": "Glasswort Herb Draught",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 1709,
+      "describe": "A small lime wedge cuts the salty herb taste left by the marsh greens.",
+      "price": 839,
+      "station": "kitchen",
+      "difficulty": 332,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "salt-glasswort",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "coast-lime",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-glasswort-herb-draught",
+      "name": "Strong Glasswort Herb Draught",
+      "floor": 7,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 3418,
+      "describe": "Concentrated herbs are balanced with a sliver of ginger, but the strong draught remains deliberately unsweetened.",
+      "price": 1678,
+      "station": "kitchen",
+      "difficulty": 515,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "salt-glasswort",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "shore-ginger",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "coast-lime-tea",
+      "name": "Coast Lime Tea",
+      "floor": 7,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "Tea is steeped first and lime added later so the sour juice does not sit with the leaves all morning.",
+      "price": 252,
+      "station": "kitchen",
+      "difficulty": 338,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "coast-lime",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "rixio",
+      "tavern": "The River Spoon",
+      "describe": "A back hearth keeps crab rice ready for the landing crews, and toasted coconut milk is as common on the tables as ale elsewhere.",
+      "house_dish": "rixio-crab-supper-rice",
+      "house_drink": "rixio-toasted-coconut-milk",
+      "bathhouse_fee": 403,
+      "has_brewhouse": true,
+      "kitchen_fee": 101,
+      "market_day": 5,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "volupta",
+      "tavern": "The Lime Court",
+      "describe": "Dice sound through the next doorway, but this courtyard serves lime cream cake and a sugar-rubbed lime cup without requiring a wager or an alcoholic drink.",
+      "house_dish": "volupta-lime-cream-cake",
+      "house_drink": "volupta-lime-crush",
+      "bathhouse_fee": 503,
+      "has_brewhouse": true,
+      "kitchen_fee": 117,
+      "market_day": 0,
+      "grocer_lacks": []
+    },
+    {
+      "card": "gear",
+      "id": "tail-ridge-halberd",
+      "name": "Tail Ridge Halberd",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "A joined tail ridge braces the halberd socket along its back without widening the blade face.",
+      "weapon": {
+        "type": "halberd",
+        "power": 9,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 255,
+        "durability": 174,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "arm-loop-rapier",
+      "name": "Arm Loop Rapier",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "The shieldbearer's loop becomes a narrow guard that carries pressure into the tang rather than the thumb.",
+      "weapon": {
+        "type": "rapier",
+        "power": 9,
+        "channel": "pierce",
+        "accuracy": 3,
+        "penetration": 315,
+        "durability": 174,
+        "encumbrance": 2
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "sailcloth-brow-cap",
+      "name": "Sailcloth Brow Cap",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "Dense sailcloth forms a projecting brow that shades the eyes without folding down when damp.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "cloth",
+        "protection": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 150
+      }
+    },
+    {
+      "card": "gear",
+      "id": "swivel-tie-bracers",
+      "name": "Swivel Tie Bracers",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "Bronze swivels let the outer ties turn as the wrist rolls, sparing the leather from a constant twist.",
+      "weapon": null,
+      "armor": {
+        "slot": "arms",
+        "class": "leather",
+        "protection": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 1
+        },
+        "coverage": 800,
+        "encumbrance": 2,
+        "durability": 150
+      }
+    },
+    {
+      "card": "gear",
+      "id": "netmaker-s-palm-staff",
+      "name": "Netmaker's Palm Staff",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "The long eye of the old needle anchors the grip binding where a drilled hole would weaken the palmwood.",
+      "weapon": {
+        "type": "staff",
+        "power": 9,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 255,
+        "durability": 174,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "sunscale-jaw-mace",
+      "name": "Sunscale Jaw Mace",
+      "floor": 7,
+      "rarity": "rare",
+      "describe": "The jaw plate sits between short iron flanges, protecting their narrow roots from a sideways impact.",
+      "weapon": {
+        "type": "mace",
+        "power": 9,
+        "channel": "blunt",
+        "accuracy": -1,
+        "penetration": 255,
+        "durability": 174,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "harbour-gill-greatblade",
+      "name": "Harbour Gill Greatblade",
+      "floor": 7,
+      "rarity": "epic",
+      "describe": "A curved gill-bone brace supports the dark red wing-scale guard beneath a long, plain cutting edge.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 10,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 315,
+        "durability": 224,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "cove-jaw-greataxe",
+      "name": "Cove Jaw Greataxe",
+      "floor": 7,
+      "rarity": "epic",
+      "describe": "The sunscale jaw plate lines a broad axe socket; Red Wake's red-rooted tooth stops the haft from turning inside its replaceable sailcloth binding.",
+      "weapon": {
+        "type": "greataxe",
+        "power": 10,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 315,
+        "durability": 224,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "estuary-palm-rod",
+      "name": "Estuary Palm Rod",
+      "floor": 7,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A salt-wiped palmwood rod tolerates daily shore use but must give line to either of the two great fish."
+    },
+    {
+      "card": "tool",
+      "id": "red-root-rod",
+      "name": "Red Root Rod",
+      "floor": 7,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 2,
+      "opens": [
+        "old-harbour",
+        "red-wake"
+      ],
+      "describe": "Dense cove sailcloth braces the underside of a palmwood joint; the folded selvage lies away from the hand that must resist an offshore run."
+    },
+    {
+      "card": "furnishing",
+      "id": "rixio-slatted-bed",
+      "name": "Rixio Slatted Bed",
+      "floor": 7,
+      "kind": "bed",
+      "comfort": 1,
+      "describe": "Narrow spaces between the slats let damp bedding air from beneath during the bright coastal morning."
+    },
+    {
+      "card": "furnishing",
+      "id": "volupta-plain-screen-curtains",
+      "name": "Volupta Plain Screen Curtains",
+      "floor": 7,
+      "kind": "curtains",
+      "comfort": 1,
+      "describe": "Dense unpatterned curtains stop gaming-room lamplight without advertising whose room is occupied above it."
+    },
+    {
+      "card": "furnishing",
+      "id": "shore-washing-tub",
+      "name": "Shore Washing Tub",
+      "floor": 7,
+      "kind": "tub",
+      "comfort": 2,
+      "describe": "A broad low rim gives room to rinse salt from a cloak before stepping into the deeper end."
+    },
+    {
+      "card": "recipe",
+      "id": "make-rixio-sabre",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "rixio-sabre",
+      "makes_qty": 1,
+      "difficulty": 320,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 192
+        },
+        {
+          "stock": "bone",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-river-pike",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "river-pike",
+      "makes_qty": 1,
+      "difficulty": 320,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 192
+        },
+        {
+          "stock": "bone",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-volupta-rapier",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "volupta-rapier",
+      "makes_qty": 1,
+      "difficulty": 320,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 192
+        },
+        {
+          "stock": "bone",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-tide-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "tide-mace",
+      "makes_qty": 1,
+      "difficulty": 320,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 192
+        },
+        {
+          "stock": "bone",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-crocodile-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "crocodile-pick",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 192
+        },
+        {
+          "stock": "bone",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-palmwood-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "palmwood-staff",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 192
+        },
+        {
+          "stock": "fibre",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-riverguard-helm",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "riverguard-helm",
+      "makes_qty": 1,
+      "difficulty": 320,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 288
+        },
+        {
+          "stock": "hide",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-lizard-scale-coat",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "lizard-scale-coat",
+      "makes_qty": 1,
+      "difficulty": 320,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 288
+        },
+        {
+          "stock": "hide",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-tide-bracers",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "tide-bracers",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 224
+        },
+        {
+          "stock": "fibre",
+          "amount": 96
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-dune-greaves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "dune-greaves",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 224
+        },
+        {
+          "stock": "fibre",
+          "amount": 96
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sunscale-shield",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "sunscale-shield",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 288
+        },
+        {
+          "stock": "hide",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-tail-ridge-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "tail-ridge-halberd",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 272
+        },
+        {
+          "stock": "bone",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "mudjaw-tail-ridge",
+          "qty": 1
+        }
+      ],
+      "book": "the-guard-against-the-salt"
+    },
+    {
+      "card": "recipe",
+      "id": "make-arm-loop-rapier",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "arm-loop-rapier",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 272
+        },
+        {
+          "stock": "bone",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "shieldbearer-arm-loop",
+          "qty": 1
+        }
+      ],
+      "book": "the-guard-against-the-salt"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sailcloth-brow-cap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "sailcloth-brow-cap",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 384
+        },
+        {
+          "stock": "fibre",
+          "amount": 96
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "cove-sailcloth-fold",
+          "qty": 1
+        }
+      ],
+      "book": "sailcloth-on-the-brow"
+    },
+    {
+      "card": "recipe",
+      "id": "make-swivel-tie-bracers",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "swivel-tie-bracers",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 384
+        },
+        {
+          "stock": "fibre",
+          "amount": 96
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "tide-bronze-swivel",
+          "qty": 1
+        }
+      ],
+      "book": "sailcloth-on-the-brow"
+    },
+    {
+      "card": "recipe",
+      "id": "make-netmaker-s-palm-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "netmaker-s-palm-staff",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 288
+        },
+        {
+          "stock": "fibre",
+          "amount": 48
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "rixio-netmaker-s-needle",
+          "qty": 1
+        }
+      ],
+      "book": "palmwood-under-strain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sunscale-jaw-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "sunscale-jaw-mace",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 272
+        },
+        {
+          "stock": "bone",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "sunscale-jawplate",
+          "qty": 1
+        }
+      ],
+      "book": "the-guard-against-the-salt"
+    },
+    {
+      "card": "recipe",
+      "id": "make-harbour-gill-greatblade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "harbour-gill-greatblade",
+      "makes_qty": 1,
+      "difficulty": 860,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 384
+        },
+        {
+          "stock": "bone",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "aghiera-ember-scale",
+          "qty": 1
+        },
+        {
+          "id": "old-harbour-gill-bone",
+          "qty": 1
+        }
+      ],
+      "book": "at-the-wyrm-s-rest"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cove-jaw-greataxe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "cove-jaw-greataxe",
+      "makes_qty": 1,
+      "difficulty": 860,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 384
+        },
+        {
+          "stock": "bone",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "sunscale-jawplate",
+          "qty": 1
+        },
+        {
+          "id": "red-wake-tooth",
+          "qty": 1
+        }
+      ],
+      "book": "at-the-wyrm-s-rest"
+    },
+    {
+      "card": "recipe",
+      "id": "make-estuary-palm-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "estuary-palm-rod",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 208
+        },
+        {
+          "stock": "fibre",
+          "amount": 48
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-red-root-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "red-root-rod",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 336
+        },
+        {
+          "stock": "fibre",
+          "amount": 48
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "cove-sailcloth-fold",
+          "qty": 1
+        }
+      ],
+      "book": "palmwood-under-strain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-rixio-slatted-bed",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "rixio-slatted-bed",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 224
+        },
+        {
+          "stock": "fibre",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-volupta-plain-screen-curtains",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "volupta-plain-screen-curtains",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 192
+        },
+        {
+          "stock": "hide",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-shore-washing-tub",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "shore-washing-tub",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 224
+        },
+        {
+          "stock": "fibre",
+          "amount": 32
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-estuary-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "estuary-halberd",
+      "makes_qty": 1,
+      "difficulty": 700,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 272
+        },
+        {
+          "stock": "bone",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "rixio-netmaker-s-needle",
+          "qty": 1
+        }
+      ],
+      "book": "the-netmaker-s-long-tool"
+    },
+    {
+      "card": "recipe",
+      "id": "make-igneous-greatblade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "igneous-greatblade",
+      "makes_qty": 1,
+      "difficulty": 860,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 384
+        },
+        {
+          "stock": "bone",
+          "amount": 64
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "aghiera-ember-scale",
+          "qty": 1
+        },
+        {
+          "id": "old-harbour-gill-bone",
+          "qty": 1
+        }
+      ],
+      "book": "at-the-wyrm-s-rest"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-coast-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 80
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-coast-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 96
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-salt-road-workshop"
+    },
+    {
+      "card": "book",
+      "id": "the-salt-road-workshop",
+      "title": "The Salt Road Workshop",
+      "floor": 7,
+      "craft": "smithing",
+      "describe": "The work notes keep exposed metal fittings small and replaceable, from rod joints to ordinary armour ties.",
+      "teaches": [
+        "make-rixio-sabre",
+        "make-river-pike",
+        "make-volupta-rapier",
+        "make-tide-mace",
+        "make-crocodile-pick",
+        "make-palmwood-staff",
+        "make-riverguard-helm",
+        "make-lizard-scale-coat",
+        "make-tide-bracers",
+        "make-dune-greaves",
+        "make-sunscale-shield",
+        "make-estuary-palm-rod",
+        "make-rixio-slatted-bed",
+        "make-volupta-plain-screen-curtains",
+        "make-shore-washing-tub",
+        "shape-coast-haft",
+        "fit-coast-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rixio-general"
+      },
+      "copies": null,
+      "price": 1678
+    },
+    {
+      "card": "book",
+      "id": "fish-at-the-river-mouth",
+      "title": "Fish at the River Mouth",
+      "floor": 7,
+      "craft": "cooking",
+      "describe": "The tavern cook leaves a margin beside the imported soy sauce recipe for the next batch's differences.",
+      "teaches": [
+        "ginger-crocodile-strips",
+        "tide-crab-coconut-pot",
+        "turtle-and-green-papaya",
+        "river-mouth-fish-with-lime",
+        "shore-fish-rice-pan",
+        "three-water-coconut-soup",
+        "tarpon-and-grouper-under-salt",
+        "the-harbour-return-feast",
+        "glasswort-shore-broth",
+        "brown-sugar-papaya",
+        "coast-crocodile-rice-bowl",
+        "roe-and-coconut-cakes",
+        "rixio-crab-supper-rice",
+        "volupta-lime-cream-cake"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rixio-general"
+      },
+      "copies": null,
+      "price": 1007
+    },
+    {
+      "card": "book",
+      "id": "cool-cups-warm-casks",
+      "title": "Cool Cups, Warm Casks",
+      "floor": 7,
+      "craft": "mixing",
+      "describe": "The book puts adult fermented drinks in a separate section from the coconut milk and lime cups served to everyone.",
+      "teaches": [
+        "rixio-toasted-coconut-milk",
+        "volupta-lime-crush",
+        "shore-ginger-ale",
+        "papaya-cellar-wine",
+        "glasswort-herb-draught",
+        "strong-glasswort-herb-draught",
+        "coast-lime-tea"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rixio-general"
+      },
+      "copies": null,
+      "price": 1174
+    },
+    {
+      "card": "book",
+      "id": "the-netmaker-s-long-tool",
+      "title": "The Netmaker's Long Tool",
+      "floor": 7,
+      "craft": "smithing",
+      "describe": "A halberd pattern shares its binding diagram with the needles used on a river net.",
+      "teaches": [
+        "make-estuary-halberd"
+      ],
+      "facts": [],
+      "min_proficiency": 640,
+      "source": {
+        "how": "quest",
+        "id": "a-needle-for-the-long-net"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-guard-against-the-salt",
+      "title": "The Guard against the Salt",
+      "floor": 7,
+      "craft": "smithing",
+      "describe": "Each metal pattern includes the small corner where salt water would otherwise sit after a day on the quay.",
+      "teaches": [
+        "make-tail-ridge-halberd",
+        "make-arm-loop-rapier",
+        "make-sunscale-jaw-mace"
+      ],
+      "facts": [],
+      "min_proficiency": 640,
+      "source": {
+        "how": "chest",
+        "id": "tide-cave-guard-chest"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "sailcloth-on-the-brow",
+      "title": "Sailcloth on the Brow",
+      "floor": 7,
+      "craft": "tailoring",
+      "describe": "The cap is drawn in cross-section to show why the cloth must project rather than merely cover the forehead.",
+      "teaches": [
+        "make-sailcloth-brow-cap",
+        "make-swivel-tie-bracers"
+      ],
+      "facts": [],
+      "min_proficiency": 640,
+      "source": {
+        "how": "chest",
+        "id": "wyrm-passage-cloth-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "palmwood-under-strain",
+      "title": "Palmwood under Strain",
+      "floor": 7,
+      "craft": "carpentry",
+      "describe": "Palmwood grain, the direction of a cloth weave, and the hand below the joint each receive a separate working drawing.",
+      "teaches": [
+        "make-netmaker-s-palm-staff",
+        "make-red-root-rod"
+      ],
+      "facts": [],
+      "min_proficiency": 640,
+      "source": {
+        "how": "chest",
+        "id": "tide-cave-rod-box"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "at-the-wyrm-s-rest",
+      "title": "At the Wyrm's Rest",
+      "floor": 7,
+      "craft": "smithing",
+      "describe": "One sealed ironwork folio is left on a dry ledge in the Wyrm Crucible after Aghiera is defeated.",
+      "teaches": [
+        "make-harbour-gill-greatblade",
+        "make-cove-jaw-greataxe",
+        "make-igneous-greatblade"
+      ],
+      "facts": [],
+      "min_proficiency": 800,
+      "source": {
+        "how": "boss-part",
+        "id": "aghiera-the-igneous-wyrm"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-fresh-and-salt-seam",
+      "title": "The Fresh and Salt Seam",
+      "floor": 7,
+      "craft": null,
+      "describe": "An estuary angler records the fish of the river mouth separately from those beneath the shore landing.",
+      "teaches": [],
+      "facts": [
+        "Red Dune River Mouth occupies the Red-Dune Estuary.",
+        "Old Harbour takes coconut paste between hours 6 and 8 in rain.",
+        "Estuary tarpon takes crab roe between hours 5 and 9.",
+        "Palm Shore Landing begins a fresh day with one hundred and ten catches.",
+        "Mangrove jack takes crab roe between hours 17 and 21.",
+        "Smugglers' Red Pool is hidden within Smuggler's Cove.",
+        "Red Wake takes crab roe between hours 17 and 19 in clear weather.",
+        "The Red Root Rod is required to hold either coastal named fish.",
+        "Volupta's house drink is the alcohol-free Lime Crush; its gambling tables do not make every tavern cup alcoholic.",
+        "Canal Soy Sauce used in the coast rice bowl is traded from the fourth floor."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "rixio-general"
+      },
+      "copies": null,
+      "price": 671
+    },
+    {
+      "card": "chest",
+      "id": "tide-cave-guard-chest",
+      "floor": 7,
+      "zone": "tide-cave",
+      "describe": "An ironwork chest is pushed beneath a rack of rotten net floats, where its lid resembles another shelf.",
+      "searching_min": 510,
+      "loot": {
+        "book": "the-guard-against-the-salt",
+        "key": null,
+        "gear": null,
+        "col": 1342
+      }
+    },
+    {
+      "card": "chest",
+      "id": "wyrm-passage-cloth-case",
+      "floor": 7,
+      "zone": "wyrm-labyrinth",
+      "describe": "The cloth case lies in a dry wall recess sealed by a board blackened on only its exposed face.",
+      "searching_min": 680,
+      "loot": {
+        "book": "sailcloth-on-the-brow",
+        "key": null,
+        "gear": null,
+        "col": 2517
+      }
+    },
+    {
+      "card": "chest",
+      "id": "tide-cave-rod-box",
+      "floor": 7,
+      "zone": "tide-cave",
+      "describe": "A long rod-pattern box is hidden inside the hollow stern of a stranded boat.",
+      "searching_min": 770,
+      "loot": {
+        "book": "palmwood-under-strain",
+        "key": null,
+        "gear": null,
+        "col": 3691
+      }
+    },
+    {
+      "card": "chest",
+      "id": "smugglers-tarred-chest",
+      "floor": 7,
+      "zone": "smugglers-cove",
+      "describe": "The sailcloth chest sits behind the cove's low rock lip, its tarred lid disguised by a layer of sand.",
+      "searching_min": 950,
+      "loot": {
+        "book": null,
+        "key": "cove-sailcloth-fold",
+        "gear": null,
+        "col": 4865
+      }
+    },
+    {
+      "card": "chest",
+      "id": "tide-store-swivel-box",
+      "floor": 7,
+      "zone": "tide-cave",
+      "describe": "A drawer beneath the store box's rope tray contains the bronze swivel, separated from ordinary corroded eyes.",
+      "searching_min": 840,
+      "loot": {
+        "book": null,
+        "key": "tide-bronze-swivel",
+        "gear": null,
+        "col": 6040
+      }
+    },
+    {
+      "card": "chest",
+      "id": "wyrmward-spare-guard-chest",
+      "floor": 7,
+      "zone": "wyrm-labyrinth",
+      "describe": "A second guard manual is wrapped around spare fittings in a narrow supply shaft beside the passage.",
+      "searching_min": 710,
+      "loot": {
+        "book": "the-guard-against-the-salt",
+        "key": null,
+        "gear": null,
+        "col": 7214
+      }
+    },
+    {
+      "card": "chest",
+      "id": "cove-runner-s-pay-chest",
+      "floor": 7,
+      "zone": "wyrm-labyrinth",
+      "describe": "A courier's pay chest is wedged behind a false back in a wall niche too shallow for a person to hide in.",
+      "searching_min": 980,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "tail-ridge-halberd",
+        "col": 8389
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-net-drying-cot",
+      "name": "The Net Drying Cot",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 168,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [
+        "dock"
+      ],
+      "furnish_slots": 2,
+      "describe": "A raised cot occupies the unused end of a covered net-drying platform above the quay.",
+      "drawback": "The tenant must clear bedding before wet nets arrive after the morning boats."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-lime-yard-room",
+      "name": "The Lime Yard Room",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "let-room",
+      "rent_weekly": 4362,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "garden"
+      ],
+      "furnish_slots": 3,
+      "describe": "A small lime tree shades the courtyard outside a room set away from the gaming street.",
+      "drawback": "A neighbouring kitchen uses the same courtyard door until late at night."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-coconut-loft",
+      "name": "The Coconut Loft",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 3523,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "Ventilated shelves beneath the loft floor keep coconuts and covered jars out of direct sun.",
+      "drawback": "The loft roof is thin, and the first heavy shower sounds like stones being poured overhead."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-quiet-bath-room",
+      "name": "The Quiet Bath Room",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "let-room",
+      "rent_weekly": 7382,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "The private tub faces a blank plaster wall instead of the town's lit gaming windows.",
+      "drawback": "The nearest public entrance closes early, leaving a longer walk through the rear lanes."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-quay-shutter-room",
+      "name": "The Quay Shutter Room",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 5033,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "Wide shutters admit the river breeze above the moored fishing boats.",
+      "drawback": "The breeze carries fish-cleaning smells whenever the landing is busy."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-upper-dice-room",
+      "name": "The Upper Dice Room",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "let-room",
+      "rent_weekly": 2852,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A cheap room above a small dice hall offers a bed within a few steps of evening company.",
+      "drawback": "Dice strike the tables through the floor long after a tired tenant might wish to sleep."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-sail-mender-s-room",
+      "name": "The Sail Mender's Room",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "let-room",
+      "rent_weekly": 5872,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A broad cloth frame is fixed across the window wall for work on sailcloth and heavy curtains.",
+      "drawback": "Unfinished work blocks the only good opening for a through breeze."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-salt-quay-smithy",
+      "name": "The Salt Quay Smithy",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "lease",
+      "rent_weekly": 27682,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront",
+        "dock"
+      ],
+      "furnish_slots": 6,
+      "describe": "A stone forge shares a private landing with the shop, sparing workers a long carry from the public quay.",
+      "drawback": "Salt collects on tools even indoors, making daily wiping part of the rent in labour."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-brown-sugar-house",
+      "name": "The Brown Sugar House",
+      "floor": 7,
+      "zone": "volupta",
+      "rung": "lease",
+      "rent_weekly": 29360,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house has a cool store under a kitchen large enough for cakes and a small counter off the gaming road.",
+      "drawback": "Customers expect the counter to stay open when the tables stay busy."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-river-breeze-house",
+      "name": "The River Breeze House",
+      "floor": 7,
+      "zone": "rixio",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 1711276,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "dock",
+        "view",
+        "garden"
+      ],
+      "furnish_slots": 8,
+      "describe": "The broad river-facing house owns a sheltered landing and a walled garden above the high-water mark.",
+      "drawback": "The outer shutters must be secured before every hard rain or the best rooms take spray."
+    },
+    {
+      "card": "vista",
+      "id": "the-two-coloured-water",
+      "name": "The Two-Coloured Water",
+      "floor": 7,
+      "zone": "red-dune-estuary",
+      "describe": "From the dry dune, the river enters the sea as a brown ribbon whose edges unravel without ever quite disappearing.",
+      "best_at": "clear"
+    },
+    {
+      "card": "vista",
+      "id": "the-unlit-shore",
+      "name": "The Unlit Shore",
+      "floor": 7,
+      "zone": "palm-shore",
+      "describe": "Looking away from Volupta leaves only pale surf and the dark spaces between palm trunks.",
+      "best_at": "night"
+    },
+    {
+      "card": "errand",
+      "id": "a-needle-for-the-long-net",
+      "name": "A Needle for the Long Net",
+      "floor": 7,
+      "giver": "rixio",
+      "summary": "Replace the netmaker's cord and frame fastenings, and he copies the Estuary Halberd pattern from his work book.",
+      "needs": [
+        {
+          "id": "palm-ape-sinew",
+          "qty": 5
+        },
+        {
+          "id": "shieldbearer-rivet",
+          "qty": 4
+        }
+      ],
+      "reward": {
+        "book": "the-netmaker-s-long-tool",
+        "ingredient": null,
+        "key": null,
+        "col": 587
+      }
+    },
+    {
+      "card": "errand",
+      "id": "supper-before-the-tide",
+      "name": "Supper before the Tide",
+      "floor": 7,
+      "giver": "rixio",
+      "summary": "The net crew needs a meal before the next landing; the netmaker exchanges his old long-eyed needle for the supplies.",
+      "needs": [
+        {
+          "id": "tide-crab-flesh",
+          "qty": 4
+        },
+        {
+          "id": "river-cucumber",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "rixio-netmaker-s-needle",
+        "col": 839
+      }
+    },
+    {
+      "card": "errand",
+      "id": "sugar-behind-the-counter",
+      "name": "Sugar behind the Counter",
+      "floor": 7,
+      "giver": "volupta",
+      "summary": "Bring fruit and eggs for the confectioner's quiet morning batch, and she trades a sack of the brown sugar kept off the public shelf.",
+      "needs": [
+        {
+          "id": "coast-lime",
+          "qty": 5
+        },
+        {
+          "id": "river-papaya",
+          "qty": 4
+        },
+        {
+          "id": "eggs",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "volupta-brown-sugar",
+        "key": null,
+        "col": 336
+      }
+    }
+  ]
+}

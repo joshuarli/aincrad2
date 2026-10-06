@@ -1,0 +1,192 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 9: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "9" {
+    weather "overcast" 360
+    weather "wind" 270
+    weather "rain" 160
+    weather "snow" 100
+    weather "fog" 80
+    weather "clear" 30
+    weather-note "Cloud hangs low over the black rock, and a wind cold enough for sleet finds every break between the highland walls."
+    scarce "wood"
+    tempering-key "Iron Jaw Socket Fang"
+    tempering-key "Knight's Guard Rivet"
+    tempering-key "Karn Hearthmaker's Rivet"
+}
+
+town "Karn" {
+    tavern "The Low Hearth"
+    describe "The oat pot stays just inside the hearth mouth, close enough that a second helping is still hot after a long account of the road."
+    house-dish "Karn Hearth Oat Supper"
+    house-drink "Karn Dark Oat Ale"
+    bathhouse-fee 1203
+    brewhouse #true
+    kitchen-fee 258
+    market-day 0
+}
+
+town "Veld" {
+    tavern "The Bilberry Door"
+    describe "The door opens behind a wind screen before revealing warm bilberry milk and pudding streaked purple rather than dyed through."
+    house-dish "Veld Bilberry Milk Pudding"
+    house-drink "Veld Bilberry Milk"
+    kitchen-fee 172
+    market-day 3
+    grocer-lacks "Coffee Beans"
+}
+
+vista "The White Water Gap" {
+    location "Basalt Steps"
+    describe "Wind lifts spray from the step pool into a pale line against the black rock behind it."
+    best-at "wind"
+}
+
+vista "The Last Castle Light" {
+    location "Hound Fields"
+    describe "From beyond the last field wall, the castle's high windows appear one by one under the low cloud."
+    best-at "dusk"
+}
+
+errand "the-road-hearth-repair" {
+    title "The Road Hearth Repair"
+    giver "Karn"
+    summary "Bring fittings and hard stock for a communal hearth repair, and its maker copies the Ridge Spear pattern kept with his orders."
+    needs "Dark Elf Rivet" 5
+    needs "Iron-Jaw Fang" 4
+    reward-book "The Old Road Spear"
+    reward-col 1503
+}
+
+errand "warmth-for-the-watch" {
+    title "Warmth for the Watch"
+    giver "Karn"
+    summary "The gate watch has been living on dry food; a pot of oats and ram neck earns a square-shanked hearth rivet."
+    needs "Moor Oats" 5
+    needs "Basalt Ram Neck" 3
+    reward-key "Karn Hearthmaker's Rivet"
+    reward-col 2147
+}
+
+errand "the-second-grinding" {
+    title "The Second Grinding"
+    giver "Veld"
+    summary "Supply selected oats and milk to the mill household, and receive some of its twice-ground meal before the market sacks are filled."
+    needs "Moor Oats" 6
+    needs "Milk" 3
+    reward-ingredient "Veld Stoneground Oatmeal"
+    reward-col 859
+}
+
+vendor "karn-tavern" {
+    location "Karn"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Karn Hearth Oat Supper" price=1761
+    stock "Karn Dark Oat Ale" price=730
+}
+
+vendor "karn-grocer" {
+    location "Karn"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "veld-tavern" {
+    location "Veld"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Veld Bilberry Milk Pudding" price=1589
+    stock "Veld Bilberry Milk" price=344
+}
+
+vendor "veld-grocer" {
+    location "Veld"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "karn-general" {
+    stock "Oat Bait Paste" price=129
+    stock "Work beside the Hearth" price=4295
+    stock "The Highland Winter Table" price=2577
+    stock "Casks behind Thick Walls" price=3006
+    stock "The Loch and the Sheltered Road" price=1718
+}

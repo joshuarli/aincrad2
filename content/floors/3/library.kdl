@@ -1,0 +1,243 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 3 and the chests it hides.
+
+item "Bark, Rivet and Seam" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 256
+    sell-price 64
+}
+
+book "Bark, Rivet and Seam" {
+    craft "smithing"
+    describe "The worktable drawings leave room for living roots, as though the workshop walls were expected to move."
+    teaches "make-fog-needle"
+    teaches "make-root-crescent"
+    teaches "make-silk-cutter"
+    teaches "make-elf-pike"
+    teaches "make-blackbark-maul"
+    teaches "make-elf-mail-chausses"
+    teaches "fit-mistwood-rivets"
+    min-proficiency 0
+    from how="shop" id="zumfut-general"
+    price 256
+}
+
+item "A Mistwood Forester's Table" {
+    rarity "epic"
+    kind "book"
+    buy-price 154
+    sell-price 38
+}
+
+book "A Mistwood Forester's Table" {
+    craft "cooking"
+    describe "A pressed nettle marks the broth page; the noodle chapter begins with three careful changes of acorn-washing water."
+    teaches "wolf-ribs-with-chestnuts"
+    teaches "bat-breast-with-rowan"
+    teaches "spider-leg-cream-pan"
+    teaches "beech-reach-fish-loaf"
+    teaches "root-run-fry"
+    teaches "forest-three-fish-pot"
+    teaches "char-and-barbel-under-leaves"
+    teaches "the-beech-feast"
+    teaches "nettle-root-broth"
+    teaches "rowan-nut-tart"
+    teaches "dessel-mushroom-noodles"
+    teaches "forest-dumpling-skewers"
+    teaches "zumfut-chestnut-supper"
+    teaches "dessel-rowan-milk-cakes"
+    min-proficiency 0
+    from how="shop" id="zumfut-general"
+    price 154
+}
+
+item "Under a Low Cellar Roof" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 179
+    sell-price 44
+}
+
+book "Under a Low Cellar Roof" {
+    craft "mixing"
+    describe "The writer records which jars survived a damp season and which acquired the taste of their wooden lids."
+    teaches "zumfut-nut-ale"
+    teaches "dessel-rowan-cup"
+    teaches "beech-milk-tea"
+    teaches "rowan-cellar-wine"
+    teaches "rain-nettle-draught"
+    teaches "strong-rain-nettle-draught"
+    teaches "warm-chestnut-milk"
+    min-proficiency 0
+    from how="shop" id="zumfut-general"
+    price 179
+}
+
+item "The Frontier Blade" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Frontier Blade" {
+    craft "smithing"
+    describe "A village weaver copied a sentinel's blade measurements into the margins of an old cloth order."
+    teaches "make-sentinel-greatsword"
+    min-proficiency 480
+    from how="quest" id="cloth-for-a-straight-blade"
+}
+
+item "Iron around Living Wood" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Iron around Living Wood" {
+    craft "smithing"
+    describe "The hammer illustration follows a bent root all the way to its iron socket rather than straightening it on the page."
+    teaches "make-root-crook-hammer"
+    teaches "make-sleeve-rivet-sword"
+    teaches "make-regina-thread-rapier"
+    min-proficiency 480
+    from how="chest" id="queen-cave-workbox"
+    copies 2
+}
+
+item "The Dry Thread" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Dry Thread" {
+    craft "tailoring"
+    describe "Each hood seam is shown from inside, where a bad knot would touch the wearer's face."
+    teaches "make-moonroot-silk-hood"
+    teaches "make-shear-plate-bracers"
+    teaches "make-mist-hood"
+    teaches "make-wolfhide-coat"
+    teaches "make-glassweb-bracers"
+    teaches "make-barkward-cloak"
+    teaches "make-zumfut-silk-curtain"
+    min-proficiency 480
+    from how="chest" id="mistwall-sewing-case"
+    copies 1
+}
+
+item "Grain beneath the Hand" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Grain beneath the Hand" {
+    craft "carpentry"
+    describe "The weaver's comb dresses a staff grip; a facing page shows a knotless spool winding around a split rod tip."
+    teaches "make-weaver-s-beech-staff"
+    teaches "make-needle-rain-rod"
+    teaches "make-mistwood-staff"
+    teaches "make-beech-run-rod"
+    teaches "make-rootway-drip-shelf"
+    teaches "make-dessel-chestnut-bed"
+    teaches "shape-mistwood-haft"
+    min-proficiency 480
+    from how="chest" id="root-hanger-chest"
+    copies 1
+}
+
+item "Nerius Cut Open" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Nerius Cut Open" {
+    craft "smithing"
+    describe "After Nerius falls, one waxed folio is exposed in the Treant Sanctum beside the split remnant of his vine."
+    teaches "make-rootfather-splitter"
+    teaches "make-grove-silk-greatsword"
+    teaches "make-nerius-cleaver"
+    min-proficiency 640
+    from how="find" id="Treant Sanctum"
+    copies 1
+}
+
+item "Where the Beech Falls" {
+    rarity "common"
+    kind "book"
+    buy-price 102
+    sell-price 25
+}
+
+book "Where the Beech Falls" {
+    describe "The fishing notes use the fallen trunk, not a compass bearing, as the point from which every distance is measured."
+    fact "Fallen Beech Reach belongs to South Mistwood."
+    fact "Rain trout in that reach bite during rain."
+    fact "Rootfather takes chestnut paste between hours 4 and 7 in fog."
+    fact "Sixty fish is all the Dessel Root Run gives up between one dawn and the next."
+    fact "Moss eel there takes silk nest grub between hours 19 and 23."
+    fact "Moonroot Black Pool is a hidden water inside Moonroot Grove."
+    fact "The black pool's named fish, Needle Rain, wants silk nest grub and a wet morning: rain falling, from hour 5 to hour 7."
+    fact "Only the Needle Rain Rod holds either named fish from this floor."
+    fact "Mist wolf pelt, greyback fang, glassweb silk, ironbark knot and elf-tempered rivet together supply all five crafting stocks."
+    min-proficiency 0
+    from how="shop" id="zumfut-general"
+    price 102
+}
+
+chest "queen-cave-workbox" {
+    location "Mist Labyrinth"
+    describe "The workbox lies on its side beneath a collapsed cocoon rack, where its hinges resemble the rack's iron pegs."
+    searching-min 290
+    book "Iron around Living Wood"
+    col 205
+}
+
+chest "mistwall-sewing-case" {
+    location "Mist Labyrinth"
+    describe "A sewing case was slid into the gap between an inner plank wall and the stone behind it."
+    searching-min 450
+    book "The Dry Thread"
+    col 384
+}
+
+chest "root-hanger-chest" {
+    location "Mist Labyrinth"
+    describe "The chest hangs by old cord above a root tangle, high enough to escape the cave's wet floor."
+    searching-min 570
+    book "Grain beneath the Hand"
+    col 563
+}
+
+chest "moonroot-thread-coffer" {
+    location "Moonroot Grove"
+    describe "A sealed thread coffer rests in a dry root hollow visible only from behind the pool's leaf curtain."
+    searching-min 780
+    key "Moonroot Spool"
+    col 742
+}
+
+chest "frontier-mending-cache" {
+    location "Mist Labyrinth"
+    describe "The cache is tucked inside an overturned supply basket whose rotten bottom looks empty from above."
+    searching-min 660
+    key "Frontier Shear Plate"
+    col 922
+}
+
+chest "cave-foreman-s-box" {
+    location "Mist Labyrinth"
+    describe "The foreman's box is braced between two ceiling roots, beyond the easy sweep of a searcher's lamp."
+    searching-min 830
+    gear "Root Crook Hammer"
+    col 1280
+}

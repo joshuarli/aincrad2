@@ -1,0 +1,3214 @@
+{
+  "part": "floor-02",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 2,
+      "weather": [
+        {
+          "kind": "clear",
+          "weight": 470
+        },
+        {
+          "kind": "wind",
+          "weight": 320
+        },
+        {
+          "kind": "overcast",
+          "weight": 140
+        },
+        {
+          "kind": "rain",
+          "weight": 50
+        },
+        {
+          "kind": "heat",
+          "weight": 20
+        }
+      ],
+      "weather_note": "The mesa tops bake in the afternoon, while a steady crosswind takes the warmth from anyone who stops walking.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "uncracked-ox-horn",
+        "storm-hornet-wing-rib",
+        "herd-ledger-seal"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "highland-hide",
+      "floor": 2,
+      "stock": "hide",
+      "worth": 2
+    },
+    {
+      "card": "material",
+      "id": "ox-horn",
+      "floor": 2,
+      "stock": "bone",
+      "worth": 3
+    },
+    {
+      "card": "material",
+      "id": "wasp-wing",
+      "floor": 2,
+      "stock": "fibre",
+      "worth": 2
+    },
+    {
+      "card": "material",
+      "id": "hornet-venom-sac",
+      "floor": 2,
+      "stock": "hide",
+      "worth": 5
+    },
+    {
+      "card": "material",
+      "id": "taurus-iron-ring",
+      "floor": 2,
+      "stock": "metal",
+      "worth": 6
+    },
+    {
+      "card": "material",
+      "id": "redstone-core",
+      "floor": 2,
+      "stock": "metal",
+      "worth": 5
+    },
+    {
+      "card": "key",
+      "id": "asterius-king-horn",
+      "name": "Asterius King Horn",
+      "floor": 2,
+      "rarity": "epic",
+      "describe": "The horn-shaped brace on Asterius's left arm comes away with the severed limb; battering the brace leaves only common scrap.",
+      "from": {
+        "how": "boss-part",
+        "id": "asterius-the-taurus-king"
+      },
+      "harvest": {
+        "part": "left-arm",
+        "state": "severed"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-broadback-war-pick",
+        "make-kingbreaker-axe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "bullbous-horn",
+      "name": "Bullbous Horn",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "The matched sweep from Bullbous retains a broad collar at its base, but cutting it demands standing inside the charge.",
+      "from": {
+        "how": "boss-part",
+        "id": "bullbous-bow"
+      },
+      "harvest": {
+        "part": "horns",
+        "state": "severed"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-bullbous-hook-axe",
+        "make-herd-king-greataxe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "uncracked-ox-horn",
+      "name": "Uncracked Ox Horn",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "A complete ox horn with no white stress line near the base; leaving both horns serviceable makes the last approach dangerous.",
+      "from": {
+        "how": "drop",
+        "id": "trembling-ox"
+      },
+      "harvest": {
+        "part": "horns",
+        "state": "intact"
+      },
+      "chance": 120,
+      "wanted_for": [
+        "make-horn-ferrule-spear"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "storm-hornet-wing-rib",
+      "name": "Storm Hornet Wing Rib",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "A single long rib must be cut free while the hornet is moving, before a crushed wing folds and snaps it.",
+      "from": {
+        "how": "drop",
+        "id": "storm-hornet"
+      },
+      "harvest": {
+        "part": "right-wing",
+        "state": "severed"
+      },
+      "chance": 90,
+      "wanted_for": [
+        "make-wing-rib-fleuret"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "broadback-gill-bar",
+      "name": "Broadback Gill Bar",
+      "floor": 2,
+      "rarity": "epic",
+      "describe": "The heavy gill bar of Broadback has two flat surfaces like a carefully planed wooden brace.",
+      "from": {
+        "how": "fish",
+        "id": "the-wind-tarn"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-broadback-war-pick",
+        "make-kingbreaker-axe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "copper-bell-otolith",
+      "name": "Copper Bell Otolith",
+      "floor": 2,
+      "rarity": "epic",
+      "describe": "A small ear stone from Copper Bell carries a rust-coloured ring that is visible without polishing.",
+      "from": {
+        "how": "fish",
+        "id": "bullbous-stone-basin"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-herd-king-greataxe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "redstone-cooper-pin",
+      "name": "Redstone Cooper Pin",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "A tapered pin sealed in the hidden herders' store is hard enough to set a hoop without flattening at the tip.",
+      "from": {
+        "how": "chest",
+        "id": "bullbous-grain-chest"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-cooper-s-cap",
+        "make-copper-ring-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "lapis-rivet-die",
+      "name": "Lapis Rivet Die",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "The old die has a shallow square recess that gives each rivet head four clean shoulders.",
+      "from": {
+        "how": "chest",
+        "id": "lapis-die-coffer"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-square-rivet-jerkin"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "herd-ledger-seal",
+      "name": "Herd Ledger Seal",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "The Taran herdsman releases an unused horn seal when his winter tally is complete; its uncut face is valuable stock.",
+      "from": {
+        "how": "quest",
+        "id": "seal-for-the-winter-herd"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-seal-head-staff",
+        "make-gale-staff"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "ox-shin",
+      "name": "Ox Shin",
+      "floor": 2,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "trembling-ox"
+      },
+      "price": 10,
+      "raw_risk": "food-poisoned",
+      "describe": "A long shin joint yields little quick meat but thickens a milk pot after an hour over gentle heat."
+    },
+    {
+      "card": "ingredient",
+      "id": "mesa-goat-flank",
+      "name": "Mesa Goat Flank",
+      "floor": 2,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "mesa-goat"
+      },
+      "price": 8,
+      "raw_risk": "food-poisoned",
+      "describe": "Thin goat flank takes a crosswise score without falling apart, leaving room for herbs in the cuts."
+    },
+    {
+      "card": "ingredient",
+      "id": "redstone-belly-strip",
+      "name": "Redstone Belly Strip",
+      "floor": 2,
+      "rarity": "uncommon",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "redstone-burrower"
+      },
+      "price": 18,
+      "raw_risk": "food-poisoned",
+      "describe": "The burrower's belly is streaked with yellow fat and arrives dusted red along one edge."
+    },
+    {
+      "card": "ingredient",
+      "id": "highland-leek",
+      "name": "Highland Leek",
+      "floor": 2,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "south-pasture"
+      },
+      "price": 3,
+      "raw_risk": null,
+      "describe": "Purple sheaths protect the small leeks where cattle have cropped the surrounding grass."
+    },
+    {
+      "card": "ingredient",
+      "id": "rock-cress",
+      "name": "Rock Cress",
+      "floor": 2,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "redstone-gully"
+      },
+      "price": 5,
+      "raw_risk": null,
+      "describe": "Peppery leaves cling to the shaded sides of redstone cracks, beyond the reach of grazing mouths."
+    },
+    {
+      "card": "ingredient",
+      "id": "mesa-juniper-berry",
+      "name": "Mesa Juniper Berry",
+      "floor": 2,
+      "rarity": "uncommon",
+      "group": "spice",
+      "from": {
+        "how": "forage",
+        "id": "windcut-shelf"
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "Blue berries gather on the windward side of low juniper, with a resin scent that survives drying."
+    },
+    {
+      "card": "ingredient",
+      "id": "puffball-buttons",
+      "name": "Puffball Buttons",
+      "floor": 2,
+      "rarity": "common",
+      "group": "mushroom",
+      "from": {
+        "how": "forage",
+        "id": "north-table"
+      },
+      "price": 6,
+      "raw_risk": "food-poisoned",
+      "describe": "Only the little closed buttons are gathered; the cook splits each one before it reaches the pan."
+    },
+    {
+      "card": "ingredient",
+      "id": "wild-rye-heads",
+      "name": "Wild Rye Heads",
+      "floor": 2,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "south-pasture"
+      },
+      "price": 5,
+      "raw_risk": null,
+      "describe": "The rye stands just above the pasture grass and sheds its grain if carried too roughly."
+    },
+    {
+      "card": "ingredient",
+      "id": "white-clover-tips",
+      "name": "White Clover Tips",
+      "floor": 2,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "north-table"
+      },
+      "price": 3,
+      "raw_risk": null,
+      "describe": "Cattle leave the shortest clover untouched around flat stones, giving gatherers a clean handful at a time."
+    },
+    {
+      "card": "ingredient",
+      "id": "curd-bait",
+      "name": "Curd Bait",
+      "floor": 2,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "urbus-general"
+      },
+      "price": 5,
+      "raw_risk": null,
+      "describe": "Dry curd is pressed around a hook without crumbling, or salted and browned for a herder's snack."
+    },
+    {
+      "card": "ingredient",
+      "id": "wind-grub",
+      "name": "Wind Grub",
+      "floor": 2,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "windwasp"
+      },
+      "price": 3,
+      "raw_risk": "food-poisoned",
+      "describe": "The wasp carries these small larvae in a papery nest pocket; a hot pan makes their skins crisp."
+    },
+    {
+      "card": "ingredient",
+      "id": "tremble-cream",
+      "name": "Tremble Cream",
+      "floor": 2,
+      "rarity": "uncommon",
+      "group": "dairy",
+      "from": {
+        "how": "quest",
+        "id": "a-bowl-that-holds"
+      },
+      "price": 14,
+      "raw_risk": null,
+      "describe": "This thick dairy cream holds a low mound without turning stiff, which is why the Urbus baker keeps it off the ordinary counter."
+    },
+    {
+      "card": "fish",
+      "id": "tarn-minnow",
+      "name": "Tarn Minnow",
+      "floor": 2,
+      "rarity": "poor",
+      "describe": "Tarn shallows glitter when a flock of these tiny fish turns away from a passing shadow.",
+      "price": 2,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "gully-loach",
+      "name": "Gully Loach",
+      "floor": 2,
+      "rarity": "poor",
+      "describe": "Its spotted body stays pressed beneath pebbles in the gully seep.",
+      "price": 2,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "redfin-rudd",
+      "name": "Redfin Rudd",
+      "floor": 2,
+      "rarity": "common",
+      "describe": "Rudd browse the thin belt of weed along the tarn's sheltered southern edge.",
+      "price": 8,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "pasture-carp",
+      "name": "Pasture Carp",
+      "floor": 2,
+      "rarity": "common",
+      "describe": "A low dorsal ridge breaks the surface as this carp grazes the flooded pasture margin.",
+      "price": 11,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "stone-dace",
+      "name": "Stone Dace",
+      "floor": 2,
+      "rarity": "common",
+      "describe": "The scales look dull until the gully current turns the fish broadside to the sun.",
+      "price": 8,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "spring-chub",
+      "name": "Spring Chub",
+      "floor": 2,
+      "rarity": "common",
+      "describe": "A blunt-headed chub waits where drinking trough overflow joins the gully pool.",
+      "price": 11,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "saddle-char",
+      "name": "Saddle Char",
+      "floor": 2,
+      "rarity": "uncommon",
+      "describe": "Grey-backed char feed across the tarn's cold middle water when wind drives insects off the grass.",
+      "price": 29,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "redstone-perch",
+      "name": "Redstone Perch",
+      "floor": 2,
+      "rarity": "uncommon",
+      "describe": "Dark vertical bands nearly disappear against the gully's red submerged ledges.",
+      "price": 32,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "blue-tarn-trout",
+      "name": "Blue Tarn Trout",
+      "floor": 2,
+      "rarity": "uncommon",
+      "describe": "The blue sheen on this trout is strongest under the unbroken shade of the hidden basin wall.",
+      "price": 42,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "hookjaw-lake-trout",
+      "name": "Hookjaw Lake Trout",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "Its lower jaw turns upwards around old scars left by broken hook points.",
+      "price": 152,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "slate-burbot",
+      "name": "Slate Burbot",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "A single chin barbel tests the silt beneath the hidden tarn's stone overhang.",
+      "price": 184,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "broadback",
+      "name": "Broadback",
+      "floor": 2,
+      "rarity": "epic",
+      "describe": "An enormous pasture carp wears a pale saddle where old net cord once rubbed its back.",
+      "price": 1088,
+      "named": true,
+      "strength": 639,
+      "lore": "Herders say it follows the first cattle shadow across the tarn, though nobody has seen it follow the second."
+    },
+    {
+      "card": "fish",
+      "id": "copper-bell",
+      "name": "Copper Bell",
+      "floor": 2,
+      "rarity": "epic",
+      "describe": "A deep bronze burbot moves under the overhang with an almost white lower jaw.",
+      "price": 1248,
+      "named": true,
+      "strength": 654,
+      "lore": "A stone knocked into its basin sometimes brings one hollow splash, as if the water had answered."
+    },
+    {
+      "card": "water",
+      "id": "the-wind-tarn",
+      "name": "The Wind Tarn",
+      "floor": 2,
+      "zone": "south-pasture",
+      "hidden": false,
+      "describe": "No tree breaks the wind across this shallow saddle tarn; the deepest trough lies just beyond an easy cast.",
+      "stock_per_day": 130,
+      "named_fish": "broadback",
+      "catch": [
+        {
+          "fish": "tarn-minnow",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "redfin-rudd",
+          "weight": 300,
+          "min_proficiency": 50,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "pasture-carp",
+          "weight": 230,
+          "min_proficiency": 70,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "saddle-char",
+          "weight": 150,
+          "min_proficiency": 220,
+          "hours": null,
+          "weather": "wind",
+          "bait": null
+        },
+        {
+          "fish": "hookjaw-lake-trout",
+          "weight": 39,
+          "min_proficiency": 470,
+          "hours": [
+            4,
+            8
+          ],
+          "weather": null,
+          "bait": "wind-grub"
+        },
+        {
+          "fish": "broadback",
+          "weight": 1,
+          "min_proficiency": 780,
+          "hours": [
+            6,
+            8
+          ],
+          "weather": "clear",
+          "bait": "curd-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "redstone-spring-pool",
+      "name": "Redstone Spring Pool",
+      "floor": 2,
+      "zone": "redstone-gully",
+      "hidden": false,
+      "describe": "A seep from the gully wall keeps a narrow run open beneath the cattle drinking place.",
+      "stock_per_day": 55,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "gully-loach",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "stone-dace",
+          "weight": 350,
+          "min_proficiency": 100,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "spring-chub",
+          "weight": 220,
+          "min_proficiency": 120,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "redstone-perch",
+          "weight": 130,
+          "min_proficiency": 280,
+          "hours": [
+            16,
+            20
+          ],
+          "weather": null,
+          "bait": "wind-grub"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "bullbous-stone-basin",
+      "name": "Bullbous Stone Basin",
+      "floor": 2,
+      "zone": "bullbous-den",
+      "hidden": true,
+      "describe": "A crawl beneath a tipped slab leads to a basin whose far bank is the underside of the mesa itself.",
+      "stock_per_day": 80,
+      "named_fish": "copper-bell",
+      "catch": [
+        {
+          "fish": "saddle-char",
+          "weight": 400,
+          "min_proficiency": 220,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "blue-tarn-trout",
+          "weight": 420,
+          "min_proficiency": 350,
+          "hours": null,
+          "weather": "overcast",
+          "bait": null
+        },
+        {
+          "fish": "slate-burbot",
+          "weight": 178,
+          "min_proficiency": 640,
+          "hours": [
+            20,
+            23
+          ],
+          "weather": null,
+          "bait": "wind-grub"
+        },
+        {
+          "fish": "copper-bell",
+          "weight": 2,
+          "min_proficiency": 860,
+          "hours": [
+            21,
+            23
+          ],
+          "weather": "wind",
+          "bait": "curd-bait"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "herder-s-milk-stew",
+      "name": "Herder's Milk Stew",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Ox shin bubbles so slowly in milk that the surface wrinkles instead of foaming; the leeks go in whole.",
+      "station": "kitchen",
+      "difficulty": 145,
+      "minutes": 80,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "ox-shin",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "highland-leek",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 54,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "cress-rubbed-goat",
+      "name": "Cress-Rubbed Goat",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Rock cress is rubbed into the scored flank before a flat stone gives the meat its browned underside.",
+      "station": "campfire",
+      "difficulty": 148,
+      "minutes": 45,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "mesa-goat-flank",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "rock-cress",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 48,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "red-belly-and-rye",
+      "name": "Red Belly and Rye",
+      "floor": 2,
+      "rarity": "uncommon",
+      "savour": "red-meat",
+      "describe": "Redstone belly cooks above the rye so that each drop of yellow fat falls into the grain.",
+      "station": "kitchen",
+      "difficulty": 331,
+      "minutes": 85,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "redstone-belly-strip",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wild-rye-heads",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 141,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "tarn-fish-griddle",
+      "name": "Tarn Fish Griddle",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Rudd and pasture carp are dusted lightly enough that their skins show through the griddle crust.",
+      "station": "campfire",
+      "difficulty": 154,
+      "minutes": 35,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "redfin-rudd",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "pasture-carp",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rock-cress",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 45,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "gully-fish-dumplings",
+      "name": "Gully Fish Dumplings",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Dace and chub fill broad dumplings whose folded edges are left standing above the broth.",
+      "station": "kitchen",
+      "difficulty": 122,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "stone-dace",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "spring-chub",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 51,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "tarn-and-spring-chowder",
+      "name": "Tarn and Spring Chowder",
+      "floor": 2,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Three fish share the pot, but the blue trout is added last and remains visible in pale flakes.",
+      "station": "kitchen",
+      "difficulty": 305,
+      "minutes": 75,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "saddle-char",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "redstone-perch",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "blue-tarn-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "highland-leek",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 168,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "hookjaw-and-slate-roast",
+      "name": "Hookjaw and Slate Roast",
+      "floor": 2,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "Juniper smoke catches beneath a loose lid while the lake trout and burbot roast in separate halves of the pan.",
+      "station": "kitchen",
+      "difficulty": 508,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "hookjaw-lake-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "slate-burbot",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "mesa-juniper-berry",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 280,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-herdsmen-s-long-table",
+      "name": "The Herdsmen's Long Table",
+      "floor": 2,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Broadback arrives in thick steaks, Copper Bell in a shallow cream dish, and a ridge of rye divides the twelve portions.",
+      "station": "kitchen",
+      "difficulty": 671,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "broadback",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "copper-bell",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "wild-rye-heads",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 1120,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "clover-and-puffball-broth",
+      "name": "Clover and Puffball Broth",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Strained minnow stock carries whole puffball halves and the little clover leaves picked out of their stalks.",
+      "station": "campfire",
+      "difficulty": 134,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "white-clover-tips",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "puffball-buttons",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "tarn-minnow",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "gully-loach",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 11,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "tremble-shortcake",
+      "name": "Tremble Shortcake",
+      "floor": 2,
+      "rarity": "uncommon",
+      "savour": "sweet",
+      "describe": "A soft Urbus cake carries such a deep cap of cream that the top quivers when the plate is put down.",
+      "station": "kitchen",
+      "difficulty": 317,
+      "minutes": 75,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "tremble-cream",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 192,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "mesa-beef-bowl",
+      "name": "Mesa Beef Bowl",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Shaved ox shin and onions are reduced until sweet, then spread thinly over rice to make the small meat ration last.",
+      "station": "kitchen",
+      "difficulty": 140,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "ox-shin",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 58,
+      "home_food": "gyudon"
+    },
+    {
+      "card": "dish",
+      "id": "salted-curd-and-grubs",
+      "name": "Salted Curd and Grubs",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Curd cubes brown first; the grubs enter only for the final crisping with a crushed juniper berry.",
+      "station": "kitchen",
+      "difficulty": 143,
+      "minutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "curd-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wind-grub",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "mesa-juniper-berry",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 13,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "taran-leek-pie",
+      "name": "Taran Leek Pie",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Leeks are laid lengthwise beneath an egg filling, so every cut slice shows their purple ends.",
+      "station": "kitchen",
+      "difficulty": 146,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "highland-leek",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 50,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "windcut-rye-cakes",
+      "name": "Windcut Rye Cakes",
+      "floor": 2,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Coarse rye batter is patted into small cakes that can be held in one hand on the exposed shelf.",
+      "station": "campfire",
+      "difficulty": 149,
+      "minutes": 30,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "wild-rye-heads",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "white-clover-tips",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 10,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "urbus-cream-tea",
+      "name": "Urbus Cream Tea",
+      "floor": 2,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "The cream sits on the tea until a drinker breaks it with the edge of a spoon.",
+      "price": 27,
+      "station": "kitchen",
+      "difficulty": 120,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "tremble-cream",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "taran-clover-milk",
+      "name": "Taran Clover Milk",
+      "floor": 2,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Clover tips steep in hot milk and are strained through the dairy's finest cloth.",
+      "price": 10,
+      "station": "kitchen",
+      "difficulty": 123,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "white-clover-tips",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "juniper-small-beer",
+      "name": "Juniper Small Beer",
+      "floor": 2,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 100,
+      "heals": null,
+      "describe": "A short fermentation leaves enough grain sweetness to soften the juniper on a dry afternoon.",
+      "price": 16,
+      "station": "cellar",
+      "difficulty": 126,
+      "batch_days": 2,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "mesa-juniper-berry",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "pasture-mead",
+      "name": "Pasture Mead",
+      "floor": 2,
+      "rarity": "uncommon",
+      "kind": "mead",
+      "strength": 450,
+      "heals": null,
+      "describe": "Clover is tied above the fermenting honey rather than left in the liquid, keeping leaf bitterness out.",
+      "price": 67,
+      "station": "cellar",
+      "difficulty": 309,
+      "batch_days": 8,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "white-clover-tips",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "cress-draught",
+      "name": "Cress Draught",
+      "floor": 2,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 225,
+      "describe": "The peppery first sip gives way to the older herbs steeped beneath the cress.",
+      "price": 80,
+      "station": "kitchen",
+      "difficulty": 132,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "rock-cress",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-cress-draught",
+      "name": "Strong Cress Draught",
+      "floor": 2,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 450,
+      "describe": "This thicker reduction leaves a green line on the cup that water alone will not rinse away.",
+      "price": 160,
+      "station": "kitchen",
+      "difficulty": 315,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "rock-cress",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "rye-water",
+      "name": "Rye Water",
+      "floor": 2,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "The cooled rye infusion is carried to the pastures in covered jugs with lemon rind tied beneath the lid.",
+      "price": 6,
+      "station": "kitchen",
+      "difficulty": 138,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "wild-rye-heads",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "lemons",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "urbus",
+      "tavern": "The Tremble Table",
+      "describe": "The baker carries shortcake out one plate at a time; the cream trembles visibly during the last step down to the dining room.",
+      "house_dish": "tremble-shortcake",
+      "house_drink": "urbus-cream-tea",
+      "bathhouse_fee": 32,
+      "has_brewhouse": true,
+      "kitchen_fee": 8,
+      "market_day": 1,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "taran",
+      "tavern": "The Leek Hearth",
+      "describe": "Herders share long benches here after the count, cutting leek pie into strips while the household warms clover milk.",
+      "house_dish": "taran-leek-pie",
+      "house_drink": "taran-clover-milk",
+      "bathhouse_fee": null,
+      "has_brewhouse": true,
+      "kitchen_fee": 6,
+      "market_day": 3,
+      "grocer_lacks": [
+        "coffee-beans"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "horn-ferrule-spear",
+      "name": "Horn Ferrule Spear",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "An uncracked horn collar supports a narrow spear socket without putting another iron band at the hand.",
+      "weapon": {
+        "type": "spear",
+        "power": 4,
+        "channel": "pierce",
+        "accuracy": -2,
+        "penetration": 190,
+        "durability": 114,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "wing-rib-fleuret",
+      "name": "Wing Rib Fleuret",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "A hornet wing rib braces the open guard, leaving it light enough that the point settles quickly after a thrust.",
+      "weapon": {
+        "type": "rapier",
+        "power": 4,
+        "channel": "pierce",
+        "accuracy": 3,
+        "penetration": 190,
+        "durability": 114,
+        "encumbrance": 2
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "cooper-s-cap",
+      "name": "Cooper's Cap",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "A tapered redstone pin fastens the overlapping leather brow plates where a bulky knot would press the forehead.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "leather",
+        "protection": {
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 1,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 100
+      }
+    },
+    {
+      "card": "gear",
+      "id": "square-rivet-jerkin",
+      "name": "Square Rivet Jerkin",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "Four-shouldered rivets sit in tiny cut pockets so the jerkin can slide beneath a cloak without catching it.",
+      "weapon": null,
+      "armor": {
+        "slot": "torso",
+        "class": "leather",
+        "protection": {
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 1,
+          "fire": 1
+        },
+        "coverage": 950,
+        "encumbrance": 2,
+        "durability": 100
+      }
+    },
+    {
+      "card": "gear",
+      "id": "seal-head-staff",
+      "name": "Seal Head Staff",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "A plain horn seal caps the end grain, its uncut face taking the marks that would otherwise split the wood.",
+      "weapon": {
+        "type": "staff",
+        "power": 4,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 130,
+        "durability": 114,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "bullbous-hook-axe",
+      "name": "Bullbous Hook Axe",
+      "floor": 2,
+      "rarity": "rare",
+      "describe": "The field bull's broad horn collar anchors a hooked blade suited to pulling a guard aside.",
+      "weapon": {
+        "type": "hand-axe",
+        "power": 4,
+        "channel": "slash",
+        "accuracy": -1,
+        "penetration": 130,
+        "durability": 114,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "broadback-war-pick",
+      "name": "Broadback War Pick",
+      "floor": 2,
+      "rarity": "epic",
+      "describe": "A broad fish-bone cheek reinforces the pick's socket opposite a horn-braced striking point.",
+      "weapon": {
+        "type": "war-pick",
+        "power": 5,
+        "channel": "pierce",
+        "accuracy": 1,
+        "penetration": 250,
+        "durability": 164,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "herd-king-greataxe",
+      "name": "Herd King Greataxe",
+      "floor": 2,
+      "rarity": "epic",
+      "describe": "Bullbous horn backs the greataxe eye, while Copper Bell's ear stone seats a small counterweight inside the butt rather than along the cutting edge.",
+      "weapon": {
+        "type": "greataxe",
+        "power": 5,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 190,
+        "durability": 164,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "pasture-switch-rod",
+      "name": "Pasture Switch Rod",
+      "floor": 2,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A low, stiff tip casts beneath the mesa wind, though its plain joint cannot survive either legendary fish."
+    },
+    {
+      "card": "tool",
+      "id": "copper-ring-rod",
+      "name": "Copper Ring Rod",
+      "floor": 2,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 1,
+      "opens": [
+        "broadback",
+        "copper-bell"
+      ],
+      "describe": "A redstone cooper pin fixes the long lower joint against twisting in mesa gusts; a heavy butt cup steadies the bottom hand during a deep run."
+    },
+    {
+      "card": "furnishing",
+      "id": "urbus-cream-cupboard",
+      "name": "Urbus Cream Cupboard",
+      "floor": 2,
+      "kind": "shelf",
+      "comfort": 1,
+      "describe": "Deep lipped shelves take covered dairy bowls without letting them creep forward on a windy upper floor."
+    },
+    {
+      "card": "furnishing",
+      "id": "taran-hide-rug",
+      "name": "Taran Hide Rug",
+      "floor": 2,
+      "kind": "rug",
+      "comfort": 2,
+      "describe": "Two highland hides meet down the middle, leaving a warm sleeping strip wider than a single narrow bed."
+    },
+    {
+      "card": "furnishing",
+      "id": "mesa-window-bench",
+      "name": "Mesa Window Bench",
+      "floor": 2,
+      "kind": "chairs",
+      "comfort": 1,
+      "describe": "The seat narrows at one end to fit a window cut into the thick lip of a mesa house."
+    },
+    {
+      "card": "recipe",
+      "id": "make-mesa-fleuret",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "mesa-fleuret",
+      "makes_qty": 1,
+      "difficulty": 120,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 24
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-wind-hook",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "wind-hook",
+      "makes_qty": 1,
+      "difficulty": 120,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 24
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-herdsman-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "herdsman-mace",
+      "makes_qty": 1,
+      "difficulty": 120,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 24
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-redstone-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "redstone-spear",
+      "makes_qty": 1,
+      "difficulty": 120,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 24
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-ur-broadblade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "ur-broadblade",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 24
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-taurus-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "taurus-pick",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 24
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-windward-cap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "windward-cap",
+      "makes_qty": 1,
+      "difficulty": 120,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 28
+        },
+        {
+          "stock": "fibre",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-highland-jerkin",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "highland-jerkin",
+      "makes_qty": 1,
+      "difficulty": 120,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 28
+        },
+        {
+          "stock": "fibre",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-taurus-mail-sleeves",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "taurus-mail-sleeves",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "hide",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-redstone-greaves",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "redstone-greaves",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "hide",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mesa-guard",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "mesa-guard",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 36
+        },
+        {
+          "stock": "hide",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-horn-ferrule-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "horn-ferrule-spear",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 34
+        },
+        {
+          "stock": "bone",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "uncracked-ox-horn",
+          "qty": 1
+        }
+      ],
+      "book": "horn-at-the-socket"
+    },
+    {
+      "card": "recipe",
+      "id": "make-wing-rib-fleuret",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "wing-rib-fleuret",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 34
+        },
+        {
+          "stock": "bone",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "storm-hornet-wing-rib",
+          "qty": 1
+        }
+      ],
+      "book": "horn-at-the-socket"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cooper-s-cap",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "cooper-s-cap",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 48
+        },
+        {
+          "stock": "fibre",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "redstone-cooper-pin",
+          "qty": 1
+        }
+      ],
+      "book": "four-corners-in-leather"
+    },
+    {
+      "card": "recipe",
+      "id": "make-square-rivet-jerkin",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "square-rivet-jerkin",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 48
+        },
+        {
+          "stock": "fibre",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "lapis-rivet-die",
+          "qty": 1
+        }
+      ],
+      "book": "four-corners-in-leather"
+    },
+    {
+      "card": "recipe",
+      "id": "make-seal-head-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "seal-head-staff",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 36
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "herd-ledger-seal",
+          "qty": 1
+        }
+      ],
+      "book": "the-balanced-butt"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bullbous-hook-axe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "bullbous-hook-axe",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 34
+        },
+        {
+          "stock": "bone",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "bullbous-horn",
+          "qty": 1
+        }
+      ],
+      "book": "horn-at-the-socket"
+    },
+    {
+      "card": "recipe",
+      "id": "make-broadback-war-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "broadback-war-pick",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 48
+        },
+        {
+          "stock": "bone",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "asterius-king-horn",
+          "qty": 1
+        },
+        {
+          "id": "broadback-gill-bar",
+          "qty": 1
+        }
+      ],
+      "book": "at-the-taurus-throne"
+    },
+    {
+      "card": "recipe",
+      "id": "make-herd-king-greataxe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "herd-king-greataxe",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 48
+        },
+        {
+          "stock": "bone",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "bullbous-horn",
+          "qty": 1
+        },
+        {
+          "id": "copper-bell-otolith",
+          "qty": 1
+        }
+      ],
+      "book": "at-the-taurus-throne"
+    },
+    {
+      "card": "recipe",
+      "id": "make-pasture-switch-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "pasture-switch-rod",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 26
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-copper-ring-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "copper-ring-rod",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 42
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "redstone-cooper-pin",
+          "qty": 1
+        }
+      ],
+      "book": "the-balanced-butt"
+    },
+    {
+      "card": "recipe",
+      "id": "make-urbus-cream-cupboard",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "urbus-cream-cupboard",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 28
+        },
+        {
+          "stock": "fibre",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-taran-hide-rug",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "taran-hide-rug",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 24
+        },
+        {
+          "stock": "hide",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mesa-window-bench",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "mesa-window-bench",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 28
+        },
+        {
+          "stock": "fibre",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "make-gale-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "gale-staff",
+      "makes_qty": 1,
+      "difficulty": 500,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 36
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "herd-ledger-seal",
+          "qty": 1
+        }
+      ],
+      "book": "a-staff-for-the-shelf-road"
+    },
+    {
+      "card": "recipe",
+      "id": "make-kingbreaker-axe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "kingbreaker-axe",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 48
+        },
+        {
+          "stock": "bone",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "asterius-king-horn",
+          "qty": 1
+        },
+        {
+          "id": "broadback-gill-bar",
+          "qty": 1
+        }
+      ],
+      "book": "at-the-taurus-throne"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-mesa-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 10
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-mesa-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 300,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 12
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-herdsman-s-workshop"
+    },
+    {
+      "card": "book",
+      "id": "the-herdsman-s-workshop",
+      "title": "The Herdsman's Workshop",
+      "floor": 2,
+      "craft": "smithing",
+      "describe": "Tools, leather patterns and jointed window seats share a ledger first used to count winter cattle.",
+      "teaches": [
+        "make-mesa-fleuret",
+        "make-wind-hook",
+        "make-herdsman-mace",
+        "make-redstone-spear",
+        "make-ur-broadblade",
+        "make-taurus-pick",
+        "make-windward-cap",
+        "make-highland-jerkin",
+        "make-taurus-mail-sleeves",
+        "make-redstone-greaves",
+        "make-mesa-guard",
+        "make-pasture-switch-rod",
+        "make-urbus-cream-cupboard",
+        "make-taran-hide-rug",
+        "make-mesa-window-bench",
+        "shape-mesa-haft",
+        "fit-mesa-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "urbus-general"
+      },
+      "copies": null,
+      "price": 160
+    },
+    {
+      "card": "book",
+      "id": "milk-grain-and-the-high-table",
+      "title": "Milk, Grain and the High Table",
+      "floor": 2,
+      "craft": "cooking",
+      "describe": "The shortcake page measures cream by the depth of the bowl, not by a cook's hopeful spoonful.",
+      "teaches": [
+        "herder-s-milk-stew",
+        "cress-rubbed-goat",
+        "red-belly-and-rye",
+        "tarn-fish-griddle",
+        "gully-fish-dumplings",
+        "tarn-and-spring-chowder",
+        "hookjaw-and-slate-roast",
+        "the-herdsmen-s-long-table",
+        "clover-and-puffball-broth",
+        "tremble-shortcake",
+        "mesa-beef-bowl",
+        "salted-curd-and-grubs",
+        "taran-leek-pie",
+        "windcut-rye-cakes"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "urbus-general"
+      },
+      "copies": null,
+      "price": 96
+    },
+    {
+      "card": "book",
+      "id": "casks-above-the-grass",
+      "title": "Casks Above the Grass",
+      "floor": 2,
+      "craft": "mixing",
+      "describe": "Fermentation notes are marked with wind arrows to show which side of a mesa cellar stayed cool.",
+      "teaches": [
+        "urbus-cream-tea",
+        "taran-clover-milk",
+        "juniper-small-beer",
+        "pasture-mead",
+        "cress-draught",
+        "strong-cress-draught",
+        "rye-water"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "urbus-general"
+      },
+      "copies": null,
+      "price": 112
+    },
+    {
+      "card": "book",
+      "id": "a-staff-for-the-shelf-road",
+      "title": "A Staff for the Shelf Road",
+      "floor": 2,
+      "craft": "carpentry",
+      "describe": "The herdsman's copy opens with a walking staff and ends with the making of the Gale Staff.",
+      "teaches": [
+        "make-gale-staff"
+      ],
+      "facts": [],
+      "min_proficiency": 440,
+      "source": {
+        "how": "quest",
+        "id": "the-missing-tally"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "horn-at-the-socket",
+      "title": "Horn at the Socket",
+      "floor": 2,
+      "craft": "smithing",
+      "describe": "Paired diagrams show why a whole horn collar resists a sideways blow better than glued scraps.",
+      "teaches": [
+        "make-horn-ferrule-spear",
+        "make-wing-rib-fleuret",
+        "make-bullbous-hook-axe"
+      ],
+      "facts": [],
+      "min_proficiency": 440,
+      "source": {
+        "how": "chest",
+        "id": "hornet-store-chest"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "four-corners-in-leather",
+      "title": "Four Corners in Leather",
+      "floor": 2,
+      "craft": "tailoring",
+      "describe": "The writer pricked the square rivet pattern directly through the page into the leather beneath.",
+      "teaches": [
+        "make-cooper-s-cap",
+        "make-square-rivet-jerkin"
+      ],
+      "facts": [],
+      "min_proficiency": 440,
+      "source": {
+        "how": "chest",
+        "id": "lapis-sewing-box"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-balanced-butt",
+      "title": "The Balanced Butt",
+      "floor": 2,
+      "craft": "carpentry",
+      "describe": "The cooper's tapered pin appears twice: once under a wind-loaded rod joint and once beside the butt cup that balances it.",
+      "teaches": [
+        "make-seal-head-staff",
+        "make-copper-ring-rod"
+      ],
+      "facts": [],
+      "min_proficiency": 440,
+      "source": {
+        "how": "chest",
+        "id": "tarn-keeper-s-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "at-the-taurus-throne",
+      "title": "At the Taurus Throne",
+      "floor": 2,
+      "craft": "smithing",
+      "describe": "One clasped volume rests behind the fallen king's throne, with horn braces drawn as carefully as blades.",
+      "teaches": [
+        "make-broadback-war-pick",
+        "make-herd-king-greataxe",
+        "make-kingbreaker-axe"
+      ],
+      "facts": [],
+      "min_proficiency": 600,
+      "source": {
+        "how": "boss-part",
+        "id": "asterius-the-taurus-king"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "still-water-on-the-tables",
+      "title": "Still Water on the Tables",
+      "floor": 2,
+      "craft": null,
+      "describe": "A foldout marks the spring pool, the open tarn and the crawl beneath the field bull's stone den.",
+      "teaches": [],
+      "facts": [
+        "The Wind Tarn is an exposed water in South Pasture.",
+        "Saddle char take only when the tarn is under wind weather.",
+        "Broadback appears between hours 6 and 8 in clear weather and takes curd bait.",
+        "Redstone Spring Pool contains gully loach, stone dace, spring chub and redstone perch.",
+        "The spring pool begins a fresh day with fifty-five catches.",
+        "The hidden Bullbous Stone Basin is reached inside Bullbous Den.",
+        "Copper Bell takes curd bait between hours 21 and 23 in wind.",
+        "The Copper Ring Rod can hold both Broadback and Copper Bell; the Pasture Switch Rod cannot.",
+        "Wood is the pasture floor's scarce crafting stock, despite the ordinary sale of finished wooden goods."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "urbus-general"
+      },
+      "copies": null,
+      "price": 64
+    },
+    {
+      "card": "chest",
+      "id": "hornet-store-chest",
+      "floor": 2,
+      "zone": "hornet-cave",
+      "describe": "A low store chest lies beyond a fallen nesting comb, its lid dusted the same grey as the stone.",
+      "searching_min": 230,
+      "loot": {
+        "book": "horn-at-the-socket",
+        "key": null,
+        "gear": null,
+        "col": 128
+      }
+    },
+    {
+      "card": "chest",
+      "id": "lapis-sewing-box",
+      "floor": 2,
+      "zone": "lapis-labyrinth",
+      "describe": "The sewing box occupies a bricked niche whose replacement stones were set without mortar.",
+      "searching_min": 390,
+      "loot": {
+        "book": "four-corners-in-leather",
+        "key": null,
+        "gear": null,
+        "col": 240
+      }
+    },
+    {
+      "card": "chest",
+      "id": "tarn-keeper-s-case",
+      "floor": 2,
+      "zone": "hornet-cave",
+      "describe": "An angler hid a slim case on a ledge too high to see from the main cave path.",
+      "searching_min": 490,
+      "loot": {
+        "book": "the-balanced-butt",
+        "key": null,
+        "gear": null,
+        "col": 352
+      }
+    },
+    {
+      "card": "chest",
+      "id": "bullbous-grain-chest",
+      "floor": 2,
+      "zone": "bullbous-den",
+      "describe": "The grain chest is wedged behind the slab over the hidden basin, above the reach of floodwater.",
+      "searching_min": 730,
+      "loot": {
+        "book": null,
+        "key": "redstone-cooper-pin",
+        "gear": null,
+        "col": 464
+      }
+    },
+    {
+      "card": "chest",
+      "id": "lapis-die-coffer",
+      "floor": 2,
+      "zone": "lapis-labyrinth",
+      "describe": "A metalworker's die lies below a tray of useless cracked rings in the coffer's second compartment.",
+      "searching_min": 620,
+      "loot": {
+        "book": null,
+        "key": "lapis-rivet-die",
+        "gear": null,
+        "col": 576
+      }
+    },
+    {
+      "card": "chest",
+      "id": "lower-horn-store",
+      "floor": 2,
+      "zone": "lapis-labyrinth",
+      "describe": "A copied hornworking book was wrapped with spare socket collars under a collapsed storage rack.",
+      "searching_min": 460,
+      "loot": {
+        "book": "horn-at-the-socket",
+        "key": null,
+        "gear": null,
+        "col": 688
+      }
+    },
+    {
+      "card": "chest",
+      "id": "throneward-supply-box",
+      "floor": 2,
+      "zone": "lapis-labyrinth",
+      "describe": "The last supply box before the throne passage sits behind a stone panel shaped like an ordinary buttress.",
+      "searching_min": 790,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "horn-ferrule-spear",
+        "col": 800
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-trough-loft",
+      "name": "The Trough Loft",
+      "floor": 2,
+      "zone": "taran",
+      "rung": "let-room",
+      "rent_weekly": 19,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "A loft above an unused cattle trough is let for almost nothing to anyone who can climb its ladder.",
+      "drawback": "The boards smell of old hay, and the ladder must be raised when cattle pass below."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-cream-room",
+      "name": "The Cream Room",
+      "floor": 2,
+      "zone": "urbus",
+      "rung": "let-room",
+      "rent_weekly": 544,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "A shaded room above the dairy has a stone shelf that stays cool well into the afternoon.",
+      "drawback": "Cream deliveries begin with loud bargaining under the open window."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-west-lip-room",
+      "name": "The West Lip Room",
+      "floor": 2,
+      "zone": "urbus",
+      "rung": "let-room",
+      "rent_weekly": 400,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "The bed stands beside a window cut through the mesa's western edge.",
+      "drawback": "The same opening that provides the view funnels wind across the pillow."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bath-landing",
+      "name": "The Bath Landing",
+      "floor": 2,
+      "zone": "urbus",
+      "rung": "let-room",
+      "rent_weekly": 656,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A two-bed landing room has a private tub supplied from the household's warm-water pot.",
+      "drawback": "Bath water must be carried up the last flight by the tenants."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-herder-s-spare-room",
+      "name": "The Herder's Spare Room",
+      "floor": 2,
+      "zone": "taran",
+      "rung": "let-room",
+      "rent_weekly": 288,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 3,
+      "describe": "A small whitewashed room opens directly onto a sheltered stable yard.",
+      "drawback": "Morning herd counts take place outside its door, including on rest days."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-rye-attic",
+      "name": "The Rye Attic",
+      "floor": 2,
+      "zone": "taran",
+      "rung": "let-room",
+      "rent_weekly": 336,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 3,
+      "describe": "The attic tenant may use the household griddle after the rye cakes for the market are finished.",
+      "drawback": "Grain sacks occupy the low half of the room during harvest deliveries."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-horn-carver-s-room",
+      "name": "The Horn Carver's Room",
+      "floor": 2,
+      "zone": "urbus",
+      "rung": "let-room",
+      "rent_weekly": 512,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A broad bench under the north window comes with wooden blocks for supporting curved work.",
+      "drawback": "Horn dust must be swept before bedding can be unrolled safely."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-redstone-smithy",
+      "name": "The Redstone Smithy",
+      "floor": 2,
+      "zone": "urbus",
+      "rung": "lease",
+      "rent_weekly": 2240,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "The smithy faces the climbing road, catching travellers before they reach the dearer upper shops.",
+      "drawback": "Its yard is so narrow that long hafts must be carried through at an angle."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-low-pasture-house",
+      "name": "The Low Pasture House",
+      "floor": 2,
+      "zone": "taran",
+      "rung": "lease",
+      "rent_weekly": 2480,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "garden"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low house between two pasture walls has a cellar deep enough to keep milk overnight.",
+      "drawback": "Windborne grass seed fills the garden unless someone weeds after every market week."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-mesa-rim-house",
+      "name": "The Mesa Rim House",
+      "floor": 2,
+      "zone": "urbus",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 134400,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "view",
+        "bench"
+      ],
+      "furnish_slots": 8,
+      "describe": "Three rooms follow the curve of the rim, with an enclosed bench court sheltered by the house itself.",
+      "drawback": "Every bulky furnishing must come up the rim stair rather than the cattle road."
+    },
+    {
+      "card": "vista",
+      "id": "the-herd-shadow",
+      "name": "The Herd Shadow",
+      "floor": 2,
+      "zone": "south-pasture",
+      "describe": "Seen from the rise above the tarn, cattle shadows reach farther than the animals before the mesa swallows them.",
+      "best_at": "late afternoon"
+    },
+    {
+      "card": "vista",
+      "id": "the-cut-shelf",
+      "name": "The Cut Shelf",
+      "floor": 2,
+      "zone": "windcut-shelf",
+      "describe": "A gap in the shelf reveals one flat-topped mountain behind another, their sides striped red and pale.",
+      "best_at": "clear"
+    },
+    {
+      "card": "errand",
+      "id": "the-missing-tally",
+      "name": "The Missing Tally",
+      "floor": 2,
+      "giver": "taran",
+      "summary": "Bring the materials owed against the herdsman's torn tally, and he copies his Gale Staff instructions into a clean booklet.",
+      "needs": [
+        {
+          "id": "ox-horn",
+          "qty": 5
+        },
+        {
+          "id": "highland-hide",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": "a-staff-for-the-shelf-road",
+        "ingredient": null,
+        "key": null,
+        "col": 56
+      }
+    },
+    {
+      "card": "errand",
+      "id": "seal-for-the-winter-herd",
+      "name": "Seal for the Winter Herd",
+      "floor": 2,
+      "giver": "urbus",
+      "summary": "The herd clerk needs food for the men doing the winter count; an unused horn seal is the payment he can spare.",
+      "needs": [
+        {
+          "id": "ox-shin",
+          "qty": 3
+        },
+        {
+          "id": "highland-leek",
+          "qty": 4
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "herd-ledger-seal",
+        "col": 80
+      }
+    },
+    {
+      "card": "errand",
+      "id": "a-bowl-that-holds",
+      "name": "A Bowl That Holds",
+      "floor": 2,
+      "giver": "urbus",
+      "summary": "The baker needs milk and eggs before the next shortcake batch; she returns the covered cream bowl rather than selling it from her shelf.",
+      "needs": [
+        {
+          "id": "milk",
+          "qty": 4
+        },
+        {
+          "id": "eggs",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "tremble-cream",
+        "key": null,
+        "col": 32
+      }
+    }
+  ]
+}

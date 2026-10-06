@@ -1,0 +1,131 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 8 that can be lived in.
+
+dwelling "The Spare Bridge Cot" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 268
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A covered recess beside an unused bridge anchor holds a cot and two hooks."
+    drawback "The bridge ropes transmit every heavy footfall into the wall behind the pillow."
+}
+
+dwelling "The Nut Catcher's Loft" {
+    location "Frieven"
+    rung "let-room"
+    rent-weekly 6174
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A net under the outer eave catches falling nuts within reach of the loft's storage shelf."
+    drawback "The net must be emptied after rain or its load pulls against the window frame."
+}
+
+dwelling "The Fork Window Room" {
+    location "Frieven"
+    rung "let-room"
+    rent-weekly 8590
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "The room looks through a fork in the trunk onto several bridges at different heights."
+    drawback "Anyone on the nearest bridge can look back unless the curtains are kept partly closed."
+}
+
+dwelling "The Raised Bath Room" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 11543
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A broad tub stands over an extra set of support beams, with a dry changing ledge beside it."
+    drawback "Bath water is carried up in small loads because the approach bridge will not take a full barrel."
+}
+
+dwelling "The Mushroom Shelf Room" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 4832
+    beds 1
+    comfort 2
+    feature "kitchen"
+    furnish-slots 3
+    describe "The kitchen window opens beside an oyster-mushroom shelf that can be tended without leaving the room."
+    drawback "Steam must be vented carefully or it keeps the wall bedding damp."
+}
+
+dwelling "The Silk Drying Room" {
+    location "Frieven"
+    rung "let-room"
+    rent-weekly 9664
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A cloth frame stands in the only room of the house with a clear cross-breeze above the flood."
+    drawback "The household expects drying space even when the tenant has a large piece on the loom."
+}
+
+dwelling "The Resin Carver's Nook" {
+    location "Sluve"
+    rung "let-room"
+    rent-weekly 7248
+    beds 1
+    comfort 3
+    feature "bench"
+    furnish-slots 3
+    describe "A little bench faces into a dry hollow where resin-hard work can be pared without losing chips through floor gaps."
+    drawback "The resin smell lingers in clothes hung anywhere near the work surface."
+}
+
+dwelling "The Iron Landing House" {
+    location "Frieven"
+    rung "lease"
+    rent-weekly 46976
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "The forge sits on a stone-filled landing beside the timber house rather than inside it."
+    drawback "Metal and fuel must be carried over two bridges before work can begin."
+}
+
+dwelling "The Upper Cask House" {
+    location "Sluve"
+    rung "lease"
+    rent-weekly 44292
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "An enclosed cool store beneath the kitchen serves as a raised cellar well above floodwater."
+    drawback "The store has limited height, so tall casks cannot be stood upright."
+}
+
+dwelling "The Three Bough House" {
+    location "Frieven"
+    rung "deed"
+    price 2899103
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "loom"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "Three broad boughs support separate sleeping, cooking and work rooms around a planted central platform."
+    drawback "Each room has its own short bridge, making even an ordinary rainy morning a sequence of crossings."
+}

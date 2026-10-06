@@ -92,7 +92,7 @@ world {
     // A field-boss trophy valued by local craftsmen.
     item "Sunscale Jawplate" {
         rarity "rare"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 3352
     }
@@ -100,7 +100,7 @@ world {
     // A breakable part from the floor boss, used for a prestige upgrade.
     item "Aghiera Ember Scale" {
         rarity "epic"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 6285
     }

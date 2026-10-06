@@ -1,0 +1,132 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 7 that can be lived in.
+
+dwelling "The Net Drying Cot" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 168
+    beds 1
+    comfort 1
+    feature "dock"
+    furnish-slots 2
+    describe "A raised cot occupies the unused end of a covered net-drying platform above the quay."
+    drawback "The tenant must clear bedding before wet nets arrive after the morning boats."
+}
+
+dwelling "The Lime Yard Room" {
+    location "Volupta"
+    rung "let-room"
+    rent-weekly 4362
+    beds 1
+    comfort 3
+    feature "garden"
+    furnish-slots 3
+    describe "A small lime tree shades the courtyard outside a room set away from the gaming street."
+    drawback "A neighbouring kitchen uses the same courtyard door until late at night."
+}
+
+dwelling "The Coconut Loft" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 3523
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "Ventilated shelves beneath the loft floor keep coconuts and covered jars out of direct sun."
+    drawback "The loft roof is thin, and the first heavy shower sounds like stones being poured overhead."
+}
+
+dwelling "The Quiet Bath Room" {
+    location "Volupta"
+    rung "let-room"
+    rent-weekly 7382
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "The private tub faces a blank plaster wall instead of the town's lit gaming windows."
+    drawback "The nearest public entrance closes early, leaving a longer walk through the rear lanes."
+}
+
+dwelling "The Quay Shutter Room" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 5033
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "Wide shutters admit the river breeze above the moored fishing boats."
+    drawback "The breeze carries fish-cleaning smells whenever the landing is busy."
+}
+
+dwelling "The Upper Dice Room" {
+    location "Volupta"
+    rung "let-room"
+    rent-weekly 2852
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A cheap room above a small dice hall offers a bed within a few steps of evening company."
+    drawback "Dice strike the tables through the floor long after a tired tenant might wish to sleep."
+}
+
+dwelling "The Sail Mender's Room" {
+    location "Rixio"
+    rung "let-room"
+    rent-weekly 5872
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A broad cloth frame is fixed across the window wall for work on sailcloth and heavy curtains."
+    drawback "Unfinished work blocks the only good opening for a through breeze."
+}
+
+dwelling "The Salt Quay Smithy" {
+    location "Rixio"
+    rung "lease"
+    rent-weekly 27682
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    feature "dock"
+    furnish-slots 6
+    describe "A stone forge shares a private landing with the shop, sparing workers a long carry from the public quay."
+    drawback "Salt collects on tools even indoors, making daily wiping part of the rent in labour."
+}
+
+dwelling "The Brown Sugar House" {
+    location "Volupta"
+    rung "lease"
+    rent-weekly 29360
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "shopfront"
+    furnish-slots 6
+    describe "The house has a cool store under a kitchen large enough for cakes and a small counter off the gaming road."
+    drawback "Customers expect the counter to stay open when the tables stay busy."
+}
+
+dwelling "The River Breeze House" {
+    location "Rixio"
+    rung "deed"
+    price 1711276
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "dock"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The broad river-facing house owns a sheltered landing and a walled garden above the high-water mark."
+    drawback "The outer shutters must be secured before every hard rain or the best rooms take spray."
+}

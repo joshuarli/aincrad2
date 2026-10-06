@@ -1,0 +1,2281 @@
+{
+  "part": "shared-larder",
+  "cards": [
+    {
+      "card": "ingredient",
+      "id": "flour",
+      "name": "Flour",
+      "floor": null,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 3,
+      "raw_risk": "food-poisoned",
+      "describe": "A loose-ground blend that leaves a little bran in the sieve and makes dark, close bread."
+    },
+    {
+      "card": "ingredient",
+      "id": "salt",
+      "name": "Salt",
+      "floor": null,
+      "rarity": "common",
+      "group": "spice",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 1,
+      "raw_risk": null,
+      "describe": "Coarse white grains sold from a covered crock; a wet measuring spoon makes the grocer frown."
+    },
+    {
+      "card": "ingredient",
+      "id": "butter",
+      "name": "Butter",
+      "floor": null,
+      "rarity": "common",
+      "group": "dairy",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 5,
+      "raw_risk": null,
+      "describe": "Pale salted butter wrapped in a folded leaf, firm enough to carry until the afternoon warms."
+    },
+    {
+      "card": "ingredient",
+      "id": "eggs",
+      "name": "Eggs",
+      "floor": null,
+      "rarity": "common",
+      "group": "fowl",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 3,
+      "raw_risk": "food-poisoned",
+      "describe": "Small brown eggs counted into straw rather than sold by weight."
+    },
+    {
+      "card": "ingredient",
+      "id": "milk",
+      "name": "Milk",
+      "floor": null,
+      "rarity": "common",
+      "group": "dairy",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 3,
+      "raw_risk": null,
+      "describe": "Fresh milk with a thin cream line that marks how carefully the jug was carried."
+    },
+    {
+      "card": "ingredient",
+      "id": "cream",
+      "name": "Cream",
+      "floor": null,
+      "rarity": "common",
+      "group": "dairy",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 7,
+      "raw_risk": null,
+      "describe": "Ordinary pouring cream, mild and thin beside the special thick cream earned at Horunka."
+    },
+    {
+      "card": "ingredient",
+      "id": "rice",
+      "name": "Rice",
+      "floor": null,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 4,
+      "raw_risk": null,
+      "describe": "Short, unevenly polished grains that players wash until the water runs clear."
+    },
+    {
+      "card": "ingredient",
+      "id": "sugar",
+      "name": "Sugar",
+      "floor": null,
+      "rarity": "common",
+      "group": "sweet",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 5,
+      "raw_risk": null,
+      "describe": "A pale cone from which the grocer breaks off pieces with a little iron wedge."
+    },
+    {
+      "card": "ingredient",
+      "id": "honey",
+      "name": "Honey",
+      "floor": null,
+      "rarity": "common",
+      "group": "sweet",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 7,
+      "raw_risk": null,
+      "describe": "Amber honey that clings inside a wooden measure and must be persuaded out with a scraper."
+    },
+    {
+      "card": "ingredient",
+      "id": "oil",
+      "name": "Oil",
+      "floor": null,
+      "rarity": "common",
+      "group": "spice",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 4,
+      "raw_risk": null,
+      "describe": "Light seed oil decanted into narrow-necked bottles so that a cook can pour without wasting it."
+    },
+    {
+      "card": "ingredient",
+      "id": "vinegar",
+      "name": "Vinegar",
+      "floor": null,
+      "rarity": "common",
+      "group": "spice",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 3,
+      "raw_risk": null,
+      "describe": "A sharp household vinegar with a brown mother settled below the neck of its jar."
+    },
+    {
+      "card": "ingredient",
+      "id": "dried-beans",
+      "name": "Dried Beans",
+      "floor": null,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 3,
+      "raw_risk": "food-poisoned",
+      "describe": "Hard field beans that need a night under water before they will soften evenly."
+    },
+    {
+      "card": "ingredient",
+      "id": "onions",
+      "name": "Onions",
+      "floor": null,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 2,
+      "raw_risk": null,
+      "describe": "Keeping onions with dry skins and a long green shoot wherever the basket has been left too warm."
+    },
+    {
+      "card": "ingredient",
+      "id": "coffee-beans",
+      "name": "Coffee Beans",
+      "floor": null,
+      "rarity": "common",
+      "group": "spice",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 6,
+      "raw_risk": null,
+      "describe": "Roasted beans sold whole; grinding just enough for the pot is part of the morning expense."
+    },
+    {
+      "card": "ingredient",
+      "id": "tea-leaf",
+      "name": "Tea Leaf",
+      "floor": null,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 5,
+      "raw_risk": null,
+      "describe": "A grocer's loose leaf, divided between lightly dried tips and darker oxidised leaves in the same trade stock."
+    },
+    {
+      "card": "ingredient",
+      "id": "barley",
+      "name": "Barley",
+      "floor": null,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 3,
+      "raw_risk": null,
+      "describe": "Pearled grain with enough of the outer coat left to give porridge a bite."
+    },
+    {
+      "card": "ingredient",
+      "id": "lemons",
+      "name": "Lemons",
+      "floor": null,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 4,
+      "raw_risk": null,
+      "describe": "Thick-skinned trade lemons, useful down to the last strip of peel."
+    },
+    {
+      "card": "ingredient",
+      "id": "orchard-fruit",
+      "name": "Orchard Fruit",
+      "floor": null,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 4,
+      "raw_risk": null,
+      "describe": "Seasonal apples and small pears brought together by the fruit seller, with bruised ones put aside for cooking."
+    },
+    {
+      "card": "ingredient",
+      "id": "dried-healing-herbs",
+      "name": "Dried Healing Herbs",
+      "floor": null,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "A labelled apothecary bundle for the game's mild healing draught, too bitter to mistake for ordinary tea."
+    },
+    {
+      "card": "ingredient",
+      "id": "yeast",
+      "name": "Yeast",
+      "floor": null,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "shop",
+        "id": null
+      },
+      "price": 2,
+      "raw_risk": null,
+      "describe": "A damp spoonful of baker's leaven carried in a lidded cup and fed again before it loses its rise."
+    },
+    {
+      "card": "dish",
+      "id": "black-bread",
+      "name": "Black Bread",
+      "floor": null,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "The barley darkens a squat loaf whose hard heel is better dipped than bitten.",
+      "station": "kitchen",
+      "difficulty": 100,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 6,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "milk-porridge",
+      "name": "Milk Porridge",
+      "floor": null,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "The grain is stirred until the milk catches at the edge, then scraped back into the bowl with a little honey.",
+      "station": "campfire",
+      "difficulty": 85,
+      "minutes": 30,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 5,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "rice-balls",
+      "name": "Rice Balls",
+      "floor": null,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Warm rice is pressed through a damp cloth; the thumb leaves a shallow hollow in each triangle.",
+      "station": "campfire",
+      "difficulty": 85,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 6,
+      "home_food": "onigiri"
+    },
+    {
+      "card": "dish",
+      "id": "boiled-eggs",
+      "name": "Boiled Eggs",
+      "floor": null,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "The shells are cracked all around and rolled under a palm before the eggs are split and salted.",
+      "station": "campfire",
+      "difficulty": 80,
+      "minutes": 20,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 4,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "plain-bean-stew",
+      "name": "Plain Bean Stew",
+      "floor": null,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Soaked beans break down around browned onion, with a single bitter leaf to keep the pot from tasting flat.",
+      "station": "campfire",
+      "difficulty": 105,
+      "minutes": 70,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "dried-beans",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 7,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "onion-skewers",
+      "name": "Onion Skewers",
+      "floor": null,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "Wedges are threaded across the layers so they stay together while the outer edges blister.",
+      "station": "campfire",
+      "difficulty": 80,
+      "minutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 4,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "buttered-toast",
+      "name": "Buttered Toast",
+      "floor": null,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "A small risen loaf is sliced while warm and toasted again until butter can be heard sinking into the crust.",
+      "station": "kitchen",
+      "difficulty": 105,
+      "minutes": 75,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 6,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "milk-bread-pudding",
+      "name": "Milk Bread Pudding",
+      "floor": null,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Freshly baked scraps soak up egg and milk under a brown skin that everyone tries to lift off whole.",
+      "station": "kitchen",
+      "difficulty": 110,
+      "minutes": 80,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 8,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "skillet-pancakes",
+      "name": "Skillet Pancakes",
+      "floor": null,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "The batter is thicker than its maker remembers, but stacked hot under honey it comes close enough to a Sunday breakfast.",
+      "station": "kitchen",
+      "difficulty": 85,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 8,
+      "home_food": "hotcakes"
+    },
+    {
+      "card": "dish",
+      "id": "tea-rice",
+      "name": "Tea Rice",
+      "floor": null,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "A strong second steep goes over hot rice, turning a plain bowl into the last meal of a remembered evening.",
+      "station": "campfire",
+      "difficulty": 80,
+      "minutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 5,
+      "home_food": "ochazuke"
+    },
+    {
+      "card": "dish",
+      "id": "coffee-custard",
+      "name": "Coffee Custard",
+      "floor": null,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Coffee is strained twice before it meets the eggs, leaving the custard smooth but a little darker than the milk puddings at home.",
+      "station": "kitchen",
+      "difficulty": 90,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "coffee-beans",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 8,
+      "home_food": "coffee milk pudding"
+    },
+    {
+      "card": "dish",
+      "id": "pickled-onion-rice",
+      "name": "Pickled Onion Rice",
+      "floor": null,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Onion cut thin enough to see through is warmed in vinegar and folded into rice before its sharpness quite disappears.",
+      "station": "kitchen",
+      "difficulty": 85,
+      "minutes": 30,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 6,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "sweet-bean-buns",
+      "name": "Sweet Bean Buns",
+      "floor": null,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Field beans stand in for red beans; the filling is sieved patiently until the skins no longer give the substitution away.",
+      "station": "kitchen",
+      "difficulty": 115,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "dried-beans",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 8,
+      "home_food": "anpan"
+    },
+    {
+      "card": "dish",
+      "id": "orchard-crumble",
+      "name": "Orchard Crumble",
+      "floor": null,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Chopped trade fruit cooks beneath flour rubbed with butter, while lemon peel keeps the sugary crust from becoming cloying.",
+      "station": "kitchen",
+      "difficulty": 95,
+      "minutes": 50,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "orchard-fruit",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "lemons",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 8,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "lemon-water",
+      "name": "Lemon Water",
+      "floor": null,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "A bruised slice is stirred through cold water with the back of the spoon, making one lemon serve a whole table.",
+      "price": 3,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "lemons",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "warm-milk",
+      "name": "Warm Milk",
+      "floor": null,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Milk is taken off the fire as its surface begins to gather, before a skin can form.",
+      "price": 3,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "pressed-orchard-juice",
+      "name": "Pressed Orchard Juice",
+      "floor": null,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Fruit is squeezed through cloth and served cloudy; the sediment is part of what the children like.",
+      "price": 5,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "orchard-fruit",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "green-tea",
+      "name": "Green Tea",
+      "floor": null,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "The lightly dried leaves meet water that has stopped boiling, leaving a pale cup with a short, clean bitterness.",
+      "price": 8,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "black-tea",
+      "name": "Black Tea",
+      "floor": null,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "Darker leaves steep long enough to leave a copper ring on the white inside of the cup.",
+      "price": 9,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "coffee",
+      "name": "Coffee",
+      "floor": null,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "Ground beans settle below a cloth filter, and the last finger of the pot is left behind with the grit.",
+      "price": 15,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "coffee-beans",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "milk-coffee",
+      "name": "Milk Coffee",
+      "floor": null,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "Hot milk rounds off a small strong coffee without disguising the roast that drew its drinker to the counter.",
+      "price": 18,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "coffee-beans",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "small-beer",
+      "name": "Small Beer",
+      "floor": null,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 100,
+      "heals": null,
+      "describe": "A second running of barley mash makes a thin, faintly sour beer drunk young rather than saved.",
+      "price": 8,
+      "station": "cellar",
+      "difficulty": 90,
+      "batch_days": 2,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "plain-ale",
+      "name": "Plain Ale",
+      "floor": null,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "Unhopped barley ale is drawn with its yeast left on the cellar floor; the bread smell survives the first mouthful.",
+      "price": 12,
+      "station": "cellar",
+      "difficulty": 90,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "plain-cider",
+      "name": "Plain Cider",
+      "floor": null,
+      "rarity": "common",
+      "kind": "cider",
+      "strength": 300,
+      "heals": null,
+      "describe": "The trade apples are pressed together, so one cask is sweeter and the next has more bite.",
+      "price": 18,
+      "station": "cellar",
+      "difficulty": 90,
+      "batch_days": 6,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "orchard-fruit",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "table-fruit-wine",
+      "name": "Table Fruit Wine",
+      "floor": null,
+      "rarity": "common",
+      "kind": "wine",
+      "strength": 400,
+      "heals": null,
+      "describe": "A modest household fruit wine, strained off its skins and kept for a supper with visitors.",
+      "price": 40,
+      "station": "cellar",
+      "difficulty": 90,
+      "batch_days": 10,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "orchard-fruit",
+          "group": null,
+          "qty": 5
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "simple-herb-draught",
+      "name": "Simple Herb Draught",
+      "floor": null,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 150,
+      "describe": "The grocer's labelled herb bundle is simmered and strained into a cup small enough to finish despite the bitterness.",
+      "price": 50,
+      "station": "kitchen",
+      "difficulty": 110,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "honey-water",
+      "name": "Honey Water",
+      "floor": null,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "A spoonful dissolves slowly in warm water, making a sweet cup that can be offered without asking anyone's age.",
+      "price": 4,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "lemon-milk-cup",
+      "name": "Lemon Milk Cup",
+      "floor": null,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Only the fragrant yellow peel touches the milk; juice would spoil the mild cup before it reached the table.",
+      "price": 6,
+      "station": "kitchen",
+      "difficulty": 40,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "lemons",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "furnishing",
+      "id": "slat-bed",
+      "name": "Slat Bed",
+      "floor": null,
+      "kind": "bed",
+      "comfort": 1,
+      "describe": "A low frame of closely spaced slats keeps the mattress off the damp floor without making the room look grand."
+    },
+    {
+      "card": "furnishing",
+      "id": "pegged-bed",
+      "name": "Pegged Bed",
+      "floor": null,
+      "kind": "bed",
+      "comfort": 2,
+      "describe": "Tight wooden pegs and a braced headboard stop the frame answering every turn of the sleeper."
+    },
+    {
+      "card": "furnishing",
+      "id": "straw-tick",
+      "name": "Straw Tick",
+      "floor": null,
+      "kind": "bedding",
+      "comfort": 1,
+      "describe": "A stout envelope with a laced mouth can be shaken out and filled again when the straw has gone flat."
+    },
+    {
+      "card": "furnishing",
+      "id": "quilted-coverlet",
+      "name": "Quilted Coverlet",
+      "floor": null,
+      "kind": "bedding",
+      "comfort": 2,
+      "describe": "Small stitched squares keep the filling over the knees instead of letting it collect at the lower edge."
+    },
+    {
+      "card": "furnishing",
+      "id": "trestle-table",
+      "name": "Trestle Table",
+      "floor": null,
+      "kind": "table",
+      "comfort": 1,
+      "describe": "The top lifts off two crossed supports when the common room has to become a bedroom."
+    },
+    {
+      "card": "furnishing",
+      "id": "jointed-table",
+      "name": "Jointed Table",
+      "floor": null,
+      "kind": "table",
+      "comfort": 1,
+      "describe": "Bread can be cut on either end without rocking a cup standing at the other."
+    },
+    {
+      "card": "furnishing",
+      "id": "plain-stools",
+      "name": "Plain Stools",
+      "floor": null,
+      "kind": "chairs",
+      "comfort": 1,
+      "describe": "Three broad legs make each seat usable on a floor that was never properly levelled."
+    },
+    {
+      "card": "furnishing",
+      "id": "backed-chairs",
+      "name": "Backed Chairs",
+      "floor": null,
+      "kind": "chairs",
+      "comfort": 1,
+      "describe": "A curved back rail supports shoulders that have spent the day under a pack."
+    },
+    {
+      "card": "furnishing",
+      "id": "wick-lamp",
+      "name": "Wick Lamp",
+      "floor": null,
+      "kind": "lamp",
+      "comfort": 1,
+      "describe": "A shallow iron cup and pinched lip hold the wick where it can be trimmed without spilling the oil."
+    },
+    {
+      "card": "furnishing",
+      "id": "hooded-lamp",
+      "name": "Hooded Lamp",
+      "floor": null,
+      "kind": "lamp",
+      "comfort": 1,
+      "describe": "A folded metal hood throws the light down over a page and keeps it out of the next bed."
+    },
+    {
+      "card": "furnishing",
+      "id": "rag-rug",
+      "name": "Rag Rug",
+      "floor": null,
+      "kind": "rug",
+      "comfort": 1,
+      "describe": "Narrow strips of worn cloth are braided tightly enough to stop bare feet finding every gap in the boards."
+    },
+    {
+      "card": "furnishing",
+      "id": "bound-wool-rug",
+      "name": "Bound Wool Rug",
+      "floor": null,
+      "kind": "rug",
+      "comfort": 2,
+      "describe": "A firm stitched border keeps the dense woven centre from spreading where chairs are dragged across it."
+    },
+    {
+      "card": "furnishing",
+      "id": "wall-shelf",
+      "name": "Wall Shelf",
+      "floor": null,
+      "kind": "shelf",
+      "comfort": 1,
+      "describe": "One deep plank puts the salt and the only clean mug above the reach of muddy boots."
+    },
+    {
+      "card": "furnishing",
+      "id": "lipped-shelves",
+      "name": "Lipped Shelves",
+      "floor": null,
+      "kind": "shelf",
+      "comfort": 1,
+      "describe": "Low retaining strips hold small jars when somebody closes the outer door too hard."
+    },
+    {
+      "card": "furnishing",
+      "id": "iron-room-stove",
+      "name": "Iron Room Stove",
+      "floor": null,
+      "kind": "stove",
+      "comfort": 2,
+      "describe": "A squat iron box holds a small fire behind a door, with a flat top just large enough for a kettle."
+    },
+    {
+      "card": "furnishing",
+      "id": "wash-tub",
+      "name": "Wash Tub",
+      "floor": null,
+      "kind": "tub",
+      "comfort": 1,
+      "describe": "Short staves make a broad tub for washing linen or sitting with tired feet in hot water."
+    },
+    {
+      "card": "furnishing",
+      "id": "deep-bathing-tub",
+      "name": "Deep Bathing Tub",
+      "floor": null,
+      "kind": "tub",
+      "comfort": 2,
+      "describe": "Taller sides and a sloping back let a bather draw the knees up without leaving the shoulders cold."
+    },
+    {
+      "card": "furnishing",
+      "id": "linen-curtains",
+      "name": "Linen Curtains",
+      "floor": null,
+      "kind": "curtains",
+      "comfort": 1,
+      "describe": "Two plain panels give the bed a boundary when the room has to serve as a passage."
+    },
+    {
+      "card": "furnishing",
+      "id": "lined-curtains",
+      "name": "Lined Curtains",
+      "floor": null,
+      "kind": "curtains",
+      "comfort": 1,
+      "describe": "A second cloth layer catches the draught before it reaches the pillow."
+    },
+    {
+      "card": "furnishing",
+      "id": "board-chest",
+      "name": "Board Chest",
+      "floor": null,
+      "kind": "chest",
+      "comfort": 1,
+      "describe": "A square chest with an unadorned iron hasp keeps clothes from sharing the floor with fuel."
+    },
+    {
+      "card": "furnishing",
+      "id": "fitted-chest",
+      "name": "Fitted Chest",
+      "floor": null,
+      "kind": "chest",
+      "comfort": 1,
+      "describe": "A shallow tray above the main compartment keeps letters and sewing needles from disappearing among blankets."
+    },
+    {
+      "card": "furnishing",
+      "id": "plain-mantel",
+      "name": "Plain Mantel",
+      "floor": null,
+      "kind": "mantel-piece",
+      "comfort": 1,
+      "describe": "A narrow wooden ledge over the cold surround gives a room somewhere to keep the thing its owner brought home."
+    },
+    {
+      "card": "recipe",
+      "id": "make-slat-bed",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "slat-bed",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 16
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-pegged-bed",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "pegged-bed",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 18
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-straw-tick",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "straw-tick",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 12
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "recipe",
+      "id": "make-quilted-coverlet",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "quilted-coverlet",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 18
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "recipe",
+      "id": "make-trestle-table",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "trestle-table",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 14
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-jointed-table",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "jointed-table",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-plain-stools",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "plain-stools",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 10
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-backed-chairs",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "backed-chairs",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 18
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-wick-lamp",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "wick-lamp",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 8
+        },
+        {
+          "stock": "fibre",
+          "amount": 2
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-first-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "make-hooded-lamp",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "hooded-lamp",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 14
+        },
+        {
+          "stock": "fibre",
+          "amount": 2
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-first-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "make-rag-rug",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "rag-rug",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 12
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "recipe",
+      "id": "make-bound-wool-rug",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "bound-wool-rug",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 20
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "recipe",
+      "id": "make-wall-shelf",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "wall-shelf",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-lipped-shelves",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "lipped-shelves",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 15
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-iron-room-stove",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "iron-room-stove",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-first-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "make-wash-tub",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "wash-tub",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 16
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-deep-bathing-tub",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "deep-bathing-tub",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 2
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-linen-curtains",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "linen-curtains",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 10
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "recipe",
+      "id": "make-lined-curtains",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "lined-curtains",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 18
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "recipe",
+      "id": "make-board-chest",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "board-chest",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-fitted-chest",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "fitted-chest",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 150,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 2
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "make-plain-mantel",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "plain-mantel",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 90,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 8
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-a-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 60,
+      "minutes": 40,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 4
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "wrap-a-grip",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "grip",
+      "makes_qty": 1,
+      "difficulty": 60,
+      "minutes": 40,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 2
+        },
+        {
+          "stock": "fibre",
+          "amount": 2
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "recipe",
+      "id": "forge-fittings",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 60,
+      "minutes": 40,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 5
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-first-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "cooper-a-cask",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "common",
+      "makes": "cask",
+      "makes_qty": 1,
+      "difficulty": 60,
+      "minutes": 40,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "raise-an-iron-pot",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "pot",
+      "makes_qty": 1,
+      "difficulty": 60,
+      "minutes": 40,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 5
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-first-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "season-a-straight-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 5
+        },
+        {
+          "stock": "fibre",
+          "amount": 1
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "square-and-grain"
+    },
+    {
+      "card": "recipe",
+      "id": "file-close-fittings",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 240,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 6
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-first-forge"
+    },
+    {
+      "card": "recipe",
+      "id": "lace-a-hide-tick",
+      "craft": "tailoring",
+      "station": "curing-rack",
+      "tier": "common",
+      "makes": "straw-tick",
+      "makes_qty": 1,
+      "difficulty": 125,
+      "minutes": 100,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 8
+        },
+        {
+          "stock": "fibre",
+          "amount": 4
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "needle-and-hide"
+    },
+    {
+      "card": "book",
+      "id": "the-first-forge",
+      "title": "The First Forge",
+      "floor": null,
+      "craft": "smithing",
+      "describe": "A charcoal thumbprint marks the page that explains why a quiet heat is sometimes better than another hammer stroke.",
+      "teaches": [
+        "make-wick-lamp",
+        "make-hooded-lamp",
+        "make-iron-room-stove",
+        "forge-fittings",
+        "raise-an-iron-pot",
+        "file-close-fittings"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": null
+      },
+      "copies": null,
+      "price": 80
+    },
+    {
+      "card": "book",
+      "id": "needle-and-hide",
+      "title": "Needle and Hide",
+      "floor": null,
+      "craft": "tailoring",
+      "describe": "The paper pattern of a bedding sack folds out beyond the cover and has been mended at the same crease in every copy.",
+      "teaches": [
+        "make-straw-tick",
+        "make-quilted-coverlet",
+        "make-rag-rug",
+        "make-bound-wool-rug",
+        "make-linen-curtains",
+        "make-lined-curtains",
+        "wrap-a-grip",
+        "lace-a-hide-tick"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": null
+      },
+      "copies": null,
+      "price": 60
+    },
+    {
+      "card": "book",
+      "id": "square-and-grain",
+      "title": "Square and Grain",
+      "floor": null,
+      "craft": "carpentry",
+      "describe": "A carpenter begins with a straight support and ends with a room that can hold a family without borrowing every chair.",
+      "teaches": [
+        "make-slat-bed",
+        "make-pegged-bed",
+        "make-trestle-table",
+        "make-jointed-table",
+        "make-plain-stools",
+        "make-backed-chairs",
+        "make-wall-shelf",
+        "make-lipped-shelves",
+        "make-wash-tub",
+        "make-deep-bathing-tub",
+        "make-board-chest",
+        "make-fitted-chest",
+        "make-plain-mantel",
+        "shape-a-haft",
+        "cooper-a-cask",
+        "season-a-straight-haft"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": null
+      },
+      "copies": null,
+      "price": 80
+    },
+    {
+      "card": "book",
+      "id": "a-pot-for-one-more",
+      "title": "A Pot for One More",
+      "floor": null,
+      "craft": "cooking",
+      "describe": "Margin notes explain which suppers stretch kindly when an unexpected person arrives hungry.",
+      "teaches": [
+        "black-bread",
+        "milk-porridge",
+        "rice-balls",
+        "boiled-eggs",
+        "plain-bean-stew",
+        "onion-skewers",
+        "buttered-toast",
+        "milk-bread-pudding",
+        "skillet-pancakes",
+        "tea-rice",
+        "coffee-custard",
+        "pickled-onion-rice",
+        "sweet-bean-buns",
+        "orchard-crumble"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": null
+      },
+      "copies": null,
+      "price": 50
+    },
+    {
+      "card": "book",
+      "id": "cup-and-cask",
+      "title": "Cup and Cask",
+      "floor": null,
+      "craft": "mixing",
+      "describe": "The first pages concern clean vessels and small cups; the longer cellar recipes come only after those habits.",
+      "teaches": [
+        "lemon-water",
+        "warm-milk",
+        "pressed-orchard-juice",
+        "green-tea",
+        "black-tea",
+        "coffee",
+        "milk-coffee",
+        "small-beer",
+        "plain-ale",
+        "plain-cider",
+        "table-fruit-wine",
+        "simple-herb-draught",
+        "honey-water",
+        "lemon-milk-cup"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": null
+      },
+      "copies": null,
+      "price": 70
+    },
+    {
+      "card": "book",
+      "id": "keeping-a-small-room",
+      "title": "Keeping a Small Room",
+      "floor": null,
+      "craft": null,
+      "describe": "A former lodger has drawn where wet boots should stand and crossed out a proposed bed beside the draughty door.",
+      "teaches": [],
+      "facts": [
+        "Let rooms are rented by the week, while a deed is bought outright.",
+        "A lease can contain several beds, allowing its rent to be shared.",
+        "A home has only a limited number of furnishing slots.",
+        "The common workshop parts are hafts, grips, fittings, casks and pots.",
+        "An ordinary cup of coffee leaves a person alert for four hours, but another cup can make their hands unsteady.",
+        "Eating the same dish twice in succession gives only half its usual savour.",
+        "A new condition in an occupied slot replaces the previous condition in that slot.",
+        "Chest books have limited copies, unlike shop primers."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": null
+      },
+      "copies": null,
+      "price": 35
+    },
+    {
+      "card": "feast-day",
+      "id": "midwinter-table",
+      "name": "Midwinter Table",
+      "day_of_year": 45,
+      "describe": "Households set a warm bowl by the door for someone who has no invitation elsewhere.",
+      "served": "milk-bread-pudding"
+    },
+    {
+      "card": "feast-day",
+      "id": "year-turn",
+      "name": "Year Turn",
+      "day_of_year": 56,
+      "describe": "The last supper of the old year is cleared away before the first rice of the new one is shared.",
+      "served": "rice-balls"
+    },
+    {
+      "card": "feast-day",
+      "id": "first-spring-day",
+      "name": "First Spring Day",
+      "day_of_year": 115,
+      "describe": "The first mild evening belongs to food eaten outside, even if coats must stay on.",
+      "served": "sweet-bean-buns"
+    },
+    {
+      "card": "feast-day",
+      "id": "midsummer-cups",
+      "name": "Midsummer Cups",
+      "day_of_year": 227,
+      "describe": "Long light is met with cold cups carried from table to table, without making children ask for a different drink.",
+      "served": "lemon-water"
+    },
+    {
+      "card": "feast-day",
+      "id": "harvest-supper",
+      "name": "Harvest Supper",
+      "day_of_year": 328,
+      "describe": "Fruit too bruised for the market goes into broad dishes whose crust is divided in full view of everyone.",
+      "served": "orchard-crumble"
+    }
+  ]
+}

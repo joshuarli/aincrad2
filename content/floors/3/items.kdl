@@ -92,7 +92,7 @@ world {
     // A field-boss trophy valued by local craftsmen.
     item "Regina Silk Heart" {
         rarity "rare"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 512
     }
@@ -100,7 +100,7 @@ world {
     // A breakable part from the floor boss, used for a prestige upgrade.
     item "Nerius Black Heartwood" {
         rarity "epic"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 960
     }

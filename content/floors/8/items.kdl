@@ -92,7 +92,7 @@ world {
     // A field-boss trophy valued by local craftsmen.
     item "Matron Silk Bundle" {
         rarity "rare"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 5368
     }
@@ -100,7 +100,7 @@ world {
     // A breakable part from the floor boss, used for a prestige upgrade.
     item "Orun Crown Tooth" {
         rarity "epic"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 10065
     }

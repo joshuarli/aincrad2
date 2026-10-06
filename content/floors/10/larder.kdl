@@ -1,0 +1,749 @@
+// Imported from content cards.
+// What floor 10 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "Hill Boar Loin" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 481
+        sell-price 120
+    }
+
+    ingredient "Hill Boar Loin" {
+        group "red-meat"
+        from how="drop" id="Hill Boar"
+        raw-risk "food-poisoned"
+        describe "A thick loin carries a narrow clean fat cap, suited to slicing into cutlets rather than disappearing into stew."
+    }
+
+    item "Bamboo Serpent Cut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 412
+        sell-price 103
+    }
+
+    ingredient "Bamboo Serpent Cut" {
+        group "red-meat"
+        from how="drop" id="Bamboo Viper"
+        raw-risk "food-poisoned"
+        describe "A pale strip is separated from the head and bitter organs before it reaches the kitchen basket."
+    }
+
+    item "Castle Salted Fowl" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 618
+        sell-price 154
+    }
+
+    ingredient "Castle Salted Fowl" {
+        group "fowl"
+        from how="drop" id="Castle Ashigaru"
+        raw-risk "food-poisoned"
+        describe "A wrapped ration carried by the castle soldier contains salted eighth-floor hornbill, not meat from its bearer."
+    }
+
+    item "Terrace Buckwheat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 275
+        sell-price 68
+    }
+
+    ingredient "Terrace Buckwheat" {
+        group "grain"
+        from how="forage" id="Stone Terraces"
+        describe "Small triangular seeds fall from low plants along the dry terrace margins above the rice channels."
+    }
+
+    item "Young Bamboo Shoots" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 206
+        sell-price 51
+    }
+
+    ingredient "Young Bamboo Shoots" {
+        group "greens"
+        from how="forage" id="Bamboo Hills"
+        describe "The shoots are cut before their outer sheaths darken and are boiled after the tough layers are stripped away."
+    }
+
+    item "Hill Maitake" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 412
+        sell-price 103
+    }
+
+    ingredient "Hill Maitake" {
+        group "mushroom"
+        from how="forage" id="Bamboo Hills"
+        raw-risk "food-poisoned"
+        describe "Frilled grey clusters grow at the feet of the older hardwoods left between the bamboo stands."
+    }
+
+    item "Red Gate Persimmon" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 344
+        sell-price 86
+    }
+
+    ingredient "Red Gate Persimmon" {
+        group "fruit"
+        from how="forage" id="Red Gate Pass"
+        describe "The fruit is picked firm and set aside until the last astringency leaves its deep orange flesh."
+    }
+
+    item "Road Mugwort" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 206
+        sell-price 51
+    }
+
+    ingredient "Road Mugwort" {
+        group "greens"
+        from how="forage" id="Serpent Road"
+        describe "Silver-backed leaves grow above the road dust on the sheltered side of the retaining bank."
+    }
+
+    item "Mountain Adzuki" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 344
+        sell-price 86
+    }
+
+    ingredient "Mountain Adzuki" {
+        group "grain"
+        from how="forage" id="Stone Terraces"
+        describe "Small red beans dry in narrow pods on plots above the wettest terrace steps."
+    }
+
+    item "Millet Rice Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 206
+        sell-price 51
+    }
+
+    ingredient "Millet Rice Bait" {
+        group "bait"
+        from how="shop" id="sazanka-general"
+        describe "A pressed mixture of millet meal and rice holds a hook well and can be cooked into plain travel cakes."
+    }
+
+    item "Boar Fat Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 206
+        sell-price 51
+    }
+
+    ingredient "Boar Fat Bait" {
+        group "bait"
+        from how="drop" id="Hill Boar"
+        raw-risk "food-poisoned"
+        describe "Clean white fat from the loin is kept in small cubes for hooks or rendered for a frying pan."
+    }
+
+    item "Sazanka White Miso" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 687
+        sell-price 171
+    }
+
+    ingredient "Sazanka White Miso" {
+        group "spice"
+        from how="quest" id="the-mild-bean-jar"
+        describe "A player's mild bean-and-grain paste has the sweetness remembered from home, though each small game-made batch differs."
+    }
+
+    item "Boar and Bamboo Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 2543
+        sell-price 635
+    }
+
+    dish "Boar and Bamboo Pot" {
+        savour "red-meat"
+        price 2543
+        describe "Thick boar slices cook between layers of boiled bamboo shoot that keep the meat from settling against the pot bottom."
+    }
+
+    recipe "boar-and-bamboo-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Boar and Bamboo Pot" qty=1
+        difficulty 465
+        minutes 80
+        ingredient "Hill Boar Loin" 2
+        ingredient "Young Bamboo Shoots" 3
+        ingredient-of "greens" 1
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Serpent with Mugwort" {
+        rarity "common"
+        kind "food"
+        buy-price 2336
+        sell-price 584
+    }
+
+    dish "Serpent with Mugwort" {
+        savour "red-meat"
+        price 2336
+        describe "Short serpent strips are fried first, then turned through chopped mugwort and a little sharp vinegar."
+    }
+
+    recipe "serpent-with-mugwort" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Serpent with Mugwort" qty=1
+        difficulty 468
+        minutes 45
+        ingredient "Bamboo Serpent Cut" 2
+        ingredient "Road Mugwort" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Vinegar" 1
+        servings 3
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Castle Fowl Mushroom Rice" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 7559
+        sell-price 1889
+    }
+
+    dish "Castle Fowl Mushroom Rice" {
+        savour "grain"
+        price 7559
+        describe "The soldier's imported fowl ration is soaked before it flavours local maitake and rice in a covered pot."
+    }
+
+    recipe "castle-fowl-mushroom-rice" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Castle Fowl Mushroom Rice" qty=1
+        difficulty 651
+        minutes 75
+        ingredient "Castle Salted Fowl" 2
+        ingredient "Hill Maitake" 2
+        ingredient "Rice" 3
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Weir Fish Salt Grill" {
+        rarity "common"
+        kind "food"
+        buy-price 2474
+        sell-price 618
+    }
+
+    dish "Weir Fish Salt Grill" {
+        savour "fish"
+        price 2474
+        describe "Dace and carp are opened flat over the coals, with a mugwort sprig kept beside rather than inside the fish."
+    }
+
+    recipe "weir-fish-salt-grill" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Weir Fish Salt Grill" qty=1
+        difficulty 474
+        minutes 35
+        ingredient "Silver Hill Dace" 1
+        ingredient "Ricefield Carp" 1
+        ingredient "Salt" 1
+        ingredient "Road Mugwort" 1
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Bamboo Run Fish Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 2405
+        sell-price 601
+    }
+
+    dish "Bamboo Run Fish Pot" {
+        savour "fish"
+        price 2405
+        describe "Loach and crucian simmer beneath sliced bamboo shoots in a broth clouded with the player-made white paste."
+    }
+
+    recipe "bamboo-run-fish-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bamboo Run Fish Pot" qty=1
+        difficulty 442
+        minutes 55
+        ingredient "Bamboo Loach" 1
+        ingredient "Redfin Crucian" 1
+        ingredient "Young Bamboo Shoots" 2
+        ingredient "Sazanka White Miso" 1
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Three Hill Fish Broth" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 9964
+        sell-price 2491
+    }
+
+    dish "Three Hill Fish Broth" {
+        savour "fish"
+        price 9964
+        describe "Ayu, spotted char and spring trout are served in separate pieces above a clear mushroom-and-bamboo broth."
+    }
+
+    recipe "three-hill-fish-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Three Hill Fish Broth" qty=1
+        difficulty 625
+        minutes 80
+        ingredient "Hill Ayu" 1
+        ingredient "Spotted Bamboo Char" 1
+        ingredient "Sazanka Spring Trout" 1
+        ingredient "Hill Maitake" 2
+        ingredient "Young Bamboo Shoots" 1
+        servings 6
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Eel and Salmon Glaze" {
+        rarity "rare"
+        kind "food"
+        buy-price 13744
+        sell-price 3436
+    }
+
+    dish "Eel and Salmon Glaze" {
+        savour "fish"
+        price 13744
+        describe "Imported fourth-floor soy sauce glazes river eel and red salmon, giving their different fats the same thin dark shine."
+    }
+
+    recipe "eel-and-salmon-glaze" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Eel and Salmon Glaze" qty=1
+        difficulty 828
+        minutes 90
+        ingredient "Long River Eel" 1
+        ingredient "Red Gate Salmon" 1
+        ingredient "Canal Soy Sauce" 1
+        ingredient "Sugar" 1
+        servings 6
+        in-book "A Table Almost Remembered"
+    }
+
+    item "The Terrace Homecoming Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 13744
+        sell-price 3436
+    }
+
+    dish "The Terrace Homecoming Table" {
+        savour "fish"
+        price 13744
+        describe "Old White Whisker fills the central broth pot while Red Sleeve is carved over rice, enough for twelve people to linger after the plates are empty."
+    }
+
+    recipe "the-terrace-homecoming-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Terrace Homecoming Table" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "Old White Whisker" 1
+        ingredient "Red Sleeve" 1
+        ingredient "Rice" 5
+        ingredient "Young Bamboo Shoots" 4
+        ingredient "Sazanka White Miso" 2
+        servings 12
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Mugwort and Shoot Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 481
+        sell-price 120
+    }
+
+    dish "Mugwort and Shoot Broth" {
+        savour "greens"
+        price 481
+        describe "Tiny fish are strained out before boiled shoots and a modest handful of mugwort enter the broth."
+    }
+
+    recipe "mugwort-and-shoot-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Mugwort and Shoot Broth" qty=1
+        difficulty 454
+        minutes 45
+        ingredient "Road Mugwort" 2
+        ingredient "Young Bamboo Shoots" 3
+        ingredient "Terrace Minnow" 3
+        ingredient "Stone Spined Goby" 2
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Persimmon Bean Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 2749
+        sell-price 687
+    }
+
+    dish "Persimmon Bean Cakes" {
+        savour "sweet"
+        price 2749
+        describe "Soft persimmon sweetens a red-bean filling wrapped in thin cakes browned on both sides."
+    }
+
+    recipe "persimmon-bean-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Persimmon Bean Cakes" qty=1
+        difficulty 457
+        minutes 70
+        ingredient "Red Gate Persimmon" 2
+        ingredient "Mountain Adzuki" 2
+        ingredient "Flour" 2
+        ingredient "Sugar" 1
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Sazanka Boar Cutlet Bowl" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 8109
+        sell-price 2027
+    }
+
+    dish "Sazanka Boar Cutlet Bowl" {
+        savour "grain"
+        price 8109
+        home-food "katsudon"
+        describe "A boar cutlet is briefly covered with egg and traded soy broth before being slid intact over rice."
+    }
+
+    recipe "sazanka-boar-cutlet-bowl" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Sazanka Boar Cutlet Bowl" qty=1
+        difficulty 640
+        minutes 70
+        ingredient "Hill Boar Loin" 2
+        ingredient "Eggs" 2
+        ingredient "Flour" 1
+        ingredient "Rice" 3
+        ingredient "Canal Soy Sauce" 1
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Millet Cakes in Boar Fat" {
+        rarity "common"
+        kind "food"
+        buy-price 550
+        sell-price 137
+    }
+
+    dish "Millet Cakes in Boar Fat" {
+        savour "grain"
+        price 550
+        describe "Clean bait paste becomes firm travel cakes once fried through in rendered loin fat and cooled away from the tackle."
+    }
+
+    recipe "millet-cakes-in-boar-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Millet Cakes in Boar Fat" qty=1
+        difficulty 463
+        minutes 35
+        ingredient "Millet Rice Bait" 2
+        ingredient "Boar Fat Bait" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Sazanka Buckwheat Supper" {
+        rarity "common"
+        kind "food"
+        buy-price 2886
+        sell-price 721
+    }
+
+    dish "Sazanka Buckwheat Supper" {
+        savour "grain"
+        price 2886
+        home-food "soba"
+        describe "Hand-cut buckwheat noodles are served with maitake and a mild miso dip, familiar in texture even when the flavour varies."
+    }
+
+    recipe "sazanka-buckwheat-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sazanka Buckwheat Supper" qty=1
+        difficulty 466
+        minutes 65
+        ingredient "Terrace Buckwheat" 3
+        ingredient "Flour" 1
+        ingredient "Hill Maitake" 2
+        ingredient "Sazanka White Miso" 1
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Kuroe Bean Milk Bowl" {
+        rarity "common"
+        kind "food"
+        buy-price 2611
+        sell-price 652
+    }
+
+    dish "Kuroe Bean Milk Bowl" {
+        savour "dairy"
+        price 2611
+        describe "Soft red beans settle beneath warm milk, with ripe persimmon cut into the bowl only at the table."
+    }
+
+    recipe "kuroe-bean-milk-bowl" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Kuroe Bean Milk Bowl" qty=1
+        difficulty 469
+        minutes 75
+        ingredient "Mountain Adzuki" 3
+        ingredient "Milk" 3
+        ingredient "Red Gate Persimmon" 1
+        ingredient "Sugar" 1
+        servings 4
+        in-book "A Table Almost Remembered"
+    }
+
+    item "Sazanka Roasted Grain Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 481
+        sell-price 120
+    }
+
+    drink "Sazanka Roasted Grain Tea" {
+        kind "soft"
+        strength 0
+        describe "Roasted buckwheat and barley make a dark cup with no tea leaf, offered freely to diners avoiding another stimulant."
+    }
+
+    recipe "sazanka-roasted-grain-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Sazanka Roasted Grain Tea" qty=1
+        difficulty 440
+        minutes 10
+        ingredient "Terrace Buckwheat" 2
+        ingredient "Barley" 1
+        in-book "Grain in the Cup"
+    }
+
+    item "Kuroe Warm Bean Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 550
+        sell-price 137
+    }
+
+    drink "Kuroe Warm Bean Milk" {
+        kind "soft"
+        strength 0
+        describe "The cooked red beans are strained before the milk is added, leaving a pale brown cup rather than a pudding."
+    }
+
+    recipe "kuroe-warm-bean-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Kuroe Warm Bean Milk" qty=1
+        difficulty 443
+        minutes 10
+        ingredient "Mountain Adzuki" 2
+        ingredient "Milk" 2
+        ingredient "Sugar" 1
+        in-book "Grain in the Cup"
+    }
+
+    item "Terrace Rice Wine" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 4123
+        sell-price 1030
+    }
+
+    drink "Terrace Rice Wine" {
+        kind "wine"
+        strength 400
+        describe "A game-made grain ferment gives adults a pale rice wine whose dry finish comes closer to home than its rough first batches did."
+    }
+
+    recipe "terrace-rice-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Terrace Rice Wine" qty=1
+        difficulty 626
+        minutes 60
+        ingredient "Rice" 5
+        ingredient "Barley" 1
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Grain in the Cup"
+    }
+
+    item "Bamboo Hill Green Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 1031
+        sell-price 257
+    }
+
+    drink "Bamboo Hill Green Tea" {
+        kind "stimulant"
+        strength 0
+        describe "A very small mugwort tip is removed before the green tea is poured, leaving the tea itself easy to taste."
+    }
+
+    recipe "bamboo-hill-green-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Bamboo Hill Green Tea" qty=1
+        difficulty 449
+        minutes 10
+        ingredient "Tea Leaf" 1
+        ingredient "Road Mugwort" 1
+        in-book "Grain in the Cup"
+    }
+
+    item "Road Mugwort Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 5767
+        buy-price 3436
+        sell-price 859
+    }
+
+    drink "Road Mugwort Draught" {
+        kind "draught"
+        strength 0
+        heals 5767
+        describe "The silver leaf backs are washed carefully before the mugwort is steeped with the draught herbs."
+    }
+
+    recipe "road-mugwort-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Road Mugwort Draught" qty=1
+        difficulty 452
+        minutes 10
+        ingredient "Road Mugwort" 2
+        ingredient-of "greens" 1
+        in-book "Grain in the Cup"
+    }
+
+    item "Strong Road Mugwort Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 11534
+        buy-price 6872
+        sell-price 1718
+    }
+
+    drink "Strong Road Mugwort Draught" {
+        kind "draught"
+        strength 0
+        heals 11534
+        describe "A reduced mugwort cup is strained through fresh cloth so its strong taste does not come with stray leaf hairs."
+    }
+
+    recipe "strong-road-mugwort-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Road Mugwort Draught" qty=1
+        difficulty 635
+        minutes 10
+        ingredient "Road Mugwort" 4
+        ingredient-of "greens" 3
+        ingredient-of "sweet" 1
+        in-book "Grain in the Cup"
+    }
+
+    item "Ripe Persimmon Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 412
+        sell-price 103
+    }
+
+    drink "Ripe Persimmon Water" {
+        kind "soft"
+        strength 0
+        describe "Only fully softened persimmon is pressed into this cool drink; firm astringent fruit is left on the kitchen shelf."
+    }
+
+    recipe "ripe-persimmon-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Ripe Persimmon Water" qty=1
+        difficulty 458
+        minutes 10
+        ingredient "Red Gate Persimmon" 2
+        ingredient-of "fruit" 1
+        in-book "Grain in the Cup"
+    }
+}
+
+battle {
+    item "road-mugwort-draught" ability="drink-draught" mirrors-item="Road Mugwort Draught"
+    item "strong-road-mugwort-draught" ability="drink-draught" mirrors-item="Strong Road Mugwort Draught"
+}

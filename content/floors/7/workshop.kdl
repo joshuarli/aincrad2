@@ -1,0 +1,746 @@
+// Imported from content cards.
+// What is made on floor 7: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Lizardman Scale" {
+        stock "hide"
+        worth 14
+    }
+
+    material "Shieldbearer Rivet" {
+        stock "metal"
+        worth 18
+    }
+
+    material "Palm Ape Sinew" {
+        stock "fibre"
+        worth 16
+    }
+
+    material "Crocodile Tooth" {
+        stock "bone"
+        worth 38
+    }
+
+    material "Tide Shell" {
+        stock "bone"
+        worth 35
+    }
+
+    material "Red-Dune Hide" {
+        stock "hide"
+        worth 42
+    }
+
+    key "Aghiera Ember Scale" {
+        describe "A dark red scale at the root of Aghiera's left wing can be lifted once the wing is broken; struck on its own face it shatters instead."
+        from how="boss-part" id="Aghiera The Igneous Wyrm"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Sunscale Jawplate" {
+        describe "The crocodile's broad jaw plate retains its full bite surface only when the head is left uncrippled through the fight."
+        from how="drop" id="Sunscale Crocodile"
+        harvest part="head" state="intact"
+        chance 200
+    }
+
+    item "Mudjaw Tail Ridge" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Mudjaw Tail Ridge" {
+        describe "A row of joined hard scales follows the tail's upper edge; taking it means cutting behind the crocodile while it can still turn."
+        from how="drop" id="Mudjaw Crocodile"
+        harvest part="tail" state="severed"
+        chance 100
+    }
+
+    item "Shieldbearer Arm Loop" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Shieldbearer Arm Loop" {
+        describe "The shield loop sits beneath the left forearm and survives removal only when the arm is severed instead of battered against its shield."
+        from how="drop" id="Lizardman Shieldbearer"
+        harvest part="left-arm" state="severed"
+        chance 80
+    }
+
+    item "Old Harbour Gill Bone" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Old Harbour Gill Bone" {
+        describe "The great estuary fish has a curved gill bone thick enough to brace a long blade socket."
+        from how="fish" id="Red Dune River Mouth"
+        chance 1000
+    }
+
+    item "Red Wake Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Red Wake Tooth" {
+        describe "A heavy tooth from Red Wake has a dark red root and a clean white point worn blunt by shellfish."
+        from how="fish" id="Smugglers' Red Pool"
+        chance 1000
+    }
+
+    item "Cove Sailcloth Fold" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cove Sailcloth Fold" {
+        describe "A tarred chest in the hidden cove protects a square of densely woven sailcloth, with its original folded edges still sound."
+        from how="chest" id="smugglers-tarred-chest"
+        chance 1000
+    }
+
+    item "Tide Bronze Swivel" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tide Bronze Swivel" {
+        describe "A bronze swivel was packed with a tide-cave store; its two eyes still turn without scraping the pin between them."
+        from how="chest" id="tide-store-swivel-box"
+        chance 1000
+    }
+
+    item "Rixio Netmaker's Needle" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Rixio Netmaker's Needle" {
+        describe "The netmaker's old bone needle has lost its point but retains the smooth long eye that makes it useful to other trades."
+        from how="quest" id="supper-before-the-tide"
+        chance 1000
+    }
+
+    item "Tail Ridge Halberd" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 86
+        per-plus 4
+        max-plus 20
+        durability 174
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tail-ridge-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tail Ridge Halberd" qty=1
+        difficulty 700
+        minutes 270
+        fuel "metal" 253
+        fuel "bone" 59
+        part "haft" 1
+        part "grip" 1
+        key "Mudjaw Tail Ridge" 1
+        in-book "The Guard against the Salt"
+    }
+
+    item "Arm Loop Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 86
+        per-plus 4
+        max-plus 20
+        durability 174
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-arm-loop-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Arm Loop Rapier" qty=1
+        difficulty 700
+        minutes 270
+        fuel "metal" 253
+        fuel "bone" 59
+        part "haft" 1
+        part "grip" 1
+        key "Shieldbearer Arm Loop" 1
+        in-book "The Guard against the Salt"
+    }
+
+    item "Sailcloth Brow Cap" {
+        rarity "rare"
+        kind "armor"
+        defense 15
+        durability 150
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sailcloth-brow-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Sailcloth Brow Cap" qty=1
+        difficulty 700
+        minutes 270
+        fuel "hide" 384
+        fuel "fibre" 96
+        part "fittings" 1
+        key "Cove Sailcloth Fold" 1
+        in-book "Sailcloth on the Brow"
+    }
+
+    item "Swivel Tie Bracers" {
+        rarity "rare"
+        kind "armor"
+        defense 15
+        durability 150
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-swivel-tie-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Swivel Tie Bracers" qty=1
+        difficulty 700
+        minutes 270
+        fuel "hide" 384
+        fuel "fibre" 96
+        part "fittings" 1
+        key "Tide Bronze Swivel" 1
+        in-book "Sailcloth on the Brow"
+    }
+
+    item "Netmaker's Palm Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 86
+        per-plus 4
+        max-plus 20
+        durability 174
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-netmaker-s-palm-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Netmaker's Palm Staff" qty=1
+        difficulty 700
+        minutes 270
+        fuel "wood" 268
+        fuel "fibre" 44
+        part "fittings" 1
+        key "Rixio Netmaker's Needle" 1
+        in-book "Palmwood under Strain"
+    }
+
+    item "Sunscale Jaw Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 86
+        per-plus 4
+        max-plus 20
+        durability 174
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sunscale-jaw-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sunscale Jaw Mace" qty=1
+        difficulty 700
+        minutes 270
+        fuel "metal" 253
+        fuel "bone" 59
+        part "haft" 1
+        part "grip" 1
+        key "Sunscale Jawplate" 1
+        in-book "The Guard against the Salt"
+    }
+
+    item "Harbour Gill Greatblade" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 94
+        per-plus 4
+        max-plus 22
+        durability 224
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-harbour-gill-greatblade" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Harbour Gill Greatblade" qty=1
+        difficulty 860
+        minutes 480
+        fuel "metal" 357
+        fuel "bone" 59
+        part "haft" 1
+        part "grip" 1
+        key "Aghiera Ember Scale" 1
+        key "Old Harbour Gill Bone" 1
+        in-book "At the Wyrm's Rest"
+    }
+
+    item "Cove Jaw Greataxe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 94
+        per-plus 4
+        max-plus 22
+        durability 224
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cove-jaw-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Cove Jaw Greataxe" qty=1
+        difficulty 860
+        minutes 480
+        fuel "metal" 357
+        fuel "bone" 59
+        part "haft" 1
+        part "grip" 1
+        key "Sunscale Jawplate" 1
+        key "Red Wake Tooth" 1
+        in-book "At the Wyrm's Rest"
+    }
+
+    item "Estuary Palm Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Estuary Palm Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "A salt-wiped palmwood rod tolerates daily shore use but must give line to either of the two great fish."
+    }
+
+    recipe "make-estuary-palm-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Estuary Palm Rod" qty=1
+        difficulty 500
+        minutes 160
+        fuel "wood" 169
+        fuel "fibre" 39
+        part "fittings" 1
+        in-book "Palmwood under Strain"
+    }
+
+    item "Red Root Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Red Root Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Old Harbour"
+        opens "Red Wake"
+        describe "Dense cove sailcloth braces the underside of a palmwood joint; the folded selvage lies away from the hand that must resist an offshore run."
+    }
+
+    recipe "make-red-root-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Red Root Rod" qty=1
+        difficulty 700
+        minutes 270
+        fuel "wood" 273
+        fuel "fibre" 39
+        part "fittings" 1
+        key "Cove Sailcloth Fold" 1
+        in-book "Palmwood under Strain"
+    }
+
+    item "Rixio Slatted Bed" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Rixio Slatted Bed" {
+        kind "bed"
+        comfort 1
+        describe "Narrow spaces between the slats let damp bedding air from beneath during the bright coastal morning."
+    }
+
+    recipe "make-rixio-slatted-bed" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rixio Slatted Bed" qty=1
+        difficulty 500
+        minutes 160
+        fuel "wood" 224
+        fuel "fibre" 32
+        part "fittings" 1
+        in-book "Palmwood under Strain"
+    }
+
+    item "Volupta Plain Screen Curtains" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Volupta Plain Screen Curtains" {
+        kind "curtains"
+        comfort 1
+        describe "Dense unpatterned curtains stop gaming-room lamplight without advertising whose room is occupied above it."
+    }
+
+    recipe "make-volupta-plain-screen-curtains" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Volupta Plain Screen Curtains" qty=1
+        difficulty 500
+        minutes 160
+        fuel "fibre" 192
+        fuel "hide" 64
+        part "fittings" 1
+        in-book "Sailcloth on the Brow"
+    }
+
+    item "Shore Washing Tub" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Shore Washing Tub" {
+        kind "tub"
+        comfort 2
+        describe "A broad low rim gives room to rinse salt from a cloak before stepping into the deeper end."
+    }
+
+    recipe "make-shore-washing-tub" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Shore Washing Tub" qty=1
+        difficulty 500
+        minutes 160
+        fuel "wood" 224
+        fuel "fibre" 32
+        part "fittings" 1
+        in-book "Palmwood under Strain"
+    }
+
+    recipe "make-rixio-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Rixio Sabre" qty=1
+        difficulty 320
+        minutes 110
+        fuel "metal" 179
+        fuel "bone" 29
+        part "grip" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-river-pike" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "River Pike" qty=1
+        difficulty 320
+        minutes 110
+        fuel "metal" 179
+        fuel "bone" 29
+        part "haft" 1
+        part "grip" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-volupta-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Volupta Rapier" qty=1
+        difficulty 320
+        minutes 110
+        fuel "metal" 179
+        fuel "bone" 29
+        part "grip" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-tide-mace" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tide Mace" qty=1
+        difficulty 320
+        minutes 110
+        fuel "metal" 179
+        fuel "bone" 29
+        part "haft" 1
+        part "grip" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-crocodile-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Crocodile Pick" qty=1
+        difficulty 500
+        minutes 160
+        fuel "metal" 179
+        fuel "bone" 29
+        part "haft" 1
+        part "grip" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-palmwood-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Palmwood Staff" qty=1
+        difficulty 500
+        minutes 160
+        fuel "wood" 179
+        fuel "fibre" 29
+        part "grip" 1
+        in-book "Palmwood under Strain"
+    }
+
+    recipe "make-riverguard-helm" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Riverguard Helm" qty=1
+        difficulty 320
+        minutes 110
+        fuel "metal" 288
+        fuel "hide" 32
+        part "fittings" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-lizard-scale-coat" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Lizard Scale Coat" qty=1
+        difficulty 320
+        minutes 110
+        fuel "metal" 288
+        fuel "hide" 32
+        part "fittings" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-tide-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Tide Bracers" qty=1
+        difficulty 500
+        minutes 160
+        fuel "hide" 224
+        fuel "fibre" 96
+        part "fittings" 1
+        in-book "Sailcloth on the Brow"
+    }
+
+    recipe "make-dune-greaves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Dune Greaves" qty=1
+        difficulty 500
+        minutes 160
+        fuel "hide" 224
+        fuel "fibre" 96
+        part "fittings" 1
+        in-book "Sailcloth on the Brow"
+    }
+
+    recipe "make-sunscale-shield" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Sunscale Shield" qty=1
+        difficulty 500
+        minutes 160
+        fuel "metal" 288
+        fuel "hide" 32
+        part "fittings" 1
+        in-book "The Salt Road Workshop"
+    }
+
+    recipe "make-estuary-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Estuary Halberd" qty=1
+        difficulty 700
+        minutes 270
+        fuel "metal" 253
+        fuel "bone" 59
+        part "haft" 1
+        part "grip" 1
+        key "Rixio Netmaker's Needle" 1
+        in-book "The Netmaker's Long Tool"
+    }
+
+    recipe "make-igneous-greatblade" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Igneous Greatblade" qty=1
+        difficulty 860
+        minutes 480
+        fuel "metal" 357
+        fuel "bone" 59
+        part "haft" 1
+        part "grip" 1
+        key "Aghiera Ember Scale" 1
+        key "Old Harbour Gill Bone" 1
+        in-book "At the Wyrm's Rest"
+    }
+
+    recipe "shape-coast-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 500
+        minutes 50
+        fuel "wood" 78
+        part "fittings" 1
+        in-book "Palmwood under Strain"
+    }
+
+    recipe "fit-coast-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 500
+        minutes 60
+        fuel "metal" 78
+        in-book "The Salt Road Workshop"
+    }
+}
+
+battle {
+    equipment "tail-ridge-halberd" slot="main-hand" integrity=174 encumbrance=7 tags="able-to-parry" mirrors-item="Tail Ridge Halberd" {
+        weapon family="halberd" power=28 channel="slash" penetration=255 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "arm-loop-rapier" slot="main-hand" integrity=174 encumbrance=2 tags="able-to-parry" mirrors-item="Arm Loop Rapier" {
+        weapon family="rapier" power=25 channel="pierce" penetration=315 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "sailcloth-brow-cap" slot="head" integrity=150 encumbrance=2 mirrors-item="Sailcloth Brow Cap" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "swivel-tie-bracers" slot="arms" integrity=150 encumbrance=2 mirrors-item="Swivel Tie Bracers" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "netmaker-s-palm-staff" slot="main-hand" integrity=174 encumbrance=3 tags="able-to-parry" mirrors-item="Netmaker's Palm Staff" {
+        weapon family="staff" power=27 channel="blunt" penetration=255 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "sunscale-jaw-mace" slot="main-hand" integrity=174 encumbrance=5 tags="able-to-parry" mirrors-item="Sunscale Jaw Mace" {
+        weapon family="mace" power=27 channel="blunt" penetration=255 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "harbour-gill-greatblade" slot="main-hand" integrity=224 encumbrance=7 tags="able-to-parry" mirrors-item="Harbour Gill Greatblade" {
+        weapon family="greatsword" power=31 channel="slash" penetration=315 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "cove-jaw-greataxe" slot="main-hand" integrity=224 encumbrance=8 tags="able-to-parry" mirrors-item="Cove Jaw Greataxe" {
+        weapon family="greataxe" power=33 channel="slash" penetration=315 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "tail-ridge-halberd" "Tail Ridge Halberd"
+    term "equipment" "arm-loop-rapier" "Arm Loop Rapier"
+    term "equipment" "sailcloth-brow-cap" "Sailcloth Brow Cap"
+    term "equipment" "swivel-tie-bracers" "Swivel Tie Bracers"
+    term "equipment" "netmaker-s-palm-staff" "Netmaker's Palm Staff"
+    term "equipment" "sunscale-jaw-mace" "Sunscale Jaw Mace"
+    term "equipment" "harbour-gill-greatblade" "Harbour Gill Greatblade"
+    term "equipment" "cove-jaw-greataxe" "Cove Jaw Greataxe"
+}

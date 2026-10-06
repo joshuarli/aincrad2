@@ -1,0 +1,3190 @@
+{
+  "part": "floor-01",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 1,
+      "weather": [
+        {
+          "kind": "clear",
+          "weight": 320
+        },
+        {
+          "kind": "overcast",
+          "weight": 280
+        },
+        {
+          "kind": "rain",
+          "weight": 180
+        },
+        {
+          "kind": "fog",
+          "weight": 100
+        },
+        {
+          "kind": "wind",
+          "weight": 80
+        },
+        {
+          "kind": "snow",
+          "weight": 40
+        }
+      ],
+      "weather_note": "Frost whitens the West Field before sunrise, but the ruts are usually mud by the time the market opens.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "hollow-amber",
+        "unsplit-wolf-canine",
+        "tolbana-cutler-stone"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "boar-hide",
+      "floor": 1,
+      "stock": "hide",
+      "worth": 1
+    },
+    {
+      "card": "material",
+      "id": "wolf-fang",
+      "floor": 1,
+      "stock": "bone",
+      "worth": 2
+    },
+    {
+      "card": "material",
+      "id": "nepent-ovule",
+      "floor": 1,
+      "stock": "fibre",
+      "worth": 3
+    },
+    {
+      "card": "material",
+      "id": "kobold-iron",
+      "floor": 1,
+      "stock": "metal",
+      "worth": 4
+    },
+    {
+      "card": "key",
+      "id": "lord-s-tail-spine",
+      "name": "Lord's Tail Spine",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "The last joint of Illfang's tail has a hooked ridge that will not lie flat on a workbench; taking it means reaching behind his guard.",
+      "from": {
+        "how": "boss-part",
+        "id": "illfang-the-kobold-lord"
+      },
+      "harvest": {
+        "part": "tail",
+        "state": "severed"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-millspine-coat",
+        "make-coat-of-midnight"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "sentinel-wrist-ring",
+      "name": "Sentinel Wrist Ring",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "A closed iron ring around the sword wrist, useful only while round; the sentinel must keep that dangerous hand until the killing blow elsewhere.",
+      "from": {
+        "how": "drop",
+        "id": "ruin-kobold-sentinel"
+      },
+      "harvest": {
+        "part": "right-hand",
+        "state": "intact"
+      },
+      "chance": 80,
+      "wanted_for": [
+        "make-sentinel-ring-mace",
+        "make-sentinel-oak-leggings"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "hollow-amber",
+      "name": "Hollow Amber",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "A honey-coloured lump lodged behind the left digging claw; a clean cut frees its hollow chamber instead of grinding it into the burrow floor.",
+      "from": {
+        "how": "drop",
+        "id": "warren-burrower"
+      },
+      "harvest": {
+        "part": "left-digger",
+        "state": "severed"
+      },
+      "chance": 120,
+      "wanted_for": [
+        "make-amber-tang-knife"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "unsplit-wolf-canine",
+      "name": "Unsplit Wolf Canine",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "This long canine keeps the root that ordinary fang drops lack, provided the hunter leaves the wolf's biting head uncrippled.",
+      "from": {
+        "how": "drop",
+        "id": "hill-wolf"
+      },
+      "harvest": {
+        "part": "head",
+        "state": "intact"
+      },
+      "chance": 100,
+      "wanted_for": [
+        "make-canine-point-spear"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "millstone-cheek-plate",
+      "name": "Millstone Cheek Plate",
+      "floor": 1,
+      "rarity": "epic",
+      "describe": "A thick, pale cheek plate from Old Millstone, worn smooth where the fish rubs against the drowned mill race.",
+      "from": {
+        "how": "fish",
+        "id": "broken-mill-race"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-millspine-coat",
+        "make-coat-of-midnight"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "white-reed-scale",
+      "name": "White Reed Scale",
+      "floor": 1,
+      "rarity": "epic",
+      "describe": "The central flank scale of White Reed is almost transparent except for a narrow white seam down its middle.",
+      "from": {
+        "how": "fish",
+        "id": "hollow-oak-pool"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-sentinel-oak-leggings"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "hollow-oak-wedge",
+      "name": "Hollow Oak Wedge",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "An oak wedge wrapped in dry bark inside the hollow's lost chest; its grain turns around the thumb rather than splitting across it.",
+      "from": {
+        "how": "chest",
+        "id": "hollow-root-coffer"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-oakbound-hood",
+        "make-white-reed-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "warren-lock-plate",
+      "name": "Warren Lock Plate",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "A lock face with three deep rivet seats, buried with a kobold chest whose boards have long since softened.",
+      "from": {
+        "how": "chest",
+        "id": "burrow-lock-box"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-warren-rivet-sleeves"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "tolbana-cutler-stone",
+      "name": "Tolbana Cutler Stone",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "A palm-sized finishing stone the Tolbana cutler gives for returning his missing stock, with one unworn edge reserved for close work.",
+      "from": {
+        "how": "quest",
+        "id": "an-edge-worth-keeping"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-cutler-s-ash-staff",
+        "make-anneal-blade"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "boar-shoulder",
+      "name": "Boar Shoulder",
+      "floor": 1,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "frenzy-boar"
+      },
+      "price": 5,
+      "raw_risk": "food-poisoned",
+      "describe": "The shoulder comes away in a broad fatty strip that curls against the pan before the middle colours."
+    },
+    {
+      "card": "ingredient",
+      "id": "forest-wolf-haunch",
+      "name": "Forest Wolf Haunch",
+      "floor": 1,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "dire-wolf"
+      },
+      "price": 4,
+      "raw_risk": "food-poisoned",
+      "describe": "Lean hindquarter with a dark seam along the bone; cooks slice across it and soak the slices before stewing."
+    },
+    {
+      "card": "ingredient",
+      "id": "burrower-belly",
+      "name": "Burrower Belly",
+      "floor": 1,
+      "rarity": "uncommon",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "warren-burrower"
+      },
+      "price": 10,
+      "raw_risk": "food-poisoned",
+      "describe": "Layers of pale fat protect this low belly from the cold earth, making it better for a slow pot than a skewer."
+    },
+    {
+      "card": "ingredient",
+      "id": "wood-sorrel",
+      "name": "Wood Sorrel",
+      "floor": 1,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "horunka-forest"
+      },
+      "price": 2,
+      "raw_risk": null,
+      "describe": "Three heart-shaped leaves fold together when the forest shade turns cold; their sourness cuts through boar fat."
+    },
+    {
+      "card": "ingredient",
+      "id": "field-carrot",
+      "name": "Field Carrot",
+      "floor": 1,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "west-field"
+      },
+      "price": 2,
+      "raw_risk": null,
+      "describe": "A short orange root under a ragged tuft, sweetest where the first frost has loosened the field soil."
+    },
+    {
+      "card": "ingredient",
+      "id": "hedge-apple",
+      "name": "Hedge Apple",
+      "floor": 1,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "east-hills"
+      },
+      "price": 3,
+      "raw_risk": null,
+      "describe": "Small yellow apples persist on the east-facing hedges after the larger fruit has fallen."
+    },
+    {
+      "card": "ingredient",
+      "id": "brown-woodcap",
+      "name": "Brown Woodcap",
+      "floor": 1,
+      "rarity": "uncommon",
+      "group": "mushroom",
+      "from": {
+        "how": "forage",
+        "id": "horunka-forest"
+      },
+      "price": 5,
+      "raw_risk": "food-poisoned",
+      "describe": "A chestnut-brown cap tucked into damp leaf seams; the kitchen peels its slippery skin before cooking."
+    },
+    {
+      "card": "ingredient",
+      "id": "sweet-acorn",
+      "name": "Sweet Acorn",
+      "floor": 1,
+      "rarity": "uncommon",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "hidden-hollow"
+      },
+      "price": 4,
+      "raw_risk": null,
+      "describe": "These squat acorns fall beneath the hollow's oldest oak and need repeated boiling before they can be ground."
+    },
+    {
+      "card": "ingredient",
+      "id": "yarrow-tips",
+      "name": "Yarrow Tips",
+      "floor": 1,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "east-hills"
+      },
+      "price": 3,
+      "raw_risk": null,
+      "describe": "Fine divided leaves grow between the hill stones, leaving a dry bitterness in both broth and draught."
+    },
+    {
+      "card": "ingredient",
+      "id": "honey-dough-bait",
+      "name": "Honey Dough Bait",
+      "floor": 1,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "tob-general"
+      },
+      "price": 2,
+      "raw_risk": null,
+      "describe": "Soft flour pellets carry a trace of honey; anglers pinch off their hook portions before the rest becomes supper."
+    },
+    {
+      "card": "ingredient",
+      "id": "wasp-grub",
+      "name": "Wasp Grub",
+      "floor": 1,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "thornback-wasp"
+      },
+      "price": 2,
+      "raw_risk": "food-poisoned",
+      "describe": "A firm white grub found in the wasp's carried nest scrap, prized by fish and browned by the least squeamish cooks."
+    },
+    {
+      "card": "ingredient",
+      "id": "horunka-thick-cream",
+      "name": "Horunka Thick Cream",
+      "floor": 1,
+      "rarity": "uncommon",
+      "group": "dairy",
+      "from": {
+        "how": "quest",
+        "id": "cream-for-the-journey"
+      },
+      "price": 8,
+      "raw_risk": null,
+      "describe": "The dairy lets this cream stand until a spoon leaves a clean furrow, unlike the thin cream on a grocer's shelf."
+    },
+    {
+      "card": "fish",
+      "id": "ditch-minnow",
+      "name": "Ditch Minnow",
+      "floor": 1,
+      "rarity": "poor",
+      "describe": "A thumb-length fish that collects in the wheel ruts feeding the mill stream.",
+      "price": 1,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "pond-stickleback",
+      "name": "Pond Stickleback",
+      "floor": 1,
+      "rarity": "poor",
+      "describe": "Three stiff spines keep this little pond fish awkwardly upright in an empty creel.",
+      "price": 1,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "mill-roach",
+      "name": "Mill Roach",
+      "floor": 1,
+      "rarity": "common",
+      "describe": "Red fins show through the cloudy shallows below the broken mill sill.",
+      "price": 5,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "meadow-dace",
+      "name": "Meadow Dace",
+      "floor": 1,
+      "rarity": "common",
+      "describe": "A slim fish that holds its nose into the stream where pasture drains meet the race.",
+      "price": 5,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "brown-pond-carp",
+      "name": "Brown Pond Carp",
+      "floor": 1,
+      "rarity": "common",
+      "describe": "Mud clings to the barbels of carp rooting beneath the village pond's fallen reeds.",
+      "price": 7,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "silver-bream",
+      "name": "Silver Bream",
+      "floor": 1,
+      "rarity": "common",
+      "describe": "A high silver flank flashes sideways whenever this pond shoal turns beneath a float.",
+      "price": 7,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "rainbow-trout",
+      "name": "Rainbow Trout",
+      "floor": 1,
+      "rarity": "uncommon",
+      "describe": "A pink band runs from gill to tail on trout feeding where the cold forest tributary enters the race.",
+      "price": 18,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "longfin-perch",
+      "name": "Longfin Perch",
+      "floor": 1,
+      "rarity": "uncommon",
+      "describe": "Its rear fin trails like a torn leaf above the village pond's submerged cart axle.",
+      "price": 16,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "oak-pool-tench",
+      "name": "Oak Pool Tench",
+      "floor": 1,
+      "rarity": "uncommon",
+      "describe": "Olive-green tench nose among acorn shells in the hollow's still water.",
+      "price": 24,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "copper-pike",
+      "name": "Copper Pike",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "An old pike with copper freckles waits beside the mill's last standing support.",
+      "price": 90,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "hollow-char",
+      "name": "Hollow Char",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "Pale spots scarcely show on this charcoal-backed fish beneath the oak roots.",
+      "price": 110,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "old-millstone",
+      "name": "Old Millstone",
+      "floor": 1,
+      "rarity": "epic",
+      "describe": "A carp broad enough to turn a landing net sideways, with one white cheek rubbed bare.",
+      "price": 650,
+      "named": true,
+      "strength": 600,
+      "lore": "The miller says its first rush sounds like somebody rolling a stone down the empty race."
+    },
+    {
+      "card": "fish",
+      "id": "white-reed",
+      "name": "White Reed",
+      "floor": 1,
+      "rarity": "epic",
+      "describe": "A long, milk-coloured tench that disappears when it passes under a single standing reed.",
+      "price": 750,
+      "named": true,
+      "strength": 615,
+      "lore": "Anglers leave that reed uncut; three who cut their own casting gap say the fish never rose there again."
+    },
+    {
+      "card": "water",
+      "id": "broken-mill-race",
+      "name": "Broken Mill Race",
+      "floor": 1,
+      "zone": "west-field",
+      "hidden": false,
+      "describe": "Water piles against a fallen wheel spoke before dropping into a deep hole beside the mill foundation.",
+      "stock_per_day": 140,
+      "named_fish": "old-millstone",
+      "catch": [
+        {
+          "fish": "ditch-minnow",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "mill-roach",
+          "weight": 300,
+          "min_proficiency": 20,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "meadow-dace",
+          "weight": 230,
+          "min_proficiency": 40,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "rainbow-trout",
+          "weight": 150,
+          "min_proficiency": 190,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "copper-pike",
+          "weight": 39,
+          "min_proficiency": 440,
+          "hours": [
+            17,
+            21
+          ],
+          "weather": null,
+          "bait": "wasp-grub"
+        },
+        {
+          "fish": "old-millstone",
+          "weight": 1,
+          "min_proficiency": 750,
+          "hours": [
+            5,
+            7
+          ],
+          "weather": "fog",
+          "bait": "honey-dough-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "horunka-duck-pond",
+      "name": "Horunka Duck Pond",
+      "floor": 1,
+      "zone": "horunka",
+      "hidden": false,
+      "describe": "A bank worn by washing baskets gives safe footing, though the best patch is claimed before breakfast.",
+      "stock_per_day": 70,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "pond-stickleback",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "brown-pond-carp",
+          "weight": 350,
+          "min_proficiency": 70,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "silver-bream",
+          "weight": 220,
+          "min_proficiency": 90,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "longfin-perch",
+          "weight": 130,
+          "min_proficiency": 250,
+          "hours": [
+            6,
+            10
+          ],
+          "weather": null,
+          "bait": "wasp-grub"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "hollow-oak-pool",
+      "name": "Hollow Oak Pool",
+      "floor": 1,
+      "zone": "hidden-hollow",
+      "hidden": true,
+      "describe": "A low tunnel through hazel opens onto black water cupped between three exposed oak roots.",
+      "stock_per_day": 90,
+      "named_fish": "white-reed",
+      "catch": [
+        {
+          "fish": "rainbow-trout",
+          "weight": 400,
+          "min_proficiency": 190,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "oak-pool-tench",
+          "weight": 420,
+          "min_proficiency": 320,
+          "hours": [
+            18,
+            22
+          ],
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "hollow-char",
+          "weight": 178,
+          "min_proficiency": 610,
+          "hours": null,
+          "weather": "overcast",
+          "bait": "wasp-grub"
+        },
+        {
+          "fish": "white-reed",
+          "weight": 2,
+          "min_proficiency": 830,
+          "hours": [
+            4,
+            6
+          ],
+          "weather": "clear",
+          "bait": "honey-dough-bait"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "hunter-s-shoulder-stew",
+      "name": "Hunter's Shoulder Stew",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Boar shoulder melts into carrot broth, with sorrel folded in only after the pot comes off the heat.",
+      "station": "kitchen",
+      "difficulty": 105,
+      "minutes": 80,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "boar-shoulder",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "field-carrot",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "wood-sorrel",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 32,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "wolf-and-woodcap-pot",
+      "name": "Wolf and Woodcap Pot",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Thin wolf slices simmer under a lid of woodcaps so that their bitter edge settles into the barley.",
+      "station": "kitchen",
+      "difficulty": 108,
+      "minutes": 85,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "forest-wolf-haunch",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "brown-woodcap",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 30,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "crisp-burrower-belly",
+      "name": "Crisp Burrower Belly",
+      "floor": 1,
+      "rarity": "uncommon",
+      "savour": "red-meat",
+      "describe": "The boiled belly is pressed beneath a plate, then fried in squares beside a spoonful of sharp apple.",
+      "station": "kitchen",
+      "difficulty": 291,
+      "minutes": 90,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "burrower-belly",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "hedge-apple",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 85,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "race-fish-on-toast",
+      "name": "Race Fish on Toast",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Roach and dace are lifted from their bones onto flat toast while the pan butter still hisses.",
+      "station": "campfire",
+      "difficulty": 114,
+      "minutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "mill-roach",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "meadow-dace",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 26,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "pond-fish-cakes",
+      "name": "Pond Fish Cakes",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Carp and bream are chopped rather than mashed, leaving two kinds of flake inside the browned cakes.",
+      "station": "kitchen",
+      "difficulty": 82,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "brown-pond-carp",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "silver-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 28,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "three-fish-cream-pot",
+      "name": "Three-Fish Cream Pot",
+      "floor": 1,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "Trout, perch and tench enter at different times so the cream holds firm pieces instead of a single soft paste.",
+      "station": "kitchen",
+      "difficulty": 265,
+      "minutes": 70,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "rainbow-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "longfin-perch",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oak-pool-tench",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "cream",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yarrow-tips",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 110,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "pike-and-char-pie",
+      "name": "Pike and Char Pie",
+      "floor": 1,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "A narrow vent in the lid releases forest steam before the first slice reveals white pike beside dark char.",
+      "station": "kitchen",
+      "difficulty": 468,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "copper-pike",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "hollow-char",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wood-sorrel",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 170,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-mill-table",
+      "name": "The Mill Table",
+      "floor": 1,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Old Millstone is portioned down one side of a long platter and White Reed down the other, with rice filling the space between.",
+      "station": "kitchen",
+      "difficulty": 631,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "old-millstone",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "white-reed",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "field-carrot",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 650,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "ditch-broth",
+      "name": "Ditch Broth",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "The tiny fish are strained out after simmering, leaving a clear cup with carrot coins and a faint yarrow bitterness.",
+      "station": "campfire",
+      "difficulty": 94,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "ditch-minnow",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "pond-stickleback",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "yarrow-tips",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "field-carrot",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 6,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "hedge-apple-crumble",
+      "name": "Hedge Apple Crumble",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Boiled acorn meal makes the crumble darker than the fruit beneath it, especially at the crisp pan corners.",
+      "station": "kitchen",
+      "difficulty": 97,
+      "minutes": 55,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "hedge-apple",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "sweet-acorn",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 30,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "horunka-cream-bread",
+      "name": "Horunka Cream Bread",
+      "floor": 1,
+      "rarity": "uncommon",
+      "savour": "dairy",
+      "describe": "Black bread is torn while warm and spread with the dairy's standing cream; nobody bothers to smooth the knife marks.",
+      "station": "kitchen",
+      "difficulty": 280,
+      "minutes": 25,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "horunka-thick-cream",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 36,
+      "home_food": "bread with whipped cream"
+    },
+    {
+      "card": "dish",
+      "id": "angler-s-grub-fritters",
+      "name": "Angler's Grub Fritters",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "The leftover honey dough encloses toasted grubs in small fritters, kept well away from the bait tin.",
+      "station": "kitchen",
+      "difficulty": 103,
+      "minutes": 30,
+      "servings": 2,
+      "ingredients": [
+        {
+          "id": "honey-dough-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wasp-grub",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 8,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "tolbana-boar-rice",
+      "name": "Tolbana Boar Rice",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Boar ribbons and browned onions are spooned over rice, an early attempt at a pork bowl without soy sauce.",
+      "station": "kitchen",
+      "difficulty": 106,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "boar-shoulder",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "onions",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 34,
+      "home_food": "butadon"
+    },
+    {
+      "card": "dish",
+      "id": "hollow-acorn-porridge",
+      "name": "Hollow Acorn Porridge",
+      "floor": 1,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "The thoroughly boiled acorns thicken milk around chopped woodcaps, with honey offered separately rather than stirred through.",
+      "station": "campfire",
+      "difficulty": 109,
+      "minutes": 50,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "sweet-acorn",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "brown-woodcap",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 7,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "watchman-s-barley-cup",
+      "name": "Watchman's Barley Cup",
+      "floor": 1,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Roasted barley is steeped in a broad cup at the Town of Beginnings, leaving a dark ring just above the drink.",
+      "price": 5,
+      "station": "kitchen",
+      "difficulty": 80,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "horunka-apple-whey",
+      "name": "Horunka Apple Whey",
+      "floor": 1,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "The tavern strains warm curdled milk and mixes the clear whey with crushed hedge apple.",
+      "price": 7,
+      "station": "kitchen",
+      "difficulty": 83,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "hedge-apple",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "tolbana-brown-ale",
+      "name": "Tolbana Brown Ale",
+      "floor": 1,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "Toasted acorn meal gives the Tolbana cask its dry finish; the landlord pours the cloudy last cup for himself.",
+      "price": 12,
+      "station": "cellar",
+      "difficulty": 86,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "sweet-acorn",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "hedge-cider",
+      "name": "Hedge Cider",
+      "floor": 1,
+      "rarity": "uncommon",
+      "kind": "cider",
+      "strength": 300,
+      "heals": null,
+      "describe": "The small apples ferment with their skins, making a cider that smells of bruised fruit rather than sugar.",
+      "price": 22,
+      "station": "cellar",
+      "difficulty": 269,
+      "batch_days": 6,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "hedge-apple",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "yarrow-draught",
+      "name": "Yarrow Draught",
+      "floor": 1,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 150,
+      "describe": "Yarrow tips are strained twice so their fine leaf hairs do not catch at the back of a sore throat.",
+      "price": 50,
+      "station": "kitchen",
+      "difficulty": 92,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "yarrow-tips",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-yarrow-draught",
+      "name": "Strong Yarrow Draught",
+      "floor": 1,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 300,
+      "describe": "A reduced yarrow infusion is softened with honey but retains a bitterness that outlasts the swallow.",
+      "price": 100,
+      "station": "kitchen",
+      "difficulty": 275,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "yarrow-tips",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "dried-healing-herbs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "honey",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "hollow-apple-tea",
+      "name": "Hollow Apple Tea",
+      "floor": 1,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "A strip of apple skin hangs over the tea cup while the leaves settle below it.",
+      "price": 15,
+      "station": "kitchen",
+      "difficulty": 98,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "hedge-apple",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "town-of-beginnings",
+      "tavern": "The Gate Kettle",
+      "describe": "A line forms before the Gate Kettle opens; its shoulder stew is ladled from the street hatch so frightened newcomers need not find a seat.",
+      "house_dish": "hunter-s-shoulder-stew",
+      "house_drink": "watchman-s-barley-cup",
+      "bathhouse_fee": 12,
+      "has_brewhouse": true,
+      "kitchen_fee": 3,
+      "market_day": 0,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "horunka",
+      "tavern": "The Cream Bowl",
+      "describe": "The dairy's thick cream makes the little tavern worth a detour, though most visitors stand outside with bread in both hands.",
+      "house_dish": "horunka-cream-bread",
+      "house_drink": "horunka-apple-whey",
+      "bathhouse_fee": 18,
+      "has_brewhouse": false,
+      "kitchen_fee": 4,
+      "market_day": 2,
+      "grocer_lacks": [
+        "coffee-beans"
+      ]
+    },
+    {
+      "card": "town",
+      "zone": "tolbana",
+      "tavern": "The Field Hearth",
+      "describe": "The tavern keeps a wide rice pot near the hearth for parties returning late from the tower road, and pours its acorn-browned ale beside it.",
+      "house_dish": "tolbana-boar-rice",
+      "house_drink": "tolbana-brown-ale",
+      "bathhouse_fee": 25,
+      "has_brewhouse": true,
+      "kitchen_fee": 5,
+      "market_day": 4,
+      "grocer_lacks": []
+    },
+    {
+      "card": "gear",
+      "id": "amber-tang-knife",
+      "name": "Amber Tang Knife",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "A thin amber collar stops the narrow tang from twisting against the thumb during close cutting.",
+      "weapon": {
+        "type": "knife",
+        "power": 3,
+        "channel": "pierce",
+        "accuracy": -2,
+        "penetration": 165,
+        "durability": 102,
+        "encumbrance": 1
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "canine-point-spear",
+      "name": "Canine Point Spear",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "The preserved canine forms a side barb behind an iron point, forcing the maker to leave room for its whole root.",
+      "weapon": {
+        "type": "spear",
+        "power": 3,
+        "channel": "pierce",
+        "accuracy": 3,
+        "penetration": 165,
+        "durability": 102,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "oakbound-hood",
+      "name": "Oakbound Hood",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "A curved oak splint sewn above the brow keeps wet leather clear of the eyes without a metal rim.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "leather",
+        "protection": {
+          "slash": 2,
+          "pierce": 1,
+          "blunt": 1,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 90
+      }
+    },
+    {
+      "card": "gear",
+      "id": "warren-rivet-sleeves",
+      "name": "Warren Rivet Sleeves",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "The old lock plate is cut into recessed rivet washers that cannot scrape a neighbour in a crowded doorway.",
+      "weapon": null,
+      "armor": {
+        "slot": "arms",
+        "class": "leather",
+        "protection": {
+          "slash": 2,
+          "pierce": 1,
+          "blunt": 1,
+          "fire": 1
+        },
+        "coverage": 800,
+        "encumbrance": 2,
+        "durability": 90
+      }
+    },
+    {
+      "card": "gear",
+      "id": "cutler-s-ash-staff",
+      "name": "Cutler's Ash Staff",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "Its two striking faces are dressed on the cutler's stone until the grain feels different beneath each palm.",
+      "weapon": {
+        "type": "staff",
+        "power": 3,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 105,
+        "durability": 102,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "sentinel-ring-mace",
+      "name": "Sentinel Ring Mace",
+      "floor": 1,
+      "rarity": "rare",
+      "describe": "A round wrist ring cages four iron ribs around the head, giving the short mace a hollow, unmistakable knock.",
+      "weapon": {
+        "type": "mace",
+        "power": 3,
+        "channel": "blunt",
+        "accuracy": -1,
+        "penetration": 105,
+        "durability": 102,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "millspine-coat",
+      "name": "Millspine Coat",
+      "floor": 1,
+      "rarity": "epic",
+      "describe": "Flexible tail-spine slats overlap a broad fish-plate lining without turning the coat into a rigid shell.",
+      "weapon": null,
+      "armor": {
+        "slot": "torso",
+        "class": "leather",
+        "protection": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 1
+        },
+        "coverage": 950,
+        "encumbrance": 2,
+        "durability": 140
+      }
+    },
+    {
+      "card": "gear",
+      "id": "sentinel-oak-leggings",
+      "name": "Sentinel Oak Leggings",
+      "floor": 1,
+      "rarity": "epic",
+      "describe": "Oak strips shield the outer thighs, with a translucent White Reed scale at each bending seam; the sentinel's round wrist ring becomes a hinge that permits kneeling.",
+      "weapon": null,
+      "armor": {
+        "slot": "legs",
+        "class": "leather",
+        "protection": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 1
+        },
+        "coverage": 900,
+        "encumbrance": 2,
+        "durability": 140
+      }
+    },
+    {
+      "card": "tool",
+      "id": "meadow-ash-rod",
+      "name": "Meadow Ash Rod",
+      "floor": 1,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A single ash switch is bound at the tip, forgiving a beginner's strike but unable to hold either of the old pool fish."
+    },
+    {
+      "card": "tool",
+      "id": "white-reed-rod",
+      "name": "White Reed Rod",
+      "floor": 1,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 1,
+      "opens": [
+        "old-millstone",
+        "white-reed"
+      ],
+      "describe": "The dry oak wedge locks two scarfed sections without a raised sleeve; the spring in its curved grain can hold either of the first floor's great fish."
+    },
+    {
+      "card": "furnishing",
+      "id": "tolbana-foot-chest",
+      "name": "Tolbana Foot Chest",
+      "floor": 1,
+      "kind": "chest",
+      "comfort": 1,
+      "describe": "The lid opens sideways so someone sitting on a narrow farmhouse bed need not stand to reach their boots."
+    },
+    {
+      "card": "furnishing",
+      "id": "horunka-wool-cover",
+      "name": "Horunka Wool Cover",
+      "floor": 1,
+      "kind": "bedding",
+      "comfort": 2,
+      "describe": "Heavy edging keeps the blanket tucked beneath a restless sleeper even when its coarse centre shifts."
+    },
+    {
+      "card": "furnishing",
+      "id": "beginnings-hearth-stool",
+      "name": "Beginnings Hearth Stool",
+      "floor": 1,
+      "kind": "chairs",
+      "comfort": 1,
+      "describe": "One short leg rests on the raised hearthstone, making this stool level only beside a fire."
+    },
+    {
+      "card": "recipe",
+      "id": "forge-tolbana-fuller",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "tolbana-iron-sword",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 11
+        },
+        {
+          "stock": "bone",
+          "amount": 3
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "forge-tolbana-long-tang",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "tolbana-iron-sword",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 14
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "forge-tolbana-bone-pommel",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "tolbana-iron-sword",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 10
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "forge-tolbana-wrapped-tang",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "tolbana-iron-sword",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 12
+        },
+        {
+          "stock": "fibre",
+          "amount": 2
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 2
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "sew-a-wool-traveling-cloak",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "novice-s-traveling-cloak",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 20
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "sew-a-hide-lined-cloak",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "novice-s-traveling-cloak",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 14
+        },
+        {
+          "stock": "hide",
+          "amount": 6
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "sew-a-patched-traveling-cloak",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "common",
+      "makes": "novice-s-traveling-cloak",
+      "makes_qty": 1,
+      "difficulty": 80,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 12
+        },
+        {
+          "stock": "hide",
+          "amount": 8
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "lace-a-kobold-hide-vest",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "kobold-hide-vest",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 16
+        },
+        {
+          "stock": "fibre",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "stitch-a-kobold-hide-vest",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "kobold-hide-vest",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 14
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "bind-a-kobold-hide-vest",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "kobold-hide-vest",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 18
+        },
+        {
+          "stock": "fibre",
+          "amount": 2
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "carve-the-recruits-practice-blade",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "poor",
+      "makes": "recruit-s-practice-blade",
+      "makes_qty": 1,
+      "difficulty": 20,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 12
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "make-amber-tang-knife",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "amber-tang-knife",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 17
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "hollow-amber",
+          "qty": 1
+        }
+      ],
+      "book": "warren-ironwork"
+    },
+    {
+      "card": "recipe",
+      "id": "make-canine-point-spear",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "canine-point-spear",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 17
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "unsplit-wolf-canine",
+          "qty": 1
+        }
+      ],
+      "book": "warren-ironwork"
+    },
+    {
+      "card": "recipe",
+      "id": "make-oakbound-hood",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "oakbound-hood",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 24
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "hollow-oak-wedge",
+          "qty": 1
+        }
+      ],
+      "book": "stitches-behind-the-guard"
+    },
+    {
+      "card": "recipe",
+      "id": "make-warren-rivet-sleeves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "warren-rivet-sleeves",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 24
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "warren-lock-plate",
+          "qty": 1
+        }
+      ],
+      "book": "stitches-behind-the-guard"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cutler-s-ash-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "cutler-s-ash-staff",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 18
+        },
+        {
+          "stock": "fibre",
+          "amount": 3
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "tolbana-cutler-stone",
+          "qty": 1
+        }
+      ],
+      "book": "under-the-reed"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sentinel-ring-mace",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "sentinel-ring-mace",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 17
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "sentinel-wrist-ring",
+          "qty": 1
+        }
+      ],
+      "book": "warren-ironwork"
+    },
+    {
+      "card": "recipe",
+      "id": "make-millspine-coat",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "epic",
+      "makes": "millspine-coat",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 34
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "lord-s-tail-spine",
+          "qty": 1
+        },
+        {
+          "id": "millstone-cheek-plate",
+          "qty": 1
+        }
+      ],
+      "book": "the-lord-s-tailor"
+    },
+    {
+      "card": "recipe",
+      "id": "make-sentinel-oak-leggings",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "epic",
+      "makes": "sentinel-oak-leggings",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 34
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "sentinel-wrist-ring",
+          "qty": 1
+        },
+        {
+          "id": "white-reed-scale",
+          "qty": 1
+        }
+      ],
+      "book": "the-lord-s-tailor"
+    },
+    {
+      "card": "recipe",
+      "id": "make-meadow-ash-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "meadow-ash-rod",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 13
+        },
+        {
+          "stock": "fibre",
+          "amount": 3
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "make-white-reed-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "white-reed-rod",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 21
+        },
+        {
+          "stock": "fibre",
+          "amount": 3
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "hollow-oak-wedge",
+          "qty": 1
+        }
+      ],
+      "book": "under-the-reed"
+    },
+    {
+      "card": "recipe",
+      "id": "make-tolbana-foot-chest",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "tolbana-foot-chest",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 14
+        },
+        {
+          "stock": "fibre",
+          "amount": 2
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "make-horunka-wool-cover",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "horunka-wool-cover",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 12
+        },
+        {
+          "stock": "hide",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "make-beginnings-hearth-stool",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "beginnings-hearth-stool",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 14
+        },
+        {
+          "stock": "fibre",
+          "amount": 2
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "make-anneal-blade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "anneal-blade",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 17
+        },
+        {
+          "stock": "bone",
+          "amount": 4
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "tolbana-cutler-stone",
+          "qty": 1
+        }
+      ],
+      "book": "a-cutler-s-straight-edge"
+    },
+    {
+      "card": "recipe",
+      "id": "make-coat-of-midnight",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "epic",
+      "makes": "coat-of-midnight",
+      "makes_qty": 1,
+      "difficulty": 620,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 34
+        },
+        {
+          "stock": "fibre",
+          "amount": 6
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "lord-s-tail-spine",
+          "qty": 1
+        },
+        {
+          "id": "millstone-cheek-plate",
+          "qty": 1
+        }
+      ],
+      "book": "the-lord-s-tailor"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-first-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 5
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-first-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 260,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 6
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "iron-hide-and-ash"
+    },
+    {
+      "card": "book",
+      "id": "iron-hide-and-ash",
+      "title": "Iron, Hide and Ash",
+      "floor": 1,
+      "craft": "smithing",
+      "describe": "The first pages show a sword tang; later hands have added cloak seams, hide vest closures and a small hearth stool.",
+      "teaches": [
+        "forge-tolbana-fuller",
+        "forge-tolbana-long-tang",
+        "forge-tolbana-bone-pommel",
+        "forge-tolbana-wrapped-tang",
+        "sew-a-wool-traveling-cloak",
+        "sew-a-hide-lined-cloak",
+        "sew-a-patched-traveling-cloak",
+        "lace-a-kobold-hide-vest",
+        "stitch-a-kobold-hide-vest",
+        "bind-a-kobold-hide-vest",
+        "carve-the-recruits-practice-blade",
+        "make-meadow-ash-rod",
+        "make-tolbana-foot-chest",
+        "make-horunka-wool-cover",
+        "make-beginnings-hearth-stool",
+        "shape-first-haft",
+        "fit-first-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "tob-general"
+      },
+      "copies": null,
+      "price": 100
+    },
+    {
+      "card": "book",
+      "id": "the-roadside-pot",
+      "title": "The Roadside Pot",
+      "floor": 1,
+      "craft": "cooking",
+      "describe": "Grease has made the boar chapter transparent, while the page for cream bread is suspiciously clean.",
+      "teaches": [
+        "hunter-s-shoulder-stew",
+        "wolf-and-woodcap-pot",
+        "crisp-burrower-belly",
+        "race-fish-on-toast",
+        "pond-fish-cakes",
+        "three-fish-cream-pot",
+        "pike-and-char-pie",
+        "the-mill-table",
+        "ditch-broth",
+        "hedge-apple-crumble",
+        "horunka-cream-bread",
+        "angler-s-grub-fritters",
+        "tolbana-boar-rice",
+        "hollow-acorn-porridge"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "tob-general"
+      },
+      "copies": null,
+      "price": 60
+    },
+    {
+      "card": "book",
+      "id": "the-first-cellar",
+      "title": "The First Cellar",
+      "floor": 1,
+      "craft": "mixing",
+      "describe": "A tavern ledger explains how to keep the acorn out of the draught kettle and the yarrow out of the ale.",
+      "teaches": [
+        "watchman-s-barley-cup",
+        "horunka-apple-whey",
+        "tolbana-brown-ale",
+        "hedge-cider",
+        "yarrow-draught",
+        "strong-yarrow-draught",
+        "hollow-apple-tea"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "tob-general"
+      },
+      "copies": null,
+      "price": 70
+    },
+    {
+      "card": "book",
+      "id": "a-cutler-s-straight-edge",
+      "title": "A Cutler's Straight Edge",
+      "floor": 1,
+      "craft": "smithing",
+      "describe": "The Tolbana cutler signs each copy only after the reader has sorted his mixed stock by hand.",
+      "teaches": [
+        "make-anneal-blade"
+      ],
+      "facts": [],
+      "min_proficiency": 400,
+      "source": {
+        "how": "quest",
+        "id": "the-cutler-s-sorting-tray"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "warren-ironwork",
+      "title": "Warren Ironwork",
+      "floor": 1,
+      "craft": "smithing",
+      "describe": "An armourer drew the ring mace at full size; a second copy was packed with a different watch chest.",
+      "teaches": [
+        "make-amber-tang-knife",
+        "make-canine-point-spear",
+        "make-sentinel-ring-mace"
+      ],
+      "facts": [],
+      "min_proficiency": 400,
+      "source": {
+        "how": "chest",
+        "id": "sentry-bench-chest"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "stitches-behind-the-guard",
+      "title": "Stitches Behind the Guard",
+      "floor": 1,
+      "craft": "tailoring",
+      "describe": "Two narrow patterns show where a hidden washer does more work than another layer of leather.",
+      "teaches": [
+        "make-oakbound-hood",
+        "make-warren-rivet-sleeves"
+      ],
+      "facts": [],
+      "min_proficiency": 400,
+      "source": {
+        "how": "chest",
+        "id": "warren-mending-chest"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "under-the-reed",
+      "title": "Under the Reed",
+      "floor": 1,
+      "craft": "carpentry",
+      "describe": "A fisher places the oak scarf-joint drawing beside the stone-dressed staff, marking where the grain must turn in each.",
+      "teaches": [
+        "make-cutler-s-ash-staff",
+        "make-white-reed-rod"
+      ],
+      "facts": [],
+      "min_proficiency": 400,
+      "source": {
+        "how": "chest",
+        "id": "spider-stair-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-lord-s-tailor",
+      "title": "The Lord's Tailor",
+      "floor": 1,
+      "craft": "tailoring",
+      "describe": "A single roll of coat and leg patterns lies in Illfang's Chamber after the room is won, pinned by a broken buckle.",
+      "teaches": [
+        "make-millspine-coat",
+        "make-sentinel-oak-leggings",
+        "make-coat-of-midnight"
+      ],
+      "facts": [],
+      "min_proficiency": 560,
+      "source": {
+        "how": "boss-part",
+        "id": "illfang-the-kobold-lord"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "pools-below-the-first-tower",
+      "title": "Pools Below the First Tower",
+      "floor": 1,
+      "craft": null,
+      "describe": "Bank sketches distinguish the safe village pond from the mill hole and the pool concealed by hazel.",
+      "teaches": [],
+      "facts": [
+        "The Broken Mill Race lies in the West Field and holds Old Millstone.",
+        "Old Millstone takes honey dough only between hours 5 and 7 in fog.",
+        "Horunka Duck Pond has seventy catches available at the start of a fresh day.",
+        "Longfin perch in the duck pond take wasp grub between hours 6 and 10.",
+        "The Hollow Oak Pool is hidden inside the Hidden Hollow.",
+        "White Reed rises there between hours 4 and 6 in clear weather for honey dough.",
+        "Both named fish require the White Reed Rod to hold them.",
+        "The first floor's bulk drops supply hide, bone, fibre and metal; wood must come through trade."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "tob-general"
+      },
+      "copies": null,
+      "price": 40
+    },
+    {
+      "card": "chest",
+      "id": "sentry-bench-chest",
+      "floor": 1,
+      "zone": "town-watch-beat",
+      "describe": "An iron-bound box is pushed under the watch bench, hidden by a board that looks like the bench's front leg.",
+      "searching_min": 170,
+      "loot": {
+        "book": "warren-ironwork",
+        "key": null,
+        "gear": null,
+        "col": 80
+      }
+    },
+    {
+      "card": "chest",
+      "id": "warren-mending-chest",
+      "floor": 1,
+      "zone": "kobold-warrens",
+      "describe": "A folded leather screen conceals the sewing chest behind the sleeping alcove nearest the warm drain.",
+      "searching_min": 280,
+      "loot": {
+        "book": "stitches-behind-the-guard",
+        "key": null,
+        "gear": null,
+        "col": 150
+      }
+    },
+    {
+      "card": "chest",
+      "id": "spider-stair-case",
+      "floor": 1,
+      "zone": "sunken-spider-den",
+      "describe": "A narrow book case fills the unused space beneath the first stair, its handle concealed under dried web.",
+      "searching_min": 400,
+      "loot": {
+        "book": "under-the-reed",
+        "key": null,
+        "gear": null,
+        "col": 220
+      }
+    },
+    {
+      "card": "chest",
+      "id": "hollow-root-coffer",
+      "floor": 1,
+      "zone": "hidden-hollow",
+      "describe": "The oak's raised root covers a bark-wrapped coffer that can be reached only from the pool side.",
+      "searching_min": 680,
+      "loot": {
+        "book": null,
+        "key": "hollow-oak-wedge",
+        "gear": null,
+        "col": 290
+      }
+    },
+    {
+      "card": "chest",
+      "id": "burrow-lock-box",
+      "floor": 1,
+      "zone": "burrow-depths",
+      "describe": "The lock box faces into a collapsed side burrow; its iron back is easily mistaken for a digging stone.",
+      "searching_min": 550,
+      "loot": {
+        "book": null,
+        "key": "warren-lock-plate",
+        "gear": null,
+        "col": 360
+      }
+    },
+    {
+      "card": "chest",
+      "id": "watch-roof-chest",
+      "floor": 1,
+      "zone": "town-watch-beat",
+      "describe": "A second ironwork volume was left above the ceiling joist rather than with the watch's ordinary stores.",
+      "searching_min": 470,
+      "loot": {
+        "book": "warren-ironwork",
+        "key": null,
+        "gear": null,
+        "col": 430
+      }
+    },
+    {
+      "card": "chest",
+      "id": "old-warren-pay-chest",
+      "floor": 1,
+      "zone": "kobold-warrens",
+      "describe": "A false bottom under the pay shelf protects a finished knife and coins from the damp below.",
+      "searching_min": 720,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "amber-tang-knife",
+        "col": 500
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-gate-garret",
+      "name": "The Gate Garret",
+      "floor": 1,
+      "zone": "town-of-beginnings",
+      "rung": "let-room",
+      "rent_weekly": 15,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "A narrow pallet fits beneath the old gate stair, with a peg for a cloak beside the door.",
+      "drawback": "The stair shakes whenever the watch changes, and cold air falls through its treads."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-baker-s-landing",
+      "name": "The Baker's Landing",
+      "floor": 1,
+      "zone": "town-of-beginnings",
+      "rung": "let-room",
+      "rent_weekly": 220,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room above the cooling racks includes use of the bakery kitchen after its morning firing.",
+      "drawback": "Flour dust settles on open belongings, and the oven work starts before dawn."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-dairy-loft",
+      "name": "The Dairy Loft",
+      "floor": 1,
+      "zone": "horunka",
+      "rung": "let-room",
+      "rent_weekly": 280,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "The loft holds two narrow beds and a cool cupboard over the dairy's stone north wall.",
+      "drawback": "Milk carts rattle directly beneath the floor before anyone upstairs is ready to wake."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-woodcutter-s-back-room",
+      "name": "The Woodcutter's Back Room",
+      "floor": 1,
+      "zone": "horunka",
+      "rung": "let-room",
+      "rent_weekly": 170,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A chopping-yard window gives a lone carpenter daylight and a bench already scarred by someone else.",
+      "drawback": "Seasoning timber blocks half the window in wet weather."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-farmhouse-bath-room",
+      "name": "The Farmhouse Bath Room",
+      "floor": 1,
+      "zone": "tolbana",
+      "rung": "let-room",
+      "rent_weekly": 420,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath",
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "Beyond Tolbana's last houses, the farmhouse lets a room with a deep private bath facing the fields.",
+      "drawback": "The walk back from the market is long when rain has turned the farm track to clay."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-bell-room",
+      "name": "The Bell Room",
+      "floor": 1,
+      "zone": "tolbana",
+      "rung": "let-room",
+      "rent_weekly": 240,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "A square window beneath the bell frame looks straight down the road to the labyrinth.",
+      "drawback": "The bell is almost inside the room, and its evening stroke makes the bed ropes hum."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-cloth-seller-s-attic",
+      "name": "The Cloth Seller's Attic",
+      "floor": 1,
+      "zone": "town-of-beginnings",
+      "rung": "let-room",
+      "rent_weekly": 330,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "The cloth seller leaves a small loom under the attic window and shelves for finished lengths.",
+      "drawback": "Only a tight turning stair connects the attic to the street."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-ash-yard",
+      "name": "The Ash Yard",
+      "floor": 1,
+      "zone": "tolbana",
+      "rung": "lease",
+      "rent_weekly": 1250,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "stable"
+      ],
+      "furnish_slots": 6,
+      "describe": "Four beds share a yard whose working forge can be reached without carrying hot metal through the house.",
+      "drawback": "The forge chimney catches the house eaves in a crosswind, so shutters must stay shut while it is lit."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-three-kettles",
+      "name": "The Three Kettles",
+      "floor": 1,
+      "zone": "horunka",
+      "rung": "lease",
+      "rent_weekly": 1600,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A former soup shop has sleeping space upstairs and a dry cellar reached directly from the kitchen.",
+      "drawback": "The shopfront faces a lane too narrow for two delivery carts to pass."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-orchard-house",
+      "name": "The Orchard House",
+      "floor": 1,
+      "zone": "tolbana",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 76000,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "garden",
+        "larder",
+        "view"
+      ],
+      "furnish_slots": 8,
+      "describe": "A stone-ended house owns the last strip of orchard before the east road leaves the town.",
+      "drawback": "Keeping its long hedge clear is the owner's work, and the front rooms are a long way from the well."
+    },
+    {
+      "card": "vista",
+      "id": "the-last-fence",
+      "name": "The Last Fence",
+      "floor": 1,
+      "zone": "east-hills",
+      "describe": "Past the final fence post, the Town of Beginnings lies small enough that its roofs almost hide the crowd trapped inside.",
+      "best_at": "sunset"
+    },
+    {
+      "card": "vista",
+      "id": "the-empty-wheel",
+      "name": "The Empty Wheel",
+      "floor": 1,
+      "zone": "west-field",
+      "describe": "From the mill's dry upper race, fog leaves only the tips of the broken wheel above the water.",
+      "best_at": "fog"
+    },
+    {
+      "card": "errand",
+      "id": "the-cutler-s-sorting-tray",
+      "name": "The Cutler's Sorting Tray",
+      "floor": 1,
+      "giver": "tolbana",
+      "summary": "The cutler needs iron separated from the fangs mixed into his salvage; he teaches the Anneal Blade after the tray is set right.",
+      "needs": [
+        {
+          "id": "kobold-iron",
+          "qty": 4
+        },
+        {
+          "id": "wolf-fang",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": "a-cutler-s-straight-edge",
+        "ingredient": null,
+        "key": null,
+        "col": 35
+      }
+    },
+    {
+      "card": "errand",
+      "id": "an-edge-worth-keeping",
+      "name": "An Edge Worth Keeping",
+      "floor": 1,
+      "giver": "tolbana",
+      "summary": "Replace the iron and wrapping used on the cutler's communal sharpening bench, and he parts with his small finishing stone.",
+      "needs": [
+        {
+          "id": "kobold-iron",
+          "qty": 6
+        },
+        {
+          "id": "boar-hide",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "tolbana-cutler-stone",
+        "col": 50
+      }
+    },
+    {
+      "card": "errand",
+      "id": "cream-for-the-journey",
+      "name": "Cream for the Journey",
+      "floor": 1,
+      "giver": "horunka",
+      "summary": "Bring carrots for the dairy household and milk for its morning pots; the thanks is a covered bowl of cream unavailable at the grocer.",
+      "needs": [
+        {
+          "id": "field-carrot",
+          "qty": 3
+        },
+        {
+          "id": "milk",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "horunka-thick-cream",
+        "key": null,
+        "col": 20
+      }
+    }
+  ]
+}

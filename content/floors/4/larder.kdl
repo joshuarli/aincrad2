@@ -1,0 +1,750 @@
+// Imported from content cards.
+// What floor 4 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "Reed Crab Meat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 25
+        sell-price 6
+    }
+
+    ingredient "Reed Crab Meat" {
+        group "fish"
+        from how="drop" id="Reed Crab"
+        raw-risk "food-poisoned"
+        describe "The body meat lifts in small sweet clumps around a central ridge of thin shell."
+    }
+
+    item "Marsh Serpent Cut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 20
+        sell-price 5
+    }
+
+    ingredient "Marsh Serpent Cut" {
+        group "red-meat"
+        from how="drop" id="Marsh Serpent"
+        raw-risk "food-poisoned"
+        describe "A long boneless strip shrinks sharply across its width when it first touches the pan."
+    }
+
+    item "Heron Breast" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 33
+        sell-price 8
+    }
+
+    ingredient "Heron Breast" {
+        group "fowl"
+        from how="drop" id="Reed Heron"
+        raw-risk "food-poisoned"
+        describe "The narrow breast is dark at its thick end and thin enough at the other to fold over itself."
+    }
+
+    item "River Rice" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 12
+        sell-price 3
+    }
+
+    ingredient "River Rice" {
+        group "grain"
+        from how="forage" id="Canal Reach"
+        describe "Short rice heads grow along the shallow canal shelves where a boat's wake can wash the mud from their roots."
+    }
+
+    item "Canal Watercress" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 12
+        sell-price 3
+    }
+
+    ingredient "Canal Watercress" {
+        group "greens"
+        from how="forage" id="Reed Marsh"
+        describe "Round glossy leaves gather at the mouths of clear side channels rather than in the stagnant reed beds."
+    }
+
+    item "Drowned Orchard Pear" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 20
+        sell-price 5
+    }
+
+    ingredient "Drowned Orchard Pear" {
+        group "fruit"
+        from how="forage" id="Drowned Orchard"
+        describe "The upper branches still bear hard green pears above trunks that now stand permanently in water."
+    }
+
+    item "Reed Hearts" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 8
+        sell-price 2
+    }
+
+    ingredient "Reed Hearts" {
+        group "greens"
+        from how="forage" id="Reed Marsh"
+        describe "The white inner stem snaps cleanly after the tough green layers have been stripped away."
+    }
+
+    item "Canal Watermint" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 12
+        sell-price 3
+    }
+
+    ingredient "Canal Watermint" {
+        group "greens"
+        from how="forage" id="Canal Reach"
+        describe "Square stems release a cool smell when bent against the warm stone edging."
+    }
+
+    item "Lake Water Chestnut" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 20
+        sell-price 5
+    }
+
+    ingredient "Lake Water Chestnut" {
+        group "grain"
+        from how="forage" id="Caldera Lake"
+        describe "A dark horned husk encloses a crisp white kernel gathered from floating mats at the lake edge."
+    }
+
+    item "Rice Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 8
+        sell-price 2
+    }
+
+    ingredient "Rice Paste Bait" {
+        group "bait"
+        from how="shop" id="rovia-general"
+        describe "Pounded rice makes a smooth hook pellet or a small pan cake, depending on which bowl it goes into."
+    }
+
+    item "Crab Offcut Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 12
+        sell-price 3
+    }
+
+    ingredient "Crab Offcut Bait" {
+        group "bait"
+        from how="drop" id="Reed Crab"
+        raw-risk "food-poisoned"
+        describe "Clean claw trimmings are set aside from the shell and sold quickly before their sweetness fades."
+    }
+
+    item "Canal Soy Sauce" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 49
+        sell-price 12
+    }
+
+    ingredient "Canal Soy Sauce" {
+        group "spice"
+        from how="quest" id="a-taste-nearly-remembered"
+        describe "A player's first successful dark sauce tastes recognisably of home, though its bean-and-grain ferment is rougher than the remembered bottle."
+    }
+
+    item "Crab and Reed Heart Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 139
+        sell-price 34
+    }
+
+    dish "Crab and Reed Heart Pot" {
+        savour "fish"
+        price 139
+        describe "White reed hearts and small crab clumps sit above a little rice that thickens the bottom of the pot."
+    }
+
+    recipe "crab-and-reed-heart-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crab and Reed Heart Pot" qty=1
+        difficulty 225
+        minutes 50
+        ingredient "Reed Crab Meat" 2
+        ingredient "Reed Hearts" 2
+        ingredient "Rice" 1
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Serpent with Watercress" {
+        rarity "common"
+        kind "food"
+        buy-price 127
+        sell-price 31
+    }
+
+    dish "Serpent with Watercress" {
+        savour "red-meat"
+        price 127
+        describe "Serpent strips are cut short after frying so each mouthful can carry its own sharp watercress leaf."
+    }
+
+    recipe "serpent-with-watercress" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Serpent with Watercress" qty=1
+        difficulty 228
+        minutes 40
+        ingredient "Marsh Serpent Cut" 2
+        ingredient "Canal Watercress" 2
+        ingredient "Vinegar" 1
+        servings 3
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Pear-Braised Heron" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 377
+        sell-price 94
+    }
+
+    dish "Pear-Braised Heron" {
+        savour "red-meat"
+        price 377
+        describe "Hard orchard pear softens against the thin folded end of each heron breast while the thick end stays above the liquid."
+    }
+
+    recipe "pear-braised-heron" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pear-Braised Heron" qty=1
+        difficulty 411
+        minutes 75
+        ingredient "Heron Breast" 2
+        ingredient "Drowned Orchard Pear" 2
+        ingredient-of "greens" 1
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Mooring Fish Cutlets" {
+        rarity "common"
+        kind "food"
+        buy-price 123
+        sell-price 30
+    }
+
+    dish "Mooring Fish Cutlets" {
+        savour "fish"
+        price 123
+        describe "Mullet and roach are cut across the grain and fried in a coating thin enough to show which is which."
+    }
+
+    recipe "mooring-fish-cutlets" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Mooring Fish Cutlets" qty=1
+        difficulty 234
+        minutes 45
+        ingredient "Lake Mullet" 1
+        ingredient "Caldera Roach" 1
+        ingredient "Flour" 1
+        ingredient "Eggs" 1
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Canal Eel and Bream Rice" {
+        rarity "common"
+        kind "food"
+        buy-price 147
+        sell-price 36
+    }
+
+    dish "Canal Eel and Bream Rice" {
+        savour "fish"
+        price 147
+        describe "The eel supplies fat to the river rice; bream is folded through at the end with a torn watermint leaf."
+    }
+
+    recipe "canal-eel-and-bream-rice" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Canal Eel and Bream Rice" qty=1
+        difficulty 202
+        minutes 65
+        ingredient "Canal Eel" 1
+        ingredient "Reed Bream" 1
+        ingredient "River Rice" 3
+        ingredient "Canal Watermint" 1
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Lake, Bend and Chapel Soup" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 492
+        sell-price 123
+    }
+
+    dish "Lake, Bend and Chapel Soup" {
+        savour "fish"
+        price 492
+        describe "Bass, barbel and tench leave three sizes of flake in a pale soup ladled over strips of tender reed."
+    }
+
+    recipe "lake-bend-and-chapel-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Lake, Bend and Chapel Soup" qty=1
+        difficulty 385
+        minutes 80
+        ingredient "Blue Gill Bass" 1
+        ingredient "Gold Barbel" 1
+        ingredient "Chapel Tench" 1
+        ingredient "Reed Hearts" 2
+        ingredient "Cream" 1
+        servings 6
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Deep Fish in Pear Glaze" {
+        rarity "rare"
+        kind "food"
+        buy-price 758
+        sell-price 189
+    }
+
+    dish "Deep Fish in Pear Glaze" {
+        savour "fish"
+        price 758
+        describe "Reduced pear coats the pike and orchard eel without hiding the sharp contrast between lean and oily flesh."
+    }
+
+    recipe "deep-fish-in-pear-glaze" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Deep Fish in Pear Glaze" qty=1
+        difficulty 588
+        minutes 85
+        ingredient "Deep Lake Pike" 1
+        ingredient "Pear Orchard Eel" 1
+        ingredient "Drowned Orchard Pear" 3
+        ingredient-of "sweet" 1
+        servings 6
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "The Chapel Wedding Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 820
+        sell-price 205
+    }
+
+    dish "The Chapel Wedding Table" {
+        savour "fish"
+        price 820
+        describe "Twelve bowls of lake rice surround two whole fish, one dark-backed and one pale, each carved from the head towards the tail."
+    }
+
+    recipe "the-chapel-wedding-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Chapel Wedding Table" qty=1
+        difficulty 751
+        minutes 90
+        ingredient "Caldera Grandfather" 1
+        ingredient "Chapel Bride" 1
+        ingredient "River Rice" 4
+        ingredient "Lake Water Chestnut" 3
+        ingredient "Butter" 2
+        servings 12
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Reed Bank Clear Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 29
+        sell-price 7
+    }
+
+    dish "Reed Bank Clear Broth" {
+        savour "greens"
+        price 29
+        describe "Sprat and goby are strained away before watercress and mint enter the clear broth."
+    }
+
+    recipe "reed-bank-clear-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Reed Bank Clear Broth" qty=1
+        difficulty 214
+        minutes 40
+        ingredient "Canal Sprat" 3
+        ingredient "Reed Goby" 3
+        ingredient "Canal Watercress" 2
+        ingredient "Canal Watermint" 1
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Pear and Chestnut Custard" {
+        rarity "common"
+        kind "food"
+        buy-price 143
+        sell-price 35
+    }
+
+    dish "Pear and Chestnut Custard" {
+        savour "sweet"
+        price 143
+        describe "Crisp water-chestnut pieces keep their bite under soft pear and a thin baked custard."
+    }
+
+    recipe "pear-and-chestnut-custard" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pear and Chestnut Custard" qty=1
+        difficulty 217
+        minutes 60
+        ingredient "Drowned Orchard Pear" 2
+        ingredient "Lake Water Chestnut" 2
+        ingredient "Eggs" 2
+        ingredient "Milk" 2
+        ingredient "Sugar" 1
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Canal Glazed Fish Bowl" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 410
+        sell-price 102
+    }
+
+    dish "Canal Glazed Fish Bowl" {
+        savour "grain"
+        price 410
+        home-food "unadon"
+        describe "A little of the player-made sauce darkens eel over rice, bringing the bowl closer to home than its cook expected."
+    }
+
+    recipe "canal-glazed-fish-bowl" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Canal Glazed Fish Bowl" qty=1
+        difficulty 400
+        minutes 60
+        ingredient "Canal Eel" 2
+        ingredient "Canal Soy Sauce" 1
+        ingredient "Sugar" 1
+        ingredient "River Rice" 3
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Crab Bait Rice Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 33
+        sell-price 8
+    }
+
+    dish "Crab Bait Rice Cakes" {
+        savour "fish"
+        price 33
+        describe "Clean crab trimmings fill rice-paste cakes, which are browned before any hook or line comes near the kitchen bowl."
+    }
+
+    recipe "crab-bait-rice-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crab Bait Rice Cakes" qty=1
+        difficulty 223
+        minutes 35
+        ingredient "Rice Paste Bait" 2
+        ingredient "Crab Offcut Bait" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Canal Watermint" 1
+        servings 3
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Rovia Boatman's Rice" {
+        rarity "common"
+        kind "food"
+        buy-price 156
+        sell-price 39
+    }
+
+    dish "Rovia Boatman's Rice" {
+        savour "grain"
+        price 156
+        describe "A shallow rice pot holds crab and reed hearts with just enough dark sauce to mark the bottom crust."
+    }
+
+    recipe "rovia-boatman-s-rice" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rovia Boatman's Rice" qty=1
+        difficulty 226
+        minutes 70
+        ingredient "Reed Crab Meat" 1
+        ingredient "River Rice" 3
+        ingredient "Reed Hearts" 2
+        ingredient "Canal Soy Sauce" 1
+        servings 4
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Usco Pear Curd" {
+        rarity "common"
+        kind "food"
+        buy-price 131
+        sell-price 32
+    }
+
+    dish "Usco Pear Curd" {
+        savour "dairy"
+        price 131
+        describe "Fresh curd is drained in a cloth over the pear pan so its whey thins the warm fruit sauce."
+    }
+
+    recipe "usco-pear-curd" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Usco Pear Curd" qty=1
+        difficulty 229
+        minutes 35
+        ingredient "Drowned Orchard Pear" 2
+        ingredient "Milk" 3
+        ingredient "Vinegar" 1
+        ingredient-of "sweet" 1
+        servings 3
+        in-book "Caldera Lake and Pan"
+    }
+
+    item "Rovia Mint Rice Cup" {
+        rarity "common"
+        kind "drink"
+        buy-price 29
+        sell-price 7
+    }
+
+    drink "Rovia Mint Rice Cup" {
+        kind "soft"
+        strength 0
+        describe "The gondoliers' cup is cooled rice water with mint caught beneath a small wooden lid."
+    }
+
+    recipe "rovia-mint-rice-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Rovia Mint Rice Cup" qty=1
+        difficulty 200
+        minutes 10
+        ingredient "River Rice" 1
+        ingredient "Canal Watermint" 1
+        ingredient-of "sweet" 1
+        in-book "Cups at the Boat Steps"
+    }
+
+    item "Usco Pear Cider" {
+        rarity "common"
+        kind "drink"
+        buy-price 74
+        sell-price 18
+    }
+
+    drink "Usco Pear Cider" {
+        kind "cider"
+        strength 300
+        describe "The hard orchard pears make a dry cider whose last bubbles cling stubbornly to the cup."
+    }
+
+    recipe "usco-pear-cider" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Usco Pear Cider" qty=1
+        difficulty 203
+        minutes 60
+        ingredient "Drowned Orchard Pear" 4
+        ingredient "Leaven" 1
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Cups at the Boat Steps"
+    }
+
+    item "Reed Bank Green Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 61
+        sell-price 15
+    }
+
+    drink "Reed Bank Green Tea" {
+        kind "stimulant"
+        strength 0
+        describe "A fresh watermint tip is held over the steaming tea rather than crushed into it."
+    }
+
+    recipe "reed-bank-green-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Reed Bank Green Tea" qty=1
+        difficulty 206
+        minutes 10
+        ingredient "Tea Leaf" 1
+        ingredient "Canal Watermint" 1
+        in-book "Cups at the Boat Steps"
+    }
+
+    item "Lake Rice Ale" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 98
+        sell-price 24
+    }
+
+    drink "Lake Rice Ale" {
+        kind "ale"
+        strength 250
+        describe "River rice lightens the ale, though the cellar keeps a little barley in every batch to preserve its grain smell."
+    }
+
+    recipe "lake-rice-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Lake Rice Ale" qty=1
+        difficulty 389
+        minutes 60
+        ingredient "River Rice" 3
+        ingredient "Barley" 1
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Cups at the Boat Steps"
+    }
+
+    item "Watercress Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 506
+        buy-price 205
+        sell-price 51
+    }
+
+    drink "Watercress Draught" {
+        kind "draught"
+        strength 0
+        heals 506
+        describe "The cress infusion is poured through a reed sieve and served before its peppery scent escapes."
+    }
+
+    recipe "watercress-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Watercress Draught" qty=1
+        difficulty 212
+        minutes 10
+        ingredient "Canal Watercress" 2
+        ingredient-of "greens" 1
+        in-book "Cups at the Boat Steps"
+    }
+
+    item "Strong Watercress Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 1012
+        buy-price 410
+        sell-price 102
+    }
+
+    drink "Strong Watercress Draught" {
+        kind "draught"
+        strength 0
+        heals 1012
+        describe "Extra cress and a little mint sharpen a reduced draught whose steam catches in the nose."
+    }
+
+    recipe "strong-watercress-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Watercress Draught" qty=1
+        difficulty 395
+        minutes 10
+        ingredient "Canal Watercress" 4
+        ingredient "Canal Watermint" 2
+        ingredient-of "greens" 2
+        in-book "Cups at the Boat Steps"
+    }
+
+    item "Chilled Pear Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 20
+        sell-price 5
+    }
+
+    drink "Chilled Pear Water" {
+        kind "soft"
+        strength 0
+        describe "Thin pear slices steep in a covered jug lowered into the cool canal before the lunch boats arrive."
+    }
+
+    recipe "chilled-pear-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Chilled Pear Water" qty=1
+        difficulty 218
+        minutes 10
+        ingredient "Drowned Orchard Pear" 1
+        ingredient-of "fruit" 1
+        in-book "Cups at the Boat Steps"
+    }
+}
+
+battle {
+    item "watercress-draught" ability="drink-draught" mirrors-item="Watercress Draught"
+    item "strong-watercress-draught" ability="drink-draught" mirrors-item="Strong Watercress Draught"
+}

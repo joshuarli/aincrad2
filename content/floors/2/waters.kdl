@@ -1,0 +1,188 @@
+pack "world"
+
+// Imported from content cards.
+// The fish of floor 2 and the waters they are caught in.
+
+item "Tarn Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 2
+    sell-price 2
+}
+
+fish "Tarn Minnow" {
+    describe "Tarn shallows glitter when a flock of these tiny fish turns away from a passing shadow."
+}
+
+item "Gully Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 2
+    sell-price 2
+}
+
+fish "Gully Loach" {
+    describe "Its spotted body stays pressed beneath pebbles in the gully seep."
+}
+
+item "Redfin Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8
+    sell-price 8
+}
+
+fish "Redfin Rudd" {
+    describe "Rudd browse the thin belt of weed along the tarn's sheltered southern edge."
+}
+
+item "Pasture Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11
+    sell-price 11
+}
+
+fish "Pasture Carp" {
+    describe "A low dorsal ridge breaks the surface as this carp grazes the flooded pasture margin."
+}
+
+item "Stone Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8
+    sell-price 8
+}
+
+fish "Stone Dace" {
+    describe "The scales look dull until the gully current turns the fish broadside to the sun."
+}
+
+item "Spring Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11
+    sell-price 11
+}
+
+fish "Spring Chub" {
+    describe "A blunt-headed chub waits where drinking trough overflow joins the gully pool."
+}
+
+item "Saddle Char" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 29
+    sell-price 29
+}
+
+fish "Saddle Char" {
+    describe "Grey-backed char feed across the tarn's cold middle water when wind drives insects off the grass."
+}
+
+item "Redstone Perch" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 32
+    sell-price 32
+}
+
+fish "Redstone Perch" {
+    describe "Dark vertical bands nearly disappear against the gully's red submerged ledges."
+}
+
+item "Blue Tarn Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 42
+    sell-price 42
+}
+
+fish "Blue Tarn Trout" {
+    describe "The blue sheen on this trout is strongest under the unbroken shade of the hidden basin wall."
+}
+
+item "Hookjaw Lake Trout" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 152
+    sell-price 152
+}
+
+fish "Hookjaw Lake Trout" {
+    describe "Its lower jaw turns upwards around old scars left by broken hook points."
+}
+
+item "Slate Burbot" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 184
+    sell-price 184
+}
+
+fish "Slate Burbot" {
+    describe "A single chin barbel tests the silt beneath the hidden tarn's stone overhang."
+}
+
+item "Broadback" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1088
+    sell-price 1088
+}
+
+fish "Broadback" {
+    named #true
+    strength 639
+    lore "Herders say it follows the first cattle shadow across the tarn, though nobody has seen it follow the second."
+    describe "An enormous pasture carp wears a pale saddle where old net cord once rubbed its back."
+}
+
+item "Copper Bell" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1248
+    sell-price 1248
+}
+
+fish "Copper Bell" {
+    named #true
+    strength 654
+    lore "A stone knocked into its basin sometimes brings one hollow splash, as if the water had answered."
+    describe "A deep bronze burbot moves under the overhang with an almost white lower jaw."
+}
+
+water "The Wind Tarn" {
+    location "South Pasture"
+    describe "No tree breaks the wind across this shallow saddle tarn; the deepest trough lies just beyond an easy cast."
+    stock-per-day 130
+    named-fish "Broadback"
+    catch "Tarn Minnow" weight=280 min-proficiency=0
+    catch "Redfin Rudd" weight=300 min-proficiency=50
+    catch "Pasture Carp" weight=230 min-proficiency=70
+    catch "Saddle Char" weight=150 min-proficiency=220 weather="wind"
+    catch "Hookjaw Lake Trout" weight=39 min-proficiency=470 from-hour=4 to-hour=8 bait="Wind Grub"
+    catch "Broadback" weight=1 min-proficiency=780 from-hour=6 to-hour=8 weather="clear" bait="Curd Bait"
+}
+
+water "Redstone Spring Pool" {
+    location "Redstone Gully"
+    describe "A seep from the gully wall keeps a narrow run open beneath the cattle drinking place."
+    stock-per-day 55
+    catch "Gully Loach" weight=300 min-proficiency=0
+    catch "Stone Dace" weight=350 min-proficiency=100
+    catch "Spring Chub" weight=220 min-proficiency=120
+    catch "Redstone Perch" weight=130 min-proficiency=280 from-hour=16 to-hour=20 bait="Wind Grub"
+}
+
+water "Bullbous Stone Basin" {
+    location "Bullbous Den"
+    hidden #true
+    describe "A crawl beneath a tipped slab leads to a basin whose far bank is the underside of the mesa itself."
+    stock-per-day 80
+    named-fish "Copper Bell"
+    catch "Saddle Char" weight=400 min-proficiency=220
+    catch "Blue Tarn Trout" weight=420 min-proficiency=350 weather="overcast"
+    catch "Slate Burbot" weight=178 min-proficiency=640 from-hour=20 to-hour=23 bait="Wind Grub"
+    catch "Copper Bell" weight=2 min-proficiency=860 from-hour=21 to-hour=23 weather="wind" bait="Curd Bait"
+}

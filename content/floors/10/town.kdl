@@ -1,0 +1,194 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 10: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "10" {
+    weather "clear" 400
+    weather "wind" 220
+    weather "overcast" 160
+    weather "rain" 110
+    weather "fog" 80
+    weather "snow" 30
+    weather-note "Clear air carries the sound of bamboo knocking on the hills, with cool mist lingering in the terraces after dawn."
+    scarce "wood"
+    tempering-key "Razorback Root Tusk"
+    tempering-key "Duelist's Palm Washer"
+    tempering-key "Kuroe Fitter's Slip"
+}
+
+town "Sazanka" {
+    tavern "The Buckwheat Room"
+    describe "Low tables face the noodle-cutting board, where diners can hear the knife before the buckwheat tea reaches them."
+    house-dish "Sazanka Buckwheat Supper"
+    house-drink "Sazanka Roasted Grain Tea"
+    bathhouse-fee 2062
+    brewhouse #true
+    kitchen-fee 481
+    market-day 1
+}
+
+town "Kuroe" {
+    tavern "The Bean Bowl"
+    describe "Covered pots of red beans occupy the warm end of the counter; the household decides only at serving time which become a bowl and which a cup."
+    house-dish "Kuroe Bean Milk Bowl"
+    house-drink "Kuroe Warm Bean Milk"
+    brewhouse #true
+    kitchen-fee 344
+    market-day 4
+    grocer-lacks "Cream"
+}
+
+vista "The Bamboo Wind Gap" {
+    location "Bamboo Hills"
+    describe "A narrow clearing lets the bamboo knock on one side while the other remains still enough to hear falling leaves."
+    best-at "wind"
+}
+
+vista "The Red Gate Terraces" {
+    location "Red Gate Pass"
+    describe "From the pass, each flooded terrace catches a separate strip of the morning sky below the red gate."
+    best-at "dawn"
+}
+
+errand "the-long-blade-s-fit" {
+    title "The Long Blade's Fit"
+    giver "Kuroe"
+    summary "The fitter needs straight metal stock for a set of guard gauges; he shares the White-Coil Nodachi pattern after the set is finished."
+    needs "Castle Rivet" 5
+    needs "Samurai Mask Shard" 4
+    reward-book "The Fitter's Long Blade"
+    reward-col 2405
+}
+
+errand "a-slip-still-true" {
+    title "A Slip Still True"
+    giver "Sazanka"
+    summary "Bring a boar-and-bamboo supper for the fitting crew, and their elder trades the one hard slip whose edge remains true."
+    needs "Hill Boar Loin" 3
+    needs "Young Bamboo Shoots" 5
+    reward-key "Kuroe Fitter's Slip"
+    reward-col 3436
+}
+
+errand "the-mild-bean-jar" {
+    title "The Mild Bean Jar"
+    giver "Sazanka"
+    summary "A player working on a mild bean paste exchanges a portion of the successful jar for supplies to repeat the experiment."
+    needs "Dried Red Beans" 6
+    needs "Rice" 3
+    needs "Salt" 2
+    reward-ingredient "Sazanka White Miso"
+    reward-col 1374
+}
+
+vendor "sazanka-tavern" {
+    location "Sazanka"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Sazanka Buckwheat Supper" price=2886
+    stock "Sazanka Roasted Grain Tea" price=481
+}
+
+vendor "sazanka-grocer" {
+    location "Sazanka"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "kuroe-tavern" {
+    location "Kuroe"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Kuroe Bean Milk Bowl" price=2611
+    stock "Kuroe Warm Bean Milk" price=550
+}
+
+vendor "kuroe-grocer" {
+    location "Kuroe"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "sazanka-general" {
+    stock "Millet Rice Bait" price=206
+    stock "The Hill Workshop" price=6872
+    stock "A Table Almost Remembered" price=4123
+    stock "Grain in the Cup" price=4810
+    stock "Water before the Forge" price=2749
+}

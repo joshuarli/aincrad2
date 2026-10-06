@@ -1,0 +1,746 @@
+// Imported from content cards.
+// What is made on floor 3: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Mist Wolf Pelt" {
+        stock "hide"
+        worth 3
+    }
+
+    material "Greyback Fang" {
+        stock "bone"
+        worth 4
+    }
+
+    material "Glassweb Silk" {
+        stock "fibre"
+        worth 3
+    }
+
+    material "Spider Venom Sac" {
+        stock "hide"
+        worth 8
+    }
+
+    material "Ironbark Knot" {
+        stock "wood"
+        worth 9
+    }
+
+    material "Elf-Tempered Rivet" {
+        stock "metal"
+        worth 7
+    }
+
+    key "Nerius Black Heartwood" {
+        describe "A black cord of dense wood runs through Nerius's left vine and can be drawn out once the vine is broken; chopping it into short lengths destroys the useful bend."
+        from how="boss-part" id="Nerius The Evil Treant"
+        harvest part="left-vine" state="broken"
+        chance 1000
+    }
+
+    key "Regina Silk Heart" {
+        describe "The queen's silk reservoir stays joined to a clean spinning lip only while her web-making parts remain uncrippled."
+        from how="drop" id="Nephila Regina"
+        harvest part="spinnerets" state="intact"
+        chance 200
+    }
+
+    item "Ironbark Root Crook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ironbark Root Crook" {
+        describe "A root already grown around a right angle saves a carpenter a weak joint, but it must be taken without first anchoring the treant by crippling its roots."
+        from how="drop" id="Ironbark Treant"
+        harvest part="roots" state="intact"
+        chance 80
+    }
+
+    item "Elf Sleeve Rivet" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Elf Sleeve Rivet" {
+        describe "The lancer's sleeve bears one long rivet beneath the elbow, removable with the severed arm rather than from crushed armour scraps."
+        from how="drop" id="Forest Elf Lancer"
+        harvest part="left-arm" state="severed"
+        chance 120
+    }
+
+    item "Rootfather Jaw Fork" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Rootfather Jaw Fork" {
+        describe "Rootfather's lower jaw divides into two stout branches, each worn on the outside by rooting beneath submerged timber."
+        from how="fish" id="Fallen Beech Reach"
+        chance 1000
+    }
+
+    item "Needle Rain Fin Ray" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Needle Rain Fin Ray" {
+        describe "One unbroken ray from Needle Rain's long dorsal fin bends almost into a circle before resisting."
+        from how="fish" id="Moonroot Black Pool"
+        chance 1000
+    }
+
+    item "Moonroot Spool" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Moonroot Spool" {
+        describe "A sealed wooden spool from the grove's abandoned store still carries one continuous strand of dry, close-laid silk."
+        from how="chest" id="moonroot-thread-coffer"
+        chance 1000
+    }
+
+    item "Frontier Shear Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Frontier Shear Plate" {
+        describe "This small steel plate was wrapped in waxed cloth with an elf camp's mending supplies; its pierced corners have never been used."
+        from how="chest" id="frontier-mending-cache"
+        chance 1000
+    }
+
+    item "Dessel Weaver's Comb" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dessel Weaver's Comb" {
+        describe "The weaver gives away a worn comb only after cutting off its damaged teeth, leaving a short row of perfectly even ones."
+        from how="quest" id="the-last-good-teeth"
+        chance 1000
+    }
+
+    item "Root Crook Hammer" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 54
+        per-plus 4
+        max-plus 12
+        durability 126
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-root-crook-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Root Crook Hammer" qty=1
+        difficulty 540
+        minutes 270
+        fuel "metal" 51
+        fuel "bone" 12
+        part "haft" 1
+        part "grip" 1
+        key "Ironbark Root Crook" 1
+        in-book "Iron around Living Wood"
+    }
+
+    item "Sleeve Rivet Sword" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sword"
+        attack 54
+        per-plus 4
+        max-plus 12
+        durability 126
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sleeve-rivet-sword" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sleeve Rivet Sword" qty=1
+        difficulty 540
+        minutes 270
+        fuel "metal" 51
+        fuel "bone" 12
+        part "haft" 1
+        part "grip" 1
+        key "Elf Sleeve Rivet" 1
+        in-book "Iron around Living Wood"
+    }
+
+    item "Moonroot Silk Hood" {
+        rarity "rare"
+        kind "armor"
+        defense 9
+        durability 110
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-moonroot-silk-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Moonroot Silk Hood" qty=1
+        difficulty 540
+        minutes 270
+        fuel "hide" 72
+        fuel "fibre" 18
+        part "fittings" 1
+        key "Moonroot Spool" 1
+        in-book "The Dry Thread"
+    }
+
+    item "Shear Plate Bracers" {
+        rarity "rare"
+        kind "armor"
+        defense 9
+        durability 110
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shear-plate-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Shear Plate Bracers" qty=1
+        difficulty 540
+        minutes 270
+        fuel "hide" 72
+        fuel "fibre" 18
+        part "fittings" 1
+        key "Frontier Shear Plate" 1
+        in-book "The Dry Thread"
+    }
+
+    item "Weaver's Beech Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 54
+        per-plus 4
+        max-plus 12
+        durability 126
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-weaver-s-beech-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Weaver's Beech Staff" qty=1
+        difficulty 540
+        minutes 270
+        fuel "wood" 54
+        fuel "fibre" 9
+        part "fittings" 1
+        key "Dessel Weaver's Comb" 1
+        in-book "Grain beneath the Hand"
+    }
+
+    item "Regina Thread Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 54
+        per-plus 4
+        max-plus 12
+        durability 126
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-regina-thread-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Regina Thread Rapier" qty=1
+        difficulty 540
+        minutes 270
+        fuel "metal" 51
+        fuel "bone" 12
+        part "haft" 1
+        part "grip" 1
+        key "Regina Silk Heart" 1
+        in-book "Iron around Living Wood"
+    }
+
+    item "Rootfather Splitter" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 62
+        per-plus 4
+        max-plus 14
+        durability 176
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rootfather-splitter" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Rootfather Splitter" qty=1
+        difficulty 700
+        minutes 480
+        fuel "metal" 72
+        fuel "bone" 12
+        part "haft" 1
+        part "grip" 1
+        key "Nerius Black Heartwood" 1
+        key "Rootfather Jaw Fork" 1
+        in-book "Nerius Cut Open"
+    }
+
+    item "Grove Silk Greatsword" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 62
+        per-plus 4
+        max-plus 14
+        durability 176
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-grove-silk-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Grove Silk Greatsword" qty=1
+        difficulty 700
+        minutes 480
+        fuel "metal" 72
+        fuel "bone" 12
+        part "haft" 1
+        part "grip" 1
+        key "Regina Silk Heart" 1
+        key "Needle Rain Fin Ray" 1
+        in-book "Nerius Cut Open"
+    }
+
+    item "Beech Run Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Beech Run Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "A short beech rod passes beneath low branches easily, but its simple spliced tip must yield to the two legends."
+    }
+
+    recipe "make-beech-run-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Beech Run Rod" qty=1
+        difficulty 340
+        minutes 160
+        fuel "wood" 39
+        fuel "fibre" 9
+        part "fittings" 1
+        in-book "Grain beneath the Hand"
+    }
+
+    item "Needle Rain Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Needle Rain Rod" {
+        kind "rod"
+        grade-shift 1
+        opens "Rootfather"
+        opens "Needle Rain"
+        describe "One continuous strand from the moonroot spool binds a split-wood tip, leaving no knot for a submerged root to catch under strain."
+    }
+
+    recipe "make-needle-rain-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Needle Rain Rod" qty=1
+        difficulty 540
+        minutes 270
+        fuel "wood" 63
+        fuel "fibre" 9
+        part "fittings" 1
+        key "Moonroot Spool" 1
+        in-book "Grain beneath the Hand"
+    }
+
+    item "Rootway Drip Shelf" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Rootway Drip Shelf" {
+        kind "shelf"
+        comfort 1
+        describe "A shallow groove along the shelf's back drains wet jars towards one removable wooden cup."
+    }
+
+    recipe "make-rootway-drip-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rootway Drip Shelf" qty=1
+        difficulty 340
+        minutes 160
+        fuel "wood" 42
+        fuel "fibre" 6
+        part "fittings" 1
+        in-book "Grain beneath the Hand"
+    }
+
+    item "Zumfut Silk Curtain" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Zumfut Silk Curtain" {
+        kind "curtains"
+        comfort 1
+        describe "Close silk keeps the lamp from shining through the window while leaving enough slack to fit an uneven root wall."
+    }
+
+    recipe "make-zumfut-silk-curtain" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Zumfut Silk Curtain" qty=1
+        difficulty 340
+        minutes 160
+        fuel "fibre" 36
+        fuel "hide" 12
+        part "fittings" 1
+        in-book "The Dry Thread"
+    }
+
+    item "Dessel Chestnut Bed" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Dessel Chestnut Bed" {
+        kind "bed"
+        comfort 2
+        describe "A chestnut frame stands on broad feet that do not sink between the village's uneven floorboards."
+    }
+
+    recipe "make-dessel-chestnut-bed" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Dessel Chestnut Bed" qty=1
+        difficulty 340
+        minutes 160
+        fuel "wood" 42
+        fuel "fibre" 6
+        part "fittings" 1
+        in-book "Grain beneath the Hand"
+    }
+
+    recipe "make-fog-needle" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Fog Needle" qty=1
+        difficulty 160
+        minutes 110
+        fuel "metal" 36
+        fuel "bone" 6
+        part "grip" 1
+        in-book "Bark, Rivet and Seam"
+    }
+
+    recipe "make-root-crescent" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Root Crescent" qty=1
+        difficulty 160
+        minutes 110
+        fuel "metal" 36
+        fuel "bone" 6
+        part "grip" 1
+        in-book "Bark, Rivet and Seam"
+    }
+
+    recipe "make-mistwood-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Mistwood Staff" qty=1
+        difficulty 160
+        minutes 110
+        fuel "wood" 36
+        fuel "fibre" 6
+        part "grip" 1
+        in-book "Grain beneath the Hand"
+    }
+
+    recipe "make-silk-cutter" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Silk Cutter" qty=1
+        difficulty 160
+        minutes 110
+        fuel "metal" 36
+        fuel "bone" 6
+        part "haft" 1
+        part "grip" 1
+        in-book "Bark, Rivet and Seam"
+    }
+
+    recipe "make-elf-pike" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Elf Pike" qty=1
+        difficulty 340
+        minutes 160
+        fuel "metal" 36
+        fuel "bone" 6
+        part "haft" 1
+        part "grip" 1
+        in-book "Bark, Rivet and Seam"
+    }
+
+    recipe "make-blackbark-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Blackbark Maul" qty=1
+        difficulty 340
+        minutes 160
+        fuel "metal" 36
+        fuel "bone" 6
+        part "haft" 1
+        part "grip" 1
+        in-book "Bark, Rivet and Seam"
+    }
+
+    recipe "make-mist-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Mist Hood" qty=1
+        difficulty 160
+        minutes 110
+        fuel "fibre" 54
+        fuel "hide" 6
+        part "fittings" 1
+        in-book "The Dry Thread"
+    }
+
+    recipe "make-wolfhide-coat" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Wolfhide Coat" qty=1
+        difficulty 160
+        minutes 110
+        fuel "hide" 42
+        fuel "fibre" 18
+        part "fittings" 1
+        in-book "The Dry Thread"
+    }
+
+    recipe "make-glassweb-bracers" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Glassweb Bracers" qty=1
+        difficulty 340
+        minutes 160
+        fuel "hide" 42
+        fuel "fibre" 18
+        part "fittings" 1
+        in-book "The Dry Thread"
+    }
+
+    recipe "make-elf-mail-chausses" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Elf Mail Chausses" qty=1
+        difficulty 340
+        minutes 160
+        fuel "metal" 54
+        fuel "hide" 6
+        part "fittings" 1
+        in-book "Bark, Rivet and Seam"
+    }
+
+    recipe "make-barkward-cloak" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Barkward Cloak" qty=1
+        difficulty 340
+        minutes 160
+        fuel "hide" 42
+        fuel "fibre" 18
+        part "fittings" 1
+        in-book "The Dry Thread"
+    }
+
+    recipe "make-sentinel-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Sentinel Greatsword" qty=1
+        difficulty 540
+        minutes 270
+        fuel "metal" 51
+        fuel "bone" 12
+        part "haft" 1
+        part "grip" 1
+        key "Dessel Weaver's Comb" 1
+        in-book "The Frontier Blade"
+    }
+
+    recipe "make-nerius-cleaver" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Nerius Cleaver" qty=1
+        difficulty 700
+        minutes 480
+        fuel "metal" 72
+        fuel "bone" 12
+        part "haft" 1
+        part "grip" 1
+        key "Nerius Black Heartwood" 1
+        key "Rootfather Jaw Fork" 1
+        in-book "Nerius Cut Open"
+    }
+
+    recipe "shape-mistwood-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 340
+        minutes 50
+        fuel "wood" 15
+        part "fittings" 1
+        in-book "Grain beneath the Hand"
+    }
+
+    recipe "fit-mistwood-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 340
+        minutes 60
+        fuel "metal" 18
+        in-book "Bark, Rivet and Seam"
+    }
+}
+
+battle {
+    equipment "root-crook-hammer" slot="main-hand" integrity=126 encumbrance=8 tags="able-to-parry" mirrors-item="Root Crook Hammer" {
+        weapon family="hammer" power=19 channel="blunt" penetration=155 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "sleeve-rivet-sword" slot="main-hand" integrity=126 encumbrance=4 tags="able-to-parry" mirrors-item="Sleeve Rivet Sword" {
+        weapon family="sword" power=21 channel="slash" penetration=155 reach=0 hands=1 block=8
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "moonroot-silk-hood" slot="head" integrity=110 encumbrance=2 mirrors-item="Moonroot Silk Hood" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    equipment "shear-plate-bracers" slot="arms" integrity=110 encumbrance=2 mirrors-item="Shear Plate Bracers" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+            protection "fire" 1
+        }
+    }
+
+    equipment "weaver-s-beech-staff" slot="main-hand" integrity=126 encumbrance=3 tags="able-to-parry" mirrors-item="Weaver's Beech Staff" {
+        weapon family="staff" power=19 channel="blunt" penetration=155 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "regina-thread-rapier" slot="main-hand" integrity=126 encumbrance=2 tags="able-to-parry" mirrors-item="Regina Thread Rapier" {
+        weapon family="rapier" power=17 channel="pierce" penetration=215 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "rootfather-splitter" slot="main-hand" integrity=176 encumbrance=8 tags="able-to-parry" mirrors-item="Rootfather Splitter" {
+        weapon family="greataxe" power=25 channel="slash" penetration=215 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "grove-silk-greatsword" slot="main-hand" integrity=176 encumbrance=7 tags="able-to-parry" mirrors-item="Grove Silk Greatsword" {
+        weapon family="greatsword" power=23 channel="slash" penetration=215 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "root-crook-hammer" "Root Crook Hammer"
+    term "equipment" "sleeve-rivet-sword" "Sleeve Rivet Sword"
+    term "equipment" "moonroot-silk-hood" "Moonroot Silk Hood"
+    term "equipment" "shear-plate-bracers" "Shear Plate Bracers"
+    term "equipment" "weaver-s-beech-staff" "Weaver's Beech Staff"
+    term "equipment" "regina-thread-rapier" "Regina Thread Rapier"
+    term "equipment" "rootfather-splitter" "Rootfather Splitter"
+    term "equipment" "grove-silk-greatsword" "Grove Silk Greatsword"
+}

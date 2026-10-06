@@ -1,0 +1,130 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 2 that can be lived in.
+
+dwelling "The Trough Loft" {
+    location "Taran"
+    rung "let-room"
+    rent-weekly 19
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A loft above an unused cattle trough is let for almost nothing to anyone who can climb its ladder."
+    drawback "The boards smell of old hay, and the ladder must be raised when cattle pass below."
+}
+
+dwelling "The Cream Room" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 544
+    beds 2
+    comfort 3
+    feature "larder"
+    furnish-slots 4
+    describe "A shaded room above the dairy has a stone shelf that stays cool well into the afternoon."
+    drawback "Cream deliveries begin with loud bargaining under the open window."
+}
+
+dwelling "The West Lip Room" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 400
+    beds 1
+    comfort 2
+    feature "view"
+    furnish-slots 3
+    describe "The bed stands beside a window cut through the mesa's western edge."
+    drawback "The same opening that provides the view funnels wind across the pillow."
+}
+
+dwelling "The Bath Landing" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 656
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A two-bed landing room has a private tub supplied from the household's warm-water pot."
+    drawback "Bath water must be carried up the last flight by the tenants."
+}
+
+dwelling "The Herder's Spare Room" {
+    location "Taran"
+    rung "let-room"
+    rent-weekly 288
+    beds 1
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A small whitewashed room opens directly onto a sheltered stable yard."
+    drawback "Morning herd counts take place outside its door, including on rest days."
+}
+
+dwelling "The Rye Attic" {
+    location "Taran"
+    rung "let-room"
+    rent-weekly 336
+    beds 1
+    comfort 2
+    feature "kitchen"
+    furnish-slots 3
+    describe "The attic tenant may use the household griddle after the rye cakes for the market are finished."
+    drawback "Grain sacks occupy the low half of the room during harvest deliveries."
+}
+
+dwelling "The Horn Carver's Room" {
+    location "Urbus"
+    rung "let-room"
+    rent-weekly 512
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A broad bench under the north window comes with wooden blocks for supporting curved work."
+    drawback "Horn dust must be swept before bedding can be unrolled safely."
+}
+
+dwelling "The Redstone Smithy" {
+    location "Urbus"
+    rung "lease"
+    rent-weekly 2240
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "The smithy faces the climbing road, catching travellers before they reach the dearer upper shops."
+    drawback "Its yard is so narrow that long hafts must be carried through at an angle."
+}
+
+dwelling "The Low Pasture House" {
+    location "Taran"
+    rung "lease"
+    rent-weekly 2480
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "A low house between two pasture walls has a cellar deep enough to keep milk overnight."
+    drawback "Windborne grass seed fills the garden unless someone weeds after every market week."
+}
+
+dwelling "The Mesa Rim House" {
+    location "Urbus"
+    rung "deed"
+    price 134400
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "view"
+    feature "bench"
+    furnish-slots 8
+    describe "Three rooms follow the curve of the rim, with an enclosed bench court sheltered by the house itself."
+    drawback "Every bulky furnishing must come up the rim stair rather than the cattle road."
+}

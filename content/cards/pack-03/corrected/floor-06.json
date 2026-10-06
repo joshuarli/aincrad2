@@ -1,0 +1,3215 @@
+{
+  "part": "floor-06",
+  "cards": [
+    {
+      "card": "floor-life",
+      "floor": 6,
+      "weather": [
+        {
+          "kind": "clear",
+          "weight": 430
+        },
+        {
+          "kind": "wind",
+          "weight": 230
+        },
+        {
+          "kind": "heat",
+          "weight": 170
+        },
+        {
+          "kind": "overcast",
+          "weight": 120
+        },
+        {
+          "kind": "rain",
+          "weight": 50
+        }
+      ],
+      "weather_note": "Sun burns the open quarry faces while the narrow ravines hold a cold strip of shade even at midday.",
+      "scarce": "wood",
+      "tempering_keys": [
+        "redscale-tail-collar",
+        "kite-wing-spar",
+        "stachion-gauge-plate"
+      ]
+    },
+    {
+      "card": "material",
+      "id": "quarry-scale",
+      "floor": 6,
+      "stock": "hide",
+      "worth": 9
+    },
+    {
+      "card": "material",
+      "id": "redscale-plate",
+      "floor": 6,
+      "stock": "hide",
+      "worth": 12
+    },
+    {
+      "card": "material",
+      "id": "cliff-vulture-quill",
+      "floor": 6,
+      "stock": "fibre",
+      "worth": 10
+    },
+    {
+      "card": "material",
+      "id": "golem-chiselstone",
+      "floor": 6,
+      "stock": "metal",
+      "worth": 25
+    },
+    {
+      "card": "material",
+      "id": "warden-joint-pin",
+      "floor": 6,
+      "stock": "metal",
+      "worth": 28
+    },
+    {
+      "card": "material",
+      "id": "scree-chitin",
+      "floor": 6,
+      "stock": "bone",
+      "worth": 24
+    },
+    {
+      "card": "key",
+      "id": "irrational-cornerstone",
+      "name": "Irrational Cornerstone",
+      "floor": 6,
+      "rarity": "epic",
+      "describe": "A dense corner block works loose from the Cube's left arm once that arm is broken; striking the block's own broad face until it crumbles loses the clean inner angle.",
+      "from": {
+        "how": "boss-part",
+        "id": "the-irrational-cube"
+      },
+      "harvest": {
+        "part": "left-arm",
+        "state": "broken"
+      },
+      "chance": 1000,
+      "wanted_for": [
+        "make-quarry-sleeper-greatsword",
+        "make-right-angle-blade"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "stoneback-crown-scale",
+      "name": "Stoneback Crown Scale",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "The scale covering the field lizard's crown must be taken without crippling its head, leaving its bite and sight available throughout the hunt.",
+      "from": {
+        "how": "drop",
+        "id": "great-stoneback"
+      },
+      "harvest": {
+        "part": "head",
+        "state": "intact"
+      },
+      "chance": 200,
+      "wanted_for": [
+        "make-stoneback-socket-pick",
+        "make-cleft-crown-greataxe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "redscale-tail-collar",
+      "name": "Redscale Tail Collar",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "An unbroken ring of thick scales surrounds the cut tail base and becomes useless if the tail is merely battered flat.",
+      "from": {
+        "how": "drop",
+        "id": "redscale-lizard"
+      },
+      "harvest": {
+        "part": "tail",
+        "state": "severed"
+      },
+      "chance": 140,
+      "wanted_for": [
+        "make-tail-collar-maul"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "kite-wing-spar",
+      "name": "Kite Wing Spar",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "The outer spar is long and hollow, requiring a cut at the moving wing joint rather than a crushing blow to the bird.",
+      "from": {
+        "how": "drop",
+        "id": "razor-kite"
+      },
+      "harvest": {
+        "part": "right-wing",
+        "state": "severed"
+      },
+      "chance": 90,
+      "wanted_for": [
+        "make-kite-spar-pike"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "quarry-sleeper-head-plate",
+      "name": "Quarry Sleeper Head Plate",
+      "floor": 6,
+      "rarity": "epic",
+      "describe": "The sleeper's broad head plate is almost rectangular, with a raised rim where it has rubbed the quarry step.",
+      "from": {
+        "how": "fish",
+        "id": "flooded-quarry-steps"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-quarry-sleeper-greatsword",
+        "make-right-angle-blade"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "pale-mouth-tooth",
+      "name": "Pale Mouth Tooth",
+      "floor": 6,
+      "rarity": "epic",
+      "describe": "The hidden fish yields one long tooth with a shallow channel down its inner face.",
+      "from": {
+        "how": "fish",
+        "id": "gale-cleft-underpool"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-cleft-crown-greataxe"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "gale-cleft-cedar-block",
+      "name": "Gale Cleft Cedar Block",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "An old mason's chest kept this imported cedar block dry; its tight grain remains fragrant when the surface is pared.",
+      "from": {
+        "how": "chest",
+        "id": "gale-cleft-cedar-chest"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-cedar-brow-guard",
+        "make-pale-tooth-rod"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "vault-angle-pin",
+      "name": "Vault Angle Pin",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "A bent iron pin was forged around an exact stone corner, keeping a sharper inner angle than a cold-bent bar.",
+      "from": {
+        "how": "chest",
+        "id": "mason-angle-coffer"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-angle-pin-greaves"
+      ]
+    },
+    {
+      "card": "key",
+      "id": "stachion-gauge-plate",
+      "name": "Stachion Gauge Plate",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "A mason's worn measuring plate still has one true edge, given away after a replacement is supplied to the work crew.",
+      "from": {
+        "how": "quest",
+        "id": "the-spare-gauge"
+      },
+      "harvest": null,
+      "chance": 1000,
+      "wanted_for": [
+        "make-gauge-edge-staff",
+        "make-golem-splitter"
+      ]
+    },
+    {
+      "card": "ingredient",
+      "id": "quarry-lizard-loin",
+      "name": "Quarry Lizard Loin",
+      "floor": 6,
+      "rarity": "common",
+      "group": "red-meat",
+      "from": {
+        "how": "drop",
+        "id": "quarry-lizard"
+      },
+      "price": 63,
+      "raw_risk": "food-poisoned",
+      "describe": "Two pale loin strips lie along the back and cook more evenly after their thick ends are split."
+    },
+    {
+      "card": "ingredient",
+      "id": "cliff-vulture-thigh",
+      "name": "Cliff Vulture Thigh",
+      "floor": 6,
+      "rarity": "common",
+      "group": "fowl",
+      "from": {
+        "how": "drop",
+        "id": "cliff-vulture"
+      },
+      "price": 52,
+      "raw_risk": "food-poisoned",
+      "describe": "Long sinews must be pulled from this dark thigh before it is suitable for the workers' pot."
+    },
+    {
+      "card": "ingredient",
+      "id": "scree-centipede-meat",
+      "name": "Scree Centipede Meat",
+      "floor": 6,
+      "rarity": "uncommon",
+      "group": "fish",
+      "from": {
+        "how": "drop",
+        "id": "scree-centipede"
+      },
+      "price": 84,
+      "raw_risk": "food-poisoned",
+      "describe": "The firm little pieces are extracted from the clean body casing and washed free of the grit between its segments."
+    },
+    {
+      "card": "ingredient",
+      "id": "canyon-chickpeas",
+      "name": "Canyon Chickpeas",
+      "floor": 6,
+      "rarity": "common",
+      "group": "grain",
+      "from": {
+        "how": "forage",
+        "id": "red-canyon"
+      },
+      "price": 31,
+      "raw_risk": null,
+      "describe": "Grey-green bushes hold their chickpeas in small hairy pods along the canyon's sheltered ledges."
+    },
+    {
+      "card": "ingredient",
+      "id": "wild-cumin-seed",
+      "name": "Wild Cumin Seed",
+      "floor": 6,
+      "rarity": "uncommon",
+      "group": "spice",
+      "from": {
+        "how": "forage",
+        "id": "sun-quarry"
+      },
+      "price": 52,
+      "raw_risk": null,
+      "describe": "Dry seed heads stand in the quarry's abandoned edge plots, where nobody has trampled them into dust."
+    },
+    {
+      "card": "ingredient",
+      "id": "mountain-spinach",
+      "name": "Mountain Spinach",
+      "floor": 6,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "split-ravine"
+      },
+      "price": 31,
+      "raw_risk": null,
+      "describe": "Thick leaves grow in cool cracks below the sun line and stay firm after a short boil."
+    },
+    {
+      "card": "ingredient",
+      "id": "cliff-apricot",
+      "name": "Cliff Apricot",
+      "floor": 6,
+      "rarity": "uncommon",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "cliff-road"
+      },
+      "price": 52,
+      "raw_risk": null,
+      "describe": "Small orange apricots cling to trees rooted in the road's old retaining wall."
+    },
+    {
+      "card": "ingredient",
+      "id": "canyon-thyme",
+      "name": "Canyon Thyme",
+      "floor": 6,
+      "rarity": "common",
+      "group": "greens",
+      "from": {
+        "how": "forage",
+        "id": "red-canyon"
+      },
+      "price": 31,
+      "raw_risk": null,
+      "describe": "Low woody stems hold leaves so small that cooks strip them straight into a folded cloth."
+    },
+    {
+      "card": "ingredient",
+      "id": "rock-melon",
+      "name": "Rock Melon",
+      "floor": 6,
+      "rarity": "common",
+      "group": "fruit",
+      "from": {
+        "how": "forage",
+        "id": "sun-quarry"
+      },
+      "price": 42,
+      "raw_risk": null,
+      "describe": "A small hard-rinded melon ripens on vines protected from quarry carts by a fallen stone block."
+    },
+    {
+      "card": "ingredient",
+      "id": "chickpea-bait-paste",
+      "name": "Chickpea Bait Paste",
+      "floor": 6,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "shop",
+        "id": "stachion-general"
+      },
+      "price": 31,
+      "raw_risk": null,
+      "describe": "Ground chickpea makes a dense paste that stays on the hook through a long drop into cold water."
+    },
+    {
+      "card": "ingredient",
+      "id": "lizard-fat-bait",
+      "name": "Lizard Fat Bait",
+      "floor": 6,
+      "rarity": "common",
+      "group": "bait",
+      "from": {
+        "how": "drop",
+        "id": "quarry-lizard"
+      },
+      "price": 21,
+      "raw_risk": "food-poisoned",
+      "describe": "Clean fat trimmed from the loin is cut into hook-sized cubes or rendered for the kitchen."
+    },
+    {
+      "card": "ingredient",
+      "id": "gosukai-apricot-preserve",
+      "name": "Gosukai Apricot Preserve",
+      "floor": 6,
+      "rarity": "uncommon",
+      "group": "fruit",
+      "from": {
+        "how": "quest",
+        "id": "fruit-above-the-road"
+      },
+      "price": 84,
+      "raw_risk": null,
+      "describe": "The cook reduces wall-grown apricots without much sugar, keeping a bright sour preserve for private exchanges."
+    },
+    {
+      "card": "fish",
+      "id": "quarry-pool-minnow",
+      "name": "Quarry Pool Minnow",
+      "floor": 6,
+      "rarity": "poor",
+      "describe": "The tiny fish shelters in the shadow cast by a single submerged chiselstone.",
+      "price": 10,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "seep-loach",
+      "name": "Seep Loach",
+      "floor": 6,
+      "rarity": "poor",
+      "describe": "A flat-bellied loach follows the damp gravel where the ravine seep broadens into a pool.",
+      "price": 10,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "ochre-carp",
+      "name": "Ochre Carp",
+      "floor": 6,
+      "rarity": "common",
+      "describe": "Yellow-brown scales take the colour of the quarry dust washed into its pool.",
+      "price": 73,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "splitfin-bream",
+      "name": "Splitfin Bream",
+      "floor": 6,
+      "rarity": "common",
+      "describe": "The rear fin has a natural notch that makes this bream easy to distinguish in a mixed catch.",
+      "price": 84,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "shadow-dace",
+      "name": "Shadow Dace",
+      "floor": 6,
+      "rarity": "common",
+      "describe": "The dace keeps just inside the moving shade line along the ravine pool.",
+      "price": 63,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "pebble-chub",
+      "name": "Pebble Chub",
+      "floor": 6,
+      "rarity": "common",
+      "describe": "A thick-lipped chub turns small pale stones while feeding near the seep mouth.",
+      "price": 84,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "cold-step-trout",
+      "name": "Cold Step Trout",
+      "floor": 6,
+      "rarity": "uncommon",
+      "describe": "Trout gather below the flooded quarry steps where cold water wells up through the deepest joint.",
+      "price": 262,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "ravine-barbel",
+      "name": "Ravine Barbel",
+      "floor": 6,
+      "rarity": "uncommon",
+      "describe": "Long barbels probe between slabs that fell from opposite canyon walls.",
+      "price": 273,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "cleft-char",
+      "name": "Cleft Char",
+      "floor": 6,
+      "rarity": "uncommon",
+      "describe": "A dark red belly is hidden until the char rolls beneath the cleft's narrow opening.",
+      "price": 336,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "slatejaw-catfish",
+      "name": "Slatejaw Catfish",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "Its lower jaw is nearly flat, well suited to feeding against the quarry's dressed stone.",
+      "price": 1311,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "long-quarry-eel",
+      "name": "Long Quarry Eel",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "Old abrasions stripe the eel where it has squeezed between close-set stone blocks.",
+      "price": 1468,
+      "named": false,
+      "strength": null,
+      "lore": null
+    },
+    {
+      "card": "fish",
+      "id": "quarry-sleeper",
+      "name": "Quarry Sleeper",
+      "floor": 6,
+      "rarity": "epic",
+      "describe": "A broad catfish lies so still that dust settles along the top of its head.",
+      "price": 9018,
+      "named": true,
+      "strength": 795,
+      "lore": "The quarry hands swear they have laid a measuring line over it before realising their bottom mark was breathing."
+    },
+    {
+      "card": "fish",
+      "id": "pale-mouth",
+      "name": "Pale Mouth",
+      "floor": 6,
+      "rarity": "epic",
+      "describe": "Only the open white mouth can be seen when this long eel rises beneath the cleft ledge.",
+      "price": 9647,
+      "named": true,
+      "strength": 810,
+      "lore": "A bait that vanishes without moving the float is called a greeting from Pale Mouth, though most are merely stolen by char."
+    },
+    {
+      "card": "water",
+      "id": "flooded-quarry-steps",
+      "name": "Flooded Quarry Steps",
+      "floor": 6,
+      "zone": "sun-quarry",
+      "hidden": false,
+      "describe": "An abandoned cut has filled to the fourth stone step, leaving the lower stairs visible only in the clearest weather.",
+      "stock_per_day": 135,
+      "named_fish": "quarry-sleeper",
+      "catch": [
+        {
+          "fish": "quarry-pool-minnow",
+          "weight": 280,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "ochre-carp",
+          "weight": 300,
+          "min_proficiency": 170,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "splitfin-bream",
+          "weight": 230,
+          "min_proficiency": 190,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "cold-step-trout",
+          "weight": 150,
+          "min_proficiency": 340,
+          "hours": [
+            4,
+            8
+          ],
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "slatejaw-catfish",
+          "weight": 39,
+          "min_proficiency": 590,
+          "hours": null,
+          "weather": null,
+          "bait": "lizard-fat-bait"
+        },
+        {
+          "fish": "quarry-sleeper",
+          "weight": 1,
+          "min_proficiency": 900,
+          "hours": [
+            12,
+            14
+          ],
+          "weather": "heat",
+          "bait": "chickpea-bait-paste"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "split-ravine-seep",
+      "name": "Split Ravine Seep",
+      "floor": 6,
+      "zone": "split-ravine",
+      "hidden": false,
+      "describe": "Cold seep water gathers behind two fallen slabs before escaping under the road.",
+      "stock_per_day": 50,
+      "named_fish": null,
+      "catch": [
+        {
+          "fish": "seep-loach",
+          "weight": 300,
+          "min_proficiency": 0,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "shadow-dace",
+          "weight": 350,
+          "min_proficiency": 220,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "pebble-chub",
+          "weight": 220,
+          "min_proficiency": 240,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "ravine-barbel",
+          "weight": 130,
+          "min_proficiency": 400,
+          "hours": [
+            17,
+            21
+          ],
+          "weather": null,
+          "bait": "lizard-fat-bait"
+        }
+      ]
+    },
+    {
+      "card": "water",
+      "id": "gale-cleft-underpool",
+      "name": "Gale Cleft Underpool",
+      "floor": 6,
+      "zone": "gale-cleft",
+      "hidden": true,
+      "describe": "A draught through a low crack reveals water beneath the cleft floor, reached by lying flat to cast.",
+      "stock_per_day": 75,
+      "named_fish": "pale-mouth",
+      "catch": [
+        {
+          "fish": "cold-step-trout",
+          "weight": 400,
+          "min_proficiency": 340,
+          "hours": null,
+          "weather": null,
+          "bait": null
+        },
+        {
+          "fish": "cleft-char",
+          "weight": 420,
+          "min_proficiency": 470,
+          "hours": null,
+          "weather": "wind",
+          "bait": null
+        },
+        {
+          "fish": "long-quarry-eel",
+          "weight": 178,
+          "min_proficiency": 760,
+          "hours": [
+            19,
+            23
+          ],
+          "weather": null,
+          "bait": "lizard-fat-bait"
+        },
+        {
+          "fish": "pale-mouth",
+          "weight": 2,
+          "min_proficiency": 950,
+          "hours": [
+            3,
+            5
+          ],
+          "weather": "clear",
+          "bait": "chickpea-bait-paste"
+        }
+      ]
+    },
+    {
+      "card": "dish",
+      "id": "cumin-lizard-loin",
+      "name": "Cumin Lizard Loin",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "The split loins are rubbed with crushed cumin and served over spinach that catches the clear roasting juices.",
+      "station": "kitchen",
+      "difficulty": 305,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "quarry-lizard-loin",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wild-cumin-seed",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "mountain-spinach",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 357,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "vulture-and-chickpea-pot",
+      "name": "Vulture and Chickpea Pot",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "red-meat",
+      "describe": "Trimmed thigh meat cooks down among chickpeas until the long dark fibres separate with a spoon.",
+      "station": "kitchen",
+      "difficulty": 308,
+      "minutes": 90,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "cliff-vulture-thigh",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "canyon-chickpeas",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "canyon-thyme",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 336,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "scree-meat-skillet",
+      "name": "Scree Meat Skillet",
+      "floor": 6,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "The small cleaned pieces brown in one layer, with lemon added only after the pan is removed from the heat.",
+      "station": "kitchen",
+      "difficulty": 491,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "scree-centipede-meat",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wild-cumin-seed",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": null,
+          "group": "fruit",
+          "qty": 1
+        }
+      ],
+      "price": 965,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "quarry-fish-with-spinach",
+      "name": "Quarry Fish with Spinach",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Ochre carp and splitfin bream are portioned over thick spinach leaves instead of a bed of imported grain.",
+      "station": "kitchen",
+      "difficulty": 314,
+      "minutes": 55,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "ochre-carp",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "splitfin-bream",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "mountain-spinach",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "oil",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 346,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "ravine-fish-cakes",
+      "name": "Ravine Fish Cakes",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "fish",
+      "describe": "Mashed chickpea binds the dace and chub cakes without hiding their coarser pieces.",
+      "station": "kitchen",
+      "difficulty": 282,
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "shadow-dace",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "pebble-chub",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canyon-chickpeas",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 325,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "three-cold-waters-stew",
+      "name": "Three Cold Waters Stew",
+      "floor": 6,
+      "rarity": "uncommon",
+      "savour": "fish",
+      "describe": "The trout keeps its skin above the thyme broth while barbel and cleft char cook beneath it.",
+      "station": "kitchen",
+      "difficulty": 465,
+      "minutes": 80,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "cold-step-trout",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "ravine-barbel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "cleft-char",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canyon-thyme",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 2
+        }
+      ],
+      "price": 1311,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "slatejaw-and-long-eel-roast",
+      "name": "Slatejaw and Long Eel Roast",
+      "floor": 6,
+      "rarity": "rare",
+      "savour": "fish",
+      "describe": "Split apricots soften between thick catfish pieces and narrow eel coils in a heavy covered roasting dish.",
+      "station": "kitchen",
+      "difficulty": 668,
+      "minutes": 90,
+      "servings": 6,
+      "ingredients": [
+        {
+          "id": "slatejaw-catfish",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "long-quarry-eel",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "cliff-apricot",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 2045,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "the-quarry-rest-feast",
+      "name": "The Quarry Rest Feast",
+      "floor": 6,
+      "rarity": "epic",
+      "savour": "fish",
+      "describe": "Quarry Sleeper is lifted from its wide cooking slab in twelve portions while Pale Mouth is carved into a separate shallow pot.",
+      "station": "kitchen",
+      "difficulty": 831,
+      "minutes": 90,
+      "servings": 12,
+      "ingredients": [
+        {
+          "id": "quarry-sleeper",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "pale-mouth",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "canyon-chickpeas",
+          "group": null,
+          "qty": 5
+        },
+        {
+          "id": "mountain-spinach",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "butter",
+          "group": null,
+          "qty": 2
+        }
+      ],
+      "price": 2098,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "shadow-greens-broth",
+      "name": "Shadow Greens Broth",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "greens",
+      "describe": "A clear stock of strained little fish takes spinach and thyme from the canyon's cool side.",
+      "station": "campfire",
+      "difficulty": 294,
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "mountain-spinach",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "canyon-thyme",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "quarry-pool-minnow",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "seep-loach",
+          "group": null,
+          "qty": 3
+        }
+      ],
+      "price": 73,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "apricot-stone-pan-cake",
+      "name": "Apricot Stone Pan Cake",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "sweet",
+      "describe": "Halved apricots bake cut-side down, marking the turned-out cake with orange hollows.",
+      "station": "kitchen",
+      "difficulty": 297,
+      "minutes": 60,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "cliff-apricot",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 377,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "quarry-cutlet-rice",
+      "name": "Quarry Cutlet Rice",
+      "floor": 6,
+      "rarity": "uncommon",
+      "savour": "grain",
+      "describe": "Lizard cutlets stand in for pork, with a sour apricot spoonful replacing the brown sauce the cook remembers.",
+      "station": "kitchen",
+      "difficulty": 480,
+      "minutes": 65,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "quarry-lizard-loin",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "flour",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "eggs",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "rice",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "gosukai-apricot-preserve",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 1049,
+      "home_food": "katsu rice"
+    },
+    {
+      "card": "dish",
+      "id": "chickpea-fat-cakes",
+      "name": "Chickpea Fat Cakes",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "Clean lizard fat is rendered before the chickpea paste enters, giving the cakes crisp cumin-speckled edges.",
+      "station": "kitchen",
+      "difficulty": 303,
+      "minutes": 35,
+      "servings": 3,
+      "ingredients": [
+        {
+          "id": "chickpea-bait-paste",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "lizard-fat-bait",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "wild-cumin-seed",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 84,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "stachion-split-pea-supper",
+      "name": "Stachion Split Pea Supper",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "grain",
+      "describe": "The quarry tavern splits its chickpeas after soaking, making a thick supper that can be eaten with one working hand.",
+      "station": "kitchen",
+      "difficulty": 306,
+      "minutes": 80,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "canyon-chickpeas",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "quarry-lizard-loin",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "mountain-spinach",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 398,
+      "home_food": null
+    },
+    {
+      "card": "dish",
+      "id": "gosukai-melon-curd",
+      "name": "Gosukai Melon Curd",
+      "floor": 6,
+      "rarity": "common",
+      "savour": "dairy",
+      "describe": "Cool melon cubes sit around a warm curd mound streaked with the household's sour apricot preserve.",
+      "station": "kitchen",
+      "difficulty": 309,
+      "minutes": 35,
+      "servings": 4,
+      "ingredients": [
+        {
+          "id": "rock-melon",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": "milk",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "vinegar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "gosukai-apricot-preserve",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "price": 357,
+      "home_food": null
+    },
+    {
+      "card": "drink",
+      "id": "stachion-cumin-ale",
+      "name": "Stachion Cumin Ale",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "ale",
+      "strength": 250,
+      "heals": null,
+      "describe": "A scant measure of cumin gives the quarry tavern's ale a dry smell without turning it into liquid supper.",
+      "price": 157,
+      "station": "cellar",
+      "difficulty": 280,
+      "batch_days": 4,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "barley",
+          "group": null,
+          "qty": 3
+        },
+        {
+          "id": "wild-cumin-seed",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "gosukai-melon-cup",
+      "name": "Gosukai Melon Cup",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "Melon flesh is pressed through cloth and carried from the shaded cellar only when a cup is ordered.",
+      "price": 73,
+      "station": "kitchen",
+      "difficulty": 283,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "rock-melon",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "fruit",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "canyon-apricot-wine",
+      "name": "Canyon Apricot Wine",
+      "floor": 6,
+      "rarity": "uncommon",
+      "kind": "wine",
+      "strength": 400,
+      "heals": null,
+      "describe": "The apricot stones are removed before the wine jar is sealed, leaving a clean fruit scent rather than woody bitterness.",
+      "price": 524,
+      "station": "cellar",
+      "difficulty": 466,
+      "batch_days": 10,
+      "ages": true,
+      "ingredients": [
+        {
+          "id": "cliff-apricot",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": "sugar",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "yeast",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": true
+    },
+    {
+      "card": "drink",
+      "id": "quarry-black-tea",
+      "name": "Quarry Black Tea",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "stimulant",
+      "strength": 0,
+      "heals": null,
+      "describe": "A slice of dried apricot rests on the saucer beside strong black tea for hands coming in from the stone dust.",
+      "price": 157,
+      "station": "kitchen",
+      "difficulty": 289,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "tea-leaf",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": "cliff-apricot",
+          "group": null,
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "canyon-thyme-draught",
+      "name": "Canyon Thyme Draught",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 1139,
+      "describe": "A tied cloth keeps the tiny thyme leaves out of a draught that would otherwise be difficult to strain.",
+      "price": 524,
+      "station": "kitchen",
+      "difficulty": 292,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "canyon-thyme",
+          "group": null,
+          "qty": 2
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "strong-canyon-thyme-draught",
+      "name": "Strong Canyon Thyme Draught",
+      "floor": 6,
+      "rarity": "uncommon",
+      "kind": "draught",
+      "strength": 0,
+      "heals": 2278,
+      "describe": "The reduced mixture is thick enough to leave separate drops on the lip of its pouring spoon.",
+      "price": 1049,
+      "station": "kitchen",
+      "difficulty": 475,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "canyon-thyme",
+          "group": null,
+          "qty": 4
+        },
+        {
+          "id": null,
+          "group": "greens",
+          "qty": 3
+        },
+        {
+          "id": null,
+          "group": "sweet",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "drink",
+      "id": "cold-chickpea-water",
+      "name": "Cold Chickpea Water",
+      "floor": 6,
+      "rarity": "common",
+      "kind": "soft",
+      "strength": 0,
+      "heals": null,
+      "describe": "A lightly salted cooking water is cooled in the seep and offered to workers who do not want ale.",
+      "price": 42,
+      "station": "kitchen",
+      "difficulty": 298,
+      "batch_days": 0,
+      "ages": false,
+      "ingredients": [
+        {
+          "id": "canyon-chickpeas",
+          "group": null,
+          "qty": 1
+        },
+        {
+          "id": null,
+          "group": "fruit",
+          "qty": 1
+        }
+      ],
+      "needs_cask": false
+    },
+    {
+      "card": "town",
+      "zone": "stachion",
+      "tavern": "The Split Stone",
+      "describe": "Workers leave dusty outer wraps at the door before sitting down to split chickpeas and a measured cup of cumin ale.",
+      "house_dish": "stachion-split-pea-supper",
+      "house_drink": "stachion-cumin-ale",
+      "bathhouse_fee": 273,
+      "has_brewhouse": true,
+      "kitchen_fee": 63,
+      "market_day": 4,
+      "grocer_lacks": []
+    },
+    {
+      "card": "town",
+      "zone": "gosukai",
+      "tavern": "The Cool Wall",
+      "describe": "The melon cup comes from the shaded cellar, while the curd bowl arrives warm enough to fog the spoon laid across it.",
+      "house_dish": "gosukai-melon-curd",
+      "house_drink": "gosukai-melon-cup",
+      "bathhouse_fee": null,
+      "has_brewhouse": false,
+      "kitchen_fee": 42,
+      "market_day": null,
+      "grocer_lacks": [
+        "cream"
+      ]
+    },
+    {
+      "card": "gear",
+      "id": "tail-collar-maul",
+      "name": "Tail Collar Maul",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "A ring of redscale armour cups the haft beneath the maul head, resisting the sideways spread that splits ordinary sockets.",
+      "weapon": {
+        "type": "hammer",
+        "power": 8,
+        "channel": "blunt",
+        "accuracy": -2,
+        "penetration": 230,
+        "durability": 162,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "kite-spar-pike",
+      "name": "Kite Spar Pike",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "The hollow wing spar supports a long narrow head without adding much weight beyond the leading hand.",
+      "weapon": {
+        "type": "spear",
+        "power": 8,
+        "channel": "pierce",
+        "accuracy": 3,
+        "penetration": 290,
+        "durability": 162,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "cedar-brow-guard",
+      "name": "Cedar Brow Guard",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "An imported cedar strip holds the leather brow away from the eyes while leaving room for air above them.",
+      "weapon": null,
+      "armor": {
+        "slot": "head",
+        "class": "leather",
+        "protection": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 1
+        },
+        "coverage": 850,
+        "encumbrance": 2,
+        "durability": 140
+      }
+    },
+    {
+      "card": "gear",
+      "id": "angle-pin-greaves",
+      "name": "Angle Pin Greaves",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "A carefully forged angle pin closes each outside seam without a buckle pressing into the calf.",
+      "weapon": null,
+      "armor": {
+        "slot": "legs",
+        "class": "leather",
+        "protection": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 1
+        },
+        "coverage": 900,
+        "encumbrance": 2,
+        "durability": 140
+      }
+    },
+    {
+      "card": "gear",
+      "id": "gauge-edge-staff",
+      "name": "Gauge Edge Staff",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "The staff's flat striking face is dressed against a mason's true edge, distinct from its rounded carrying side.",
+      "weapon": {
+        "type": "staff",
+        "power": 8,
+        "channel": "blunt",
+        "accuracy": 4,
+        "penetration": 230,
+        "durability": 162,
+        "encumbrance": 3
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "stoneback-socket-pick",
+      "name": "Stoneback Socket Pick",
+      "floor": 6,
+      "rarity": "rare",
+      "describe": "The crown scale sits as a hard socket liner beneath the pick's forward-leaning iron point.",
+      "weapon": {
+        "type": "war-pick",
+        "power": 8,
+        "channel": "pierce",
+        "accuracy": -1,
+        "penetration": 290,
+        "durability": 162,
+        "encumbrance": 5
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "quarry-sleeper-greatsword",
+      "name": "Quarry Sleeper Greatsword",
+      "floor": 6,
+      "rarity": "epic",
+      "describe": "A broad head plate cushions the stone-corner guard while a long tang keeps the assembly from twisting.",
+      "weapon": {
+        "type": "greatsword",
+        "power": 9,
+        "channel": "slash",
+        "accuracy": 1,
+        "penetration": 290,
+        "durability": 212,
+        "encumbrance": 7
+      },
+      "armor": null
+    },
+    {
+      "card": "gear",
+      "id": "cleft-crown-greataxe",
+      "name": "Cleft Crown Greataxe",
+      "floor": 6,
+      "rarity": "epic",
+      "describe": "A stoneback crown scale cups the axe eye, and Pale Mouth's channelled tooth locks its inner wedge where a straight metal pin would split the narrow cedar waist.",
+      "weapon": {
+        "type": "greataxe",
+        "power": 9,
+        "channel": "slash",
+        "accuracy": -2,
+        "penetration": 290,
+        "durability": 212,
+        "encumbrance": 8
+      },
+      "armor": null
+    },
+    {
+      "card": "tool",
+      "id": "quarry-shaft-rod",
+      "name": "Quarry Shaft Rod",
+      "floor": 6,
+      "rarity": "uncommon",
+      "kind": "rod",
+      "grade_shift": 0,
+      "opens": [],
+      "describe": "A stiff, short rod can lift an ordinary catch up a dressed stone wall without striking its tip against the opposite face."
+    },
+    {
+      "card": "tool",
+      "id": "pale-tooth-rod",
+      "name": "Pale Tooth Rod",
+      "floor": 6,
+      "rarity": "rare",
+      "kind": "rod",
+      "grade_shift": 2,
+      "opens": [
+        "quarry-sleeper",
+        "pale-mouth"
+      ],
+      "describe": "The dry cedar block is carved into a long, springing lower section, with the line guide set clear of the abrasive quarry wall."
+    },
+    {
+      "card": "furnishing",
+      "id": "stachion-stonefoot-table",
+      "name": "Stachion Stonefoot Table",
+      "floor": 6,
+      "kind": "table",
+      "comfort": 1,
+      "describe": "Broad wooden feet fit around the uneven stone pads left by a former workbench."
+    },
+    {
+      "card": "furnishing",
+      "id": "gosukai-shade-bedding",
+      "name": "Gosukai Shade Bedding",
+      "floor": 6,
+      "kind": "bedding",
+      "comfort": 2,
+      "describe": "A dense lower pad insulates a sleeper from cold stone while the loose upper cover can be folded away at noon."
+    },
+    {
+      "card": "furnishing",
+      "id": "canyon-hood-stove",
+      "name": "Canyon Hood Stove",
+      "floor": 6,
+      "kind": "stove",
+      "comfort": 2,
+      "describe": "A deep metal hood turns the little stove's heat into a room instead of letting it escape straight up the chimney."
+    },
+    {
+      "card": "recipe",
+      "id": "make-stachion-war-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "stachion-war-pick",
+      "makes_qty": 1,
+      "difficulty": 280,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 124
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-quarry-maul",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "quarry-maul",
+      "makes_qty": 1,
+      "difficulty": 280,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 124
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-redscale-sabre",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "redscale-sabre",
+      "makes_qty": 1,
+      "difficulty": 280,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 124
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cliff-pike",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "cliff-pike",
+      "makes_qty": 1,
+      "difficulty": 280,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 124
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mason-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "mason-staff",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 124
+        },
+        {
+          "stock": "fibre",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-plumb-line-and-the-rod"
+    },
+    {
+      "card": "recipe",
+      "id": "make-block-halberd",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "block-halberd",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 124
+        },
+        {
+          "stock": "bone",
+          "amount": 20
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-quarry-helm",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "quarry-helm",
+      "makes_qty": 1,
+      "difficulty": 280,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 198
+        },
+        {
+          "stock": "hide",
+          "amount": 22
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-redscale-vest",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "common",
+      "makes": "redscale-vest",
+      "makes_qty": 1,
+      "difficulty": 280,
+      "minutes": 110,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 198
+        },
+        {
+          "stock": "hide",
+          "amount": 22
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-mason-bracers",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "mason-bracers",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 198
+        },
+        {
+          "stock": "hide",
+          "amount": 22
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cliffwalker-greaves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "cliffwalker-greaves",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 154
+        },
+        {
+          "stock": "fibre",
+          "amount": 66
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "leather-off-the-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-block-ward-shield",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "block-ward-shield",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 198
+        },
+        {
+          "stock": "hide",
+          "amount": 22
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-tail-collar-maul",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "tail-collar-maul",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 175
+        },
+        {
+          "stock": "bone",
+          "amount": 41
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "redscale-tail-collar",
+          "qty": 1
+        }
+      ],
+      "book": "spar-and-socket"
+    },
+    {
+      "card": "recipe",
+      "id": "make-kite-spar-pike",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "kite-spar-pike",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 175
+        },
+        {
+          "stock": "bone",
+          "amount": 41
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "kite-wing-spar",
+          "qty": 1
+        }
+      ],
+      "book": "spar-and-socket"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cedar-brow-guard",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "cedar-brow-guard",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 264
+        },
+        {
+          "stock": "fibre",
+          "amount": 66
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "gale-cleft-cedar-block",
+          "qty": 1
+        }
+      ],
+      "book": "leather-off-the-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-angle-pin-greaves",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "rare",
+      "makes": "angle-pin-greaves",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "hide",
+          "amount": 264
+        },
+        {
+          "stock": "fibre",
+          "amount": 66
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "vault-angle-pin",
+          "qty": 1
+        }
+      ],
+      "book": "leather-off-the-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-gauge-edge-staff",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "gauge-edge-staff",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 186
+        },
+        {
+          "stock": "fibre",
+          "amount": 30
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "stachion-gauge-plate",
+          "qty": 1
+        }
+      ],
+      "book": "the-plumb-line-and-the-rod"
+    },
+    {
+      "card": "recipe",
+      "id": "make-stoneback-socket-pick",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "stoneback-socket-pick",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 175
+        },
+        {
+          "stock": "bone",
+          "amount": 41
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "stoneback-crown-scale",
+          "qty": 1
+        }
+      ],
+      "book": "spar-and-socket"
+    },
+    {
+      "card": "recipe",
+      "id": "make-quarry-sleeper-greatsword",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "quarry-sleeper-greatsword",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 247
+        },
+        {
+          "stock": "bone",
+          "amount": 41
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "irrational-cornerstone",
+          "qty": 1
+        },
+        {
+          "id": "quarry-sleeper-head-plate",
+          "qty": 1
+        }
+      ],
+      "book": "corners-from-the-cube-court"
+    },
+    {
+      "card": "recipe",
+      "id": "make-cleft-crown-greataxe",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "cleft-crown-greataxe",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 247
+        },
+        {
+          "stock": "bone",
+          "amount": 41
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "stoneback-crown-scale",
+          "qty": 1
+        },
+        {
+          "id": "pale-mouth-tooth",
+          "qty": 1
+        }
+      ],
+      "book": "corners-from-the-cube-court"
+    },
+    {
+      "card": "recipe",
+      "id": "make-quarry-shaft-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "quarry-shaft-rod",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 117
+        },
+        {
+          "stock": "fibre",
+          "amount": 27
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-plumb-line-and-the-rod"
+    },
+    {
+      "card": "recipe",
+      "id": "make-pale-tooth-rod",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "rare",
+      "makes": "pale-tooth-rod",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 189
+        },
+        {
+          "stock": "fibre",
+          "amount": 27
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "gale-cleft-cedar-block",
+          "qty": 1
+        }
+      ],
+      "book": "the-plumb-line-and-the-rod"
+    },
+    {
+      "card": "recipe",
+      "id": "make-stachion-stonefoot-table",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "stachion-stonefoot-table",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 154
+        },
+        {
+          "stock": "fibre",
+          "amount": 22
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-plumb-line-and-the-rod"
+    },
+    {
+      "card": "recipe",
+      "id": "make-gosukai-shade-bedding",
+      "craft": "tailoring",
+      "station": "loom",
+      "tier": "uncommon",
+      "makes": "gosukai-shade-bedding",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "fibre",
+          "amount": 132
+        },
+        {
+          "stock": "hide",
+          "amount": 44
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "leather-off-the-stone"
+    },
+    {
+      "card": "recipe",
+      "id": "make-canyon-hood-stove",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "canyon-hood-stove",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 160,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 154
+        },
+        {
+          "stock": "wood",
+          "amount": 22
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "recipe",
+      "id": "make-golem-splitter",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "rare",
+      "makes": "golem-splitter",
+      "makes_qty": 1,
+      "difficulty": 660,
+      "minutes": 270,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 175
+        },
+        {
+          "stock": "bone",
+          "amount": 41
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "stachion-gauge-plate",
+          "qty": 1
+        }
+      ],
+      "book": "a-splitter-kept-square"
+    },
+    {
+      "card": "recipe",
+      "id": "make-right-angle-blade",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "epic",
+      "makes": "right-angle-blade",
+      "makes_qty": 1,
+      "difficulty": 820,
+      "minutes": 480,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 247
+        },
+        {
+          "stock": "bone",
+          "amount": 41
+        }
+      ],
+      "parts": [
+        {
+          "id": "haft",
+          "qty": 1
+        },
+        {
+          "id": "grip",
+          "qty": 1
+        }
+      ],
+      "keys": [
+        {
+          "id": "irrational-cornerstone",
+          "qty": 1
+        },
+        {
+          "id": "quarry-sleeper-head-plate",
+          "qty": 1
+        }
+      ],
+      "book": "corners-from-the-cube-court"
+    },
+    {
+      "card": "recipe",
+      "id": "shape-quarry-haft",
+      "craft": "carpentry",
+      "station": "bench",
+      "tier": "uncommon",
+      "makes": "haft",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 50,
+      "fuel": [
+        {
+          "stock": "wood",
+          "amount": 54
+        }
+      ],
+      "parts": [
+        {
+          "id": "fittings",
+          "qty": 1
+        }
+      ],
+      "keys": [],
+      "book": "the-plumb-line-and-the-rod"
+    },
+    {
+      "card": "recipe",
+      "id": "fit-quarry-rivets",
+      "craft": "smithing",
+      "station": "forge",
+      "tier": "uncommon",
+      "makes": "fittings",
+      "makes_qty": 1,
+      "difficulty": 460,
+      "minutes": 60,
+      "fuel": [
+        {
+          "stock": "metal",
+          "amount": 54
+        }
+      ],
+      "parts": [],
+      "keys": [],
+      "book": "the-quarry-bench"
+    },
+    {
+      "card": "book",
+      "id": "the-quarry-bench",
+      "title": "The Quarry Bench",
+      "floor": 6,
+      "craft": "smithing",
+      "describe": "A mason's measurements guide ordinary weapon fittings, insulated bedding and the wide feet needed on rough stone floors.",
+      "teaches": [
+        "make-stachion-war-pick",
+        "make-quarry-maul",
+        "make-redscale-sabre",
+        "make-cliff-pike",
+        "make-block-halberd",
+        "make-quarry-helm",
+        "make-redscale-vest",
+        "make-mason-bracers",
+        "make-block-ward-shield",
+        "make-canyon-hood-stove",
+        "fit-quarry-rivets"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "stachion-general"
+      },
+      "copies": null,
+      "price": 1049
+    },
+    {
+      "card": "book",
+      "id": "supper-in-the-shade",
+      "title": "Supper in the Shade",
+      "floor": 6,
+      "craft": "cooking",
+      "describe": "Recipes are divided by how long a worker can leave the pot before returning from a load of stone.",
+      "teaches": [
+        "cumin-lizard-loin",
+        "vulture-and-chickpea-pot",
+        "scree-meat-skillet",
+        "quarry-fish-with-spinach",
+        "ravine-fish-cakes",
+        "three-cold-waters-stew",
+        "slatejaw-and-long-eel-roast",
+        "the-quarry-rest-feast",
+        "shadow-greens-broth",
+        "apricot-stone-pan-cake",
+        "quarry-cutlet-rice",
+        "chickpea-fat-cakes",
+        "stachion-split-pea-supper",
+        "gosukai-melon-curd"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "stachion-general"
+      },
+      "copies": null,
+      "price": 629
+    },
+    {
+      "card": "book",
+      "id": "the-cool-side-of-the-wall",
+      "title": "The Cool Side of the Wall",
+      "floor": 6,
+      "craft": "mixing",
+      "describe": "The cellar hand records the hour when sunlight leaves each wall, alongside his wine and ale batches.",
+      "teaches": [
+        "stachion-cumin-ale",
+        "gosukai-melon-cup",
+        "canyon-apricot-wine",
+        "quarry-black-tea",
+        "canyon-thyme-draught",
+        "strong-canyon-thyme-draught",
+        "cold-chickpea-water"
+      ],
+      "facts": [],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "stachion-general"
+      },
+      "copies": null,
+      "price": 734
+    },
+    {
+      "card": "book",
+      "id": "a-splitter-kept-square",
+      "title": "A Splitter Kept Square",
+      "floor": 6,
+      "craft": "smithing",
+      "describe": "The Golem Splitter pattern begins with a warning to test the striking edge against a mason's gauge.",
+      "teaches": [
+        "make-golem-splitter"
+      ],
+      "facts": [],
+      "min_proficiency": 600,
+      "source": {
+        "how": "quest",
+        "id": "an-edge-for-the-measuring-crew"
+      },
+      "copies": null,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "spar-and-socket",
+      "title": "Spar and Socket",
+      "floor": 6,
+      "craft": "smithing",
+      "describe": "An armourer compares hollow wing bone with thick scale collars by the direction in which each resists a blow.",
+      "teaches": [
+        "make-tail-collar-maul",
+        "make-kite-spar-pike",
+        "make-stoneback-socket-pick"
+      ],
+      "facts": [],
+      "min_proficiency": 600,
+      "source": {
+        "how": "chest",
+        "id": "mason-vault-socket-chest"
+      },
+      "copies": 2,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "leather-off-the-stone",
+      "title": "Leather off the Stone",
+      "floor": 6,
+      "craft": "tailoring",
+      "describe": "The cap and greave patterns deliberately leave an air gap where hot stone reflects against the wearer.",
+      "teaches": [
+        "make-cedar-brow-guard",
+        "make-angle-pin-greaves",
+        "make-cliffwalker-greaves",
+        "make-gosukai-shade-bedding"
+      ],
+      "facts": [],
+      "min_proficiency": 600,
+      "source": {
+        "how": "chest",
+        "id": "pentagon-leather-case"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "the-plumb-line-and-the-rod",
+      "title": "The Plumb Line and the Rod",
+      "floor": 6,
+      "craft": "carpentry",
+      "describe": "A quarry surveyor cuts a rod from stored cedar, then sets its guide where a plumb line could hang clear of the shaft wall.",
+      "teaches": [
+        "make-gauge-edge-staff",
+        "make-pale-tooth-rod",
+        "make-mason-staff",
+        "make-quarry-shaft-rod",
+        "make-stachion-stonefoot-table",
+        "shape-quarry-haft"
+      ],
+      "facts": [],
+      "min_proficiency": 600,
+      "source": {
+        "how": "chest",
+        "id": "vault-line-box"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "corners-from-the-cube-court",
+      "title": "Corners from the Cube Court",
+      "floor": 6,
+      "craft": "smithing",
+      "describe": "After the Cube falls, a single box of measured blade drawings is uncovered beneath the court's displaced corner block.",
+      "teaches": [
+        "make-quarry-sleeper-greatsword",
+        "make-cleft-crown-greataxe",
+        "make-right-angle-blade"
+      ],
+      "facts": [],
+      "min_proficiency": 760,
+      "source": {
+        "how": "find",
+        "id": "cube-court"
+      },
+      "copies": 1,
+      "price": null
+    },
+    {
+      "card": "book",
+      "id": "pools-below-the-sun-line",
+      "title": "Pools below the Sun Line",
+      "floor": 6,
+      "craft": null,
+      "describe": "The angler marks shade boundaries and submerged steps rather than the quarry's changing work paths.",
+      "teaches": [],
+      "facts": [
+        "Flooded Quarry Steps is a water in Sun Quarry.",
+        "Cold step trout there bites between hours 4 and 8.",
+        "Quarry Sleeper takes chickpea paste between hours 12 and 14 in heat.",
+        "The seep in Split Ravine is small water: fifty fish a day and then nothing rises.",
+        "Ravine barbel takes lizard fat between hours 17 and 21.",
+        "Gale Cleft Underpool is hidden inside Gale Cleft.",
+        "Before dawn on a clear night, hours 3 to 5, Pale Mouth can be drawn from the underpool with chickpea paste.",
+        "The Pale Tooth Rod can hold both named quarry fish.",
+        "Stachion's market is held on day 4 of the week, while Gosukai has no fixed market day."
+      ],
+      "min_proficiency": 0,
+      "source": {
+        "how": "shop",
+        "id": "stachion-general"
+      },
+      "copies": null,
+      "price": 419
+    },
+    {
+      "card": "chest",
+      "id": "mason-vault-socket-chest",
+      "floor": 6,
+      "zone": "pentagonal-labyrinth",
+      "describe": "The socket chest is set behind a stack of stone measuring blocks that appears to reach the wall.",
+      "searching_min": 460,
+      "loot": {
+        "book": "spar-and-socket",
+        "key": null,
+        "gear": null,
+        "col": 839
+      }
+    },
+    {
+      "card": "chest",
+      "id": "pentagon-leather-case",
+      "floor": 6,
+      "zone": "pentagonal-labyrinth",
+      "describe": "A leather pattern case occupies the triangular gap where two wall linings fail to meet.",
+      "searching_min": 620,
+      "loot": {
+        "book": "leather-off-the-stone",
+        "key": null,
+        "gear": null,
+        "col": 1573
+      }
+    },
+    {
+      "card": "chest",
+      "id": "vault-line-box",
+      "floor": 6,
+      "zone": "pentagonal-labyrinth",
+      "describe": "The surveyor's line box is concealed inside a long wooden measuring frame hung against the ceiling.",
+      "searching_min": 710,
+      "loot": {
+        "book": "the-plumb-line-and-the-rod",
+        "key": null,
+        "gear": null,
+        "col": 2307
+      }
+    },
+    {
+      "card": "chest",
+      "id": "gale-cleft-cedar-chest",
+      "floor": 6,
+      "zone": "gale-cleft",
+      "describe": "A chest wrapped in old sailcloth rests beyond the draught crack, above the hidden water's highest stain.",
+      "searching_min": 910,
+      "loot": {
+        "book": null,
+        "key": "gale-cleft-cedar-block",
+        "gear": null,
+        "col": 3041
+      }
+    },
+    {
+      "card": "chest",
+      "id": "mason-angle-coffer",
+      "floor": 6,
+      "zone": "pentagonal-labyrinth",
+      "describe": "The angle pin lies below a row of ordinary pins in a coffer whose bottom is thicker than its sides.",
+      "searching_min": 800,
+      "loot": {
+        "book": null,
+        "key": "vault-angle-pin",
+        "gear": null,
+        "col": 3775
+      }
+    },
+    {
+      "card": "chest",
+      "id": "the-last-gauge-box",
+      "floor": 6,
+      "zone": "pentagonal-labyrinth",
+      "describe": "A narrow box sits in the dead space behind the final measuring pillar before the court approach.",
+      "searching_min": 940,
+      "loot": {
+        "book": null,
+        "key": null,
+        "gear": "tail-collar-maul",
+        "col": 5243
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "the-offcut-shelter",
+      "name": "The Offcut Shelter",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "let-room",
+      "rent_weekly": 105,
+      "price": null,
+      "beds": 1,
+      "comfort": 1,
+      "features": [],
+      "furnish_slots": 2,
+      "describe": "Three rejected stone slabs form a little sleeping shelter against a house's rear wall.",
+      "drawback": "The uneven roof leaves a bright seam of sky that also admits wind."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-noon-shade-room",
+      "name": "The Noon Shade Room",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 2726,
+      "price": null,
+      "beds": 1,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 3,
+      "describe": "The room faces a cliff that hides the sun precisely when the street becomes hottest.",
+      "drawback": "The cliff also blocks the sky for most of the morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-apricot-stair-room",
+      "name": "The Apricot Stair Room",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "let-room",
+      "rent_weekly": 2202,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "garden"
+      ],
+      "furnish_slots": 3,
+      "describe": "A small room shares its landing with an apricot growing out of the retaining wall.",
+      "drawback": "Roots lift the stair treads, so a sleepy descent is an easy way to stumble."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-quarry-bath-cell",
+      "name": "The Quarry Bath Cell",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 4404,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A deep tub occupies an old stone measuring recess, with a broad ledge for towels and clean clothes.",
+      "drawback": "Heating the thick stone room takes longer than heating the bath itself."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-gauge-maker-s-loft",
+      "name": "The Gauge Maker's Loft",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 3460,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A level bench and straight north light make the loft unusually good for fine fitting work.",
+      "drawback": "The floor cannot take the weight of heavy stock piles, which must remain downstairs."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-spinach-kitchen-room",
+      "name": "The Spinach Kitchen Room",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "let-room",
+      "rent_weekly": 1992,
+      "price": null,
+      "beds": 1,
+      "comfort": 2,
+      "features": [
+        "kitchen"
+      ],
+      "furnish_slots": 3,
+      "describe": "The household lets a bed beside the passage to its cool-side kitchen and shared cooking shelf.",
+      "drawback": "The kitchen is also the route to the yard, so privacy ends whenever supper begins."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-canyon-echo-room",
+      "name": "The Canyon Echo Room",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "let-room",
+      "rent_weekly": 2936,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "The window opens across a narrow canyon to a wall that turns evening voices into a soft echo.",
+      "drawback": "Arguments across the canyon are almost as clear as conversations inside the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-true-edge-smithy",
+      "name": "The True Edge Smithy",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "lease",
+      "rent_weekly": 16777,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "forge",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "Its broad stone front step doubles as a dressing surface for work too long for the indoor bench.",
+      "drawback": "Stone deliveries block the shopfront on the same mornings that customers come to market."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-seep-cellar-house",
+      "name": "The Seep Cellar House",
+      "floor": 6,
+      "zone": "gosukai",
+      "rung": "lease",
+      "rent_weekly": 15204,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "larder"
+      ],
+      "furnish_slots": 6,
+      "describe": "A narrow seep passes outside the cellar wall, keeping jars cool without bringing water across the floor.",
+      "drawback": "The owners must clear grit from the exterior channel after every rain."
+    },
+    {
+      "card": "dwelling",
+      "id": "the-split-ravine-house",
+      "name": "The Split Ravine House",
+      "floor": 6,
+      "zone": "stachion",
+      "rung": "deed",
+      "rent_weekly": null,
+      "price": 1006633,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "bath",
+        "kitchen",
+        "bench",
+        "view",
+        "garden"
+      ],
+      "furnish_slots": 8,
+      "describe": "The house spans a shallow side ravine with a sheltered court on one bank and living rooms on the other.",
+      "drawback": "The short connecting stair is unavoidable even for a cup of water in the night."
+    },
+    {
+      "card": "vista",
+      "id": "the-moving-sun-line",
+      "name": "The Moving Sun Line",
+      "floor": 6,
+      "zone": "split-ravine",
+      "describe": "A bright line descends the opposite wall while the stone underfoot remains cold enough to chill a hand.",
+      "best_at": "noon"
+    },
+    {
+      "card": "vista",
+      "id": "the-abandoned-cut",
+      "name": "The Abandoned Cut",
+      "floor": 6,
+      "zone": "sun-quarry",
+      "describe": "From the upper lip, the flooded steps make the quarry look deeper than the dry cut beside it.",
+      "best_at": "clear"
+    },
+    {
+      "card": "errand",
+      "id": "an-edge-for-the-measuring-crew",
+      "name": "An Edge for the Measuring Crew",
+      "floor": 6,
+      "giver": "stachion",
+      "summary": "Bring pins and hard stock for the crew's damaged straightedges, and the foreman copies his Golem Splitter instructions.",
+      "needs": [
+        {
+          "id": "warden-joint-pin",
+          "qty": 4
+        },
+        {
+          "id": "golem-chiselstone",
+          "qty": 5
+        }
+      ],
+      "reward": {
+        "book": "a-splitter-kept-square",
+        "ingredient": null,
+        "key": null,
+        "col": 367
+      }
+    },
+    {
+      "card": "errand",
+      "id": "the-spare-gauge",
+      "name": "The Spare Gauge",
+      "floor": 6,
+      "giver": "stachion",
+      "summary": "A proper chickpea-and-loin supper keeps the stone crew working through a repair; their foreman pays with the spare gauge plate.",
+      "needs": [
+        {
+          "id": "canyon-chickpeas",
+          "qty": 5
+        },
+        {
+          "id": "quarry-lizard-loin",
+          "qty": 3
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": null,
+        "key": "stachion-gauge-plate",
+        "col": 524
+      }
+    },
+    {
+      "card": "errand",
+      "id": "fruit-above-the-road",
+      "name": "Fruit above the Road",
+      "floor": 6,
+      "giver": "gosukai",
+      "summary": "The household cook needs cliff apricots and sugar before the ripe fruit falls onto the road; she trades a jar of her reserved preserve.",
+      "needs": [
+        {
+          "id": "cliff-apricot",
+          "qty": 6
+        },
+        {
+          "id": "sugar",
+          "qty": 2
+        }
+      ],
+      "reward": {
+        "book": null,
+        "ingredient": "gosukai-apricot-preserve",
+        "key": null,
+        "col": 210
+      }
+    }
+  ]
+}

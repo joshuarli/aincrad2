@@ -1,0 +1,243 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 8 and the chests it hides.
+
+item "The Bridge House Bench" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 2684
+    sell-price 671
+}
+
+book "The Bridge House Bench" {
+    craft "smithing"
+    describe "Joinery notes allow for uneven living walls without treating every crooked surface as a fault to cut away."
+    teaches "make-frieven-fleuret"
+    teaches "make-branch-sabre"
+    teaches "make-resin-mace"
+    teaches "make-mantis-pick"
+    teaches "make-canopy-spear"
+    teaches "make-resin-shell-vest"
+    teaches "fit-canopy-rivets"
+    min-proficiency 0
+    from how="shop" id="frieven-general"
+    price 2684
+}
+
+item "Nuts over Water" {
+    rarity "epic"
+    kind "book"
+    buy-price 1611
+    sell-price 402
+}
+
+book "Nuts over Water" {
+    craft "cooking"
+    describe "The cook records which falling fruit becomes fish feed and which is worth catching before it reaches the flood."
+    teaches "ape-shoulder-and-walnuts"
+    teaches "hornbill-on-breadfruit"
+    teaches "root-turtle-fern-pot"
+    teaches "flood-fish-nut-crust"
+    teaches "log-pool-fish-broth"
+    teaches "three-roots-supper-pot"
+    teaches "eel-and-bronze-back-bake"
+    teaches "the-bridge-hanging-feast"
+    teaches "fern-and-oyster-broth"
+    teaches "rose-apple-nut-crumble"
+    teaches "smoked-walnut-rice"
+    teaches "larva-and-fruit-pan-cakes"
+    teaches "frieven-breadfruit-pot"
+    teaches "sluve-walnut-milk-bowl"
+    min-proficiency 0
+    from how="shop" id="frieven-general"
+    price 1611
+}
+
+item "Casks above the Roots" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 1879
+    sell-price 469
+}
+
+book "Casks above the Roots" {
+    craft "mixing"
+    describe "Every storage sketch puts the cask above the highest remembered flood mark and away from resin bundles."
+    teaches "frieven-breadfruit-ale"
+    teaches "sluve-smoked-nut-milk"
+    teaches "rose-apple-wine"
+    teaches "bridge-lemongrass-tea"
+    teaches "canopy-leaf-draught"
+    teaches "strong-canopy-leaf-draught"
+    teaches "rose-apple-rain-cup"
+    min-proficiency 0
+    from how="shop" id="frieven-general"
+    price 1879
+}
+
+item "The Bridge Carpenter's Blade" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Bridge Carpenter's Blade" {
+    craft "smithing"
+    describe "The Crown Halberd pattern is measured against a bridge support, where a full-length line can be drawn."
+    teaches "make-crown-halberd"
+    min-proficiency 680
+    from how="quest" id="a-straight-support"
+}
+
+item "Iron in a Narrow Crown" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Iron in a Narrow Crown" {
+    craft "smithing"
+    describe "The weapon drawings keep their metal compact, using the forest's bone and binding materials where they carry strain well."
+    teaches "make-ironarm-crown-mace"
+    teaches "make-tail-sheath-spear"
+    teaches "make-matron-bound-halberd"
+    min-proficiency 680
+    from how="chest" id="hollow-trunk-iron-box"
+    copies 2
+}
+
+item "Cloth Kept High" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Cloth Kept High" {
+    craft "tailoring"
+    describe "A dry-storage chapter explains why an intact sheet from the high nest is worth more than many damp scraps."
+    teaches "make-high-nest-silk-cap"
+    teaches "make-trunk-loop-vest"
+    teaches "make-canopy-cap"
+    teaches "make-ironarm-bracers"
+    teaches "make-bridgewalker-greaves"
+    teaches "make-barkcloak"
+    teaches "make-sluve-dry-silk-bedding"
+    min-proficiency 680
+    from how="chest" id="black-crown-cloth-case"
+    copies 1
+}
+
+item "Wedges and Long Fins" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Wedges and Long Fins" {
+    craft "carpentry"
+    describe "Resin wedges belong at the staff heel; dry sheet silk belongs around the rod joint, with its weave crossed between layers."
+    teaches "make-bridge-wedge-staff"
+    teaches "make-fallen-bough-rod"
+    teaches "make-ironarm-staff"
+    teaches "make-floodroot-short-rod"
+    teaches "make-frieven-hanging-shelf"
+    teaches "make-canopy-lash-table"
+    teaches "shape-canopy-haft"
+    min-proficiency 680
+    from how="chest" id="trunk-wedge-chest"
+    copies 1
+}
+
+item "The Canopy King's Arm Brace" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Canopy King's Arm Brace" {
+    craft "smithing"
+    describe "After Orun falls, a single ironwork book is uncovered beneath the broken brace stand in Crown Heart."
+    teaches "make-bowlback-crown-axe"
+    teaches "make-high-nest-silk-greatsword"
+    teaches "make-canopy-kings-axe"
+    min-proficiency 840
+    from how="find" id="Crown Heart"
+    copies 1
+}
+
+item "Below the Bridge Shadows" {
+    rarity "common"
+    kind "book"
+    buy-price 1074
+    sell-price 268
+}
+
+book "Below the Bridge Shadows" {
+    describe "Fish are located by the roots beneath bridges, not by the easier paths a reader can see overhead."
+    fact "Floodroot Nut Reach is a large water in Flooded Roots with two hundred catches at the start of a fresh day."
+    fact "Bowlback takes rose fruit bait in rain between hours 6 and 9."
+    fact "Long root eel takes resin beetle larva between hours 19 and 23."
+    fact "Bridge Grove Log Pool is reached in Bridge Grove and has no named fish."
+    fact "Late afternoon into dusk, hours 16 to 20, a resin beetle larva dropped by the log pool finds the flooded grove snakehead."
+    fact "Hollow Trunk Backwater is hidden inside Hollow Trunk, not at High Nest."
+    fact "Fog inside the trunk at hours 4 to 6 is the one time the Fallen Bough rises, and only for resin beetle larva."
+    fact "Both named fish require the Fallen Bough Rod."
+    fact "The listed canopy drops provide fibre, bone, wood and hide stocks; metal is scarce."
+    min-proficiency 0
+    from how="shop" id="frieven-general"
+    price 1074
+}
+
+chest "hollow-trunk-iron-box" {
+    location "Black Crown Tree"
+    describe "A compact iron box sits behind a root shelf whose front is covered with fallen bark."
+    searching-min 560
+    book "Iron in a Narrow Crown"
+    col 2147
+}
+
+chest "black-crown-cloth-case" {
+    location "Black Crown Tree"
+    describe "The cloth case is tucked above a narrow interior doorway where a searcher's lamp does not naturally point."
+    searching-min 730
+    book "Cloth Kept High"
+    col 4027
+}
+
+chest "trunk-wedge-chest" {
+    location "Black Crown Tree"
+    describe "A long wedge chest is hidden inside a split support timber, its lid grain aligned with the outer split."
+    searching-min 820
+    book "Wedges and Long Fins"
+    col 5906
+}
+
+chest "high-nest-silk-chest" {
+    location "High Nest"
+    describe "The silk chest occupies the covered back of the nest platform, protected by a second sloping bark roof."
+    searching-min 990
+    key "High Nest Dry Silk"
+    col 7785
+}
+
+chest "trunk-keeper-s-store" {
+    location "Black Crown Tree"
+    describe "The keeper's store has a rope tray with a shallow false base concealing a single sound bronze loop."
+    searching-min 890
+    key "Trunk Keeper's Bronze Loop"
+    col 9664
+}
+
+chest "the-inner-bough-box" {
+    location "Black Crown Tree"
+    describe "The finished weapon box is wedged inside a hollow side bough that looks solid from the main climbing route."
+    searching-min 1010
+    gear "Ironarm Crown Mace"
+    col 13422
+}

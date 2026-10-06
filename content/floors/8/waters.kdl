@@ -1,0 +1,188 @@
+pack "world"
+
+// Imported from content cards.
+// The fish of floor 8 and the waters they are caught in.
+
+item "Root Glassfish" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 27
+    sell-price 27
+}
+
+fish "Root Glassfish" {
+    describe "A transparent body makes the dark spine visible when the fish turns beneath a flooded root."
+}
+
+item "Log Pool Rasbora" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 27
+    sell-price 27
+}
+
+fish "Log Pool Rasbora" {
+    describe "A small copper stripe passes through the brown water collected behind a fallen log."
+}
+
+item "Flood Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 215
+    sell-price 215
+}
+
+fish "Flood Carp" {
+    describe "This deep-bodied carp pushes its blunt head among fallen breadfruit scraps."
+}
+
+item "Red Tail Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 242
+    sell-price 242
+}
+
+fish "Red Tail Bream" {
+    describe "A bright red tail flicks between submerged root fingers while the rest of the bream stays hidden."
+}
+
+item "Branch Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 215
+    sell-price 215
+}
+
+fish "Branch Perch" {
+    describe "The perch waits beneath a floating branch and moves with its shade when the current turns it."
+}
+
+item "Root Gourami" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 242
+    sell-price 242
+}
+
+fish "Root Gourami" {
+    describe "Long thin feelers reach ahead of a flat-sided fish feeding beneath the log pool's floating leaves."
+}
+
+item "Nutwater Pacu" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 805
+    sell-price 805
+}
+
+fish "Nutwater Pacu" {
+    describe "Square teeth crush kernels that fall into the root water after a canopy storm."
+}
+
+item "Flooded Grove Snakehead" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 832
+    sell-price 832
+}
+
+fish "Flooded Grove Snakehead" {
+    describe "A long spotted fish holds close to the log pool's warm upper water."
+}
+
+item "Trunk Catfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 966
+    sell-price 966
+}
+
+fish "Trunk Catfish" {
+    describe "The catfish's barbels reach beyond its wide head into the dark underside of the hollow trunk."
+}
+
+item "Long Root Eel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 3758
+    sell-price 3758
+}
+
+fish "Long Root Eel" {
+    describe "Its green-brown back is scratched where it forces through dense root fans."
+}
+
+item "Bronze Back Bream" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 4161
+    sell-price 4161
+}
+
+fish "Bronze Back Bream" {
+    describe "The back is broad and metallic, while the sides fade to a dull brown beneath the trunk roof."
+}
+
+item "Bowlback" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 24964
+    sell-price 24964
+}
+
+fish "Bowlback" {
+    named #true
+    strength 873
+    lore "The bridge keeper says it returns to the same root after every hard rain, waiting for nuts that have not yet fallen."
+    describe "A vast nut-eating fish has a deep rounded body and a ragged notch in one cheek."
+}
+
+item "The Fallen Bough" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 25770
+    sell-price 25770
+}
+
+fish "The Fallen Bough" {
+    named #true
+    strength 888
+    lore "One angler tied a line to what he thought was a drifting branch and was pulled off his sitting root before it turned."
+    describe "A long dark fish carries a pale scar along its back that resembles stripped bark."
+}
+
+water "Floodroot Nut Reach" {
+    location "Flooded Roots"
+    describe "Breadfruit and nuts drop between enormous buttress roots into a broad warm channel below the bridges."
+    stock-per-day 200
+    named-fish "Bowlback"
+    catch "Root Glassfish" weight=280 min-proficiency=0
+    catch "Flood Carp" weight=300 min-proficiency=230
+    catch "Red Tail Bream" weight=230 min-proficiency=250
+    catch "Nutwater Pacu" weight=150 min-proficiency=400
+    catch "Long Root Eel" weight=39 min-proficiency=650 from-hour=19 to-hour=23 bait="Resin Beetle Larva"
+    catch "Bowlback" weight=1 min-proficiency=950 from-hour=6 to-hour=9 weather="rain" bait="Rose Fruit Bait"
+}
+
+water "Bridge Grove Log Pool" {
+    location "Bridge Grove"
+    describe "A fallen trunk holds back a shallow side pool reached by a stair from the lowest bridge."
+    stock-per-day 85
+    catch "Log Pool Rasbora" weight=300 min-proficiency=0
+    catch "Branch Perch" weight=350 min-proficiency=280
+    catch "Root Gourami" weight=220 min-proficiency=300
+    catch "Flooded Grove Snakehead" weight=130 min-proficiency=460 from-hour=16 to-hour=20 bait="Resin Beetle Larva"
+}
+
+water "Hollow Trunk Backwater" {
+    location "Hollow Trunk"
+    hidden #true
+    describe "A crawl through the trunk's dry inner shelf opens onto a backwater invisible from the flooded forest path."
+    stock-per-day 100
+    named-fish "The Fallen Bough"
+    catch "Nutwater Pacu" weight=400 min-proficiency=400
+    catch "Trunk Catfish" weight=420 min-proficiency=530 from-hour=18 to-hour=23
+    catch "Bronze Back Bream" weight=178 min-proficiency=820 weather="overcast" bait="Rose Fruit Bait"
+    catch "The Fallen Bough" weight=2 min-proficiency=950 from-hour=4 to-hour=6 weather="fog" bait="Resin Beetle Larva"
+}

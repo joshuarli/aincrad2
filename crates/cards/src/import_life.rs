@@ -320,14 +320,20 @@ pub fn import(parts: &[Part], have: &Inventory) -> Imported {
     Imported { files, notes }
 }
 
+/// The floors a pack's parts are of.
+pub fn floors(parts: &[Part]) -> std::collections::BTreeSet<u8> { parts.iter().filter_map(|part| crate::life_check::floor_of(&part.part)).collect() }
+
 /// Imports a life pack into a content tree and returns what was written and noted, and
 /// the files kept because somebody had taken them over.
 ///
 /// The cards are read against the tree as it was before any life pack was written into
 /// it: what an earlier import brought is the pack's own and is written again, not
-/// referred to. Nothing of the tree changes unless what the import writes builds.
+/// referred to. A floor the pack describes is read whether or not the tree builds it,
+/// since its cards name that floor's zones, creatures and shops. Nothing of the tree
+/// changes unless what the import writes builds.
 pub fn into(tree: &Path, parts: &[Part], dry_run: bool) -> crate::Result<(Imported, Vec<String>)> {
-    let (inventory, _) = crate::import::authored(tree, owns)?;
+    let reading = crate::import::Reading::of(tree, &floors(parts))?;
+    let (inventory, _) = crate::import::authored(reading.path(), owns)?;
     let imported = import(parts, &inventory);
     if dry_run { return Ok((imported, Vec::new())); }
     let kept = crate::import::apply(tree, &imported, owns)?;
@@ -340,9 +346,14 @@ mod tests {
     use crate::import::tests::{root, tree};
     use std::collections::BTreeMap;
 
+    /// The life of the shipped tree is one pack in two directories: the rules, the larder,
+    /// the cast and the first floor arrived in one, the floors above it in the other.
     fn shipped() -> Vec<Part> {
-        match crate::pack::read(&root().join("content/cards/pack-02")).unwrap() { crate::pack::Pack::Life(parts) => parts, crate::pack::Pack::Arsenal(_) => panic!("pack 02 is a life pack") }
+        match crate::pack::read(&["content/cards/pack-02", "content/cards/pack-03/corrected"].map(|dir| root().join(dir))).unwrap() { crate::pack::Pack::Life(parts) => parts, crate::pack::Pack::Arsenal(_) => panic!("packs 02 and 03 are a life pack") }
     }
+
+    /// How many cards of a kind the parts hold between them.
+    fn count(parts: &[Part], kind: Kind) -> usize { parts.iter().flat_map(|part| &part.cards).filter(|card| card.kind() == kind).count() }
 
     /// Every source file of a tree by its path from the root.
     fn sources(dir: &Path) -> BTreeMap<String, String> {
@@ -372,8 +383,11 @@ mod tests {
         assert_eq!(sources(&dir), before);
         let written: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
         for path in before.keys().filter(|path| owns(path)) { assert!(written.contains(&path.as_str()), "{path} is a life pack's file and the pack writes it"); }
-        for path in ["floors/1/town.kdl", "floors/1/workshop.kdl", "larder/drinks.kdl", "rules/world/pastimes.kdl", "rules/world/scales.kdl", "rules/world/traits.kdl"] { assert!(written.contains(&path), "{path} is written"); }
+        for path in ["floors/1/town.kdl", "floors/1/workshop.kdl", "floors/2/waters.kdl", "floors/10/library.kdl", "larder/drinks.kdl", "rules/world/pastimes.kdl", "rules/world/scales.kdl", "rules/world/traits.kdl"] { assert!(written.contains(&path), "{path} is written"); }
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
+        // The tree builds its first floor, so the world pack holds that floor's cards and those of no floor.
+        assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), [1]);
+        let built: Vec<Part> = shipped().into_iter().filter(|part| crate::life_check::floor_of(&part.part).is_none_or(|floor| floor == 1)).collect();
         // The imported conditions and the one written by hand beside them, of being afraid.
         assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (16, 36, 4));
         let rungs = |name: &str| world.scales.iter().find(|scale| scale.name == name).unwrap().rungs.iter().map(|rung| rung.at).collect::<Vec<_>>();
@@ -381,7 +395,7 @@ mod tests {
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);
         assert_eq!(rungs("fatigue"), [150, 350, 550, 750, 900]);
         // Every card of a kind the world has a table for is in its table.
-        let cards = |kind: Kind| shipped().iter().flat_map(|part| &part.cards).filter(|card| card.kind() == kind).count();
+        let cards = |kind: Kind| count(&built, kind);
         assert_eq!(world.pastimes.len(), cards(Kind::Pastime));
         assert_eq!(world.backgrounds.len(), cards(Kind::Background));
         // The tree also holds four ways of life no card wrote: what happened to someone, written by hand.
@@ -407,6 +421,39 @@ mod tests {
             assert_eq!(imported.notes.iter().filter(|known| *known == note).count(), 1, "`{note}` among {:#?}", imported.notes);
         }
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
+    /// Only the first floor is built, so nothing that runs the game would notice the life
+    /// of the floors above it ceasing to compile. Built with every floor the tree holds,
+    /// the three packs compile and hold to one another, and every card of every floor is
+    /// in its table.
+    #[test]
+    fn the_life_of_the_floors_nobody_builds_compiles_with_every_card_in_its_table() {
+        let whole = crate::import::Reading::whole(&root().join("content")).unwrap();
+        assert!(whole.widened(), "the shipped tree holds floors it does not build");
+        let world = a2_cardinal::compile(whole.path()).unwrap_or_else(|error| panic!("the world pack compiles with every floor: {error:?}"));
+        let battle = a2_cardinal::battle::compile_battle(whole.path()).unwrap_or_else(|error| panic!("the battle pack compiles with every floor: {error:?}"));
+        a2_cardinal::battle::text::compile_text(whole.path(), &battle).unwrap_or_else(|error| panic!("the narration pack compiles with every floor: {error:?}"));
+        a2_cardinal::battle::check_bridge(&world, &battle).unwrap_or_else(|error| panic!("every world thing of every floor has its battle counterpart: {error:?}"));
+        let parts = shipped();
+        let floors = floors(&parts);
+        assert_eq!(floors.iter().copied().collect::<Vec<_>>(), (1..=10).collect::<Vec<u8>>(), "the pack says how each of the ten floors is lived on");
+        assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), floors.iter().copied().collect::<Vec<_>>());
+        let cards = |kind: Kind| count(&parts, kind);
+        assert_eq!((world.materials.len(), world.keys.len(), world.ingredients.len()), (cards(Kind::Material), cards(Kind::Key), cards(Kind::Ingredient)));
+        assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
+        assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish), cards(Kind::Drink)));
+        assert_eq!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
+        assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
+        assert_eq!((world.books.len(), world.chests.len()), (cards(Kind::Book), cards(Kind::Chest)));
+        assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling), cards(Kind::Vista), cards(Kind::Town)));
+        assert_eq!((world.floor_lives.len(), world.errands.len()), (cards(Kind::FloorLife), cards(Kind::Errand)));
+        assert_eq!(world.floor_lives.iter().map(|life| life.floor).collect::<std::collections::BTreeSet<_>>(), floors);
+        // A made weapon is measured against what its own floor's shops sell, not the best in
+        // the tree: the second floor's rare spear is one point of a card's power above the
+        // spear its smith sells, which is two points in a fight.
+        let power = |name: &str| battle.equipment.iter().find(|equipment| equipment.name == name).and_then(|equipment| match &equipment.kind { a2_battle::pack::EquipKind::Weapon(weapon) => Some(weapon.power), a2_battle::pack::EquipKind::Armor(_) => None }).unwrap_or_else(|| panic!("{name} is a weapon of the battle pack"));
+        assert_eq!(power("horn-ferrule-spear"), power("redstone-spear") + 2);
     }
 
     #[test]

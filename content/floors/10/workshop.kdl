@@ -1,0 +1,746 @@
+// Imported from content cards.
+// What is made on floor 10: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Green-Scale Plate" {
+        stock "hide"
+        worth 50
+    }
+
+    material "White-Coil Fang" {
+        stock "bone"
+        worth 62
+    }
+
+    material "Castle Rivet" {
+        stock "metal"
+        worth 58
+    }
+
+    material "Samurai Mask Shard" {
+        stock "metal"
+        worth 130
+    }
+
+    material "Bamboo Viper Venom" {
+        stock "hide"
+        worth 120
+    }
+
+    material "Razorback Tusk" {
+        stock "bone"
+        worth 140
+    }
+
+    key "Kagachi Serpent Crest" {
+        describe "The serpent crest is fixed to Kagachi's right arm guard and is taken by breaking the arm that keeps his weapon in motion."
+        from how="boss-part" id="Kagachi The Samurai Lord"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "White-Coil Crest" {
+        describe "The general's pale crest retains its narrow fixing tongue if the head stays uncrippled, leaving no safe head-stun shortcut."
+        from how="drop" id="White-Coil General"
+        harvest part="head" state="intact"
+        chance 200
+    }
+
+    item "Razorback Root Tusk" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Razorback Root Tusk" {
+        describe "A full-rooted tusk comes only from a head left functional, so the boar can keep driving its strongest charge until it falls."
+        from how="drop" id="Razorback Boar"
+        harvest part="head" state="intact"
+        chance 100
+    }
+
+    item "Duelist's Palm Washer" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Duelist's Palm Washer" {
+        describe "The washer beneath the duelist's hilt can be recovered with the cut weapon hand before crushing blows distort its thin lip."
+        from how="drop" id="Serpent Castle Duelist"
+        harvest part="right-hand" state="severed"
+        chance 80
+    }
+
+    item "White Whisker Jaw Bar" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "White Whisker Jaw Bar" {
+        describe "The old terrace catfish has a long white jaw bar with a natural groove along its underside."
+        from how="fish" id="Terrace Weir Reach"
+        chance 1000
+    }
+
+    item "Red Sleeve Shoulder Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Red Sleeve Shoulder Scale" {
+        describe "A broad red-edged scale sits just behind the hidden trout's leading fin, thicker there than along the flank."
+        from how="fish" id="Hidden Forge Spring Pool"
+        chance 1000
+    }
+
+    item "Forge Linen Wrapping" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Forge Linen Wrapping" {
+        describe "An untouched length of fine linen lies in a sealed drawer of the hidden forge's tool chest, separate from the scorched work cloths."
+        from how="chest" id="hidden-forge-clean-drawer"
+        chance 1000
+    }
+
+    item "Shrine Copper Washer" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Shrine Copper Washer" {
+        describe "The shrine store contains one wide copper washer with a slightly raised inner edge for seating a guard."
+        from how="chest" id="shrine-copper-store"
+        chance 1000
+    }
+
+    item "Kuroe Fitter's Slip" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Kuroe Fitter's Slip" {
+        describe "A thin hard slip used to test a narrow joint is given away when a local fitter finally receives enough stock for a replacement set."
+        from how="quest" id="a-slip-still-true"
+        chance 1000
+    }
+
+    item "Root Tusk Katana" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "katana"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 210
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-root-tusk-katana" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Root Tusk Katana" qty=1
+        difficulty 820
+        minutes 270
+        fuel "metal" 875
+        fuel "bone" 205
+        part "haft" 1
+        part "grip" 1
+        key "Razorback Root Tusk" 1
+        in-book "Beneath the Sword Guard"
+    }
+
+    item "Palm Washer Fleuret" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 210
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-palm-washer-fleuret" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Palm Washer Fleuret" qty=1
+        difficulty 820
+        minutes 270
+        fuel "metal" 875
+        fuel "bone" 205
+        part "haft" 1
+        part "grip" 1
+        key "Duelist's Palm Washer" 1
+        in-book "Beneath the Sword Guard"
+    }
+
+    item "Forge Linen Head Wrap" {
+        rarity "rare"
+        kind "armor"
+        defense 21
+        durability 180
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-forge-linen-head-wrap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Forge Linen Head Wrap" qty=1
+        difficulty 820
+        minutes 270
+        fuel "hide" 1344
+        fuel "fibre" 336
+        part "fittings" 1
+        key "Forge Linen Wrapping" 1
+        in-book "The Unscorched Fold"
+    }
+
+    item "Copper Seat Arm Wraps" {
+        rarity "rare"
+        kind "armor"
+        defense 21
+        durability 180
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-copper-seat-arm-wraps" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Copper Seat Arm Wraps" qty=1
+        difficulty 820
+        minutes 270
+        fuel "hide" 1344
+        fuel "fibre" 336
+        part "fittings" 1
+        key "Shrine Copper Washer" 1
+        in-book "The Unscorched Fold"
+    }
+
+    item "Fitter's Bamboo Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 210
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fitter-s-bamboo-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Fitter's Bamboo Staff" qty=1
+        difficulty 820
+        minutes 270
+        fuel "wood" 926
+        fuel "fibre" 154
+        part "fittings" 1
+        key "Kuroe Fitter's Slip" 1
+        in-book "Bamboo without a Raised Joint"
+    }
+
+    item "White Coil Guard Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 210
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-white-coil-guard-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "White Coil Guard Spear" qty=1
+        difficulty 820
+        minutes 270
+        fuel "metal" 875
+        fuel "bone" 205
+        part "haft" 1
+        part "grip" 1
+        key "White-Coil Crest" 1
+        in-book "Beneath the Sword Guard"
+    }
+
+    item "White Whisker Nodachi" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 260
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-white-whisker-nodachi" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "White Whisker Nodachi" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1235
+        fuel "bone" 205
+        part "haft" 1
+        part "grip" 1
+        key "Kagachi Serpent Crest" 1
+        key "White Whisker Jaw Bar" 1
+        in-book "The Serpent Banner Armourer"
+    }
+
+    item "Linen Coil Katana" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "katana"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 260
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-linen-coil-katana" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Linen Coil Katana" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1235
+        fuel "bone" 205
+        part "haft" 1
+        part "grip" 1
+        key "White-Coil Crest" 1
+        key "Red Sleeve Shoulder Scale" 1
+        in-book "The Serpent Banner Armourer"
+    }
+
+    item "Terrace Bamboo Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Terrace Bamboo Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "A light bamboo rod reaches across narrow planting channels but lacks the reinforced joint needed for the oldest fish."
+    }
+
+    recipe "make-terrace-bamboo-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Terrace Bamboo Rod" qty=1
+        difficulty 620
+        minutes 160
+        fuel "wood" 585
+        fuel "fibre" 135
+        part "fittings" 1
+        in-book "Bamboo without a Raised Joint"
+    }
+
+    item "Red Sleeve Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Red Sleeve Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Old White Whisker"
+        opens "Red Sleeve"
+        describe "Fine forge linen binds two overlapping bamboo lengths beneath a smooth outer wrap, keeping the split ends from opening under a great trout's pull."
+    }
+
+    recipe "make-red-sleeve-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Red Sleeve Rod" qty=1
+        difficulty 820
+        minutes 270
+        fuel "wood" 945
+        fuel "fibre" 135
+        part "fittings" 1
+        key "Forge Linen Wrapping" 1
+        in-book "Bamboo without a Raised Joint"
+    }
+
+    item "Sazanka Low Supper Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Sazanka Low Supper Table" {
+        kind "table"
+        comfort 1
+        describe "Short legs leave space for sitting on folded bedding while keeping bowls clear of the floor."
+    }
+
+    recipe "make-sazanka-low-supper-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sazanka Low Supper Table" qty=1
+        difficulty 620
+        minutes 160
+        fuel "wood" 784
+        fuel "fibre" 112
+        part "fittings" 1
+        in-book "Bamboo without a Raised Joint"
+    }
+
+    item "Kuroe Layered Coverlet" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Kuroe Layered Coverlet" {
+        kind "bedding"
+        comfort 2
+        describe "Separate stitched layers can be aired one at a time without leaving the bed completely bare."
+    }
+
+    recipe "make-kuroe-layered-coverlet" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Kuroe Layered Coverlet" qty=1
+        difficulty 620
+        minutes 160
+        fuel "fibre" 672
+        fuel "hide" 224
+        part "fittings" 1
+        in-book "The Unscorched Fold"
+    }
+
+    item "Hidden Forge Copper Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hidden Forge Copper Lamp" {
+        kind "lamp"
+        comfort 1
+        describe "A shallow copper shade directs the flame's light onto a low table instead of into the eyes across it."
+    }
+
+    recipe "make-hidden-forge-copper-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hidden Forge Copper Lamp" qty=1
+        difficulty 620
+        minutes 160
+        fuel "metal" 784
+        fuel "wood" 112
+        part "fittings" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-sazanka-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Sazanka Rapier" qty=1
+        difficulty 440
+        minutes 110
+        fuel "metal" 618
+        fuel "bone" 102
+        part "grip" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-kuroe-spear" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Kuroe Spear" qty=1
+        difficulty 440
+        minutes 110
+        fuel "metal" 618
+        fuel "bone" 102
+        part "haft" 1
+        part "grip" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-serpent-guard-mace" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Serpent-Guard Mace" qty=1
+        difficulty 440
+        minutes 110
+        fuel "metal" 618
+        fuel "bone" 102
+        part "haft" 1
+        part "grip" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-red-gate-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Red-Gate Halberd" qty=1
+        difficulty 440
+        minutes 110
+        fuel "metal" 618
+        fuel "bone" 102
+        part "haft" 1
+        part "grip" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-hidden-forge-katana" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hidden Forge Katana" qty=1
+        difficulty 620
+        minutes 160
+        fuel "metal" 618
+        fuel "bone" 102
+        part "grip" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-iron-mask-katana" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Iron-Mask Katana" qty=1
+        difficulty 620
+        minutes 160
+        fuel "metal" 618
+        fuel "bone" 102
+        part "grip" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-sazanka-headguard" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Sazanka Headguard" qty=1
+        difficulty 440
+        minutes 110
+        fuel "metal" 1008
+        fuel "hide" 112
+        part "fittings" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-serpent-scale-do" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Serpent Scale Do" qty=1
+        difficulty 440
+        minutes 110
+        fuel "metal" 1008
+        fuel "hide" 112
+        part "fittings" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-castle-kote" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Castle Kote" qty=1
+        difficulty 620
+        minutes 160
+        fuel "metal" 1008
+        fuel "hide" 112
+        part "fittings" 1
+        in-book "The Hill Workshop"
+    }
+
+    recipe "make-hill-traveler-greaves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hill Traveler Greaves" qty=1
+        difficulty 620
+        minutes 160
+        fuel "hide" 784
+        fuel "fibre" 336
+        part "fittings" 1
+        in-book "The Unscorched Fold"
+    }
+
+    recipe "make-white-coil-cloak" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "White-Coil Cloak" qty=1
+        difficulty 620
+        minutes 160
+        fuel "hide" 784
+        fuel "fibre" 336
+        part "fittings" 1
+        in-book "The Unscorched Fold"
+    }
+
+    recipe "make-white-coil-nodachi" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "White-Coil Nodachi" qty=1
+        difficulty 820
+        minutes 270
+        fuel "metal" 875
+        fuel "bone" 205
+        part "haft" 1
+        part "grip" 1
+        key "Kuroe Fitter's Slip" 1
+        in-book "The Fitter's Long Blade"
+    }
+
+    recipe "make-kagachi-katana" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Kagachi Katana" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1235
+        fuel "bone" 205
+        part "haft" 1
+        part "grip" 1
+        key "Kagachi Serpent Crest" 1
+        key "White Whisker Jaw Bar" 1
+        in-book "The Serpent Banner Armourer"
+    }
+
+    recipe "shape-eastern-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 620
+        minutes 50
+        fuel "wood" 270
+        part "fittings" 1
+        in-book "Bamboo without a Raised Joint"
+    }
+
+    recipe "fit-eastern-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 620
+        minutes 60
+        fuel "metal" 270
+        in-book "The Hill Workshop"
+    }
+}
+
+battle {
+    equipment "root-tusk-katana" slot="main-hand" integrity=210 encumbrance=4 tags="able-to-parry" mirrors-item="Root Tusk Katana" {
+        weapon family="katana" power=33 channel="slash" penetration=330 reach=0 hands=2 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "palm-washer-fleuret" slot="main-hand" integrity=210 encumbrance=2 tags="able-to-parry" mirrors-item="Palm Washer Fleuret" {
+        weapon family="rapier" power=31 channel="pierce" penetration=390 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "forge-linen-head-wrap" slot="head" integrity=180 encumbrance=2 mirrors-item="Forge Linen Head Wrap" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "copper-seat-arm-wraps" slot="arms" integrity=180 encumbrance=2 mirrors-item="Copper Seat Arm Wraps" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "fitter-s-bamboo-staff" slot="main-hand" integrity=210 encumbrance=3 tags="able-to-parry" mirrors-item="Fitter's Bamboo Staff" {
+        weapon family="staff" power=33 channel="blunt" penetration=330 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "white-coil-guard-spear" slot="main-hand" integrity=210 encumbrance=5 tags="able-to-parry" mirrors-item="White Coil Guard Spear" {
+        weapon family="spear" power=33 channel="pierce" penetration=390 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "white-whisker-nodachi" slot="main-hand" integrity=260 encumbrance=7 tags="able-to-parry" mirrors-item="White Whisker Nodachi" {
+        weapon family="greatsword" power=37 channel="slash" penetration=390 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "linen-coil-katana" slot="main-hand" integrity=260 encumbrance=4 tags="able-to-parry" mirrors-item="Linen Coil Katana" {
+        weapon family="katana" power=35 channel="slash" penetration=390 reach=0 hands=2 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "root-tusk-katana" "Root Tusk Katana"
+    term "equipment" "palm-washer-fleuret" "Palm Washer Fleuret"
+    term "equipment" "forge-linen-head-wrap" "Forge Linen Head Wrap"
+    term "equipment" "copper-seat-arm-wraps" "Copper Seat Arm Wraps"
+    term "equipment" "fitter-s-bamboo-staff" "Fitter's Bamboo Staff"
+    term "equipment" "white-coil-guard-spear" "White Coil Guard Spear"
+    term "equipment" "white-whisker-nodachi" "White Whisker Nodachi"
+    term "equipment" "linen-coil-katana" "Linen Coil Katana"
+}

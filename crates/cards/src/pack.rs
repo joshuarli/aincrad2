@@ -1,4 +1,5 @@
-//! A directory of card parts is one pack, and a pack is of one of two kinds.
+//! A directory of card parts is one pack, and a pack is of one of two kinds. A pack
+//! whose parts arrived at different times lies in several directories, read together.
 //!
 //! An arsenal pack says how the floors are fought: floors, zones, weapon types,
 //! techniques, statuses, body plans, creatures, bosses, items, quests and vendors. A
@@ -63,12 +64,18 @@ pub fn parse(files: &[(String, String)]) -> Result<Pack, String> {
     Ok(match sort { Sort::Arsenal => Pack::Arsenal(strict(files)?), Sort::Life => Pack::Life(strict(files)?) })
 }
 
-/// Reads every `.json` file of a directory, in name order, as the parts of one pack.
-pub fn read(dir: &Path) -> Result<Pack, String> {
-    let files = crate::cards::files(dir)?.iter().map(|path| {
-        Ok((path.display().to_string(), std::fs::read_to_string(path).map_err(|error| format!("reading {}: {error}", path.display()))?))
-    }).collect::<Result<Vec<_>, String>>()?;
-    parse(&files).map_err(|error| if files.is_empty() { format!("{}: {error}", dir.display()) } else { error })
+/// Reads every `.json` file of the directories as the parts of one pack: the directories
+/// in the order given, the files of each in name order. A pack lies in more than one
+/// directory where its parts arrived at different times.
+pub fn read<P: AsRef<Path>>(dirs: &[P]) -> Result<Pack, String> {
+    let mut files = Vec::new();
+    for dir in dirs {
+        for path in crate::cards::files(dir.as_ref())? {
+            files.push((path.display().to_string(), std::fs::read_to_string(&path).map_err(|error| format!("reading {}: {error}", path.display()))?));
+        }
+    }
+    let places = || dirs.iter().map(|dir| dir.as_ref().display().to_string()).collect::<Vec<_>>().join(", ");
+    parse(&files).map_err(|error| if files.is_empty() { format!("{}: {error}", places()) } else { error })
 }
 
 #[cfg(test)]

@@ -1,0 +1,751 @@
+// Imported from content cards.
+// What floor 6 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "Quarry Lizard Loin" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 63
+        sell-price 15
+    }
+
+    ingredient "Quarry Lizard Loin" {
+        group "red-meat"
+        from how="drop" id="Quarry Lizard"
+        raw-risk "food-poisoned"
+        describe "Two pale loin strips lie along the back and cook more evenly after their thick ends are split."
+    }
+
+    item "Cliff Vulture Thigh" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 52
+        sell-price 13
+    }
+
+    ingredient "Cliff Vulture Thigh" {
+        group "fowl"
+        from how="drop" id="Cliff Vulture"
+        raw-risk "food-poisoned"
+        describe "Long sinews must be pulled from this dark thigh before it is suitable for the workers' pot."
+    }
+
+    item "Scree Centipede Meat" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 84
+        sell-price 21
+    }
+
+    ingredient "Scree Centipede Meat" {
+        group "fish"
+        from how="drop" id="Scree Centipede"
+        raw-risk "food-poisoned"
+        describe "The firm little pieces are extracted from the clean body casing and washed free of the grit between its segments."
+    }
+
+    item "Canyon Chickpeas" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 31
+        sell-price 7
+    }
+
+    ingredient "Canyon Chickpeas" {
+        group "grain"
+        from how="forage" id="Red Canyon"
+        describe "Grey-green bushes hold their chickpeas in small hairy pods along the canyon's sheltered ledges."
+    }
+
+    item "Wild Cumin Seed" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 52
+        sell-price 13
+    }
+
+    ingredient "Wild Cumin Seed" {
+        group "spice"
+        from how="forage" id="Sun Quarry"
+        describe "Dry seed heads stand in the quarry's abandoned edge plots, where nobody has trampled them into dust."
+    }
+
+    item "Mountain Spinach" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 31
+        sell-price 7
+    }
+
+    ingredient "Mountain Spinach" {
+        group "greens"
+        from how="forage" id="Split Ravine"
+        describe "Thick leaves grow in cool cracks below the sun line and stay firm after a short boil."
+    }
+
+    item "Cliff Apricot" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 52
+        sell-price 13
+    }
+
+    ingredient "Cliff Apricot" {
+        group "fruit"
+        from how="forage" id="Cliff Road"
+        describe "Small orange apricots cling to trees rooted in the road's old retaining wall."
+    }
+
+    item "Canyon Thyme" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 31
+        sell-price 7
+    }
+
+    ingredient "Canyon Thyme" {
+        group "greens"
+        from how="forage" id="Red Canyon"
+        describe "Low woody stems hold leaves so small that cooks strip them straight into a folded cloth."
+    }
+
+    item "Rock Melon" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 42
+        sell-price 10
+    }
+
+    ingredient "Rock Melon" {
+        group "fruit"
+        from how="forage" id="Sun Quarry"
+        describe "A small hard-rinded melon ripens on vines protected from quarry carts by a fallen stone block."
+    }
+
+    item "Chickpea Bait Paste" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 31
+        sell-price 7
+    }
+
+    ingredient "Chickpea Bait Paste" {
+        group "bait"
+        from how="shop" id="stachion-general"
+        describe "Ground chickpea makes a dense paste that stays on the hook through a long drop into cold water."
+    }
+
+    item "Lizard Fat Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 21
+        sell-price 5
+    }
+
+    ingredient "Lizard Fat Bait" {
+        group "bait"
+        from how="drop" id="Quarry Lizard"
+        raw-risk "food-poisoned"
+        describe "Clean fat trimmed from the loin is cut into hook-sized cubes or rendered for the kitchen."
+    }
+
+    item "Gosukai Apricot Preserve" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 84
+        sell-price 21
+    }
+
+    ingredient "Gosukai Apricot Preserve" {
+        group "fruit"
+        from how="quest" id="fruit-above-the-road"
+        describe "The cook reduces wall-grown apricots without much sugar, keeping a bright sour preserve for private exchanges."
+    }
+
+    item "Cumin Lizard Loin" {
+        rarity "common"
+        kind "food"
+        buy-price 357
+        sell-price 89
+    }
+
+    dish "Cumin Lizard Loin" {
+        savour "red-meat"
+        price 357
+        describe "The split loins are rubbed with crushed cumin and served over spinach that catches the clear roasting juices."
+    }
+
+    recipe "cumin-lizard-loin" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cumin Lizard Loin" qty=1
+        difficulty 305
+        minutes 45
+        ingredient "Quarry Lizard Loin" 2
+        ingredient "Wild Cumin Seed" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Mountain Spinach" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Vulture and Chickpea Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 336
+        sell-price 84
+    }
+
+    dish "Vulture and Chickpea Pot" {
+        savour "red-meat"
+        price 336
+        describe "Trimmed thigh meat cooks down among chickpeas until the long dark fibres separate with a spoon."
+    }
+
+    recipe "vulture-and-chickpea-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Vulture and Chickpea Pot" qty=1
+        difficulty 308
+        minutes 90
+        ingredient "Cliff Vulture Thigh" 2
+        ingredient "Canyon Chickpeas" 3
+        ingredient "Canyon Thyme" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Scree Meat Skillet" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 965
+        sell-price 241
+    }
+
+    dish "Scree Meat Skillet" {
+        savour "fish"
+        price 965
+        describe "The small cleaned pieces brown in one layer, with lemon added only after the pan is removed from the heat."
+    }
+
+    recipe "scree-meat-skillet" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Scree Meat Skillet" qty=1
+        difficulty 491
+        minutes 35
+        ingredient "Scree Centipede Meat" 2
+        ingredient "Wild Cumin Seed" 1
+        ingredient "Butter" 1
+        ingredient-of "fruit" 1
+        servings 3
+        in-book "Supper in the Shade"
+    }
+
+    item "Quarry Fish with Spinach" {
+        rarity "common"
+        kind "food"
+        buy-price 346
+        sell-price 86
+    }
+
+    dish "Quarry Fish with Spinach" {
+        savour "fish"
+        price 346
+        describe "Ochre carp and splitfin bream are portioned over thick spinach leaves instead of a bed of imported grain."
+    }
+
+    recipe "quarry-fish-with-spinach" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Quarry Fish with Spinach" qty=1
+        difficulty 314
+        minutes 55
+        ingredient "Ochre Carp" 1
+        ingredient "Splitfin Bream" 1
+        ingredient "Mountain Spinach" 2
+        ingredient "Cooking Oil" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Ravine Fish Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 325
+        sell-price 81
+    }
+
+    dish "Ravine Fish Cakes" {
+        savour "fish"
+        price 325
+        describe "Mashed chickpea binds the dace and chub cakes without hiding their coarser pieces."
+    }
+
+    recipe "ravine-fish-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ravine Fish Cakes" qty=1
+        difficulty 282
+        minutes 45
+        ingredient "Shadow Dace" 1
+        ingredient "Pebble Chub" 1
+        ingredient "Canyon Chickpeas" 1
+        ingredient "Eggs" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Three Cold Waters Stew" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 1311
+        sell-price 327
+    }
+
+    dish "Three Cold Waters Stew" {
+        savour "fish"
+        price 1311
+        describe "The trout keeps its skin above the thyme broth while barbel and cleft char cook beneath it."
+    }
+
+    recipe "three-cold-waters-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Three Cold Waters Stew" qty=1
+        difficulty 465
+        minutes 80
+        ingredient "Cold Step Trout" 1
+        ingredient "Ravine Barbel" 1
+        ingredient "Cleft Char" 1
+        ingredient "Canyon Thyme" 1
+        ingredient-of "greens" 2
+        servings 6
+        in-book "Supper in the Shade"
+    }
+
+    item "Slatejaw and Long Eel Roast" {
+        rarity "rare"
+        kind "food"
+        buy-price 2045
+        sell-price 511
+    }
+
+    dish "Slatejaw and Long Eel Roast" {
+        savour "fish"
+        price 2045
+        describe "Split apricots soften between thick catfish pieces and narrow eel coils in a heavy covered roasting dish."
+    }
+
+    recipe "slatejaw-and-long-eel-roast" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Slatejaw and Long Eel Roast" qty=1
+        difficulty 668
+        minutes 90
+        ingredient "Slatejaw Catfish" 1
+        ingredient "Long Quarry Eel" 1
+        ingredient "Cliff Apricot" 2
+        ingredient "Salt" 1
+        servings 6
+        in-book "Supper in the Shade"
+    }
+
+    item "The Quarry Rest Feast" {
+        rarity "epic"
+        kind "food"
+        buy-price 2098
+        sell-price 524
+    }
+
+    dish "The Quarry Rest Feast" {
+        savour "fish"
+        price 2098
+        describe "Quarry Sleeper is lifted from its wide cooking slab in twelve portions while Pale Mouth is carved into a separate shallow pot."
+    }
+
+    recipe "the-quarry-rest-feast" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Quarry Rest Feast" qty=1
+        difficulty 831
+        minutes 90
+        ingredient "Quarry Sleeper" 1
+        ingredient "Pale Mouth" 1
+        ingredient "Canyon Chickpeas" 5
+        ingredient "Mountain Spinach" 3
+        ingredient "Butter" 2
+        servings 12
+        in-book "Supper in the Shade"
+    }
+
+    item "Shadow Greens Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 73
+        sell-price 18
+    }
+
+    dish "Shadow Greens Broth" {
+        savour "greens"
+        price 73
+        describe "A clear stock of strained little fish takes spinach and thyme from the canyon's cool side."
+    }
+
+    recipe "shadow-greens-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Shadow Greens Broth" qty=1
+        difficulty 294
+        minutes 40
+        ingredient "Mountain Spinach" 3
+        ingredient "Canyon Thyme" 1
+        ingredient "Quarry Pool Minnow" 2
+        ingredient "Seep Loach" 3
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Apricot Stone Pan Cake" {
+        rarity "common"
+        kind "food"
+        buy-price 377
+        sell-price 94
+    }
+
+    dish "Apricot Stone Pan Cake" {
+        savour "sweet"
+        price 377
+        describe "Halved apricots bake cut-side down, marking the turned-out cake with orange hollows."
+    }
+
+    recipe "apricot-stone-pan-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Apricot Stone Pan Cake" qty=1
+        difficulty 297
+        minutes 60
+        ingredient "Cliff Apricot" 3
+        ingredient "Flour" 2
+        ingredient "Eggs" 2
+        ingredient "Sugar" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Quarry Cutlet Rice" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 1049
+        sell-price 262
+    }
+
+    dish "Quarry Cutlet Rice" {
+        savour "grain"
+        price 1049
+        home-food "katsu rice"
+        describe "Lizard cutlets stand in for pork, with a sour apricot spoonful replacing the brown sauce the cook remembers."
+    }
+
+    recipe "quarry-cutlet-rice" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Quarry Cutlet Rice" qty=1
+        difficulty 480
+        minutes 65
+        ingredient "Quarry Lizard Loin" 2
+        ingredient "Flour" 1
+        ingredient "Eggs" 1
+        ingredient "Rice" 3
+        ingredient "Gosukai Apricot Preserve" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Chickpea Fat Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 84
+        sell-price 21
+    }
+
+    dish "Chickpea Fat Cakes" {
+        savour "grain"
+        price 84
+        describe "Clean lizard fat is rendered before the chickpea paste enters, giving the cakes crisp cumin-speckled edges."
+    }
+
+    recipe "chickpea-fat-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Chickpea Fat Cakes" qty=1
+        difficulty 303
+        minutes 35
+        ingredient "Chickpea Bait Paste" 2
+        ingredient "Lizard Fat Bait" 2
+        ingredient "Wild Cumin Seed" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "Supper in the Shade"
+    }
+
+    item "Stachion Split Pea Supper" {
+        rarity "common"
+        kind "food"
+        buy-price 398
+        sell-price 99
+    }
+
+    dish "Stachion Split Pea Supper" {
+        savour "grain"
+        price 398
+        describe "The quarry tavern splits its chickpeas after soaking, making a thick supper that can be eaten with one working hand."
+    }
+
+    recipe "stachion-split-pea-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stachion Split Pea Supper" qty=1
+        difficulty 306
+        minutes 80
+        ingredient "Canyon Chickpeas" 4
+        ingredient "Quarry Lizard Loin" 1
+        ingredient "Mountain Spinach" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Gosukai Melon Curd" {
+        rarity "common"
+        kind "food"
+        buy-price 357
+        sell-price 89
+    }
+
+    dish "Gosukai Melon Curd" {
+        savour "dairy"
+        price 357
+        describe "Cool melon cubes sit around a warm curd mound streaked with the household's sour apricot preserve."
+    }
+
+    recipe "gosukai-melon-curd" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Gosukai Melon Curd" qty=1
+        difficulty 309
+        minutes 35
+        ingredient "Rock Melon" 2
+        ingredient "Milk" 3
+        ingredient "Vinegar" 1
+        ingredient "Gosukai Apricot Preserve" 1
+        servings 4
+        in-book "Supper in the Shade"
+    }
+
+    item "Stachion Cumin Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 157
+        sell-price 39
+    }
+
+    drink "Stachion Cumin Ale" {
+        kind "ale"
+        strength 250
+        describe "A scant measure of cumin gives the quarry tavern's ale a dry smell without turning it into liquid supper."
+    }
+
+    recipe "stachion-cumin-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Stachion Cumin Ale" qty=1
+        difficulty 280
+        minutes 60
+        ingredient "Barley" 3
+        ingredient "Wild Cumin Seed" 1
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "The Cool Side of the Wall"
+    }
+
+    item "Gosukai Melon Cup" {
+        rarity "common"
+        kind "drink"
+        buy-price 73
+        sell-price 18
+    }
+
+    drink "Gosukai Melon Cup" {
+        kind "soft"
+        strength 0
+        describe "Melon flesh is pressed through cloth and carried from the shaded cellar only when a cup is ordered."
+    }
+
+    recipe "gosukai-melon-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Gosukai Melon Cup" qty=1
+        difficulty 283
+        minutes 10
+        ingredient "Rock Melon" 2
+        ingredient-of "fruit" 1
+        in-book "The Cool Side of the Wall"
+    }
+
+    item "Canyon Apricot Wine" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 524
+        sell-price 131
+    }
+
+    drink "Canyon Apricot Wine" {
+        kind "wine"
+        strength 400
+        describe "The apricot stones are removed before the wine jar is sealed, leaving a clean fruit scent rather than woody bitterness."
+    }
+
+    recipe "canyon-apricot-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Canyon Apricot Wine" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Cliff Apricot" 4
+        ingredient "Sugar" 1
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "The Cool Side of the Wall"
+    }
+
+    item "Quarry Black Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 157
+        sell-price 39
+    }
+
+    drink "Quarry Black Tea" {
+        kind "stimulant"
+        strength 0
+        describe "A slice of dried apricot rests on the saucer beside strong black tea for hands coming in from the stone dust."
+    }
+
+    recipe "quarry-black-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Quarry Black Tea" qty=1
+        difficulty 289
+        minutes 10
+        ingredient "Tea Leaf" 1
+        ingredient "Cliff Apricot" 1
+        in-book "The Cool Side of the Wall"
+    }
+
+    item "Canyon Thyme Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 1139
+        buy-price 524
+        sell-price 131
+    }
+
+    drink "Canyon Thyme Draught" {
+        kind "draught"
+        strength 0
+        heals 1139
+        describe "A tied cloth keeps the tiny thyme leaves out of a draught that would otherwise be difficult to strain."
+    }
+
+    recipe "canyon-thyme-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Canyon Thyme Draught" qty=1
+        difficulty 292
+        minutes 10
+        ingredient "Canyon Thyme" 2
+        ingredient-of "greens" 1
+        in-book "The Cool Side of the Wall"
+    }
+
+    item "Strong Canyon Thyme Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 2278
+        buy-price 1049
+        sell-price 262
+    }
+
+    drink "Strong Canyon Thyme Draught" {
+        kind "draught"
+        strength 0
+        heals 2278
+        describe "The reduced mixture is thick enough to leave separate drops on the lip of its pouring spoon."
+    }
+
+    recipe "strong-canyon-thyme-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Canyon Thyme Draught" qty=1
+        difficulty 475
+        minutes 10
+        ingredient "Canyon Thyme" 4
+        ingredient-of "greens" 3
+        ingredient-of "sweet" 1
+        in-book "The Cool Side of the Wall"
+    }
+
+    item "Cold Chickpea Water" {
+        rarity "common"
+        kind "drink"
+        buy-price 42
+        sell-price 10
+    }
+
+    drink "Cold Chickpea Water" {
+        kind "soft"
+        strength 0
+        describe "A lightly salted cooking water is cooled in the seep and offered to workers who do not want ale."
+    }
+
+    recipe "cold-chickpea-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cold Chickpea Water" qty=1
+        difficulty 298
+        minutes 10
+        ingredient "Canyon Chickpeas" 1
+        ingredient-of "fruit" 1
+        in-book "The Cool Side of the Wall"
+    }
+}
+
+battle {
+    item "canyon-thyme-draught" ability="drink-draught" mirrors-item="Canyon Thyme Draught"
+    item "strong-canyon-thyme-draught" ability="drink-draught" mirrors-item="Strong Canyon Thyme Draught"
+}

@@ -1,0 +1,751 @@
+// Imported from content cards.
+// What floor 8 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "Branch Ape Shoulder" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 188
+        sell-price 47
+    }
+
+    ingredient "Branch Ape Shoulder" {
+        group "red-meat"
+        from how="drop" id="Branch Ape"
+        raw-risk "food-poisoned"
+        describe "The heavy shoulder separates along thick white seams, yielding pieces for a long nut-thickened stew."
+    }
+
+    item "Hornbill Breast" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 161
+        sell-price 40
+    }
+
+    ingredient "Hornbill Breast" {
+        group "fowl"
+        from how="drop" id="Canopy Hornbill"
+        raw-risk "food-poisoned"
+        describe "A broad pale breast has a thin darker strip along its outer edge where the wing muscles begin."
+    }
+
+    item "Root Turtle Cut" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 242
+        sell-price 60
+    }
+
+    ingredient "Root Turtle Cut" {
+        group "red-meat"
+        from how="drop" id="Root Turtle"
+        raw-risk "food-poisoned"
+        describe "Firm meat from beneath the shell comes in uneven pieces that cooks sort by how quickly they soften."
+    }
+
+    item "Canopy Walnut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 107
+        sell-price 26
+    }
+
+    ingredient "Canopy Walnut" {
+        group "grain"
+        from how="forage" id="Canopy Road"
+        describe "Large ridged shells lodge in the bridge lashings after rain, with oily kernels inside."
+    }
+
+    item "Green Breadfruit" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 107
+        sell-price 26
+    }
+
+    ingredient "Green Breadfruit" {
+        group "grain"
+        from how="forage" id="Bridge Grove"
+        describe "The heavy green fruit hangs close to the trunk, and its pale interior becomes floury rather than sweet when cooked."
+    }
+
+    item "Rose Apple" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 107
+        sell-price 26
+    }
+
+    ingredient "Rose Apple" {
+        group "fruit"
+        from how="forage" id="Resin Glade"
+        describe "A hollow-centred pink fruit has crisp flesh and a faint flower smell that survives only brief cooking."
+    }
+
+    item "Trunk Oyster Mushroom" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 161
+        sell-price 40
+    }
+
+    ingredient "Trunk Oyster Mushroom" {
+        group "mushroom"
+        from how="forage" id="Canopy Road"
+        raw-risk "food-poisoned"
+        describe "Overlapping grey shelves grow on a dead branch stub, their tender edges easiest to gather from the bridge."
+    }
+
+    item "Flood Fern Tips" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 81
+        sell-price 20
+    }
+
+    ingredient "Flood Fern Tips" {
+        group "greens"
+        from how="forage" id="Flooded Roots"
+        describe "The new tips rise above the floodwater on tall stalks and must be boiled before eating."
+    }
+
+    item "Tree Lemongrass" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 81
+        sell-price 20
+    }
+
+    ingredient "Tree Lemongrass" {
+        group "greens"
+        from how="forage" id="Resin Glade"
+        describe "A coarse grass fills pockets of soil between big roots, its lower stalk smelling of lemon when crushed."
+    }
+
+    item "Resin Beetle Larva" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 81
+        sell-price 20
+    }
+
+    ingredient "Resin Beetle Larva" {
+        group "bait"
+        from how="drop" id="Resin Beetle"
+        raw-risk "food-poisoned"
+        describe "A fat yellow larva comes from the beetle's dry nesting pocket, not from the bitter resin coating outside it."
+    }
+
+    item "Rose Fruit Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 81
+        sell-price 20
+    }
+
+    ingredient "Rose Fruit Bait" {
+        group "bait"
+        from how="shop" id="frieven-general"
+        describe "Rose-apple pulp is pressed into a firm grain paste that can be cooked into a snack before it is taken to the water."
+    }
+
+    item "Sluve Smoked Nut Meal" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 215
+        sell-price 53
+    }
+
+    ingredient "Sluve Smoked Nut Meal" {
+        group "grain"
+        from how="quest" id="meal-above-the-smoke"
+        describe "The bridge household smokes walnut kernels before grinding them, keeping its dark meal for exchanges with helpers."
+    }
+
+    item "Ape Shoulder and Walnuts" {
+        rarity "common"
+        kind "food"
+        buy-price 966
+        sell-price 241
+    }
+
+    dish "Ape Shoulder and Walnuts" {
+        savour "red-meat"
+        price 966
+        describe "Crushed walnuts thicken the shoulder pot until a spoon leaves a brief clear path through the sauce."
+    }
+
+    recipe "ape-shoulder-and-walnuts" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ape Shoulder and Walnuts" qty=1
+        difficulty 385
+        minutes 90
+        ingredient "Branch Ape Shoulder" 2
+        ingredient "Canopy Walnut" 3
+        ingredient-of "greens" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Hornbill on Breadfruit" {
+        rarity "common"
+        kind "food"
+        buy-price 913
+        sell-price 228
+    }
+
+    dish "Hornbill on Breadfruit" {
+        savour "red-meat"
+        price 913
+        describe "Slices of breadfruit catch the roasting breast's juices while crushed lemongrass scents the covered pan."
+    }
+
+    recipe "hornbill-on-breadfruit" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hornbill on Breadfruit" qty=1
+        difficulty 388
+        minutes 70
+        ingredient "Hornbill Breast" 2
+        ingredient "Green Breadfruit" 2
+        ingredient "Tree Lemongrass" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Root Turtle Fern Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 2684
+        sell-price 671
+    }
+
+    dish "Root Turtle Fern Pot" {
+        savour "red-meat"
+        price 2684
+        describe "The firmest turtle pieces simmer first, joined near the end by softer cuts and separately boiled fern tips."
+    }
+
+    recipe "root-turtle-fern-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Root Turtle Fern Pot" qty=1
+        difficulty 571
+        minutes 90
+        ingredient "Root Turtle Cut" 2
+        ingredient "Flood Fern Tips" 2
+        ingredient "Tree Lemongrass" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Flood Fish Nut Crust" {
+        rarity "common"
+        kind "food"
+        buy-price 940
+        sell-price 235
+    }
+
+    dish "Flood Fish Nut Crust" {
+        savour "fish"
+        price 940
+        describe "Crushed walnuts form an uneven crust over carp and bream, leaving the skins bare beneath."
+    }
+
+    recipe "flood-fish-nut-crust" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Flood Fish Nut Crust" qty=1
+        difficulty 394
+        minutes 50
+        ingredient "Flood Carp" 1
+        ingredient "Red Tail Bream" 1
+        ingredient "Canopy Walnut" 2
+        ingredient "Eggs" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Log Pool Fish Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 886
+        sell-price 221
+    }
+
+    dish "Log Pool Fish Broth" {
+        savour "fish"
+        price 886
+        describe "Branch perch and root gourami cook in mushroom broth strained clear of the tough lemongrass stalk."
+    }
+
+    recipe "log-pool-fish-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Log Pool Fish Broth" qty=1
+        difficulty 362
+        minutes 55
+        ingredient "Branch Perch" 1
+        ingredient "Root Gourami" 1
+        ingredient "Trunk Oyster Mushroom" 2
+        ingredient "Tree Lemongrass" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Three Roots Supper Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 3624
+        sell-price 906
+    }
+
+    dish "Three Roots Supper Pot" {
+        savour "fish"
+        price 3624
+        describe "Pacu, snakehead and catfish share a breadfruit-thickened pot without being chopped into indistinguishable pieces."
+    }
+
+    recipe "three-roots-supper-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Three Roots Supper Pot" qty=1
+        difficulty 545
+        minutes 80
+        ingredient "Nutwater Pacu" 1
+        ingredient "Flooded Grove Snakehead" 1
+        ingredient "Trunk Catfish" 1
+        ingredient "Green Breadfruit" 2
+        ingredient "Flood Fern Tips" 1
+        servings 6
+        in-book "Nuts over Water"
+    }
+
+    item "Eel and Bronze Back Bake" {
+        rarity "rare"
+        kind "food"
+        buy-price 5369
+        sell-price 1342
+    }
+
+    dish "Eel and Bronze Back Bake" {
+        savour "fish"
+        price 5369
+        describe "Rose-apple slices lie between eel coils and broad bream portions, giving up their juice before losing their shape."
+    }
+
+    recipe "eel-and-bronze-back-bake" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Eel and Bronze Back Bake" qty=1
+        difficulty 748
+        minutes 90
+        ingredient "Long Root Eel" 1
+        ingredient "Bronze Back Bream" 1
+        ingredient "Rose Apple" 2
+        ingredient "Butter" 2
+        servings 6
+        in-book "Nuts over Water"
+    }
+
+    item "The Bridge Hanging Feast" {
+        rarity "epic"
+        kind "food"
+        buy-price 5369
+        sell-price 1342
+    }
+
+    dish "The Bridge Hanging Feast" {
+        savour "fish"
+        price 5369
+        describe "Bowlback fills the broad serving dish and the Fallen Bough is carved along a narrow board, both carried carefully across the bridge to twelve places."
+    }
+
+    recipe "the-bridge-hanging-feast" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Bridge Hanging Feast" qty=1
+        difficulty 911
+        minutes 90
+        ingredient "Bowlback" 1
+        ingredient "The Fallen Bough" 1
+        ingredient "Green Breadfruit" 4
+        ingredient "Canopy Walnut" 3
+        ingredient "Rice" 4
+        servings 12
+        in-book "Nuts over Water"
+    }
+
+    item "Fern and Oyster Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 188
+        sell-price 47
+    }
+
+    dish "Fern and Oyster Broth" {
+        savour "greens"
+        price 188
+        describe "The small fish are strained away before the boiled fern tips and tender mushroom edges enter the broth."
+    }
+
+    recipe "fern-and-oyster-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Fern and Oyster Broth" qty=1
+        difficulty 374
+        minutes 45
+        ingredient "Flood Fern Tips" 3
+        ingredient "Trunk Oyster Mushroom" 2
+        ingredient "Root Glassfish" 2
+        ingredient "Log Pool Rasbora" 2
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Rose Apple Nut Crumble" {
+        rarity "common"
+        kind "food"
+        buy-price 1020
+        sell-price 255
+    }
+
+    dish "Rose Apple Nut Crumble" {
+        savour "sweet"
+        price 1020
+        describe "The nut topping browns before the rose apples soften completely, keeping a little crispness under the crust."
+    }
+
+    recipe "rose-apple-nut-crumble" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rose Apple Nut Crumble" qty=1
+        difficulty 377
+        minutes 55
+        ingredient "Rose Apple" 3
+        ingredient "Canopy Walnut" 2
+        ingredient "Sugar" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Smoked Walnut Rice" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 2899
+        sell-price 724
+    }
+
+    dish "Smoked Walnut Rice" {
+        savour "grain"
+        price 2899
+        home-food "kuri gohan"
+        describe "Smoked walnut meal scents a pot of rice that its cook still calls chestnut rice, despite the missing chestnuts."
+    }
+
+    recipe "smoked-walnut-rice" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Smoked Walnut Rice" qty=1
+        difficulty 560
+        minutes 60
+        ingredient "Sluve Smoked Nut Meal" 2
+        ingredient "Canopy Walnut" 1
+        ingredient "Rice" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Larva and Fruit Pan Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 215
+        sell-price 53
+    }
+
+    dish "Larva and Fruit Pan Cakes" {
+        savour "grain"
+        price 215
+        describe "Toasted larvae are folded into clean fruit paste, then pressed into thin cakes with a crisp outer ring."
+    }
+
+    recipe "larva-and-fruit-pan-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Larva and Fruit Pan Cakes" qty=1
+        difficulty 383
+        minutes 35
+        ingredient "Resin Beetle Larva" 2
+        ingredient "Rose Fruit Bait" 2
+        ingredient "Flour" 1
+        ingredient "Cooking Oil" 1
+        servings 3
+        in-book "Nuts over Water"
+    }
+
+    item "Frieven Breadfruit Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 1074
+        sell-price 268
+    }
+
+    dish "Frieven Breadfruit Pot" {
+        savour "grain"
+        price 1074
+        describe "A little ape shoulder and one sliced oyster cluster season enough breadfruit to fill the tavern's large serving pot."
+    }
+
+    recipe "frieven-breadfruit-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Frieven Breadfruit Pot" qty=1
+        difficulty 386
+        minutes 75
+        ingredient "Green Breadfruit" 3
+        ingredient "Branch Ape Shoulder" 1
+        ingredient "Trunk Oyster Mushroom" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Sluve Walnut Milk Bowl" {
+        rarity "common"
+        kind "food"
+        buy-price 966
+        sell-price 241
+    }
+
+    dish "Sluve Walnut Milk Bowl" {
+        savour "dairy"
+        price 966
+        describe "Warm milk is whisked into smoked nut meal and served with cool rose-apple pieces at the edge of the bowl."
+    }
+
+    recipe "sluve-walnut-milk-bowl" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sluve Walnut Milk Bowl" qty=1
+        difficulty 389
+        minutes 40
+        ingredient "Sluve Smoked Nut Meal" 1
+        ingredient "Milk" 3
+        ingredient-of "sweet" 1
+        ingredient "Rose Apple" 1
+        servings 4
+        in-book "Nuts over Water"
+    }
+
+    item "Frieven Breadfruit Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 429
+        sell-price 107
+    }
+
+    drink "Frieven Breadfruit Ale" {
+        kind "ale"
+        strength 250
+        describe "Cooked breadfruit joins the grain mash, giving the tavern ale a soft body beneath its dry surface foam."
+    }
+
+    recipe "frieven-breadfruit-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Frieven Breadfruit Ale" qty=1
+        difficulty 360
+        minutes 60
+        ingredient "Green Breadfruit" 3
+        ingredient "Barley" 1
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Casks above the Roots"
+    }
+
+    item "Sluve Smoked Nut Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 215
+        sell-price 53
+    }
+
+    drink "Sluve Smoked Nut Milk" {
+        kind "soft"
+        strength 0
+        describe "The smoked meal is strained out only after it has given the milk a dark, warm scent."
+    }
+
+    recipe "sluve-smoked-nut-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Sluve Smoked Nut Milk" qty=1
+        difficulty 363
+        minutes 10
+        ingredient "Sluve Smoked Nut Meal" 1
+        ingredient "Milk" 2
+        ingredient-of "sweet" 1
+        in-book "Casks above the Roots"
+    }
+
+    item "Rose Apple Wine" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 1476
+        sell-price 369
+    }
+
+    drink "Rose Apple Wine" {
+        kind "wine"
+        strength 400
+        describe "The light fruit wine is kept away from resin stores so its faint rose smell is not overwhelmed."
+    }
+
+    recipe "rose-apple-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Rose Apple Wine" qty=1
+        difficulty 546
+        minutes 60
+        ingredient "Rose Apple" 5
+        ingredient "Sugar" 1
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Casks above the Roots"
+    }
+
+    item "Bridge Lemongrass Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 403
+        sell-price 100
+    }
+
+    drink "Bridge Lemongrass Tea" {
+        kind "stimulant"
+        strength 0
+        describe "A split lemongrass stalk rests across the cup while tea drains from a small cloth bag."
+    }
+
+    recipe "bridge-lemongrass-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Bridge Lemongrass Tea" qty=1
+        difficulty 369
+        minutes 10
+        ingredient "Tea Leaf" 1
+        ingredient "Tree Lemongrass" 1
+        in-book "Casks above the Roots"
+    }
+
+    item "Canopy Leaf Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 2563
+        buy-price 1342
+        sell-price 335
+    }
+
+    drink "Canopy Leaf Draught" {
+        kind "draught"
+        strength 0
+        heals 2563
+        describe "Boiled fern liquid is discarded before the cleaned tips join the draught herbs and lemongrass."
+    }
+
+    recipe "canopy-leaf-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Canopy Leaf Draught" qty=1
+        difficulty 372
+        minutes 10
+        ingredient "Flood Fern Tips" 2
+        ingredient-of "greens" 1
+        ingredient "Tree Lemongrass" 1
+        in-book "Casks above the Roots"
+    }
+
+    item "Strong Canopy Leaf Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 5126
+        buy-price 2684
+        sell-price 671
+    }
+
+    drink "Strong Canopy Leaf Draught" {
+        kind "draught"
+        strength 0
+        heals 5126
+        describe "The stronger infusion is reduced in a covered pot to keep the canopy's constant drip out of it."
+    }
+
+    recipe "strong-canopy-leaf-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Canopy Leaf Draught" qty=1
+        difficulty 555
+        minutes 10
+        ingredient "Flood Fern Tips" 4
+        ingredient-of "greens" 3
+        ingredient "Tree Lemongrass" 2
+        in-book "Casks above the Roots"
+    }
+
+    item "Rose Apple Rain Cup" {
+        rarity "common"
+        kind "drink"
+        buy-price 134
+        sell-price 33
+    }
+
+    drink "Rose Apple Rain Cup" {
+        kind "soft"
+        strength 0
+        describe "Pressed rose apple is diluted with freshly boiled, cooled water rather than water dipped from the flooded roots."
+    }
+
+    recipe "rose-apple-rain-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Rose Apple Rain Cup" qty=1
+        difficulty 378
+        minutes 10
+        ingredient "Rose Apple" 2
+        ingredient-of "fruit" 1
+        in-book "Casks above the Roots"
+    }
+}
+
+battle {
+    item "canopy-leaf-draught" ability="drink-draught" mirrors-item="Canopy Leaf Draught"
+    item "strong-canopy-leaf-draught" ability="drink-draught" mirrors-item="Strong Canopy Leaf Draught"
+}

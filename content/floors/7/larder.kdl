@@ -1,0 +1,752 @@
+// Imported from content cards.
+// What floor 7 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "River Crocodile Cut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 117
+        sell-price 29
+    }
+
+    ingredient "River Crocodile Cut" {
+        group "red-meat"
+        from how="drop" id="River Crocodile"
+        raw-risk "food-poisoned"
+        describe "The firm tail-side cut is pale inside and needs a short rest after cooking before it will slice cleanly."
+    }
+
+    item "Tide Crab Flesh" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 101
+        sell-price 25
+    }
+
+    ingredient "Tide Crab Flesh" {
+        group "fish"
+        from how="drop" id="Tide Crab"
+        raw-risk "food-poisoned"
+        describe "Salt-sweet body meat comes packed between thin shell walls and keeps its shape in a hot broth."
+    }
+
+    item "Surf Turtle Meat" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 151
+        sell-price 37
+    }
+
+    ingredient "Surf Turtle Meat" {
+        group "red-meat"
+        from how="drop" id="Surf Turtle"
+        raw-risk "food-poisoned"
+        describe "Several textures come from one carcass, so shore cooks sort the firmer pieces into the pot first."
+    }
+
+    item "River Cucumber" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 50
+        sell-price 12
+    }
+
+    ingredient "River Cucumber" {
+        group "greens"
+        from how="forage" id="River Levee"
+        describe "Short ridged cucumbers grow on vines that climb the dry side of the levee fence."
+    }
+
+    item "Shore Coconut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 67
+        sell-price 16
+    }
+
+    ingredient "Shore Coconut" {
+        group "fruit"
+        from how="forage" id="Palm Shore"
+        describe "The shell has a broad flat end where it lands in sand, enclosing firm white flesh and a small drink of clear water."
+    }
+
+    item "Coast Lime" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 50
+        sell-price 12
+    }
+
+    ingredient "Coast Lime" {
+        group "fruit"
+        from how="forage" id="Salt Marsh"
+        describe "Little limes hang above the marsh's salt line, their thin rind carrying more scent than their size suggests."
+    }
+
+    item "River Papaya" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 84
+        sell-price 21
+    }
+
+    ingredient "River Papaya" {
+        group "fruit"
+        from how="forage" id="River Levee"
+        describe "Orange flesh surrounds a dark seed cavity; the partly green fruit is saved for savoury cooking."
+    }
+
+    item "Salt Glasswort" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 34
+        sell-price 8
+    }
+
+    ingredient "Salt Glasswort" {
+        group "greens"
+        from how="forage" id="Salt Marsh"
+        describe "Jointed green stems hold enough salt that the cook tastes the pot before adding any more."
+    }
+
+    item "Shore Ginger" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 84
+        sell-price 21
+    }
+
+    ingredient "Shore Ginger" {
+        group "spice"
+        from how="forage" id="Red-Dune Estuary"
+        describe "A knotty pale root grows behind the estuary's first dry dune and stains the cutting board with juice."
+    }
+
+    item "Coconut Bait Paste" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 50
+        sell-price 12
+    }
+
+    ingredient "Coconut Bait Paste" {
+        group "bait"
+        from how="shop" id="rixio-general"
+        describe "Ground coconut is pressed into a firm pellet with grain meal; unhooked portions toast well in a shallow pan."
+    }
+
+    item "Crab Roe Bait" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 67
+        sell-price 16
+    }
+
+    ingredient "Crab Roe Bait" {
+        group "bait"
+        from how="drop" id="Razor-Claw Crab"
+        raw-risk "food-poisoned"
+        describe "Clean orange roe is kept apart from the bait shell scraps and can enrich a cooked sauce as readily as a hook."
+    }
+
+    item "Volupta Brown Sugar" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 134
+        sell-price 33
+    }
+
+    ingredient "Volupta Brown Sugar" {
+        group "sweet"
+        from how="quest" id="sugar-behind-the-counter"
+        describe "A coarse dark sugar is reserved by Volupta's confectioner, who trades small sacks rather than putting it on the gaming-room counter."
+    }
+
+    item "Ginger Crocodile Strips" {
+        rarity "common"
+        kind "food"
+        buy-price 587
+        sell-price 146
+    }
+
+    dish "Ginger Crocodile Strips" {
+        savour "red-meat"
+        price 587
+        describe "Rested crocodile is sliced over cucumber, with hot ginger oil poured across the cool green pieces."
+    }
+
+    recipe "ginger-crocodile-strips" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ginger Crocodile Strips" qty=1
+        difficulty 345
+        minutes 45
+        ingredient "River Crocodile Cut" 2
+        ingredient "Shore Ginger" 1
+        ingredient "River Cucumber" 1
+        ingredient "Cooking Oil" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Tide Crab Coconut Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 604
+        sell-price 151
+    }
+
+    dish "Tide Crab Coconut Pot" {
+        savour "fish"
+        price 604
+        describe "Grated coconut is pressed into the crab broth, while glasswort supplies most of the salt."
+    }
+
+    recipe "tide-crab-coconut-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tide Crab Coconut Pot" qty=1
+        difficulty 348
+        minutes 55
+        ingredient "Tide Crab Flesh" 2
+        ingredient "Shore Coconut" 2
+        ingredient "Salt Glasswort" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Turtle and Green Papaya" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 1611
+        sell-price 402
+    }
+
+    dish "Turtle and Green Papaya" {
+        savour "red-meat"
+        price 1611
+        describe "The firm turtle pieces begin cooking first; pale green papaya enters later and holds its shape beside them."
+    }
+
+    recipe "turtle-and-green-papaya" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Turtle and Green Papaya" qty=1
+        difficulty 531
+        minutes 90
+        ingredient "Surf Turtle Meat" 2
+        ingredient "River Papaya" 2
+        ingredient "Shore Ginger" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "River Mouth Fish with Lime" {
+        rarity "common"
+        kind "food"
+        buy-price 537
+        sell-price 134
+    }
+
+    dish "River Mouth Fish with Lime" {
+        savour "fish"
+        price 537
+        describe "Mullet and bream are split flat above the coals, with lime squeezed onto their opened sides rather than the skin."
+    }
+
+    recipe "river-mouth-fish-with-lime" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "River Mouth Fish with Lime" qty=1
+        difficulty 354
+        minutes 35
+        ingredient "Coast Mullet" 1
+        ingredient "River Mouth Bream" 1
+        ingredient "Coast Lime" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Shore Fish Rice Pan" {
+        rarity "common"
+        kind "food"
+        buy-price 570
+        sell-price 142
+    }
+
+    dish "Shore Fish Rice Pan" {
+        savour "fish"
+        price 570
+        describe "Grunt and whiting cook above a thin rice layer whose edges crisp against the wide pan."
+    }
+
+    recipe "shore-fish-rice-pan" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Shore Fish Rice Pan" qty=1
+        difficulty 322
+        minutes 60
+        ingredient "Striped Shore Grunt" 1
+        ingredient "Pale Whiting" 1
+        ingredient "Rice" 3
+        ingredient "Salt Glasswort" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Three-Water Coconut Soup" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 2181
+        sell-price 545
+    }
+
+    dish "Three-Water Coconut Soup" {
+        savour "fish"
+        price 2181
+        describe "Snook, mangrove jack and black drum are portioned separately into coconut broth fragrant with fresh ginger."
+    }
+
+    recipe "three-water-coconut-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Three-Water Coconut Soup" qty=1
+        difficulty 505
+        minutes 75
+        ingredient "Silver Snook" 1
+        ingredient "Mangrove Jack" 1
+        ingredient "Black Cove Drum" 1
+        ingredient "Shore Coconut" 2
+        ingredient "Shore Ginger" 1
+        servings 6
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Tarpon and Grouper under Salt" {
+        rarity "rare"
+        kind "food"
+        buy-price 3355
+        sell-price 838
+    }
+
+    dish "Tarpon and Grouper under Salt" {
+        savour "fish"
+        price 3355
+        describe "The cook loosens the salt crust with a wooden spoon before lifting out the firm tarpon and soft grouper."
+    }
+
+    recipe "tarpon-and-grouper-under-salt" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Tarpon and Grouper under Salt" qty=1
+        difficulty 708
+        minutes 90
+        ingredient "Estuary Tarpon" 1
+        ingredient "Deep Cove Grouper" 1
+        ingredient "Salt" 3
+        ingredient "Coast Lime" 2
+        servings 6
+        in-book "Fish at the River Mouth"
+    }
+
+    item "The Harbour Return Feast" {
+        rarity "epic"
+        kind "food"
+        buy-price 3356
+        sell-price 839
+    }
+
+    dish "The Harbour Return Feast" {
+        savour "fish"
+        price 3356
+        describe "Old Harbour is carved into rice bowls while Red Wake is served in a coconut-and-papaya pot for the same twelve diners."
+    }
+
+    recipe "the-harbour-return-feast" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Harbour Return Feast" qty=1
+        difficulty 871
+        minutes 90
+        ingredient "Old Harbour" 1
+        ingredient "Red Wake" 1
+        ingredient "Shore Coconut" 3
+        ingredient "River Papaya" 3
+        ingredient "Rice" 5
+        servings 12
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Glasswort Shore Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 117
+        sell-price 29
+    }
+
+    dish "Glasswort Shore Broth" {
+        savour "greens"
+        price 117
+        describe "Tiny shore fish are strained from a broth that tastes of the marsh before it receives a pinch of salt."
+    }
+
+    recipe "glasswort-shore-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Glasswort Shore Broth" qty=1
+        difficulty 334
+        minutes 40
+        ingredient "Salt Glasswort" 3
+        ingredient "River Cucumber" 1
+        ingredient "Glass Estuary Goby" 3
+        ingredient "Sand Anchovy" 3
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Brown Sugar Papaya" {
+        rarity "common"
+        kind "food"
+        buy-price 621
+        sell-price 155
+    }
+
+    dish "Brown Sugar Papaya" {
+        savour "sweet"
+        price 621
+        describe "Papaya halves catch a thin brown-sugar crust under the hot lid, with lime served on the uncaramelised edge."
+    }
+
+    recipe "brown-sugar-papaya" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Brown Sugar Papaya" qty=1
+        difficulty 337
+        minutes 40
+        ingredient "River Papaya" 3
+        ingredient "Volupta Brown Sugar" 1
+        ingredient "Coast Lime" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Coast Crocodile Rice Bowl" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 1762
+        sell-price 440
+    }
+
+    dish "Coast Crocodile Rice Bowl" {
+        savour "grain"
+        price 1762
+        home-food "teriyaki chicken rice"
+        describe "Fourth-floor player-made soy sauce arrives by trade and glazes ginger crocodile in an attempt at a familiar rice bowl."
+    }
+
+    recipe "coast-crocodile-rice-bowl" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Coast Crocodile Rice Bowl" qty=1
+        difficulty 520
+        minutes 60
+        ingredient "River Crocodile Cut" 2
+        ingredient "Rice" 3
+        ingredient "Canal Soy Sauce" 1
+        ingredient "Shore Ginger" 1
+        ingredient "Volupta Brown Sugar" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Roe and Coconut Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 134
+        sell-price 33
+    }
+
+    dish "Roe and Coconut Cakes" {
+        savour "fish"
+        price 134
+        describe "Unhooked coconut paste and fresh roe make orange-flecked cakes, all cooked through before they leave the pan."
+    }
+
+    recipe "roe-and-coconut-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roe and Coconut Cakes" qty=1
+        difficulty 343
+        minutes 35
+        ingredient "Coconut Bait Paste" 2
+        ingredient "Crab Roe Bait" 1
+        ingredient "Eggs" 1
+        ingredient "Cooking Oil" 1
+        servings 3
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Rixio Crab Supper Rice" {
+        rarity "common"
+        kind "food"
+        buy-price 654
+        sell-price 163
+    }
+
+    dish "Rixio Crab Supper Rice" {
+        savour "grain"
+        price 654
+        describe "Crab is folded into rice at the tavern's back hearth and topped with cool cucumber cut to the width of a spoon."
+    }
+
+    recipe "rixio-crab-supper-rice" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rixio Crab Supper Rice" qty=1
+        difficulty 346
+        minutes 70
+        ingredient "Tide Crab Flesh" 2
+        ingredient "Rice" 3
+        ingredient "River Cucumber" 1
+        ingredient "Salt Glasswort" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Volupta Lime Cream Cake" {
+        rarity "common"
+        kind "food"
+        buy-price 638
+        sell-price 159
+    }
+
+    dish "Volupta Lime Cream Cake" {
+        savour "dairy"
+        price 638
+        describe "The cake has no bright icing, only pale lime cream pressed into the cracks of its brown-sugar top."
+    }
+
+    recipe "volupta-lime-cream-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Volupta Lime Cream Cake" qty=1
+        difficulty 349
+        minutes 65
+        ingredient "Coast Lime" 2
+        ingredient "Volupta Brown Sugar" 2
+        ingredient "Cream" 2
+        ingredient "Flour" 2
+        ingredient "Eggs" 1
+        servings 4
+        in-book "Fish at the River Mouth"
+    }
+
+    item "Rixio Toasted Coconut Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 134
+        sell-price 33
+    }
+
+    drink "Rixio Toasted Coconut Milk" {
+        kind "soft"
+        strength 0
+        describe "The tavern browns a little coconut before pressing it, leaving a toasted edge to an otherwise mild cup."
+    }
+
+    recipe "rixio-toasted-coconut-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Rixio Toasted Coconut Milk" qty=1
+        difficulty 320
+        minutes 10
+        ingredient "Shore Coconut" 2
+        ingredient "Milk" 1
+        in-book "Cool Cups, Warm Casks"
+    }
+
+    item "Volupta Lime Crush" {
+        rarity "common"
+        kind "drink"
+        buy-price 151
+        sell-price 37
+    }
+
+    drink "Volupta Lime Crush" {
+        kind "soft"
+        strength 0
+        describe "Lime rind is rubbed into brown sugar at the counter, then washed into the cup with cold water."
+    }
+
+    recipe "volupta-lime-crush" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Volupta Lime Crush" qty=1
+        difficulty 323
+        minutes 10
+        ingredient "Coast Lime" 2
+        ingredient "Volupta Brown Sugar" 1
+        in-book "Cool Cups, Warm Casks"
+    }
+
+    item "Shore Ginger Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 252
+        sell-price 63
+    }
+
+    drink "Shore Ginger Ale" {
+        kind "ale"
+        strength 250
+        describe "This is fermented grain ale scented with ginger, served only to adults rather than mistaken for a soft drink."
+    }
+
+    recipe "shore-ginger-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Shore Ginger Ale" qty=1
+        difficulty 326
+        minutes 60
+        ingredient "Barley" 3
+        ingredient "Shore Ginger" 1
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Cool Cups, Warm Casks"
+    }
+
+    item "Papaya Cellar Wine" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 872
+        sell-price 218
+    }
+
+    drink "Papaya Cellar Wine" {
+        kind "wine"
+        strength 400
+        describe "The pale orange wine is drawn off early enough that the fruit pulp does not cloud every cup."
+    }
+
+    recipe "papaya-cellar-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Papaya Cellar Wine" qty=1
+        difficulty 509
+        minutes 60
+        ingredient "River Papaya" 4
+        ingredient "Sugar" 1
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Cool Cups, Warm Casks"
+    }
+
+    item "Glasswort Herb Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 1709
+        buy-price 839
+        sell-price 209
+    }
+
+    drink "Glasswort Herb Draught" {
+        kind "draught"
+        strength 0
+        heals 1709
+        describe "A small lime wedge cuts the salty herb taste left by the marsh greens."
+    }
+
+    recipe "glasswort-herb-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Glasswort Herb Draught" qty=1
+        difficulty 332
+        minutes 10
+        ingredient "Salt Glasswort" 2
+        ingredient-of "greens" 1
+        ingredient "Coast Lime" 1
+        in-book "Cool Cups, Warm Casks"
+    }
+
+    item "Strong Glasswort Herb Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 3418
+        buy-price 1678
+        sell-price 419
+    }
+
+    drink "Strong Glasswort Herb Draught" {
+        kind "draught"
+        strength 0
+        heals 3418
+        describe "Concentrated herbs are balanced with a sliver of ginger, but the strong draught remains deliberately unsweetened."
+    }
+
+    recipe "strong-glasswort-herb-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Glasswort Herb Draught" qty=1
+        difficulty 515
+        minutes 10
+        ingredient "Salt Glasswort" 4
+        ingredient-of "greens" 3
+        ingredient "Shore Ginger" 1
+        in-book "Cool Cups, Warm Casks"
+    }
+
+    item "Coast Lime Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 252
+        sell-price 63
+    }
+
+    drink "Coast Lime Tea" {
+        kind "stimulant"
+        strength 0
+        describe "Tea is steeped first and lime added later so the sour juice does not sit with the leaves all morning."
+    }
+
+    recipe "coast-lime-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Coast Lime Tea" qty=1
+        difficulty 338
+        minutes 10
+        ingredient "Tea Leaf" 1
+        ingredient "Coast Lime" 1
+        in-book "Cool Cups, Warm Casks"
+    }
+}
+
+battle {
+    item "glasswort-herb-draught" ability="drink-draught" mirrors-item="Glasswort Herb Draught"
+    item "strong-glasswort-herb-draught" ability="drink-draught" mirrors-item="Strong Glasswort Herb Draught"
+}

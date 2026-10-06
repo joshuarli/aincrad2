@@ -1,0 +1,2246 @@
+{
+  "part": "shared-cast",
+  "cards": [
+    {
+      "card": "cast-member",
+      "id": "kirito",
+      "tier": "core",
+      "handle": "Kirito",
+      "real_name": "Kazuto Kirigaya",
+      "age": 14,
+      "background": "hardcore-gamer",
+      "budget": 40,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "sociability",
+          "end": "low",
+          "level": 4
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "keen-eyed",
+          "level": 2
+        },
+        {
+          "trait": "quick-study",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 3
+        },
+        {
+          "trait": "knack-dodge",
+          "level": 2
+        },
+        {
+          "trait": "knack-first-strike",
+          "level": 1
+        },
+        {
+          "trait": "long-memory",
+          "level": 1
+        },
+        {
+          "trait": "brooding",
+          "level": 2
+        }
+      ],
+      "weapon": "sword",
+      "comfort_food": "peppery curry rice",
+      "friends": [
+        "klein"
+      ],
+      "starts": "He and Klein have compared their first awkward sword swings, but the announcement leaves him measuring the town gate without knowing what lies beyond it.",
+      "guessed": [
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "asuna",
+      "tier": "core",
+      "handle": "Asuna",
+      "real_name": "Asuna Yuuki",
+      "age": 15,
+      "background": "middle-schooler",
+      "budget": 40,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 4
+        }
+      ],
+      "traits": [
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "steady-hands",
+          "level": 2
+        },
+        {
+          "trait": "iron-will",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-rapier",
+          "level": 3
+        },
+        {
+          "trait": "knack-riposte",
+          "level": 2
+        },
+        {
+          "trait": "patient",
+          "level": 1
+        },
+        {
+          "trait": "hearty-appetite",
+          "level": 1
+        },
+        {
+          "trait": "brooding",
+          "level": 1
+        },
+        {
+          "trait": "good-listener",
+          "level": 1
+        }
+      ],
+      "weapon": "rapier",
+      "comfort_food": "rice with an omelette",
+      "friends": [],
+      "starts": "She has not chosen a companion, and sits with her unopened supper until she can make herself think about the next morning.",
+      "guessed": [
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "klein",
+      "tier": "core",
+      "handle": "Klein",
+      "real_name": "Ryotaro Tsuboi",
+      "age": 22,
+      "background": "office-worker",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 3
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 2
+        }
+      ],
+      "traits": [
+        {
+          "trait": "aptitude-katana",
+          "level": 3
+        },
+        {
+          "trait": "hardy",
+          "level": 2
+        },
+        {
+          "trait": "good-host",
+          "level": 2
+        },
+        {
+          "trait": "knack-guard",
+          "level": 2
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 1
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        }
+      ],
+      "weapon": "katana",
+      "comfort_food": "beef rice bowl",
+      "friends": [
+        "kirito"
+      ],
+      "starts": "He is reluctant to lose the boy he has just met, but turns back through the frightened crowd to look for the friends who logged in with him.",
+      "guessed": [
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "agil",
+      "tier": "core",
+      "handle": "Agil",
+      "real_name": "Andrew Gilbert Mills",
+      "age": 27,
+      "background": "shopkeeper",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 4
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "strong",
+          "level": 2
+        },
+        {
+          "trait": "hardy",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-greataxe",
+          "level": 3
+        },
+        {
+          "trait": "good-listener",
+          "level": 2
+        },
+        {
+          "trait": "knack-guard",
+          "level": 1
+        },
+        {
+          "trait": "plain-eater",
+          "level": 1
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        },
+        {
+          "trait": "brooding",
+          "level": 1
+        }
+      ],
+      "weapon": "greataxe",
+      "comfort_food": "his wife's stew with rice",
+      "friends": [],
+      "starts": "He counts what a common-room bed and two meals will cost, then buys an extra portion for the person beside him who has stopped speaking.",
+      "guessed": [
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "argo",
+      "tier": "core",
+      "handle": "Argo",
+      "real_name": "Tomo Carina Hosaka",
+      "age": 15,
+      "background": "high-schooler",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "possessiveness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 1
+        }
+      ],
+      "traits": [
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "keen-eyed",
+          "level": 2
+        },
+        {
+          "trait": "shrewd-trader",
+          "level": 2
+        },
+        {
+          "trait": "long-memory",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-unarmed",
+          "level": 2
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 1
+        },
+        {
+          "trait": "thin-skinned",
+          "level": 1
+        },
+        {
+          "trait": "careless-keeper",
+          "level": 1
+        }
+      ],
+      "weapon": "unarmed",
+      "comfort_food": "rice crackers and hot tea",
+      "friends": [],
+      "starts": "She begins by asking three people what the same loaf cost them and writes down their answers without yet knowing which one is right.",
+      "guessed": [
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "diavel",
+      "tier": "core",
+      "handle": "Diavel",
+      "real_name": null,
+      "age": 20,
+      "background": "university-student",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "possessiveness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 2
+        }
+      ],
+      "traits": [
+        {
+          "trait": "good-host",
+          "level": 2
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 2
+        },
+        {
+          "trait": "shrewd-trader",
+          "level": 2
+        },
+        {
+          "trait": "iron-will",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 3
+        },
+        {
+          "trait": "knack-guard",
+          "level": 1
+        },
+        {
+          "trait": "keen-eyed",
+          "level": 1
+        },
+        {
+          "trait": "brooding",
+          "level": 1
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        },
+        {
+          "trait": "careful-keeper",
+          "level": 1
+        }
+      ],
+      "weapon": "sword",
+      "comfort_food": "chicken and egg rice",
+      "friends": [],
+      "starts": "He gets a few strangers to make room around a bench, finding that they will listen when he admits he has no better information than they do.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "kibaou",
+      "tier": "core",
+      "handle": "Kibaou",
+      "real_name": null,
+      "age": 24,
+      "background": "tradesman",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "curiosity",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "possessiveness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "strong",
+          "level": 2
+        },
+        {
+          "trait": "iron-will",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 3
+        },
+        {
+          "trait": "knack-charge",
+          "level": 2
+        },
+        {
+          "trait": "blunt-spoken",
+          "level": 2
+        },
+        {
+          "trait": "impatient",
+          "level": 1
+        },
+        {
+          "trait": "brooding",
+          "level": 1
+        },
+        {
+          "trait": "plain-eater",
+          "level": 1
+        }
+      ],
+      "weapon": "sword",
+      "comfort_food": "fried pork and cabbage",
+      "friends": [],
+      "starts": "He challenges the first person who tries to take charge of the queue, more certain that nobody should be pushed aside than of what anyone ought to do next.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "lind",
+      "tier": "core",
+      "handle": "Lind",
+      "real_name": null,
+      "age": 18,
+      "background": "university-student",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "keen-eyed",
+          "level": 2
+        },
+        {
+          "trait": "steady-hands",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 3
+        },
+        {
+          "trait": "knack-parry",
+          "level": 2
+        },
+        {
+          "trait": "shrewd-trader",
+          "level": 1
+        },
+        {
+          "trait": "thin-skinned",
+          "level": 1
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        }
+      ],
+      "weapon": "sword",
+      "comfort_food": "grilled fish with rice",
+      "friends": [],
+      "starts": "He copies the prices on the nearest stalls and is irritated when his careful list does not tell him whether it is safer to stay or leave.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "coper",
+      "tier": "core",
+      "handle": "Coper",
+      "real_name": null,
+      "age": 17,
+      "background": "hardcore-gamer",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "sociability",
+          "end": "low",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "possessiveness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "keen-eyed",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 3
+        },
+        {
+          "trait": "knack-feint",
+          "level": 2
+        },
+        {
+          "trait": "shrewd-trader",
+          "level": 1
+        },
+        {
+          "trait": "brooding",
+          "level": 2
+        }
+      ],
+      "weapon": "sword",
+      "comfort_food": "pork curry with pickles",
+      "friends": [],
+      "starts": "He wants someone to walk beside him through the gate, but keeps postponing the moment when he must offer them an equal share.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "lisbeth",
+      "tier": "core",
+      "handle": "Lisbeth",
+      "real_name": "Rika Shinozaki",
+      "age": 15,
+      "background": "sewing-club-member",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "aptitude-smithing",
+          "level": 4
+        },
+        {
+          "trait": "hardy",
+          "level": 2
+        },
+        {
+          "trait": "shrewd-trader",
+          "level": 2
+        },
+        {
+          "trait": "good-host",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-mace",
+          "level": 2
+        },
+        {
+          "trait": "knack-aimed-blow",
+          "level": 1
+        },
+        {
+          "trait": "thin-skinned",
+          "level": 1
+        },
+        {
+          "trait": "impatient",
+          "level": 1
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        }
+      ],
+      "weapon": "mace",
+      "comfort_food": "stewed potatoes with beef",
+      "friends": [],
+      "starts": "She keeps turning an ordinary buckle over in her hands, wanting to know how it was made before she has learned where to find a forge.",
+      "guessed": [
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "silica",
+      "tier": "core",
+      "handle": "Silica",
+      "real_name": "Keiko Ayano",
+      "age": 12,
+      "background": "middle-schooler",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 4
+        }
+      ],
+      "traits": [
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "keen-eyed",
+          "level": 2
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 2
+        },
+        {
+          "trait": "good-listener",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-knife",
+          "level": 3
+        },
+        {
+          "trait": "afraid-of-heights",
+          "level": 1
+        },
+        {
+          "trait": "afraid-of-dying",
+          "level": 1
+        },
+        {
+          "trait": "patient",
+          "level": 2
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        }
+      ],
+      "weapon": "knife",
+      "comfort_food": "sweet omelette and rice",
+      "friends": [],
+      "starts": "She asks an innkeeper whether the door can be bolted from inside and tries to make her voice sound older than she is.",
+      "guessed": [
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "sachi",
+      "tier": "core",
+      "handle": "Sachi",
+      "real_name": null,
+      "age": 15,
+      "background": "high-schooler",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "low",
+          "level": 4
+        },
+        {
+          "axis": "ambition",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 3
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 4
+        }
+      ],
+      "traits": [
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "steady-hands",
+          "level": 2
+        },
+        {
+          "trait": "good-listener",
+          "level": 2
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-spear",
+          "level": 3
+        },
+        {
+          "trait": "knack-guard",
+          "level": 2
+        },
+        {
+          "trait": "afraid-of-dying",
+          "level": 2
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        },
+        {
+          "trait": "patient",
+          "level": 1
+        },
+        {
+          "trait": "careful-keeper",
+          "level": 1
+        }
+      ],
+      "weapon": "spear",
+      "comfort_food": "her family's miso soup",
+      "friends": [
+        "keita",
+        "tetsuo",
+        "sasamaru",
+        "ducker"
+      ],
+      "starts": "She stays close enough to her school friends to hear each of them breathing, and asks where the five of them will sleep tonight.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "comfort_food",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "nishida",
+      "tier": "core",
+      "handle": "Nishida",
+      "real_name": null,
+      "age": 48,
+      "background": "office-worker",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "ambition",
+          "end": "low",
+          "level": 3
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "patient",
+          "level": 3
+        },
+        {
+          "trait": "aptitude-fishing",
+          "level": 4
+        },
+        {
+          "trait": "good-listener",
+          "level": 2
+        },
+        {
+          "trait": "steady-hands",
+          "level": 2
+        },
+        {
+          "trait": "sound-sleeper",
+          "level": 1
+        },
+        {
+          "trait": "careful-keeper",
+          "level": 1
+        }
+      ],
+      "weapon": "staff",
+      "comfort_food": "salted salmon over rice",
+      "friends": [],
+      "starts": "The older office worker asks where the nearest running water is, then remembers that he does not yet own a line or know what bait is sold.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "sasha",
+      "tier": "core",
+      "handle": "Sasha",
+      "real_name": null,
+      "age": 18,
+      "background": "university-student",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "ambition",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "curiosity",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 4
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "good-host",
+          "level": 3
+        },
+        {
+          "trait": "good-listener",
+          "level": 3
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 3
+        },
+        {
+          "trait": "iron-will",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-cooking",
+          "level": 3
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-tailoring",
+          "level": 1
+        },
+        {
+          "trait": "plain-eater",
+          "level": 1
+        }
+      ],
+      "weapon": "staff",
+      "comfort_food": "vegetable rice porridge",
+      "friends": [],
+      "starts": "She moves her bowl to the end of a bench so two younger players can sit together, without yet knowing whether she can afford to help them tomorrow.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "nezha",
+      "tier": "extended",
+      "handle": "Nezha",
+      "real_name": null,
+      "age": 19,
+      "background": "tradesman",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "sociability",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "steady-hands",
+          "level": 2
+        },
+        {
+          "trait": "patient",
+          "level": 3
+        },
+        {
+          "trait": "aptitude-hammer",
+          "level": 3
+        },
+        {
+          "trait": "keen-eyed",
+          "level": 2
+        },
+        {
+          "trait": "good-host",
+          "level": 1
+        },
+        {
+          "trait": "poor-sense-of-direction",
+          "level": 1
+        },
+        {
+          "trait": "light-sleeper",
+          "level": 1
+        },
+        {
+          "trait": "long-memory",
+          "level": 1
+        }
+      ],
+      "weapon": "hammer",
+      "comfort_food": "soy-glazed dumplings",
+      "friends": [],
+      "starts": "He compares the heft of two cheap hammers and puts both back, unwilling to spend his bed money on a tool he has not learned to use.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "keita",
+      "tier": "extended",
+      "handle": "Keita",
+      "real_name": null,
+      "age": 16,
+      "background": "high-schooler",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 3
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "soft-spoken",
+          "level": 2
+        },
+        {
+          "trait": "good-listener",
+          "level": 2
+        },
+        {
+          "trait": "iron-will",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 3
+        },
+        {
+          "trait": "knack-guard",
+          "level": 2
+        },
+        {
+          "trait": "brooding",
+          "level": 1
+        }
+      ],
+      "weapon": "sword",
+      "comfort_food": "beef and onion rice",
+      "friends": [
+        "sachi",
+        "tetsuo",
+        "sasamaru",
+        "ducker"
+      ],
+      "starts": "He asks his four school friends to meet at the same bench whenever they get separated, because a place they can all name seems better than no plan.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "tetsuo",
+      "tier": "extended",
+      "handle": "Tetsuo",
+      "real_name": null,
+      "age": 16,
+      "background": "high-schooler",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "curiosity",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "strong",
+          "level": 2
+        },
+        {
+          "trait": "hardy",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-mace",
+          "level": 3
+        },
+        {
+          "trait": "knack-guard",
+          "level": 1
+        },
+        {
+          "trait": "plain-eater",
+          "level": 1
+        }
+      ],
+      "weapon": "mace",
+      "comfort_food": "large rice balls with plum",
+      "friends": [
+        "sachi",
+        "keita",
+        "sasamaru",
+        "ducker"
+      ],
+      "starts": "He volunteers to carry the school group's parcels and is relieved that somebody can still give him a simple job to finish.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "sasamaru",
+      "tier": "extended",
+      "handle": "Sasamaru",
+      "real_name": null,
+      "age": 16,
+      "background": "high-schooler",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 2
+        }
+      ],
+      "traits": [
+        {
+          "trait": "keen-eyed",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-spear",
+          "level": 3
+        },
+        {
+          "trait": "knack-aimed-blow",
+          "level": 2
+        },
+        {
+          "trait": "good-host",
+          "level": 2
+        },
+        {
+          "trait": "sound-sleeper",
+          "level": 1
+        }
+      ],
+      "weapon": "spear",
+      "comfort_food": "chicken skewers and rice",
+      "friends": [
+        "sachi",
+        "keita",
+        "tetsuo",
+        "ducker"
+      ],
+      "starts": "He buys enough bread to divide five ways and keeps one end under his hand until Ducker makes it back to the bench.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "ducker",
+      "tier": "extended",
+      "handle": "Ducker",
+      "real_name": null,
+      "age": 15,
+      "background": "high-schooler",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "steadiness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 2
+        }
+      ],
+      "traits": [
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-knife",
+          "level": 3
+        },
+        {
+          "trait": "knack-feint",
+          "level": 2
+        },
+        {
+          "trait": "good-host",
+          "level": 2
+        },
+        {
+          "trait": "shrewd-trader",
+          "level": 1
+        }
+      ],
+      "weapon": "knife",
+      "comfort_food": "pan-fried noodles",
+      "friends": [
+        "sachi",
+        "keita",
+        "tetsuo",
+        "sasamaru"
+      ],
+      "starts": "He goes to compare the two nearest inns, then doubles back before either doorway because he has forgotten which bench his friends chose.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "thinker",
+      "tier": "extended",
+      "handle": "Thinker",
+      "real_name": null,
+      "age": 28,
+      "background": "programmer",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 3
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "good-listener",
+          "level": 3
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 2
+        },
+        {
+          "trait": "patient",
+          "level": 2
+        },
+        {
+          "trait": "iron-will",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-cooking",
+          "level": 2
+        },
+        {
+          "trait": "credulous",
+          "level": 1
+        },
+        {
+          "trait": "steady-hands",
+          "level": 1
+        },
+        {
+          "trait": "aptitude-sword",
+          "level": 1
+        },
+        {
+          "trait": "careful-keeper",
+          "level": 1
+        }
+      ],
+      "weapon": "sword",
+      "comfort_food": "simmered tofu and rice",
+      "friends": [],
+      "starts": "He offers to keep a list of people still looking for their companions, and carefully leaves a space beside each name rather than promise a result.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "yulier",
+      "tier": "extended",
+      "handle": "Yulier",
+      "real_name": null,
+      "age": 20,
+      "background": "office-worker",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "aptitude-hand-axe",
+          "level": 3
+        },
+        {
+          "trait": "knack-guard",
+          "level": 2
+        },
+        {
+          "trait": "iron-will",
+          "level": 2
+        },
+        {
+          "trait": "patient",
+          "level": 1
+        },
+        {
+          "trait": "good-listener",
+          "level": 1
+        },
+        {
+          "trait": "careful-keeper",
+          "level": 1
+        }
+      ],
+      "weapon": "hand-axe",
+      "comfort_food": "rice with pickled greens",
+      "friends": [],
+      "starts": "She checks that the person who has agreed to watch her place in the food queue has somewhere to sleep before she leaves to find a room.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "godfree",
+      "tier": "extended",
+      "handle": "Godfree",
+      "real_name": null,
+      "age": 28,
+      "background": "tradesman",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "curiosity",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 2
+        }
+      ],
+      "traits": [
+        {
+          "trait": "strong",
+          "level": 2
+        },
+        {
+          "trait": "hardy",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-greataxe",
+          "level": 3
+        },
+        {
+          "trait": "knack-guard",
+          "level": 1
+        },
+        {
+          "trait": "credulous",
+          "level": 1
+        },
+        {
+          "trait": "good-host",
+          "level": 1
+        },
+        {
+          "trait": "plain-eater",
+          "level": 1
+        }
+      ],
+      "weapon": "greataxe",
+      "comfort_food": "mackerel and barley rice",
+      "friends": [],
+      "starts": "He offers to take the outside bed in a crowded room, trusting the proprietor's assurance that the town is safe while he keeps his boots within reach.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "yolko",
+      "tier": "extended",
+      "handle": "Yolko",
+      "real_name": null,
+      "age": 18,
+      "background": "university-student",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "curiosity",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 3
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 2
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 4
+        }
+      ],
+      "traits": [
+        {
+          "trait": "steady-hands",
+          "level": 2
+        },
+        {
+          "trait": "light-footed",
+          "level": 2
+        },
+        {
+          "trait": "aptitude-rapier",
+          "level": 3
+        },
+        {
+          "trait": "knack-riposte",
+          "level": 1
+        },
+        {
+          "trait": "good-listener",
+          "level": 2
+        },
+        {
+          "trait": "soft-spoken",
+          "level": 1
+        }
+      ],
+      "weapon": "rapier",
+      "comfort_food": "egg custard with rice",
+      "friends": [],
+      "starts": "She straightens the folded cloth beneath her rented bowl and concentrates on eating before deciding whom she might trust.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    },
+    {
+      "card": "cast-member",
+      "id": "caynz",
+      "tier": "extended",
+      "handle": "Caynz",
+      "real_name": null,
+      "age": 20,
+      "background": "office-worker",
+      "budget": 30,
+      "temperament": [
+        {
+          "axis": "boldness",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "ambition",
+          "end": "high",
+          "level": 1
+        },
+        {
+          "axis": "curiosity",
+          "end": "low",
+          "level": 1
+        },
+        {
+          "axis": "sociability",
+          "end": "high",
+          "level": 2
+        },
+        {
+          "axis": "steadiness",
+          "end": "high",
+          "level": 4
+        },
+        {
+          "axis": "possessiveness",
+          "end": "low",
+          "level": 3
+        },
+        {
+          "axis": "homesickness",
+          "end": "high",
+          "level": 3
+        }
+      ],
+      "traits": [
+        {
+          "trait": "aptitude-spear",
+          "level": 3
+        },
+        {
+          "trait": "hardy",
+          "level": 2
+        },
+        {
+          "trait": "knack-guard",
+          "level": 2
+        },
+        {
+          "trait": "good-listener",
+          "level": 1
+        },
+        {
+          "trait": "patient",
+          "level": 1
+        },
+        {
+          "trait": "sound-sleeper",
+          "level": 1
+        }
+      ],
+      "weapon": "spear",
+      "comfort_food": "ginger pork over rice",
+      "friends": [],
+      "starts": "He waits until the innkeeper has answered the frightened person ahead of him, then asks for the cheapest bed with somewhere to put a long weapon.",
+      "guessed": [
+        "real_name",
+        "age",
+        "background",
+        "temperament",
+        "traits",
+        "weapon",
+        "comfort_food",
+        "friends",
+        "starts"
+      ]
+    }
+  ]
+}

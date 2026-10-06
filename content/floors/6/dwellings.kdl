@@ -1,0 +1,131 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 6 that can be lived in.
+
+dwelling "The Offcut Shelter" {
+    location "Gosukai"
+    rung "let-room"
+    rent-weekly 105
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "Three rejected stone slabs form a little sleeping shelter against a house's rear wall."
+    drawback "The uneven roof leaves a bright seam of sky that also admits wind."
+}
+
+dwelling "The Noon Shade Room" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 2726
+    beds 1
+    comfort 3
+    feature "view"
+    furnish-slots 3
+    describe "The room faces a cliff that hides the sun precisely when the street becomes hottest."
+    drawback "The cliff also blocks the sky for most of the morning."
+}
+
+dwelling "The Apricot Stair Room" {
+    location "Gosukai"
+    rung "let-room"
+    rent-weekly 2202
+    beds 1
+    comfort 2
+    feature "garden"
+    furnish-slots 3
+    describe "A small room shares its landing with an apricot growing out of the retaining wall."
+    drawback "Roots lift the stair treads, so a sleepy descent is an easy way to stumble."
+}
+
+dwelling "The Quarry Bath Cell" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 4404
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A deep tub occupies an old stone measuring recess, with a broad ledge for towels and clean clothes."
+    drawback "Heating the thick stone room takes longer than heating the bath itself."
+}
+
+dwelling "The Gauge Maker's Loft" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 3460
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A level bench and straight north light make the loft unusually good for fine fitting work."
+    drawback "The floor cannot take the weight of heavy stock piles, which must remain downstairs."
+}
+
+dwelling "The Spinach Kitchen Room" {
+    location "Gosukai"
+    rung "let-room"
+    rent-weekly 1992
+    beds 1
+    comfort 2
+    feature "kitchen"
+    furnish-slots 3
+    describe "The household lets a bed beside the passage to its cool-side kitchen and shared cooking shelf."
+    drawback "The kitchen is also the route to the yard, so privacy ends whenever supper begins."
+}
+
+dwelling "The Canyon Echo Room" {
+    location "Stachion"
+    rung "let-room"
+    rent-weekly 2936
+    beds 2
+    comfort 2
+    feature "view"
+    furnish-slots 4
+    describe "The window opens across a narrow canyon to a wall that turns evening voices into a soft echo."
+    drawback "Arguments across the canyon are almost as clear as conversations inside the room."
+}
+
+dwelling "The True Edge Smithy" {
+    location "Stachion"
+    rung "lease"
+    rent-weekly 16777
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "Its broad stone front step doubles as a dressing surface for work too long for the indoor bench."
+    drawback "Stone deliveries block the shopfront on the same mornings that customers come to market."
+}
+
+dwelling "The Seep Cellar House" {
+    location "Gosukai"
+    rung "lease"
+    rent-weekly 15204
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 6
+    describe "A narrow seep passes outside the cellar wall, keeping jars cool without bringing water across the floor."
+    drawback "The owners must clear grit from the exterior channel after every rain."
+}
+
+dwelling "The Split Ravine House" {
+    location "Stachion"
+    rung "deed"
+    price 1006633
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house spans a shallow side ravine with a sheltered court on one bank and living rooms on the other."
+    drawback "The short connecting stair is unavoidable even for a cup of water in the night."
+}

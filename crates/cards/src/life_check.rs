@@ -10,7 +10,8 @@
 //! that every bulk material, rare material, boss part and town of a floor has its card
 //! are held against everything the built tree defines at once, and what is missing is
 //! reported under `floors`. That is exact while the tree builds the floors the pack
-//! describes.
+//! describes, so a pack is checked against the tree with those floors built, whether or
+//! not the tree's manifest lists them.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Display;
@@ -96,10 +97,6 @@ const ALLOWANCES: &[Allowance] = &[
         why: "the fisher's book teaches the pike rod and the staff, which are carpentry, and what to do with the catch beside them" },
     Allowance { problem: "shared-larder / book the-joiners-rule: belongs to no floor and teaches `make-trout-rod`, a recipe of floor-01",
         why: "the plain rod is in the carpentry primer so that a rod can be made wherever the primer is sold; it is the one recipe of a floor a primer teaches" },
-    Allowance { problem: "floor-01 / dwelling the-church-dormitory: rent 30 is outside 150..=450 for a let room of its floor",
-        why: "the request asks every floor for one nearly free and poor place, and no rent on the scale is nearly free" },
-    Allowance { problem: "floor-01: holds 3 furnishing cards, a kind the request does not ask of this part",
-        why: "the request asks a floor for two or three recipes of furniture in its own materials, and a recipe can only make a furnishing that has a card" },
     Allowance { problem: "floor-01: 16 fish cards where the request asks 11 to 14",
         why: "the first floor's fish were settled as sixteen before the request was written" },
     Allowance { problem: "floor-01: 3 rare fish where the request asks 2",
@@ -112,6 +109,14 @@ const ALLOWANCES: &[Allowance] = &[
         why: "the first floor's kobold-iron weapons are five uncommon made things beside the nine rare and epic ones the request counts" },
     Allowance { problem: "floor-01: 34 recipe cards where the request asks 24 to 32",
         why: "the first floor's shops sell a weapon of each of eleven types and each has its plain recipe, where the request counted on ten plain recipes in all" },
+    Allowance { problem: "floor-05: 2 creature families giving ingredients where the request asks 3 to 4",
+        why: "the floor's meat is a jackal's, a scorpion's and a beetle's: three kinds of creature, the last two built on one body plan" },
+    Allowance { problem: "floor-07: 2 creature families giving ingredients where the request asks 3 to 4",
+        why: "the floor's meat is a crocodile's, a crab's and a turtle's: three kinds of creature, and the crab is built on the turtle's body plan" },
+    Allowance { problem: "floor-08 / water hollow-trunk-backwater: is hidden and its zone `hollow-trunk` is open: a hidden water is in a hidden zone and only there",
+        why: "the floor's hidden place is a nest in the canopy and holds no water; its hidden water is a backwater inside the Hollow Trunk, found by searching there" },
+    Allowance { problem: "floor-10: 2 attempts at the food of home where the request asks 1",
+        why: "the eastern floor's kitchen makes two dishes of home, a cutlet bowl and buckwheat noodles, and neither is less of an attempt than the other" },
 ];
 
 /// What a check found: the problems, and those set aside by a named allowance, each
@@ -245,6 +250,10 @@ fn priced(first: u32, above: u32, up: bool) -> u32 {
 
 fn price_range(low: u32, high: u32, above: u32) -> std::ops::RangeInclusive<u32> { priced(low, above, false)..=priced(high, above, true) }
 
+/// What a let room costs a week that many floors up. A room let for less is the floor's
+/// nearly free one, for those with nothing.
+fn let_room_rents(above: u32) -> std::ops::RangeInclusive<u32> { price_range(150, 450, above) }
+
 /// The proficiency a recipe, dish or drink of a rarity asks: the first floor's range,
 /// forty higher a floor, never above 950.
 fn difficulty(rarity: &str, above: u32) -> Option<std::ops::RangeInclusive<u32>> {
@@ -253,10 +262,12 @@ fn difficulty(rarity: &str, above: u32) -> Option<std::ops::RangeInclusive<u32>>
 }
 
 /// The proficiency a fish of a rarity asks of whoever would catch it: thirty higher a
-/// floor, never above 950.
+/// floor, never above 950. A poor fish is what anyone lands, so on any floor it may
+/// still ask nothing.
 fn catching(rarity: &str, above: u32) -> Option<std::ops::RangeInclusive<u32>> {
     let (low, high) = match rarity { "poor" => (0, 0), "common" => (0, 100), "uncommon" => (150, 350), "rare" => (400, 650), "epic" => (750, 900), _ => return None };
-    Some((low + 30 * above).min(950)..=(high + 30 * above).min(950))
+    let low = if rarity == "poor" { 0 } else { low + 30 * above };
+    Some(low.min(950)..=(high + 30 * above).min(950))
 }
 
 fn listed(list: &[&str], value: &str) -> bool { list.contains(&value) }
@@ -402,6 +413,12 @@ fn pastime(at: At<'_>, card: &Pastime, pack: &Pack<'_>, report: &mut Report) {
     }
 }
 
+/// A price no scale bounds still has to be one the world can hold: an item's price is
+/// kept in sixteen bits. A dish and a drink are held well under that by their own scales.
+fn dear(at: At<'_>, price: u32, report: &mut Report) {
+    if price > u32::from(u16::MAX) { report.at(at, format!("price {price} is more than {}, the most the world holds a thing's price to be", u16::MAX)); }
+}
+
 fn rarity(at: At<'_>, rarity: &str, report: &mut Report) -> bool {
     let known = listed(&RARITIES, rarity);
     if !known { report.at(at, format!("rarity `{rarity}` is not on the list")); }
@@ -414,6 +431,7 @@ fn ingredient(at: At<'_>, card: &Ingredient, pack: &Pack<'_>, have: &Inventory, 
     source(at, &card.from, pack, have, report);
     if floor_of(at.part).is_none() && card.from != (Source { how: How::Shop, id: None }) { report.at(at, "belongs to no floor, so it is a staple: it comes from the shop and names no vendor"); }
     if card.price == 0 { report.at(at, "costs nothing"); }
+    dear(at, card.price, report);
     if let Some(risk) = &card.raw_risk && !pack.conditions.contains_key(risk.as_str()) { report.at(at, format!("its raw risk `{risk}` is no condition of the pack")); }
 }
 
@@ -421,6 +439,7 @@ fn fish(at: At<'_>, card: &Fish, report: &mut Report) {
     rarity(at, &card.rarity, report);
     if card.named != (card.rarity == "epic") { report.at(at, "a named fish is epic, and an epic fish named"); }
     if card.price == 0 { report.at(at, "sells for nothing"); }
+    dear(at, card.price, report);
     if !card.named {
         if card.strength.is_some() || card.lore.is_some() { report.at(at, "only a named fish has a strength and a lore"); }
         return;
@@ -666,6 +685,7 @@ fn book(at: At<'_>, card: &Book, pack: &Pack<'_>, have: &Inventory, report: &mut
         Some(_) => if card.teaches.is_empty() || !card.facts.is_empty() { report.at(at, "a craft's book teaches and holds no facts"); },
     }
     if card.min_proficiency > 950 { report.at(at, format!("asks proficiency {}; never above 950", card.min_proficiency)); }
+    if let Some(price) = card.price { dear(at, price, report); }
     let (mut dishes, mut tiers) = (0, BTreeSet::new());
     for (index, taught) in card.teaches.iter().enumerate() {
         if card.teaches[..index].contains(taught) { report.at(at, format!("teaches `{taught}` twice")); }
@@ -764,8 +784,10 @@ fn dwelling(at: At<'_>, card: &Dwelling, have: &Inventory, report: &mut Report) 
         (Tenure::Deed, None, Some(price)) => if !price_range(40_000, 120_000, above).contains(&price) { report.at(at, format!("price {price} is outside {:?} for a deed of its floor", price_range(40_000, 120_000, above))); },
         (Tenure::Deed, _, _) => report.at(at, "a deed has a price and no rent"),
         (Tenure::LetRoom | Tenure::Lease, Some(rent), None) => {
-            let (range, what) = if card.rung == Tenure::LetRoom { (price_range(150, 450, above), "a let room") } else { (price_range(900, 2400, above), "a lease") };
-            if !range.contains(&rent) { report.at(at, format!("rent {rent} is outside {range:?} for {what} of its floor")); }
+            let (range, what) = if card.rung == Tenure::LetRoom { (let_room_rents(above), "a let room") } else { (price_range(900, 2400, above), "a lease") };
+            // A floor's one nearly free room is under the scale on purpose; `counts` holds a floor to one of them.
+            let nearly_free = card.rung == Tenure::LetRoom && rent < *range.start();
+            if !range.contains(&rent) && !nearly_free { report.at(at, format!("rent {rent} is outside {range:?} for {what} of its floor")); }
         }
         (Tenure::LetRoom | Tenure::Lease, _, _) => report.at(at, "a rented place has a rent and no price"),
     }
@@ -788,8 +810,13 @@ fn errand(at: At<'_>, card: &Errand, pack: &Pack<'_>, have: &Inventory, report: 
     if let Some(book) = &reward.book && pack.books.get(book.as_str()).is_none_or(|found| found.card.source != (Source { how: How::Quest, id: Some(card.id.clone()) })) { report.at(at, format!("rewards the book `{book}`, which does not say it comes from this errand")); }
     if let Some(key) = &reward.key && !pack.keys.contains_key(key.as_str()) { report.at(at, format!("rewards `{key}`, which is no key of the pack")); }
     if let Some(ingredient) = &reward.ingredient {
-        if !pack.ingredients.contains_key(ingredient.as_str()) { report.at(at, format!("rewards `{ingredient}`, which is no ingredient of the pack")); }
-        else if pack.towns.values().any(|town| town.part == at.part && !town.card.grocer_lacks.contains(ingredient)) { report.at(at, format!("rewards `{ingredient}`, which a grocer of the floor sells")); }
+        match pack.ingredients.get(ingredient.as_str()) {
+            None => report.at(at, format!("rewards `{ingredient}`, which is no ingredient of the pack")),
+            // A staple is found nowhere else on the floor only if none of its grocers has it.
+            Some(_) if pack.staple(ingredient) => if pack.towns.values().any(|town| town.part == at.part && !town.card.grocer_lacks.contains(ingredient)) { report.at(at, format!("rewards `{ingredient}`, which a grocer of the floor sells")); },
+            // What is no staple no grocer has; it is the errand's own if it says the errand is where it comes from.
+            Some(found) => if found.card.from != (Source { how: How::Quest, id: Some(card.id.clone()) }) { report.at(at, format!("rewards the ingredient `{ingredient}`, which does not say it comes from this errand")); },
+        }
     }
 }
 
@@ -867,7 +894,8 @@ fn ids(parts: &[Part], have: &Inventory, report: &mut Report) {
             ("shared-rules", _) => &[Kind::Scale, Kind::Condition, Kind::Habit, Kind::Trait, Kind::Background, Kind::Pastime],
             ("shared-larder", _) => &[Kind::Ingredient, Kind::Dish, Kind::Drink, Kind::Furnishing, Kind::Recipe, Kind::Book, Kind::FeastDay],
             ("shared-cast", _) => &[Kind::CastMember],
-            (_, Some(_)) => &[Kind::FloorLife, Kind::Material, Kind::Key, Kind::Ingredient, Kind::Fish, Kind::Water, Kind::Dish, Kind::Drink, Kind::Town, Kind::Gear, Kind::Tool, Kind::Recipe, Kind::Book, Kind::Chest, Kind::Dwelling, Kind::Vista, Kind::Errand],
+            // A floor is asked for furniture in its own materials, and a recipe can only make a furnishing that has a card.
+            (_, Some(_)) => &[Kind::FloorLife, Kind::Material, Kind::Key, Kind::Ingredient, Kind::Fish, Kind::Water, Kind::Dish, Kind::Drink, Kind::Town, Kind::Gear, Kind::Tool, Kind::Furnishing, Kind::Recipe, Kind::Book, Kind::Chest, Kind::Dwelling, Kind::Vista, Kind::Errand],
             _ => { if strange.insert(&part.part) { report.part(&part.part, "a part is `shared-rules`, `shared-larder`, `shared-cast`, or `floor-01` to `floor-10`"); } &Kind::ALL }
         };
         for card in &part.cards {
@@ -951,7 +979,9 @@ fn closes(parts: &[Part], pack: &Pack<'_>, have: &Inventory, report: &mut Report
     if !names.iter().any(|name| floor_of(name).is_some()) { return; }
     for good in have.goods.iter().filter(|good| good.kind == GoodKind::Material) {
         let bulk = matches!(good.rarity.as_str(), "poor" | "common" | "uncommon");
-        if bulk && !pack.materials.contains_key(good.id.as_str()) { report.missing(Kind::Material, &good.id, format!("is {} {} material that exists and has no card", if good.rarity == "uncommon" { "an" } else { "a" }, good.rarity)); }
+        // Bulk is what creatures leave. What the tree holds as a material for want of a
+        // better word (a salve, a token an errand asks for) is nobody's fuel and needs no card.
+        if bulk && good.dropped && !pack.materials.contains_key(good.id.as_str()) { report.missing(Kind::Material, &good.id, format!("is {} {} material that exists and has no card", if good.rarity == "uncommon" { "an" } else { "a" }, good.rarity)); }
         if !bulk && !pack.keys.contains_key(good.id.as_str()) { report.missing(Kind::Key, &good.id, format!("is {} {} material that exists and is not a key", if good.rarity == "epic" { "an" } else { "a" }, good.rarity)); }
     }
     for good in have.goods.iter().filter(|good| good.kind == GoodKind::Key) {
@@ -1020,7 +1050,9 @@ fn counts(parts: &[Part], pack: &Pack<'_>, have: &Inventory, report: &mut Report
                 want(cards().filter(|card| matches!(card, Card::Key(card) if card.harvest.is_some())).count(), Asked::AtLeast(4), "keys with a harvest condition");
                 want(cards().filter(|card| matches!(card, Card::Key(card) if card.from.how == How::Fish)).count(), Asked::AtLeast(1), "keys from the named fish");
                 let hidden = |zone: Option<&str>| have.zones.iter().any(|known| Some(known.id.as_str()) == zone && known.hidden);
-                want(cards().filter(|card| matches!(card, Card::Key(card) if card.from.how == How::Find && hidden(card.from.id.as_deref()))).count(), Asked::AtLeast(1), "keys found in the hidden place");
+                // Found lying in the hidden place, or in a chest that stands there.
+                let found = |from: &Source| match from.how { How::Find => hidden(from.id.as_deref()), How::Chest => from.id.as_deref().and_then(|id| pack.chests.get(id)).is_some_and(|chest| hidden(Some(&chest.card.zone))), _ => false };
+                want(cards().filter(|card| matches!(card, Card::Key(card) if found(&card.from))).count(), Asked::AtLeast(1), "keys found in the hidden place");
                 want(of(Kind::Ingredient), Asked::Between(9, 13), "ingredient cards");
                 want(cards().filter(|card| matches!(card, Card::Ingredient(card) if card.group == "bait")).count(), Asked::Exactly(2), "baits");
                 want(cards().filter(|card| matches!(card, Card::Ingredient(card) if card.from.how == How::Forage)).count(), Asked::Between(5, 6), "foraged ingredients");
@@ -1067,6 +1099,8 @@ fn counts(parts: &[Part], pack: &Pack<'_>, have: &Inventory, report: &mut Report
                 want(of(Kind::Dwelling), Asked::Between(9, 12), "dwelling cards");
                 let rung = |rung: Tenure| cards().filter(|card| matches!(card, Card::Dwelling(card) if card.rung == rung)).count();
                 want(rung(Tenure::LetRoom), Asked::Between(6, 8), "let rooms");
+                let cheapest = *let_room_rents(above(name)).start();
+                want(cards().filter(|card| matches!(card, Card::Dwelling(card) if card.rung == Tenure::LetRoom && card.rent_weekly.is_some_and(|rent| rent < cheapest))).count(), Asked::Exactly(1), "let rooms nearly free, under the scale of rents");
                 want(rung(Tenure::Lease), Asked::Between(2, 3), "leases");
                 want(rung(Tenure::Deed), Asked::AtMost(1), "deeds");
                 for features in [&["bath"][..], &["forge"], &["kitchen", "cellar"], &["shopfront"]] {
@@ -1166,17 +1200,36 @@ mod tests {
         include_str!("../../../content/cards/pack-02/shared-rules-1.json"), include_str!("../../../content/cards/pack-02/shared-rules-2.json"),
     ];
 
-    /// The shipped pack with one edit made to the text of the part that has `find`.
+    /// The rules, the larder, the cast and the first floor, with one edit made to the text
+    /// of the part that has `find`. They are held against the first floor alone, which is
+    /// what `inventory` builds.
     fn edited(find: &str, replace: &str) -> Result<Vec<Part>, String> {
         assert_eq!(SHIPPED.iter().filter(|text| text.contains(find)).count(), 1, "exactly one part has `{find}`");
         SHIPPED.iter().map(|text| serde_json::from_str(&text.replacen(find, replace, 1)).map_err(|error| error.to_string())).collect()
     }
 
-    fn shipped() -> Vec<Part> { SHIPPED.iter().map(|text| serde_json::from_str(text).unwrap_or_else(|error| panic!("the shipped pack parses: {error}"))).collect() }
+    /// The floors above the first, which arrived later and lie in a directory of their own.
+    const UPPER: [&str; 9] = [
+        include_str!("../../../content/cards/pack-03/corrected/floor-02.json"), include_str!("../../../content/cards/pack-03/corrected/floor-03.json"), include_str!("../../../content/cards/pack-03/corrected/floor-04.json"),
+        include_str!("../../../content/cards/pack-03/corrected/floor-05.json"), include_str!("../../../content/cards/pack-03/corrected/floor-06.json"), include_str!("../../../content/cards/pack-03/corrected/floor-07.json"),
+        include_str!("../../../content/cards/pack-03/corrected/floor-08.json"), include_str!("../../../content/cards/pack-03/corrected/floor-09.json"), include_str!("../../../content/cards/pack-03/corrected/floor-10.json"),
+    ];
+
+    /// The whole life of the shipped tree: every part of both directories.
+    fn shipped() -> Vec<Part> { SHIPPED.iter().chain(&UPPER).map(|text| serde_json::from_str(text).unwrap_or_else(|error| panic!("the shipped pack parses: {error}"))).collect() }
+
+    /// What the shipped tree holds with every floor built, apart from what an import of
+    /// this pack wrote into it: the floors above the first are in the tree and not built,
+    /// and the pack that describes them is checked against them all the same.
+    fn every_floor() -> Inventory {
+        let whole = crate::import::Reading::whole(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let (world, battle) = (a2_cardinal::compile(whole.path()).unwrap(), a2_cardinal::battle::compile_battle_unlocked(whole.path()).unwrap().0);
+        Inventory::of(&world, &battle).without(&crate::import::brought(whole.path(), crate::import_life::owns).unwrap())
+    }
 
     #[test]
     fn the_shipped_pack_is_whole_but_for_what_is_allowed_by_name() {
-        let checked = check(&shipped(), inventory());
+        let checked = check(&shipped(), &every_floor());
         assert_eq!(checked.problems, Vec::<String>::new());
         // Every allowance is still needed: one that matches nothing has outlived its reason.
         for allowance in ALLOWANCES { assert!(checked.allowed.iter().any(|allowed| allowed.starts_with(allowance.problem)), "nothing needs the allowance for `{}`", allowance.problem); }
@@ -1215,10 +1268,13 @@ mod tests {
             ("\"fuel\": [{\"stock\": \"wood\", \"amount\": 4}]", "\"fuel\": [{\"stock\": \"wood\", \"amount\": 40}]", "shared-larder / recipe make-ash-haft: asks for 40 fuel; what it makes asks 3..6"),
             ("\"tier\": \"common\", \"makes\": \"tolbana-iron-sword\"", "\"tier\": \"uncommon\", \"makes\": \"tolbana-iron-sword\"", "floor-01 / recipe make-tolbana-iron-sword: is uncommon and `tolbana-iron-sword` is common"),
             ("\"rent_weekly\": 420", "\"rent_weekly\": 4200", "floor-01 / dwelling the-dairy-loft: rent 4200 is outside 150..=450 for a let room of its floor"),
+            ("\"rent_weekly\": 160", "\"rent_weekly\": 16", "floor-01: 2 let rooms nearly free, under the scale of rents where the request asks 1"),
+            ("\"price\": 140, \"named\": false", "\"price\": 70000, \"named\": false", "price 70000 is more than 65535, the most the world holds a thing's price to be"),
             ("\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"hidden-hollow\"", "\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"tolbana\"", "floor-01 / chest hollow-root-cache: zone `tolbana` is not a labyrinth or a hidden place"),
             ("\"house_dish\": \"sardines-on-toast\"", "\"house_dish\": \"black-bread\"", "floor-01 / town town-of-beginnings: house dish `black-bread` is no dish of this floor with a tavern's price"),
             ("\"named\": true, \"strength\": 620", "\"named\": true, \"strength\": 900", "strength 900 is outside 550..650 for a named fish of its floor"),
             ("\"reward\": {\"book\": null, \"ingredient\": \"cream\"", "\"reward\": {\"book\": null, \"ingredient\": \"flour\"", "rewards `flour`, which a grocer of the floor sells"),
+            ("\"reward\": {\"book\": null, \"ingredient\": \"cream\"", "\"reward\": {\"book\": null, \"ingredient\": \"boar-loin\"", "rewards the ingredient `boar-loin`, which does not say it comes from this errand"),
             ("\"id\": \"kibaou\", \"tier\": \"core\", \"handle\": \"Kibaou\", \"real_name\": null, \"age\": 24", "\"id\": \"kibaou\", \"tier\": \"core\", \"handle\": \"Kibaou\", \"real_name\": null, \"age\": 64", "shared-cast / cast-member kibaou: age 64 is outside 13..45 for a hardcore-gamer"),
             // The tier rule, and the economy closing.
             ("\"keys\": [{\"id\": \"lord-s-tail-spine\", \"qty\": 1}, {\"id\": \"hollow-amber\", \"qty\": 1}]", "\"keys\": [{\"id\": \"hollow-amber\", \"qty\": 1}]", "floor-01 / recipe make-the-lords-edge: is epic and asks for 1 keys; the tier rule says 2"),
@@ -1290,6 +1346,7 @@ mod tests {
         assert_eq!(difficulty("rare", 2), Some(480..=630));
         assert_eq!(difficulty("epic", 9), Some(950..=950));
         assert_eq!(catching("uncommon", 1), Some(180..=380));
+        assert_eq!((catching("poor", 0), catching("poor", 3)), (Some(0..=0), Some(0..=90)));
         assert_eq!(price_range(150, 450, 0), 150..=450);
         assert_eq!(price_range(150, 450, 1), 240..=720);
         assert_eq!(price_range(3, 8, 2), 7..=21);

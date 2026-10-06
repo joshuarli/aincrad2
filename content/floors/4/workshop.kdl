@@ -1,0 +1,747 @@
+// Imported from content cards.
+// What is made on floor 4: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Reed Crab Shell" {
+        stock "bone"
+        worth 4
+    }
+
+    material "Iron-Shell Plate" {
+        stock "metal"
+        worth 6
+    }
+
+    material "Marsh Serpent Scale" {
+        stock "hide"
+        worth 5
+    }
+
+    material "Lake Serpent Fang" {
+        stock "bone"
+        worth 12
+    }
+
+    material "Fishman Cord" {
+        stock "fibre"
+        worth 11
+    }
+
+    material "Marsh Oil" {
+        stock "hide"
+        worth 10
+    }
+
+    key "Wythege Fin Spine" {
+        describe "The long supporting spine is laid bare when Wythege's tail is broken, which demands a reach past the dangerous sweep."
+        from how="boss-part" id="Wythege The Hippocampus"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Shellback Keel" {
+        describe "The field beast's central keel is exposed only after its heavy shell has been broken, not merely after the soft body beneath is killed."
+        from how="drop" id="Great Shellback"
+        harvest part="shell" state="broken"
+        chance 200
+    }
+
+    item "Lake Serpent Throat Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lake Serpent Throat Plate" {
+        describe "A smooth plate under the jaw comes whole only if the serpent keeps its bending, striking neck until it falls."
+        from how="drop" id="Lake Serpent"
+        harvest part="neck" state="intact"
+        chance 80
+    }
+
+    item "Captain's Net Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Captain's Net Ring" {
+        describe "A small closed ring is trapped under the captain's left-hand grip; removing that hand preserves the ring's thin lashing groove."
+        from how="drop" id="Fishman Captain"
+        harvest part="left-hand" state="severed"
+        chance 120
+    }
+
+    item "Caldera Grandfather Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Caldera Grandfather Tooth" {
+        describe "A blunt tooth from Caldera Grandfather has a deep socket root broader than the exposed chewing face."
+        from how="fish" id="Caldera Mooring Water"
+        chance 1000
+    }
+
+    item "Chapel Bride Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Chapel Bride Scale" {
+        describe "The pale fish's largest scale retains a pink edge that ordinary bleaching never quite removes."
+        from how="fish" id="Chapel Step Pool"
+        chance 1000
+    }
+
+    item "Chapel Bronze Staple" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Chapel Bronze Staple" {
+        describe "One uncorroded bronze staple held the lining of the chapel's submerged strongbox above its wet bottom."
+        from how="chest" id="chapel-lining-chest"
+        chance 1000
+    }
+
+    item "Floodgate Hinge Leaf" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Floodgate Hinge Leaf" {
+        describe "A narrow hinge leaf from the gatekeepers' cache has offset screw seats suited to work that must fold close."
+        from how="chest" id="floodgate-hinge-coffer"
+        chance 1000
+    }
+
+    item "Usco Boatwright's Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Usco Boatwright's Peg" {
+        describe "A boatwright shapes this peg from the straightest part of a salvaged root, then stores it dry until an apprentice earns it."
+        from how="quest" id="the-peg-kept-dry"
+        chance 1000
+    }
+
+    item "Throat Plate Sabre" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 62
+        per-plus 4
+        max-plus 14
+        durability 138
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-throat-plate-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Throat Plate Sabre" qty=1
+        difficulty 580
+        minutes 270
+        fuel "metal" 78
+        fuel "bone" 18
+        part "haft" 1
+        part "grip" 1
+        key "Lake Serpent Throat Plate" 1
+        in-book "Iron above Water"
+    }
+
+    item "Net Ring Quay Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 62
+        per-plus 4
+        max-plus 14
+        durability 138
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-net-ring-quay-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Net Ring Quay Knife" qty=1
+        difficulty 580
+        minutes 270
+        fuel "metal" 78
+        fuel "bone" 18
+        part "haft" 1
+        part "grip" 1
+        key "Captain's Net Ring" 1
+        in-book "Iron above Water"
+    }
+
+    item "Bronze Staple Cap" {
+        rarity "rare"
+        kind "armor"
+        defense 12
+        durability 120
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bronze-staple-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Bronze Staple Cap" qty=1
+        difficulty 580
+        minutes 270
+        fuel "hide" 120
+        fuel "fibre" 30
+        part "fittings" 1
+        key "Chapel Bronze Staple" 1
+        in-book "Folds That Drain"
+    }
+
+    item "Floodgate Fold Sleeves" {
+        rarity "rare"
+        kind "armor"
+        defense 12
+        durability 120
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-floodgate-fold-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Floodgate Fold Sleeves" qty=1
+        difficulty 580
+        minutes 270
+        fuel "hide" 120
+        fuel "fibre" 30
+        part "fittings" 1
+        key "Floodgate Hinge Leaf" 1
+        in-book "Folds That Drain"
+    }
+
+    item "Boatwright's Channel Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 62
+        per-plus 4
+        max-plus 14
+        durability 138
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-boatwright-s-channel-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Boatwright's Channel Staff" qty=1
+        difficulty 580
+        minutes 270
+        fuel "wood" 83
+        fuel "fibre" 13
+        part "fittings" 1
+        key "Usco Boatwright's Peg" 1
+        in-book "Peg, Scale and Grain"
+    }
+
+    item "Shellback Quay Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 62
+        per-plus 4
+        max-plus 14
+        durability 138
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shellback-quay-mace" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Shellback Quay Mace" qty=1
+        difficulty 580
+        minutes 270
+        fuel "metal" 78
+        fuel "bone" 18
+        part "haft" 1
+        part "grip" 1
+        key "Shellback Keel" 1
+        in-book "Iron above Water"
+    }
+
+    item "Grandfather Glaive" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 70
+        per-plus 4
+        max-plus 16
+        durability 188
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-grandfather-glaive" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Grandfather Glaive" qty=1
+        difficulty 740
+        minutes 480
+        fuel "metal" 110
+        fuel "bone" 18
+        part "haft" 1
+        part "grip" 1
+        key "Wythege Fin Spine" 1
+        key "Caldera Grandfather Tooth" 1
+        in-book "The Basin Armourer"
+    }
+
+    item "Chapel Keel Greatsword" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 70
+        per-plus 4
+        max-plus 16
+        durability 188
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-chapel-keel-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Chapel Keel Greatsword" qty=1
+        difficulty 740
+        minutes 480
+        fuel "metal" 110
+        fuel "bone" 18
+        part "haft" 1
+        part "grip" 1
+        key "Shellback Keel" 1
+        key "Chapel Bride Scale" 1
+        in-book "The Basin Armourer"
+    }
+
+    item "Reed Bend Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Reed Bend Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "A short butt keeps the rod from striking the opposite gondola seat, at the cost of leverage against the lake legends."
+    }
+
+    recipe "make-reed-bend-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Reed Bend Rod" qty=1
+        difficulty 380
+        minutes 160
+        fuel "wood" 52
+        fuel "fibre" 12
+        part "fittings" 1
+        in-book "Peg, Scale and Grain"
+    }
+
+    item "Chapel Scale Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Chapel Scale Rod" {
+        kind "rod"
+        grade-shift 1
+        opens "Caldera Grandfather"
+        opens "Chapel Bride"
+        describe "The salvaged bronze staple closes the heel of a scarf joint; its two legs spread the pull along the rod rather than across a brittle drilled hole."
+    }
+
+    recipe "make-chapel-scale-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Chapel Scale Rod" qty=1
+        difficulty 580
+        minutes 270
+        fuel "wood" 84
+        fuel "fibre" 12
+        part "fittings" 1
+        key "Chapel Bronze Staple" 1
+        in-book "Peg, Scale and Grain"
+    }
+
+    item "Rovia Boat Chest" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Rovia Boat Chest" {
+        kind "chest"
+        comfort 1
+        describe "The low rounded lid sheds splashes and fits beneath a dockside bed without catching its ropes."
+    }
+
+    recipe "make-rovia-boat-chest" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rovia Boat Chest" qty=1
+        difficulty 380
+        minutes 160
+        fuel "wood" 70
+        fuel "fibre" 10
+        part "fittings" 1
+        in-book "Peg, Scale and Grain"
+    }
+
+    item "Usco Reed Mat" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Usco Reed Mat" {
+        kind "rug"
+        comfort 1
+        describe "Reed strips are woven loosely enough to shake canal grit from between them each morning."
+    }
+
+    recipe "make-usco-reed-mat" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Usco Reed Mat" qty=1
+        difficulty 380
+        minutes 160
+        fuel "fibre" 60
+        fuel "hide" 20
+        part "fittings" 1
+        in-book "Folds That Drain"
+    }
+
+    item "Pearwood Bath Tub" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Pearwood Bath Tub" {
+        kind "tub"
+        comfort 2
+        describe "A narrow end leaves room to sit beside the tub in the little bath rooms built over the canal."
+    }
+
+    recipe "make-pearwood-bath-tub" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pearwood Bath Tub" qty=1
+        difficulty 380
+        minutes 160
+        fuel "wood" 70
+        fuel "fibre" 10
+        part "fittings" 1
+        in-book "Peg, Scale and Grain"
+    }
+
+    recipe "make-rovia-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Rovia Rapier" qty=1
+        difficulty 200
+        minutes 110
+        fuel "metal" 55
+        fuel "bone" 9
+        part "grip" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-reed-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Reed Sabre" qty=1
+        difficulty 200
+        minutes 110
+        fuel "metal" 55
+        fuel "bone" 9
+        part "grip" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-boat-hook-axe" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Boat-Hook Axe" qty=1
+        difficulty 200
+        minutes 110
+        fuel "metal" 55
+        fuel "bone" 9
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-floodgate-mace" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Floodgate Mace" qty=1
+        difficulty 200
+        minutes 110
+        fuel "metal" 55
+        fuel "bone" 9
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-long-channel-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Long-Channel Spear" qty=1
+        difficulty 380
+        minutes 160
+        fuel "metal" 55
+        fuel "bone" 9
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-shell-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Shell Pick" qty=1
+        difficulty 380
+        minutes 160
+        fuel "metal" 55
+        fuel "bone" 9
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-reed-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Reed Cap" qty=1
+        difficulty 200
+        minutes 110
+        fuel "hide" 70
+        fuel "fibre" 30
+        part "fittings" 1
+        in-book "Folds That Drain"
+    }
+
+    recipe "make-shell-lamellar" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Shell Lamellar" qty=1
+        difficulty 200
+        minutes 110
+        fuel "metal" 90
+        fuel "hide" 10
+        part "fittings" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-canal-mail-sleeves" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Canal Mail Sleeves" qty=1
+        difficulty 380
+        minutes 160
+        fuel "metal" 90
+        fuel "hide" 10
+        part "fittings" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-boatmans-leggings" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Boatman's Leggings" qty=1
+        difficulty 380
+        minutes 160
+        fuel "hide" 70
+        fuel "fibre" 30
+        part "fittings" 1
+        in-book "Folds That Drain"
+    }
+
+    recipe "make-floodgate-buckler" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Floodgate Buckler" qty=1
+        difficulty 380
+        minutes 160
+        fuel "metal" 90
+        fuel "hide" 10
+        part "fittings" 1
+        in-book "The Quay Workshop"
+    }
+
+    recipe "make-quay-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Quay Halberd" qty=1
+        difficulty 580
+        minutes 270
+        fuel "metal" 78
+        fuel "bone" 18
+        part "haft" 1
+        part "grip" 1
+        key "Usco Boatwright's Peg" 1
+        in-book "The Boatwright's Long Edge"
+    }
+
+    recipe "make-hippocampus-glaive" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Hippocampus Glaive" qty=1
+        difficulty 740
+        minutes 480
+        fuel "metal" 110
+        fuel "bone" 18
+        part "haft" 1
+        part "grip" 1
+        key "Wythege Fin Spine" 1
+        key "Caldera Grandfather Tooth" 1
+        in-book "The Basin Armourer"
+    }
+
+    recipe "shape-canal-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 380
+        minutes 50
+        fuel "wood" 24
+        part "fittings" 1
+        in-book "Peg, Scale and Grain"
+    }
+
+    recipe "fit-canal-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 380
+        minutes 60
+        fuel "metal" 24
+        in-book "The Quay Workshop"
+    }
+}
+
+battle {
+    equipment "throat-plate-sabre" slot="main-hand" integrity=138 encumbrance=4 tags="able-to-parry" mirrors-item="Throat Plate Sabre" {
+        weapon family="curved-sword" power=20 channel="slash" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "net-ring-quay-knife" slot="main-hand" integrity=138 encumbrance=1 tags="able-to-parry" mirrors-item="Net Ring Quay Knife" {
+        weapon family="knife" power=17 channel="pierce" penetration=240 reach=0 hands=1 block=2
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "bronze-staple-cap" slot="head" integrity=120 encumbrance=2 mirrors-item="Bronze Staple Cap" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    equipment "floodgate-fold-sleeves" slot="arms" integrity=120 encumbrance=2 mirrors-item="Floodgate Fold Sleeves" {
+        armor layer=1 {
+            covers "arm" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    equipment "boatwright-s-channel-staff" slot="main-hand" integrity=138 encumbrance=3 tags="able-to-parry" mirrors-item="Boatwright's Channel Staff" {
+        weapon family="staff" power=21 channel="blunt" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "shellback-quay-mace" slot="main-hand" integrity=138 encumbrance=5 tags="able-to-parry" mirrors-item="Shellback Quay Mace" {
+        weapon family="mace" power=21 channel="blunt" penetration=180 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "grandfather-glaive" slot="main-hand" integrity=188 encumbrance=7 tags="able-to-parry" mirrors-item="Grandfather Glaive" {
+        weapon family="halberd" power=26 channel="slash" penetration=240 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "chapel-keel-greatsword" slot="main-hand" integrity=188 encumbrance=7 tags="able-to-parry" mirrors-item="Chapel Keel Greatsword" {
+        weapon family="greatsword" power=25 channel="slash" penetration=240 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "throat-plate-sabre" "Throat Plate Sabre"
+    term "equipment" "net-ring-quay-knife" "Net Ring Quay Knife"
+    term "equipment" "bronze-staple-cap" "Bronze Staple Cap"
+    term "equipment" "floodgate-fold-sleeves" "Floodgate Fold Sleeves"
+    term "equipment" "boatwright-s-channel-staff" "Boatwright's Channel Staff"
+    term "equipment" "shellback-quay-mace" "Shellback Quay Mace"
+    term "equipment" "grandfather-glaive" "Grandfather Glaive"
+    term "equipment" "chapel-keel-greatsword" "Chapel Keel Greatsword"
+}

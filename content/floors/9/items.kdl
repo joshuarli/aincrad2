@@ -92,7 +92,7 @@ world {
     // A field-boss trophy valued by local craftsmen.
     item "Blackfang Keelbone" {
         rarity "rare"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 8592
     }
@@ -100,7 +100,7 @@ world {
     // A breakable part from the floor boss, used for a prestige upgrade.
     item "Varang Wing Spur" {
         rarity "epic"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 16110
     }

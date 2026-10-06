@@ -1,0 +1,752 @@
+// Imported from content cards.
+// What floor 3 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+world {
+    item "Mist Wolf Rib" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 15
+        sell-price 3
+    }
+
+    ingredient "Mist Wolf Rib" {
+        group "red-meat"
+        from how="drop" id="Mist Wolf"
+        raw-risk "food-poisoned"
+        describe "A curved rack with very little surface fat, usually broken into two-rib pieces for a covered pot."
+    }
+
+    item "Fog Bat Breast" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 10
+        sell-price 2
+    }
+
+    ingredient "Fog Bat Breast" {
+        group "fowl"
+        from how="drop" id="Fog Bat"
+        raw-risk "food-poisoned"
+        describe "Small dark breast portions come in pairs and need a sharp fruit sauce more than a long cooking time."
+    }
+
+    item "Brood Spider Leg Meat" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 23
+        sell-price 5
+    }
+
+    ingredient "Brood Spider Leg Meat" {
+        group "fish"
+        from how="drop" id="Brood Spider"
+        raw-risk "food-poisoned"
+        describe "The pale strands pull out of the leg casing in one piece if warmed before peeling."
+    }
+
+    item "Forest Chestnut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 8
+        sell-price 2
+    }
+
+    ingredient "Forest Chestnut" {
+        group "grain"
+        from how="forage" id="South Mistwood"
+        describe "Thick burrs lie where branches funnel the mist into the leaf litter; the nuts inside have smooth brown cheeks."
+    }
+
+    item "Velvet Mushroom" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 13
+        sell-price 3
+    }
+
+    ingredient "Velvet Mushroom" {
+        group "mushroom"
+        from how="forage" id="Rootway"
+        raw-risk "food-poisoned"
+        describe "A soft brown pile covers the cap, while the underside is pale enough to show every bruise."
+    }
+
+    item "Rowan Fruit" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 10
+        sell-price 2
+    }
+
+    ingredient "Rowan Fruit" {
+        group "fruit"
+        from how="forage" id="Elf Frontier"
+        describe "Small orange-red fruit hangs beyond the lower browsing branches and stays sharply sour after boiling."
+    }
+
+    item "Fern Crozier" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 8
+        sell-price 2
+    }
+
+    ingredient "Fern Crozier" {
+        group "greens"
+        from how="forage" id="Rootway"
+        describe "Tightly curled shoots push through the wet litter and must be boiled before their bitter water is poured away."
+    }
+
+    item "Rain Nettle" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 5
+        sell-price 1
+    }
+
+    ingredient "Rain Nettle" {
+        group "greens"
+        from how="forage" id="Spider Glade"
+        describe "The broad leaves sting through thin gloves, but collapse into a soft green handful in hot broth."
+    }
+
+    item "Beech Nut" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 10
+        sell-price 2
+    }
+
+    ingredient "Beech Nut" {
+        group "grain"
+        from how="forage" id="Moonroot Grove"
+        describe "Tiny three-cornered nuts collect in hollows between exposed roots, mixed with their papery husks."
+    }
+
+    item "Chestnut Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 8
+        sell-price 2
+    }
+
+    ingredient "Chestnut Paste Bait" {
+        group "bait"
+        from how="shop" id="zumfut-general"
+        describe "A stiff, unsweetened paste holds on a hook in slow current and doubles as a dumpling filling."
+    }
+
+    item "Silk Nest Grub" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 8
+        sell-price 2
+    }
+
+    ingredient "Silk Nest Grub" {
+        group "bait"
+        from how="drop" id="Glassweb Spider"
+        raw-risk "food-poisoned"
+        describe "The spider carries a wrapped nest of edible larvae among its stored prey; each larva has a red head that cooks remove."
+    }
+
+    item "Dessel Acorn Meal" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 18
+        sell-price 4
+    }
+
+    ingredient "Dessel Acorn Meal" {
+        group "grain"
+        from how="quest" id="three-changes-of-water"
+        describe "Repeated washing at the village mill has taken the bitterness out of this pale flour without making it tasteless."
+    }
+
+    item "Wolf Ribs with Chestnuts" {
+        rarity "common"
+        kind "food"
+        buy-price 87
+        sell-price 21
+    }
+
+    dish "Wolf Ribs with Chestnuts" {
+        savour "red-meat"
+        price 87
+        describe "The chestnuts break down between paired ribs, leaving the lid sweet-smelling when it is first lifted."
+    }
+
+    recipe "wolf-ribs-with-chestnuts" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wolf Ribs with Chestnuts" qty=1
+        difficulty 185
+        minutes 90
+        ingredient "Mist Wolf Rib" 2
+        ingredient "Forest Chestnut" 3
+        ingredient-of "greens" 1
+        servings 4
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Bat Breast with Rowan" {
+        rarity "common"
+        kind "food"
+        buy-price 74
+        sell-price 18
+    }
+
+    dish "Bat Breast with Rowan" {
+        savour "red-meat"
+        price 74
+        describe "Quickly browned breast is sliced into the rowan sauce rather than left to toughen in it."
+    }
+
+    recipe "bat-breast-with-rowan" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bat Breast with Rowan" qty=1
+        difficulty 188
+        minutes 35
+        ingredient "Fog Bat Breast" 3
+        ingredient "Rowan Fruit" 2
+        ingredient-of "sweet" 1
+        servings 3
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Spider Leg Cream Pan" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 230
+        sell-price 57
+    }
+
+    dish "Spider Leg Cream Pan" {
+        savour "fish"
+        price 230
+        describe "Peeled leg strands are turned once in cream and nettle, with the empty casings set aside before serving."
+    }
+
+    recipe "spider-leg-cream-pan" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Spider Leg Cream Pan" qty=1
+        difficulty 371
+        minutes 40
+        ingredient "Brood Spider Leg Meat" 2
+        ingredient "Cream" 1
+        ingredient "Rain Nettle" 1
+        servings 3
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Beech Reach Fish Loaf" {
+        rarity "common"
+        kind "food"
+        buy-price 82
+        sell-price 20
+    }
+
+    dish "Beech Reach Fish Loaf" {
+        savour "fish"
+        price 82
+        describe "Roach and chub are layered with beaten egg in a narrow loaf pan, then cut into warm square slices."
+    }
+
+    recipe "beech-reach-fish-loaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Beech Reach Fish Loaf" qty=1
+        difficulty 194
+        minutes 60
+        ingredient "Mist Roach" 1
+        ingredient "Woodland Chub" 1
+        ingredient "Eggs" 2
+        ingredient "Flour" 1
+        servings 4
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Root Run Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 72
+        sell-price 18
+    }
+
+    dish "Root Run Fry" {
+        savour "fish"
+        price 72
+        describe "The little dace crisp beside larger perch pieces, while separately boiled fern curls catch the last pan juices."
+    }
+
+    recipe "root-run-fry" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Root Run Fry" qty=1
+        difficulty 162
+        minutes 30
+        ingredient "Dessel Dace" 1
+        ingredient "Russet Perch" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Fern Crozier" 1
+        servings 3
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Forest Three-Fish Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 294
+        sell-price 73
+    }
+
+    dish "Forest Three-Fish Pot" {
+        savour "fish"
+        price 294
+        describe "Rain trout lies over eel coils and beech bream, keeping its skin above the mushroom-dark broth."
+    }
+
+    recipe "forest-three-fish-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Forest Three-Fish Pot" qty=1
+        difficulty 345
+        minutes 80
+        ingredient "Rain Trout" 1
+        ingredient "Moss Eel" 1
+        ingredient "Beech Bream" 1
+        ingredient "Velvet Mushroom" 2
+        ingredient "Rain Nettle" 1
+        servings 6
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Char and Barbel under Leaves" {
+        rarity "rare"
+        kind "food"
+        buy-price 461
+        sell-price 115
+    }
+
+    dish "Char and Barbel under Leaves" {
+        savour "fish"
+        price 461
+        describe "Boiled fern shoots cover the two fish while they steam, then become the sharp green bed beneath them."
+    }
+
+    recipe "char-and-barbel-under-leaves" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Char and Barbel under Leaves" qty=1
+        difficulty 548
+        minutes 85
+        ingredient "Long Barbel" 1
+        ingredient "Black Pool Char" 1
+        ingredient "Fern Crozier" 2
+        ingredient "Butter" 2
+        servings 6
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "The Beech Feast" {
+        rarity "epic"
+        kind "food"
+        buy-price 512
+        sell-price 128
+    }
+
+    dish "The Beech Feast" {
+        savour "fish"
+        price 512
+        describe "Rootfather fills the centre of the chestnut platter; Needle Rain is divided into twelve thin fillets laid along its rim."
+    }
+
+    recipe "the-beech-feast" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Beech Feast" qty=1
+        difficulty 711
+        minutes 90
+        ingredient "Rootfather" 1
+        ingredient "Needle Rain" 1
+        ingredient "Forest Chestnut" 4
+        ingredient "Beech Nut" 3
+        ingredient "Cream" 2
+        servings 12
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Nettle Root Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 18
+        sell-price 4
+    }
+
+    dish "Nettle Root Broth" {
+        savour "greens"
+        price 18
+        describe "Strained little-fish broth darkens around chopped nettles, with one velvet mushroom sliced thin enough for every bowl."
+    }
+
+    recipe "nettle-root-broth" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Nettle Root Broth" qty=1
+        difficulty 174
+        minutes 45
+        ingredient "Rain Nettle" 3
+        ingredient "Velvet Mushroom" 1
+        ingredient "Leaf Minnow" 2
+        ingredient "Root Gudgeon" 2
+        servings 4
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Rowan Nut Tart" {
+        rarity "common"
+        kind "food"
+        buy-price 84
+        sell-price 21
+    }
+
+    dish "Rowan Nut Tart" {
+        savour "sweet"
+        price 84
+        describe "Beech nuts keep the tart's bitter rowan filling from sinking into the thin pastry."
+    }
+
+    recipe "rowan-nut-tart" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rowan Nut Tart" qty=1
+        difficulty 177
+        minutes 70
+        ingredient "Rowan Fruit" 3
+        ingredient "Beech Nut" 2
+        ingredient "Flour" 2
+        ingredient "Sugar" 2
+        servings 4
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Dessel Mushroom Noodles" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 243
+        sell-price 60
+    }
+
+    dish "Dessel Mushroom Noodles" {
+        savour "grain"
+        price 243
+        home-food "mushroom udon"
+        describe "Acorn meal darkens thick hand-cut noodles served beneath mushrooms and pale boiled fern curls."
+    }
+
+    recipe "dessel-mushroom-noodles" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dessel Mushroom Noodles" qty=1
+        difficulty 360
+        minutes 65
+        ingredient "Dessel Acorn Meal" 2
+        ingredient "Flour" 1
+        ingredient "Velvet Mushroom" 2
+        ingredient "Fern Crozier" 1
+        servings 4
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Forest Dumpling Skewers" {
+        rarity "common"
+        kind "food"
+        buy-price 20
+        sell-price 5
+    }
+
+    dish "Forest Dumpling Skewers" {
+        savour "grain"
+        price 20
+        describe "Headless nest grubs are chopped into chestnut filling; the cooked dumplings are skewered only to brown their edges."
+    }
+
+    recipe "forest-dumpling-skewers" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Forest Dumpling Skewers" qty=1
+        difficulty 183
+        minutes 45
+        ingredient "Chestnut Paste Bait" 2
+        ingredient "Silk Nest Grub" 2
+        ingredient "Flour" 1
+        ingredient "Cooking Oil" 1
+        servings 3
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Zumfut Chestnut Supper" {
+        rarity "common"
+        kind "food"
+        buy-price 92
+        sell-price 23
+    }
+
+    dish "Zumfut Chestnut Supper" {
+        savour "grain"
+        price 92
+        describe "A little rib meat seasons a whole pot of chestnuts and barley, served with the rib bones standing in the empty centre bowl."
+    }
+
+    recipe "zumfut-chestnut-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Zumfut Chestnut Supper" qty=1
+        difficulty 186
+        minutes 75
+        ingredient "Forest Chestnut" 3
+        ingredient "Mist Wolf Rib" 1
+        ingredient "Rain Nettle" 1
+        ingredient "Barley" 1
+        servings 4
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Dessel Rowan Milk Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 77
+        sell-price 19
+    }
+
+    dish "Dessel Rowan Milk Cakes" {
+        savour "dairy"
+        price 77
+        describe "The cakes are stacked with a teaspoon of sharp fruit between each pair, so their milk-soft edges remain plain."
+    }
+
+    recipe "dessel-rowan-milk-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dessel Rowan Milk Cakes" qty=1
+        difficulty 189
+        minutes 40
+        ingredient "Rowan Fruit" 1
+        ingredient "Milk" 2
+        ingredient "Eggs" 1
+        ingredient "Flour" 2
+        ingredient "Sugar" 1
+        servings 4
+        in-book "A Mistwood Forester's Table"
+    }
+
+    item "Zumfut Nut Ale" {
+        rarity "common"
+        kind "drink"
+        buy-price 36
+        sell-price 9
+    }
+
+    drink "Zumfut Nut Ale" {
+        kind "ale"
+        strength 250
+        describe "Chestnuts are roasted nearly black for this cask, which the Zumfut tavern serves below a narrow collar of foam."
+    }
+
+    recipe "zumfut-nut-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Zumfut Nut Ale" qty=1
+        difficulty 160
+        minutes 60
+        ingredient "Forest Chestnut" 2
+        ingredient "Barley" 2
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Under a Low Cellar Roof"
+    }
+
+    item "Dessel Rowan Cup" {
+        rarity "common"
+        kind "drink"
+        buy-price 18
+        sell-price 4
+    }
+
+    drink "Dessel Rowan Cup" {
+        kind "soft"
+        strength 0
+        describe "The village strains its rowan drink through folded cloth until no seed speck is left in the red cup."
+    }
+
+    recipe "dessel-rowan-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Dessel Rowan Cup" qty=1
+        difficulty 163
+        minutes 10
+        ingredient "Rowan Fruit" 2
+        ingredient-of "sweet" 1
+        in-book "Under a Low Cellar Roof"
+    }
+
+    item "Beech Milk Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 41
+        sell-price 10
+    }
+
+    drink "Beech Milk Tea" {
+        kind "stimulant"
+        strength 0
+        describe "Crushed beech nuts steep beside the leaves, giving the milk a faint browned-butter smell."
+    }
+
+    recipe "beech-milk-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Beech Milk Tea" qty=1
+        difficulty 166
+        minutes 10
+        ingredient "Beech Nut" 1
+        ingredient "Milk" 1
+        ingredient "Tea Leaf" 1
+        in-book "Under a Low Cellar Roof"
+    }
+
+    item "Rowan Cellar Wine" {
+        rarity "uncommon"
+        kind "drink"
+        buy-price 123
+        sell-price 30
+    }
+
+    drink "Rowan Cellar Wine" {
+        kind "wine"
+        strength 400
+        describe "The sour fruit needs sugar to ferment well; the finished wine retains a dry orange colour."
+    }
+
+    recipe "rowan-cellar-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Rowan Cellar Wine" qty=1
+        difficulty 349
+        minutes 60
+        ingredient "Rowan Fruit" 4
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Under a Low Cellar Roof"
+    }
+
+    item "Rain Nettle Draught" {
+        rarity "common"
+        kind "consumable"
+        heal 338
+        buy-price 128
+        sell-price 32
+    }
+
+    drink "Rain Nettle Draught" {
+        kind "draught"
+        strength 0
+        heals 338
+        describe "Nettle leaves are lifted out before the medicinal herbs finish steeping, avoiding a gritty green sediment."
+    }
+
+    recipe "rain-nettle-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Rain Nettle Draught" qty=1
+        difficulty 172
+        minutes 10
+        ingredient "Rain Nettle" 2
+        ingredient-of "greens" 1
+        in-book "Under a Low Cellar Roof"
+    }
+
+    item "Strong Rain Nettle Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        heal 676
+        buy-price 256
+        sell-price 64
+    }
+
+    drink "Strong Rain Nettle Draught" {
+        kind "draught"
+        strength 0
+        heals 676
+        describe "The stronger cup has the colour of dark moss and is measured by spoonfuls rather than poured freely."
+    }
+
+    recipe "strong-rain-nettle-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Strong Rain Nettle Draught" qty=1
+        difficulty 355
+        minutes 10
+        ingredient "Rain Nettle" 4
+        ingredient-of "greens" 3
+        ingredient-of "sweet" 1
+        in-book "Under a Low Cellar Roof"
+    }
+
+    item "Warm Chestnut Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 20
+        sell-price 5
+    }
+
+    drink "Warm Chestnut Milk" {
+        kind "soft"
+        strength 0
+        describe "Chestnuts are rubbed through a cloth into the milk, leaving a drink thick enough to coat a cold spoon."
+    }
+
+    recipe "warm-chestnut-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Warm Chestnut Milk" qty=1
+        difficulty 178
+        minutes 10
+        ingredient "Forest Chestnut" 2
+        ingredient "Milk" 2
+        in-book "Under a Low Cellar Roof"
+    }
+}
+
+battle {
+    item "rain-nettle-draught" ability="drink-draught" mirrors-item="Rain Nettle Draught"
+    item "strong-rain-nettle-draught" ability="drink-draught" mirrors-item="Strong Rain Nettle Draught"
+}

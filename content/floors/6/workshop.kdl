@@ -1,0 +1,747 @@
+// Imported from content cards.
+// What is made on floor 6: what its drops are worth as stock, its keys, and its made gear, rods and furniture with the recipe for each.
+
+world {
+    material "Quarry Scale" {
+        stock "hide"
+        worth 9
+    }
+
+    material "Redscale Plate" {
+        stock "hide"
+        worth 12
+    }
+
+    material "Cliff Vulture Quill" {
+        stock "fibre"
+        worth 10
+    }
+
+    material "Golem Chiselstone" {
+        stock "metal"
+        worth 25
+    }
+
+    material "Warden Joint Pin" {
+        stock "metal"
+        worth 28
+    }
+
+    material "Scree Chitin" {
+        stock "bone"
+        worth 24
+    }
+
+    key "Irrational Cornerstone" {
+        describe "A dense corner block works loose from the Cube's left arm once that arm is broken; striking the block's own broad face until it crumbles loses the clean inner angle."
+        from how="boss-part" id="The Irrational Cube"
+        harvest part="left-arm" state="broken"
+        chance 1000
+    }
+
+    key "Stoneback Crown Scale" {
+        describe "The scale covering the field lizard's crown must be taken without crippling its head, leaving its bite and sight available throughout the hunt."
+        from how="drop" id="Great Stoneback"
+        harvest part="head" state="intact"
+        chance 200
+    }
+
+    item "Redscale Tail Collar" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Redscale Tail Collar" {
+        describe "An unbroken ring of thick scales surrounds the cut tail base and becomes useless if the tail is merely battered flat."
+        from how="drop" id="Redscale Lizard"
+        harvest part="tail" state="severed"
+        chance 140
+    }
+
+    item "Kite Wing Spar" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Kite Wing Spar" {
+        describe "The outer spar is long and hollow, requiring a cut at the moving wing joint rather than a crushing blow to the bird."
+        from how="drop" id="Razor Kite"
+        harvest part="right-wing" state="severed"
+        chance 90
+    }
+
+    item "Quarry Sleeper Head Plate" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Quarry Sleeper Head Plate" {
+        describe "The sleeper's broad head plate is almost rectangular, with a raised rim where it has rubbed the quarry step."
+        from how="fish" id="Flooded Quarry Steps"
+        chance 1000
+    }
+
+    item "Pale Mouth Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pale Mouth Tooth" {
+        describe "The hidden fish yields one long tooth with a shallow channel down its inner face."
+        from how="fish" id="Gale Cleft Underpool"
+        chance 1000
+    }
+
+    item "Gale Cleft Cedar Block" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gale Cleft Cedar Block" {
+        describe "An old mason's chest kept this imported cedar block dry; its tight grain remains fragrant when the surface is pared."
+        from how="chest" id="gale-cleft-cedar-chest"
+        chance 1000
+    }
+
+    item "Vault Angle Pin" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Vault Angle Pin" {
+        describe "A bent iron pin was forged around an exact stone corner, keeping a sharper inner angle than a cold-bent bar."
+        from how="chest" id="mason-angle-coffer"
+        chance 1000
+    }
+
+    item "Stachion Gauge Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stachion Gauge Plate" {
+        describe "A mason's worn measuring plate still has one true edge, given away after a replacement is supplied to the work crew."
+        from how="quest" id="the-spare-gauge"
+        chance 1000
+    }
+
+    item "Tail Collar Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 78
+        per-plus 4
+        max-plus 18
+        durability 162
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tail-collar-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tail Collar Maul" qty=1
+        difficulty 660
+        minutes 270
+        fuel "metal" 175
+        fuel "bone" 41
+        part "haft" 1
+        part "grip" 1
+        key "Redscale Tail Collar" 1
+        in-book "Spar and Socket"
+    }
+
+    item "Kite Spar Pike" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 78
+        per-plus 4
+        max-plus 18
+        durability 162
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-kite-spar-pike" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Kite Spar Pike" qty=1
+        difficulty 660
+        minutes 270
+        fuel "metal" 175
+        fuel "bone" 41
+        part "haft" 1
+        part "grip" 1
+        key "Kite Wing Spar" 1
+        in-book "Spar and Socket"
+    }
+
+    item "Cedar Brow Guard" {
+        rarity "rare"
+        kind "armor"
+        defense 15
+        durability 140
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cedar-brow-guard" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Cedar Brow Guard" qty=1
+        difficulty 660
+        minutes 270
+        fuel "hide" 264
+        fuel "fibre" 66
+        part "fittings" 1
+        key "Gale Cleft Cedar Block" 1
+        in-book "Leather off the Stone"
+    }
+
+    item "Angle Pin Greaves" {
+        rarity "rare"
+        kind "armor"
+        defense 15
+        durability 140
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-angle-pin-greaves" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Angle Pin Greaves" qty=1
+        difficulty 660
+        minutes 270
+        fuel "hide" 264
+        fuel "fibre" 66
+        part "fittings" 1
+        key "Vault Angle Pin" 1
+        in-book "Leather off the Stone"
+    }
+
+    item "Gauge Edge Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 78
+        per-plus 4
+        max-plus 18
+        durability 162
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gauge-edge-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Gauge Edge Staff" qty=1
+        difficulty 660
+        minutes 270
+        fuel "wood" 186
+        fuel "fibre" 30
+        part "fittings" 1
+        key "Stachion Gauge Plate" 1
+        in-book "The Plumb Line and the Rod"
+    }
+
+    item "Stoneback Socket Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 78
+        per-plus 4
+        max-plus 18
+        durability 162
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stoneback-socket-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Stoneback Socket Pick" qty=1
+        difficulty 660
+        minutes 270
+        fuel "metal" 175
+        fuel "bone" 41
+        part "haft" 1
+        part "grip" 1
+        key "Stoneback Crown Scale" 1
+        in-book "Spar and Socket"
+    }
+
+    item "Quarry Sleeper Greatsword" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greatsword"
+        attack 86
+        per-plus 4
+        max-plus 20
+        durability 212
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-quarry-sleeper-greatsword" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Quarry Sleeper Greatsword" qty=1
+        difficulty 820
+        minutes 480
+        fuel "metal" 247
+        fuel "bone" 41
+        part "haft" 1
+        part "grip" 1
+        key "Irrational Cornerstone" 1
+        key "Quarry Sleeper Head Plate" 1
+        in-book "Corners from the Cube Court"
+    }
+
+    item "Cleft Crown Greataxe" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 86
+        per-plus 4
+        max-plus 20
+        durability 212
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cleft-crown-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Cleft Crown Greataxe" qty=1
+        difficulty 820
+        minutes 480
+        fuel "metal" 247
+        fuel "bone" 41
+        part "haft" 1
+        part "grip" 1
+        key "Stoneback Crown Scale" 1
+        key "Pale Mouth Tooth" 1
+        in-book "Corners from the Cube Court"
+    }
+
+    item "Quarry Shaft Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Quarry Shaft Rod" {
+        kind "rod"
+        grade-shift 0
+        describe "A stiff, short rod can lift an ordinary catch up a dressed stone wall without striking its tip against the opposite face."
+    }
+
+    recipe "make-quarry-shaft-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Quarry Shaft Rod" qty=1
+        difficulty 460
+        minutes 160
+        fuel "wood" 117
+        fuel "fibre" 27
+        part "fittings" 1
+        in-book "The Plumb Line and the Rod"
+    }
+
+    item "Pale Tooth Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pale Tooth Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Quarry Sleeper"
+        opens "Pale Mouth"
+        describe "The dry cedar block is carved into a long, springing lower section, with the line guide set clear of the abrasive quarry wall."
+    }
+
+    recipe "make-pale-tooth-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pale Tooth Rod" qty=1
+        difficulty 660
+        minutes 270
+        fuel "wood" 189
+        fuel "fibre" 27
+        part "fittings" 1
+        key "Gale Cleft Cedar Block" 1
+        in-book "The Plumb Line and the Rod"
+    }
+
+    item "Stachion Stonefoot Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Stachion Stonefoot Table" {
+        kind "table"
+        comfort 1
+        describe "Broad wooden feet fit around the uneven stone pads left by a former workbench."
+    }
+
+    recipe "make-stachion-stonefoot-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Stachion Stonefoot Table" qty=1
+        difficulty 460
+        minutes 160
+        fuel "wood" 154
+        fuel "fibre" 22
+        part "fittings" 1
+        in-book "The Plumb Line and the Rod"
+    }
+
+    item "Gosukai Shade Bedding" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Gosukai Shade Bedding" {
+        kind "bedding"
+        comfort 2
+        describe "A dense lower pad insulates a sleeper from cold stone while the loose upper cover can be folded away at noon."
+    }
+
+    recipe "make-gosukai-shade-bedding" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Gosukai Shade Bedding" qty=1
+        difficulty 460
+        minutes 160
+        fuel "fibre" 132
+        fuel "hide" 44
+        part "fittings" 1
+        in-book "Leather off the Stone"
+    }
+
+    item "Canyon Hood Stove" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Canyon Hood Stove" {
+        kind "stove"
+        comfort 2
+        describe "A deep metal hood turns the little stove's heat into a room instead of letting it escape straight up the chimney."
+    }
+
+    recipe "make-canyon-hood-stove" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Canyon Hood Stove" qty=1
+        difficulty 460
+        minutes 160
+        fuel "metal" 154
+        fuel "wood" 22
+        part "fittings" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-stachion-war-pick" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Stachion War Pick" qty=1
+        difficulty 280
+        minutes 110
+        fuel "metal" 124
+        fuel "bone" 20
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-quarry-maul" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Quarry Maul" qty=1
+        difficulty 280
+        minutes 110
+        fuel "metal" 124
+        fuel "bone" 20
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-redscale-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Redscale Sabre" qty=1
+        difficulty 280
+        minutes 110
+        fuel "metal" 124
+        fuel "bone" 20
+        part "grip" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-cliff-pike" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Cliff Pike" qty=1
+        difficulty 280
+        minutes 110
+        fuel "metal" 124
+        fuel "bone" 20
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-mason-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Mason Staff" qty=1
+        difficulty 460
+        minutes 160
+        fuel "wood" 124
+        fuel "fibre" 20
+        part "grip" 1
+        in-book "The Plumb Line and the Rod"
+    }
+
+    recipe "make-block-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Block Halberd" qty=1
+        difficulty 460
+        minutes 160
+        fuel "metal" 124
+        fuel "bone" 20
+        part "haft" 1
+        part "grip" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-quarry-helm" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Quarry Helm" qty=1
+        difficulty 280
+        minutes 110
+        fuel "metal" 198
+        fuel "hide" 22
+        part "fittings" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-redscale-vest" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Redscale Vest" qty=1
+        difficulty 280
+        minutes 110
+        fuel "metal" 198
+        fuel "hide" 22
+        part "fittings" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-mason-bracers" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Mason Bracers" qty=1
+        difficulty 460
+        minutes 160
+        fuel "metal" 198
+        fuel "hide" 22
+        part "fittings" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-cliffwalker-greaves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Cliffwalker Greaves" qty=1
+        difficulty 460
+        minutes 160
+        fuel "hide" 154
+        fuel "fibre" 66
+        part "fittings" 1
+        in-book "Leather off the Stone"
+    }
+
+    recipe "make-block-ward-shield" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Block-Ward Shield" qty=1
+        difficulty 460
+        minutes 160
+        fuel "metal" 198
+        fuel "hide" 22
+        part "fittings" 1
+        in-book "The Quarry Bench"
+    }
+
+    recipe "make-golem-splitter" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Golem Splitter" qty=1
+        difficulty 660
+        minutes 270
+        fuel "metal" 175
+        fuel "bone" 41
+        part "haft" 1
+        part "grip" 1
+        key "Stachion Gauge Plate" 1
+        in-book "A Splitter Kept Square"
+    }
+
+    recipe "make-right-angle-blade" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Right-Angle Blade" qty=1
+        difficulty 820
+        minutes 480
+        fuel "metal" 247
+        fuel "bone" 41
+        part "haft" 1
+        part "grip" 1
+        key "Irrational Cornerstone" 1
+        key "Quarry Sleeper Head Plate" 1
+        in-book "Corners from the Cube Court"
+    }
+
+    recipe "shape-quarry-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 460
+        minutes 50
+        fuel "wood" 54
+        part "fittings" 1
+        in-book "The Plumb Line and the Rod"
+    }
+
+    recipe "fit-quarry-rivets" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 460
+        minutes 60
+        fuel "metal" 54
+        in-book "The Quarry Bench"
+    }
+}
+
+battle {
+    equipment "tail-collar-maul" slot="main-hand" integrity=162 encumbrance=8 tags="able-to-parry" mirrors-item="Tail Collar Maul" {
+        weapon family="hammer" power=25 channel="blunt" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "kite-spar-pike" slot="main-hand" integrity=162 encumbrance=5 tags="able-to-parry" mirrors-item="Kite Spar Pike" {
+        weapon family="spear" power=25 channel="pierce" penetration=290 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cedar-brow-guard" slot="head" integrity=140 encumbrance=2 mirrors-item="Cedar Brow Guard" {
+        armor layer=1 {
+            covers "head" 850
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "angle-pin-greaves" slot="legs" integrity=140 encumbrance=2 mirrors-item="Angle Pin Greaves" {
+        armor layer=1 {
+            covers "leg" 900
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    equipment "gauge-edge-staff" slot="main-hand" integrity=162 encumbrance=3 tags="able-to-parry" mirrors-item="Gauge Edge Staff" {
+        weapon family="staff" power=25 channel="blunt" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "stoneback-socket-pick" slot="main-hand" integrity=162 encumbrance=5 tags="able-to-parry" mirrors-item="Stoneback Socket Pick" {
+        weapon family="war-pick" power=25 channel="pierce" penetration=290 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "quarry-sleeper-greatsword" slot="main-hand" integrity=212 encumbrance=7 tags="able-to-parry" mirrors-item="Quarry Sleeper Greatsword" {
+        weapon family="greatsword" power=29 channel="slash" penetration=290 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "cleft-crown-greataxe" slot="main-hand" integrity=212 encumbrance=8 tags="able-to-parry" mirrors-item="Cleft Crown Greataxe" {
+        weapon family="greataxe" power=31 channel="slash" penetration=290 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+}
+
+text {
+    term "equipment" "tail-collar-maul" "Tail Collar Maul"
+    term "equipment" "kite-spar-pike" "Kite Spar Pike"
+    term "equipment" "cedar-brow-guard" "Cedar Brow Guard"
+    term "equipment" "angle-pin-greaves" "Angle Pin Greaves"
+    term "equipment" "gauge-edge-staff" "Gauge Edge Staff"
+    term "equipment" "stoneback-socket-pick" "Stoneback Socket Pick"
+    term "equipment" "quarry-sleeper-greatsword" "Quarry Sleeper Greatsword"
+    term "equipment" "cleft-crown-greataxe" "Cleft Crown Greataxe"
+}

@@ -1,0 +1,243 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 6 and the chests it hides.
+
+item "The Quarry Bench" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 1049
+    sell-price 262
+}
+
+book "The Quarry Bench" {
+    craft "smithing"
+    describe "A mason's measurements guide ordinary weapon fittings, insulated bedding and the wide feet needed on rough stone floors."
+    teaches "make-stachion-war-pick"
+    teaches "make-quarry-maul"
+    teaches "make-redscale-sabre"
+    teaches "make-cliff-pike"
+    teaches "make-block-halberd"
+    teaches "make-quarry-helm"
+    teaches "make-redscale-vest"
+    teaches "make-mason-bracers"
+    teaches "make-block-ward-shield"
+    teaches "make-canyon-hood-stove"
+    teaches "fit-quarry-rivets"
+    min-proficiency 0
+    from how="shop" id="stachion-general"
+    price 1049
+}
+
+item "Supper in the Shade" {
+    rarity "epic"
+    kind "book"
+    buy-price 629
+    sell-price 157
+}
+
+book "Supper in the Shade" {
+    craft "cooking"
+    describe "Recipes are divided by how long a worker can leave the pot before returning from a load of stone."
+    teaches "cumin-lizard-loin"
+    teaches "vulture-and-chickpea-pot"
+    teaches "scree-meat-skillet"
+    teaches "quarry-fish-with-spinach"
+    teaches "ravine-fish-cakes"
+    teaches "three-cold-waters-stew"
+    teaches "slatejaw-and-long-eel-roast"
+    teaches "the-quarry-rest-feast"
+    teaches "shadow-greens-broth"
+    teaches "apricot-stone-pan-cake"
+    teaches "quarry-cutlet-rice"
+    teaches "chickpea-fat-cakes"
+    teaches "stachion-split-pea-supper"
+    teaches "gosukai-melon-curd"
+    min-proficiency 0
+    from how="shop" id="stachion-general"
+    price 629
+}
+
+item "The Cool Side of the Wall" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 734
+    sell-price 183
+}
+
+book "The Cool Side of the Wall" {
+    craft "mixing"
+    describe "The cellar hand records the hour when sunlight leaves each wall, alongside his wine and ale batches."
+    teaches "stachion-cumin-ale"
+    teaches "gosukai-melon-cup"
+    teaches "canyon-apricot-wine"
+    teaches "quarry-black-tea"
+    teaches "canyon-thyme-draught"
+    teaches "strong-canyon-thyme-draught"
+    teaches "cold-chickpea-water"
+    min-proficiency 0
+    from how="shop" id="stachion-general"
+    price 734
+}
+
+item "A Splitter Kept Square" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Splitter Kept Square" {
+    craft "smithing"
+    describe "The Golem Splitter pattern begins with a warning to test the striking edge against a mason's gauge."
+    teaches "make-golem-splitter"
+    min-proficiency 600
+    from how="quest" id="an-edge-for-the-measuring-crew"
+}
+
+item "Spar and Socket" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Spar and Socket" {
+    craft "smithing"
+    describe "An armourer compares hollow wing bone with thick scale collars by the direction in which each resists a blow."
+    teaches "make-tail-collar-maul"
+    teaches "make-kite-spar-pike"
+    teaches "make-stoneback-socket-pick"
+    min-proficiency 600
+    from how="chest" id="mason-vault-socket-chest"
+    copies 2
+}
+
+item "Leather off the Stone" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Leather off the Stone" {
+    craft "tailoring"
+    describe "The cap and greave patterns deliberately leave an air gap where hot stone reflects against the wearer."
+    teaches "make-cedar-brow-guard"
+    teaches "make-angle-pin-greaves"
+    teaches "make-cliffwalker-greaves"
+    teaches "make-gosukai-shade-bedding"
+    min-proficiency 600
+    from how="chest" id="pentagon-leather-case"
+    copies 1
+}
+
+item "The Plumb Line and the Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Plumb Line and the Rod" {
+    craft "carpentry"
+    describe "A quarry surveyor cuts a rod from stored cedar, then sets its guide where a plumb line could hang clear of the shaft wall."
+    teaches "make-gauge-edge-staff"
+    teaches "make-pale-tooth-rod"
+    teaches "make-mason-staff"
+    teaches "make-quarry-shaft-rod"
+    teaches "make-stachion-stonefoot-table"
+    teaches "shape-quarry-haft"
+    min-proficiency 600
+    from how="chest" id="vault-line-box"
+    copies 1
+}
+
+item "Corners from the Cube Court" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Corners from the Cube Court" {
+    craft "smithing"
+    describe "After the Cube falls, a single box of measured blade drawings is uncovered beneath the court's displaced corner block."
+    teaches "make-quarry-sleeper-greatsword"
+    teaches "make-cleft-crown-greataxe"
+    teaches "make-right-angle-blade"
+    min-proficiency 760
+    from how="find" id="Cube Court"
+    copies 1
+}
+
+item "Pools below the Sun Line" {
+    rarity "common"
+    kind "book"
+    buy-price 419
+    sell-price 104
+}
+
+book "Pools below the Sun Line" {
+    describe "The angler marks shade boundaries and submerged steps rather than the quarry's changing work paths."
+    fact "Flooded Quarry Steps is a water in Sun Quarry."
+    fact "Cold step trout there bites between hours 4 and 8."
+    fact "Quarry Sleeper takes chickpea paste between hours 12 and 14 in heat."
+    fact "The seep in Split Ravine is small water: fifty fish a day and then nothing rises."
+    fact "Ravine barbel takes lizard fat between hours 17 and 21."
+    fact "Gale Cleft Underpool is hidden inside Gale Cleft."
+    fact "Before dawn on a clear night, hours 3 to 5, Pale Mouth can be drawn from the underpool with chickpea paste."
+    fact "The Pale Tooth Rod can hold both named quarry fish."
+    fact "Stachion's market is held on day 4 of the week, while Gosukai has no fixed market day."
+    min-proficiency 0
+    from how="shop" id="stachion-general"
+    price 419
+}
+
+chest "mason-vault-socket-chest" {
+    location "Pentagonal Labyrinth"
+    describe "The socket chest is set behind a stack of stone measuring blocks that appears to reach the wall."
+    searching-min 460
+    book "Spar and Socket"
+    col 839
+}
+
+chest "pentagon-leather-case" {
+    location "Pentagonal Labyrinth"
+    describe "A leather pattern case occupies the triangular gap where two wall linings fail to meet."
+    searching-min 620
+    book "Leather off the Stone"
+    col 1573
+}
+
+chest "vault-line-box" {
+    location "Pentagonal Labyrinth"
+    describe "The surveyor's line box is concealed inside a long wooden measuring frame hung against the ceiling."
+    searching-min 710
+    book "The Plumb Line and the Rod"
+    col 2307
+}
+
+chest "gale-cleft-cedar-chest" {
+    location "Gale Cleft"
+    describe "A chest wrapped in old sailcloth rests beyond the draught crack, above the hidden water's highest stain."
+    searching-min 910
+    key "Gale Cleft Cedar Block"
+    col 3041
+}
+
+chest "mason-angle-coffer" {
+    location "Pentagonal Labyrinth"
+    describe "The angle pin lies below a row of ordinary pins in a coffer whose bottom is thicker than its sides."
+    searching-min 800
+    key "Vault Angle Pin"
+    col 3775
+}
+
+chest "the-last-gauge-box" {
+    location "Pentagonal Labyrinth"
+    describe "A narrow box sits in the dead space behind the final measuring pillar before the court approach."
+    searching-min 940
+    gear "Tail Collar Maul"
+    col 5243
+}

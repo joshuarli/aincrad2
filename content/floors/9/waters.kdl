@@ -1,0 +1,188 @@
+pack "world"
+
+// Imported from content cards.
+// The fish of floor 9 and the waters they are caught in.
+
+item "Moor Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 43
+    sell-price 43
+}
+
+fish "Moor Minnow" {
+    describe "A dark little minnow collects under the grassy lip wherever the loch bank overhangs the water."
+}
+
+item "Basalt Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 43
+    sell-price 43
+}
+
+fish "Basalt Loach" {
+    describe "Its flat spotted body fits the thin space beneath a broken basalt step."
+}
+
+item "Black Moor Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 344
+    sell-price 344
+}
+
+fish "Black Moor Roach" {
+    describe "Grey-backed roach browse the submerged grass around the loch's shallow eastern edge."
+}
+
+item "Highland Whitefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 387
+    sell-price 387
+}
+
+fish "Highland Whitefish" {
+    describe "A small mouth and silver scales mark the whitefish feeding above the cold gravel."
+}
+
+item "Ridge Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 301
+    sell-price 301
+}
+
+fish "Ridge Dace" {
+    describe "The dace follows the narrow run between the step pool's two deepest hollows."
+}
+
+item "Coldwater Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 387
+    sell-price 387
+}
+
+fish "Coldwater Perch" {
+    describe "Dark fins and a pale belly flash beneath the step pool's clear wind-rippled surface."
+}
+
+item "Moor Brown Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 1374
+    sell-price 1374
+}
+
+fish "Moor Brown Trout" {
+    describe "Large brown spots crowd the trout's flank, almost joining above the lateral line."
+}
+
+item "Black Step Char" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 1417
+    sell-price 1417
+}
+
+fish "Black Step Char" {
+    describe "The char's back is as dark as wet basalt but its paired fins have thin white edges."
+}
+
+item "Road Pool Grayling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 1632
+    sell-price 1632
+}
+
+fish "Road Pool Grayling" {
+    describe "A high patterned dorsal fin opens when the fish turns over the hidden road pool's gravel."
+}
+
+item "Long Moor Burbot" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 6442
+    sell-price 6442
+}
+
+fish "Long Moor Burbot" {
+    describe "A single chin barbel sweeps the loch bed ahead of a long mottled body."
+}
+
+item "Silver Crown Trout" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 7087
+    sell-price 7087
+}
+
+fish "Silver Crown Trout" {
+    describe "Pale scales form a broken crown behind the head of trout from the sheltered road water."
+}
+
+item "Black Bell" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 41232
+    sell-price 41232
+}
+
+fish "Black Bell" {
+    named #true
+    strength 912
+    lore "Moor anglers say a low knock under the bank precedes its arrival, though no one has found what it strikes."
+    describe "A massive burbot has a broad dark jaw and one pale patch below the throat."
+}
+
+item "Ash Fin" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 43809
+    sell-price 43809
+}
+
+fish "Ash Fin" {
+    named #true
+    strength 927
+    lore "A traveller once followed that pale fin along the hidden road for a whole dawn without finding where the pool ended."
+    describe "An old trout carries one almost white dorsal fin above an otherwise smoke-coloured back."
+}
+
+water "Black Moor Loch" {
+    location "Black Moor"
+    describe "The loch lies low behind a ring of black stones, leaving only one grassy bank comfortable enough for a long watch."
+    stock-per-day 145
+    named-fish "Black Bell"
+    catch "Moor Minnow" weight=280 min-proficiency=0
+    catch "Black Moor Roach" weight=300 min-proficiency=260
+    catch "Highland Whitefish" weight=230 min-proficiency=280
+    catch "Moor Brown Trout" weight=150 min-proficiency=430
+    catch "Long Moor Burbot" weight=39 min-proficiency=680 from-hour=20 to-hour=23 bait="Ram Fat Bait"
+    catch "Black Bell" weight=1 min-proficiency=950 from-hour=21 to-hour=23 weather="overcast" bait="Ram Fat Bait"
+}
+
+water "Basalt Step Pool" {
+    location "Basalt Steps"
+    describe "Cold water descends through a broken flight of stone steps and pauses in the deepest surviving tread."
+    stock-per-day 55
+    catch "Basalt Loach" weight=300 min-proficiency=0
+    catch "Ridge Dace" weight=350 min-proficiency=310
+    catch "Coldwater Perch" weight=220 min-proficiency=330
+    catch "Black Step Char" weight=130 min-proficiency=490 from-hour=5 to-hour=8 weather="wind" bait="Oat Bait Paste"
+}
+
+water "Queen's Road Water" {
+    location "Queen's Way"
+    hidden #true
+    describe "A turn behind the hidden road's retaining wall reveals sheltered water flowing over pale gravel."
+    stock-per-day 85
+    named-fish "Ash Fin"
+    catch "Moor Brown Trout" weight=400 min-proficiency=430
+    catch "Road Pool Grayling" weight=420 min-proficiency=560 weather="overcast"
+    catch "Silver Crown Trout" weight=178 min-proficiency=850 from-hour=5 to-hour=9 bait="Oat Bait Paste"
+    catch "Ash Fin" weight=2 min-proficiency=950 from-hour=4 to-hour=6 weather="fog" bait="Oat Bait Paste"
+}

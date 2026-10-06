@@ -1,0 +1,192 @@
+pack "world"
+
+// Imported from content cards.
+// The life of floor 2: its weather, what each town has, its views and errands, and who sells what.
+
+floor-life "2" {
+    weather "clear" 470
+    weather "wind" 320
+    weather "overcast" 140
+    weather "rain" 50
+    weather "heat" 20
+    weather-note "The mesa tops bake in the afternoon, while a steady crosswind takes the warmth from anyone who stops walking."
+    scarce "wood"
+    tempering-key "Uncracked Ox Horn"
+    tempering-key "Storm Hornet Wing Rib"
+    tempering-key "Herd Ledger Seal"
+}
+
+town "Urbus" {
+    tavern "The Tremble Table"
+    describe "The baker carries shortcake out one plate at a time; the cream trembles visibly during the last step down to the dining room."
+    house-dish "Tremble Shortcake"
+    house-drink "Urbus Cream Tea"
+    bathhouse-fee 32
+    brewhouse #true
+    kitchen-fee 8
+    market-day 1
+}
+
+town "Taran" {
+    tavern "The Leek Hearth"
+    describe "Herders share long benches here after the count, cutting leek pie into strips while the household warms clover milk."
+    house-dish "Taran Leek Pie"
+    house-drink "Taran Clover Milk"
+    brewhouse #true
+    kitchen-fee 6
+    market-day 3
+    grocer-lacks "Coffee Beans"
+}
+
+vista "The Herd Shadow" {
+    location "South Pasture"
+    describe "Seen from the rise above the tarn, cattle shadows reach farther than the animals before the mesa swallows them."
+    best-at "late afternoon"
+}
+
+vista "The Cut Shelf" {
+    location "Windcut Shelf"
+    describe "A gap in the shelf reveals one flat-topped mountain behind another, their sides striped red and pale."
+    best-at "clear"
+}
+
+errand "the-missing-tally" {
+    title "The Missing Tally"
+    giver "Taran"
+    summary "Bring the materials owed against the herdsman's torn tally, and he copies his Gale Staff instructions into a clean booklet."
+    needs "Ox Horn" 5
+    needs "Highland Hide" 3
+    reward-book "A Staff for the Shelf Road"
+    reward-col 56
+}
+
+errand "seal-for-the-winter-herd" {
+    title "Seal for the Winter Herd"
+    giver "Urbus"
+    summary "The herd clerk needs food for the men doing the winter count; an unused horn seal is the payment he can spare."
+    needs "Ox Shin" 3
+    needs "Highland Leek" 4
+    reward-key "Herd Ledger Seal"
+    reward-col 80
+}
+
+errand "a-bowl-that-holds" {
+    title "A Bowl That Holds"
+    giver "Urbus"
+    summary "The baker needs milk and eggs before the next shortcake batch; she returns the covered cream bowl rather than selling it from her shelf."
+    needs "Milk" 4
+    needs "Eggs" 3
+    reward-ingredient "Tremble Cream"
+    reward-col 32
+}
+
+vendor "urbus-tavern" {
+    location "Urbus"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Tremble Shortcake" price=192
+    stock "Urbus Cream Tea" price=27
+}
+
+vendor "urbus-grocer" {
+    location "Urbus"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Coffee Beans" price=20
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "taran-tavern" {
+    location "Taran"
+    smith #false
+    stock "Black Bread" price=4
+    stock "Barley Porridge" price=3
+    stock "Boiled Eggs" price=5
+    stock "Plain Stew" price=8
+    stock "Fish on a Stick" price=6
+    stock "Butter and Sugar Toast" price=7
+    stock "Rice Balls" price=6
+    stock "Warm Milk" price=5
+    stock "Pressed Fruit Juice" price=8
+    stock "Green Tea" price=8
+    stock "Strong Black Tea" price=10
+    stock "Coffee" price=15
+    stock "Milk Coffee" price=18
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Taran Leek Pie" price=50
+    stock "Taran Clover Milk" price=10
+}
+
+vendor "taran-grocer" {
+    location "Taran"
+    smith #false
+    stock "Flour" price=4
+    stock "Salt" price=3
+    stock "Butter" price=8
+    stock "Eggs" price=5
+    stock "Milk" price=4
+    stock "Cream" price=30
+    stock "Rice" price=6
+    stock "Sugar" price=9
+    stock "Cooking Oil" price=7
+    stock "Vinegar" price=5
+    stock "Dried Red Beans" price=5
+    stock "Tea Leaf" price=8
+    stock "Hops" price=6
+    stock "Barley" price=3
+    stock "Leaven" price=4
+    stock "Black Pepper" price=12
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "urbus-general" {
+    stock "Curd Bait" price=5
+    stock "The Herdsman's Workshop" price=160
+    stock "Milk, Grain and the High Table" price=96
+    stock "Casks Above the Grass" price=112
+    stock "Still Water on the Tables" price=64
+}

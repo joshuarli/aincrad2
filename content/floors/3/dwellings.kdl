@@ -1,0 +1,131 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 3 that can be lived in.
+
+dwelling "The Root Crawl" {
+    location "Dessel"
+    rung "let-room"
+    rent-weekly 26
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A shuttered space between two roots contains a pallet and a stone dry enough for a folded shirt."
+    drawback "The ceiling is too low to dress standing up, and the doorway gathers leaf litter."
+}
+
+dwelling "The Nettle Kitchen Room" {
+    location "Dessel"
+    rung "let-room"
+    rent-weekly 512
+    beds 1
+    comfort 2
+    feature "kitchen"
+    furnish-slots 3
+    describe "A spare room behind the herb seller's kitchen includes the use of its boiling pot after supper."
+    drawback "Bundles hung to dry brush the tenant's face whenever the passage is used."
+}
+
+dwelling "The Beech Window" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 794
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A wide window faces the pale trunk of a beech that holds the morning light beneath the canopy."
+    drawback "The window must close during rain or water runs down the trunk into the room."
+}
+
+dwelling "The Weaver's High Room" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 896
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "The loft loom stands where the roof is highest, leaving two beds tucked under opposing slopes."
+    drawback "Working late keeps both beds in the loom's lamplight."
+}
+
+dwelling "The Still Bath Room" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 1101
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "The private tub is sunk into a stone-ended room where the forest drip is barely audible."
+    drawback "The enclosed room has no outdoor window, only a high opening onto the stair."
+}
+
+dwelling "The Mushroom Landing" {
+    location "Dessel"
+    rung "let-room"
+    rent-weekly 410
+    beds 1
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A cool landing cupboard is deep enough for several trays of cleaned mushrooms."
+    drawback "The same cool wall makes the pillow damp unless it is aired every morning."
+}
+
+dwelling "The Frontier Clerk's Room" {
+    location "Zumfut"
+    rung "let-room"
+    rent-weekly 717
+    beds 1
+    comfort 3
+    feature "bench"
+    furnish-slots 3
+    describe "A retired clerk's broad writing board makes a useful bench for quiet small work."
+    drawback "The room fronts the route used by armed parties leaving for the frontier."
+}
+
+dwelling "The Rivet Court" {
+    location "Zumfut"
+    rung "lease"
+    rent-weekly 3712
+    beds 4
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "An open square around a stone forge gives metalworkers a patch of sky above their smoke."
+    drawback "Rain falls directly into the court, interrupting any work laid out beyond the roof edge."
+}
+
+dwelling "The Chestnut Cellar House" {
+    location "Dessel"
+    rung "lease"
+    rent-weekly 3840
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The raised kitchen drains away from a cellar lined with dry chestnut boards."
+    drawback "The curing rack takes the household's only sunny wall and must be cleared before laundry can dry."
+}
+
+dwelling "The Beech Fork House" {
+    location "Zumfut"
+    rung "deed"
+    price 225280
+    beds 5
+    comfort 4
+    feature "bath"
+    feature "kitchen"
+    feature "loom"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "Rooms occupy both sides of a broad beech fork, joined by an enclosed landing with room for potted greens."
+    drawback "The living trunk narrows the inner passage enough that wide furniture must be assembled inside."
+}
