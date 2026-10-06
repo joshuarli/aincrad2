@@ -66,6 +66,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     let mut player_upgrades=0i64;let mut npc_upgrades=0i64;
     for event in &world.chronicle {if event.value>0 {match content.chronicle_kinds[event.kind.index()].name.as_str(){"upgrade"=>player_upgrades+=1,"npc-upgrade"=>npc_upgrades+=1,_=>{}}}}
     values.insert("upgrades_by_players".into(),player_upgrades);values.insert("upgrades_by_npcs".into(),npc_upgrades);
+    making(world,content,values);
     let detected=crate::stories::detect(world,content);
     let party_evidence:BTreeSet<_>=detected.iter().filter(|d|d.pattern=="recurring-party").map(|d|d.evidence.clone()).collect();
     values.insert("recurring_parties".into(),party_evidence.len() as i64);
@@ -221,6 +222,58 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if !values.contains_key(&name){metrics.unavailable.push(name);}
     }
     metrics
+}
+
+/// How many other living people must believe someone follows a craft for them to count as known for it.
+const KNOWN_BY:usize=3;
+
+/// Making: what was made, by craft and grade; each rare thing the pack has a recipe for,
+/// how many of it were made and by how many hands; what makers sold their plain gear for
+/// against a shop; healing draughts made against those bought; and the makers people know of.
+fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+    use a2_content::{ItemRarity,Made,making::Output};
+    use a2_protocol::{Good,Proposal};
+    use a2_sim::state::{CPhase,OStatus};
+    for (at,craft) in a2_sim::life::crafting::CRAFTS.iter().enumerate() {
+        for grade in 0..5 {values.insert(format!("made.{}.grade{}",craft.name(),grade+1),world.players.iter().map(|player|i64::from(player.making.works.made[at][grade])).sum());}
+    }
+    let (mut kinds,mut made_kinds,mut hands)=(0i64,0i64,BTreeSet::new());
+    for recipe in content.recipes.iter().filter(|recipe|recipe.tier>=ItemRarity::Rare) {
+        let (Made::Item(kind),Some(Output::Unique(_)))=(recipe.makes,content.output(recipe)) else {continue;};
+        let makers:Vec<_>=world.items.iter().filter(|item|item.kind==kind&&item.grade>0).filter_map(|item|item.maker).collect();
+        let distinct:BTreeSet<_>=makers.iter().copied().collect();
+        let name=&content.items[kind.index()].name;
+        values.insert(format!("made.rare.{name}"),makers.len() as i64);values.insert(format!("made.rare.{name}.hands"),distinct.len() as i64);
+        kinds+=1;made_kinds+=i64::from(!makers.is_empty());hands.extend(distinct);
+    }
+    values.insert("made.rare_kinds".into(),made_kinds);values.insert("made.rare_kinds_possible".into(),kinds);values.insert("made.rare_hands".into(),hands.len() as i64);
+    values.insert("recipes.first_made".into(),world.first_made.len() as i64);
+    // A sale of plain made gear by its maker: one thing for col and nothing else, either way round.
+    let (mut sales,mut paid,mut shop)=(0i64,0i64,0i64);
+    for commitment in world.commitments.iter().filter(|commitment|commitment.phase==CPhase::Closed&&commitment.obligations.iter().all(|duty|duty.status==OStatus::Met)) {
+        let Proposal::Exchange {give,want,..}=&commitment.proposal else {continue;};
+        let (item,amount,seller)=match (give.goods.as_slice(),want.goods.as_slice()) {
+            ([Good::Item {item}],[Good::Col {amount}])=>(*item,*amount,commitment.created_by),
+            ([Good::Col {amount}],[Good::Item {item}])=>(*item,*amount,commitment.recipient),
+            _=>continue,
+        };
+        let piece=&world.items[item.index()];let kind=&content.items[piece.kind.index()];
+        if piece.grade==0||piece.maker!=Some(seller)||kind.rarity>=ItemRarity::Rare||kind.buy_price==0 {continue;}
+        sales+=1;paid+=i64::from(amount);shop+=i64::from(kind.buy_price);
+    }
+    values.insert("gear.sold_by_makers".into(),sales);
+    if shop>0 {values.insert("gear.maker_price_permille".into(),mul_div(paid,1000,shop));}
+    let draughts_made:i64=world.players.iter().map(|player|i64::from(player.making.works.draughts_made)).sum();
+    let draughts_bought:i64=world.players.iter().map(|player|i64::from(player.making.works.draughts_bought)).sum();
+    values.insert("draughts.made".into(),draughts_made);values.insert("draughts.bought".into(),draughts_bought);
+    if draughts_made+draughts_bought>0 {values.insert("draughts.made_share_permille".into(),mul_div(draughts_made,1000,draughts_made+draughts_bought));}
+    // Who is known for a craft: a living maker whom enough other living people believe to follow it.
+    let occupation=content.runtime.fact(a2_content::runtime::FactName::PlayerOccupation);
+    for career in content.careers.iter().filter(|career|career.slot.is_some_and(|slot|a2_sim::life::crafting::CRAFTS.iter().any(|craft|content.runtime.skill(*craft)==Some(slot)))) {
+        let known=world.players.iter().filter(|maker|maker.is_alive()&&maker.mind.career==Some(career.id)).filter(|maker|world.players.iter().filter(|other|other.id!=maker.id&&other.is_alive()
+            &&other.beliefs.iter().any(|belief|Some(belief.key.kind)==occupation&&belief.key.a==maker.id.0&&belief.value==i32::from(career.id.0))).count()>=KNOWN_BY).count();
+        values.insert(format!("known.{}",career.name),known as i64);
+    }
 }
 
 #[cfg(test)]

@@ -11,7 +11,7 @@ chronicle "recipe-first" {
 
 chronicle "made-rare" {
     significance 700
-    template "{p0} made {item} at {loc}, the kind of thing no shop sells."
+    template "{p0} made {item} at {loc}, {gear-grade} work of a kind no shop sells."
 }
 
 chronicle "masterwork" {

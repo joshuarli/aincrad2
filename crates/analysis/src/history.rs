@@ -47,6 +47,11 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
     text = text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", "));
     if text.contains("{injury}") { text = text.replace("{injury}", &crate::fights::injury_text(world, event.value)); }
     text = text.replace("{value}", &event.value.to_string());
+    if let Some(item) = event.item { text = text.replace("{item}", &content.items[world.items[item.index()].kind.index()].name); }
+    if text.contains("{recipe}") { text = text.replace("{recipe}", &content.recipe_word(event.value)); }
+    for (token, scale) in [("{gear-grade}", a2_content::runtime::ScaleName::GearGrade), ("{fare-grade}", a2_content::runtime::ScaleName::FareGrade)] {
+        if text.contains(token) { text = text.replace(token, content.grade_word(scale, event.value)); }
+    }
     if text.contains("{goal}") {
         let goal=content.goals.get(usize::try_from(event.value).expect("goal chronicle value is nonnegative")).expect("goal chronicle references an authored goal");
         text=text.replace("{goal}",&goal.name);

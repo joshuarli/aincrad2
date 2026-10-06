@@ -1,7 +1,7 @@
 //! Curated turning points assembled from recorded events and authored presentation templates.
 use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{SimTime,ids::{EventId,PlayerId,TraitId}};
-use a2_content::{Content,LocationKind,StoryletKind,TraitFamily};
+use a2_content::{Content,LocationKind,StoryletKind,TraitFamily,runtime::ScaleName};
 use a2_protocol::ReasonRef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason,Life}};
 use crate::{character,history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
@@ -65,7 +65,7 @@ impl BiographyIndex {
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 enum Emphasis {Recognition,Consequence,CausalConsequence,Death}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
-enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Recognition,Ending}
+enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Recognition,Ending,Craft}
 struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
@@ -110,6 +110,31 @@ impl Context<'_> {
         let fear=fears.into_iter().next().map(|(_,_,told)|told);
         let template=match (traits.text.is_empty(),fear.is_some()) {(false,true)=>"biography-opening-marked-afraid",(false,false)=>"biography-opening-marked",(true,true)=>"biography-opening-afraid",(true,false)=>"biography-opening"};
         self.template(template,&[("{background}",character::first_line(content,person.sheet.background,person.sheet.age).into()),("{traits}",traits),("{fear}",fear.unwrap_or_default())])
+    }
+    /// What a recipe makes, named as the thing it is where it is one.
+    fn made(&self,recipe:i32)->Told {
+        match usize::try_from(recipe).ok().and_then(|id|self.content.recipes.get(id)).map(|recipe|recipe.makes) {
+            Some(a2_content::Made::Item(kind))=>Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind)),
+            _=>self.content.recipe_word(recipe).into(),
+        }
+    }
+    /// The thing an event is about, by its kind.
+    fn thing(&self,event:&ChronicleEvent)->Told {
+        match event.item {Some(item)=>{let kind=self.world.items[item.index()].kind;Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind))},None=>"something".into()}
+    }
+    /// A maker's working life in one line: how much came of the craft their career is, and the best of it.
+    fn maker(&self,player:PlayerId)->Option<Candidate> {
+        let person=&self.world.players[player.index()];
+        let career=&self.content.careers[person.mind.career?.index()];
+        let craft=a2_sim::life::crafting::CRAFTS.iter().position(|name|self.content.runtime.skill(*name)==career.slot&&career.slot.is_some())?;
+        let made=person.making.works.made[craft];
+        let count:u32=made.iter().map(|count|u32::from(*count)).sum();
+        let best=made.iter().rposition(|count|*count>0)?+1;
+        let fare=matches!(a2_sim::life::crafting::CRAFTS[craft],a2_content::runtime::SkillName::Cooking|a2_content::runtime::SkillName::Mixing);
+        let grade=self.content.grade_word(if fare {ScaleName::FareGrade}else{ScaleName::GearGrade},i32::try_from(best).expect("a grade fits"));
+        let told=self.template("biography-maker",&[("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{count}",count.to_string().into()),("{grade}",grade.into())]);
+        let until=match person.life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at};
+        Some(Candidate {line:BiographyLine::new(person.mind.career_since.min(until),until,told,Vec::new()),emphasis:Emphasis::Recognition,theme:Theme::Craft,score:i64::from(count),mandatory:false})
     }
     fn place(&self,location:a2_base::ids::LocationId)->Told {Told::naming(&self.content.locations[location.index()].name,Entity::Location(location))}
     fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,Told)])->BiographyLine {
@@ -191,6 +216,17 @@ impl Context<'_> {
             "prosthetic-made" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-part-maker",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Equipment)),
             "prosthetic-made" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-part-fitted",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Survival)),
             "prosthetic-made" if personal=>Some((self.point(event,"biography-part-own",&[]),Emphasis::Consequence,Theme::Survival)),
+            // What a maker made that a life would tell. The maker is recorded first, and whoever it was made for second.
+            "recipe-first" if personal=>Some((self.point(event,"biography-first-made",&[("{thing}",self.made(event.value))]),Emphasis::Recognition,Theme::Craft)),
+            "made-rare" if personal=>Some((self.point(event,"biography-made-rare",&[("{thing}",self.thing(event)),("{grade}",self.content.grade_word(ScaleName::GearGrade,event.value).into())]),Emphasis::Consequence,Theme::Craft)),
+            "made-rare" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-rare-made-for",&[("{thing}",self.thing(event)),("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Equipment)),
+            "masterwork" if personal=>Some((self.point(event,"biography-masterwork",&[("{thing}",self.thing(event))]),Emphasis::Consequence,Theme::Craft)),
+            "made-to-order" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-made-to-order",&[("{thing}",self.made(event.value)),("{other}",self.player(event.actors[1]))]),Emphasis::Recognition,Theme::Craft)),
+            "recipe-worked-out" if personal=>Some((self.point(event,"biography-worked-out",&[("{thing}",self.made(event.value))]),Emphasis::Consequence,Theme::Craft)),
+            "taken-apart" if personal&&event.value>0=>Some((self.point(event,"biography-took-apart",&[("{thing}",self.thing(event))]),Emphasis::Consequence,Theme::Craft)),
+            // Only a batch that came out better than plain is worth a line in a life.
+            "batch-opened" if personal&&event.value>i32::from(a2_content::making::PLAIN)=>Some((self.point(event,"biography-batch-opened",&[("{grade}",self.content.grade_word(ScaleName::FareGrade,event.value).into())]),Emphasis::Recognition,Theme::Craft)),
+            "upgrade" if personal&&event.value>0&&event.actors.len()>=2=>Some((self.point(event,"biography-tempered-for",&[("{other}",self.player(event.actors[1]))]),Emphasis::Recognition,Theme::Craft)),
             "prosthetic-lost" if personal=>Some((self.point(event,"biography-part-lost",&[]),Emphasis::Consequence,Theme::Survival)),
             // The healer is recorded before the patient.
             "treated" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-treated",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
@@ -228,6 +264,7 @@ impl Context<'_> {
             let told=self.template(template,&[("{companions}",companions)]);
             candidates.push(Candidate {line:BiographyLine::new(if sustained{first.time}else{last.time},last.time,told,detection.evidence.clone()),emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(definition.weight),mandatory:false});
         }
+        candidates.extend(self.maker(player));
         // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
         for told in self.promoted.iter().filter(|told|told.player==player) {
             candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});

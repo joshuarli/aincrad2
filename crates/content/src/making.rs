@@ -81,6 +81,16 @@ impl Content {
     /// How far a piece may be tempered: what its kind allows, and one more for each
     /// grade it was made above plain.
     pub fn max_plus(&self, kind: ItemKindId, grade: u8) -> u16 { self.items[kind.index()].max_plus + u16::from(grade.saturating_sub(PLAIN)) }
+    /// What a recipe makes, as a sentence names it: the thing, the part, or the plus a tempering gives.
+    pub fn made_name(&self, recipe: &RecipeDef) -> String {
+        match recipe.makes { Made::Item(kind) => self.items[kind.index()].name.clone(), Made::Part(part) => part.name().to_owned(), Made::Tempering { plus, .. } => format!("a +{plus} tempering") }
+    }
+    /// What a chronicle line says for `{recipe}` when the event's value names one.
+    pub fn recipe_word(&self, value: i32) -> String {
+        usize::try_from(value).ok().and_then(|id| self.recipes.get(id)).map_or_else(|| "something".to_owned(), |recipe| self.made_name(recipe))
+    }
+    /// The word a scale of grades has for one grade.
+    pub fn grade_word(&self, scale: crate::runtime::ScaleName, grade: i32) -> &str { self.runtime.scale(scale).map_or("", |id| self.scales[id.index()].read(grade).1) }
     /// The recipes of a craft that are its own trade, by id.
     pub fn trade_recipes(&self, craft: SkillId) -> impl Iterator<Item = RecipeId> + '_ { self.recipes.iter().filter(move |recipe| recipe.craft == craft && self.trade_recipe(recipe)).map(|recipe| recipe.id) }
 }

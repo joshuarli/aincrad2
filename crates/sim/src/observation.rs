@@ -132,6 +132,8 @@ impl World {
             text=text.replace("{reasons}",&reasons.iter().map(|reason|self.journal_reason(reason)).collect::<Vec<_>>().join(", "));
             if matches!(kind.name.as_str(),"goal-adopted"|"goal-abandoned"|"goal-achieved") {let goal=usize::try_from(event.value).ok().and_then(|id|self.content.goals.get(id)).expect("goal chronicle requires a valid goal ID");text=text.replace("{goal}",&goal.name);}
             if text.contains("{injury}") {text=text.replace("{injury}",&crate::bridge::injury_words(&self.battle,event.value));}
+            if text.contains("{recipe}") {text=text.replace("{recipe}",&self.content.recipe_word(event.value));}
+            for (token,scale) in [("{gear-grade}",a2_content::runtime::ScaleName::GearGrade),("{fare-grade}",a2_content::runtime::ScaleName::FareGrade)] {if text.contains(token) {text=text.replace(token,self.content.grade_word(scale,event.value));}}
             assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}",kind.name);
             JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}
         }).collect()

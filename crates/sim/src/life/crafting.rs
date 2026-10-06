@@ -455,3 +455,421 @@ impl World {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_content::{Content, DrinkDef, DrinkKind, FloorLifeDef, FoodGroup, IngredientDef, ItemKindDef, MaterialDef, Origin, SkillDef};
+    use a2_protocol::{Act, Action, NpcService, Proposal, Turn, Window};
+
+    const TOWN:LocationId=LocationId(0);
+    const FIELD:LocationId=LocationId(1);
+    const SMITHING:SkillId=SkillId(1);
+    const COOKING:SkillId=SkillId(3);
+    const MIXING:SkillId=SkillId(4);
+    const ME:PlayerId=PlayerId(0);
+    const OTHER:PlayerId=PlayerId(1);
+    const POTION:ItemKindId=ItemKindId(1);
+    const SPEAR:ItemKindId=ItemKindId(2);
+    const RAPIER:ItemKindId=ItemKindId(3);
+    const AMBER:ItemKindId=ItemKindId(4);
+    const ORE:ItemKindId=ItemKindId(5);
+    const TROUT:ItemKindId=ItemKindId(6);
+    const GREENS:ItemKindId=ItemKindId(7);
+    const STEW:ItemKindId=ItemKindId(8);
+    const ALE:ItemKindId=ItemKindId(9);
+
+    /// One recipe of each kind of thing that is made: a spear and a rare rapier, hafts, a
+    /// stew and a skewer for the fire, an ale that stands and ages, a draught, and two
+    /// temperings, the second of them rare work. Every station is free in the town.
+    fn pack()->Content {
+        let mut c=crate::tests::fixture();
+        crate::tests::workshop(&mut c,TOWN);
+        c.vendors[0].smith=true;
+        c.skills.push(SkillDef {id:COOKING,name:"cooking".into()});c.skills.push(SkillDef {id:MIXING,name:"mixing".into()});
+        for (name,kind,rarity,max_plus,buy_price) in [("Spear",ItemKind::Weapon,ItemRarity::Common,2,120),("Rapier",ItemKind::Weapon,ItemRarity::Rare,6,0),("Amber",ItemKind::Key,ItemRarity::Rare,0,0),("Ore",ItemKind::Material,ItemRarity::Common,0,20),
+            ("Trout",ItemKind::Ingredient,ItemRarity::Common,0,8),("Greens",ItemKind::Ingredient,ItemRarity::Common,0,4),("Stew",ItemKind::Food,ItemRarity::Common,0,0),("Ale",ItemKind::Drink,ItemRarity::Common,0,0)] {
+            let id=ItemKindId(u16::try_from(c.items.len()).unwrap());
+            c.items.push(ItemKindDef {id,name:name.into(),kind,rarity,attack:if kind==ItemKind::Weapon {24}else{0},defense:0,per_plus:4,max_plus,durability:if kind==ItemKind::Weapon {100}else{0},heal:0,buy_price,sell_price:buy_price/4,weapon_type:None});
+        }
+        c.materials.push(MaterialDef {item:ORE,stock:Stock::Metal,worth:4});
+        for (item,group) in [(TROUT,FoodGroup::Fish),(GREENS,FoodGroup::Greens)] {c.ingredients.push(IngredientDef {item,group,from:Origin::Shop(None),raw_risk:None,describe:String::new()});}
+        c.drinks.push(DrinkDef {item:ALE,kind:DrinkKind::Ale,strength:200,heals:None,describe:String::new()});
+        c.drinks.push(DrinkDef {item:POTION,kind:DrinkKind::Draught,strength:0,heals:Some(150),describe:String::new()});
+        c.floor_lives.push(FloorLifeDef {floor:1,weather:Vec::new(),weather_note:String::new(),scarce:None,tempering_keys:vec![AMBER]});
+        // An order kept is remembered between the two it was between.
+        for name in ["commitment-kept","commitment-broken"] {
+            c.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:40,affinity:0,respect:0,familiarity:10,memory:true});
+            c.memory_kinds.push(a2_content::MemoryKindDef {id:MemoryKindId(u16::try_from(c.memory_kinds.len()).unwrap()),name:name.into()});
+        }
+        fn recipe<'a>(c:&'a mut Content,name:&str,craft:SkillId,station:Station,tier:ItemRarity,makes:Made,quantity:u16,difficulty:u16,minutes:u16)->&'a mut RecipeDef {
+            let id=RecipeId(u16::try_from(c.recipes.len()).unwrap());
+            c.recipes.push(RecipeDef {id,name:name.into(),craft,station,tier,makes,quantity,difficulty,minutes,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
+            c.recipes.last_mut().unwrap()
+        }
+        let spear=recipe(&mut c,"spear",SMITHING,Station::Forge,ItemRarity::Common,Made::Item(SPEAR),1,100,90);spear.fuel=vec![(Stock::Metal,6)];spear.parts=vec![(Part::Haft,1)];
+        let rapier=recipe(&mut c,"rapier",SMITHING,Station::Forge,ItemRarity::Rare,Made::Item(RAPIER),1,300,120);rapier.fuel=vec![(Stock::Metal,8)];rapier.keys=vec![(AMBER,1)];
+        recipe(&mut c,"hafts",SMITHING,Station::Bench,ItemRarity::Common,Made::Part(Part::Haft),2,0,30).fuel=vec![(Stock::Wood,4)];
+        let stew=recipe(&mut c,"stew",COOKING,Station::Kitchen,ItemRarity::Common,Made::Item(STEW),1,150,60);stew.ingredients=vec![(IngredientNeed::Item(TROUT),2),(IngredientNeed::AnyOf(FoodGroup::Greens),1)];stew.servings=Some(4);
+        recipe(&mut c,"skewer",COOKING,Station::Campfire,ItemRarity::Common,Made::Item(STEW),1,0,30).ingredients=vec![(IngredientNeed::Item(TROUT),1)];
+        let ale=recipe(&mut c,"ale",MIXING,Station::Still,ItemRarity::Common,Made::Item(ALE),4,0,60);ale.ingredients=vec![(IngredientNeed::AnyOf(FoodGroup::Greens),2)];ale.batch_days=2;ale.ages=true;ale.needs_cask=true;
+        recipe(&mut c,"draught",MIXING,Station::Still,ItemRarity::Common,Made::Item(POTION),2,0,30).ingredients=vec![(IngredientNeed::AnyOf(FoodGroup::Greens),1)];
+        recipe(&mut c,"temper-1",SMITHING,Station::Forge,ItemRarity::Common,Made::Tempering {plus:1,success:Permille::ONE},1,0,60).fuel=vec![(Stock::Metal,4)];
+        recipe(&mut c,"temper-2",SMITHING,Station::Forge,ItemRarity::Rare,Made::Tempering {plus:2,success:Permille::ONE},1,0,60).fuel=vec![(Stock::Metal,4)];
+        c
+    }
+    /// A world of two in the town in which nobody decides anything, and the first of them
+    /// follows `craft` at `proficiency` and knows every recipe.
+    fn world(craft:SkillId,proficiency:i32)->World {
+        let mut world=World::new(&pack(),&a2_battle::BattlePack::default(),7);
+        world.queue.clear();
+        follow(&mut world,ME,craft,proficiency);
+        for recipe in 0..world.content.recipes.len() {world.learn_recipe(ME,RecipeId(u16::try_from(recipe).unwrap()));}
+        world
+    }
+    fn follow(world:&mut World,id:PlayerId,craft:SkillId,proficiency:i32) {
+        let player=&mut world.players[id.index()];
+        player.slots[1]=Some(craft);player.proficiency.insert(craft,Permille::new(proficiency));
+    }
+    fn recipe(world:&World,name:&str)->RecipeId {world.content.recipes.iter().find(|recipe|recipe.name==name).unwrap().id}
+    fn make(recipe:RecipeId)->Action {Action::Make {recipe,item:None,patient:None,commission:None}}
+    /// Begins a piece of work and sees it through, or says why it could not be begun.
+    fn work(world:&mut World,id:PlayerId,action:Action)->Result<(),Failure> {
+        let report=world.apply(id,Turn {acts:Vec::new(),action});
+        if let Some(failure)=report.action_failure {return Err(failure);}
+        let ends=world.players[id.index()].activity.as_ref().expect("the work began").ends;
+        world.time=ends;world.complete_episode(id);world.queue.retain(|&(time,_),_|time>ends);
+        world.validate_invariants().unwrap();
+        Ok(())
+    }
+    fn events<'a>(world:&'a World,name:&str)->Vec<&'a ChronicleEvent> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).collect()}
+    fn pantry(world:&World,id:PlayerId)->Vec<(ItemKindId,u8,u16)> {world.players[id.index()].larder.pantry.iter().map(|held|(held.kind,held.grade,held.qty)).collect()}
+    fn made_pieces(world:&World,kind:ItemKindId)->Vec<&ItemInstance> {world.items.iter().filter(|item|item.kind==kind&&item.grade>0).collect()}
+
+    #[test]
+    fn gear_is_made_at_the_makers_grade_from_what_the_recipe_asks_and_the_station_is_paid_by_the_hour() {
+        let mut world=world(SMITHING,250);
+        std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(10);
+        let spear=recipe(&world,"spear");
+        world.add_stock(ME,Stock::Metal,2).unwrap();world.players[ME.index()].inventory.insert(ORE,3);world.add_parts(ME,Part::Haft,1).unwrap();
+        assert_eq!(world.observe(ME).here.life.stations.iter().find(|quote|quote.station==Station::Forge).map(|quote|quote.fee),Some(10));
+        let (wallet,proficiency)=(world.players[ME.index()].wallet,world.players[ME.index()].proficiency[&SMITHING]);
+        let started=world.time;
+        work(&mut world,ME,make(spear)).unwrap();
+        assert_eq!(world.time.0-started.0,90,"the recipe's time");
+        let made=made_pieces(&world,SPEAR);
+        assert_eq!(made.iter().map(|item|(item.grade,item.maker,item.owner.clone())).collect::<Vec<_>>(),[(2,Some(ME),ItemOwner::Player(ME))],"one grade for every 150 over the difficulty");
+        let me=&world.players[ME.index()];
+        // Two units were held; one carried piece of ore was rendered down for the other four, and the rest is still carried.
+        assert_eq!((me.making.stocks[Stock::Metal.index()],me.inventory.get(&ORE).copied(),me.making.parts[Part::Haft.index()]),(0,Some(2),0));
+        assert_eq!(wallet-me.wallet,20,"two hours begun at ten col an hour");
+        assert!(me.proficiency[&SMITHING]>proficiency,"making teaches the craft");
+        assert_eq!(me.making.works.made[0],[0,1,0,0,0]);
+        assert_eq!(events(&world,"recipe-first").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![ME],i32::from(spear.0))]);
+        // A second is no longer the first, and a common piece at a plain grade is told nowhere.
+        world.add_stock(ME,Stock::Metal,6).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();
+        work(&mut world,ME,make(spear)).unwrap();
+        assert_eq!((made_pieces(&world,SPEAR).len(),events(&world,"recipe-first").len(),events(&world,"made-rare").len(),events(&world,"masterwork").len()),(2,1,0,0));
+    }
+
+    #[test]
+    fn work_that_cannot_be_done_is_refused_and_changes_nothing() {
+        let mut world=world(SMITHING,250);
+        let spear=recipe(&world,"spear");
+        let refused=|world:&mut World,action:Action|{
+            let kept=|world:&World|{let me=&world.players[ME.index()];(me.making.clone(),me.larder.clone(),me.wallet,me.inventory.clone(),me.unique_items.clone(),me.activity.clone(),me.proficiency.clone(),world.items.len(),world.chronicle.len(),world.batches.len())};
+            let before=kept(world);
+            let failure=world.apply(ME,Turn {acts:Vec::new(),action}).action_failure;
+            assert_eq!(kept(world),before);
+            failure
+        };
+        assert_eq!(refused(&mut world,make(spear)),Some(Failure::MissingItems),"nothing to make it from");
+        world.add_stock(ME,Stock::Metal,6).unwrap();
+        assert_eq!(refused(&mut world,make(spear)),Some(Failure::MissingItems),"metal and no haft");
+        world.add_parts(ME,Part::Haft,1).unwrap();
+        assert_eq!(refused(&mut world,make(RecipeId(99))),Some(Failure::InvalidParams));
+        assert_eq!(refused(&mut world,Action::Make {recipe:spear,item:None,patient:Some(OTHER),commission:None}),Some(Failure::InvalidParams),"only a limb is made for someone");
+        world.players[ME.index()].body.location=FIELD;
+        assert_eq!(refused(&mut world,make(spear)),Some(Failure::NotAllowedHere),"no forge in a field");
+        world.players[ME.index()].body.location=TOWN;
+        std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(200);
+        assert_eq!(refused(&mut world,make(spear)),Some(Failure::InsufficientCol),"two hours at the forge cost more than is in the purse");
+        std::sync::Arc::make_mut(&mut world.content).crafting.stations.iter_mut().find(|rule|rule.station==Station::Forge).unwrap().fee=Some(0);
+        world.players[ME.index()].slots[1]=Some(COOKING);
+        assert_eq!(refused(&mut world,make(spear)),Some(Failure::MissingSkill),"the craft is not slotted");
+        world.players[ME.index()].slots[1]=Some(SMITHING);
+        world.players[ME.index()].making.recipes.clear();
+        assert_eq!(refused(&mut world,make(spear)),Some(Failure::MissingSkill),"a recipe nobody taught, and a hand not far enough over it to work it out");
+        // What was begun and can no longer be finished fails when it ends, and spends nothing.
+        world.learn_recipe(ME,spear);
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(spear)}).action_failure,None);
+        world.players[ME.index()].making.parts[Part::Haft.index()]=0;
+        let ends=world.players[ME.index()].activity.as_ref().unwrap().ends;world.time=ends;world.complete_episode(ME);
+        assert_eq!((world.players[ME.index()].failures.last(),world.players[ME.index()].making.stocks[Stock::Metal.index()],made_pieces(&world,SPEAR).len()),(Some(&Failure::MissingItems),6,0));
+    }
+
+    #[test]
+    fn a_rare_thing_asks_for_its_key_and_is_told_and_a_masterwork_is_told_again() {
+        let mut world=world(SMITHING,1000);
+        let rapier=recipe(&world,"rapier");
+        world.add_stock(ME,Stock::Metal,16).unwrap();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(rapier)}).action_failure,Some(Failure::MissingItems),"metal alone does not make it");
+        world.players[ME.index()].inventory.insert(AMBER,2);
+        work(&mut world,ME,make(rapier)).unwrap();
+        let piece=made_pieces(&world,RAPIER)[0];
+        assert_eq!((piece.grade,world.players[ME.index()].inventory.get(&AMBER).copied()),(5,Some(1)),"a hand 700 over the difficulty reaches the top grade, and one key is spent");
+        assert_eq!(events(&world,"made-rare").iter().map(|event|(event.actors.clone(),event.item,event.value)).collect::<Vec<_>>(),[(vec![ME],Some(piece.id),5)]);
+        assert_eq!(events(&world,"masterwork").iter().map(|event|event.item).collect::<Vec<_>>(),[Some(piece.id)]);
+        // A hand that only just follows the recipe makes the same thing crudely: it is never nothing.
+        world.players[ME.index()].proficiency.insert(SMITHING,Permille::new(0));
+        work(&mut world,ME,make(rapier)).unwrap();
+        assert_eq!(made_pieces(&world,RAPIER).iter().map(|item|item.grade).collect::<Vec<_>>(),[5,1]);
+        assert_eq!((events(&world,"made-rare").len(),events(&world,"masterwork").len()),(2,1));
+    }
+
+    #[test]
+    fn a_grade_is_what_enters_a_fight_and_how_far_a_piece_can_be_tempered() {
+        let world=world(SMITHING,250);
+        assert_eq!([0,1,2,3,5].map(|grade|world.grade_quality(grade)),[1000,940,1000,1060,1180],"a thing that was not made and a plain one are as their kind is");
+        assert_eq!([0,2,3,5].map(|grade|world.content.max_plus(SPEAR,grade)),[2,2,3,5]);
+        // In a fight a made weapon is its kind at that quality.
+        let mut fight=crate::combat::tests::fixture(1);
+        let content=std::sync::Arc::make_mut(&mut fight.content);content.crafting.quality_per_grade=60;
+        let weapon=fight.players[0].weapon.expect("armed");
+        let quality=|fight:&World|fight.encounter_setup(&[PlayerId(0)],MonsterId(0),1,EpisodeId(0),0).combatants[0].equipment[0].quality;
+        let plain=quality(&fight);
+        fight.items[weapon.index()].grade=4;
+        assert_eq!((plain,quality(&fight)),(1000,1120));
+    }
+
+    #[test]
+    fn a_dish_is_no_better_than_its_cook_and_only_one_grade_better_than_its_main_ingredient() {
+        let mut world=world(COOKING,600);
+        let stew=recipe(&world,"stew");
+        // A cook who could reach an excellent stew, with poor fish: cooked is one better than raw.
+        world.add_graded(ME,TROUT,1,2).unwrap();world.add_graded(ME,GREENS,4,1).unwrap();
+        work(&mut world,ME,make(stew)).unwrap();
+        assert_eq!(pantry(&world,ME),[(STEW,2,4)],"four servings, and everything that went in is gone");
+        assert_eq!(world.players[ME.index()].making.works.made[3],[0,1,0,0,0],"a pot is one piece of work");
+        // The main ingredient is filled from the best there is and the rest from the worst.
+        world.players[ME.index()].larder.pantry.clear();
+        for (kind,grade,qty) in [(TROUT,5,1),(TROUT,3,1),(TROUT,1,4),(GREENS,1,1),(GREENS,5,1)] {world.add_graded(ME,kind,grade,qty).unwrap();}
+        work(&mut world,ME,make(stew)).unwrap();
+        assert_eq!(pantry(&world,ME),[(TROUT,1,4),(GREENS,5,1),(STEW,4,4)],"the worst fish taken for it was good, so the stew may be excellent, which this cook can reach");
+        // A trophy fish in a novice's hands is spent on a poor dish.
+        let mut world=self::world(COOKING,150);
+        world.add_graded(ME,TROUT,5,2).unwrap();world.add_graded(ME,GREENS,5,1).unwrap();
+        work(&mut world,ME,make(stew)).unwrap();
+        assert_eq!(pantry(&world,ME),[(STEW,1,4)]);
+        assert!(events(&world,"masterwork").is_empty()&&events(&world,"made-rare").is_empty());
+    }
+
+    #[test]
+    fn a_fire_serves_outside_a_town_and_a_kitchen_serves_for_one_inside() {
+        let mut world=world(COOKING,300);
+        let (stew,skewer)=(recipe(&world,"stew"),recipe(&world,"skewer"));
+        world.add_graded(ME,TROUT,2,4).unwrap();world.add_graded(ME,GREENS,2,1).unwrap();
+        world.players[ME.index()].body.location=FIELD;
+        assert_eq!(world.observe(ME).here.life.stations.iter().map(|quote|quote.station).collect::<Vec<_>>(),[Station::Campfire]);
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(stew)}).action_failure,Some(Failure::NotAllowedHere),"a stew wants a kitchen");
+        work(&mut world,ME,make(skewer)).unwrap();
+        world.players[ME.index()].body.location=TOWN;
+        work(&mut world,ME,make(skewer)).unwrap();
+        assert_eq!(pantry(&world,ME),[(TROUT,2,2),(GREENS,2,1),(STEW,3,2)]);
+    }
+
+    #[test]
+    fn parts_are_made_into_the_makers_parts() {
+        let mut world=world(SMITHING,0);
+        world.add_stock(ME,Stock::Wood,9).unwrap();
+        let hafts=recipe(&world,"hafts");
+        work(&mut world,ME,make(hafts)).unwrap();work(&mut world,ME,make(hafts)).unwrap();
+        let me=&world.players[ME.index()];
+        assert_eq!((me.making.parts[Part::Haft.index()],me.making.stocks[Stock::Wood.index()],me.unique_items.len()),(4,1,1),"two to a making, and nothing to carry but the weapon they came with");
+    }
+
+    #[test]
+    fn a_batch_stands_where_it_was_laid_until_its_maker_takes_it_and_is_better_for_waiting() {
+        let mut world=world(MIXING,300);
+        let ale=recipe(&world,"ale");
+        world.add_graded(ME,GREENS,2,9).unwrap();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(ale)}).action_failure,Some(Failure::MissingItems),"it stands in a cask");
+        world.add_parts(ME,Part::Cask,1).unwrap();
+        work(&mut world,ME,make(ale)).unwrap();
+        let laid=world.time;
+        assert_eq!(world.batches,[Batch {owner:ME,recipe:ale,at:TOWN,grade:3,ready:SimTime(laid.0+2*1440)}]);
+        assert_eq!((pantry(&world,ME),world.players[ME.index()].making.parts[Part::Cask.index()],events(&world,"batch-laid").len()),(vec![(GREENS,2,7)],0,1));
+        let seen=world.observe(ME).me.making.batches;
+        assert_eq!(seen.iter().map(|batch|(batch.batch,batch.recipe,batch.at,batch.grade,batch.ready)).collect::<Vec<_>>(),[(0,ale,TOWN,3,SimTime(laid.0+2*1440))]);
+        assert!(world.observe(OTHER).me.making.batches.is_empty());
+        let collect=|world:&mut World,id:PlayerId|world.apply(id,Turn {acts:vec![Act::Collect {batch:0}],action:Action::Wait {minutes:1}}).act_failures.first().map(|(_,failure)|failure.clone());
+        assert_eq!(collect(&mut world,ME),Some(Failure::NotAllowedHere),"not before it is ready");
+        world.time=SimTime(laid.0+2*1440);world.players[ME.index()].activity=None;
+        assert_eq!(collect(&mut world,OTHER),Some(Failure::TargetUnavailable),"it is its maker's");
+        world.players[ME.index()].body.location=FIELD;
+        assert_eq!(collect(&mut world,ME),Some(Failure::NotAtLocation));
+        world.players[ME.index()].body.location=TOWN;world.players[ME.index()].activity=None;
+        // Left a week it has aged, and age alone takes it no further than the cap.
+        world.time=SimTime(laid.0+2*1440+3*1440-1);assert_eq!(world.observe(ME).me.making.batches[0].grade,3);
+        world.time=SimTime(laid.0+2*1440+3*1440);assert_eq!(world.observe(ME).me.making.batches[0].grade,4);
+        world.time=SimTime(laid.0+60*1440);assert_eq!(world.observe(ME).me.making.batches[0].grade,4);
+        assert_eq!(collect(&mut world,ME),None);
+        assert_eq!((pantry(&world,ME),world.players[ME.index()].making.parts[Part::Cask.index()],world.batches.len()),(vec![(GREENS,2,7),(ALE,4,4)],1,0),"four measures, and the cask comes back");
+        assert_eq!(events(&world,"batch-opened").iter().map(|event|event.value).collect::<Vec<_>>(),[4]);
+        world.queue.clear();for player in &mut world.players {player.activity=None;}
+        world.validate_invariants().unwrap();
+        // One laid down better than the cap is not made worse by standing.
+        world.batches.push(Batch {owner:ME,recipe:ale,at:TOWN,grade:5,ready:laid});
+        assert_eq!(world.observe(ME).me.making.batches[0].grade,5);
+        // Nobody has more standing than a person can keep track of.
+        while world.batches.len()<MAX_BATCHES {world.batches.push(Batch {owner:ME,recipe:ale,at:TOWN,grade:1,ready:laid});}
+        world.players[ME.index()].activity=None;
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(ale)}).action_failure,Some(Failure::InvalidParams));
+    }
+
+    #[test]
+    fn draughts_made_and_draughts_bought_are_counted_apart() {
+        let mut world=world(MIXING,300);
+        let draught=recipe(&world,"draught");
+        world.add_graded(ME,GREENS,2,1).unwrap();
+        let carried=world.players[ME.index()].inventory.get(&POTION).copied().unwrap_or(0);
+        work(&mut world,ME,make(draught)).unwrap();
+        assert_eq!(world.players[ME.index()].inventory.get(&POTION).copied(),Some(carried+2),"a made draught is drunk as a bought one is");
+        assert!(world.apply(ME,Turn {acts:vec![Act::Buy {vendor:VendorId(0),item:POTION,qty:3}],action:Action::Wait {minutes:1}}).act_failures.is_empty());
+        let works=&world.players[ME.index()].making.works;
+        assert_eq!((works.draughts_made,works.draughts_bought,works.made[4]),(2,3,[0,0,1,0,0]));
+    }
+
+    #[test]
+    fn tempering_is_a_recipe_and_rare_tempering_asks_for_a_key_no_shop_works() {
+        let mut world=world(SMITHING,1000);
+        let (first,second)=(recipe(&world,"temper-1"),recipe(&world,"temper-2"));
+        let weapon=world.players[ME.index()].weapon.unwrap();
+        let temper=|recipe|Action::Make {recipe,item:Some(weapon),patient:None,commission:None};
+        world.add_stock(ME,Stock::Metal,12).unwrap();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(first)}).action_failure,Some(Failure::InvalidParams),"tempering is work on a piece");
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:temper(second)}).action_failure,Some(Failure::InvalidParams),"one plus at a time");
+        work(&mut world,ME,temper(first)).unwrap();
+        assert_eq!((world.items[weapon.index()].plus,world.players[ME.index()].making.stocks[Stock::Metal.index()],events(&world,"upgrade").iter().map(|event|event.value).collect::<Vec<_>>()),(1,8,vec![1]));
+        // Anyone with the craft knows the trade: nothing has to be learned for it.
+        world.players[ME.index()].making.recipes.clear();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:temper(second)}).action_failure,Some(Failure::MissingItems),"rare work wants one of the floor's keys");
+        // The shop quotes and does only plain work.
+        assert!(world.observe(ME).here.vendors[0].services.iter().all(|quote|!matches!(quote,a2_protocol::NpcServiceQuote::Upgrade {..})));
+        assert_eq!(world.apply(ME,Turn {acts:vec![Act::NpcService {vendor:VendorId(0),service:NpcService::Upgrade {plus:2},item:weapon}],action:Action::Wait {minutes:1}}).act_failures,[(0,Failure::NotAllowedHere)]);
+        world.players[ME.index()].activity=None;
+        world.players[ME.index()].inventory.insert(AMBER,1);
+        work(&mut world,ME,temper(second)).unwrap();
+        assert_eq!((world.items[weapon.index()].plus,world.players[ME.index()].inventory.get(&AMBER),world.players[ME.index()].making.stocks[Stock::Metal.index()]),(2,None,4));
+        // A piece takes no more than its kind allows, and one more for each grade it was made above plain.
+        world.add_stock(ME,Stock::Metal,4).unwrap();
+        let spear=world.create_item(SPEAR,ME);world.items[spear.index()].plus=2;world.items[spear.index()].grade=2;
+        let third=RecipeDef {id:RecipeId(9),name:"temper-3".into(),makes:Made::Tempering {plus:3,success:Permille::ONE},tier:ItemRarity::Common,..world.content.recipes[first.index()].clone()};
+        std::sync::Arc::make_mut(&mut world.content).recipes.push(third);
+        let further=Action::Make {recipe:RecipeId(9),item:Some(spear),patient:None,commission:None};
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:further.clone()}).action_failure,Some(Failure::InvalidParams));
+        world.items[spear.index()].grade=3;
+        work(&mut world,ME,further).unwrap();
+        assert_eq!(world.items[spear.index()].plus,3);
+    }
+
+    #[test]
+    fn a_shop_tempers_plain_work_from_what_the_customer_brings() {
+        let mut world=world(COOKING,0);
+        std::sync::Arc::make_mut(&mut world.content).tuning.npc_success_multiplier=1000;
+        std::sync::Arc::make_mut(&mut world.content).tuning.npc_upgrade_fee=30;
+        let weapon=world.players[ME.index()].weapon.unwrap();
+        let service=|world:&mut World|world.apply(ME,Turn {acts:vec![Act::NpcService {vendor:VendorId(0),service:NpcService::Upgrade {plus:1},item:weapon}],action:Action::Wait {minutes:1}}).act_failures;
+        assert_eq!(service(&mut world),[(0,Failure::MissingItems)]);
+        world.players[ME.index()].activity=None;
+        world.players[ME.index()].inventory.insert(ORE,1);
+        let wallet=world.players[ME.index()].wallet;
+        assert_eq!(service(&mut world),[]);
+        assert_eq!((world.items[weapon.index()].plus,world.items[weapon.index()].maker,world.players[ME.index()].inventory.get(&ORE),wallet-world.players[ME.index()].wallet,events(&world,"npc-upgrade").len()),(1,None,None,30,1));
+    }
+
+    #[test]
+    fn a_recipe_nobody_taught_is_worked_out_by_a_hand_far_over_it_and_learned_by_making_it() {
+        let mut world=world(SMITHING,399);
+        let spear=recipe(&world,"spear");
+        world.players[ME.index()].making.recipes.clear();
+        world.add_stock(ME,Stock::Metal,6).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:make(spear)}).action_failure,Some(Failure::MissingSkill),"not two grades clear of it");
+        world.players[ME.index()].proficiency.insert(SMITHING,Permille::new(400));
+        std::sync::Arc::make_mut(&mut world.content).verbs.clear();
+        let started=world.time;
+        work(&mut world,ME,make(spear)).unwrap();
+        assert_eq!((world.time.0-started.0,world.knows_recipe(ME,spear),made_pieces(&world,SPEAR).len()),(270,true,1),"three times the time, and it is known after");
+        assert_eq!(events(&world,"recipe-worked-out").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![ME],i32::from(spear.0))]);
+    }
+
+    #[test]
+    fn a_made_thing_is_destroyed_for_a_chance_to_learn_how_it_was_made() {
+        let mut world=world(SMITHING,1000);
+        let spear=recipe(&world,"spear");
+        let take_apart=|item|Action::Make {recipe:spear,item:Some(item),patient:None,commission:None};
+        let piece=world.create_item(SPEAR,ME);world.items[piece.index()].grade=3;world.items[piece.index()].maker=Some(OTHER);
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:take_apart(piece)}).action_failure,Some(Failure::InvalidParams),"nothing is learned from what is already known");
+        world.players[ME.index()].making.recipes.clear();
+        let own=world.players[ME.index()].weapon.unwrap();
+        assert_eq!(world.apply(ME,Turn {acts:Vec::new(),action:take_apart(own)}).action_failure,Some(Failure::InvalidParams),"a thing of another kind teaches nothing of this one");
+        // A hand this far over the recipe always learns it.
+        work(&mut world,ME,take_apart(piece)).unwrap();
+        assert_eq!((world.items[piece.index()].owner.clone(),world.knows_recipe(ME,spear),world.players[ME.index()].unique_items.contains(&piece)),(ItemOwner::Destroyed,true,false));
+        assert_eq!(events(&world,"taken-apart").iter().map(|event|(event.item,event.value)).collect::<Vec<_>>(),[(Some(piece),1)]);
+        // With no chance at all the thing is gone and nothing is learned.
+        let rules=&mut std::sync::Arc::make_mut(&mut world.content).crafting;rules.take_apart_base=0;rules.take_apart_floor=0;
+        world.players[ME.index()].making.recipes.clear();world.players[ME.index()].proficiency.insert(SMITHING,Permille::new(100));
+        let second=world.create_item(SPEAR,ME);world.items[second.index()].grade=2;
+        work(&mut world,ME,take_apart(second)).unwrap();
+        assert_eq!((world.items[second.index()].owner.clone(),world.knows_recipe(ME,spear),events(&world,"taken-apart").last().unwrap().value),(ItemOwner::Destroyed,false,0));
+    }
+
+    #[test]
+    fn a_thing_made_to_order_is_made_from_what_the_customer_hands_over_and_handed_back_for_its_price() {
+        let mut world=world(SMITHING,400);
+        let spear=recipe(&world,"spear");
+        world.add_stock(OTHER,Stock::Metal,6).unwrap();world.add_parts(OTHER,Part::Haft,1).unwrap();
+        let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
+        let order=Proposal::Commission {recipe:spear,item:None,materials:Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:6},Good::Parts {part:Part::Haft,qty:1}]},payment:Bundle {goods:vec![Good::Col {amount:90}]},at:TOWN,window};
+        world.propose(OTHER,ME,order,None).unwrap();
+        let message=*world.players[ME.index()].inbox.last().unwrap();world.reply(ME,message,true).unwrap();
+        world.time=SimTime(world.time.0+10);world.settle_commitments(OTHER);
+        assert_eq!((world.players[ME.index()].making.stocks[Stock::Metal.index()],world.players[ME.index()].making.parts[Part::Haft.index()],world.players[OTHER.index()].making.stocks[Stock::Metal.index()]),(6,1,0),"the customer's metal and haft are the maker's to work");
+        let (maker,customer)=(world.players[ME.index()].wallet,world.players[OTHER.index()].wallet);
+        work(&mut world,ME,Action::Make {recipe:spear,item:None,patient:None,commission:Some(CommitmentId(0))}).unwrap();
+        let piece=made_pieces(&world,SPEAR)[0];
+        assert_eq!((piece.grade,piece.maker,piece.owner.clone()),(3,Some(ME),ItemOwner::Player(OTHER)),"it bears its maker's mark in the customer's hands");
+        assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet,world.commitments[0].phase.clone()),(90,90,CPhase::Closed));
+        assert_eq!(events(&world,"made-to-order").iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![ME,OTHER],i32::from(spear.0))]);
+        // What stands for days is its maker's to collect, so nobody orders it.
+        let ale=recipe(&world,"ale");
+        let window=Window {start:SimTime(world.time.0+10),end:SimTime(world.time.0+600)};
+        assert_eq!(world.propose(OTHER,ME,Proposal::Commission {recipe:ale,item:None,materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:TOWN,window},None),Err(Failure::InvalidParams));
+    }
+
+    #[test]
+    fn a_quick_hand_finishes_sooner_and_a_long_reach_makes_better() {
+        use a2_content::stats::{ModifierDef, ModifierKind};
+        use a2_content::ConditionDef;
+        let mut world=world(SMITHING,250);
+        let spear=recipe(&world,"spear");
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        for (name,stat) in [("quick",Stat::Speed(SMITHING)),("sure",Stat::Reach(SMITHING)),("fruitful",Stat::Yield(SMITHING))] {
+            let id=ConditionId(u16::try_from(content.conditions.len()).unwrap());
+            content.conditions.push(ConditionDef {id,name:name.into(),title:name.into(),slot:None,describe:String::new(),lasts_minutes:6000,graded:false,modifiers:vec![ModifierDef {stat,kind:ModifierKind::Scale,amount:if name=="fruitful" {1000}else{600},per_level:false}],in_a_fight:None,then:None});
+        }
+        let (quick,sure,fruitful)=(ConditionId(0),ConditionId(1),ConditionId(2));
+        world.add_stock(ME,Stock::Metal,6).unwrap();world.add_parts(ME,Part::Haft,1).unwrap();world.add_stock(ME,Stock::Wood,4).unwrap();
+        assert_eq!(world.start_make(ME,spear,None,None,None),Ok(90));
+        world.apply_condition(ME,quick,1);
+        assert_eq!(world.start_make(ME,spear,None,None,None),Ok(57),"ninety minutes at sixteen tenths the pace, rounded up");
+        world.apply_condition(ME,sure,1);
+        work(&mut world,ME,make(spear)).unwrap();
+        assert_eq!(made_pieces(&world,SPEAR)[0].grade,3,"a proficiency of 250 that reaches as 400 does");
+        world.apply_condition(ME,fruitful,1);
+        let hafts=recipe(&world,"hafts");
+        work(&mut world,ME,make(hafts)).unwrap();
+        assert_eq!(world.players[ME.index()].making.parts[Part::Haft.index()],4,"twice as much comes of the same work");
+    }
+}
