@@ -69,20 +69,23 @@ of them in the same change and say which.
 
 ## Content tree
 
-`content/` feeds the world pack, the battle pack and the narration pack. A file says
+`content/` feeds the world pack, the battle pack, the narration pack and the story pack. A file says
 which pack its declarations are for in one of two ways:
 
-- `pack "world"` (or `"battle"`, `"text"`) as its first line, when the whole file is one
+- `pack "world"` (or `"battle"`, `"text"`, `"story"`) as its first line, when the whole file is one
   pack's. Everything under `rules/` is written this way.
 - `world { }`, `battle { }` and `text { }` blocks, when a thing's world side, fighting
   side and words belong together. A bestiary entry holds the creature's `monster`
   (level, drops), its `species` with natural weapons and techniques, and its `term`s
   and `verbs`. Put a new creature in `floors/<n>/bestiary/<creature>.kdl`, a new
   weapon type in `arsenal/<type>.kdl`, and never split one thing across directories.
+  Story declarations stay in their own `rules/story/` files because their source
+  must not affect the world pack fingerprint.
 
-Source order is ID order: files are read by path, declarations in file order. Each
-pack has its own lock at the root (`ids.lock`, `battle.ids.lock`, `text.ids.lock`);
-commit all three. `pack.kdl` lists the floors that are built; a floor not listed may
+Source order is ID order: files are read by path, declarations in file order. The
+world, battle and text packs have root locks (`ids.lock`, `battle.ids.lock`,
+`text.ids.lock`); commit all three. Story pattern indices are part of the fingerprinted
+story pack and are saved with it. `pack.kdl` lists the floors that are built; a floor not listed may
 sit in the tree unbuilt. Test fixtures that need one pack alone take it with
 `a2_cardinal::export_facet`.
 
@@ -129,16 +132,17 @@ crates/content    a2-content: compiled pack types, load, fingerprint
 crates/protocol   a2-protocol: the controller contract
 crates/sim        a2-sim: world, scheduler, agents, verbs, storylets
 crates/analysis   a2-analysis: chronicle queries, bios, metrics
+crates/story      a2-story: bounded recognition over typed chronicle events
 crates/battle     a2-battle: battle engine, pack types, doctrine AI
 crates/battle-text a2-battle-text: battle narration, beats, prose
 crates/battlelab  battlelab CLI: scenarios, sweeps, checks, bench
-crates/cardinal   a2-cardinal: KDL → pack compiler, ids.lock
+crates/cardinal   a2-cardinal: KDL → pack compiler, content ID locks
 crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
 xtask/            determinism, lint-floats
-content/          one tree for all three packs (KDL); see "Content tree" below
+content/          one tree for world, battle, narration and story (KDL); see "Content tree" below
   pack.kdl        the packs' name and the floors they are built from
-  rules/          world/, battle/, text/: what belongs to no floor and no weapon
+  rules/          world/, battle/, text/, story/: shared rules and authored observer patterns
   arsenal/        one file per weapon type: techniques, tells, the plain weapon, its words
   floors/<n>/     everything of a floor: world.kdl, items.kdl, boss.kdl, bestiary/<creature>.kdl
   cards/          content-card packs as received (JSON); not compiled

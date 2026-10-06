@@ -15,6 +15,7 @@ a2-content = { path = "crates/content" }
 a2-protocol = { path = "crates/protocol" }
 a2-sim = { path = "crates/sim" }
 a2-analysis = { path = "crates/analysis" }
+a2-story = { path = "crates/story" }
 a2-cardinal = { path = "crates/cardinal" }
 a2-battle = { path = "crates/battle" }
 a2-battle-text = { path = "crates/battle-text" }

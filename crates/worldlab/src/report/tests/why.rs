@@ -11,7 +11,8 @@ fn reasoned()->&'static (SavedRun,String) {
         let content=crate::test_support::content();let (pack,text)=battle();
         let world=corpus(1).clone();
         let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-        let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:world.content.as_ref().clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
+        let content=world.content.as_ref().clone();let (story,story_program,story_matches)=story_runtime(&content,&world);
+        let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,story_matches,world,inputs:vec![],floors:vec![]};
         let wants=crate::decisions::wanted(&saved);
         let traced=crate::decisions::trace(World::new(content,pack,1),&wants,&[],saved.world.time).unwrap();
         saved.decisions=crate::decisions::within_budget(&saved,traced);

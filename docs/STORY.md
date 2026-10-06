@@ -1,11 +1,22 @@
 # Story: recognising what happened
 
-Status: **plan; the runtime exists and nothing is wired to it.** S1 is this document.
-Of S2, the crate `a2-story`, Cardinal's reader for the notation
-(`a2_cardinal::story`) and the six detectors as patterns (`tests/story/`) are built
-and tested against the Rust detectors (`crates/analysis/tests/story_differential.rs`).
-No pack carries a program, no chronicle kind in `content/` has a schema, and
-`worldlab` calls none of it. S0 and S3 are plan. This document opens the campaign that follows
+Status: **partial prototype; S0 and S3 are not implemented, and S2 does not meet its gates.**
+The `a2-story` runtime, Cardinal's KDL reader, six authored patterns in
+`content/rules/story/observers.kdl`, story-pack persistence and Worldlab integration
+are in place. Worldlab compiles the patterns for a run, derives matches from the
+chronicle, and saves them beside the run. A six-player, two-day saved run has passed
+the compile, save, load and event-conversion path. That smoke run establishes wiring,
+not pattern quality or parity.
+
+Several parts remain deliberately incomplete. Chronicle schemas are explicit for the
+six patterns' event kinds; older kinds without actor labels receive a bounded
+generic actor group, and their other payloads are not fully typed. Causes are
+derived for observer events from recorded event and commitment references, while
+`worldlab why` and biographies still have separate legacy walkers. `World::record`
+does not enforce schemas, the physical chronicle has no fact or second-number slots,
+the Rust detectors remain, and the enrichment/frontier story corpus is not authored.
+The design below remains the target for those parts. This prototype comes before the
+campaign that follows
 [ENRICHMENT.md](ENRICHMENT.md) and the first milestone of [FRONTIER.md](FRONTIER.md) (three
 longer floors), and comes before the rest of that plan ([DECISIONS.md](DECISIONS.md) D65). It gives
 every chronicle kind a schema (who did what to whom, in named roles and typed fields),
@@ -30,17 +41,17 @@ about a third. What was cut, and what would bring each piece back, is §11.
 
 Enrichment adds dozens of things a person can do, and its last milestone wants eight
 story shapes and a set of epithets recognised in them. The frontier wants eight more,
-and wants roles and guild histories that say who did what to whom. Today a new shape
-is a new branch in one Rust function, and nothing in the pack says what the second
-actor of an event is.
+and wants roles and guild histories that say who did what to whom. Historically a
+new shape meant a branch in one Rust function. The prototype moves six shapes into
+content, while most event roles and payloads still lack precise schemas.
 
 | Exists today (and is built on) | Missing (and is this plan) |
 |---|---|
-| A chronicle of events, each with a kind, actors, a place, reasons, an optional item and commitment, and one number. 83 kinds are declared in `chronicle.kdl` | Any statement of what an event's parts mean. `actors[1]` is the customer of an `upgrade`, the rescuer of a `saved`, the lowest-numbered other party of a `commitment-broken`. `value` is a plus, a price, a career, a monster or a boss |
-| Reason references on events, and `worldlab why` walking them | One definition of "caused". `why` and the biographies walk the references by different rules (§7), and most kinds record no cause at all |
-| Six detectors and one population statistic in `a2_analysis::stories::detect`, named from content by `require` and listed in `OBSERVE_PREDICATES` | Recognition an author can write. The content entry holds an anchor, a weight and a template; what the shape *is* lives in Rust |
-| A story log that is already outside the world: observe matches are computed by the analysis crate after the fact and written to `story-log.bin`. Nothing in the simulation reads them | A structural guarantee of that, and a type for a match that names more than its actors |
-| A compiler with a reader, overlays, locks, one-line errors, and a precedent for expressions written as strings (`content/rules/battle/doctrines.kdl`) | Stages, bindings and filters in content |
+| A chronicle with actors, place, reasons, optional item and commitment, and one number. Kinds used by the six patterns have named roles and fields in `rules/story/schemas.kdl`; older kinds still use a bounded generic actor group | A complete schema on every kind, extra fact and number slots, and validation at `World::record` |
+| Event and commitment references, adapted to direct causes for the observer runtime | One shared cause definition used by `why`, biographies and patterns; causes recorded when actions happen rather than inferred from legacy payloads (§7) |
+| Six legacy detectors remain in `a2_analysis::stories::detect`; six content patterns now run through `a2-story` | Removal of the old detectors and parity/near-miss fixtures for the full saved-run corpus |
+| Worldlab stores derived typed matches in `story-log.bin`; the simulation never reads them | Recognition coverage for the planned enrichment and frontier patterns, plus rare-pattern weighting in biography presentation |
+| Cardinal compiles schemas and patterns into a fingerprinted story pack; `explain` and `why-not` are available | Exact typed schemas and payload mappings for all chronicle kinds |
 
 Three things about the present system that the plan depends on, each checked against
 the code:
@@ -51,12 +62,12 @@ the code:
   `relationship-band`, `trade`, `upgrade-failure`, `upgrade-success`. The runtime
   also knows a name no kind declares, `proposal-refused`, and two branches read it.
   The eleven daily-life verbs scaffolded for enrichment record nothing yet.
-- **Two outputs, and only one is read.** `detect` returns every detection (pattern,
-  actors, evidence); biographies, the report, the metrics and the emergence gates
-  read it. `observe` turns detections into the story log by a cooldown and by an
-  anchor rule that drops a detection whose last evidence event is not of the anchor
-  kind, so a broker whose last sale was a guide is detected and never logged. Only
-  `worldlab stories` reads the log.
+- **Two observer paths remain.** The legacy `detect` and `observe` functions still
+  exist for analysis callers. Worldlab saves authored pattern matches in
+  `story-log.bin`; `worldlab stories` reads that log, while reports, metrics and
+  biographies recompute detections from the saved story program and chronicle. The
+  simulation never reads either result. The legacy anchor rule can still drop a
+  broker detection whose last sale was a guide.
 - **`World.stories` is not the story log.** It holds one entry per offer storylet
   used, beside the `storylet-offer` event that says the same, and
   `World.storylet_cooldowns` holds offer cooldowns. Both are in the world hash.
@@ -66,7 +77,7 @@ the code:
 What it is for. The one causal line a biography has today, "Refused Ren's proposal,
 citing an earlier broken promise", stands in about half of all lives and is true of
 none of them in the sense a reader takes it (§7.1). And a biography cannot say any
-of these, because nobody wrote the Rust:
+of these yet; they are examples for the later content campaigns:
 
 ```
 drank at the Tolbana tavern nine nights running after Kaede died · promised, drunk,
@@ -118,7 +129,7 @@ Each is a few stages over events the simulation already means to record.
 | Kind | Reads | Its result is | In this campaign |
 |---|---|---|---|
 | **offer** | one person's view | an act that person could have made anyway | untouched |
-| **observe** | the chronicle | a match in a log nothing in the world reads | **built** |
+| **observe** | the chronicle | a match in a log nothing in the world reads | **partial prototype** |
 | **earn** | what one person has themselves lived | that person's own state, which their decisions and the rules read | named, not built |
 
 **Offers stay where they are.** An offer storylet is part of cognition. Its
@@ -283,36 +294,34 @@ stage events in order, or a tally's as above).
 
 ## 5. The notation
 
-Schemas and patterns are KDL in the content tree, read by Cardinal with the reader
-and one-line errors it has. No file extension, no second parser. Schemas are part
-of the world pack. Patterns compile into a **story pack** of their own, against a
-world pack's schemas and ids. Two reasons: a saved run is bound to its world
-pack's fingerprint, and a pattern must be edited and run again over saved runs
+Schemas and patterns are KDL in `content/rules/story/`, read by Cardinal with the
+reader and one-line errors it has. No file extension, no second parser. The story
+facet is separate from world source, so changing a schema or observer pattern
+cannot change the world fingerprint. Schemas and patterns compile into a **story
+pack** of their own, against a world pack's chronicle kinds and ids. Two reasons: a
+saved run is bound to its world pack's fingerprint, and a pattern must be edited and
+run again over saved runs
 (§8); and the world pack is what the simulation loads, which must not hold a
 program the simulation could run (rule 6).
 
 ### 5.1 A schema, on its chronicle kind
 
 ```kdl
+pack "story"
+
 chronicle "commitment-broken" {
     actor "breaker"
     actors "wronged" max=49
     commitment "promise"
     caused
-    significance 900
-    template "{breaker} broke faith at {place}: {reasons}."
 }
 
 chronicle "upgrade" {
     actor "smith"
     actor "customer" optional=#true
     item "piece"
-    commitment "commission" optional=#true
     value "plus" type="number"
-    decided-by "smith"
-    magnitude-curve "chronicle-upgrade-magnitude"
-    significance 400
-    template "{smith} risked steel and col on a +{plus} upgrade at {place}."
+    caused
 }
 
 chronicle "fact-learned" {
@@ -321,11 +330,13 @@ chronicle "fact-learned" {
     fact "what"
     value "value" type="number"
     second "hops" type="number"
-    caused
-    significance 100
-    template "{learner} learned something true at {place} ({reasons})."
 }
 ```
+
+These declarations live in a story facet file separate from the world's
+`chronicle` definitions. The world pack still owns chronicle kind names and display
+templates; this schema only gives the observer typed access to fields the current
+chronicle can supply. `decided-by` and full payload validation remain future work.
 
 | Field | Meaning |
 |---|---|
@@ -396,7 +407,8 @@ turned b away, citing that break, for the first time since it.
 | `because`, `directly-because`, `after`, `within` | links to an earlier stage (§4.2); the last two take `days=` or `minutes=` |
 | `per`, `distinct`, `at-least`, `span-days` | the tally (§4.4) |
 | `cast "<var>"…` | the match's cast, in presentation order (`{p0}`, `{p1}`…); several `cast` lines add up. `as="person"` on a line with one variable says what an `arg` variable is. Under a tally the cast is drawn from the key |
-| `weight`, `cooldown-minutes`, `present` | as today |
+| `weight`, `cooldown-minutes` | the salience weight and repeat window |
+| `present` | a realization key carried by the match; prose templates are not compiled by this prototype |
 
 `anchor` and `require` are gone from observe storylets: the trigger is the last
 stage and there is no detector to name.
@@ -1067,14 +1079,20 @@ metric, and that is S0's gate.
 
 ## 8. The runtime and its tools
 
-**The crate.** `a2-story` holds the program as authored (`ProgramDef`: schemas,
-tables, patterns, all by name; this is what a pack will carry), the build step that
-checks and plans it (`Program::build`, where the binding rule is enforced), the
-typed event it is fed, the runtime (`Chronicle::new`, `recognise`), and the two
-tools. It depends on `a2-base` and `serde`. Cardinal reads KDL into a `ProgramDef`
-(built) and will write it as the story pack; `a2-analysis` will turn a world's
-chronicle into typed events (the one place §4.2 is implemented; today a test
-harness does it) and call the runtime; `worldlab` will print.
+**The crate.** `a2-story` holds the authored program (`ProgramDef`: schemas,
+tables and patterns), the compiler checks and backward binding plan
+(`Program::build`), typed events, `recognise`, `explain` and `why_not`. Its only
+crate dependency is `a2-base`. Cardinal reads KDL and builds a story pack against
+the world-pack fingerprint. `a2-analysis` adapts a world's chronicle into typed
+events and runs the program. `worldlab` builds and saves the story pack and its
+matches for each run, and reads them in `stories`, metrics, reports and biographies.
+
+The adapter currently interprets event and commitment references as observer
+causes, reads fact payload from legacy belief reasons, and obtains propagation
+hops from the propagation ledger. It does not make those sources durable in the
+chronicle or unify `why` and biography cause traversal. Kinds without authored actor
+roles use a bounded generic actor group; payload completeness is not
+enforced across all kinds.
 
 **Rebuild only.** v1 recognises over a whole chronicle, finished or in progress:
 index events by kind and by the keys the plans use, then for each storylet walk its
@@ -1082,25 +1100,26 @@ trigger's events in order. The semantics are written so that an incremental runt
 would give the same matches (a match depends only on events up to its completing
 event; a tally latches), and none is built.
 
-**`explain`** (a library function today; `a2-cardinal story-explain <tree>
-<storylet>` when wired) gives the plan: the trigger, each stage's access path and
+**`explain`** (`a2-cardinal story-explain <tree> <storylet>`) gives the plan: the trigger, each stage's access path and
 key, where each variable is first bound, the bound on each choice, and the step at
 which each filter, link and negative stage is decided. As it prints:
 
 ```
 broken-commitment-refusal
   trigger  refusal    every event of its kind, in order  commitment-refused; binds a <- refuser; binds b <- proposer
-  then     broken     direct causes of refusal           commitment-broken; b = breaker; a in wronged (at most 49); binds c <- promise; check unless earlier
-  then     asked      events with promise = c            commitment-proposed, raid-announced; c = promise; check unless mutual
-  unless   mutual     events with breaker = a            commitment-broken; c = promise; between asked and refusal
-  unless   earlier    events with refuser = a            commitment-refused; b = proposer; between broken and refusal
+  then     broken     direct causes of refusal           commitment-broken; b <- breaker; a <- wronged (distinct group members, max 49); c <- promise
+  then     asked      events with promise = c            commitment-proposed, raid-announced; c <- promise
+  unless   mutual     commitment-broken with breaker = a between asked and refusal
+  unless   earlier    commitment-refused with refuser = a between broken and refusal
   cast a, b
 ```
 
-**`why_not`** (`worldlab stories <RUN> why-not <storylet> --bind a=Haru --bind b=Ren`
-when wired) takes a storylet and some bindings and answers for every event that
+**`why_not`** (`worldlab stories <RUN> why-not <storylet> --bind a=Haru --bind b=Ren`)
+takes a storylet and some bindings and answers for every event that
 could have completed it: matched, or the clause that stopped it where the search
 got furthest, with the candidate that came nearest.
+When the saved chronicle has no event of the trigger kinds, it reports
+`no-trigger-events`.
 
 ```
 #1881 broken: no candidate (direct causes of refusal)
@@ -1119,20 +1138,23 @@ matched and ask `why-not` about what should have; only then decide whether the
 simulation lacks a cause. A pattern enters the pack with a fixture: a few typed
 events that match and a few that nearly do.
 
+A story overlay starts with `pack "story"`. World compilation ignores it, so trying
+a pattern over saved runs leaves the simulation content fingerprint unchanged.
+
 ## 9. Contracts this changes
 
-| Where | Change |
+| Where | Target change | Current status |
 |---|---|
-| World pack | a chronicle kind gains roles, fields and where its causes come from (S0). Observe storylets leave it (S2). `PACK_FORMAT` bumps twice |
-| Story pack | new (S2): the authored program (`ProgramDef`) behind a magic, a format and the fingerprint of the world pack it was compiled against. An observe storylet gains stages, a tally and a cast and loses `anchor` and `require`. Changing a pattern changes no world fingerprint |
-| World state | `ChronicleEvent` gains a fact slot and a second number; a person keeps the id of their current decision's event and each goal the id of its adoption (S0). `World.stories` and `StoryMatch` leave `a2-sim` (S2). `SAVE_FORMAT` bumps twice |
-| Protocol | none in v1. A journal entry already carries text, participants and reasons; a client that wants roles gets them when the browser game is planned |
-| Registry | `OBSERVE_PREDICATES` and the seven observe variants of `Predicate` are deleted (S2). View predicates and selectors are untouched |
-| Crates | new `a2-story` (`a2-base` only). `a2-cardinal` depends on it for the program, `a2-analysis` and `a2-worldlab` for the runtime. `a2-content` and `a2-sim` do not, and a check from `cargo metadata` holds that, as one holds the battle engine apart today |
-| Run directory | the story pack is saved beside the others; `story-log.bin` holds the new matches; `observations.json` is written from them |
-| Commands | `a2-cardinal story-explain`; `worldlab stories <RUN> why-not`; `worldlab stories` prints matches |
-| Evaluation | `low-risk-town-stayers` is computed as a metric and gates as before; `broken-commitment-refusal` moves from the required emergence checks to the diagnostic ones; the checks count matches |
-| Docs | STORYLETS §§2, 3, 4, 7, 8; content-cardinal §§4, 6, 9; worldlab §§1, 3, 8; architecture (the event, the budget table, the story log); STRUCTURE (crate list and graph); AGENTS (layout, the convention for a new chronicle kind); DECISIONS |
+| World pack | a chronicle kind gains roles, fields and where its causes come from (S0). Observe storylets leave it (S2). `PACK_FORMAT` bumps twice | World source contains no observer schemas or patterns. `World::record` checks no complete schemas, and no pack-format bump was made for the prototype |
+| Story pack | new (S2): the authored program (`ProgramDef`) behind a magic, a format and the fingerprint of the world pack it was compiled against. An observe storylet gains stages, a tally and a cast and loses `anchor` and `require`. Changing a pattern changes no world fingerprint | Implemented and saved with each run. Story-only overlays are skipped by world compilation and must start with `pack "story"`. `RUN_FORMAT` is 8. The six patterns are authored; legacy detector code and observe registry remain |
+| World state | `ChronicleEvent` gains a fact slot and a second number; a person keeps the id of their current decision's event and each goal the id of its adoption (S0). `World.stories` and `StoryMatch` leave `a2-sim` (S2). `SAVE_FORMAT` bumps twice | Not implemented. The chronicle shape, offer `World.stories` and `SAVE_FORMAT` are unchanged |
+| Protocol | none in v1. A journal entry already carries text, participants and reasons; a client that wants roles gets them when the browser game is planned | Unchanged |
+| Registry | `OBSERVE_PREDICATES` and the seven observe variants of `Predicate` are deleted (S2). View predicates and selectors are untouched | Legacy registry remains |
+| Crates | new `a2-story` (`a2-base` only). `a2-cardinal` depends on it for the program, `a2-analysis` and `a2-worldlab` for the runtime. `a2-content` and `a2-sim` do not | Implemented. `a2-sim` has no `a2-story` dependency |
+| Run directory | the story pack is saved beside the others; `story-log.bin` holds the new matches; `observations.json` is written from them | Implemented and fingerprint checked on load |
+| Commands | `a2-cardinal story-explain`; `worldlab stories <RUN> why-not`; `worldlab stories` prints matches | Implemented |
+| Evaluation | `low-risk-town-stayers` is computed as a metric and gates as before; `broken-commitment-refusal` moves from the required emergence checks to the diagnostic ones; the checks count matches | The town-stayer population statistic is a separate metric and required batch check. Only recurring-party remains a required pattern; broken-commitment-refusal is diagnostic |
+| Docs | STORYLETS §§2, 3, 4, 7, 8; content-cardinal §§4, 6, 9; worldlab §§1, 3, 8; architecture (the event, the budget table, the story log); STRUCTURE (crate list and graph); AGENTS (layout, the convention for a new chronicle kind); DECISIONS | STORY, ROADMAP, STRUCTURE, architecture, worldlab, STORYLETS and AGENTS have been updated for the prototype and its current limits |
 
 Invariants that do not move: integers only; ordered iteration; no clock; decisions
 see only the view; nothing in the simulation reads a match.
@@ -1143,12 +1165,12 @@ The campaign follows enrichment and the frontier's three floors. S0 comes
 before the browser game (planned separately), whose journal needs named roles; the
 rest comes before the frontier.
 
-| # | Milestone | Builds | Done when |
-|---|---|---|---|
-| **S0** | **Schemas and causes** | a schema on every chronicle kind; `record` checking each event against it; the fact slot and the second number; the fixes of §7; templates, the report and the biographies reading roles by name; the journal's hidden kinds marked in content | a kind without a schema does not compile and no kind is declared that nothing records; a ten-seed batch runs with no event refused; no template holds `{p0}`, `{p1}` or `{p2}` and nothing in `a2-analysis` or `worldlab` indexes `actors` outside one accessor; no reason carries a fact or a trait; `why` and the biographies give the same chain for every event of a saved run; every behaviour metric of the ten-seed batch equals the batch before; chronicle bytes per player-day stay inside their gate |
-| **S1** | **The corpus and the cut** | §6 of this document | done by this document; when S0 lands, §6.5 is re-checked row by row against the kinds that then exist, and every row still missing is moved to the campaign that builds it |
-| **S2** | **Patterns** | `a2-story`: program, runtime, `explain`, `why-not`; the KDL front end in Cardinal and the story pack; the six detectors as storylets; the Rust detectors, `observe` and the observe-predicate registry deleted; the town-stayers metric; `World.stories` gone | `a2-story` has `a2-base` as its only crate beneath it and `a2-sim` does not depend on it; on a saved ten-seed batch the six storylets recognise the same casts as the detectors they replace (the same cast and completing event for the three that are not tallies), apart from the changes §5.4 lists; a pattern that breaks the binding rule is refused with the variable named; each of the six has a fixture whose near-miss `why-not` names the clause; removing every observe storylet from the pack changes no event of a run |
-| **S3** | **The corpus, authored** | enrichment's eight and its epithets, then the frontier's eight as that campaign builds what they recognise; biography lines and history chapters reading them | each authored storylet has a fixture; a commit that adds one touches no Rust; each of enrichment's eight matches in at least 3 of 10 worlds or is recorded with the cause that is missing, and none matches in more than a quarter of lives; the hundred-biography review cites a recognised shape in a third of lives |
+| # | Milestone | Builds | Done when | Current status |
+|---|---|---|---|---|
+| **S0** | **Schemas and causes** | a schema on every chronicle kind; `record` checking each event against it; the fact slot and the second number; the fixes of §7; templates, the report and the biographies reading roles by name; the journal's hidden kinds marked in content | a kind without a schema does not compile and no kind is declared that nothing records; a ten-seed batch runs with no event refused; no template holds `{p0}`, `{p1}` or `{p2}` and nothing in `a2-analysis` or `worldlab` indexes `actors` outside one accessor; no reason carries a fact or a trait; `why` and the biographies give the same chain for every event of a saved run; every behaviour metric of the ten-seed batch equals the batch before; chronicle bytes per player-day stay inside their gate | Not implemented |
+| **S1** | **The corpus and the cut** | §6 of this document | done by this document; when S0 lands, §6.5 is re-checked row by row against the kinds that then exist, and every row still missing is moved to the campaign that builds it | Design written; only the six S2 patterns are in content |
+| **S2** | **Patterns** | `a2-story`: program, runtime, `explain`, `why-not`; the KDL front end in Cardinal and the story pack; the six detectors as storylets; the Rust detectors, `observe` and the observe-predicate registry deleted; the town-stayers metric; `World.stories` gone | `a2-story` has `a2-base` as its only crate beneath it and `a2-sim` does not depend on it; on a saved ten-seed batch the six storylets recognise the same casts as the detectors they replace (the same cast and completing event for the three that are not tallies), apart from the changes §5.4 lists; a pattern that breaks the binding rule is refused with the variable named; each of the six has a fixture whose near-miss `why-not` names the clause; removing every observe storylet from the pack changes no event of a run | Runtime, compiler, six patterns and Worldlab integration exist; parity, required fixtures and legacy-code removal are incomplete |
+| **S3** | **The corpus, authored** | enrichment's eight and its epithets, then the frontier's eight as that campaign builds what they recognise; biography lines and history chapters reading them | each authored storylet has a fixture; a commit that adds one touches no Rust; each of enrichment's eight matches in at least 3 of 10 worlds or is recorded with the cause that is missing, and none matches in more than a quarter of lives; the hundred-biography review cites a recognised shape in a third of lives | Not implemented |
 
 What can go wrong, and what watches for it:
 

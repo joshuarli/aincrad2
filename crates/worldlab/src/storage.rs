@@ -56,6 +56,9 @@ pub struct SavedRun {
     pub battle: a2_battle::BattlePack,
     /// The narration fights are told with, compiled against `battle`.
     pub text: a2_battle_text::NarrationPack,
+    pub story: a2_story::StoryPack,
+    pub story_program: a2_story::Program,
+    pub story_matches: Vec<a2_story::StoryMatch>,
     pub world: World,
     pub inputs: Vec<Input>,
     /// One for each floor `meta` lists, in the same order.
@@ -122,7 +125,8 @@ pub fn read_inputs(path: &Path) -> Result<Vec<Input>> {
     Ok(inputs)
 }
 
-pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, world: &World) -> Result<()> {
+pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, story: &a2_story::StoryPack, world: &World) -> Result<()> {
+    story.check_world(&content.fingerprint())?;
     if let Some(parent) = root.parent().filter(|parent| !parent.as_os_str().is_empty()) {
         fs::create_dir_all(parent)?;
     }
@@ -131,6 +135,7 @@ pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, te
     fs::write(root.join("content.pack"), content.to_bytes())?;
     fs::write(root.join("battle.pack"), battle.to_bytes())?;
     fs::write(root.join("battle-text.pack"), text.to_bytes())?;
+    fs::write(root.join("story.pack"), story.to_bytes())?;
     write_snapshot(&root.join("snapshots/d000.bin"), world)?;
     write_inputs(&root.join("inputs.log"), &[])
 }
@@ -155,6 +160,10 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let text = a2_battle_text::NarrationPack::from_bytes(&fs::read(root.join("battle-text.pack"))?)
         .map_err(|error| error.to_string())?;
     if text.battle != battle.fingerprint() { return Err("run narration pack was compiled against another battle pack".into()); }
+    let story = a2_story::StoryPack::from_bytes(&fs::read(root.join("story.pack"))?)
+        .map_err(|error| error.to_string())?;
+    story.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
+    let story_program = a2_story::Program::build(story.definition.clone()).map_err(|error| error.to_string())?;
     let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
         .map_err(|error| error.to_string())?;
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
@@ -170,8 +179,17 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let inputs = read_inputs(&root.join("inputs.log"))?;
     if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
     let floors = load_floors(root, &meta, &content, &battle, &world)?;
+    let story_matches: Vec<a2_story::StoryMatch> = read_binary(&root.join("story-log.bin"))?;
+    for matched in &story_matches {
+        let pattern = story.definition.patterns.get(usize::from(matched.pattern)).ok_or_else(|| "story log names a pattern outside its saved story pack".to_owned())?;
+        if pattern.name != matched.name { return Err("story log pattern name does not match its saved story pack".into()); }
+        if !world.chronicle.iter().any(|event| event.id == matched.completed)
+            || matched.evidence.iter().any(|id| !world.chronicle.iter().any(|event| event.id == *id)) {
+            return Err("story log references an event outside its saved chronicle".into());
+        }
+    }
     let decisions = crate::decisions::read(root)?;
-    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs, floors, decisions })
+    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, story, story_program, story_matches, world, inputs, floors, decisions })
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this

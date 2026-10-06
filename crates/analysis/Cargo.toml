@@ -15,6 +15,7 @@ a2-base.workspace = true
 a2-sim.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true
+a2-story.workspace = true
 
 [lints]
 workspace = true

@@ -532,9 +532,9 @@ both to reach the saved hash. Behavior drift is judged separately with multi-see
 
 | Tier | Content | When | Who reads it |
 |---|---|---|---|
-| 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs and the input log | always | replay |
+| 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs including `story.pack`, and the input log | always | replay and analysis |
 | 1 | snapshots: full `World` | every sim-day and at the end | replay, worldlab |
-| 2 | chronicle: significant events with reason codes; fight records; propagation records; story log: observe-storylet matches (never readable by agents) | always, bounded | biographies, worldlab |
+| 2 | chronicle: significant events with reason codes; fight records; propagation records; derived typed story matches (never read by the simulation) | always, bounded | biographies, worldlab |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set | worldlab only |
 
 A run lives in a directory:
@@ -542,10 +542,10 @@ A run lives in a directory:
 ```
 runs/<name>/
   meta.json          seed, content and battle fingerprints, executable digest, params, end reason (RUN_FORMAT)
-  content.pack  battle.pack  battle-text.pack   the three packs the run was made with
+  content.pack  battle.pack  battle-text.pack  story.pack
   inputs.log         length-prefixed postcard frames, one InputRecord each; empty if no externals
   snapshots/d000.bin … dNNN.bin, final.bin
-  chronicle.bin  fights.bin  propagation.bin  story-log.bin   Tier 2, also embedded in the snapshots, kept apart for fast queries
+  chronicle.bin  fights.bin  propagation.bin  story-log.bin   Tier 2, kept apart for fast queries
   observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
 ```
 

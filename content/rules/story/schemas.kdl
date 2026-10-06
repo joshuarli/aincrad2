@@ -1,0 +1,80 @@
+pack "story"
+
+chronicle "death" {
+    actor "who"
+    value "cause" type="number"
+    caused
+}
+
+chronicle "career-change" {
+    actor "who"
+    value "career" type="career"
+    caused
+}
+
+chronicle "commitment-proposed" {
+    actor "proposer"
+    actor "recipient"
+    commitment "promise"
+    caused
+}
+
+chronicle "commitment-broken" {
+    actor "breaker"
+    actors "wronged" max=49
+    commitment "promise"
+    caused
+}
+
+chronicle "fact-learned" {
+    actor "learner"
+    actor "teller" optional=#true
+    fact "what"
+    value "value" type="number"
+    second "hops" type="number"
+}
+
+chronicle "raid-announced" {
+    actor "organizer"
+    commitment "promise"
+    caused
+}
+
+chronicle "upgrade" {
+    actor "smith"
+    actor "customer" optional=#true
+    item "piece"
+    value "plus" type="number"
+    caused
+}
+
+chronicle "commitment-refused" {
+    actor "refuser"
+    actor "proposer"
+    commitment "promise"
+    caused
+}
+
+chronicle "fact-sold" {
+    actor "seller"
+    actor "buyer"
+    commitment "sale"
+    fact "what"
+    value "price" type="number"
+    caused
+}
+
+chronicle "guide-sold" {
+    actor "seller"
+    actor "buyer"
+    item "guide"
+    commitment "sale"
+    value "price" type="number"
+    caused
+}
+
+chronicle "party-hunt" {
+    actors "members" max=6
+    value "wins" type="number"
+    caused
+}

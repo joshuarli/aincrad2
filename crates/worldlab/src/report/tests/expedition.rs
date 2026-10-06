@@ -156,7 +156,8 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     let (pack,text)=battle();let content=crate::test_support::content();
     let world=corpus(1).clone();
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-    let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
+    let (story,story_program,story_matches)=story_runtime(content,&world);
+    let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,story_matches,world,inputs:vec![],floors:vec![]};
     let ctx=context(&saved);
     let told:Vec<&Expedition>=saved.world.told.iter().map(|id|saved.world.expedition(*id).unwrap()).collect();
     assert!(told.len()>=5,"eight days of two hundred people leave outings worth telling: {}",told.len());

@@ -178,7 +178,9 @@ impl Tab {
 
 /// The run's packs with another moment's world: the run as it stood then.
 fn standing(saved:&SavedRun,world:&World)->SavedRun {
-    SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
+    let event_ids:BTreeSet<_>=world.chronicle.iter().map(|event|event.id).collect();
+    let story_matches=saved.story_matches.iter().filter(|matched|event_ids.contains(&matched.completed)).cloned().collect();
+    SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),story:saved.story.clone(),story_program:saved.story_program.clone(),story_matches,world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
 }
 
 /// The tabs of a run, in order: one for each floor completed, then the floor the run was
@@ -232,7 +234,7 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
 pub fn render(saved:&SavedRun)->String {
     let tabs=tabs(saved);
     let pages:Vec<Page>=tabs.iter().map(|tab|{
-        let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);let detections=stories::detect(&tab.saved.world,&tab.saved.content);
+        let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);let detections=stories::detections(&tab.saved.story_program,&tab.saved.world,&tab.saved.content).expect("saved story pack accepts its chronicle");
         let (chapters,ending)=chapters(tab,&scores,&detections);
         page(tab,tabs.len()>1,&chapters,ending,&scores,&detections)
     }).collect();
@@ -292,9 +294,6 @@ fn chapters(tab:&Tab,scores:&[i64],detections:&[Detection])->(Vec<Chapter>,&'sta
     }else {
         let formed=tab.events("party-formed");
         if let Some(first)=formed.first() {society.add(format!("There were {} recorded {party} formations. One early meeting joined {} on day {}. Forming a party and sustaining it are different achievements: in this run, the recorded hunts do not establish a returning three-person core with five shared hunts.",formed.len(),names(saved,&first.actors),first.time.day(),party=wtok(Word::Party,"party")),[first.id]);}
-    }
-    if let Some(stayers)=representative(&detections,"low-risk-town-stayers",scores) {
-        society.add(format!("A quieter cohort of {} players stayed within town and the lowest-level field after the third day. Their average boldness was below the population's, a difference supported by both their routes and their recorded traits. {} belonged to this cohort.",stayers.actors.len(),names(saved,&stayers.actors.iter().take(3).copied().collect::<Vec<_>>())),stayers.evidence.iter().copied());
     }
     if let Some(group)=representative(&detections,"recurring-party",scores) {
         let outcomes=group.actors.iter().map(|id| {

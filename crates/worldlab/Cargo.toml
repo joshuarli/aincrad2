@@ -27,6 +27,7 @@ a2-sim.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true
 a2-analysis.workspace = true
+a2-story.workspace = true
 a2-cardinal.workspace = true
 lexopt.workspace = true
 

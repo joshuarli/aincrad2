@@ -1,10 +1,182 @@
 use std::collections::{BTreeMap, BTreeSet};
 use a2_base::ids::{EventId, PlayerId};
-use a2_content::{Content, LocationKind};
-use a2_content::runtime::{CareerName, ChronicleName, FactName, TraitName};
+use a2_content::Content;
+use a2_content::runtime::{CareerName, ChronicleName, FactName};
 use a2_protocol::ReasonRef;
 use a2_sim::World;
 use serde::{Deserialize, Serialize};
+use core::fmt;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StoryBridgeError(pub String);
+
+impl fmt::Display for StoryBridgeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(&self.0) }
+}
+impl std::error::Error for StoryBridgeError {}
+
+/// Converts the stored chronicle to the observer's typed events. The adapter is the only
+/// place that interprets legacy actor slots, numeric payloads and cause references.
+pub fn typed_events(world: &World, content: &Content, program: &a2_story::Program) -> Result<Vec<a2_story::Event>, StoryBridgeError> {
+        let causes = recorded_causes(world)?;
+    world.chronicle.iter().enumerate().map(|(chronicle_index, event)| {
+        let kind_name = content.chronicle_kinds.get(event.kind.index()).ok_or_else(|| StoryBridgeError(format!("event {} has an unknown chronicle kind", event.id.0)))?.name.as_str();
+        let kind = program.kind_id(kind_name).ok_or_else(|| StoryBridgeError(format!("story pack has no schema for chronicle kind `{kind_name}`")))?;
+        let schema = program.schema_def(kind_name).ok_or_else(|| StoryBridgeError(format!("story pack has no schema for chronicle kind `{kind_name}`")))?;
+        let mut roles = std::collections::BTreeMap::new();
+        let mut actor = 0usize;
+        for role in &schema.roles {
+            let value = match &role.value_type {
+                a2_story::ValueType::Group { domain, max } => {
+                    let domain = domain_id(program, domain)?;
+                    let mut members = event.actors[actor..].iter().map(|id| a2_story::EntityId { domain, id: id.0 }).collect::<Vec<_>>();
+                    members.sort();
+                    if members.windows(2).any(|pair| pair[0] == pair[1]) { return Err(StoryBridgeError(format!("event {} repeats a member of group role `{}`", event.id.0, role.name))); }
+                    if members.len() > usize::from(*max) { return Err(StoryBridgeError(format!("event {} exceeds the {} member bound for role `{}`", event.id.0, max, role.name))); }
+                    actor = event.actors.len();
+                    Some(a2_story::Value::Group(members))
+                }
+                a2_story::ValueType::Id(domain) if domain == "person" => {
+                    if let Some(id) = event.actors.get(actor) {
+                        actor += 1;
+                        Some(a2_story::Value::Entity(a2_story::EntityId { domain: domain_id(program, domain)?, id: id.0 }))
+                    } else if role.optional { None }
+                    else { return Err(StoryBridgeError(format!("event {} has no actor for role `{}`", event.id.0, role.name))); }
+                }
+                _ => return Err(StoryBridgeError(format!("schema `{kind_name}` role `{}` is not a player role", role.name))),
+            };
+            if let Some(value) = value { roles.insert(role.name.clone(), value); }
+        }
+        if actor != event.actors.len() { return Err(StoryBridgeError(format!("event {} has {} actor slots beyond schema `{kind_name}`", event.id.0, event.actors.len() - actor))); }
+
+        let mut fields = std::collections::BTreeMap::new();
+        for field in &schema.fields {
+            if let Some(value) = event_field_value(world, content, program, event, &field.name, &field.value_type)? {
+                fields.insert(field.name.clone(), value);
+            } else if !field.optional {
+                return Err(StoryBridgeError(format!("event {} has no value for required field `{}` in schema `{kind_name}`", event.id.0, field.name)));
+            }
+        }
+        let place = a2_story::EntityId { domain: domain_id(program, "location")?, id: u32::from(event.location.0) };
+        let direct_causes = if schema.caused { causes[chronicle_index].clone() } else { Vec::new() };
+        Ok(a2_story::Event { id: event.id, time: event.time, kind, place, roles, fields, direct_causes })
+    }).collect()
+}
+
+/// Returns matches with their typed casts, completion events and ordered evidence.
+pub fn recognise(program: &a2_story::Program, world: &World, content: &Content) -> Result<Vec<a2_story::StoryMatch>, StoryBridgeError> {
+    let events = typed_events(world, content, program)?;
+    a2_story::recognise(program, &events).map_err(|error| StoryBridgeError(error.to_string()))
+}
+
+/// A compatibility view for reports that only list player participants.
+pub fn detections(program: &a2_story::Program, world: &World, content: &Content) -> Result<Vec<Detection>, StoryBridgeError> {
+    let person = domain_id(program, "person")?;
+    Ok(recognise(program, world, content)?.into_iter().map(|matched| Detection {
+        pattern: matched.name,
+        actors: matched.cast.into_iter().filter_map(|value| match value {
+            a2_story::Value::Entity(entity) if entity.domain == person => Some(PlayerId(entity.id)),
+            _ => None,
+        }).collect(),
+        evidence: matched.evidence,
+    }).collect())
+}
+
+/// Direct causes use only event and commitment references captured on the event. Memory
+/// ring slots are deliberately not consulted because their contents can change later.
+pub fn recorded_causes(world: &World) -> Result<Vec<Vec<EventId>>, StoryBridgeError> {
+    let mut by_commitment = BTreeMap::<a2_base::ids::CommitmentId, Vec<(u32, EventId)>>::new();
+    let mut ids = BTreeMap::<EventId, (u32, usize)>::new();
+    for (index, event) in world.chronicle.iter().enumerate() {
+        if ids.insert(event.id, (event.time.0, index)).is_some() { return Err(StoryBridgeError(format!("chronicle event id {} is duplicated", event.id.0))); }
+    }
+    let mut result = Vec::with_capacity(world.chronicle.len());
+    for event in &world.chronicle {
+        let mut causes = Vec::new();
+        for reason in &event.reasons {
+            match &reason.reference {
+                ReasonRef::Event(cause) => {
+                    if let Some((time, _)) = ids.get(cause) && (*time, *cause) < (event.time.0, event.id) { causes.push(*cause); }
+                }
+                ReasonRef::Commitment(commitment) => {
+                    causes.extend(by_commitment.get(commitment).into_iter().flatten().filter(|(time, id)| (*time, *id) < (event.time.0, event.id)).map(|(_, id)| *id));
+                }
+                _ => {}
+            }
+        }
+        causes.sort();
+        causes.dedup();
+        result.push(causes);
+        if let Some(commitment) = event.commitment { by_commitment.entry(commitment).or_default().push((event.time.0, event.id)); }
+    }
+    Ok(result)
+}
+
+fn domain_id(program: &a2_story::Program, name: &str) -> Result<a2_story::DomainId, StoryBridgeError> {
+    program.domain_id(name).ok_or_else(|| StoryBridgeError(format!("story program has no `{name}` value domain")))
+}
+
+fn event_field_value(world: &World, content: &Content, program: &a2_story::Program, event: &a2_sim::state::ChronicleEvent, name: &str, ty: &a2_story::ValueType) -> Result<Option<a2_story::Value>, StoryBridgeError> {
+    use a2_story::Value;
+    let entity = |domain: &str, id: u32| -> Result<Value, StoryBridgeError> { Ok(Value::Entity(a2_story::EntityId { domain: domain_id(program, domain)?, id })) };
+    if let Some(item) = event.item {
+        if matches!(ty, a2_story::ValueType::Id(domain) if domain == "item") { return Ok(Some(entity("item", item.0)?)); }
+        if matches!(ty, a2_story::ValueType::Id(domain) if domain == "item-kind") && (name.ends_with("-kind") || name == "item-kind") {
+            let kind = world.items.get(item.index()).ok_or_else(|| StoryBridgeError(format!("event {} names unknown item {}", event.id.0, item.0)))?.kind;
+            return Ok(Some(entity("item-kind", u32::from(kind.0))?));
+        }
+    }
+    if matches!(ty, a2_story::ValueType::Id(domain) if domain == "commitment") {
+        return event.commitment.map(|id| entity("commitment", id.0)).transpose();
+    }
+    if matches!(ty, a2_story::ValueType::Fact) {
+        let fact = event.reasons.iter().find_map(|reason| match &reason.reference { ReasonRef::Belief(fact) => Some(fact), _ => None });
+        return fact.map(|fact| fact_value(content, program, fact)).transpose().map(|fact| fact.map(Value::Fact));
+    }
+    let raw = if name == "hops" { propagation_for(world, event)?.map(|record| i32::from(record.hops)) }
+        else if matches!(ty, a2_story::ValueType::Number | a2_story::ValueType::Bool)
+            || matches!(ty, a2_story::ValueType::Id(domain) if !matches!(domain.as_str(), "item" | "item-kind" | "commitment")) { Some(event.value) }
+        else { None };
+    let Some(raw) = raw else { return Ok(None); };
+    let value = match ty {
+        a2_story::ValueType::Number => Value::Number(raw),
+        a2_story::ValueType::Bool => Value::Bool(raw != 0),
+        a2_story::ValueType::Id(domain) => {
+            let id = u32::try_from(raw).map_err(|_| StoryBridgeError(format!("event {} has a negative id in `{name}`", event.id.0)))?;
+            entity(domain, id)?
+        }
+        _ => return Ok(None),
+    };
+    Ok(Some(value))
+}
+
+fn propagation_for<'a>(world: &'a World, event: &a2_sim::state::ChronicleEvent) -> Result<Option<&'a a2_sim::state::PropagationRecord>, StoryBridgeError> {
+    let learner = event.actors.first().copied();
+    let fact = event.reasons.iter().find_map(|reason| match &reason.reference { ReasonRef::Belief(fact) => Some(fact), _ => None });
+    let (Some(learner), Some(fact)) = (learner, fact) else { return Ok(None); };
+    let record = world.propagation.iter().find(|record| record.time == event.time && record.learner == learner && record.key.kind.0 == fact.kind.0 && record.key.a == fact.a && record.key.b == fact.b);
+    Ok(record)
+}
+
+fn fact_value(content: &Content, program: &a2_story::Program, fact: &a2_protocol::FactRef) -> Result<a2_story::FactValue, StoryBridgeError> {
+    let definition = content.facts.get(fact.kind.index()).ok_or_else(|| StoryBridgeError(format!("fact kind {} is outside the world pack", fact.kind.0)))?;
+    let values = [fact.a, fact.b];
+    let mut arguments = Vec::with_capacity(definition.args.len());
+    for (position, kind) in definition.args.iter().enumerate() {
+        let value = values.get(position).copied().ok_or_else(|| StoryBridgeError(format!("fact `{}` has too many arguments", definition.name)))?;
+        let number = || i32::try_from(value).map(a2_story::Atom::Number).map_err(|_| StoryBridgeError(format!("fact `{}` argument does not fit the story number range", definition.name)));
+        let domain = match kind {
+            a2_content::FactType::Location => Some("location"), a2_content::FactType::Item => Some("item-kind"), a2_content::FactType::Boss => Some("boss"), a2_content::FactType::Player => Some("person"),
+            a2_content::FactType::Skill => Some("skill"), a2_content::FactType::Quest => Some("quest"), a2_content::FactType::Pattern => Some("pattern"), a2_content::FactType::Monster => Some("monster"),
+            a2_content::FactType::Water => Some("water"), a2_content::FactType::Chest => Some("chest"), a2_content::FactType::Dwelling => Some("dwelling"), a2_content::FactType::Trap => Some("trap"), a2_content::FactType::Room => Some("hidden-room"), a2_content::FactType::Occupation => Some("career"),
+            a2_content::FactType::Bool => { arguments.push(a2_story::Atom::Bool(value != 0)); continue; }
+            a2_content::FactType::Phase | a2_content::FactType::Aspect | a2_content::FactType::Minutes | a2_content::FactType::Level | a2_content::FactType::Yield | a2_content::FactType::Col | a2_content::FactType::Time | a2_content::FactType::Opinion | a2_content::FactType::Power | a2_content::FactType::Proficiency | a2_content::FactType::Stock => { arguments.push(number()?); continue; }
+        };
+        let domain = domain.expect("fact argument types are exhaustive");
+        arguments.push(a2_story::Atom::Entity(a2_story::EntityId { domain: domain_id(program, domain)?, id: value }));
+    }
+    Ok(a2_story::FactValue { kind: a2_story::EntityId { domain: domain_id(program, "fact")?, id: u32::from(fact.kind.0) }, arguments })
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Detection {
@@ -20,9 +192,6 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
     let mut upgraded: BTreeMap<PlayerId, (BTreeSet<PlayerId>, Vec<EventId>)> = BTreeMap::new();
     let mut sold: BTreeMap<PlayerId, (BTreeSet<PlayerId>, Vec<EventId>)> = BTreeMap::new();
     let mut joint_hunts: BTreeMap<[PlayerId;3], Vec<EventId>> = BTreeMap::new();
-    let mut left_town = vec![false; world.players.len()];
-    let lowest_field = content.locations.iter().filter(|location| location.kind == LocationKind::Field && !content.is_retired(location.id))
-        .min_by_key(|location| (location.level_min, location.id));
     let tracked_hidden = |record: &&a2_sim::state::PropagationRecord| record.hops >= 3 && record.value > 0
         && content.runtime.fact_name(record.key.kind) == Some(FactName::LocationExists)
         && content.locations.get(record.key.a as usize).is_some_and(|location| location.hidden);
@@ -31,10 +200,6 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
     let mut learned: BTreeMap<_, Option<EventId>> = world.propagation.iter().filter(tracked_hidden)
         .map(|record| ((record.time, record.learner, record.key), None)).collect();
     for event in &world.chronicle {
-        if event.time.day() > 3 && !content.locations[event.location.index()].safe
-            && lowest_field.is_none_or(|field| event.location != field.id) {
-            for actor in &event.actors { left_town[actor.index()] = true; }
-        }
         if kind(event) == Some(ChronicleName::FactLearned) && let Some(&learner) = event.actors.first() {
             for reason in &event.reasons {
                 if let ReasonRef::Belief(fact) = &reason.reference
@@ -94,22 +259,6 @@ pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
             matches.push(Detection { pattern:"hidden-location-three-hops".into(), actors:vec![record.learner], evidence });
         }
     }
-    if let Some(field) = lowest_field {
-        let town_stayers: Vec<PlayerId> = world.players.iter().filter(|player| {
-            let survived_day_three = match player.life { a2_sim::state::Life::Alive => world.time.day() > 3,
-                a2_sim::state::Life::Dead { at, .. } => at.day() > 3 };
-            survived_day_three && (content.locations[player.body.location.index()].safe || player.body.location==field.id)
-                && !left_town[player.id.index()]
-        }).map(|player| player.id).collect();
-        if town_stayers.len() >= 5 && let Some(boldness) = content.runtime.trait_kind(TraitName::Boldness) {
-            let risk = |player: PlayerId| u64::from(world.players[player.index()].traits[&boldness].get());
-            let group_sum: u64 = town_stayers.iter().copied().map(risk).sum();
-            let population_sum: u64 = world.players.iter().map(|player| risk(player.id)).sum();
-            if group_sum * (world.players.len() as u64) < population_sum * (town_stayers.len() as u64) {
-                matches.push(Detection { pattern:"low-risk-town-stayers".into(), actors:town_stayers, evidence:world.chronicle.iter().rev().find(|event|kind(event)==Some(ChronicleName::RunEnded)).map(|event|vec![event.id]).unwrap_or_default() });
-            }
-        }
-    }
     matches.sort_by(|a,b| (&a.pattern,&a.actors,&a.evidence).cmp(&(&b.pattern,&b.actors,&b.evidence)));
     matches
 }
@@ -146,16 +295,18 @@ pub fn observe(world:&World,content:&Content)->Vec<a2_sim::state::StoryMatch> {
     matches
 }
 
-pub const EMERGENCE_PATTERNS: &[&str] = &["specialist-smith", "information-broker", "low-risk-town-stayers",
+pub const EMERGENCE_PATTERNS: &[&str] = &["specialist-smith", "information-broker",
     "broken-commitment-refusal", "recurring-party", "death-caused-career-change"];
 pub const OPTIONAL_EMERGENCE_PATTERNS: &[&str] = &["hidden-location-three-hops"];
-pub const MVP_REQUIRED_PATTERNS: &[&str] = &["low-risk-town-stayers", "broken-commitment-refusal", "recurring-party"];
+pub const MVP_REQUIRED_PATTERNS: &[&str] = &["recurring-party"];
+pub const MVP_REQUIRED_METRICS: &[&str] = &["town_stayers"];
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use a2_base::{Permille, SimTime};
     use a2_base::ids::LocationId;
+    use a2_content::LocationKind;
     use a2_protocol::{Reason,ReasonRef};
     use a2_sim::state::{ChronicleEvent, FactKey, PropagationRecord, Source};
 
@@ -186,9 +337,7 @@ mod tests {
         let mut field_visit = event(&content, world.chronicle.len() as u32, "travel-arrived", vec![PlayerId(1)], 4 * a2_base::time::MINUTES_PER_DAY);
         field_visit.location = field;
         world.chronicle.push(field_visit);
-        let matches = detect(&world, &content);
-        let stayers = matches.iter().find(|detection| detection.pattern == "low-risk-town-stayers").unwrap();
-        assert_eq!(stayers.actors, (0..5).map(PlayerId).collect::<Vec<_>>());
+        assert_eq!(crate::metrics::low_risk_town_stayers(&world, &content), (0..5).map(PlayerId).collect::<Vec<_>>());
     }
 
     #[test]

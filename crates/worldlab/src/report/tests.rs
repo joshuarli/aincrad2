@@ -37,7 +37,8 @@ fn climb()->&'static (SavedRun,String) {
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
         world.run_until(SimTime(8*1440));
         let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:world.content.as_ref().clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![first]};
+        let content=world.content.as_ref().clone();let (story,story_program,story_matches)=story_runtime(&content,&world);
+        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,story_matches,world,inputs:vec![],floors:vec![first]};
         let html=render(&saved);
         (saved,html)
     })
@@ -53,6 +54,13 @@ fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
         (pack,text)
     })
 }
+fn story_runtime(content:&a2_content::Content,world:&World)->(a2_story::StoryPack,a2_story::Program,Vec<a2_story::StoryMatch>) {
+    let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let story=a2_cardinal::story::compile(&root,&[],content).unwrap();
+    let program=a2_story::Program::build(story.definition.clone()).unwrap();
+    let matches=a2_analysis::stories::recognise(&program,world,content).unwrap();
+    (story,program,matches)
+}
 fn fixture()->SavedRun {
     static FIXTURE:std::sync::OnceLock<SavedRun>=std::sync::OnceLock::new();
     FIXTURE.get_or_init(make_fixture).clone()
@@ -67,7 +75,8 @@ fn make_fixture()->SavedRun {
     let (pack,text)=(&first.battle,&first.text);
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-    SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]}
+    let (story,story_program,story_matches)=story_runtime(&content,&world);
+    SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,story_matches,world,inputs:vec![],floors:vec![]}
 }
 /// Recorded fights from a fixed eight-day corpus, reused without rerunning decisions.
 fn corpus(seed:u64)->&'static World {
@@ -320,7 +329,8 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
     let content=crate::test_support::content();let (pack,text)=battle();
     let mut told=0;
     for seed in [1,2] {
-        let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:corpus(seed).clone(),inputs:vec![],floors:vec![]};
+        let world=corpus(seed).clone();let (story,story_program,story_matches)=story_runtime(&content,&world);
+        let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,story_matches,world,inputs:vec![],floors:vec![]};
         let ctx=context(&run);
         for work in a2_analysis::works::notable(&run.world,&run.content) {
             for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
@@ -646,7 +656,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         world.validate_invariants().unwrap();
         assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
+        let (story,story_program,story_matches)=story_runtime(&content,&world);
+        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,story_matches,world,inputs:vec![],floors:vec![]};
         let ctx=context(&saved);
         // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
         let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
@@ -1223,7 +1234,8 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     let content=crate::test_support::content();let (pack,text)=battle();
     let mut world=corpus(3).clone();
     // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
-    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:world.clone(),inputs:vec![],floors:vec![]};
+    let (story,story_program,story_matches)=story_runtime(&content,&world);
+    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,story_matches,world:world.clone(),inputs:vec![],floors:vec![]};
     let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
     let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
     let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");

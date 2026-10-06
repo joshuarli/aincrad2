@@ -53,6 +53,7 @@ Commands:
   fact <RUN> <KIND> <A> [--b <B>]
   rel <RUN> <A> <B>
   stories <RUN> [--storylet <STORYLET>] [--actor <ACTOR>]
+  stories <RUN> why-not <STORYLET> [--bind <VAR>=<PLAYER>]...
   why <RUN> <EVENT> [--deep]
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
   batch [--seeds <SEEDS>] [RUN OPTIONS]
@@ -122,7 +123,7 @@ enum Cmd {
     Item { run:PathBuf, item:u32 },
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
     Rel { run:PathBuf, a:String, b:String },
-    Stories { run:PathBuf, storylet:Option<String>, actor:Option<String> },
+    Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String> },
     Why { run:PathBuf, event:u32, deep:bool },
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions },
@@ -170,6 +171,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
     let mut bench_day_cap=None;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
+    let mut bindings=Vec::new();
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);
     while let Some(arg)=parser.next()? {
@@ -201,6 +203,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("to") if matches!(name.as_str(),"chronicle"|"trace")=>to=Some(text(&mut parser)?),
             Long("b") if name=="fact"=>b=Some(numeric(&mut parser,"--b")?),
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
+            Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
             Long("deep") if name=="why"=>deep=true,
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
@@ -223,7 +226,18 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
         "fact"=>{let [run,kind,a]=positionals(values,["RUN","KIND","A"])?;Cmd::Fact {run:run.into(),kind,a,b:b.unwrap_or(0)}}
         "rel"=>{let [run,a,b]=positionals(values,["RUN","A","B"])?;Cmd::Rel {run:run.into(),a,b}}
-        "stories"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stories {run:run.into(),storylet,actor}}
+        "stories"=>{
+            let (run,why_not)=match values.as_slice() {
+                [run] => (PathBuf::from(run.clone()),None),
+                [run,command,storylet] if command=="why-not" => (PathBuf::from(run.clone()),Some(storylet.to_str().ok_or("storylet names must be valid UTF-8")?.to_owned())),
+                [_,command,..] if command=="why-not" => return Err("stories why-not needs exactly one storylet name".into()),
+                [_,extra,..] => return Err(format!("unexpected stories argument '{}'",extra.to_string_lossy()).into()),
+                [] => return Err("missing argument <RUN>".into()),
+            };
+            if why_not.is_some()&&storylet.is_some(){return Err("use the positional storylet after why-not, not --storylet".into());}
+            if why_not.is_none()&&!bindings.is_empty(){return Err("--bind is only valid with stories why-not".into());}
+            Cmd::Stories {run,storylet,actor,why_not,bindings}
+        }
         "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options}}
@@ -242,6 +256,7 @@ struct BatchRow { seed:u64, metrics:Metrics, patterns:Vec<String>, elapsed_micro
 
 struct MeasuredRun {
     world: World,
+    story: a2_story::StoryPack,
     elapsed_micros: u64,
     peak_state_bytes: u64,
     #[cfg(feature="allocation-audit")]
@@ -270,8 +285,8 @@ fn execute(cmd:Cmd)->Result<()> {
             if replayed.hash()!=saved.world.hash() { return Err(format!("replay final hash differs: {} != {}",a2_sim::world::hex(&replayed.hash()),saved.meta.final_hash).into()); }
             println!("verified {}",saved.meta.final_hash); }
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
-        Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let biographies=BiographyIndex::new(&saved.world,&saved.content,&history::significance_scores(&saved.world,&saved.content)); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
-        Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=BiographyIndex::new(&saved.world,&saved.content,&scores);
+        Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores)?; print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
+        Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores)?;
             for (living,count) in [(true,alive),(false,dead)] { let mut players:Vec<PlayerId>=saved.world.players.iter().filter(|p|p.is_alive()==living).map(|p|p.id).collect();
                 let mut rng=a2_sim::rng::stream(saved.meta.seed,a2_sim::rng::RngTag::Storylet,u64::from(living),0);
                 for i in (1..players.len()).rev() { let j=rng.range(0,(i+1) as u32) as usize; players.swap(i,j); }
@@ -295,10 +310,22 @@ fn execute(cmd:Cmd)->Result<()> {
             for (from,to) in [(a,b),(b,a)] {println!("{} -> {}",history::player_name(&saved.world,&saved.content,from),history::player_name(&saved.world,&saved.content,to));
                 if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; } }
             for event in &saved.world.chronicle {if event.actors.contains(&a)&&event.actors.contains(&b) {println!("{}",history::render(&saved.world,&saved.content,event));}} }
-        Cmd::Stories { run,storylet,actor } => { let saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
-            for detection in stories::detect(&saved.world,&saved.content) { if storylet.as_ref().is_none_or(|s|s==&detection.pattern)&&actor.is_none_or(|id|detection.actors.contains(&id)) {print_json(&detection)?;} }
-            for matched in stories::observe(&saved.world,&saved.content).iter().chain(&saved.world.stories) {let name=&saved.content.storylets[matched.storylet.index()].name;
-                if storylet.as_ref().is_none_or(|s|s==name)&&actor.is_none_or(|id|matched.actors.contains(&id)) {print_json(matched)?;} } }
+        Cmd::Stories { run,storylet,actor,why_not,bindings } => { let saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
+            if let Some(name)=why_not {
+                let bindings=story_bindings(&saved,&bindings)?;
+                let events=stories::typed_events(&saved.world,&saved.content,&saved.story_program)?;
+                let answers=saved.story_program.why_not(&name,&events,&bindings)?;
+                if answers.is_empty(){print_json(&serde_json::json!({"storylet":name,"status":"no-trigger-events"}))?;}
+                else{for answer in &answers {print_json(answer)?;}}
+            } else {
+                for matched in &saved.story_matches {
+                    let includes_actor=matched.cast.iter().any(|value|matches!(value,a2_story::Value::Entity(entity) if saved.story_program.domain_id("person")==Some(entity.domain)&&actor.is_some_and(|id|id.0==entity.id)));
+                    if storylet.as_ref().is_none_or(|s|s==&matched.name)&&actor.is_none_or(|_|includes_actor) {print_json(matched)?;}
+                }
+                for matched in &saved.world.stories {let name=&saved.content.storylets[matched.storylet.index()].name;
+                    if storylet.as_ref().is_none_or(|s|s==name)&&actor.is_none_or(|id|matched.actors.contains(&id)) {print_json(matched)?;} }
+            }
+        }
         Cmd::Why { run,event,deep } => { let saved=storage::load(&run)?;
             let event=saved.world.chronicle.iter().find(|e|e.id==EventId(event)).ok_or_else(||format!("unknown event {event}"))?;
             for linked in history::causal_chain(&saved.world,event.id) {
@@ -325,6 +352,21 @@ fn execute(cmd:Cmd)->Result<()> {
 }
 
 fn print_json(value:&impl Serialize)->Result<()> {println!("{}",serde_json::to_string_pretty(value)?);Ok(())}
+fn biography_index(saved:&SavedRun,scores:&[i64])->Result<BiographyIndex> {
+    let detections=stories::detections(&saved.story_program,&saved.world,&saved.content)?;
+    Ok(BiographyIndex::with_detections(&saved.world,&saved.content,scores,&detections))
+}
+fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2_story::Value>> {
+    let person=saved.story_program.domain_id("person").ok_or("story program has no person domain")?;
+    let mut values=BTreeMap::new();
+    for binding in bindings {
+        let (variable,player)=binding.split_once('=').ok_or_else(||format!("invalid story binding `{binding}`; expected VAR=PLAYER"))?;
+        if variable.is_empty()||player.is_empty(){return Err(format!("invalid story binding `{binding}`; expected VAR=PLAYER").into());}
+        let value=a2_story::Value::Entity(a2_story::EntityId {domain:person,id:resolve_player(saved,player)?.0});
+        if values.insert(variable.to_owned(),value).is_some(){return Err(format!("story variable `{variable}` is bound more than once").into());}
+    }
+    Ok(values)
+}
 fn parse_time(value:&str)->Result<SimTime> {
     if let Some(day)=value.strip_prefix('d') { let day:u32=day.parse()?;
         if day==0 {Ok(SimTime::ZERO)} else {Ok(SimTime(day.checked_mul(1440).and_then(|minute|minute.checked_sub(1080)).ok_or("day exceeds simulation time range")?))}
@@ -347,6 +389,9 @@ fn compile(options:&RunOptions)->Result<Arc<Content>> {
     content.resolve_runtime()?;
     Ok(Arc::new(content))
 }
+fn compile_story(options:&RunOptions,content:&Content)->Result<a2_story::StoryPack> {
+    Ok(a2_cardinal::story::compile(&options.content,&options.overlay,content)?)
+}
 /// What fights are resolved under and told with.
 struct BattleRules {pack:Arc<a2_battle::BattlePack>,text:a2_battle_text::NarrationPack}
 /// The battle pack beside a world pack, refused unless it covers every monster and piece of gear in it.
@@ -360,15 +405,16 @@ fn run(options:&RunOptions)->Result<MeasuredRun> {
     run_with_progress(options,false)
 }
 fn run_with_progress(options:&RunOptions,progress:bool)->Result<MeasuredRun> {
-    let content=compile(options)?; let battle=compile_battle(options,&content)?; run_with_content_progress(options,&content,&battle,progress)
+    let content=compile(options)?; let story=compile_story(options,&content)?; let battle=compile_battle(options,&content)?; run_with_content_progress(options,&content,&battle,&story,progress)
 }
 fn run_with_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules)->Result<MeasuredRun> {
-    run_with_content_progress(options,content,battle,false)
+    let story=compile_story(options,content)?;
+    run_with_content_progress(options,content,battle,&story,false)
 }
-fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,progress:bool)->Result<MeasuredRun> {
+fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
     let simulate=|| -> Result<(World,u64,u64)> {
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
-    if let Some(root)=&options.output {unmeasured(|| storage::create(root,content,&battle.pack,&battle.text,&world))?;}
+    if let Some(root)=&options.output {unmeasured(|| storage::create(root,content,&battle.pack,&battle.text,story,&world))?;}
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
@@ -380,7 +426,7 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
     }
     world.finish_stalled();peak=peak.max(state_bytes(&world));
     let elapsed=u64::try_from(elapsed.as_micros())?;
-    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,options.day_cap,elapsed,peak))?;}
+    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,story,options.day_cap,elapsed,peak))?;}
     Ok((world,elapsed,peak))
     };
     #[cfg(feature="allocation-audit")]
@@ -388,7 +434,7 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
     #[cfg(not(feature="allocation-audit"))]
     let result=simulate();
     let (world,elapsed_micros,peak_state_bytes)=result?;
-    Ok(MeasuredRun {world,elapsed_micros,peak_state_bytes,#[cfg(feature="allocation-audit")] allocations})
+    Ok(MeasuredRun {world,story:story.clone(),elapsed_micros,peak_state_bytes,#[cfg(feature="allocation-audit")] allocations})
 }
 /// The most state a player may account for at a run's sampled peak, chronicle apart.
 /// A world keeps every commitment, message and story match of its run, so the bound
@@ -397,7 +443,8 @@ const MEMORY_GATE_BYTES_PER_PLAYER:u64=131_072;
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
 
 fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
-    let mut measured=metrics::measure(&run.world,&run.world.content);
+    let program=a2_story::Program::build(run.story.definition.clone())?;
+    let mut measured=metrics::measure_with_story_program(&run.world,&run.world.content,&program)?;
     let elapsed=i64::try_from(run.elapsed_micros)?;
     measured.values.insert("elapsed_micros".into(),elapsed);
     let decisions=measured.values["decision_count"];
@@ -497,14 +544,17 @@ fn store_floors(root:&Path,world:&World)->Result<Vec<storage::FloorMeta>> {
     }
     Ok(listed)
 }
-fn save_final(root:&Path,content:&Content,world:&World,day_cap:u32,elapsed:u64,peak:u64)->Result<()> {
+fn save_final(root:&Path,content:&Content,world:&World,story:&a2_story::StoryPack,day_cap:u32,elapsed:u64,peak:u64)->Result<()> {
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed,floors:store_floors(root,world)?};
     storage::write_binary(&root.join("chronicle.bin"),&world.chronicle)?;
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
-    storage::write_binary(&root.join("story-log.bin"),&stories::observe(world,content))?;
-    fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&stories::detect(world,content))?)?;
+    let program=a2_story::Program::build(story.definition.clone())?;
+    let matches=stories::recognise(&program,world,content)?;
+    storage::write_binary(&root.join("story-log.bin"),&matches)?;
+    fs::write(root.join("story.pack"),story.to_bytes())?;
+    fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&matches)?)?;
     fs::write(root.join("peak-state-bytes.txt"),peak.to_string())?;
     storage::finish(root,&meta,world,&world.input_log)
 }
@@ -574,7 +624,7 @@ fn print_summary(saved:&SavedRun)->Result<()> {
     let cleared=floors::clears(&saved.world,&saved.content);
     for clear in &cleared {println!("Floor {}: {} fell on day {} (minute {})",clear.floor,saved.content.bosses[clear.boss.index()].name,clear.time.day(),clear.time.0);}
     if let Some(floor)=floors::frontier(&saved.content,&cleared) {println!("Floor {}: not cleared",floor.number);}
-    print_json(&metrics::measure(&saved.world,&saved.content))?;
+    print_json(&metrics::measure_with_story_program(&saved.world,&saved.content,&saved.story_program)?)?;
     for (label,kind) in [("top_smiths","upgrade"),("top_brokers","fact-sold")] {
         let mut counts:BTreeMap<PlayerId,u32>=BTreeMap::new();
         for event in &saved.world.chronicle {
@@ -585,7 +635,8 @@ fn print_summary(saved:&SavedRun)->Result<()> {
         let mut ranked:Vec<_>=counts.into_iter().collect();ranked.sort_by_key(|(player,count)|(std::cmp::Reverse(*count),*player));
         print_json(&serde_json::json!({(label):ranked.into_iter().take(5).map(|(player,count)|serde_json::json!({"player":player,"name":history::player_name(&saved.world,&saved.content,player),"count":count})).collect::<Vec<_>>()}))?;
     }
-    print_json(&serde_json::json!({"raids":saved.world.raids,"raid_signups":saved.world.commitments.iter().filter(|commitment|matches!(commitment.proposal,a2_protocol::Proposal::RaidSignup{..})).collect::<Vec<_>>(),"recurring_parties":stories::detect(&saved.world,&saved.content).into_iter().filter(|detection|detection.pattern=="recurring-party").collect::<Vec<_>>()}))?;
+    let detections=stories::detections(&saved.story_program,&saved.world,&saved.content)?;
+    print_json(&serde_json::json!({"raids":saved.world.raids,"raid_signups":saved.world.commitments.iter().filter(|commitment|matches!(commitment.proposal,a2_protocol::Proposal::RaidSignup{..})).collect::<Vec<_>>(),"recurring_parties":detections.into_iter().filter(|detection|detection.pattern=="recurring-party").collect::<Vec<_>>()}))?;
     let scores=history::significance_scores(&saved.world,&saved.content);
     let mut events:Vec<_>=saved.world.chronicle.iter().zip(scores).collect();events.sort_by_key(|(event,score)|(std::cmp::Reverse(*score),event.id));
     for (event,_) in events.into_iter().take(15) {println!("{}",history::render(&saved.world,&saved.content,event));}Ok(())
@@ -631,7 +682,8 @@ fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
         let recalled=a2_analysis::fights::recollection(world,&world.content,&battle.text).map_err(|error|format!("seed {seed}: {error}"))?;
         measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
-        let mut patterns:Vec<_>=stories::detect(world,&world.content).into_iter().map(|d|d.pattern).collect();patterns.sort();patterns.dedup();
+        let program=a2_story::Program::build(run.story.definition.clone())?;
+        let mut patterns:Vec<_>=stories::recognise(&program,world,&world.content)?.into_iter().map(|matched|matched.name).collect();patterns.sort();patterns.dedup();
         let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
         let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
         Ok((row,message))
@@ -651,7 +703,7 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
     let mut grades=String::from("seed,player,alive,distinct,coherent,relational,epistemic,material,persistent\n");
     let mut sampled=0;
     for row in rows.iter().take(10) {
-        let saved=storage::load(&root.join(format!("s{}",row.seed)))?;let scores=history::significance_scores(&saved.world,&saved.content);let index=BiographyIndex::new(&saved.world,&saved.content,&scores);
+        let saved=storage::load(&root.join(format!("s{}",row.seed)))?;let scores=history::significance_scores(&saved.world,&saved.content);let index=biography_index(&saved,&scores)?;
         for living in [true,false] {
             let mut players:Vec<_>=saved.world.players.iter().filter(|player|player.is_alive()==living).map(|player|player.id).collect();
             let mut rng=a2_sim::rng::stream(row.seed,a2_sim::rng::RngTag::Storylet,u64::from(living),0);
@@ -685,6 +737,8 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
         .chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter()).copied().collect();
     let counts:BTreeMap<String,usize>=stories::EMERGENCE_PATTERNS.iter().chain(stories::OPTIONAL_EMERGENCE_PATTERNS.iter())
         .map(|name|((*name).into(),rows.iter().filter(|r|r.patterns.iter().any(|p|p==name)).count())).collect();
+    let metric_counts:BTreeMap<String,usize>=stories::MVP_REQUIRED_METRICS.iter()
+        .map(|name|((*name).into(),rows.iter().filter(|row|row.metrics.values.get(*name).is_some_and(|count|*count>0)).count())).collect();
     // The clear the emergence gate counts is the first built floor's, which is what
     // `clear_day` measures. The floors above it are counted beside it and gate nothing.
     let clears:Vec<_>=rows.iter().filter_map(|r|r.metrics.values.get("clear_day").copied()).collect();
@@ -698,12 +752,14 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let seeds_without_clear_metric:Vec<_>=rows.iter().filter(|r|!r.metrics.values.contains_key("clear_day")).map(|r|r.seed).collect();
     let required_occurrences=rows.len().checked_mul(14).ok_or("batch is too large for emergence threshold calculation")?/20;
     let required_pattern_pass=full_acceptance&&stories::MVP_REQUIRED_PATTERNS.iter().all(|name|counts[*name]>=required_occurrences);
+    let required_metric_pass=full_acceptance&&stories::MVP_REQUIRED_METRICS.iter().all(|name|metric_counts[*name]>=required_occurrences);
     let clear_count_pass=full_acceptance&&clears.len()>=required_occurrences;
-    let emergence_pass=required_pattern_pass&&clear_count_pass;
+    let emergence_pass=required_pattern_pass&&required_metric_pass&&clear_count_pass;
     let emergence_status=if !full_acceptance {"diagnostic"} else if emergence_pass {"pass"} else {"fail"};
     let emergence=serde_json::json!({"status":emergence_status,"seeds":rows.len(),"counts":counts,"diagnostic_patterns":diagnostic_patterns,
-        "required_patterns":stories::MVP_REQUIRED_PATTERNS,"required_occurrences":required_occurrences,
+        "required_patterns":stories::MVP_REQUIRED_PATTERNS,"required_metrics":stories::MVP_REQUIRED_METRICS,"metric_counts":metric_counts,"required_occurrences":required_occurrences,
         "required_pattern_status":if !full_acceptance {"diagnostic"} else if required_pattern_pass {"pass"} else {"fail"},
+        "required_metric_status":if !full_acceptance {"diagnostic"} else if required_metric_pass {"pass"} else {"fail"},
         "clear_count":clears.len(),"required_clear_count":required_occurrences,"clears_by_floor":clears_by_floor,
         "clear_count_status":if !full_acceptance {"diagnostic"} else if clear_count_pass {"pass"} else {"fail"},
         "seeds_without_clear_metric":seeds_without_clear_metric,
@@ -856,10 +912,10 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
 /// observation, inspection and report is printed as the protocol carries it, which is what a
 /// program driving the client parses.
 fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
-    let content=compile(options)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed);
+    let content=compile(options)?;let story=compile_story(options,&content)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed);
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
-    if let Some(root)=&options.output {storage::create(root,&content,&battle.pack,&battle.text,&world)?;}
+    if let Some(root)=&options.output {storage::create(root,&content,&battle.pack,&battle.text,&story,&world)?;}
     #[allow(clippy::disallowed_types)]
     let start=Instant::now();let until=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let stdin=io::stdin();let mut lines=stdin.lock().lines();let mut draft=Vec::new();let mut last_observation=None;
     loop {
@@ -885,10 +941,10 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
             Ok(client::Command::Turn(mut turn))=>{let mut acts=std::mem::take(&mut draft);acts.append(&mut turn.acts);turn.acts=acts;told(&world.submit_external(waiting,turn))?;}
             Err(error)=>println!("{error}"),
         }
-        if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
+        if let Some(root)=&options.output {save_final(root,&content,&world,&story,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
     }
     if world.pending_decision().is_none()&&world.time>=until{world.finish_stalled();peak=peak.max(state_bytes(&world));}
-    if let Some(root)=&options.output {save_final(root,&content,&world,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
+    if let Some(root)=&options.output {save_final(root,&content,&world,&story,options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak)?;}
     println!("{}",a2_sim::world::hex(&world.hash()));Ok(())
 }
 
@@ -910,6 +966,11 @@ mod tests {
         }
     }
 
+    fn story_pack(content:&Content)->a2_story::StoryPack {
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        a2_cardinal::story::compile(&root,&[],content).unwrap()
+    }
+
     /// The shipped battle rules and narration, compiled once for the tests that run real worlds.
     fn battle_rules()->&'static BattleRules {
         static RULES:std::sync::OnceLock<BattleRules>=std::sync::OnceLock::new();
@@ -929,7 +990,8 @@ mod tests {
         let mut world=World::new(&content,&rules.pack,42);
         world.setup_external(PlayerId(0),7).unwrap();
         let root=std::env::temp_dir().join(format!("a2-external-run-test-{}",std::process::id()));
-        storage::create(&root,&content,&rules.pack,&rules.text,&world).unwrap();
+        let story=story_pack(&content);
+        storage::create(&root,&content,&rules.pack,&rules.text,&story,&world).unwrap();
         world.run_until(SimTime(60));
         let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});
         assert!(rejected.action_failure.is_some());
@@ -938,7 +1000,7 @@ mod tests {
         assert!(accepted.action_failure.is_none());
         world.run_until(SimTime(60));
         assert!(world.pending_decision().is_some());
-        save_final(&root,&content,&world,1,0,state_bytes(&world)).unwrap();
+        save_final(&root,&content,&world,&story,1,0,state_bytes(&world)).unwrap();
         let mut saved=storage::load(&root).unwrap();
         let replayed=replay(&saved,None,world.time).unwrap();
         assert_eq!(replayed.hash(),world.hash());
@@ -966,7 +1028,8 @@ mod tests {
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
-        let saved=SavedRun {decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
+        let story=story_pack(&content);let story_program=a2_story::Program::build(story.definition.clone()).unwrap();
+        let saved=SavedRun {decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),story,story_program,story_matches:Vec::new(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -1128,7 +1191,7 @@ mod tests {
             if world.ended.is_some() {break;}
         }
         world.finish_stalled();
-        let content=Arc::clone(&world.content);save_final(root,&content,world,day_cap,0,state_bytes(world)).unwrap();
+        let content=Arc::clone(&world.content);let story=story_pack(&content);save_final(root,&content,world,&story,day_cap,0,state_bytes(world)).unwrap();
     }
     #[test]
     fn a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded() {
@@ -1148,7 +1211,8 @@ mod tests {
         let (start,ends)=(0..50).find_map(|seed|{let start=poised(seed);let mut trial=start.clone();trial.run_until(SimTime(1440));matches!(trial.ended,Some(a2_sim::state::EndReason::FloorCleared {..})).then_some((start,trial.time))}).expect("some seed's attempt clears the floor");
         assert!(ends.0>0&&ends.0<1440,"the boss falls inside the first day, at minute {}",ends.0);
         let root=std::env::temp_dir().join(format!("a2-floor-snapshot-{}",std::process::id()));
-        storage::create(&root,&content,&rules.pack,&rules.text,&start).unwrap();
+        let story=story_pack(&content);
+        storage::create(&root,&content,&rules.pack,&rules.text,&story,&start).unwrap();
         let mut world=start;run_days(&root,&mut world,3);
         let saved=storage::load(&root).unwrap();
         let cleared=saved.world.chronicle.iter().find(|event|saved.content.chronicle_kinds[event.kind.index()].name=="boss-cleared").expect("the clear is recorded");
@@ -1182,7 +1246,8 @@ mod tests {
         let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
         world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None});
         let root=std::env::temp_dir().join(format!("a2-floor-then-on-{}",std::process::id()));
-        storage::create(&root,&content,&rules.pack,&rules.text,&world).unwrap();
+        let story=story_pack(&content);
+        storage::create(&root,&content,&rules.pack,&rules.text,&story,&world).unwrap();
         run_days(&root,&mut world,2);
         let saved=storage::load(&root).unwrap();
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));assert_eq!(saved.world.time,SimTime(2880));

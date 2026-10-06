@@ -97,6 +97,9 @@ and `-o`/`--output`. `run` and `play` save a run directory only when given `-o`;
 `world` and `batch` require it. The output directory must not exist yet. The
 battle pack must cover the world pack, or the command stops.
 
+An observer-pattern overlay uses `pack "story"`; Worldlab sends it to the story
+compiler and excludes it from the world pack fingerprint.
+
 `world --progress` prints each completed day to stderr while the simulation runs.
 `make run` enables this by default.
 
@@ -125,7 +128,8 @@ one per simulated day, then `final.bin`, and `floor-NN.bin` for each completed
 floor), `inputs.log` (the external players' turns; empty for an all-heuristic
 run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, `decisions.bin` (the scoring of the decisions the history page links
-to, written by `world`; §9), `story-log.bin` (observe-storylet matches),
+to, written by `world`; §9), `story.pack` (observer schemas and patterns),
+`story-log.bin` (derived typed matches),
 `observations.json` (emergence patterns detected, with evidence) and
 `peak-state-bytes.txt`. `history` adds `history.html`; `make run` also keeps the
 executable that made the run. Binary files are postcard (packs and snapshots

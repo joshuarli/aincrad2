@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use a2_content::*;
 
 pub mod battle;
+pub mod story;
 mod error;
 mod fighting;
 mod fare;
@@ -55,9 +56,13 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
         absorb(file.nodes,false,&mut nodes)?;
     }
     for path in overlays {
-        let parsed=parse_source(path)?;
-        sources.push(SourceFile {path:format!("overlay/{}",path.file_name().unwrap_or_default().to_string_lossy()),blake3:parsed.blake3});
-        absorb(parsed.nodes,true,&mut nodes)?;
+        if let Some(file)=source::read_overlay(path,source::Facet::World)? {
+            sources.push(SourceFile {path:file.path,blake3:file.blake3});
+            absorb(file.nodes,true,&mut nodes)?;
+        }
+    }
+    if let Some(source)=nodes.iter().find(|source|source.category()=="storylet"&&text(&source.node,"kind").as_deref()==Some("observe")) {
+        return Err(source.error("observer storylets belong to the story facet, not the world pack"));
     }
     let lock_path=source::lock_path(dir,source::Facet::World)?;
     if matches!(policy,IdPolicy::Dense) {

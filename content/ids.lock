@@ -1656,13 +1656,6 @@ storylet "commission-upgrade" 7
 storylet "join-announced-raid" 8
 storylet "make-new-friend" 9
 storylet "frontliner-organizes-raid" 10
-storylet "specialist-smith" 11
-storylet "information-broker" 12
-storylet "low-risk-town-stayers" 13
-storylet "broken-commitment-refusal" 14
-storylet "recurring-party" 15
-storylet "death-caused-career-change" 16
-storylet "hidden-location-three-hops" 17
 trait "boldness" 0
 trait "ambition" 1
 trait "curiosity" 2

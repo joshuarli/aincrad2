@@ -12,18 +12,18 @@ storylet "commission-upgrade"  →  { actor: Reina, counterparty: Haru }   (cast
 
 Storylets attach authored content (quests between players, recognizable story beats)
 to emergent history without rewriting it. Code: `crates/sim/src/storylet.rs` (offers),
-`crates/analysis/src/stories.rs` (recognition). Content: `content/rules/world/storylets.kdl`.
+`crates/analysis/src/stories.rs` (recognition). Offer content is in
+`content/rules/world/storylets.kdl`; authored observer patterns are in
+`content/rules/story/observers.kdl`.
 Battle narration is a separate engine with the same three kinds and guardrails
 ([BATTLE.md §5](BATTLE.md#5-narration-battle-storylets)).
 
-> **Planned change.** [STORY.md](STORY.md) plans observe storylets as authored
-> patterns over typed chronicle events. When its milestones land it supersedes, here:
-> the observe rows of §2's anatomy table and the whole of *The observe storylets*
-> (the detector table, the anchor rule, the sampled representative); the observe
-> half of §3 (anchoring on a chronicle kind) and of §4 (detectors written in Rust,
-> the unbuilt temporal predicates); the last two paragraphs of §7; and the
-> `story-log.bin` and `stories` lines of §8. Offer storylets, §5 and §6 are not
-> touched by it. Nothing is superseded yet: this document describes what is built.
+> **Prototype status.** [STORY.md](STORY.md) specifies observe storylets as authored
+> patterns over typed chronicle events. The prototype now compiles six patterns and
+> saves their matches in run directories. This document still describes legacy
+> detector APIs and their behavior; those APIs and the observe registry remain until
+> S2 passes its gates. Matches carry the observer's `present` key, but the story pack
+> does not yet compile prose templates. Offer storylets, §5 and §6 are unchanged.
 
 ## 1. Where they sit
 
@@ -234,8 +234,9 @@ An observe storylet is a `storylet` block with `kind "observe"`, an `anchor` chr
 
 ## 8. Commands
 
-- `worldlab run [--seed N] -o <dir>`: a run; its `story-log.bin` holds the observe matches.
+- `worldlab run [--seed N] -o <dir>`: a run; `story.pack` carries the observer program and `story-log.bin` holds typed matches derived from its chronicle.
 - `worldlab stories <RUN> [--storylet <name>] [--actor <player>]`: prints the detections (pattern,
-  actors, evidence events), then the observe matches and the offers used in the run, as JSON.
+  cast and evidence events) saved for the run, then the offers used in the run, as JSON.
+- `worldlab stories <RUN> why-not <STORYLET> [--bind VAR=PLAYER]...`: explains how each trigger event matched or where its binding search stopped.
 - `worldlab chronicle <RUN> --kind storylet-offer`: each offer used, with the actor's reasons.
 - `worldlab why <RUN> <EVENT>`: the causal chain behind an event.

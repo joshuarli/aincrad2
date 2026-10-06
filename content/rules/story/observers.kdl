@@ -1,0 +1,123 @@
+pack "story"
+
+storylet "specialist-smith" {
+    kind "observe"
+    stage "work" {
+        kind "upgrade"
+        bind "smith" "s"
+        bind "customer" "c"
+        where "ge(plus, 1)"
+    }
+    per "s"
+    distinct "c"
+    at-least 5
+    cast "s"
+    weight 800
+    cooldown-minutes 1440
+    present "specialist-smith"
+}
+
+
+storylet "information-broker" {
+    kind "observe"
+    stage "sale" {
+        kind "fact-sold" "guide-sold"
+        bind "seller" "s"
+        bind "buyer" "b"
+        where "ne(b, s)"
+    }
+    per "s"
+    distinct "b"
+    at-least 5
+    cast "s"
+    weight 800
+    cooldown-minutes 1440
+    present "information-broker"
+}
+
+
+storylet "broken-commitment-refusal" {
+    kind "observe"
+    stage "asked" {
+        kind "commitment-proposed" "raid-announced"
+        bind "promise" "c"
+    }
+    stage "broken" {
+        kind "commitment-broken"
+        bind "breaker" "b"
+        bind "wronged" "a"
+        bind "promise" "c"
+    }
+    stage "refusal" {
+        kind "commitment-refused"
+        bind "refuser" "a"
+        bind "proposer" "b"
+        directly-because "broken"
+    }
+    unless "mutual" {
+        kind "commitment-broken"
+        bind "breaker" "a"
+        bind "promise" "c"
+        between "asked" "refusal"
+    }
+    unless "earlier" {
+        kind "commitment-refused"
+        bind "refuser" "a"
+        bind "proposer" "b"
+        between "broken" "refusal"
+    }
+    cast "a" "b"
+    weight 800
+    cooldown-minutes 1440
+    present "broken-commitment-refusal"
+}
+
+
+storylet "recurring-party" {
+    kind "observe"
+    stage "hunt" {
+        kind "party-hunt"
+        bind "members" "x" "y" "z"
+    }
+    per "x" "y" "z"
+    at-least 5
+    cast "x" "y" "z"
+    weight 800
+    cooldown-minutes 1440
+    present "recurring-party"
+}
+
+
+storylet "death-caused-career-change" {
+    kind "observe"
+    stage "loss" {
+        kind "death"
+    }
+    stage "change" {
+        kind "career-change"
+        bind "who" "p"
+        because "loss"
+    }
+    cast "p"
+    weight 800
+    cooldown-minutes 1440
+    present "death-caused-career-change"
+}
+
+
+storylet "hidden-location-three-hops" {
+    kind "observe"
+    stage "learned" {
+        kind "fact-learned"
+        bind "learner" "p"
+        bind "what" "f"
+        where "eq(what-kind, fact:location-exists)"
+        where "hidden(what-first)"
+        where "ge(value, 1)"
+        where "ge(hops, 3)"
+    }
+    cast "p"
+    weight 800
+    cooldown-minutes 1440
+    present "hidden-location-three-hops"
+}
