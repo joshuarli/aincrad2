@@ -176,9 +176,9 @@ const AXES: [(&str, &str); 4] = [("courage", "boldness"), ("drive", "ambition"),
 fn trait_name(id: &str) -> &str { AXES.iter().find(|(card, _)| *card == id).map_or(id, |(_, game)| game) }
 
 /// What each fear is of in the game's own terms: the tags a kind of creature carries in a
-/// fight, and kinds of place. A card says it only in words, and a fear not listed here is
-/// of something the built floors do not hold.
-const FEARS: [(&str, &[&str], &[&str]); 2] = [("afraid-of-dark-places", &[], &["labyrinth", "boss"]), ("afraid-of-insects", &["insect"], &[])];
+/// fight, and places by their kind or by what their ground may be. A card says it only in
+/// words, and a fear not listed here is of something no floor holds.
+const FEARS: [(&str, &[&str], &[&str]); 4] = [("afraid-of-deep-water", &[], &["deep-water"]), ("afraid-of-dark-places", &[], &["labyrinth", "boss", "dark"]), ("afraid-of-heights", &[], &["heights"]), ("afraid-of-insects", &["insect"], &[])];
 
 /// What a knack does is a technique of the fight, which a card cannot say: every knack
 /// card carries a stand-in modifier on one of these in its place.

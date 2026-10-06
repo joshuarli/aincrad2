@@ -11,6 +11,7 @@ mod error;
 mod fighting;
 mod fare;
 mod kdl;
+mod labyrinth;
 mod life;
 mod source;
 mod tables;
@@ -73,7 +74,8 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     let mut pack=Content::empty(&source::pack_name(dir)?);
     pack.meta.sources=sources;
     tables::compile(&nodes,&ids,&mut pack)?;
-    pack.floors=floors_table(dir,&placed,&ids)?;
+    labyrinth::place(&placed,&mut pack)?;
+    pack.floors=floors_table(dir,&placed,&ids,&pack.labyrinths)?;
     tables::validate(&nodes,&pack)?;
     pack.resolve_runtime().map_err(Error::new)?;
     if matches!(policy,IdPolicy::Dense) { pack.validate_runtime().map_err(Error::new)?; }
@@ -82,12 +84,13 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
 }
 
 /// The kinds of declaration a floor is said to hold when written under it.
-const FLOOR_CATEGORIES:&[&str]=&["location","monster","boss","item","vendor","quest"];
+const FLOOR_CATEGORIES:&[&str]=&["location","monster","boss","item","vendor","quest","labyrinth"];
 
 /// The floors a pack is built from, each with what its own files declare, in source order.
 /// A floor the manifest lists has a row even when nothing was written under it; a plain
-/// directory has the floors its paths name.
-fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids)->Result<Vec<FloorDef>> {
+/// directory has the floors its paths name. A floor's boss is the one of its bosses that
+/// bars no way into a labyrinth: the others are field bosses, and no floor's to complete.
+fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids,labyrinths:&[LabyrinthDef])->Result<Vec<FloorDef>> {
     use a2_base::ids::{BossId,ItemKindId,LocationId,MonsterId,QuestId,VendorId};
     let mut floors=std::collections::BTreeMap::<u8,FloorDef>::new();
     let row=|number|FloorDef {number,locations:Vec::new(),monsters:Vec::new(),boss:None,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
@@ -95,14 +98,15 @@ fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids)->Result<Vec<FloorD
         let number=u8::try_from(listed).map_err(|_|Error::new(format!("{}: floor {listed} is past 255, the last a pack can number",dir.join(source::MANIFEST).display())))?;
         floors.insert(number,row(number));
     }
-    for (number,source) in placed {
+    // A labyrinth has no id of its own: it is of its floor, and the floor's row has nothing to hold of it.
+    for (number,source) in placed.iter().filter(|(_,source)|source.category()!="labyrinth") {
         let floor=floors.entry(*number).or_insert_with(||row(*number));
         let id=ids.values[&(source.category().to_owned(),source.name()?.to_owned())];
         match source.category() {
             "location"=>floor.locations.push(LocationId(id)),
             "monster"=>floor.monsters.push(MonsterId(id)),
-            // A floor is complete when its boss falls, so a second boss under one floor needs saying which of them that is.
-            "boss"=>if floor.boss.replace(BossId(id)).is_some() {return Err(source.error(format!("floor {number} already has a boss; only one boss's fall completes a floor")));},
+            // A floor is complete when its boss falls, so of the bosses under one floor all but one bar a way.
+            "boss"=>if !labyrinths.iter().flat_map(|def|&def.levels).any(|level|level.barred_by==Some(BossId(id))) && floor.boss.replace(BossId(id)).is_some() {return Err(source.error(format!("floor {number} has more than one boss that bars nothing; only one boss's fall completes a floor")));},
             "item"=>floor.items.push(ItemKindId(id)),
             "vendor"=>floor.vendors.push(VendorId(id)),
             "quest"=>floor.quests.push(QuestId(id)),
@@ -132,7 +136,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             let target_children=target.node.ensure_children();
             for change in changes {
                 let key=change.name();
-                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food"|"temperament"|"friend"|"starts-with") || (key=="weapon-type" && category=="population") || life::repeated(category,key) || fare::repeated(category,key);
+                let repeated=matches!(key,"point"|"needs"|"group"|"stock"|"goal"|"consider"|"phase"|"role"|"step"|"drop"|"trait"|"tavern-session"|"xp-danger"|"require"|"abandon-if"|"modifier"|"rung"|"background"|"buy"|"grant"|"comfort-food"|"temperament"|"friend"|"starts-with") || (key=="weapon-type" && category=="population") || life::repeated(category,key) || fare::repeated(category,key) || labyrinth::repeated(category,key);
                 let candidates:Vec<_>=target_children.iter().enumerate().filter(|(_,field)|field.name()==key && (!repeated || field.arg(0)==change.arg(0)) && (key!="group" || field.prop("count")==change.prop("count")) && (key!="step" || change.prop("selector").is_none() || field.prop("selector")==change.prop("selector")) && (key!="modifier" || (field.prop("stat")==change.prop("stat") && field.prop("kind")==change.prop("kind")))).map(|(index,_)|index).collect();
                 if candidates.len()>1 {return Err(source.error(format!("ambiguous patch field {key}")));}
                 let matching=candidates.first().copied();
@@ -144,8 +148,8 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf") && !fighting::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
-            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
     }
@@ -645,7 +649,7 @@ mod tests {
         assert_ne!(searching,SkillId(u16::MAX));
     }
 
-    const TEST_SHEET:&str="weapon-type \"test-whip\" {\n    title \"Whip\"\n}\ntrait \"test-lithe\" {\n    family \"gift\"\n    title \"Lithe\"\n    describe \"Bends.\"\n    weight 2\n    levels \"Lithe\" \"Limber\" \"Supple\" \"Fluid\" \"Boneless\"\n    modifier stat=\"agility\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"family-gain:test-whip\" kind=\"scale\" amount=-20\n    modifier stat=\"proficiency-gain:searching\" kind=\"scale\" amount=15 per-level=#true\n    opposite \"test-stiff\"\n}\ntrait \"test-stiff\" {\n    family \"flaw\"\n    title \"Stiff\"\n    describe \"Does not.\"\n    weight -2\n    levels \"Stiff\"\n    modifier stat=\"carry\" kind=\"flat\" amount=-1 per-level=#true\n    opposite \"test-lithe\"\n}\ntrait \"test-whip-aptitude\" {\n    family \"aptitude\"\n    title \"Whip Aptitude\"\n    describe \"Takes to it.\"\n    weight 1\n    levels \"Whip Aptitude\"\n    about-weapon \"test-whip\"\n}\ntrait \"test-snap\" {\n    family \"knack\"\n    title \"Snap\"\n    describe \"Cracks it.\"\n    weight 1\n    levels \"Snap\"\n    node \"knack-snap\"\n}\ntrait \"test-dread\" {\n    family \"fear\"\n    title \"Dread\"\n    describe \"Of it.\"\n    weight -1\n    levels \"Dread\"\n    feared \"the dark under stairs\"\n    fears-creature \"bat\" \"moth\"\n    fears-place \"labyrinth\"\n}\nbackground \"test-tamer\" {\n    title \"Tamer\"\n    ages 30 41\n    cost 3\n    grant \"test-whip-aptitude\" level=2\n    grant \"test-snap\" level=1\n    comfort-food \"test stew\"\n    comfort-food \"curry rice\"\n    first-line \"a {age}-year-old tamer\"\n}";
+    const TEST_SHEET:&str="weapon-type \"test-whip\" {\n    title \"Whip\"\n}\ntrait \"test-lithe\" {\n    family \"gift\"\n    title \"Lithe\"\n    describe \"Bends.\"\n    weight 2\n    levels \"Lithe\" \"Limber\" \"Supple\" \"Fluid\" \"Boneless\"\n    modifier stat=\"agility\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"family-gain:test-whip\" kind=\"scale\" amount=-20\n    modifier stat=\"proficiency-gain:searching\" kind=\"scale\" amount=15 per-level=#true\n    opposite \"test-stiff\"\n}\ntrait \"test-stiff\" {\n    family \"flaw\"\n    title \"Stiff\"\n    describe \"Does not.\"\n    weight -2\n    levels \"Stiff\"\n    modifier stat=\"carry\" kind=\"flat\" amount=-1 per-level=#true\n    opposite \"test-lithe\"\n}\ntrait \"test-whip-aptitude\" {\n    family \"aptitude\"\n    title \"Whip Aptitude\"\n    describe \"Takes to it.\"\n    weight 1\n    levels \"Whip Aptitude\"\n    about-weapon \"test-whip\"\n}\ntrait \"test-snap\" {\n    family \"knack\"\n    title \"Snap\"\n    describe \"Cracks it.\"\n    weight 1\n    levels \"Snap\"\n    node \"knack-snap\"\n}\ntrait \"test-dread\" {\n    family \"fear\"\n    title \"Dread\"\n    describe \"Of it.\"\n    weight -1\n    levels \"Dread\"\n    feared \"the dark under stairs\"\n    fears-creature \"bat\" \"moth\"\n    fears-place \"labyrinth\" \"heights\"\n}\nbackground \"test-tamer\" {\n    title \"Tamer\"\n    ages 30 41\n    cost 3\n    grant \"test-whip-aptitude\" level=2\n    grant \"test-snap\" level=1\n    comfort-food \"test stew\"\n    comfort-food \"curry rice\"\n    first-line \"a {age}-year-old tamer\"\n}";
 
     #[test]
     fn traits_backgrounds_and_weapon_types_compile_from_their_declarations() {
@@ -665,7 +669,7 @@ mod tests {
         assert_eq!(*lithe,TraitDef {id:lithe.id,name:"test-lithe".into(),title:"Lithe".into(),family:TraitFamily::Gift,low:Vec::new(),levels:["Lithe","Limber","Supple","Fluid","Boneless"].map(String::from).to_vec(),weight:2,describe:"Bends.".into(),opposite:Some(stiff.id),about:TraitAbout::Nothing,earned_by:None,
             modifiers:vec![modifier(Stat::Fight(FightAttribute::Agility),ModifierKind::Flat,1,true),modifier(Stat::FamilyGain(whip.id),ModifierKind::Scale,-20,false),modifier(Stat::ProficiencyGain(searching),ModifierKind::Scale,15,true)]});
         assert_eq!((stiff.family,stiff.weight,stiff.opposite,stiff.levels.len(),stiff.modifiers[0]),(TraitFamily::Flaw,-2,Some(lithe.id),1,modifier(Stat::Carry,ModifierKind::Flat,-1,true)));
-        assert_eq!((&held("test-whip-aptitude").about,&held("test-snap").about,&held("test-dread").about),(&TraitAbout::Weapon(whip.id),&TraitAbout::Knack("knack-snap".into()),&TraitAbout::Feared(FearedDef {what:"the dark under stairs".into(),creatures:vec!["bat".into(),"moth".into()],places:vec![LocationKind::Labyrinth]})));
+        assert_eq!((&held("test-whip-aptitude").about,&held("test-snap").about,&held("test-dread").about),(&TraitAbout::Weapon(whip.id),&TraitAbout::Knack("knack-snap".into()),&TraitAbout::Feared(FearedDef {what:"the dark under stairs".into(),creatures:vec!["bat".into(),"moth".into()],places:vec![LocationKind::Labyrinth],ground:vec![Ground::Heights]})));
         let tamer=pack.backgrounds.iter().find(|def|def.name=="test-tamer").unwrap();
         let curry=ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="curry rice").unwrap()).unwrap());
         assert_eq!(*tamer,BackgroundDef {id:tamer.id,name:"test-tamer".into(),title:"Tamer".into(),age_min:30,age_max:41,cost:3,grants:vec![(held("test-whip-aptitude").id,2),(held("test-snap").id,1)],comfort_foods:vec![ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="test stew").unwrap()).unwrap()),curry],first_line:"a {age}-year-old tamer".into()});
@@ -957,7 +961,7 @@ mod tests {
         // A directory that is not a number is not a floor, and one floor has one boss.
         std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    xp 2000\n    col 4000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
         let error=compile(&fixture.dir).unwrap_err().to_string();
-        assert!(error.contains("floor 2 already has a boss")&&(error.contains("rival.kdl:1:")||error.contains("world.kdl:")),"{error}");
+        assert!(error.contains("floor 2 has more than one boss that bars nothing")&&(error.contains("rival.kdl:1:")||error.contains("world.kdl:")),"{error}");
         std::fs::remove_file(fixture.dir.join("floors/2/rival.kdl")).unwrap();
         std::fs::rename(fixture.dir.join("floors/2"),fixture.dir.join("floors/upper")).unwrap();
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("a floor's directory is named by its number"));

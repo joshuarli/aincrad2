@@ -65,8 +65,9 @@ fn comfort_food(source:&SourceNode,dish:&Node,pack:&mut Content)->Result<Comfort
     Ok(ComfortFoodId(u16::try_from(at).map_err(|_|source.error("comfort food capacity exhausted"))?))
 }
 
-/// What a fear is of: its words, and the creature tags and kinds of place that set it
-/// off. The last two are nothing without the first.
+/// What a fear is of: its words, and the creature tags and places that set it off. A
+/// place is named by its kind or by what its ground may be. What sets a fear off is
+/// nothing without the words.
 fn feared(source:&SourceNode,node:&Node)->Result<Option<FearedDef>> {
     let words=|field_name:&str|->Result<Vec<&str>> {match field(node,field_name) {None=>Ok(Vec::new()),Some(child)=>{
         let found=child.entries().iter().map(|entry|entry.value().as_string().filter(|word|entry.name().is_none()&&!word.is_empty()).ok_or_else(||source.error(format!("{field_name} requires nonempty names")))).collect::<Result<Vec<_>>>()?;
@@ -74,10 +75,17 @@ fn feared(source:&SourceNode,node:&Node)->Result<Option<FearedDef>> {
         Ok(found)
     }}};
     let creatures:Vec<String>=words("fears-creature")?.into_iter().map(str::to_owned).collect();
-    let places=words("fears-place")?.into_iter().map(|kind|location_kind(kind).ok_or_else(||source.error(format!("unknown location kind {kind}")))).collect::<Result<Vec<_>>>()?;
+    let (mut places,mut ground)=(Vec::new(),Vec::new());
+    for word in words("fears-place")? {
+        match (location_kind(word),Ground::parse(word)) {
+            (Some(kind),_)=>places.push(kind),
+            (None,Some(known))=>ground.push(known),
+            (None,None)=>return Err(source.error(format!("unknown location kind or ground {word}"))),
+        }
+    }
     match text(node,"feared") {
-        Some(what)=>Ok(Some(FearedDef {what,creatures,places})),
-        None if creatures.is_empty() && places.is_empty()=>Ok(None),
+        Some(what)=>Ok(Some(FearedDef {what,creatures,places,ground})),
+        None if creatures.is_empty() && places.is_empty() && ground.is_empty()=>Ok(None),
         None=>Err(source.error("fears-creature and fears-place say what sets off a fear, which feared names")),
     }
 }
@@ -304,6 +312,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "shelf"=>{}
             category if life::owns(category)=>life::compile(source,ids,pack)?,
             category if fighting::owns(category)=>fighting::compile(source,ids,pack)?,
+            category if labyrinth::owns(category)=>labyrinth::compile(source,ids,pack)?,
             _=>return Err(source.error("unsupported category")),
         }
     }
@@ -485,6 +494,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     validate_cast(nodes,pack)?;
     life::validate(nodes,pack)?;
     fighting::validate(nodes,pack)?;
+    labyrinth::validate(nodes,pack)?;
     fare::validate(nodes,pack)?;
     for (_,min,mode,max) in pack.population.trait_ranges.iter() {if min>mode || mode>max || *max>1000{return Err(fail("trait ranges require min <= mode <= max <= 1000"));}}
     let tuning=&pack.tuning;
@@ -542,7 +552,11 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         _=>{}
     }}
     for monster in pack.monsters.iter().filter(|def|!pack.is_retired(def.id)) {if monster.level==0 || monster.col_min>monster.col_max {return Err(fail("invalid monster level or currency range"));}}
-    for boss in pack.bosses.iter().filter(|def|!pack.is_retired(def.id)) {if boss.phases.is_empty() || !reachable.contains(&boss.location) || pack.locations[boss.location.index()].kind!=LocationKind::Boss{return Err(fail("boss needs phases and a reachable boss room"));}
+    for boss in pack.bosses.iter().filter(|def|!pack.is_retired(def.id)) {
+        // The boss whose fall completes a floor has a room of its own. One that bars a way is met in the country or on a level, among whatever wanders there.
+        let room=&pack.locations[boss.location.index()];
+        let stands=if pack.bars(boss.id).is_some() {!room.safe} else {room.kind==LocationKind::Boss};
+        if boss.phases.is_empty() || !reachable.contains(&boss.location) || !stands {return Err(fail("boss needs phases and a reachable boss room, or if it bars a way a reachable place that is not safe"));}
         if boss.phases.windows(2).any(|w|w[0].below_hp<=w[1].below_hp) || boss.phases.iter().any(|phase|phase.hp==0){return Err(fail("boss phases require descending thresholds and positive bodies"));}}
     for goal in pack.goals.iter().filter(|def|!pack.is_retired(def.id)) {if goal.methods.is_empty(){return Err(fail("every goal needs at least one method"));}
         if goal.abandon_if.len()>256 || goal.abandon_if.iter().map(|condition|&condition.condition).collect::<BTreeSet<_>>().len()!=goal.abandon_if.len(){return Err(fail("goal abandonment conditions must be distinct and fit their index"));}for method in &goal.methods{if pack.methods[method.index()].goal!=goal.id{return Err(fail("goal method references a different goal"));}}}
@@ -603,7 +617,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
 
 fn validate_fields(source:&SourceNode)->Result<()> {
     // These were held to their shapes when they were read.
-    if life::owns(source.category()) || fighting::owns(source.category()) || source.category()=="fare" {return Ok(());}
+    if life::owns(source.category()) || fighting::owns(source.category()) || labyrinth::owns(source.category()) || source.category()=="fare" {return Ok(());}
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","xp-per-level","discovery-xp","fled-xp-share","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","inn-stay-minutes","explore-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","raid-min-level","raid-min-size","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin"],
         "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","kit","combat-skill","friend-count","friend-min","friend-max","trait","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],

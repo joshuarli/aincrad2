@@ -134,7 +134,7 @@ mod tests {
         let courage=held(&mut content,"nerve",TraitFamily::Temperament,TraitAbout::Nothing);
         let riposte=held(&mut content,"knack-riposte",TraitFamily::Knack,TraitAbout::Knack("knack-riposte".into()));
         let parry=held(&mut content,"knack-parry",TraitFamily::Knack,TraitAbout::Knack("knack-parry".into()));
-        let fear=|what:&str,creatures:&[&str],places:Vec<LocationKind>|TraitAbout::Feared(FearedDef {what:what.into(),creatures:creatures.iter().map(|tag|(*tag).to_owned()).collect(),places});
+        let fear=|what:&str,creatures:&[&str],places:Vec<LocationKind>|TraitAbout::Feared(FearedDef {what:what.into(),creatures:creatures.iter().map(|tag|(*tag).to_owned()).collect(),places,ground:Vec::new()});
         let insects=held(&mut content,"afraid-of-insects",TraitFamily::Fear,fear("insects",&["insect"],Vec::new()));
         let dark=held(&mut content,"afraid-of-the-dark",TraitFamily::Fear,fear("the dark",&[],vec![LocationKind::Labyrinth,LocationKind::Boss]));
         let heights=held(&mut content,"afraid-of-heights",TraitFamily::Fear,fear("heights",&[],Vec::new()));
