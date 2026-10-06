@@ -174,6 +174,14 @@ names!(ChronicleName {
     EstateSale => "estate-sale",
     EstateBought => "estate-bought",
     StoreEmptied => "store-emptied",
+    BatchLaid => "batch-laid",
+    BatchOpened => "batch-opened",
+    MadeRare => "made-rare",
+    MadeToOrder => "made-to-order",
+    Masterwork => "masterwork",
+    RecipeFirst => "recipe-first",
+    RecipeWorkedOut => "recipe-worked-out",
+    TakenApart => "taken-apart",
 });
 
 names!(CurveName {
@@ -296,7 +304,9 @@ names!(ScaleName {
     ArmorProtection => "armor-protection",
     BeliefAge => "belief-age",
     BeliefConfidence => "belief-confidence",
+    FareGrade => "fare-grade",
     Fatigue => "fatigue",
+    GearGrade => "gear-grade",
     Habit => "habit",
     HealthBetweenFights => "health-between-fights",
     HomeComfort => "home-comfort",
@@ -328,7 +338,6 @@ names!(VerbName {
     Collect => "collect",
     Consume => "consume",
     CopyGuide => "copy-guide",
-    CraftProsthetic => "craft-prosthetic",
     Equip => "equip",
     Explore => "explore",
     FightBoss => "fight-boss",
@@ -360,7 +369,6 @@ names!(VerbName {
     Travel => "travel",
     Treat => "treat",
     TurnIn => "turn-in",
-    Upgrade => "upgrade",
     Use => "use",
     Wait => "wait",
     Withdraw => "withdraw",
@@ -376,9 +384,12 @@ names!(Input {
     BelievedZoneDanger => "believed-zone-danger",
     BelievedZoneDangerMinusRiskTolerance => "believed-zone-danger-minus-risk-tolerance",
     BossPatternConfidence => "boss-pattern-confidence",
+    CanMake => "can-make",
     CanSlot => "can-slot",
     CatchBuyerKnown => "catch-buyer-known",
     CatchForBuyer => "catch-for-buyer",
+    CraftMaterialNeeded => "craft-material-needed",
+    CraftSuppliesKnown => "craft-supplies-known",
     DaysInCareer => "days-in-career",
     DaysSinceBetrayal => "days-since-betrayal",
     DaysSinceWitnessedDeath => "days-since-witnessed-death",
@@ -387,6 +398,7 @@ names!(Input {
     FormedRaidMember => "formed-raid-member",
     FriendsInOccupation => "friends-in-occupation",
     FrontierInformationGain => "frontier-information-gain",
+    HasWares => "has-wares",
     HpFraction => "hp-fraction",
     KnownReliability => "known-reliability",
     KnownSmithCount => "known-smith-count",
@@ -411,8 +423,10 @@ names!(Input {
     UpgradeMaterialDeficit => "upgrade-material-deficit",
     UpgradeMaterialSourceUnavailable => "upgrade-material-source-unavailable",
     Wallet => "wallet",
+    WeaponAttackGain => "weapon-attack-gain",
     WeaponDurability => "weapon-durability",
     WeaponPlus => "weapon-plus",
+    WeaponSupplyAvailable => "weapon-supply-available",
     WeaponUpgradePossible => "weapon-upgrade-possible",
 });
 
@@ -425,6 +439,8 @@ names!(Selector {
     BossRoom => "boss-room",
     CatchBuyer => "catch-buyer",
     CatchBuyerLocation => "catch-buyer-location",
+    CraftMaterialZone => "craft-material-zone",
+    CraftSupplyLocation => "craft-supply-location",
     FactBuyers => "fact-buyers",
     FishingWater => "fishing-water",
     Friend => "friend",
@@ -437,6 +453,7 @@ names!(Selector {
     KnownPageVendorLocation => "known-page-vendor-location",
     KnownRaidOrganizer => "known-raid-organizer",
     KnownSmith => "known-smith",
+    KnownWeaponVendorLocation => "known-weapon-vendor-location",
     MatchingTargetItemSeller => "matching-target-item-seller",
     NamedFishWater => "named-fish-water",
     NearbyPlayer => "nearby-player",
@@ -451,10 +468,13 @@ names!(Selector {
     SafestHuntingZone => "safest-hunting-zone",
     ServiceCustomers => "service-customers",
     Tavern => "tavern",
+    TemperingStation => "tempering-station",
     UnsearchedPlace => "unsearched-place",
     UpgradeMaterialZone => "upgrade-material-zone",
     UpgradePriceEstimate => "upgrade-price-estimate",
     UpgradedWeaponSeller => "upgraded-weapon-seller",
+    WaresBuyer => "wares-buyer",
+    WorkStation => "work-station",
 });
 
 
@@ -464,6 +484,7 @@ names!(StepArgument {
     BuyTargetItem => "buy-target-item",
     BuyUpgradedWeapon => "buy-upgraded-weapon",
     Commission => "commission",
+    CraftSupplies => "craft-supplies",
     Exchange => "exchange",
     Friend => "friend",
     Material => "material",
@@ -472,6 +493,7 @@ names!(StepArgument {
     Page => "page",
     PartyInvite => "party-invite",
     Potion => "potion",
+    Practice => "practice",
     RaidMeeting => "raid-meeting",
     RaidSignUp => "raid-sign-up",
     Repair => "repair",
@@ -479,6 +501,8 @@ names!(StepArgument {
     SellFact => "sell-fact",
     SellGuide => "sell-guide",
     SellMaterials => "sell-materials",
+    SellWares => "sell-wares",
+    Temper => "temper",
     Upgrade => "upgrade",
     Weapon => "weapon",
 });
@@ -513,7 +537,6 @@ names!(Resolver {
     Collect => "collect",
     Consume => "consume",
     CopyGuide => "copy-guide",
-    CraftProsthetic => "craft-prosthetic",
     Equip => "equip",
     Explore => "explore",
     FightBoss => "fight-boss",
@@ -545,7 +568,6 @@ names!(Resolver {
     Travel => "travel",
     Treat => "treat",
     TurnIn => "turn-in",
-    Upgrade => "upgrade",
     Use => "use",
     Wait => "wait",
     Withdraw => "withdraw",
@@ -786,7 +808,7 @@ impl Content {
     pub fn validate_runtime(&self) -> Result<(), String> {
         if self.runtime.commitment(CommitmentName::RaidSignUp).is_none() { return Err("missing runtime commitment raid-sign-up".into()); }
         for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerAlive, FactName::PlayerLocation, FactName::PlayerOccupation, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidOrganizer, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
-        for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossClear, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
+        for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossClear, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         for name in &[CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
         for name in &[TraitName::Ambition, TraitName::Boldness, TraitName::Greed, TraitName::Loyalty, TraitName::Sociability] { if self.runtime.trait_kind(*name).is_none() { return Err(format!("missing runtime trait {}", name.name())); } }
         for name in &[MemoryName::Abandoned, MemoryName::BossClear, MemoryName::CommitmentBroken, MemoryName::CommitmentKept, MemoryName::LastAttackEnvy, MemoryName::LootEnvy, MemoryName::MadeMyLimb, MemoryName::MisinformedMe, MemoryName::PartyMemberDied, MemoryName::RefusedMyProposal, MemoryName::Saved, MemoryName::Spared, MemoryName::TreatedMe] { if self.runtime.memory(*name).is_none() { return Err(format!("missing runtime memory {}", name.name())); } }
@@ -795,7 +817,7 @@ impl Content {
         for name in &[GoalName::ClearBoss, GoalName::Discover, GoalName::KeepCompany, GoalName::LevelUp] { if self.runtime.goal(*name).is_none() { return Err(format!("missing runtime goal {}", name.name())); } }
         for name in &[SkillName::Combat, SkillName::Searching, SkillName::Smithing] { if self.runtime.skill(*name).is_none() { return Err(format!("missing runtime skill {}", name.name())); } }
         for name in &[CareerName::Broker, CareerName::Frontliner, CareerName::Hunter, CareerName::Merchant, CareerName::Scout, CareerName::Smith] { if self.runtime.career(*name).is_none() { return Err(format!("missing runtime career {}", name.name())); } }
-        for name in &[VerbName::AnnounceRaid, VerbName::Buy, VerbName::CopyGuide, VerbName::CraftProsthetic, VerbName::Explore, VerbName::FightBoss, VerbName::HangOut, VerbName::Hunt, VerbName::LeaveParty, VerbName::NpcService, VerbName::Propose, VerbName::Repair, VerbName::Rest, VerbName::RestToHeal, VerbName::Sell, VerbName::TakeQuest, VerbName::Tell, VerbName::Travel, VerbName::Treat, VerbName::TurnIn, VerbName::Upgrade, VerbName::Wait, VerbName::WriteGuide] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
+        for name in &[VerbName::AnnounceRaid, VerbName::Buy, VerbName::CopyGuide, VerbName::Explore, VerbName::FightBoss, VerbName::HangOut, VerbName::Hunt, VerbName::LeaveParty, VerbName::Make, VerbName::NpcService, VerbName::Propose, VerbName::Repair, VerbName::Rest, VerbName::RestToHeal, VerbName::Sell, VerbName::TakeQuest, VerbName::Tell, VerbName::Travel, VerbName::Treat, VerbName::TurnIn, VerbName::Wait, VerbName::WriteGuide] { if self.runtime.verb(*name).is_none() { return Err(format!("missing runtime verb {}", name.name())); } }
         for name in ScaleName::ALL { if self.runtime.scale(*name).is_none() { return Err(format!("missing runtime scale {}", name.name())); } }
         // A pack in which people can be afraid tells of it when it costs them a fight.
         if self.fighting.afraid.is_some() && self.runtime.chronicle(ChronicleName::OvercomeByFear).is_none() { return Err(format!("missing runtime chronicle {}", ChronicleName::OvercomeByFear.name())); }

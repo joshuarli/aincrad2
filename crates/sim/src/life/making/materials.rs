@@ -95,14 +95,14 @@ pub fn bill_stocks(content:&Content,needs:&[(ItemKindId,u16)])->[u32;5] {
 /// their weapon asks for, or what they have promised to hand over and the work they
 /// have taken on, whichever is more.
 pub fn stock_kept(view:&AgentView<'_>,content:&Content)->[u32;5] {
-    let upgrade=|plus:u16|content.upgrades.iter().find(|upgrade|upgrade.plus==plus).map_or([0;5],|upgrade|bill_stocks(content,&upgrade.needs));
-    let own=upgrade(view.me.weapon.as_ref().map_or(1,|weapon|u16::from(weapon.plus)+1));
+    let fuel=|recipe:Option<&a2_content::RecipeDef>|{let mut asked=[0u32;5];for &(stock,amount) in recipe.map_or(&[][..],|recipe|recipe.fuel.as_slice()) {asked[stock.index()]+=u32::from(amount);}asked};
+    let own=fuel(crate::agent::craft::next_tempering(view,content));
     let mut owed=[0u32;5];
     for commitment in view.commitments.iter().filter(|commitment|matches!(commitment.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)) {
         for duty in commitment.obligations.iter().filter(|duty|duty.player==view.me.id&&duty.state==ObligationState::Pending) {
             match &duty.duty {
                 ObligationDuty::Give {goods}=>for good in &goods.goods {if let Good::Stock {stock,amount}=good {owed[stock.index()]+=u32::from(*amount);}},
-                ObligationDuty::Upgrade {plus,..} if commitment.state!=CommitmentState::Proposed=>for (owed,asked) in owed.iter_mut().zip(upgrade(u16::from(*plus))) {*owed+=asked;},
+                ObligationDuty::Make {recipe,..} if commitment.state!=CommitmentState::Proposed=>for (owed,asked) in owed.iter_mut().zip(fuel(content.recipes.get(recipe.index()))) {*owed+=asked;},
                 _=>{},
             }
         }
@@ -320,6 +320,18 @@ impl World {
 
     // ── Keys ────────────────────────────────────────────────────────────────
 
+    /// The keys the next tempering of someone's weapon asks for: those its recipe names,
+    /// and where it is work that asks for one of the floor's tempering keys and they carry
+    /// none, each of those, since any one of them will do. Nothing for an empty hand or a
+    /// weapon that can take no more.
+    pub(crate) fn tempering_asks(&self,id:PlayerId)->Vec<(ItemKindId,u16)> {
+        let player=&self.players[id.index()];
+        let Some(weapon)=player.weapon.map(|weapon|&self.items[weapon.index()]) else {return Vec::new();};
+        let Some(recipe)=weapon.plus.checked_add(1).filter(|plus|u16::from(*plus)<=self.content.max_plus(weapon.kind,weapon.grade)).and_then(|plus|self.content.tempering(plus)) else {return Vec::new();};
+        let (mut keys,any)=(recipe.keys.clone(),self.content.tempering_keys());
+        if self.content.asks_tempering_key(recipe)&&!any.iter().any(|key|player.inventory.get(key).copied().unwrap_or(0)>0) {keys.extend(any.into_iter().map(|key|(key,1)));}
+        keys
+    }
     /// Whether someone is after a key they do not yet hold enough of, and the order
     /// they would fill with it if that is why: a key promised to someone, asked for by
     /// a quest they have taken, or wanted for the next tempering of their weapon or by
@@ -338,7 +350,7 @@ impl World {
             Some(errand)=>errand.needs.iter().any(|(asked,qty)|*asked==kind&&*qty>held),
             None=>self.content.quests.get(quest.index()).is_some_and(|quest|quest.needs==kind&&quest.quantity>held),
         });
-        let tempering=player.weapon.and_then(|weapon|self.content.upgrades.iter().find(|upgrade|upgrade.plus==u16::from(self.items[weapon.index()].plus)+1)).is_some_and(|upgrade|upgrade.needs.iter().any(|(asked,qty)|*asked==kind&&*qty>held));
+        let tempering=self.tempering_asks(id).iter().any(|(asked,qty)|*asked==kind&&*qty>held);
         let recipe=player.making.recipes.iter().any(|recipe|self.content.recipes[recipe.index()].keys.iter().any(|(asked,qty)|*asked==kind&&*qty>held));
         (asked_by_quest||tempering||recipe).then_some(None)
     }
@@ -373,10 +385,8 @@ impl World {
         for index in 0..self.players.len() {
             let player=&self.players[index];
             if !player.is_alive()||!content.vendors.iter().any(|vendor|vendor.smith&&vendor.location==player.body.location) {continue;}
-            let Some(weapon)=player.weapon else {continue;};
-            let Some(upgrade)=content.upgrades.iter().find(|upgrade|upgrade.plus==u16::from(self.items[weapon.index()].plus)+1) else {continue;};
             let id=player.id;
-            for &(kind,_) in &upgrade.needs {self.learn_key_source(id,kind,Source::Observed,Permille::ONE);}
+            for (kind,_) in self.tempering_asks(id) {self.learn_key_source(id,kind,Source::Observed,Permille::ONE);}
         }
     }
     /// Where a key is to be had: where what carries it is met, or where it lies.
@@ -503,6 +513,7 @@ pub(crate) mod tests {
     pub(crate) const SEARCHING:SkillId=SkillId(2);
     pub(crate) const FALCHION:RecipeId=RecipeId(0);
     pub(crate) const BLADE:RecipeId=RecipeId(1);
+    pub(crate) const TEMPER:RecipeId=RecipeId(2);
 
     /// The shared fixture with something of everything bulk, keys, books and chests
     /// have: two kinds of bulk, a key found in a hollow, a chest there holding both
@@ -530,7 +541,8 @@ pub(crate) mod tests {
         content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
         content.materials_rules=MaterialsDef {carry_base:60,carry_per_point:10,stock_spread:750,stock_swing:150,game_grades:[0,1000,0,0,0],third_slot_level:6,chest_notice:1000,lesson_minutes:60,lesson_fee:60,loan_minutes:120,
             order_days:2,order_markup:3000,order_offer:300,book_resale:600,purchase_share:500,hunt_hours:2,leaning:600,errand_grade:3};
-        content.upgrades.push(UpgradeDef {plus:1,needs:vec![(HIDE,4),(IRON,1)],base_success:Permille::ONE});
+        // The first tempering: four hides and a bar of iron, as so much of their stocks.
+        content.recipes.push(RecipeDef {makes:Made::Tempering {plus:1,success:Permille::ONE},fuel:vec![(Stock::Hide,4),(Stock::Metal,4)],..recipe(TEMPER,"a first tempering",Vec::new())});
         for (name,args,value) in [("stock-price",vec![FactType::Location,FactType::Stock],FactType::Col),("key-source",vec![FactType::Item],FactType::Location),("chest-unopened",vec![FactType::Chest],FactType::Bool),("player-skill",vec![FactType::Player,FactType::Skill],FactType::Proficiency)] {
             content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:10,lie_allowed:true,truth:Some(name.into()),track:false,floor:1,cap:16});
         }
@@ -609,7 +621,7 @@ pub(crate) mod tests {
     #[test]
     fn a_bill_is_paid_from_stock_whole_or_not_at_all() {
         let mut world=world();let me=PlayerId(0);
-        let bill=world.content.upgrades[0].needs.clone();
+        let bill=vec![(HIDE,4),(IRON,1)];
         world.add_stock(me,Stock::Hide,4).unwrap();world.add_stock(me,Stock::Metal,3).unwrap();
         assert!(!world.holds_bill(me,&bill));
         assert_eq!(world.pay_bill(me,&bill),Err(Failure::MissingItems));
@@ -800,7 +812,7 @@ pub(crate) mod tests {
     fn a_town_s_smith_says_where_the_key_a_tempering_asks_for_is_had() {
         let mut content=pack();
         content.vendors[0].smith=true;
-        content.upgrades[0].needs.push((AMBER,1));
+        content.recipes[TEMPER.index()].keys.push((AMBER,1));
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
         let (armed,away,unarmed)=(PlayerId(0),PlayerId(1),PlayerId(2));
         world.players[away.index()].body.location=HOLLOW;

@@ -59,7 +59,7 @@ pub(crate) fn goal_completed(view: &Deliberation, content: &Content, goal: &Goal
         Condition::WeaponPlusAtLeast => view.me.weapon.as_ref().is_some_and(|w| i32::from(w.plus) >= goal.target),
         Condition::WalletAtLeast => i64::from(view.me.col) >= i64::from(goal.target),
         Condition::KnowledgeSalesAtLeast => i64::from(view.me.knowledge_sales_this_week) >= i64::from(goal.target),
-        Condition::ProficiencyAtLeast => view.me.skills.iter().filter(|s| Some(s.skill) == content.runtime.skill(SkillName::Smithing)).any(|s| i32::from(s.proficiency.get()) >= goal.target),
+        Condition::ProficiencyAtLeast => view.me.skills.iter().filter(|s| Some(s.skill) == practised_skill(view, content)).any(|s| i32::from(s.proficiency.get()) >= goal.target),
         Condition::LocationKnown => goal.target >= 0 && u16::try_from(goal.target).ok().is_some_and(|id| zone_danger(view, content, LocationId(id)).is_some()),
         Condition::KnownLocationsAtLeast => known_locations(view, content) >= goal.target,
         Condition::BossDefeated => view.last_outcome.as_ref().is_some_and(|o| o.events.iter().any(|e| e == "boss-clear")),
@@ -101,7 +101,7 @@ pub(super) fn goal_progress(view: &Deliberation, content: &Content, goal: &GoalS
         Condition::KnowledgeSalesAtLeast => ratio(view.me.knowledge_sales_this_week, u32::try_from(goal.target.max(1)).expect("positive knowledge sales target")),
         Condition::WalletAtLeast => ratio(view.me.col, u32::try_from(goal.target.max(1)).expect("positive wallet target")),
         Condition::KnownLocationsAtLeast => ratio(u32::try_from(known_locations(view, content)).expect("location count nonnegative"), u32::try_from(goal.target.max(1)).expect("positive discovery target")),
-        Condition::ProficiencyAtLeast => view.me.skills.iter().filter(|skill| Some(skill.skill) == content.runtime.skill(SkillName::Smithing)).map(|skill| i32::from(skill.proficiency.get())).max().unwrap_or(0),
+        Condition::ProficiencyAtLeast => view.me.skills.iter().filter(|skill| Some(skill.skill) == practised_skill(view, content)).map(|skill| i32::from(skill.proficiency.get())).max().unwrap_or(0),
         Condition::Ongoing | Condition::LocationKnown | Condition::BossDefeated | Condition::OwnsTargetItem => 0,
         unknown => panic!("unregistered goal progress {unknown:?}"),
     };
@@ -112,12 +112,12 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
     match name {
         Condition::CreelFull => life::water::creel_full(view, content),
         Condition::FatigueHigh => view.me.fatigue >= content.tuning.emergency_fatigue || hunt_fatigue_budget_exhausted(view, content),
-        Condition::SmithingUnslotted => skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id)),
+        Condition::CraftUnslotted => practised_skill(view, content).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id)),
         Condition::FriendUnavailable => {
             let id = match &goal.origin { GoalOrigin::Relationship(player) => Some(*player), _ => friend(view) };
             id.is_none_or(|id| belief(view, content, FactName::PlayerAlive, id.0, 0).is_some_and(|b| b.value == 0) || !view.relationships.iter().any(|r| r.player == id && r.friend && r.affinity > 0))
         }
-        Condition::NoUpgradePath => best_smith(view, content).is_none() && condition(view, content, goal, Condition::SmithingUnslotted)
+        Condition::NoUpgradePath => best_smith(view, content).is_none() && skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id))
             && npc_smith_location(view, content).is_none(),
         Condition::NothingSellable => !view.beliefs.iter().any(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence)
             && !view.me.inventory.iter().any(|i| i.qty > 0 && content.items[i.kind.index()].kind == ItemKind::Guide),

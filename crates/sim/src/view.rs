@@ -273,9 +273,9 @@ impl Inventory<'_> {
         std::iter::from_fn(move ||match self.source {
             InventoryProjection::Owned(entries)=>{let entry=entries.get(cursor)?.clone();cursor+=1;Some(entry)},
             InventoryProjection::Borrowed {unique,items,..}=>{
-                if let Some((&kind,&qty))=stacks.as_mut().expect("borrowed inventory has stacks").next(){return Some(InventoryEntry {item:None,kind,qty,plus:0,durability:0});}
+                if let Some((&kind,&qty))=stacks.as_mut().expect("borrowed inventory has stacks").next(){return Some(InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0});}
                 let id=*unique.get(cursor)?;cursor+=1;let item=&items[id.index()];
-                Some(InventoryEntry {item:Some(id),kind:item.kind,qty:1,plus:item.plus,durability:item.durability})
+                Some(InventoryEntry {item:Some(id),kind:item.kind,qty:1,plus:item.plus,durability:item.durability,grade:item.grade})
             }
         })
     }

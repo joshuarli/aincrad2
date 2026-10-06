@@ -29,6 +29,23 @@ pub(crate) fn fixture()->Content {
     for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","rest","run-ended","commitment-void","item-transferred","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","proposal-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold","death","loot-after-death","retreated","flight","lasting-injury","saved","abandoned","friendly-fire","mercy","surrender"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:"{actors} {value}".into()});}
     c
 }
+/// Gives a fixture what making needs: what a grade is worth, every station free to anyone
+/// at `town` and a fire wherever there is no town, and the kinds making may record.
+pub(crate) fn workshop(c:&mut Content,town:LocationId) {
+    use a2_content::{CraftingDef,Station,StationPlace,StationRule,TownDef};
+    c.crafting=CraftingDef {grade_step:150,input_bonus:1,quality_per_grade:60,practice_gain:20,age_days:3,age_cap:4,work_out_margin:300,work_out_minutes:3000,take_apart_base:300,take_apart_floor:50,npc_tier:None,maker_discount:800,stock_pieces:3,collect_urgency:400,cook_urgency:300,
+        stations:Station::ALL.iter().map(|&station|if station==Station::Campfire {StationRule {station,place:StationPlace::Wild,fee:None}}else{StationRule {station,place:StationPlace::Town,fee:Some(0)}}).collect()};
+    c.towns.push(TownDef {location:town,tavern:String::new(),describe:String::new(),house_dish:ItemKindId(0),house_drink:ItemKindId(0),bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
+    for name in ["upgrade","npc-upgrade","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart"] {
+        if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:name.into(),magnitude_curve:None});}
+    }
+}
+/// Adds a recipe of an hour's work that asks for nothing, and says which it is.
+pub(crate) fn recipe(c:&mut Content,craft:SkillId,station:a2_content::Station,makes:a2_content::Made)->RecipeId {
+    let id=RecipeId(u16::try_from(c.recipes.len()).unwrap());
+    c.recipes.push(a2_content::RecipeDef {id,name:format!("recipe-{}",id.0),craft,station,tier:a2_content::ItemRarity::Common,makes,quantity:1,difficulty:0,minutes:60,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
+    id
+}
 fn wait(minutes:u16)->Turn {Turn {acts:Vec::new(),action:Action::Wait {minutes}}}
 
 #[test]
@@ -91,12 +108,11 @@ fn invalid_and_empty_tell_do_not_create_contact_or_partially_share_facts() {
 #[test]
 fn authored_upgrade_success_and_skill_rewards_control_shared_resolver_outcomes() {
     for (base,multiplier,expected_plus,expected_skill) in [(0,3,0,30),(1000,3,1,90),(1000,u16::MAX,1,1000)] {
-        let mut c=fixture();c.population.count=1;c.tuning.upgrade_minutes=60;c.tuning.smithing_skill_gain=30;
+        let mut c=fixture();c.population.count=1;c.tuning.smithing_skill_gain=30;workshop(&mut c,LocationId(0));
         c.tuning.player_upgrade_success_base=base;c.tuning.player_upgrade_skill_divisor=2;c.tuning.smithing_success_gain_multiplier=multiplier;
-        c.upgrades.push(UpgradeDef {plus:1,needs:Vec::new(),base_success:Permille::ONE});
-        c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:"upgrade".into(),significance:10,template:"{actors} {value}".into(),magnitude_curve:None});
+        let temper=recipe(&mut c,SkillId(1),a2_content::Station::Forge,a2_content::Made::Tempering {plus:1,success:Permille::ONE});
         let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].slots[1]=Some(SkillId(1));w.setup_external(PlayerId(0),0).unwrap();w.run_until(SimTime::ZERO);
-        let item=w.players[0].weapon.unwrap();let report=w.submit_external(PlayerId(0),Turn {acts:Vec::new(),action:Action::Upgrade {item,plus:1,commission:None}});
+        let item=w.players[0].weapon.unwrap();let report=w.submit_external(PlayerId(0),Turn {acts:Vec::new(),action:Action::Make {recipe:temper,item:Some(item),patient:None,commission:None}});
         assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());w.run_until(SimTime(60));
         assert_eq!(w.items[item.index()].plus,expected_plus);assert_eq!(w.items[item.index()].maker,if expected_plus==0 {None}else{Some(PlayerId(0))});
         assert_eq!(w.players[0].proficiency[&SkillId(1)].get(),expected_skill);
@@ -326,8 +342,8 @@ fn discovering_an_adjacent_hidden_location_does_not_mark_it_visited() {
 
 #[test]
 fn local_quotes_cover_owned_goods_services_and_actual_inn_coverage() {
-    let mut c=fixture();c.vendors[0].smith=true;c.tuning.npc_repair_fee=10;c.tuning.npc_upgrade_fee=30;c.tuning.npc_success_multiplier=500;c.upgrades=vec![UpgradeDef {plus:1,needs:vec![(ItemKindId(1),2)],base_success:Permille::new(600)}];
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,needs:vec![ItemRequirement {kind:ItemKindId(1),qty:2}],success:Permille::new(300)}]);
+    let mut c=fixture();c.vendors[0].smith=true;c.tuning.npc_repair_fee=10;c.tuning.npc_upgrade_fee=30;c.tuning.npc_success_multiplier=500;workshop(&mut c,LocationId(0));let temper=recipe(&mut c,SkillId(1),a2_content::Station::Forge,a2_content::Made::Tempering {plus:1,success:Permille::new(600)});
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let view=w.observe(PlayerId(0));assert_eq!(view.here.inn,Some(InnQuote {fee:10,minutes:720}));let vendor=&view.here.vendors[0];assert_eq!(vendor.buyback.iter().map(|quote|(quote.kind,quote.unit_price)).collect::<Vec<_>>(),vec![(ItemKindId(0),25),(ItemKindId(1),12)]);let weapon=w.players[0].weapon.unwrap();assert_eq!(vendor.services,vec![NpcServiceQuote::Repair {item:weapon,fee:10},NpcServiceQuote::Upgrade {item:weapon,plus:1,fee:30,recipe:temper,success:Permille::new(300)}]);
     assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Rest {hours:1}}).action_failure,None);w.time=SimTime(60);assert_eq!(w.observe(PlayerId(0)).here.inn,Some(InnQuote {fee:0,minutes:660}));w.players[0].body.location=LocationId(1);let outside=w.observe(PlayerId(0));assert!(outside.here.inn.is_none());assert!(outside.here.vendors.is_empty());
 }
 

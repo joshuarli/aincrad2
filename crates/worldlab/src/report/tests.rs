@@ -1271,9 +1271,9 @@ fn a_temperament_axis_says_what_reads_it_from_the_pack_and_the_one_nothing_reads
             if content.runtime.input(consideration.id)!=Input::Trait||consideration.argument!=Some(ConsiderationArgument::Trait(bold.id)) {continue;}
             let curve=&content.curves[consideration.curve.index()].curve;
             let side=if curve.eval(1000)>=curve.eval(0) {"toward "} else {"against "};
-            let clause=careers.split("; ").find(|clause|clause.starts_with(side)).unwrap_or_else(||panic!("a clause {side}: {careers}"));
+            // Careers weighed one way by different amounts are told in a clause for each amount.
             let key=Ref::Term(Term::Career(career.id)).key();
-            assert!(clause.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">{}</a>",career.name.replace('-'," "))),"{} is weighed {side}: {careers}",career.name);
+            assert!(careers.split("; ").filter(|clause|clause.starts_with(side)).any(|clause|clause.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">{}</a>",career.name.replace('-'," ")))),"{} is weighed {side}: {careers}",career.name);
             weighing+=1;
         }
     }
@@ -1285,13 +1285,12 @@ fn a_temperament_axis_says_what_reads_it_from_the_pack_and_the_one_nothing_reads
     assert!(breaking.contains(&format!("{} at the {} end, {} at the {} end",scales::percent(i64::from(retreat.eval(0))),bold.low[4],scales::percent(i64::from(retreat.eval(1000))),bold.levels[4])),"{breaking}");
     let tip=tooltip(&library,&Ref::Term(Term::Trait(bold.id)).key()).replace("&#39;","'");
     assert!(tip.starts_with(&format!("A temperament axis from {} (0%) to {} (100%). A person's own decisions read it, for: ",bold.low[4],bold.levels[4]))&&tip.contains("careers")&&!tip.contains(&bold.describe),"{tip}");
-    // The axis no rule and no consideration reads says so, and the word for them all names it.
-    let unread=sheet_in(&library,&Ref::Term(Term::Trait(longing.id)).key());
-    assert!(tooltip(&library,&Ref::Term(Term::Trait(longing.id)).key()).ends_with(UNREAD)&&fact_row(unread,"Careers").is_none()&&fact_row(unread,"Ways of working").is_none(),"{unread}");
+    // Every axis has a reader today: the crafts' careers weigh longing. Whoever leaves one unread adds it here.
     let said:Vec<&str>=content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&tooltip(&library,&Ref::Term(Term::Trait(def.id)).key()).ends_with(UNREAD)).map(|def|def.name.as_str()).collect();
-    assert_eq!(said,["longing"],"the axes nothing reads today");
+    assert!(said.is_empty(),"the axes nothing reads today: {said:?}");
+    assert!(fact_row(sheet_in(&library,&Ref::Term(Term::Trait(longing.id)).key()),"Careers").is_some());
     let all=sheet_in(&library,&Ref::Term(Term::Word(Word::Temperament)).key());
-    assert_eq!(unlinked(fact_row(all,"Unread").unwrap()),format!("{}: nothing reads this yet",longing.title));
+    assert!(fact_row(all,"Unread").is_none(),"{all}");
 }
 #[test]
 fn a_family_of_trait_says_its_price_and_what_it_does_and_those_nothing_reads_are_exactly_these() {

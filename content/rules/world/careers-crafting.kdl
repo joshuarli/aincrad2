@@ -1,0 +1,55 @@
+pack "world"
+
+// The makers besides the smith. Each is the smith's pattern with another craft and
+// another temperament drawn to it: practise, take orders, make for the stall and sell.
+// As the smith is greedy and keeps to themself, each has a second leaning that tells
+// them from the others their first one draws.
+
+career "tailor" {
+    slot "tailoring"
+    goal "practice-craft" weight=900
+    goal "earn-col" weight=500
+    consider "can-slot-tailoring" gate=#true
+    consider "tailor-interest" gate=#true
+    consider "tailor-motivation"
+    consider "tailor-patience"
+    consider "tailor-experience"
+    consider "tailor-slot-cost"
+}
+
+career "carpenter" {
+    slot "carpentry"
+    goal "practice-craft" weight=900
+    goal "earn-col" weight=500
+    consider "can-slot-carpentry" gate=#true
+    consider "carpenter-interest" gate=#true
+    consider "carpenter-motivation"
+    consider "carpenter-contentment"
+    consider "carpenter-experience"
+    consider "carpenter-slot-cost"
+}
+
+career "cook" {
+    slot "cooking"
+    goal "practice-craft" weight=900
+    goal "earn-col" weight=500
+    goal "keep-company" weight=400
+    consider "can-slot-cooking" gate=#true
+    consider "cook-interest" gate=#true
+    consider "cook-motivation"
+    consider "cook-care"
+    consider "cook-experience"
+    consider "cook-slot-cost"
+}
+
+career "brewer" {
+    slot "mixing"
+    goal "practice-craft" weight=900
+    goal "earn-col" weight=600
+    consider "can-slot-mixing" gate=#true
+    consider "brewer-interest" gate=#true
+    consider "brewer-motivation"
+    consider "brewer-company"
+    consider "brewer-experience"
+    consider "brewer-slot-cost"
+}

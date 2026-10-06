@@ -17,10 +17,10 @@ pub mod books;
 /// are in, by the name each piece had and how many: it is all that is left of the names,
 /// kept so that the episode can be told, and emptied when the next one begins.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)> }
+pub struct Making { pub stocks:[u16;5], pub parts:[u8;5], pub recipes:Vec<RecipeId>, pub taken:Vec<(ItemKindId,u16)>, pub works:crate::life::crafting::Works }
 impl Making {
     pub(crate) fn backing(&self)->u64 {
-        let Making {stocks:_,parts:_,recipes,taken}=self;
+        let Making {stocks:_,parts:_,recipes,taken,works:_}=self;
         crate::memory::vec_backing(recipes)+crate::memory::vec_backing(taken)
     }
 }
@@ -36,7 +36,7 @@ pub struct Batch { pub owner:PlayerId, pub recipe:RecipeId, pub at:LocationId, p
 pub fn chest_words(content:&Content,chest:ChestId)->String {format!("the {}",content.chests[chest.index()].name.replace('-'," "))}
 /// A recipe as it is told: by the thing it makes, since its own name is only an id.
 pub fn recipe_words(content:&Content,recipe:RecipeId)->&str {
-    match content.recipes[recipe.index()].makes {a2_content::Made::Item(kind)=>&content.items[kind.index()].name,a2_content::Made::Part(part)=>part.name()}
+    match content.recipes[recipe.index()].makes {a2_content::Made::Item(kind)=>&content.items[kind.index()].name,a2_content::Made::Part(part)=>part.name(),a2_content::Made::Tempering {..}=>"tempering"}
 }
 /// Every chest the pack has, unopened.
 pub(crate) fn chests(content:&Content)->Vec<ChestState> {vec![ChestState::default();content.chests.len()]}
@@ -76,7 +76,7 @@ impl World {
         match known.binary_search(&recipe) {Ok(_)=>false,Err(at)=>{known.insert(at,recipe);true}}
     }
     pub(crate) fn observe_making(&self,player:&Player)->MakingStatus {
-        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone()}
+        MakingStatus {stocks:player.making.stocks,parts:player.making.parts,recipes:player.making.recipes.clone(),batches:self.observe_batches(player)}
     }
     /// Fills in what a chronicle template says of making: `{held}` is the one item the
     /// event is about, and `{thing}`, `{chest}` and `{recipe}` the kind of item, the chest
@@ -105,9 +105,9 @@ impl World {
         Ok(())
     }
     /// Checks that `id` can begin making now and says how many minutes it takes.
-    pub(crate) fn start_make(&self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<u32,Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn complete_make(&mut self,_id:PlayerId,_recipe:RecipeId,_item:Option<ItemId>,_commission:Option<CommitmentId>)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
-    pub(crate) fn collect(&mut self,_id:PlayerId,_batch:u32)->Result<(),Failure> {Err(Failure::NotAllowedHere)}
+    pub(crate) fn start_make(&self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<u32,Failure> {self.begin_make(id,recipe,item,patient,commission)}
+    pub(crate) fn complete_make(&mut self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<(),Failure> {self.finish_make(id,recipe,item,patient,commission)}
+    pub(crate) fn collect(&mut self,id:PlayerId,batch:u32)->Result<(),Failure> {self.open_batch(id,batch)}
     pub(crate) fn propose_lesson(&mut self,from:PlayerId,to:PlayerId,recipe:RecipeId,fee:u32,at:LocationId,window:&Window)->Result<(),Failure> {self.lesson_proposal(from,to,recipe,fee,at,window)}
 }
 

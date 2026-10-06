@@ -7,10 +7,24 @@ pub(super) fn score_input(value: i64) -> i32 {
     i32::try_from(value.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).expect("bounded curve input")
 }
 
+/// What a piece is worth: a shop's price for its kind, and what tempering it this far costs.
 pub(super) fn equipment_value(content: &Content, kind: ItemKindId, plus: u8) -> i64 {
-    content.upgrades.iter().filter(|recipe| recipe.plus <= u16::from(plus))
-        .flat_map(|recipe| &recipe.needs).map(|(kind, qty)| i64::from(content.items[kind.index()].buy_price) * i64::from(*qty))
-        .sum::<i64>() + i64::from(content.items[kind.index()].buy_price)
+    (1..=plus).filter_map(|step| content.tempering(step)).map(|recipe| recipe_cost(content, recipe)).sum::<i64>() + i64::from(content.items[kind.index()].buy_price)
+}
+
+/// What a piece offered to the person is worth to them: all of it if they would wear or
+/// wield it over what they have, and otherwise only what a shop would give for it.
+fn offered_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, plus: u8, durability: u16) -> i64 {
+    let item = &content.items[kind.index()];
+    let wanted = match item.kind {
+        ItemKind::Weapon => takes_weapon(view, content, kind, plus, durability) && view.me.weapon.as_ref().is_none_or(|held| weapon_attack(content, kind, plus, durability) > weapon_attack(content, held.kind, held.plus, held.durability)),
+        ItemKind::Armor => item.defense > owned_armor_defense(view, content),
+        // A tool is wanted by someone with the skill it serves who has none like it, and a furnishing by someone with a home to put it in.
+        ItemKind::Tool => !view.me.inventory.iter().any(|entry| entry.kind == kind) && content.tools.iter().any(|tool| tool.item == kind && match tool.kind { a2_content::ToolKind::Rod => skill_id(content, SkillName::Fishing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)) }),
+        ItemKind::Furnishing => view.me.home.is_some() && !view.me.inventory.iter().any(|entry| entry.kind == kind),
+        _ => true,
+    };
+    if wanted { equipment_value(content, kind, plus) } else { i64::from(item.sell_price) }
 }
 
 pub(super) fn bundle_value(view: &AgentView<'_>, content: &Content, bundle: &Bundle) -> i64 {
@@ -20,26 +34,23 @@ pub(super) fn bundle_value(view: &AgentView<'_>, content: &Content, bundle: &Bun
 pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: &Bundle, incoming: bool) -> i64 {
     bundle.goods.iter().map(|g| match g {
         Good::Col { amount } => i64::from(*amount),
-        Good::Graded { kind, grade, qty } => life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming),
-        // Bulk is worth what a shop charges for as much of it as the next tempering still
-        // wants, and what a shop pays for the rest.
-        Good::Stock { stock, amount } => {
-            let (buy, sell) = stock_worth(view, content, *stock);
-            let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-            let required: u32 = content.upgrades.iter().find(|recipe| recipe.plus == plus).map_or(0, |recipe| recipe.needs.iter()
-                .filter_map(|(kind, qty)| match content.need(*kind, *qty) { a2_content::Need::Stock(asked, units) if asked == *stock => Some(u32::from(units)), _ => None }).sum());
-            let (owned, quantity) = (u32::from(view.me.making.stocks[stock.index()]), u32::from(*amount));
-            let needed = if incoming { quantity.min(required.saturating_sub(owned)) } else { quantity.saturating_sub(owned.saturating_sub(required)) };
-            i64::from(needed) * i64::from(buy) + i64::from(quantity - needed) * i64::from(sell)
-        },
-        // Nobody has yet learned what these are worth to them.
-        Good::Parts { .. } => 0,
+        Good::Stock { stock, amount } => stock_price(content, *stock) * i64::from(*amount),
+        // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook;
+        // food and drink offered to someone already provided for are worth nothing to them.
+        Good::Graded { kind, grade, qty } => {
+            let class = content.items[kind.index()].kind;
+            let provided = incoming && matches!(class, ItemKind::Food | ItemKind::Drink) && view.me.larder.pantry.iter().any(|held| content.items[held.kind.index()].kind == class);
+            if provided { 0 } else { life::water::graded_value(&Deliberation::new(view, content), content, *kind, *grade, *qty, incoming) }
+        }
+        // A part is worth what the cheapest way of making one costs; one offered is worth that only as far as the person's own craft wants more of it.
+        Good::Parts { part, qty } => {
+            let wanted = if incoming { u32::from(*qty).min(parts_needed(view, content, *part).saturating_sub(u32::from(view.me.making.parts[part.index()]))) } else { u32::from(*qty) };
+            part_worth(content, *part) * i64::from(wanted)
+        }
         Good::Items { kind, qty } => {
             let item = &content.items[kind.index()];
             if item.kind != ItemKind::Material { return i64::from(item.buy_price) * i64::from(*qty); }
-            let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-            let required = content.upgrades.iter().find(|recipe| recipe.plus == plus)
-                .and_then(|recipe| recipe.needs.iter().find(|(needed, _)| needed == kind)).map_or(0, |(_, quantity)| u32::from(*quantity));
+            let required = next_tempering(view, content).map_or(0, |recipe| kept_for(view, content, recipe, *kind));
             let owned = view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
             let quantity = u32::from(*qty);
             let needed = if incoming { quantity.min(required.saturating_sub(owned)) }
@@ -65,7 +76,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
                     let novel = Permille::new(1000 - i32::from(known.get()));
                     i64::from(mul_pm(mul_pm(i32::from(content.facts[fact.kind.index()].price), novel), reliability))
                 }).sum::<i64>();
-                equipment_value(content, offered.kind, offered.plus) + information
+                (if incoming { offered_value(view, content, offered.kind, offered.plus, offered.durability) } else { equipment_value(content, offered.kind, offered.plus) }) + information
             } else { known.map_or(0, |(kind, plus)| equipment_value(content, kind, plus)) }
         },
         Good::Fact { fact } => {
@@ -82,7 +93,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
 pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool {
     match (first, second) {
         (Proposal::Exchange { give: a, want: b, at: c, .. }, Proposal::Exchange { give: x, want: y, at: z, .. }) => a == x && b == y && c == z,
-        (Proposal::Commission { item: a, plus: b, .. }, Proposal::Commission { item: x, plus: y, .. }) => a == x && b == y,
+        (Proposal::Commission { recipe: a, item: b, .. }, Proposal::Commission { recipe: x, item: y, .. }) => a == x && b == y,
         (Proposal::Meet { at: a, .. }, Proposal::Meet { at: b, .. }) => a == b,
         (Proposal::Pay { amount: a, at: b, .. }, Proposal::Pay { amount: x, at: y, .. }) => a == x && b == y,
         (Proposal::Escort { to: a, .. }, Proposal::Escort { to: b, .. }) => a == b,
@@ -106,8 +117,8 @@ pub(super) fn can_propose(view: &AgentView<'_>, content: &Content, to: PlayerId,
     commitment_slots_used(view) < 8
         && (!matches!(proposal,Proposal::PartyInvite)||willing_to_party_view(view,to))
         && !matches!(proposal, Proposal::RaidSignup { boss } if raid_attendance(view, *boss).is_some())
-        && !matches!(proposal, Proposal::Commission { item, .. } if view.commitments.iter().filter(active).any(|commitment| {
-            commitment.proposer == view.me.id && (matches!(commitment.proposal, Proposal::Commission { item: pledged, .. } if pledged == *item)
+        && !matches!(proposal, Proposal::Commission { item: Some(item), .. } if view.commitments.iter().filter(active).any(|commitment| {
+            commitment.proposer == view.me.id && (matches!(commitment.proposal, Proposal::Commission { item: Some(pledged), .. } if pledged == *item)
                 || commitment.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending
                     && matches!(&obligation.duty, ObligationDuty::Give { goods } if goods.goods.iter().any(|good| matches!(good, Good::Item { item: pledged } if pledged == item)))))
         }))
@@ -220,7 +231,8 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
     let mut risk = match proposal {
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Friend if edge.is_some_and(|edge| edge.friend) => i32::from(content.tuning.proposal_threshold) + 1000,
-        Proposal::Commission { .. } if skill_id(content, SkillName::Smithing).is_none_or(|skill| !view.me.skills.iter().any(|slotted| slotted.skill == skill)) => 1000,
+        // Work the person could not do is not work they should promise.
+        Proposal::Commission { recipe, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)) => 1000,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * 100),
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
@@ -291,7 +303,7 @@ pub(crate) fn reply_reasons_view(view: &AgentView<'_>, content: &Content, messag
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture};
+    use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture,tempering,forge};
     use a2_content::*;
 
     #[test]
@@ -344,10 +356,10 @@ mod tests {
         let mut content = pack();
         content.tuning.proposal_threshold = 400;
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
-        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 2)], base_success: Permille::ONE });
+        tempering(&mut content, 1, 2);
         let mut actor = view();
         actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
         let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 10 }] }, want: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 2 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
         actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(proposal), via: None, appeal: 0 });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
@@ -446,7 +458,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
         content.storylets.push(StoryletDef { id: StoryletId(0), name: "offer-surplus".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::SellMaterials), window_minutes: 360, quantity: 5, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "offer-surplus".into() });
         let mut actor = view();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 5, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 5, plus: 0, durability: 0, grade: 0 });
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 4 }], services: vec![] });
         let sale = Act::Sell { vendor: VendorId(0), item: ItemKindId(0), qty: 5 };
         let trade = Act::Propose { to: PlayerId(1), proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 5 }] }, want: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, via: Some(StoryletId(0)) };
@@ -467,11 +479,33 @@ mod tests {
         content.tuning.proposal_threshold = 400;
         let mut actor = view();
         actor.mind = review(&actor, &content);
-        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 100 });
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(0)), kind: actor.me.weapon.as_ref().unwrap().kind, qty: 1, plus: 0, durability: 100 });
+        actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 100, grade: 0 });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(0)), kind: actor.me.weapon.as_ref().unwrap().kind, qty: 1, plus: 0, durability: 100, grade: 0 });
         actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
         actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: 100 }] }, want: Bundle { goods: vec![Good::Item { item: ItemId(0) }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }), via: None, appeal: 0 });
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+    }
+
+    #[test]
+    fn a_maker_who_takes_an_order_looks_again_at_once_for_what_was_handed_over() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        tempering(&mut content, 1, 0);
+        let mut actor = view();
+        actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
+        actor.here.life.stations = vec![forge()];
+        content.tuning.proposal_threshold = 0;
+        actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
+        let order = Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(3)), materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![Good::Col { amount: 50 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(order), via: None, appeal: 0 });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
+        assert_eq!(turn.action, Action::Wait { minutes: 1 });
+        // Someone who could not do the work turns it down and goes on as they were.
+        actor.me.skills.pop();
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+        assert_ne!(turn.action, Action::Wait { minutes: 1 });
     }
 
     #[test]
@@ -480,17 +514,17 @@ mod tests {
         content.tuning.obligation_base = 2000;
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         content.items.push(ItemKindDef { id: ItemKindId(1), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
-        content.upgrades.push(UpgradeDef { plus: 1, needs: vec![(ItemKindId(0), 4)], base_success: Permille::ONE });
+        tempering(&mut content, 1, 4);
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
-        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(1), qty: 1, plus: 0, durability: 100 });
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(1), qty: 1, plus: 0, durability: 100, grade: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
         let smith = actor.me.id;
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: smith, proposal: Proposal::Commission { item: ItemId(3), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
-            obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Upgrade { item: ItemId(3), plus: 1 }, state: ObligationState::Pending }, ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(3) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: smith, proposal: Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(3)), materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
+            obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Make { recipe: RecipeId(0), item: Some(ItemId(3)) }, state: ObligationState::Pending }, ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(3) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
         actor.mind = review(&actor, &content);
         let mut before_handover = actor.clone();
         before_handover.me.inventory.remove(0);
@@ -502,7 +536,8 @@ mod tests {
         actor.me.location = LocationId(0);
         actor.here.location = actor.me.location;
         actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
-        assert_eq!(decide(&actor, &content).action, Action::Upgrade { item: ItemId(3), plus: 1, commission: Some(CommitmentId(0)) });
+        actor.here.life.stations = vec![forge()];
+        assert_eq!(decide(&actor, &content).action, Action::Make { recipe: RecipeId(0), item: Some(ItemId(3)), patient: None, commission: Some(CommitmentId(0)) });
         actor.commitments[0].obligations[0].state = ObligationState::Kept;
         actor.me.inventory[0].plus = 1;
         actor.me.inventory[1].qty = 0;
@@ -714,8 +749,8 @@ mod tests {
         let mut content = pack();
         content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
         let mut actor = view();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 12, plus: 0, durability: 0 });
-        let proposal = Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 12, plus: 0, durability: 0, grade: 0 });
+        let proposal = Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(0)), materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
         let planned = Act::Propose { to: PlayerId(1), proposal: proposal.clone(), via: None };
         let duplicate = Act::Propose { to: PlayerId(2), proposal: proposal.clone(), via: Some(StoryletId(0)) };
         assert!(!offer_respects_resources(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &duplicate, &[planned]));
@@ -734,7 +769,7 @@ mod tests {
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });
         let customer = actor.me.id;
         let smith = PlayerId(1);
-        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer, recipient: smith, proposal: Proposal::Commission { item: ItemId(0), plus: 1, materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: customer, recipient: smith, proposal: Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(0)), materials: Bundle { goods: vec![] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(0) }, state: ObligationState::Pending }, ObligationStatus { player: customer, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 20 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
         let waiting = decide(&actor, &content);
         assert!(!waiting.acts.iter().any(|act| matches!(act, Act::Buy { .. })));

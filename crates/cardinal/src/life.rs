@@ -10,7 +10,7 @@ use a2_base::ids::*;
 pub(super) const NAMED:&[&str]=&["water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 /// The categories that say more about something that already has an id: an item, a
 /// location, or a floor by its number. Each is declared once for the thing it names.
-pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household"];
+pub(super) const KEYED:&[&str]=&["material","key","ingredient","fish","dish","drink","tool","furnishing","book","town","floor-life","angling","stock-market","materials-rules","household","crafting"];
 
 pub(super) fn owns(category:&str)->bool {NAMED.contains(&category) || KEYED.contains(&category)}
 /// Whether a field of one of these categories may be written more than once, in which
@@ -47,7 +47,7 @@ const INGREDIENT:&[Field]=&[req("group",T),FROM,opt("raw-risk",T),req("describe"
 const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),req("describe",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
-const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),req("difficulty",W),req("minutes",W),
+const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),opt("tempers",W).with(&[("success",Is::Whole,true)]),req("difficulty",W),req("minutes",W),
     many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
 const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),req("describe",T)];
 const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W),req("describe",T)];
@@ -65,6 +65,8 @@ const ERRAND:&[Field]=&[req("title",T),req("giver",T),req("summary",T),many("nee
 const STOCK_MARKET:&[Field]=&[many("price",TW)];
 const MATERIALS_RULES:&[Field]=&[req("carry-base",W),req("carry-per-point",W),req("stock-spread",W),req("stock-swing",W),many("game-grade",W),req("third-slot-level",W),req("chest-notice",W),
     req("lesson-minutes",W),req("lesson-fee",W),req("loan-minutes",W),req("order-days",W),req("order-markup",W),req("order-offer",W),req("book-resale",W),req("purchase-share",W),req("hunt-hours",W),req("leaning",W),req("errand-grade",W)];
+const CRAFTING:&[Field]=&[req("grade-step",W),req("input-bonus",W),req("quality-per-grade",W),req("practice-gain",W),req("age-days",W),req("age-cap",W),req("work-out-margin",W),req("work-out-minutes",W),
+    req("take-apart-base",W),req("take-apart-floor",W),opt("npc-tier",T),req("maker-discount",W),req("stock-pieces",W),req("collect-urgency",W),req("cook-urgency",W),many("station",T).with(&[("at",Is::Text,true),("fee",Is::Whole,false)])];
 const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fee",W),req("eases-per-hour",W),opt("leaves",T),req("company",T),many("liked-by",T).with(&[("amount",Is::Whole,true)]),opt("also-gives-skill",T),opt("also-gives-habit",T)];
 
 const W5:&[Is]=&[Is::Whole,Is::Whole,Is::Whole,Is::Whole,Is::Whole];
@@ -82,7 +84,7 @@ fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
         "material"=>MATERIAL,"key"=>KEY,"ingredient"=>INGREDIENT,"fish"=>FISH,"water"=>WATER,"recipe"=>RECIPE,"dish"=>DISH,"drink"=>DRINK,"tool"=>TOOL,"furnishing"=>FURNISHING,
         "book"=>BOOK,"chest"=>CHEST,"dwelling"=>DWELLING,"vista"=>VISTA,"town"=>TOWN,"floor-life"=>FLOOR_LIFE,"feast-day"=>FEAST_DAY,"errand"=>ERRAND,"pastime"=>PASTIME,"angling"=>ANGLING,
-        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,
+        "stock-market"=>STOCK_MARKET,"materials-rules"=>MATERIALS_RULES,"household"=>HOUSEHOLD,"crafting"=>CRAFTING,
         _=>return None,
     })
 }
@@ -196,10 +198,16 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
         }
         "recipe"=>{
             let made=|field:&str|d.one(field).map(|node|Ok::<_,Error>((value(node,0),d.need::<u16>(node,"qty")?))).transpose();
-            let (makes,quantity)=match (made("makes")?,made("makes-part")?) {
-                (Some((item,quantity)),None)=>(Made::Item(d.item(item)?),quantity),
-                (None,Some((part,quantity)))=>(Made::Part(d.listed("part",part,Part::parse)?),quantity),
-                _=>return Err(source.error("a recipe makes one thing: exactly one of makes and makes-part")),
+            let tempers=d.one("tempers").map(|node|{
+                let (plus,success):(u8,u16)=(d.at(node,0)?,d.need(node,"success")?);
+                if plus==0 || success>1000 {return Err(source.error("tempers takes the plus it gives, 1 or more, and success= 0..1000"));}
+                Ok(Made::Tempering {plus,success:Permille::new(i32::from(success))})
+            }).transpose()?;
+            let (makes,quantity)=match (made("makes")?,made("makes-part")?,tempers) {
+                (Some((item,quantity)),None,None)=>(Made::Item(d.item(item)?),quantity),
+                (None,Some((part,quantity)),None)=>(Made::Part(d.listed("part",part,Part::parse)?),quantity),
+                (None,None,Some(tempering))=>(tempering,1),
+                _=>return Err(source.error("a recipe makes one thing: exactly one of makes, makes-part and tempers")),
             };
             // Things asked for by name and by food group are kept in the order they are written.
             let ingredients=children(&source.node).iter().filter(|node|matches!(node.name(),"ingredient"|"ingredient-of")).map(|node|{
@@ -326,6 +334,19 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 slept_well:Some(d.condition(&d.text("slept-well"))?),slept_badly:Some(d.condition(&d.text("slept-badly"))?),evict_after,estate_markdown,estate_days:d.whole("estate-days")?,
                 station_shift:d.whole("station-shift")?,warm:Some(rule(&d.text("warm"))?),grates,census_day:d.whole("census-day")?,places,storing,keeps,reserve_weeks:d.whole("reserve-weeks")?,room_nights:d.whole("room-nights")?,bedtime_fatigue:d.whole("bedtime-fatigue")?,leave_after_nights:d.whole("leave-after-nights")?,heir_affinity:d.whole("heir-affinity")?};
         }
+        "crafting"=>{
+            if pack.crafting!=CraftingDef::default() {return Err(source.error("a pack has one crafting block"));}
+            let stations=d.all("station").map(|node|{
+                let place=d.listed("station place",node.prop("at").and_then(|value|value.as_string()).expect(CHECKED),StationPlace::parse)?;
+                Ok(StationRule {station:d.listed("station",value(node,0),Station::parse)?,place,fee:d.prop(node,"fee")?})
+            }).collect::<Result<Vec<_>>>()?;
+            if let Some(rule)=stations.iter().find(|rule|rule.fee.is_none() && rule.place!=StationPlace::Wild && rule.station!=Station::Kitchen) {return Err(source.error(format!("the station {} needs fee=: only a town's kitchen has its fee from the town",rule.station.name())));}
+            let (grade_step,age_days):(u16,u8)=(d.whole("grade-step")?,d.whole("age-days")?);
+            if grade_step==0 || age_days==0 {return Err(source.error("grade-step and age-days are at least 1"));}
+            pack.crafting=CraftingDef {grade_step,input_bonus:d.whole("input-bonus")?,quality_per_grade:d.whole("quality-per-grade")?,practice_gain:d.whole("practice-gain")?,age_days,age_cap:d.whole("age-cap")?,
+                work_out_margin:d.whole("work-out-margin")?,work_out_minutes:d.whole("work-out-minutes")?,take_apart_base:d.whole("take-apart-base")?,take_apart_floor:d.whole("take-apart-floor")?,
+                npc_tier:d.opt_text("npc-tier").map(|tier|d.listed("item rarity",&tier,ItemRarity::parse)).transpose()?,maker_discount:d.whole("maker-discount")?,stock_pieces:d.whole("stock-pieces")?,collect_urgency:d.whole("collect-urgency")?,cook_urgency:d.whole("cook-urgency")?,stations};
+        }
         _=>return Err(source.error("unsupported category")),
     }
     Ok(())
@@ -347,6 +368,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if !pack.dwellings.is_empty() && pack.household.tenures.is_empty() {return Err(Error::new("content: a pack with dwellings needs a household block to say how they are held"));}
     // A week under one roof is no one event, so there is none for a memory of it to point at.
     if pack.household.warm.iter().chain(pack.household.grates.iter().map(|grate|&grate.rule)).any(|rule|pack.rel_rules[rule.index()].memory) {return Err(Error::new("content: the relationship rules a household block names say memory #false"));}
+    if !pack.recipes.is_empty() && pack.crafting.grade_step==0 {return Err(Error::new("content: a pack with recipes needs a crafting block"));}
     macro_rules! held {($($field:ident),*)=>{($(pack.$field.iter().map(|def|def.item).collect::<BTreeSet<ItemKindId>>(),)*)};}
     let (materials,keys,ingredients,fish,dishes,drinks,books)=held!(materials,keys,ingredients,fish,dishes,drinks,books);
     let item=|id:ItemKindId|&pack.items[id.index()];
@@ -378,6 +400,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
             "recipe"=>{
                 let recipe=pack.recipes.iter().find(|def|def.name==name).expect("compiled recipe");
                 if let Some((key,_))=recipe.keys.iter().find(|(key,_)|!keys.contains(key)) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
+                if let Made::Tempering {plus,..}=recipe.makes && pack.recipes.iter().any(|other|other.id!=recipe.id && matches!(other.makes,Made::Tempering {plus:same,..} if same==plus)) {return refuse(format!("another recipe tempers to +{plus} as well"));}
                 if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if !ingredients.contains(asked) && !fish.contains(asked) && !keys.contains(asked)=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish or a key",called(asked)));}
                 // A book is what says a recipe is in it; a recipe that names its book has to agree.
                 if let Some(book)=text(&source.node,"in-book") && !pack.books.iter().any(|def|called(def.item)==book && def.teaches.contains(&recipe.id)) {return refuse(format!("it is in-book {book}, which is not a book that teaches it"));}

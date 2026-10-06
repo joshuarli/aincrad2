@@ -52,10 +52,14 @@ fn refused_me(view:&AgentView<'_>,player:PlayerId)->bool {
 }
 fn friend(view:&AgentView<'_>,player:PlayerId)->bool {view.relationships.iter().any(|edge|edge.player==player&&edge.friend)}
 fn open(commitment:&CommitmentStatus)->bool {matches!(commitment.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)}
-/// What the person's next tempering asks for, as their weapon stands.
-fn tempering<'a>(view:&AgentView<'_>,content:&'a Content)->&'a [(ItemKindId,u16)] {
-    let plus=view.me.weapon.as_ref().map_or(1,|weapon|u16::from(weapon.plus)+1);
-    content.upgrades.iter().find(|upgrade|upgrade.plus==plus).map_or(&[],|upgrade|upgrade.needs.as_slice())
+/// The keys the person's next tempering asks for, as their weapon stands: those its
+/// recipe names, and where it is work that asks for one of the floor's tempering keys
+/// and they carry none, each of those, since any one of them will do.
+fn tempering(view:&AgentView<'_>,content:&Content)->Vec<(ItemKindId,u16)> {
+    let Some(recipe)=crate::agent::craft::next_tempering(view,content) else {return Vec::new();};
+    let (mut keys,any)=(recipe.keys.clone(),content.tempering_keys());
+    if content.asks_tempering_key(recipe)&&!any.iter().any(|key|holds(view,*key)>0) {keys.extend(any.into_iter().map(|key|(key,1)));}
+    keys
 }
 /// Whether the person means to temper their weapon: only then is its bill worth buying toward.
 fn means_to_temper(view:&AgentView<'_>,content:&Content)->bool {
@@ -155,7 +159,7 @@ fn third_slot(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 /// Whether a key is one the person is after for themself: for the next tempering of
 /// their weapon or for a quest they have taken.
 fn wanted_keys<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=(ItemKindId,u16)>+'a {
-    tempering(view,content).iter().copied().filter(|_|means_to_temper(view,content)).chain(view.me.quests.iter().filter(|quest|quest.accepted&&!quest.completed).map(|quest|(quest.needs.kind,quest.needs.qty)))
+    tempering(view,content).into_iter().filter(|_|means_to_temper(view,content)).chain(view.me.quests.iter().filter(|quest|quest.accepted&&!quest.completed).map(|quest|(quest.needs.kind,quest.needs.qty)))
         .filter(|(kind,qty)|content.key(*kind).is_some()&&holds(view,*kind)<u32::from(*qty))
 }
 
@@ -179,14 +183,14 @@ fn errands(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let (Some(market),Some(vendor))=(&view.here.life.market,view.here.vendors.first()) else {return;};
     if !means_to_temper(view,content) {return;}
-    let short=bill_short(view,content,tempering(view,content));
-    if short.is_empty()||short.iter().any(|(kind,_)|content.material(*kind).is_none()) {return;}
+    let Some(recipe)=crate::agent::craft::next_tempering(view,content) else {return;};
+    let short=crate::agent::craft::shortfall(view,content,recipe);
+    if short.other>0||short.fuel.iter().all(|missing|*missing==0) {return;}
     let mut cost=0u64;let mut acts=Vec::new();
-    for (kind,missing) in short {
-        let material=content.material(kind).expect("only bulk is short");
-        let amount=material.worth.saturating_mul(missing);
-        cost+=u64::from(market.buy[material.stock.index()])*u64::from(amount);
-        acts.push(Act::BuyStock {vendor:vendor.vendor,stock:material.stock,amount});
+    for stock in a2_base::Stock::ALL.iter().copied().filter(|stock|short.fuel[stock.index()]>0) {
+        let Ok(amount)=u16::try_from(short.fuel[stock.index()]) else {return;};
+        cost+=u64::from(market.buy[stock.index()])*u64::from(amount);
+        acts.push(Act::BuyStock {vendor:vendor.vendor,stock,amount});
     }
     let budget=a2_base::fixed::mul_div(i64::from(uncommitted_col(view)),i64::from(content.materials_rules.purchase_share),1000);
     if i64::try_from(cost).is_ok_and(|cost|cost<=budget) {offered.push(Candidate {score:BUY_STOCK,acts,action:None});}

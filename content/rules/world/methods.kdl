@@ -52,8 +52,8 @@ method "self-upgrade" {
     for "upgrade-weapon"
     min-minutes 60
     consider "smith-experience"
-    step "travel" selector="nearest-safe-town"
-    step "upgrade" selector="own-weapon"
+    step "travel" selector="tempering-station"
+    step "make" argument="temper"
 }
 
 method "buy-from-vendor" {
@@ -137,8 +137,8 @@ method "upgrade-own-weapon" {
     for "practice-craft"
     min-minutes 60
     consider "can-slot-smithing" gate=#true
-    step "travel" selector="nearest-safe-town"
-    step "upgrade" selector="own-weapon"
+    step "travel" selector="tempering-station"
+    step "make" argument="temper"
 }
 
 method "explore-frontier" {

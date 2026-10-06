@@ -1,0 +1,167 @@
+pack "world"
+
+// What making asks and gives that no one recipe says.
+crafting "rules" {
+    // Proficiency over a recipe's difficulty that is worth one more grade.
+    grade-step 150
+    // A dish or drink may stand this many grades above its main ingredient: cooked is better than raw.
+    input-bonus 1
+    // Permille of fighting quality one grade above or below plain is worth: about half a plus on a shop sword.
+    quality-per-grade 60
+    // Proficiency points an hour's making teaches, before what is left to learn is counted.
+    practice-gain 20
+    // A batch that ages gains a grade for each three days it is left once ready, and age alone never makes it better than excellent.
+    age-days 3
+    age-cap 4
+    // Two grades clear of a recipe's difficulty, a maker may work it out untaught, at three times the time.
+    work-out-margin 300
+    work-out-minutes 3000
+    // Taking a made thing apart teaches its recipe three times in ten at the recipe's own difficulty.
+    take-apart-base 300
+    take-apart-floor 50
+    // A shop's smith does no rare work.
+    npc-tier "rare"
+    // A maker asks four fifths of a shop's price for their own work.
+    maker-discount 800
+    // A maker with three unsold pieces makes no more until one is sold.
+    stock-pieces 3
+    // Among the small things of a day: taking a ready batch, and cooking when nothing is cooked.
+    collect-urgency 400
+    cook-urgency 300
+    // The stations that are nobody's own, and what an hour at one costs. A town says what its own kitchen costs.
+    station "forge" at="town" fee=10
+    station "bench" at="town" fee=10
+    station "loom" at="town" fee=10
+    station "kitchen" at="town"
+    station "still" at="brewhouse" fee=12
+    station "cellar" at="brewhouse" fee=6
+    station "campfire" at="wild"
+}
+
+// Tempering: one more plus on a weapon, by whoever has Smithing slotted. The first
+// steps ask for what any hunter brings home; from +4 each asks for metal and one of the
+// floor's tempering keys besides, which is what makes it rare work.
+recipe "temper-1" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    tempers 1 success=900
+    difficulty 0
+    minutes 60
+    fuel "hide" 4
+}
+
+recipe "temper-2" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    tempers 2 success=800
+    difficulty 0
+    minutes 60
+    fuel "bone" 4
+}
+
+recipe "temper-3" {
+    craft "smithing"
+    station "forge"
+    tier "uncommon"
+    tempers 3 success=650
+    difficulty 0
+    minutes 60
+    fuel "bone" 3
+    fuel "metal" 4
+}
+
+recipe "temper-4" {
+    craft "smithing"
+    station "forge"
+    tier "rare"
+    tempers 4 success=500
+    difficulty 0
+    minutes 60
+    fuel "metal" 8
+}
+
+recipe "temper-5" {
+    craft "smithing"
+    station "forge"
+    tier "rare"
+    tempers 5 success=380
+    difficulty 0
+    minutes 60
+    fuel "metal" 12
+}
+
+recipe "temper-6" {
+    craft "smithing"
+    station "forge"
+    tier "rare"
+    tempers 6 success=280
+    difficulty 0
+    minutes 60
+    fuel "metal" 16
+}
+
+recipe "temper-7" {
+    craft "smithing"
+    station "forge"
+    tier "rare"
+    tempers 7 success=200
+    difficulty 0
+    minutes 60
+    fuel "metal" 20
+}
+
+recipe "temper-8" {
+    craft "smithing"
+    station "forge"
+    tier "rare"
+    tempers 8 success=140
+    difficulty 0
+    minutes 60
+    fuel "metal" 24
+}
+
+// Only a piece made above plain can be taken this far.
+recipe "temper-9" {
+    craft "smithing"
+    station "forge"
+    tier "rare"
+    tempers 9 success=100
+    difficulty 0
+    minutes 60
+    fuel "metal" 28
+}
+
+// Made limbs: each is made for the one who will wear it, by whoever has Smithing slotted.
+recipe "make-iron-hand" {
+    craft "smithing"
+    station "forge"
+    tier "uncommon"
+    makes "Iron Hand" qty=1
+    difficulty 100
+    minutes 120
+    fuel "metal" 4
+}
+
+recipe "make-braced-arm" {
+    craft "smithing"
+    station "forge"
+    tier "uncommon"
+    makes "Braced Arm" qty=1
+    difficulty 100
+    minutes 120
+    fuel "hide" 4
+    fuel "bone" 2
+}
+
+recipe "make-peg-leg" {
+    craft "smithing"
+    station "forge"
+    tier "uncommon"
+    makes "Peg Leg" qty=1
+    difficulty 100
+    minutes 120
+    fuel "bone" 4
+    fuel "hide" 2
+}

@@ -123,7 +123,12 @@ pub struct Party { pub id:PartyId, pub leader:PlayerId, pub members:Vec<PlayerId
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Raid { pub id:RaidId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub active:bool, pub loot_cursor:u32, pub boss:BossId, pub prepared:Vec<(u16,i32,Permille)> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Duty { BePresent, Give(a2_protocol::Bundle), Upgrade { item:ItemId, plus:u8 }, ReturnItem(ItemId), Pay(u32) }
+pub enum Duty { BePresent, Give(a2_protocol::Bundle),
+    /// Make what the recipe makes, on `item` where it works on one.
+    Make { recipe:RecipeId, item:Option<ItemId> },
+    /// Hand over what was made to order. Once it is made this becomes the handing over of that thing.
+    Deliver,
+    ReturnItem(ItemId), Pay(u32) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum BreakReason { NoShow, GoodsUnavailable, InsufficientCol, LeftEarly }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

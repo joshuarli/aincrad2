@@ -278,7 +278,9 @@ impl World {
         let mut equipment=Vec::new();let mut proficiency=player.build.proficiency.clone();
         if let Some(item)=player.weapon&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);let world_kind=&self.content.items[instance.kind.index()];
-            let quality=if world_kind.attack==0 {1000}else{i32::try_from(mul_div(i64::from(world_kind.attack)+i64::from(world_kind.per_plus)*i64::from(instance.plus),1000,i64::from(world_kind.attack))).expect("quality fits")};
+            // A made weapon enters at its grade: a plain one as its kind is, and each grade above or below that is worth what the pack says.
+            let quality=if world_kind.attack==0 {1000}else{mul_div(i64::from(world_kind.attack)+i64::from(world_kind.per_plus)*i64::from(instance.plus),1000,i64::from(world_kind.attack))};
+            let quality=i32::try_from(mul_div(quality,self.grade_quality(instance.grade),1000)).expect("quality fits");
             equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,world_kind.durability),quality,provenance:item.0+1});
         }
         // The world's combat skill is skill with whatever is in hand, on top of what that kind of weapon has taught by use.
@@ -287,7 +289,7 @@ impl World {
         }
         if let Some(item)=player.armor&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);
-            equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,self.content.items[instance.kind.index()].durability),quality:1000,provenance:item.0+1});
+            equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,self.content.items[instance.kind.index()].durability),quality:i32::try_from(self.grade_quality(instance.grade)).expect("quality fits"),provenance:item.0+1});
         }
         // The briefing: what this person believes about how each kind they are about to meet
         // fights, as sure as they are of it and from wherever they have it.

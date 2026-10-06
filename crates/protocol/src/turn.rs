@@ -33,7 +33,6 @@ contract! {
         Hunt { hours: u8 },
         Explore,
         HangOut { slot: u8 },
-        Upgrade { item: ItemId, plus: u8, commission: Option<CommitmentId> },
         Repair { item: ItemId },
         WriteGuide { facts: Vec<FactRef> },
         CopyGuide { item: ItemId },
@@ -44,17 +43,16 @@ contract! {
         Treat { patient: PlayerId },
         /// Bed rest at an inn: everything rest restores, and wounds mend faster for it.
         RestToHeal { hours: u8 },
-        /// Make and fit a part for someone here who has lost one (`part` as their
-        /// injuries name it). Needs Smithing; the patient pays unless it is the smith.
-        CraftProsthetic { patient: PlayerId, part: u8 },
         /// One choice in a fight that is waiting on this player: `option` indexes the
         /// `options` of the observation's `battle`, and `aim` is one of that option's
         /// `aims`. It is the only action accepted while a fight waits, and is refused
         /// at any other time.
         BattleMove { option: u16, aim: Option<String> },
-        /// Make what a known recipe makes, at a station for it. `item` is the thing
-        /// worked on, where the recipe works on one; `commission` the order it fills.
-        Make { recipe: RecipeId, item: Option<ItemId>, commission: Option<CommitmentId> },
+        /// Make what a recipe makes, at a station for it. `item` is the piece worked on
+        /// when the recipe tempers one; with any other recipe it is a made thing of the
+        /// recipe's own kind, taken apart to learn how it was made. `patient` is who a
+        /// made limb is fitted to, and `commission` the order the work fills.
+        Make { recipe: RecipeId, item: Option<ItemId>, patient: Option<PlayerId>, commission: Option<CommitmentId> },
         /// Fish a water of the place the actor is in.
         Fish { water: WaterId, hours: u8 },
         /// Spend the hours at a pastime.
@@ -179,7 +177,10 @@ contract! {
     #[serde(rename_all = "kebab-case")]
     pub enum Proposal {
         Exchange { give: Bundle, want: Bundle, at: LocationId, window: Window },
-        Commission { item: ItemId, plus: u8, materials: Bundle, payment: Bundle, at: LocationId, window: Window },
+        /// The recipient makes what the recipe makes for the proposer, from the
+        /// `materials` handed over, and is paid when it is delivered. With `item` the
+        /// recipe is worked on that piece of the proposer's, which goes and comes back.
+        Commission { recipe: RecipeId, item: Option<ItemId>, materials: Bundle, payment: Bundle, at: LocationId, window: Window },
         Pay { amount: u32, at: LocationId, window: Window },
         Meet { at: LocationId, window: Window },
         /// Travel together (as a party) to `to` within the window; `payment` on arrival.
@@ -243,7 +244,7 @@ mod tests {
         use a2_base::ids::{DwellingId, PastimeId, RecipeId, WaterId};
         let window = || Window { start: SimTime(60), end: SimTime(120) };
         for (value, action) in [
-            (serde_json::json!({"make":{"recipe":3,"item":null,"commission":7}}), Action::Make { recipe: RecipeId(3), item: None, commission: Some(CommitmentId(7)) }),
+            (serde_json::json!({"make":{"recipe":3,"item":null,"patient":2,"commission":7}}), Action::Make { recipe: RecipeId(3), item: None, patient: Some(PlayerId(2)), commission: Some(CommitmentId(7)) }),
             (serde_json::json!({"fish":{"water":1,"hours":2}}), Action::Fish { water: WaterId(1), hours: 2 }),
             (serde_json::json!({"relax":{"pastime":5,"hours":1}}), Action::Relax { pastime: PastimeId(5), hours: 1 }),
         ] { assert_eq!(serde_json::to_value(&action).unwrap(), value); assert_eq!(serde_json::from_value::<Action>(value).unwrap(), action); }
@@ -271,7 +272,8 @@ mod tests {
         // Every value of the lists the contract names is written as it is authored.
         for &stock in Stock::ALL { assert_eq!(serde_json::to_value(stock).unwrap(), serde_json::json!(stock.name())); }
         for &part in Part::ALL { assert_eq!(serde_json::to_value(part).unwrap(), serde_json::json!(part.name())); }
-        for &weather in a2_base::Weather::ALL { assert_eq!(serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default() }).unwrap(), serde_json::json!({"weather": weather.name(), "waters": [{"water": 2, "stock": 40}], "market": null, "housing": {"beds": [], "dwellings": [], "estate": []}})); }
+        for &weather in a2_base::Weather::ALL { assert_eq!(serde_json::to_value(crate::LocalLife { weather, waters: vec![crate::WaterHere { water: WaterId(2), stock: 40 }], market: None, housing: crate::LocalHousing::default(), stations: Vec::new() }).unwrap(), serde_json::json!({"weather": weather.name(), "waters": [{"water": 2, "stock": 40}], "market": null, "housing": {"beds": [], "dwellings": [], "estate": []}, "stations": []})); }
+        for &station in a2_base::Station::ALL { assert_eq!(serde_json::to_value(crate::StationQuote { station, fee: 10, shift: -1 }).unwrap(), serde_json::json!({"station": station.name(), "fee": 10, "shift": -1})); }
         assert!(serde_json::from_value::<Good>(serde_json::json!({"stock":{"stock":"stone","amount":1}})).is_err());
     }
 

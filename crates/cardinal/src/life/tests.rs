@@ -38,7 +38,7 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None,describe:"A perch.".into()},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into()),describe:"The king.".into()}]);
     assert_eq!(pack.waters,[WaterDef {id:WaterId(0),name:"Test Mere".into(),location:place("West Field"),hidden:true,describe:"A mere.".into(),stock_per_day:160,named_fish:Some(king),catches:vec![
         CatchDef {fish:perch,weight:980,min_proficiency:0,hours:None,weather:None,bait:None},CatchDef {fish:king,weight:20,min_proficiency:800,hours:Some((20,4)),weather:Some(Weather::Fog),bait:Some(grubs)}]}]);
-    assert_eq!(pack.recipes.iter().map(|def|(def.id,def.name.as_str())).collect::<Vec<_>>(),[(RecipeId(0),"test-make-haft"),(RecipeId(1),"test-cook-stew"),(RecipeId(2),"test-brew-ale"),(RecipeId(3),"test-make-rod")]);
+    assert_eq!(pack.recipes.iter().filter(|def|def.name.starts_with("test-")).map(|def|(def.id,def.name.as_str())).collect::<Vec<_>>(),[(RecipeId(0),"test-make-haft"),(RecipeId(1),"test-cook-stew"),(RecipeId(2),"test-brew-ale"),(RecipeId(3),"test-make-rod")]);
     assert_eq!(*recipe("test-make-haft"),RecipeDef {id:RecipeId(0),name:"test-make-haft".into(),craft:skill("carpentry"),station:Station::Bench,tier:ItemRarity::Common,makes:Made::Part(Part::Haft),quantity:2,difficulty:30,minutes:40,
         fuel:vec![(Stock::Wood,4)],parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
     let cooked=recipe("test-cook-stew");
@@ -80,7 +80,7 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     for name in a2_content::runtime::SkillName::ALL {assert!(pack.runtime.skill(*name).is_some(),"{name}");}
     assert_eq!(pack.skills.iter().map(|skill|skill.name.as_str()).collect::<Vec<_>>(),["combat","smithing","searching","tailoring","carpentry","cooking","mixing","fishing"]);
     assert_eq!([pack.materials.len(),pack.keys.len(),pack.ingredients.len(),pack.fish.len(),pack.waters.len(),pack.recipes.len(),pack.dishes.len(),pack.drinks.len(),pack.tools.len(),pack.furnishings.len(),pack.books.len(),
-        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,112,28,19,2,25,16,8,10,2,3,1,5,3,14]);
+        pack.chests.len(),pack.dwellings.len(),pack.vistas.len(),pack.towns.len(),pack.floor_lives.len(),pack.feast_days.len(),pack.errands.len(),pack.pastimes.len()],[10,8,29,16,4,124,28,19,2,25,16,8,10,2,3,1,5,3,14]);
     // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
     let makes=|kind:ItemKind|pack.recipes.iter().filter(|recipe|matches!(recipe.makes,Made::Item(item) if pack.items[item.index()].kind==kind)).count();
     assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink)+makes(ItemKind::Consumable)),(pack.dishes.len(),pack.drinks.len()));
@@ -90,6 +90,12 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
         assert_eq!(counters.len(),2,"{}",town.tavern);
         for house in [town.house_dish,town.house_drink] {assert!(counters.iter().any(|vendor|vendor.name.ends_with("-tavern") && vendor.stock.iter().any(|stock|stock.item==house)),"{}",pack.items[house.index()].name);}
     }
+    // Tempering and the made limbs are recipes of the rules. They are in no book, as the plainest dishes and drinks are not, and so are known to whoever has the craft.
+    assert_eq!(pack.recipes.iter().filter(|recipe|pack.bespoke(recipe)).count(),12);
+    assert!(pack.recipes.iter().filter(|recipe|pack.bespoke(recipe)).all(|recipe|pack.trade_recipe(recipe)));
+    let plainest:Vec<_>=pack.recipes.iter().filter(|recipe|pack.trade_recipe(recipe)&&!pack.bespoke(recipe)).collect();
+    assert!(!plainest.is_empty()&&plainest.iter().all(|recipe|recipe.tier<ItemRarity::Rare&&matches!(recipe.makes,Made::Item(item) if matches!(pack.items[item.index()].kind,ItemKind::Food|ItemKind::Drink))),"only fare is known untaught, and none of it rare");
+    assert_eq!((1..=9).map(|plus|pack.tempering(plus).map(|recipe|recipe.name.as_str())).collect::<Vec<_>>(),["temper-1","temper-2","temper-3","temper-4","temper-5","temper-6","temper-7","temper-8","temper-9"].map(Some));
 }
 
 #[test]
@@ -175,8 +181,8 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         ("floor-life \"1\" {","floor-life \"one\" {","a floor-life is named by its floor's number"),
         ("comfort 1","comfort 300","comfort is outside its valid range"),
         // What a recipe makes, and what a pastime gives.
-        ("makes-part \"haft\" qty=2","makes-part \"haft\" qty=2\n    makes \"Test Bed\" qty=1","exactly one of makes and makes-part"),
-        ("    makes \"Test Rod\" qty=1\n","","exactly one of makes and makes-part"),
+        ("makes-part \"haft\" qty=2","makes-part \"haft\" qty=2\n    makes \"Test Bed\" qty=1","exactly one of makes, makes-part and tempers"),
+        ("    makes \"Test Rod\" qty=1\n","","exactly one of makes, makes-part and tempers"),
         ("also-gives-skill \"fishing\"","also-gives-skill \"fishing\"\n    also-gives-habit \"alcohol\"","also-gives-skill or also-gives-habit, not both"),
         // A declaration that is not of its category's shape, or is made twice.
         ("    worth 2\n","","missing integer worth"),

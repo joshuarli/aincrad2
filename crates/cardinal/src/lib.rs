@@ -107,7 +107,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"upgrade"|"commitment"|"template"|"shelf") && !fighting::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf") && !fighting::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
@@ -326,7 +326,7 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),23);assert_eq!(first.verbs.len(),44);
+        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,100);assert_eq!(first.facts.len(),23);assert_eq!(first.verbs.len(),42);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
@@ -373,7 +373,7 @@ mod tests {
         let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
         let field=pack.locations.iter().find(|location|location.name=="West Field").unwrap().id;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
-        let material=pack.facts.iter().find(|fact|fact.name=="zone-material").unwrap().id;let needed=pack.upgrades[0].needs[0].0;
+        let material=pack.facts.iter().find(|fact|fact.name=="zone-material").unwrap().id;let needed=pack.items.iter().find(|item|item.name=="Boar Hide").unwrap().id;
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:material,a:u32::from(field.0),b:u32::from(needed.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let armor=pack.methods.iter().find(|method|method.name=="buy-armor-for-boss").expect("authored armor preparation is reachable from boss preparation").id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
@@ -777,7 +777,7 @@ mod tests {
         use a2_content::runtime::ScaleName;
         use a2_content::stats::Stat;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(14,30,3));
+        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,30,3));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
         // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.

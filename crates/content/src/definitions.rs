@@ -40,7 +40,7 @@ definition!(#[derive(Default)] TuningDef {
     hunt_fatigue: u16, explore_fatigue: u16, travel_fatigue: u16,
     fatigue_penalty_at: u16,
     rest_fatigue_per_hour: u16, rest_full_hp_minutes: u16, inn_stay_minutes: u16,
-    explore_minutes: u16, upgrade_minutes: u16, repair_minutes: u16,
+    explore_minutes: u16, repair_minutes: u16,
     write_guide_minutes: u16, copy_guide_minutes: u16, max_episode_minutes: u16,
     npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16, prosthetic_fee: u16,
     player_repair_fee: u16, combat_skill_gain: u16, searching_skill_gain: u16,
@@ -102,7 +102,6 @@ definition!(
 definition!(
     /// A kind of weapon the world knows: what an aptitude is for and what a weapon is one of.
     WeaponTypeDef { id:WeaponTypeId, name:String, title:String });
-definition!(UpgradeDef { plus:u16, needs:Vec<(ItemKindId,u16)>, base_success:Permille });
 definition!(VendorStockDef { item:ItemKindId, price:u16 });
 definition!(VendorDef { id:VendorId, name:String, location:LocationId, smith:bool, stock:Vec<VendorStockDef> });
 definition!(QuestFactDef { kind:FactKindId, a:u32, b:u32 });
@@ -258,10 +257,9 @@ impl crate::Content {
 // Every holdable thing here is an ordinary item, and the table for its kind is keyed by
 // that item. Nothing reads these tables but the compiler that fills them.
 
-// A person's holdings and the weather of the day are told to controllers, so these three
-// are defined where the controller contract can name them.
-pub use a2_base::lists::{Lodging, Part, Stock, Weather};
-spelled!(Station { Forge => "forge", Bench => "bench", Loom => "loom", CuringRack => "curing-rack", Kitchen => "kitchen", Campfire => "campfire", Still => "still", Cellar => "cellar" });
+// A person's holdings, the stations of a place and the weather of the day are told to
+// controllers, so these are defined where the controller contract can name them.
+pub use a2_base::lists::{Lodging, Part, Station, Stock, Weather};
 spelled!(FoodGroup { Fish => "fish", RedMeat => "red-meat", Fowl => "fowl", Greens => "greens", Mushroom => "mushroom", Grain => "grain", Dairy => "dairy", Sweet => "sweet", Fruit => "fruit", Spice => "spice", Bait => "bait" });
 impl FoodGroup {
     /// Whether a dish may take its savour from this group: the six that do something to
@@ -300,9 +298,12 @@ pub enum Origin { Drop(MonsterId), Forage(LocationId), Shop(Option<VendorId>), F
 impl Origin {
     pub const fn how(&self)->OriginHow { match self {Origin::Drop(_)=>OriginHow::Drop,Origin::Forage(_)=>OriginHow::Forage,Origin::Shop(_)=>OriginHow::Shop,Origin::Fish(_)=>OriginHow::Fish,Origin::Find(_)=>OriginHow::Find,Origin::BossPart(_)=>OriginHow::BossPart,Origin::Quest(_)=>OriginHow::Quest,Origin::Chest(_)=>OriginHow::Chest} }
 }
-/// What a recipe is for: a thing to hold, or a part another recipe asks for.
+/// What a recipe is for: a thing to hold, a part another recipe asks for, or one more
+/// plus on a weapon that is worked on. Tempering is the one work that can fail:
+/// `success` is its chance before the worker's own hand is counted, and a failure
+/// spends what was put in and leaves the weapon as it was.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Made { Item(ItemKindId), Part(Part) }
+pub enum Made { Item(ItemKindId), Part(Part), Tempering { plus:u8, success:Permille } }
 /// Something a recipe is cooked or mixed from: this thing and no other, or anything of
 /// a food group.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -469,6 +470,35 @@ impl DwellingFeature {
     /// The station a dwelling with this feature gives those who live in it.
     pub const fn station(self)->Option<Station> { match self {DwellingFeature::Kitchen=>Some(Station::Kitchen),DwellingFeature::Cellar=>Some(Station::Cellar),DwellingFeature::Forge=>Some(Station::Forge),DwellingFeature::Bench=>Some(Station::Bench),DwellingFeature::Loom=>Some(Station::Loom),DwellingFeature::Still=>Some(Station::Still),DwellingFeature::CuringRack=>Some(Station::CuringRack),_=>None} }
 }
+spelled!(
+    /// Where a station stands for anyone to use: in every town, in a town that has a
+    /// brewhouse, or wherever there is no town.
+    StationPlace { Town => "town", Brewhouse => "brewhouse", Wild => "wild" }
+);
+definition!(
+    /// A station that is nobody's own. `fee` is what an hour at it costs; a town's
+    /// kitchen has none here because each town says its own.
+    StationRule { station:Station, place:StationPlace, fee:Option<u16> });
+definition!(
+    /// What making asks and gives that no one recipe says.
+    ///
+    /// `grade_step` is the proficiency over a recipe's difficulty that is worth one more
+    /// grade, and `input_bonus` how many grades a made thing may stand above its main
+    /// ingredient. `quality_per_grade` is the permille of fighting quality one grade above
+    /// or below plain is worth. `practice_gain` is what an hour's making teaches.
+    /// A batch that ages gains a grade for each `age_days` it is left once ready, up to
+    /// `age_cap`. Someone `work_out_margin` above a recipe's difficulty may make it
+    /// unknown, taking `work_out_minutes` permille of its time. Taking a made thing apart
+    /// teaches its recipe with a chance of `take_apart_base` permille, more or less by the
+    /// proficiency over the difficulty, never under `take_apart_floor`.
+    /// The system smith works only below `npc_tier`. `maker_discount` is the permille of a
+    /// shop's price a maker asks for their own work, and `stock_pieces` how many made
+    /// things a maker keeps to sell before making no more. `collect_urgency` and
+    /// `cook_urgency` are how much it matters to someone, among the small things of a
+    /// day, to take a ready batch where they stand and to cook when they have nothing cooked.
+    #[derive(Default)] CraftingDef { grade_step:u16, input_bonus:u8, quality_per_grade:u16, practice_gain:u16, age_days:u8, age_cap:u8,
+    work_out_margin:u16, work_out_minutes:u16, take_apart_base:u16, take_apart_floor:u16, npc_tier:Option<ItemRarity>,
+    maker_discount:u16, stock_pieces:u8, collect_urgency:u16, cook_urgency:u16, stations:Vec<StationRule> });
 definition!(#[derive(Default)] RegistryRefs { inputs:Vec<String>, selectors:Vec<String>, conditions:Vec<String>, predicates:Vec<String>, resolvers:Vec<String>, truths:Vec<String> });
 /// Legacy packs retain retired table slots; normal compilation leaves this list empty.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]

@@ -1,0 +1,35 @@
+pack "world"
+
+// A maker's life: what they were first to make, the rare and the best of their work,
+// what they made for someone else, and what they learned the hard way.
+
+template "biography-first-made" {
+    text "Was the first in the world to make {thing}, in {location}."
+}
+template "biography-made-rare" {
+    text "Made {thing} in {location}, {grade} work of a kind no shop sells."
+}
+template "biography-rare-made-for" {
+    text "Had {thing} made by {other}, in {location}."
+}
+template "biography-masterwork" {
+    text "Finished a masterwork in {location}: {thing}."
+}
+template "biography-made-to-order" {
+    text "Made {thing} to {other}'s order, in {location}."
+}
+template "biography-worked-out" {
+    text "Worked out how {thing} is made, with nobody to teach it."
+}
+template "biography-took-apart" {
+    text "Took {thing} apart in {location} and learned how it was made."
+}
+template "biography-batch-opened" {
+    text "Opened a batch laid down days before, in {location}, and found it {grade}."
+}
+template "biography-tempered-for" {
+    text "Brought {other}'s weapon to +{value} at the forge, in {location}."
+}
+template "biography-maker" {
+    text "Worked as a {career} and made {count} things, the best of them {grade}."
+}

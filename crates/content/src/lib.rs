@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 19;
+pub const PACK_FORMAT: u32 = 20;
 
 #[macro_use]
 pub mod stats;
@@ -14,6 +14,7 @@ pub mod fighting;
 mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
 pub mod registry;
+pub mod making;
 pub mod runtime;
 pub mod sheet;
 mod materials;
@@ -47,7 +48,6 @@ pub struct Content {
     pub patterns: Vec<PatternDef>,
     pub bosses: Vec<BossDef>,
     pub items: Vec<ItemKindDef>,
-    pub upgrades: Vec<UpgradeDef>,
     pub vendors: Vec<VendorDef>,
     pub quests: Vec<QuestDef>,
     pub skills: Vec<SkillDef>,
@@ -104,6 +104,7 @@ pub struct Content {
     pub materials_rules: MaterialsDef,
     /// The rules of lodging and of keeping house together.
     pub household: HouseholdDef,
+    pub crafting: CraftingDef,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -154,7 +155,6 @@ impl Content {
             patterns: Vec::new(),
             bosses: Vec::new(),
             items: Vec::new(),
-            upgrades: Vec::new(),
             vendors: Vec::new(),
             quests: Vec::new(),
             skills: Vec::new(),
@@ -205,6 +205,7 @@ impl Content {
             stock_markets: Vec::new(),
             materials_rules: MaterialsDef::default(),
             household: HouseholdDef::default(),
+            crafting: CraftingDef::default(),
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),

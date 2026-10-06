@@ -375,7 +375,7 @@ mod tests {
         for path in ["floors/1/town.kdl", "floors/1/workshop.kdl", "larder/drinks.kdl", "rules/world/pastimes.kdl", "rules/world/scales.kdl", "rules/world/traits.kdl"] { assert!(written.contains(&path), "{path} is written"); }
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
         // The imported conditions and the one written by hand beside them, of being afraid.
-        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (14, 30, 3));
+        assert_eq!((world.scales.len(), world.conditions.len(), world.habits.len()), (16, 30, 3));
         let rungs = |name: &str| world.scales.iter().find(|scale| scale.name == name).unwrap().rungs.iter().map(|rung| rung.at).collect::<Vec<_>>();
         assert_eq!(rungs("stress"), [20, 40, 60, 80, 95]);
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);
@@ -390,7 +390,8 @@ mod tests {
         assert_eq!(world.ingredients.len(), cards(Kind::Ingredient));
         assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
         assert_eq!((world.dishes.len(), world.drinks.len()), (cards(Kind::Dish), cards(Kind::Drink)));
-        assert_eq!(world.recipes.len(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
+        // Tempering and the made limbs are the rules' own recipes and come from no card.
+        assert_eq!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count(), cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink));
         assert_eq!((world.tools.len(), world.furnishings.len()), (cards(Kind::Tool), cards(Kind::Furnishing)));
         assert_eq!((world.books.len(), world.chests.len()), (cards(Kind::Book), cards(Kind::Chest)));
         assert_eq!((world.dwellings.len(), world.vistas.len(), world.towns.len()), (cards(Kind::Dwelling), cards(Kind::Vista), cards(Kind::Town)));

@@ -213,11 +213,12 @@ impl World {
         let orphaned:Vec<ItemKindId>=content.books.iter().filter(|book|book.teaches.iter().any(|recipe|known.binary_search(recipe).is_ok())&&!book.teaches.iter().any(living)).map(|book|book.item).collect();
         for book in orphaned {self.record(ChronicleName::LastReaderDied,vec![dead],location,None,None,i32::from(book.0));}
     }
-    /// The recipes of the pack that nobody living knows.
+    /// The recipes of the pack that nobody living knows. A craft's own trade, which no
+    /// book teaches, is known to whoever has the craft and is never among them.
     pub fn recipes_unknown(&self)->Vec<RecipeId> {
         let mut known=vec![false;self.content.recipes.len()];
         for player in self.players.iter().filter(|player|player.is_alive()) {for recipe in &player.making.recipes {known[recipe.index()]=true;}}
-        known.iter().enumerate().filter(|(_,known)|!**known).map(|(index,_)|RecipeId(u16::try_from(index).expect("recipes fit an id"))).collect()
+        known.iter().enumerate().filter(|(index,known)|!**known&&!self.content.trade_recipe(&self.content.recipes[*index])).map(|(index,_)|RecipeId(u16::try_from(index).expect("recipes fit an id"))).collect()
     }
 }
 

@@ -59,7 +59,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
-        waters, chests, batches, dwellings, weather: _,
+        waters, chests, batches, dwellings, weather: _, first_made,
     } = world;
     bytes(1, size_of::<World>())
         + table(players, player_backing)
@@ -75,10 +75,10 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(commitments, |commitment| proposal_backing(&commitment.proposal)
             + table(&commitment.obligations, |obligation| match &obligation.duty {
                 Duty::Give(bundle) => bundle_backing(bundle),
-                Duty::BePresent | Duty::Upgrade {..} | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
+                Duty::BePresent | Duty::Make {..} | Duty::Deliver | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
             }))
         + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses)
-        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::home::dwellings_backing(dwellings)
+        + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + crate::life::home::dwellings_backing(dwellings)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns)
         + vec_backing(propagation) + table(stories, |story| vec_backing(&story.actors))
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
@@ -264,9 +264,9 @@ fn action_backing(action: &Action) -> u64 {
     match action {
         Action::WriteGuide {facts} => vec_backing(facts),
         Action::Travel {..} | Action::Rest {..} | Action::Hunt {..} | Action::Explore
-        | Action::HangOut {..} | Action::Upgrade {..} | Action::Repair {..}
+        | Action::HangOut {..} | Action::Repair {..}
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
-        | Action::Treat {..} | Action::RestToHeal {..} | Action::CraftProsthetic {..}
+        | Action::Treat {..} | Action::RestToHeal {..}
         | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
@@ -310,7 +310,7 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 fn content_backing(content: &Content) -> u64 {
     let Content {
         retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
-        patterns, bosses, items, upgrades, vendors, quests, skills, facts,
+        patterns, bosses, items, vendors, quests, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
@@ -319,7 +319,7 @@ fn content_backing(content: &Content) -> u64 {
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
-        stock_markets, materials_rules: _, household,
+        stock_markets, materials_rules: _, household, crafting,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -332,7 +332,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(patterns, pattern_def_backing)
         + table(bosses, boss_def_backing)
         + table(items, item_kind_def_backing)
-        + table(upgrades, upgrade_def_backing)
+        + vec_backing(&crafting.stations)
         + table(vendors, vendor_def_backing)
         + table(quests, quest_def_backing)
         + table(skills, skill_def_backing)
@@ -391,7 +391,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         hp_base: _, hp_per_level: _, xp_per_level: _,
         discovery_xp: _, xp_danger, party_xp,
         hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _,
-        rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, upgrade_minutes: _, repair_minutes: _,
+        rest_fatigue_per_hour: _, rest_full_hp_minutes: _, inn_stay_minutes: _, explore_minutes: _, repair_minutes: _,
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
@@ -637,13 +637,6 @@ fn style_def_backing(value: &a2_content::StyleDef) -> u64 {
         a2_content::StyleNeed::Holds {any, level: _} => vec_backing(any),
         a2_content::StyleNeed::Temperament {axis: _, end: _, level: _} | a2_content::StyleNeed::Proficiency(_) => 0,
     })
-}
-
-fn upgrade_def_backing(value: &a2_content::UpgradeDef) -> u64 {
-    let a2_content::UpgradeDef {
-        plus: _, needs, base_success: _,
-    } = value;
-    vec_backing(needs)
 }
 
 fn vendor_stock_def_backing(value: &a2_content::VendorStockDef) -> u64 {
@@ -1155,7 +1148,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2416,64,112,36,0,2,6,4),"a person is 2,416 B, 212 B of it daily life; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>()),(2536,120,112,36,0,2,6,4),"a person is 2,536 B, 268 B of it daily life, 56 B of that the tally of what they have made; 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound");
     }
 
     #[test]

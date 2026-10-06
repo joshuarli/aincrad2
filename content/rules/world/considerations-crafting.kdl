@@ -1,0 +1,216 @@
+pack "world"
+
+// What a maker weighs. Each craft draws a different temperament, as smithing draws the
+// greedy: the steady to the needle, the curious to the bench, the sociable to the pot,
+// and those who miss home to the cask.
+
+consideration "can-slot-tailoring" {
+    input "can-slot"
+    argument "tailoring"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "tailor-interest" {
+    input "trait"
+    argument "loyalty"
+    curve "specialist-interest"
+    weight 0
+}
+
+consideration "tailor-motivation" {
+    input "trait"
+    argument "loyalty"
+    curve "linear"
+    weight 1200
+}
+
+consideration "tailor-experience" {
+    input "proficiency"
+    argument "tailoring"
+    curve "linear"
+    weight 900
+}
+
+consideration "tailor-slot-cost" {
+    input "slot-switch-cost"
+    argument "tailoring"
+    curve "slot-cost"
+    weight 500
+}
+
+consideration "can-slot-carpentry" {
+    input "can-slot"
+    argument "carpentry"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "carpenter-interest" {
+    input "trait"
+    argument "curiosity"
+    curve "specialist-interest"
+    weight 0
+}
+
+consideration "carpenter-motivation" {
+    input "trait"
+    argument "curiosity"
+    curve "linear"
+    weight 1200
+}
+
+consideration "carpenter-experience" {
+    input "proficiency"
+    argument "carpentry"
+    curve "linear"
+    weight 900
+}
+
+consideration "carpenter-slot-cost" {
+    input "slot-switch-cost"
+    argument "carpentry"
+    curve "slot-cost"
+    weight 500
+}
+
+consideration "can-slot-cooking" {
+    input "can-slot"
+    argument "cooking"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "cook-interest" {
+    input "trait"
+    argument "sociability"
+    curve "specialist-interest"
+    weight 0
+}
+
+consideration "cook-motivation" {
+    input "trait"
+    argument "sociability"
+    curve "linear"
+    weight 1200
+}
+
+consideration "cook-experience" {
+    input "proficiency"
+    argument "cooking"
+    curve "linear"
+    weight 900
+}
+
+consideration "cook-slot-cost" {
+    input "slot-switch-cost"
+    argument "cooking"
+    curve "slot-cost"
+    weight 500
+}
+
+consideration "can-slot-mixing" {
+    input "can-slot"
+    argument "mixing"
+    curve "boolean-gate"
+    weight 0
+}
+
+consideration "brewer-interest" {
+    input "trait"
+    argument "longing"
+    curve "specialist-interest"
+    weight 0
+}
+
+consideration "brewer-motivation" {
+    input "trait"
+    argument "longing"
+    curve "linear"
+    weight 1200
+}
+
+consideration "brewer-experience" {
+    input "proficiency"
+    argument "mixing"
+    curve "linear"
+    weight 900
+}
+
+consideration "brewer-slot-cost" {
+    input "slot-switch-cost"
+    argument "mixing"
+    curve "slot-cost"
+    weight 500
+}
+
+// The second leaning of each craft: the tailor is in no hurry to be anywhere dangerous,
+// the carpenter wants no more than the bench, the cook looks after their own, and the
+// brewer likes a full room.
+consideration "tailor-patience" {
+    input "trait"
+    argument "boldness"
+    curve "inverse"
+    weight 600
+}
+
+consideration "carpenter-contentment" {
+    input "trait"
+    argument "ambition"
+    curve "inverse"
+    weight 600
+}
+
+consideration "cook-care" {
+    input "trait"
+    argument "loyalty"
+    curve "linear"
+    weight 600
+}
+
+consideration "brewer-company" {
+    input "trait"
+    argument "sociability"
+    curve "linear"
+    weight 600
+}
+
+// A maker goes to a station only with something to make there in hand.
+consideration "can-make" {
+    input "can-make"
+    curve "boolean-gate"
+    weight 800
+}
+
+// A maker short of fuel for the next thing worth making goes for it where it is found.
+consideration "craft-material-needed" {
+    input "craft-material-needed"
+    curve "boolean-gate"
+    weight 600
+}
+
+consideration "has-wares" {
+    input "has-wares"
+    curve "boolean-gate"
+    weight 700
+}
+
+consideration "weapon-available" {
+    input "weapon-supply-available"
+    curve "boolean-gate"
+    weight 0
+}
+
+// A stronger weapon is worth the journey by how much stronger it is, as armor is.
+consideration "weapon-benefit" {
+    input "weapon-attack-gain"
+    curve "armor-preparation-value"
+    weight 2000
+}
+
+// A maker short of something a shop sells for the next thing worth making goes and buys it.
+consideration "craft-supplies-known" {
+    input "craft-supplies-known"
+    curve "boolean-gate"
+    weight 700
+}

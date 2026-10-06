@@ -332,7 +332,7 @@ mod tests {
         }
         // Bait carried loose is bait.
         actor.me.larder.pantry.clear();
-        actor.me.inventory.push(InventoryEntry { item: None, kind: WORM, qty: 1, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: WORM, qty: 1, plus: 0, durability: 0, grade: 0 });
         assert_eq!(reach(&actor), Some(BANK));
     }
 
@@ -428,7 +428,7 @@ mod tests {
         assert_eq!(bought(&actor), [Act::Buy { vendor: VendorId(0), item: WORM, qty: 6 }]);
         actor.me.larder.pantry.push(fish(WORM, 1, 4));
         assert_eq!(bought(&actor), [Act::Buy { vendor: VendorId(0), item: WORM, qty: 2 }]);
-        actor.me.inventory.push(InventoryEntry { item: None, kind: WORM, qty: 2, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: WORM, qty: 2, plus: 0, durability: 0, grade: 0 });
         assert_eq!(bought(&actor), [], "what is carried loose is counted too");
         actor.me.inventory.clear(); actor.me.col = 3;
         assert_eq!(bought(&actor), [], "and none is bought that cannot be paid for");
@@ -443,7 +443,7 @@ mod tests {
         actor.me.stress = 40;
         let offered = |actor: &Observation| asked(actor, &content, candidates);
         assert_eq!(offered(&actor), [], "with neither a rod nor the skill");
-        actor.me.inventory.push(InventoryEntry { item: None, kind: ROD, qty: 1, plus: 0, durability: 0 });
+        actor.me.inventory.push(InventoryEntry { item: None, kind: ROD, qty: 1, plus: 0, durability: 0, grade: 0 });
         assert_eq!(offered(&actor), [Candidate { score: 40, acts: Vec::new(), action: Some(Action::Fish { water: BANK, hours: 1 }) }]);
         assert_eq!(decide(&actor, &content).action, Action::Fish { water: BANK, hours: 1 });
         for spoil in [|actor: &mut Observation| actor.me.stress = 29, |actor: &mut Observation| actor.here.life.waters.clear(), |actor: &mut Observation| actor.here.life.waters[0].stock = 0, |actor: &mut Observation| actor.me.fatigue = 700] {

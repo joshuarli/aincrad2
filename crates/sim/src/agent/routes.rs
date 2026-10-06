@@ -263,15 +263,13 @@ pub(super) fn material_price(view: &AgentView<'_>, content: &Content, kind: Item
         .unwrap_or(u32::from(content.items[kind.index()].buy_price))
 }
 
+/// How far the person is from holding what tempering their weapon once more asks for.
 pub(super) fn upgrade_deficit(view: &AgentView<'_>, content: &Content) -> u32 {
-    let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-    content.upgrades.iter().find(|recipe| recipe.plus == plus).map_or(0, |recipe| bill_short(view, content, &recipe.needs).iter().map(|(_, missing)| u32::from(*missing)).sum())
+    next_tempering(view, content).map_or(0, |recipe| shortfall(view, content, recipe).total())
 }
 
 pub(super) fn missing_upgrade_material(view: &AgentView<'_>, content: &Content) -> Option<ItemKindId> {
-    let plus = view.me.weapon.as_ref().map_or(1, |weapon| u16::from(weapon.plus) + 1);
-    let recipe = content.upgrades.iter().find(|recipe| recipe.plus == plus)?;
-    bill_short(view, content, &recipe.needs).first().map(|(kind, _)| *kind)
+    missing_material(view, content, next_tempering(view, content)?)
 }
 
 // A familiar hunting zone does not establish a source for a different material.
@@ -332,6 +330,35 @@ pub(super) fn armor_supply(view: &Deliberation, content: &Content) -> Option<(Lo
         let item = content.items.get(kind.index())?;
         if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Armor || item.defense <= owned || price > affordable { return None; }
         route(view, content, location).map(|(_, minutes)| (location, kind, item.defense - owned, price, minutes))
+    };
+    let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
+        .filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price)).collect();
+    if let Some(prices) = fact_kind(content, FactName::VendorPrice) {
+        supplies.extend(view.beliefs.iter().filter(|belief| belief.fact.kind == prices && belief.confidence.get() >= content.tuning.assumption_confidence)
+            .filter_map(|belief| {
+                let location = LocationId(u16::try_from(belief.fact.a).ok()?);
+                if location == view.me.location { return None; }
+                candidate(location, ItemKindId(u16::try_from(belief.fact.b).ok()?), u32::try_from(belief.value).ok()?)
+            }));
+    }
+    supplies.into_iter().min_by_key(|(location, kind, gain, price, minutes)| (std::cmp::Reverse(*gain), *minutes, *price, *location, *kind))
+        .map(|(location, kind, gain, _, _)| (location, kind, gain))
+}
+
+/// Where a weapon of the person's own type that is stronger than the one in their hand
+/// is sold for what they can pay, which it is, and how much stronger. Known prices and
+/// routes identify a supplier, as they do for armor.
+pub(super) fn weapon_supply(view: &Deliberation, content: &Content) -> Option<(LocationId, ItemKindId, u16)> {
+    let own = own_weapon_type(view, content);
+    let held = view.me.weapon.as_ref().map_or(0, |weapon| weapon_attack(content, weapon.kind, weapon.plus, weapon.durability));
+    // A piece already owned that is as good is taken up before another is bought.
+    let held = view.me.inventory.iter().filter(|entry| entry.item.is_some() && content.items[entry.kind.index()].kind == ItemKind::Weapon && content.items[entry.kind.index()].weapon_type == own)
+        .map(|entry| weapon_attack(content, entry.kind, entry.plus, entry.durability)).max().unwrap_or(0).max(held);
+    let affordable = uncommitted_col(view);
+    let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
+        let item = content.items.get(kind.index())?;
+        if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Weapon || item.weapon_type != own || u32::from(item.attack) <= held || price > affordable { return None; }
+        route(view, content, location).map(|(_, minutes)| (location, kind, u16::try_from(u32::from(item.attack) - held).expect("an attack fits"), price, minutes))
     };
     let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
         .filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price)).collect();
@@ -413,6 +440,11 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::NamedFishWater => life::water::fishing_water(view, content, true).map(|water| water.location),
         Selector::UnsearchedPlace => life::water::unsearched_place(view, content),
         Selector::CatchBuyerLocation => life::water::catch_buyer_location(view, content),
+        Selector::KnownWeaponVendorLocation => weapon_supply(view, content).map(|(location, _, _)| location),
+        Selector::WorkStation => station_town(view, content, choose_recipe(view, content, false)?.station),
+        Selector::CraftMaterialZone => material_zone(view, content, wanted_material(view, content)?),
+        Selector::CraftSupplyLocation => supply_run(view, content).map(|(location, _, _)| location),
+        Selector::TemperingStation => station_town(view, content, next_tempering(view, content)?.station),
         Selector::BestHuntingZone => hunting_zone(view, content, false),
         Selector::BestTrainingZone => training_zone(view, content),
         Selector::SafestHuntingZone => hunting_zone(view, content, true),

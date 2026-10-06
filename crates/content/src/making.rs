@@ -1,0 +1,130 @@
+//! What the tables say about making that a resolver and a decision both ask: which
+//! recipe tempers a weapon, where a station stands for anyone, what an item feeds or is
+//! a food of, and how good a thing a given hand can make.
+
+use a2_base::fixed::mul_div;
+use a2_base::ids::{ItemKindId, LocationId};
+use crate::{Content, DrinkKind, FoodGroup, ItemKind, ItemRarity, Made, RecipeDef, Station, StationPlace, TownDef};
+
+/// Where what a recipe makes is kept once it is made.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Output {
+    /// One thing with a grade and a maker: gear, a tool, a furnishing, a made limb.
+    Unique(ItemKindId),
+    /// Counted at a grade in the pantry: a dish, a drink, an ingredient.
+    Graded(ItemKindId),
+    /// Counted with what is carried, and no grade kept: a healing draught, which is
+    /// drunk wherever a bought one is.
+    Stack(ItemKindId),
+    Part(a2_base::Part),
+    Tempering { plus: u8 },
+}
+
+impl Content {
+    /// The recipe that tempers a weapon to `plus`.
+    pub fn tempering(&self, plus: u8) -> Option<&RecipeDef> { self.recipes.iter().find(|recipe| matches!(recipe.makes, Made::Tempering { plus: to, .. } if to == plus)) }
+    pub fn town(&self, location: LocationId) -> Option<&TownDef> { self.towns.iter().find(|town| town.location == location) }
+    /// The food group a thing counts as when a recipe asks for any of one: an
+    /// ingredient's own, and fish for whatever comes out of a water.
+    pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
+        self.ingredients.iter().find(|def| def.item == item).map(|def| def.group).or_else(|| self.fish.iter().any(|def| def.item == item).then_some(FoodGroup::Fish))
+    }
+    /// Whether an item is a draught: the drink that heals.
+    pub fn is_draught(&self, item: ItemKindId) -> bool { self.drinks.iter().any(|drink| drink.item == item && drink.kind == DrinkKind::Draught) }
+    /// What an hour at a station nobody owns costs at a place, if the place has one.
+    /// A kitchen serves for a campfire wherever there is a kitchen.
+    pub fn public_station(&self, location: LocationId, station: Station) -> Option<u32> {
+        let town = self.town(location);
+        let offered = |wanted: Station| self.crafting.stations.iter().find(|rule| rule.station == wanted && match rule.place {
+            StationPlace::Town => town.is_some(),
+            StationPlace::Brewhouse => town.is_some_and(|town| town.brewhouse),
+            StationPlace::Wild => town.is_none(),
+        }).map(|rule| rule.fee.map_or_else(|| town.map_or(0, |town| u32::from(town.kitchen_fee)), u32::from));
+        offered(station).or_else(|| if station == Station::Campfire { offered(Station::Kitchen) } else { None })
+    }
+    /// Where what a recipe makes is kept, or nothing for a thing that is never made.
+    pub fn output(&self, recipe: &RecipeDef) -> Option<Output> {
+        Some(match recipe.makes {
+            Made::Part(part) => Output::Part(part),
+            Made::Tempering { plus, .. } => Output::Tempering { plus },
+            Made::Item(kind) => match self.items[kind.index()].kind {
+                ItemKind::Weapon | ItemKind::Armor | ItemKind::Tool | ItemKind::Furnishing | ItemKind::Prosthetic => Output::Unique(kind),
+                ItemKind::Food | ItemKind::Drink | ItemKind::Ingredient => Output::Graded(kind),
+                ItemKind::Consumable => Output::Stack(kind),
+                ItemKind::Material | ItemKind::Key | ItemKind::Page | ItemKind::Guide | ItemKind::Book => return None,
+            },
+        })
+    }
+    /// Whether a recipe is the craft's own trade, known to whoever has the craft slotted:
+    /// one that no book teaches. Tempering, a made limb and the plainest things of each
+    /// craft are.
+    pub fn trade_recipe(&self, recipe: &RecipeDef) -> bool { !self.books.iter().any(|book| book.teaches.contains(&recipe.id)) }
+    /// Whether a recipe is work on a piece or for a person, which nobody does for stock:
+    /// tempering a weapon, and making a limb for whoever is to wear it.
+    pub fn bespoke(&self, recipe: &RecipeDef) -> bool {
+        match recipe.makes { Made::Tempering { .. } => true, Made::Item(kind) => self.items[kind.index()].kind == ItemKind::Prosthetic, Made::Part(_) => false }
+    }
+    /// Whether a recipe asks, besides what it lists, for one of the keys tempering may
+    /// ask for: every tempering that is rare work or better does.
+    pub fn asks_tempering_key(&self, recipe: &RecipeDef) -> bool { matches!(recipe.makes, Made::Tempering { .. }) && recipe.tier >= ItemRarity::Rare }
+    /// The keys tempering may ask for, ascending, each once.
+    pub fn tempering_keys(&self) -> Vec<ItemKindId> {
+        let mut keys: Vec<_> = self.floor_lives.iter().flat_map(|life| life.tempering_keys.iter().copied()).collect();
+        keys.sort(); keys.dedup(); keys
+    }
+    /// How good a thing a hand of `proficiency` makes by a recipe of `difficulty`, before
+    /// its inputs are counted: one grade, and one more for each step over the difficulty,
+    /// shifted by where it is made and held to 1..=5.
+    pub fn reach_grade(&self, proficiency: u16, difficulty: u16, shift: i8) -> u8 {
+        let step = i64::from(self.crafting.grade_step);
+        assert!(step > 0, "a pack that makes things says what a grade is worth");
+        let reach = (1 + mul_div(i64::from(proficiency) - i64::from(difficulty), 1, step)).clamp(1, 5) + i64::from(shift);
+        u8::try_from(reach.clamp(1, 5)).expect("a grade fits")
+    }
+    /// How far a piece may be tempered: what its kind allows, and one more for each
+    /// grade it was made above plain.
+    pub fn max_plus(&self, kind: ItemKindId, grade: u8) -> u16 { self.items[kind.index()].max_plus + u16::from(grade.saturating_sub(PLAIN)) }
+    /// What a recipe makes, as a sentence names it: the thing, the part, or the plus a tempering gives.
+    pub fn made_name(&self, recipe: &RecipeDef) -> String {
+        match recipe.makes { Made::Item(kind) => self.items[kind.index()].name.clone(), Made::Part(part) => part.name().to_owned(), Made::Tempering { plus, .. } => format!("a +{plus} tempering") }
+    }
+    /// What a chronicle line says for `{recipe}` when the event's value names one.
+    pub fn recipe_word(&self, value: i32) -> String {
+        usize::try_from(value).ok().and_then(|id| self.recipes.get(id)).map_or_else(|| "something".to_owned(), |recipe| self.made_name(recipe))
+    }
+    /// The word a scale of grades has for one grade.
+    pub fn grade_word(&self, scale: crate::runtime::ScaleName, grade: i32) -> &str { self.runtime.scale(scale).map_or("", |id| self.scales[id.index()].read(grade).1) }
+}
+
+/// The grade of an ordinary thing: what a shop sells and what quality is measured from.
+pub const PLAIN: u8 = 2;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{CraftingDef, StationRule};
+
+    #[test]
+    fn a_grade_is_one_and_one_more_for_each_step_over_the_difficulty_held_to_five() {
+        let mut content = Content::empty("grades");
+        content.crafting = CraftingDef { grade_step: 150, ..CraftingDef::default() };
+        for (proficiency, difficulty, shift, grade) in [(0, 0, 0, 1), (149, 0, 0, 1), (150, 0, 0, 2), (300, 0, 0, 3), (600, 0, 0, 5), (1000, 0, 0, 5), (0, 520, 0, 1), (520, 520, 0, 1), (670, 520, 0, 2), (300, 0, 1, 4), (1000, 0, 1, 5), (0, 0, -1, 1), (450, 0, -2, 2)] {
+            assert_eq!(content.reach_grade(proficiency, difficulty, shift), grade, "{proficiency} against {difficulty} shifted {shift}");
+        }
+    }
+
+    #[test]
+    fn a_station_nobody_owns_stands_where_its_rule_says() {
+        let mut content = Content::empty("stations");
+        let town = |location: u16, brewhouse| TownDef { location: LocationId(location), tavern: String::new(), describe: String::new(), house_dish: ItemKindId(0), house_drink: ItemKindId(0), bathhouse_fee: None, brewhouse, kitchen_fee: 6 + location, market_day: None, grocer_lacks: Vec::new() };
+        content.towns = vec![town(0, false), town(1, true)];
+        content.crafting.stations = vec![StationRule { station: Station::Forge, place: StationPlace::Town, fee: Some(10) }, StationRule { station: Station::Kitchen, place: StationPlace::Town, fee: None },
+            StationRule { station: Station::Still, place: StationPlace::Brewhouse, fee: Some(12) }, StationRule { station: Station::Campfire, place: StationPlace::Wild, fee: None }];
+        let at = |location: u16, station| content.public_station(LocationId(location), station);
+        assert_eq!((at(0, Station::Forge), at(1, Station::Forge), at(2, Station::Forge)), (Some(10), Some(10), None));
+        assert_eq!((at(0, Station::Kitchen), at(1, Station::Kitchen), at(2, Station::Kitchen)), (Some(6), Some(7), None), "a town says what its own kitchen costs");
+        assert_eq!((at(0, Station::Still), at(1, Station::Still)), (None, Some(12)));
+        assert_eq!((at(2, Station::Campfire), at(0, Station::Campfire)), (Some(0), Some(6)), "a fire is free outside a town, and in one a kitchen does its work");
+        assert_eq!(at(0, Station::Loom), None);
+    }
+}

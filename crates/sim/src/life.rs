@@ -9,6 +9,7 @@ use crate::state::{calendar_week, Player};
 use crate::World;
 
 pub mod making;
+pub mod crafting;
 pub mod larder;
 pub mod water;
 pub mod home;
@@ -53,9 +54,10 @@ impl World {
     /// Whether today is the first day of a calendar week.
     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
     /// What daily life shows of a place to someone standing in it.
-    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player)}}
+    pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player)}}
     pub(crate) fn validate_life(&self)->Result<(),String> {
         self.validate_making()?;
+        self.validate_crafting()?;
         self.validate_larder()?;
         self.validate_water()?;
         self.validate_home()?;
@@ -114,12 +116,12 @@ mod tests {
         let mut world=world();let me=PlayerId(0);
         world.queue.clear();
         let window=Window {start:SimTime(world.time.0+60),end:SimTime(world.time.0+120)};
-        for action in [Action::Make {recipe:RecipeId(0),item:None,commission:None},Action::Relax {pastime:PastimeId(0),hours:1}] {
+        for action in [Action::Relax {pastime:PastimeId(0),hours:1}] {
             let report=world.apply(me,Turn {acts:Vec::new(),action:action.clone()});
             assert_eq!(report.action_failure,Some(Failure::NotAllowedHere),"{action:?}");
             assert!(world.players[me.index()].activity.is_none());
         }
-        let acts=vec![Act::Consume {kind:ItemKindId(1),grade:2},Act::Collect {batch:0},
+        let acts=vec![Act::Consume {kind:ItemKindId(1),grade:2},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Outing {pastime:PastimeId(0),at:LocationId(0),window:window.clone()},via:None},
             Act::Propose {to:PlayerId(1),proposal:Proposal::Spar {at:LocationId(0),window},via:None}];
         let count=acts.len();

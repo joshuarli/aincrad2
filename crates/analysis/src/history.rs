@@ -51,6 +51,11 @@ pub fn sentence(world: &World, content: &Content, event: &ChronicleEvent, reason
     if text.contains("{water}") { text = text.replace("{water}", &usize::try_from(event.value).ok().and_then(|water| content.waters.get(water)).expect("a found water is one of the pack").name); }
     if text.contains("{dwelling}") { text = text.replace("{dwelling}", &content.dwellings[usize::try_from(event.value).expect("a home's chronicle value is its dwelling")].name); }
     text = text.replace("{value}", &event.value.to_string());
+    if let Some(item) = event.item { text = text.replace("{item}", &content.items[world.items[item.index()].kind.index()].name); }
+    if text.contains("{recipe}") { text = text.replace("{recipe}", &content.recipe_word(event.value)); }
+    for (token, scale) in [("{gear-grade}", a2_content::runtime::ScaleName::GearGrade), ("{fare-grade}", a2_content::runtime::ScaleName::FareGrade)] {
+        if text.contains(token) { text = text.replace(token, content.grade_word(scale, event.value)); }
+    }
     if text.contains("{goal}") {
         let goal=content.goals.get(usize::try_from(event.value).expect("goal chronicle value is nonnegative")).expect("goal chronicle references an authored goal");
         text=text.replace("{goal}",&goal.name);

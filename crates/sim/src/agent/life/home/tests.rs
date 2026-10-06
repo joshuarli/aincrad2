@@ -58,7 +58,7 @@ fn offered(actor:&Observation,content:&Content)->Vec<Candidate> {
 }
 fn acts(actor:&Observation,content:&Content)->Vec<Vec<Act>> {offered(actor,content).into_iter().map(|candidate|candidate.acts).collect()}
 fn befriend(actor:&mut Observation,player:PlayerId,affinity:i16) {actor.relationships.push(RelationshipStatus {player,affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new()});}
-fn unique(item:u32,kind:ItemKindId)->InventoryEntry {InventoryEntry {item:Some(ItemId(item)),kind,qty:1,plus:0,durability:100}}
+fn unique(item:u32,kind:ItemKindId)->InventoryEntry {InventoryEntry {item:Some(ItemId(item)),kind,qty:1,plus:0,durability:100,grade:0}}
 fn set_trait(actor:&mut Observation,kind:u16,value:i32) {
     actor.mind.traits.retain(|held|held.kind!=TraitId(kind));actor.mind.traits.push(TraitStatus {kind:TraitId(kind),value:Permille::new(value)});actor.mind.traits.sort_by_key(|held|held.kind);
 }
@@ -225,7 +225,7 @@ fn an_invitation_is_worth_company_to_someone_who_could_keep_up_their_share() {
 fn spare_gear_is_kept_at_home_as_far_as_the_store_has_places_and_a_chest_is_wanted_when_it_has_none() {
     let content=content();
     let mut actor=at_home(&content,LOFT,2_000);
-    actor.me.weapon=Some(a2_protocol::EquipmentStatus {item:ItemId(1),kind:SWORD,plus:0,durability:100});
+    actor.me.weapon=Some(a2_protocol::EquipmentStatus {item:ItemId(1),kind:SWORD,plus:0,durability:100,grade:0});
     actor.me.inventory=vec![unique(1,SWORD),unique(2,SWORD),unique(3,SWORD),unique(4,SWORD),unique(5,SWORD)];
     // One weapon to fall back on stays with them; the rest go into the store, as many as it has places for.
     assert_eq!(acts(&actor,&content),[vec![Act::Stow {goods:Bundle {goods:vec![Good::Item {item:ItemId(3)},Good::Item {item:ItemId(4)}]}}]]);
@@ -260,7 +260,7 @@ fn a_weapon_kept_at_home_is_fetched_when_the_one_carried_is_gone() {
     let mut actor=at_home(&content,LOFT,2_000);
     actor.me.home.as_mut().unwrap().store=vec![Lot {by:PlayerId(4),good:Good::Item {item:ItemId(3)}},Lot {by:actor.me.id,good:Good::Item {item:ItemId(4)}}];
     assert_eq!(acts(&actor,&content),[vec![Act::Take {goods:Bundle {goods:vec![Good::Item {item:ItemId(4)}]}}]],"their own, not a housemate's");
-    actor.me.weapon=Some(a2_protocol::EquipmentStatus {item:ItemId(1),kind:SWORD,plus:0,durability:100});
+    actor.me.weapon=Some(a2_protocol::EquipmentStatus {item:ItemId(1),kind:SWORD,plus:0,durability:100,grade:0});
     actor.me.inventory=vec![unique(1,SWORD)];
     assert!(acts(&actor,&content).is_empty());
     // What a dead friend left in a place they do not live in is fetched when they stand in its town.
