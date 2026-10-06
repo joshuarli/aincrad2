@@ -50,7 +50,7 @@ content/
       boss.kdl             the floor's boss: world, fight, bridge entry and telling
       bestiary/
         wolves.kdl ...     one file per creature family
-    2/ ... 10/             in the tree, not built (pack.kdl lists the built floors)
+    4/ ... 10/             in the tree, not built (pack.kdl lists the built floors)
   cards/
     pack-01/ pack-02/      content-card packs as received (JSON); not compiled
 experiments/
@@ -102,7 +102,7 @@ floor 10. `pack.kdl` names the packs and lists the floors that are built:
 
 ```kdl
 name "aincrad"
-floors 1
+floors 1 2 3
 ```
 
 Floors not listed may sit in the tree: nothing under `floors/<n>/` is read unless

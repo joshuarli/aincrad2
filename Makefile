@@ -73,7 +73,7 @@ determinism: ## Determinism seeds and battle scenarios: two separate runs must p
 run: ## worldlab run (SEED=n)
 	cargo run --quiet --release -p a2-worldlab -- run --seed $(SEED) --content content
 
-mvp: ## Simulate one world and write its offline HTML history (SEED=n)
+mvp: ## Simulate the built floors and write their offline HTML history (SEED=n)
 	cargo build --profile iteration -p a2-worldlab
 	@mkdir -p runs
 	@set -eu; mvp_dir=$$(mktemp -d runs/mvp.XXXXXX); \
