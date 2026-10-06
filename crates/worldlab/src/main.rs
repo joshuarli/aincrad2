@@ -3,6 +3,7 @@
 
 mod client;
 mod reader;
+mod stuck;
 
 #[cfg(feature="allocation-audit")]
 #[global_allocator]
@@ -45,6 +46,7 @@ Commands:
   history <RUN> [-o, --output <OUTPUT>]
   verify <RUN>
   summary <RUN>
+  stuck <RUN> [--at <DAY>]
   bio <RUN> <PLAYER> [--why]
   sample <RUN> [--alive <N>] [--dead <N>] [--why]
   player <RUN> <PLAYER> [--at <TIME>]
@@ -86,7 +88,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","stuck","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -115,6 +117,7 @@ enum Cmd {
     AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
     Summary { run:PathBuf },
+    Stuck { run:PathBuf, at:Option<u32> },
     Bio { run:PathBuf, player:String, why:bool },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool },
     Player { run:PathBuf, player:String, at:Option<String> },
@@ -194,7 +197,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("why") if matches!(name.as_str(),"bio"|"sample")=>why=true,
             Long("alive") if name=="sample"=>alive=Some(numeric(&mut parser,"--alive")?),
             Long("dead") if name=="sample"=>dead=Some(numeric(&mut parser,"--dead")?),
-            Long("at") if name=="player"=>at=Some(text(&mut parser)?),
+            Long("at") if matches!(name.as_str(),"player"|"stuck")=>at=Some(text(&mut parser)?),
             Long("kind") if name=="chronicle"=>kind=Some(text(&mut parser)?),
             Long("actor") if matches!(name.as_str(),"chronicle"|"stories")=>actor=Some(text(&mut parser)?),
             Long("from") if matches!(name.as_str(),"chronicle"|"trace")=>from=Some(text(&mut parser)?),
@@ -216,6 +219,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
         "verify"=>{let [run]=positionals(values,["RUN"])?;Cmd::Verify {run:run.into()}}
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
+        "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why}}
         "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
@@ -270,6 +274,7 @@ fn execute(cmd:Cmd)->Result<()> {
             if replayed.hash()!=saved.world.hash() { return Err(format!("replay final hash differs: {} != {}",a2_sim::world::hex(&replayed.hash()),saved.meta.final_hash).into()); }
             println!("verified {}",saved.meta.final_hash); }
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
+        Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let biographies=BiographyIndex::new(&saved.world,&saved.content,&history::significance_scores(&saved.world,&saved.content)); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
         Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=BiographyIndex::new(&saved.world,&saved.content,&scores);
             for (living,count) in [(true,alive),(false,dead)] { let mut players:Vec<PlayerId>=saved.world.players.iter().filter(|p|p.is_alive()==living).map(|p|p.id).collect();
@@ -1247,6 +1252,16 @@ mod tests {
         assert_eq!((batch,json),(PathBuf::from("batches/a"),true));
         assert!(matches!(command(&["trait-value","batches/a"]),Cmd::TraitValue {json:false,..}));
         assert_eq!(error(&["trait-value"]),"missing argument <BATCH>");
+    }
+    #[test]
+    fn stuck_takes_a_run_and_an_exact_saved_day() {
+        let Cmd::Stuck {run,at}=command(&["stuck","--at","7","runs/s1"]) else {panic!("not stuck")};
+        assert_eq!((run,at),(PathBuf::from("runs/s1"),Some(7)));
+        assert!(matches!(command(&["stuck","r"]),Cmd::Stuck {at:None,..}));
+        assert_eq!(error(&["stuck"]),"missing argument <RUN>");
+        assert!(error(&["stuck","r","--at","d7"]).contains("'d7' for --at"));
+        assert!(error(&["stuck","r","--at","-1"]).contains("--at"));
+        assert!(error(&["stuck","r","--from","7"]).contains("--from"));
     }
     #[test]
     fn help_is_accepted_at_the_top_and_after_a_command() {

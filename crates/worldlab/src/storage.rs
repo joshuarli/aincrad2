@@ -241,6 +241,20 @@ pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
     nearest.ok_or_else(|| format!("no snapshot precedes minute {}", time.0).into())
 }
 
+/// The exact day boundary a run stored, without advancing or replaying it. Day numbers
+/// are snapshot suffixes: the initial state is 0, and day 1 is minute 1440.
+pub fn saved_day(run:&SavedRun,day:u32)->Result<World> {
+    let minute=day.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("saved day exceeds simulation time range")?;
+    if minute>run.world.time.0 {return Err(format!("requested saved day {day} follows the end of the recorded run at minute {}",run.world.time.0).into());}
+    let path=run.root.join(format!("snapshots/d{day:03}.bin"));
+    let bytes=fs::read(&path).map_err(|error|if error.kind()==std::io::ErrorKind::NotFound {format!("saved snapshot for day {day} is missing: {}",path.display())} else {format!("cannot read saved snapshot for day {day}: {error}")})?;
+    let world=World::restore(&run.content,&run.battle,&bytes).map_err(|error|format!("saved snapshot for day {day}: {error}"))?;
+    if world.time.0!=minute {return Err(format!("saved snapshot for day {day} is at minute {}, expected {minute}",world.time.0).into());}
+    if world.seed!=run.meta.seed||world.players.len()!=usize::try_from(run.meta.players)?||!run.inputs.starts_with(&world.input_log)||world.input_log.last().is_some_and(|input|input.time>world.time) {return Err(format!("saved snapshot for day {day} belongs to another run").into());}
+    world.validate_invariants().map_err(|error|format!("saved snapshot for day {day} violates an invariant: {error}"))?;
+    Ok(world)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -293,6 +307,40 @@ pub fn code_identity() -> Result<String> {
 #[cfg(test)]
 mod snapshot_tests {
     use super::*;
+
+    fn day_fixture(name:&str)->SavedRun {
+        let root=std::env::temp_dir().join(format!("a2-saved-day-{name}-{}",std::process::id()));
+        let content=Content::empty("saved day test");let mut world=World::new(&content,&a2_battle::BattlePack::default(),19);
+        let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
+        create(&root,&content,&world.battle,&text,&world).unwrap();
+        world.run_until(SimTime(1440));world.next_episode=7;
+        write_snapshot(&root.join("snapshots/d001.bin"),&world).unwrap();
+        world.run_until(SimTime(4320));
+        let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"another executable".into(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        finish(&root,&meta,&world,&[]).unwrap();load(&root).unwrap()
+    }
+    #[test]
+    fn saved_day_reads_the_exact_stored_state_without_replay_or_other_snapshots() {
+        let saved=day_fixture("exact");
+        fs::write(saved.root.join("snapshots/unrelated.bin"),b"not a snapshot").unwrap();
+        let at=saved_day(&saved,1).unwrap();
+        assert_eq!((at.time,at.next_episode),(SimTime(1440),7),"the stored state is returned, even when a fresh simulation would differ");
+        assert_eq!(saved_day(&saved,0).unwrap().time,SimTime::ZERO);
+        fs::remove_dir_all(saved.root).unwrap();
+    }
+    #[test]
+    fn saved_day_rejects_missing_future_mismatched_and_foreign_states() {
+        let saved=day_fixture("errors");
+        assert!(saved_day(&saved,2).err().unwrap().to_string().contains("saved snapshot for day 2 is missing"));
+        assert!(saved_day(&saved,4).err().unwrap().to_string().contains("follows the end"));
+        assert!(saved_day(&saved,u32::MAX).err().unwrap().to_string().contains("time range"));
+        let path=saved.root.join("snapshots/d001.bin");
+        let mut changed=saved.world.clone();write_snapshot(&path,&changed).unwrap();
+        assert!(saved_day(&saved,1).err().unwrap().to_string().contains("is at minute 4320, expected 1440"));
+        changed.time=SimTime(1440);changed.seed=20;write_snapshot(&path,&changed).unwrap();
+        assert!(saved_day(&saved,1).err().unwrap().to_string().contains("belongs to another run"));
+        fs::remove_dir_all(saved.root).unwrap();
+    }
 
     #[test]
     fn saved_pack_restores_runtime_content_and_rejects_snapshot_tampering() {

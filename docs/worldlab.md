@@ -83,7 +83,7 @@ an unknown command or option is an error). Commands:
   `history.html`), `batch`, `play` (the text client, which reads an observation out
   in words or, with `--json`, prints it as the protocol carries it;
   [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
-- Read a run: `history`, `verify`, `summary`, `bio`, `sample`, `player`,
+- Read a run: `history`, `verify`, `summary`, `stuck`, `bio`, `sample`, `player`,
   `chronicle`, `item`, `fact`, `rel`, `stories`, `why`, `trace`.
 - Compare: `compare`, `bench`.
 
@@ -113,6 +113,14 @@ id, or a location name). A time is `dN`, the start of day N, or a number of
 minutes. Commands that read a run read it from disk and do not simulate;
 `player --at`, `trace` and `why --deep` replay, and refuse a window the
 executable cannot reproduce to the stored hash.
+
+`stuck --at DAY` instead takes a numeric saved-day suffix, restores exactly
+`snapshots/dNNN.bin`, and never replays: `--at 0` reads the initial state and
+`--at 7` reads minute 10,080. The tool prints the actual calendar day, clock
+and simulation minute. These boundaries are 18:00, not the calendar midnight
+that `d7` means to commands taking a time. A missing boundary, a day beyond the
+recorded end, or a snapshot with the wrong time, seed, population or input
+prefix is an error; another stored moment is never substituted.
 
 ### A run directory
 
@@ -154,6 +162,39 @@ The seed, end reason, day and final hash; every metric of the run as JSON (§6),
 with the metrics that could not be measured; the top five smiths by upgrades
 done and top five brokers by facts and guides sold; the raids and their
 sign-ups; recurring parties; and the 15 most significant events.
+
+### `stuck`
+
+`worldlab stuck RUN [--at DAY]` reads the final saved state by default. It picks
+the first boss still standing in the front's order, including a field boss that
+bars the labyrinth before the floor's boss. With every frontier boss fallen it
+says so. It prints the first shortfall and the counts at every stage: living
+people, those on the floor, those at the boss's requested level, holders of the
+clear-boss goal among them, calls, signers and met attendance on the latest call,
+companies mustered, people at the boss place now, attempts and wins. It also
+counts the level-ready people without an activity, pending obligation or raid,
+those who know a usable subjective route to the boss, and those with injuries
+or less than full HP.
+
+These present-state readiness checks are planning guidance. They do not claim
+that the signup or muster resolver rejected somebody for being below the
+requested level. A goal holder may believe a different boss is the frontier.
+The last call shows its window, every signer's retained obligation outcome and
+present state, the recorded muster and the company's retained leader, who may
+have succeeded an absent caller or replaced a leader later. A future meeting is
+shown as not due yet. A no-show receipt alone
+does not reveal whether the person was elsewhere, occupied by an activity or
+already raiding.
+
+The boss's gate tallies follow, with their evaluated and passed counts and every
+recorded refusal reason, accumulated only up to the state being inspected.
+Their denominators count evaluations of that particular gate; they are not
+unique people and adjacent stages need not share a denominator. A gate never
+evaluated says so. Aggregate reasons cannot reconstruct which candidate got
+each refusal. `boss-caller-present` observes attendance: an absent caller can
+be succeeded by somebody present, and that absence does not veto a muster.
+The diagnosis reads saved data and runs the same subjective route
+query agents use, without stepping the simulation or regenerating decisions.
 
 ### `bio` and `sample`
 

@@ -1,0 +1,57 @@
+//! A saved frontier read as counts, recorded attendance and evaluated gates.
+use std::fmt::Write;
+use std::path::Path;
+use a2_analysis::{history,stuck};
+use a2_base::{SimTime,fixed::mul_div};
+use a2_sim::{World,instrumentation::GateCounts,state::{BreakReason,CPhase,OStatus}};
+use a2_worldlab::{Result,storage};
+
+fn clock(time:SimTime)->String {format!("day {} {:02}:{:02} (minute {})",time.day(),time.minute_of_day()/60,time.minute_of_day()%60,time.0)}
+fn status(status:&OStatus)->&'static str {match status {OStatus::Pending=>"pending",OStatus::Met=>"met",OStatus::Withdrawn=>"withdrawn",OStatus::Void=>"void",OStatus::Broken(why)=>match why {BreakReason::NoShow=>"broken: no-show",BreakReason::GoodsUnavailable=>"broken: goods unavailable",BreakReason::InsufficientCol=>"broken: insufficient col",BreakReason::LeftEarly=>"broken: left early"}}}
+fn phase(phase:&CPhase)->&'static str {match phase {CPhase::Proposed=>"proposed",CPhase::Refused=>"refused",CPhase::Expired=>"expired",CPhase::Open=>"open",CPhase::Closed=>"closed"}}
+fn gate(out:&mut String,name:&str,counts:&GateCounts) {
+    if counts.attempts==0 {writeln!(out,"  {name}: not evaluated").expect("string write");return;}
+    let share=mul_div(i64::try_from(counts.passed).expect("passes fit"),1000,i64::try_from(counts.attempts).expect("evaluations fit"));
+    write!(out,"  {name}: {} evaluated, {} passed ({share}/1000)",counts.attempts,counts.passed).expect("string write");
+    for (reason,count) in &counts.reasons {write!(out,"; {} {count}",reason.name()).expect("string write");}
+    out.push('\n');
+}
+
+fn render(world:&World)->String {
+    let diagnosis=stuck::inspect(world);let content=&world.content;
+    let mut out=format!("Saved state at {}\n",clock(diagnosis.time));
+    let Some(frontier)=diagnosis.frontier else {out.push_str("All frontier bosses have fallen.\n");return out;};
+    let boss=&content.bosses[frontier.boss.index()];
+    writeln!(out,"Frontier: floor {}, {}{} at {}",frontier.floor,boss.name,if boss.field {" (field boss)"} else {""},content.locations[boss.location.index()].name).expect("string write");
+    writeln!(out,"Requested preparation: {} people of level {} or above (raid-min-size={}, raid-min-level={}).",frontier.size,frontier.level,frontier.size,frontier.level).expect("string write");
+    if let Some(check)=frontier.first_shortfall() {
+        let step=frontier.steps.iter().find(|step|step.check==check).expect("the first shortfall is a step");
+        writeln!(out,"First shortfall: {} — {} available, {} needed.",check.name(),step.count,step.needed).expect("string write");
+    }
+    out.push_str("Current preparation and retained milestones:\n");
+    for step in &frontier.steps {writeln!(out,"  {}: {} / {} {}",step.check.name(),step.count,step.needed,if step.short() {"short"} else {"met"}).expect("string write");}
+    writeln!(out,"  Among the people at the requested level on this floor: {} have no activity, pending obligation or raid; {} know a usable route to the boss place; {} have injuries or less than full HP.",frontier.free_ready,frontier.route_ready,frontier.hurt_ready).expect("string write");
+    out.push_str("Level and present-state readiness are planning guidance, not enforced signup or muster refusals. Goal holders may believe a different boss is the frontier.\n");
+    if let Some(call)=&frontier.last_call {
+        let name=|player|history::player_name(world,content,player);
+        writeln!(out,"Last call #{}: {} called at {}; {}. Gather at {} from {} until {}.",call.id.0,name(call.caller),clock(call.created),phase(&call.phase),content.locations[call.place.index()].name,clock(call.start),clock(call.end)).expect("string write");
+        if world.time<call.start {out.push_str("  The meeting is not due yet; attendance is still unresolved.\n");}
+        for signer in &call.signers {
+            writeln!(out,"  {} [{}]{}: {}; now {}, level {}, at {}{}{}{}",name(signer.player),signer.player.0,if signer.player==call.caller {" (caller)"} else {""},status(&signer.status),if signer.alive {"alive"} else {"dead"},signer.level,content.locations[signer.location.index()].name,if signer.on_floor {""} else {", on another floor"},if signer.busy {", occupied by an activity"} else {""},if signer.raiding {", in a raid"} else {""}).expect("string write");
+        }
+        if let Some(leader)=call.current_leader {
+            writeln!(out,"  Recorded muster: {} people{}. Company's retained leader: {}.",call.mustered.len(),if !call.mustered.contains(&call.caller) {", the caller absent"} else {""},name(leader)).expect("string write");
+        } else {out.push_str("  No muster is recorded for this call.\n");}
+    } else {out.push_str("No raid call against this boss is retained.\n");}
+    out.push_str("Evaluated gates for this boss, accumulated up to the saved minute:\n");
+    for (stage,counts) in &frontier.gates {gate(&mut out,stage.name(),counts);}
+    out.push_str("Each denominator counts evaluations of that gate. Present-state checks describe now; recorded outcomes describe what happened. Refusal tallies cannot identify which candidate received each reason, and a no-show outcome alone does not distinguish absence, an activity or another raid.\n");
+    out
+}
+
+pub(super) fn show(root:&Path,day:Option<u32>)->Result<()> {
+    let saved=storage::load(root)?;
+    let at=day.map(|day|storage::saved_day(&saved,day)).transpose()?;
+    print!("{}",render(at.as_ref().unwrap_or(&saved.world)));
+    Ok(())
+}
