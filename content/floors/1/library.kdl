@@ -1,0 +1,271 @@
+pack "world"
+
+// Imported from content cards.
+// The books of floor 1 and the chests it hides.
+
+item "The Apprentice's Hammer" {
+    rarity "common"
+    kind "book"
+    buy-price 240
+    sell-price 60
+}
+
+book "The Apprentice's Hammer" {
+    craft "smithing"
+    describe "The book Tolbana's smith sells to anyone who asks why a sword costs what it does: how to draw out a practice blade, then the town's iron sword and each of the ten other pieces on his rack, then fittings and a wall cresset from kobold scrap. The margins are full of weights and heats in a careful hand."
+    teaches "make-recruit-s-practice-blade"
+    teaches "make-tolbana-iron-sword"
+    teaches "make-tolbana-iron-sabre"
+    teaches "make-tolbana-iron-rapier"
+    teaches "make-tolbana-iron-spear"
+    teaches "make-tolbana-iron-mace"
+    teaches "make-tolbana-iron-knife"
+    teaches "make-tolbana-iron-hatchet"
+    teaches "make-tolbana-iron-greatsword"
+    teaches "make-tolbana-iron-greataxe"
+    teaches "make-tolbana-ironshod-staff"
+    teaches "make-tolbana-iron-halberd"
+    teaches "make-kobold-iron-fittings"
+    teaches "make-kobold-cresset"
+    min-proficiency 0
+    from how="shop" id="tolbana-smith"
+    price 240
+}
+
+item "Needle and Awl" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 200
+    sell-price 50
+}
+
+book "Needle and Awl" {
+    craft "tailoring"
+    describe "A pattern book that begins with the two things every new player wears, a cloak against rain and a hide vest against a spearpoint, and ends with what a room wants on a floor that has boars and no flax. The patterns fold out and the awl holes are marked to be pricked through the page."
+    teaches "make-novice-s-traveling-cloak"
+    teaches "make-kobold-hide-vest"
+    teaches "make-boar-hide-door-curtain"
+    teaches "make-hide-sling-chairs"
+    min-proficiency 0
+    from how="shop" id="tob-general"
+    price 200
+}
+
+item "A Forester's Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 160
+    sell-price 40
+}
+
+book "A Forester's Table" {
+    craft "cooking"
+    describe "A woodman's cookbook, written for someone with one pot, one fire and whatever the day put in the bag: boar, brown caps, honey, a mixed catch. It gives no measures, only what the food should look like when it is done."
+    teaches "boar-skewers"
+    teaches "mushroom-soup"
+    teaches "honey-cakes"
+    teaches "fishermans-chowder"
+    teaches "black-bread-with-cream"
+    min-proficiency 0
+    from how="shop" id="horunka-potions"
+    price 160
+}
+
+item "On the Curing of Hides" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "On the Curing of Hides" {
+    craft "tailoring"
+    describe "The Horunka tanner's own working book, handed over once someone has shown they can bring in a hide worth the vat. Past the liming and the scraping it reaches the work he never sells: a coat with a sentinel's plate inside it, and gauntlets faced with claw."
+    teaches "make-sentinel-coat"
+    teaches "make-burrower-gauntlets"
+    min-proficiency 300
+    from how="quest" id="hides-for-the-tanner"
+}
+
+item "Kobold Ironwork" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Kobold Ironwork" {
+    craft "smithing"
+    describe "A player's cloth-bound notes on how the ruin kobolds forge: low heat, long soaking, an edge set with whatever is harder than the iron. Five of their own patterns are drawn out in full, and it ends with two no kobold ever made, a falchion edged with fang and a pick beaked with a sting."
+    teaches "make-kobold-iron-sword"
+    teaches "make-kobold-iron-scimitar"
+    teaches "make-kobold-iron-rapier"
+    teaches "make-kobold-iron-spear"
+    teaches "make-kobold-iron-mace"
+    teaches "make-fang-edged-falchion"
+    teaches "make-stinger"
+    min-proficiency 380
+    from how="chest" id="warrens-forge-niche"
+    copies 2
+}
+
+item "The Hollow Notebook" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Hollow Notebook" {
+    craft "smithing"
+    describe "Loose pages in a waxed wrapper, left by someone who camped in the Hidden Hollow long enough to learn what its amber is good for. Half of it is a map only its writer could follow; the other half is a rapier and a wrist charm, each built round one bead."
+    teaches "make-amber-set-rapier"
+    teaches "make-hollow-charm"
+    min-proficiency 400
+    from how="chest" id="hollow-root-cache"
+    copies 2
+}
+
+item "Lake and Pan" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Lake and Pan" {
+    craft "carpentry"
+    describe "A fisher's daybook from a hut beside a pool that is on no map. The front is a pike rod and a wading staff, with every splice drawn step by step; the back is what to do with the fish such rods bring in, by someone who ate alone and ate well."
+    teaches "make-wading-staff"
+    teaches "make-pike-rod"
+    teaches "grilled-trout-with-herb-butter"
+    teaches "eel-over-rice"
+    teaches "salt-baked-koi"
+    teaches "salt-salmon-and-rice"
+    teaches "poached-glass-pike"
+    teaches "the-old-king-served-whole"
+    min-proficiency 250
+    from how="chest" id="fishers-hut-locker"
+    copies 3
+}
+
+item "The Cellarman's Hand" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Cellarman's Hand" {
+    craft "mixing"
+    describe "The ledger of the last cellarman at Tolbana's old mill, with his brewing entered at the back in the same neat columns as the grain accounts. Two entries are underlined: a mead from forest honey, and the clear spirit he ran off down there when the miller was away."
+    teaches "forest-mead"
+    teaches "old-mill-clear"
+    min-proficiency 280
+    from how="chest" id="old-mill-cellar"
+    copies 2
+}
+
+item "The Lord's Armory" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Lord's Armory" {
+    craft "smithing"
+    describe "A roll of kobold hide found in Illfang's chamber once he is dead, inked with the patterns his own smiths worked to: mail of scale over plate, and a great blade built on a spine of bone. The measures are a kobold lord's, and a reader has to cut everything by half."
+    teaches "make-kingscale-mail"
+    teaches "make-the-lords-edge"
+    min-proficiency 580
+    from how="find" id="Illfang's Chamber"
+    copies 1
+}
+
+item "The Angler's Almanac" {
+    rarity "common"
+    kind "book"
+    buy-price 120
+    sell-price 30
+}
+
+book "The Angler's Almanac" {
+    describe "A pocket book of the first floor's waters, set out fish by fish: where each is found, when it feeds and what it wants on the hook. It teaches no craft and saves a new angler a month of empty baskets."
+    fact "Silver sardines are taken only in the Mere, where they are the commonest catch."
+    fact "Rainbow trout rise in the Millrace from five in the evening until eight."
+    fact "Speckled char bite in the Millrace only when it rains, and nothing less than a trout rod holds one."
+    fact "River eels come out of the Millrace stonework after nine at night and take a red worm."
+    fact "The whiskered catfish of the Mere feeds on the bottom between eight in the evening and four in the morning."
+    fact "Moonscale salmon run the Millrace around midnight, and only under a clear sky."
+    fact "Glass pike strike in the Mere in the first hours after five in the morning."
+    fact "Crayfish take a red worm in the Millrace at night and in Horunka Pond at any hour."
+    fact "The Old King of the Mere has only ever been hooked in fog, and only on a wasp grub."
+    fact "Golden koi are not found in the Mere, the Millrace or Horunka Pond."
+    min-proficiency 0
+    from how="shop" id="tob-general"
+    price 120
+}
+
+chest "hollow-root-cache" {
+    location "Hidden Hollow"
+    describe "Pushed into a gap between two roots on the Hollow's north bank and covered with a flat stone. Burrowers have thrown so much earth over the stone that it reads as part of the bank."
+    searching-min 380
+    book "The Hollow Notebook"
+    col 250
+}
+
+chest "fishers-hut-locker" {
+    location "Hidden Hollow"
+    describe "Under the fallen roof of a one-room hut beside the Amber Pool. The thatch came down flat over the sleeping shelf and the locker is beneath the shelf; from the doorway there is only a heap of rotten reed."
+    searching-min 520
+    book "Lake and Pan"
+    col 120
+}
+
+chest "old-mill-cellar" {
+    location "Town Watch Beat"
+    describe "In the bricked-up cellar under Tolbana's old mill. The town side was walled off after kobolds tunnelled into it, so the only way in now is the outermost passage of the watch beat, which ends in what looks like a roof fall."
+    searching-min 430
+    book "The Cellarman's Hand"
+    col 200
+}
+
+chest "watch-post-strongbox" {
+    location "Town Watch Beat"
+    describe "On the table of the first kobold guard post, in plain view from the door. Whoever reaches the post first takes what is in it, and everyone after finds the lid up."
+    searching-min 0
+    col 180
+}
+
+chest "warrens-forge-niche" {
+    location "Kobold Warrens"
+    describe "Behind the quenching trough of the kobolds' forge, in a niche the trough was dragged across. The forge is still warm and still guarded, so few people have stood there long enough to look at the floor."
+    searching-min 480
+    book "Kobold Ironwork"
+    col 450
+}
+
+chest "den-drowned-shelf" {
+    location "Sunken Spider Den"
+    describe "On a ledge a hand's depth under black water in the den's flooded lower gallery. The web across the gallery mouth is old and unbroken, which most parties take as a reason to go the other way."
+    searching-min 300
+    gear "Stinger"
+    col 150
+}
+
+chest "den-web-sack" {
+    location "Sunken Spider Den"
+    describe "Hanging from the roof of the den's highest chamber in an old silk sack, with a kobold the spiders took long ago and what the kobold was carrying. It has to be cut down, and nothing about it looks like a chest."
+    searching-min 560
+    key "Hollow Amber"
+    col 90
+}
+
+chest "depths-armour-stand" {
+    location "Burrow Depths"
+    describe "In a sealed side chamber off the last corridor before the Lord's door, on an armour stand, behind a slab that pivots only when pushed low on its left edge. The vanguards patrol past it and have never been seen to turn their heads."
+    searching-min 720
+    key "Sentinel's Plate"
+    col 900
+}

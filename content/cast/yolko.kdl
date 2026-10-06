@@ -7,8 +7,7 @@ cast "yolko" {
     tier "extended"
     age 19
     background "university-student"
-    // 30 points when everything below can be held; 18 is what the sheet costs until then.
-    budget 18
+    budget 30
     comfort-food "egg sandwiches"
     weapon-type "knife"
     temperament "boldness" end="low" level=3
@@ -22,10 +21,9 @@ cast "yolko" {
     trait "small-appetite" 1
     trait "aptitude-searching" 1
     trait "rattled-easily" 1
-    // The world has no such trait yet:
-    // trait "deft-fingers" 2
-    // trait "aptitude-mixing" 2
-    // trait "aptitude-tailoring" 2
+    trait "deft-fingers" 2
+    trait "aptitude-mixing" 2
+    trait "aptitude-tailoring" 2
     friend "caynz"
     starts "Staying near Caynz with a short knife, waiting for someone sensible to follow."
 }
@@ -52,8 +50,7 @@ cast "caynz" {
     trait "persuasive" 1
     trait "aptitude-combat" 1
     trait "restful-sleeper" 1
-    // The world has no such trait yet; the card counted it as part of the background, so it costs nothing:
-    // trait "deft-fingers" 1
+    trait "deft-fingers" 1
     friend "yolko"
     starts "Keeps himself between Yolko and the crowd, sword drawn a little too early."
 }

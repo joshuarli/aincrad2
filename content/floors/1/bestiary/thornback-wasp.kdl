@@ -1,11 +1,20 @@
 // Thornback wasp: what the world knows of it, how it fights, and what it is called.
 
 world {
+    // The plates of its back, hard as horn: a smith works them as bone.
+    item "Wasp Chitin" {
+        rarity "common"
+        kind "material"
+        buy-price 32
+        sell-price 8
+    }
+
     monster "Thornback Wasp" {
         level 6
         col-min 24
         col-max 48
         drop "Wolf Fang" chance=500 quantity=1
+        drop "Wasp Chitin" chance=500 quantity=1
     }
 }
 

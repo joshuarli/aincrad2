@@ -16,16 +16,19 @@ world {
         sell-price 8
     }
 
+    // Taken whole from a flowering nepent whose bloom the fight left alone. Nothing
+    // stands in for it, so it is a key and not stock.
     item "Nepent Ovule" {
-        rarity "uncommon"
-        kind "material"
+        rarity "rare"
+        kind "key"
         buy-price 0
         sell-price 0
     }
 
+    // Turned up where the burrowers have dug under the Hidden Hollow. Nothing drops it.
     item "Hollow Amber" {
         rarity "rare"
-        kind "material"
+        kind "key"
         buy-price 100
         sell-price 25
     }
@@ -35,6 +38,23 @@ world {
         kind "material"
         buy-price 120
         sell-price 30
+    }
+
+    // What the floor's creatures give too little of, a shop sells: sawn boards for wood
+    // and woven cloth for fibre. Each is one unit of its stock and dearer by the unit
+    // than what a hunter brings in, so the forest stays the better source.
+    item "Sawn Timber" {
+        rarity "common"
+        kind "material"
+        buy-price 30
+        sell-price 7
+    }
+
+    item "Bolt of Cloth" {
+        rarity "common"
+        kind "material"
+        buy-price 36
+        sell-price 9
     }
 
     item "Recruit's Practice Blade" {
@@ -62,7 +82,7 @@ world {
     }
 
     item "Tolbana Iron Sword" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "sword"
         attack 30
@@ -90,7 +110,7 @@ world {
     }
 
     item "Tolbana Iron Sabre" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "curved-sword"
         attack 30
@@ -114,7 +134,7 @@ world {
     }
 
     item "Tolbana Iron Rapier" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "rapier"
         attack 30
@@ -138,7 +158,7 @@ world {
     }
 
     item "Tolbana Iron Spear" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "spear"
         attack 30
@@ -162,7 +182,7 @@ world {
     }
 
     item "Tolbana Iron Mace" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "mace"
         attack 30
@@ -186,7 +206,7 @@ world {
     }
 
     item "Tolbana Iron Knife" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "knife"
         attack 30
@@ -210,7 +230,7 @@ world {
     }
 
     item "Tolbana Iron Hatchet" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "hand-axe"
         attack 30
@@ -234,7 +254,7 @@ world {
     }
 
     item "Tolbana Iron Greatsword" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "greatsword"
         attack 30
@@ -258,7 +278,7 @@ world {
     }
 
     item "Tolbana Iron Greataxe" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "greataxe"
         attack 30
@@ -282,7 +302,7 @@ world {
     }
 
     item "Tolbana Ironshod Staff" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "staff"
         attack 30
@@ -306,7 +326,7 @@ world {
     }
 
     item "Tolbana Iron Halberd" {
-        rarity "uncommon"
+        rarity "common"
         kind "weapon"
         weapon-type "halberd"
         attack 30
@@ -392,7 +412,7 @@ world {
     // What is left when the lord's tail is broken off him: nothing drops it but that.
     item "Lord's Tail Spine" {
         rarity "rare"
-        kind "material"
+        kind "key"
         buy-price 0
         sell-price 400
     }

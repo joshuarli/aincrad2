@@ -1,0 +1,129 @@
+pack "world"
+
+// Imported from content cards.
+// The rooms, houses and shops of floor 1 that can be lived in.
+
+dwelling "The Dairy Loft" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 420
+    beds 2
+    comfort 3
+    feature "bath"
+    feature "larder"
+    furnish-slots 4
+    describe "A loft over a dairy farmer's kitchen at the edge of town. The only private bath in Tolbana, and fresh milk on the stair every morning."
+    drawback "Twenty minutes' walk from the square, and the herd is brought in under the floorboards before first light every day of the week."
+}
+
+dwelling "Over the Whetstone" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 300
+    beds 1
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "One room over the system smith's shop in Tolbana, with a workbench under the window that the last tenant bolted to the floor. The forge below keeps it warm in any weather."
+    drawback "The hammer starts at six and the grindstone runs till dusk. Nobody sleeps late here, and nobody talks without raising their voice."
+}
+
+dwelling "The Bell Room" {
+    location "Tolbana"
+    rung "let-room"
+    rent-weekly 450
+    beds 1
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "The turret room on the top floor of the Bell, right under the bell, with windows on three sides. On a clear day the whole road to the labyrinth can be seen from the bed."
+    drawback "Four flights up and the dearest single room on the floor, and every raid meeting in the tavern comes up through the boards until the last of them goes home."
+}
+
+dwelling "The Tanner's Back Room" {
+    location "Horunka"
+    rung "let-room"
+    rent-weekly 160
+    beds 1
+    comfort 1
+    feature "curing-rack"
+    furnish-slots 2
+    describe "A lean-to behind Horunka's tannery, let by the tanner to whoever will put up with it. It has a cot, a hook, and a curing rack along one wall that the tenant may use."
+    drawback "The vats are ten steps from the door. The smell gets into clothes and bedding, and people in the tavern can tell where a tenant lives."
+}
+
+dwelling "The Gatehouse Garret" {
+    location "Town of Beginnings"
+    rung "let-room"
+    rent-weekly 150
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A room under the roof of the Town of Beginnings' north gatehouse, reached by the watch stair. A bed, a bolt on the inside of the door, and a slit window that looks along the wall."
+    drawback "No hearth and no place to put one. In winter the water in the jug has ice on it by morning."
+}
+
+dwelling "The Church Dormitory" {
+    location "Town of Beginnings"
+    rung "let-room"
+    rent-weekly 30
+    beds 6
+    comfort 1
+    furnish-slots 2
+    describe "The long upper room of the church in the Town of Beginnings: six cots in a row, one shared table, and a stove that someone always keeps lit. It is let for almost nothing to those who have nothing, and nobody in it eats alone."
+    drawback "Six beds and no door between them. Nothing left on a cot is private, and the youngest are awake at dawn."
+}
+
+dwelling "Miller's Rest" {
+    location "Tolbana"
+    rung "lease"
+    rent-weekly 2000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "dock"
+    furnish-slots 6
+    describe "The miller's house beside Tolbana's old mill, empty since the wheel stopped: four beds, a stone-flagged kitchen, a cellar cut into the bank, and a landing stage on the race where trout rise within a rod's length of the back door."
+    drawback "A lease for four, and too dear for fewer. The race is loud at night, and the cellar floor is wet whenever it has rained for more than a day."
+}
+
+dwelling "The Chandler's Shop" {
+    location "Tolbana"
+    rung "lease"
+    rent-weekly 2400
+    beds 3
+    comfort 3
+    feature "shopfront"
+    feature "larder"
+    furnish-slots 6
+    describe "A narrow shop on Tolbana's market square with a counter, a shuttered front and three small rooms above it. On market day the whole floor walks past its window."
+    drawback "The dearest lease in the town. The rooms upstairs are an afterthought, and a tenant with nothing to sell is paying for a counter they do not use."
+}
+
+dwelling "The Old Forge" {
+    location "Tolbana"
+    rung "lease"
+    rent-weekly 1500
+    beds 2
+    comfort 2
+    feature "forge"
+    furnish-slots 5
+    describe "A smithy at the end of a Tolbana lane, cold since before the players came: a brick forge, a stone trough, an anvil on its stump, and a two-bed room behind. Everything a smith needs to stop paying by the hour, once it is cleaned out."
+    drawback "Soot in everything, a roof that leaks over the second bed, and a lane too narrow for custom to find without being told."
+}
+
+dwelling "Hollow Farm" {
+    location "Horunka"
+    rung "deed"
+    price 90000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "garden"
+    feature "stable"
+    feature "larder"
+    furnish-slots 8
+    describe "A farmhouse with a walled garden and a barn on the track between Horunka and the forest, sold outright with its fields. Five beds, a kitchen with its own well, and no neighbour within a shout."
+    drawback "It costs what a raid party earns in a season. The nearest smith is two and a half hours' walk away, and the forest's edge is close enough to hear at night."
+}

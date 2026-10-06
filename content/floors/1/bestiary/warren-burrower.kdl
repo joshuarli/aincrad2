@@ -1,11 +1,19 @@
 // Warren burrower: what the world knows of it, how it fights, and what it is called.
 
 world {
+    // Thick and loose, the best hide on the floor.
+    item "Burrower Hide" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 60
+        sell-price 15
+    }
+
     monster "Warren Burrower" {
         level 6
         col-min 25
         col-max 50
-        drop "Hollow Amber" chance=700 quantity=1
+        drop "Burrower Hide" chance=700 quantity=1
     }
 }
 
