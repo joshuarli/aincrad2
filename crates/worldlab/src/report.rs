@@ -249,6 +249,33 @@ pub fn render(saved:&SavedRun)->String {
     html(saved,&chapters,ending,&scores,&detections)
 }
 
+fn sidebar(ctx:&Ctx,chapters:&[Chapter])->String {
+    let saved=ctx.saved;
+    let mut out=String::from("<aside class=\"world-sidebar\"><header class=\"sidebar-head\"><p class=\"label\">World guide</p><h2>Everything in this history</h2></header><nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>Chapters</h3><ul>");
+    for (index,chapter) in chapters.iter().enumerate() {
+        write!(out,"<li><a href=\"#chapter-{index}\" data-chapter=\"chapter-{index}\">{}</a></li>",escape(chapter.title)).expect("string write");
+    }
+    out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
+    write!(out,"{}</span></summary><ol class=\"sidebar-players\">",saved.world.players.len()).expect("string write");
+    for id in &ctx.standings.order {
+        let player=&saved.world.players[id.index()];let standing=ctx.standings.players[id.index()];
+        write!(out,"<li class=\"leaderboard-row\" data-rank=\"{}\"><span class=\"sidebar-rank\">{}</span><div class=\"sidebar-person\">{}<small>{} {} · {} {} · {}</small></div></li>",standing.rank,standing.rank,ctx.mention(Ref::Player(*id)),grouped(standing.xp),ctx.mention_as(Word::Xp,"XP"),ctx.mention_as(Word::Level,"Level"),player.body.level,if player.is_alive(){"Alive"}else{"Fallen"}).expect("string write");
+    }
+    out.push_str("</ol></details><details class=\"sidebar-section\" open><summary>Bestiary <span class=\"sidebar-count\">");
+    write!(out,"{}</span></summary><ul class=\"sidebar-entities\">",saved.content.monsters.len()).expect("string write");
+    for monster in &saved.content.monsters {
+        write!(out,"<li class=\"bestiary-entry\">{}<small>Level {}</small></li>",ctx.mention(Ref::Monster(monster.id)),monster.level).expect("string write");
+    }
+    out.push_str("</ul></details><details class=\"sidebar-section\"><summary>Places <span class=\"sidebar-count\">");
+    write!(out,"{}</span></summary><ul class=\"sidebar-entities\">",saved.content.locations.len()).expect("string write");
+    for place in &saved.content.locations {write!(out,"<li class=\"place-entry\">{}</li>",ctx.mention(Ref::Location(place.id))).expect("string write");}
+    out.push_str("</ul></details><details class=\"sidebar-section\"><summary>Floor bosses <span class=\"sidebar-count\">");
+    write!(out,"{}</span></summary><ul class=\"sidebar-entities\">",saved.content.bosses.len()).expect("string write");
+    for boss in &saved.content.bosses {write!(out,"<li class=\"boss-entry\">{}</li>",ctx.mention(Ref::Boss(boss.id))).expect("string write");}
+    out.push_str("</ul></details></aside>");
+    out
+}
+
 fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections:&[Detection])->String {
     let world=&saved.world;
     // A completed snapshot gives every repeated mention the same link and the
@@ -258,23 +285,14 @@ fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64],detections
     // The seed is the one fact about the run's making a reader may want, and it rides in the title.
     let mut out=format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>A world history · seed {}</title><style>",saved.meta.seed);
     out.push_str(STYLE);
-    // The contents sit beside the story and name its sections; one element holds both, so a dialog makes both inert.
-    out.push_str("</style></head><body><div id=\"page\"><nav class=\"toc\" aria-label=\"Chapters\"><a href=\"#standings\">Standings</a>");
-    for (index,chapter) in chapters.iter().enumerate() {write!(out,"<a href=\"#chapter-{index}\">{}</a>",escape(chapter.title)).expect("string write");}
-    write!(out,"</nav><div class=\"reading\"><header class=\"masthead column\"><h1>The lives between the first and last day</h1><p class=\"dek\">A history of {} players, through day {}.</p><dl class=\"vitals\">",world.players.len(),world.time.day()).expect("string write");
+    // The guide and story share one inert root so a dialog makes both unreachable.
+    out.push_str("</style></head><body><div id=\"page\">");
+    out.push_str(&sidebar(&ctx,chapters));
+    write!(out,"<div class=\"reading\"><header class=\"masthead column\"><h1>The lives between the first and last day</h1><p class=\"dek\">A history of {} players, through day {}.</p><dl class=\"vitals\">",world.players.len(),world.time.day()).expect("string write");
     for (label,value) in [("Outcome",escape(ending)),("Survivors",format!("{survivors} of {}",world.players.len()))] {
         write!(out,"<div class=\"vital\"><dt class=\"label\">{label}</dt><dd>{value}</dd></div>").expect("string write");
     }
-    out.push_str("</dl></header><main class=\"column\"><section id=\"standings\"><p class=\"label\">Standings</p><h2>The ten strongest</h2><p class=\"note\">Total ");
-    out.push_str(&ctx.mention_as(Word::Xp,"experience"));
-    out.push_str(" at the end, fallen players included; a name's dot shades with it. Every underlined word opens what it means.</p><ol class=\"board\">");
-    let top=ctx.standings.players[ctx.standings.order[0].index()].xp.max(1);
-    for id in ctx.standings.order.iter().take(10) {
-        let player=&world.players[id.index()];let standing=ctx.standings.players[id.index()];
-        write!(out,"<li{}><span class=\"place\">{}</span><span class=\"name\">{}<span class=\"detail\">{} {} · {}</span></span><span class=\"xp\">{} {}</span><span class=\"bar\" style=\"--share:{};--tier:var(--tier-{})\"><i></i></span></li>",
-            sheets::rank_attrs(standing.rank),standing.rank,ctx.mention(Ref::Player(*id)),ctx.mention_as(Word::Level,"Level"),player.body.level,if player.is_alive() {"Alive"} else {"Fallen"},grouped(standing.xp),ctx.mention(Word::Xp),standing.xp*100/top,standing.strength).expect("string write");
-    }
-    out.push_str("</ol></section>");
+    out.push_str("</dl></header><main class=\"column\">");
     for (index,chapter) in chapters.iter().enumerate() {
         write!(out,"<section id=\"chapter-{index}\"><p class=\"label\">Chapter {}</p><h2>{}</h2>",index+1,escape(chapter.title)).expect("string write");
         let mut shown=BTreeSet::new();

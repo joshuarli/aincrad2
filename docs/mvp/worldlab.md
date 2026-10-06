@@ -436,17 +436,17 @@ it does not simulate or replay, and works with any build whose pack and snapshot
 formats are compatible.
 
 Repeated mentions share one entry in the page's library, so each player
-biography is generated once per report. The report lists the ten strongest
-players by cumulative XP, fallen included, ascending player ID breaking ties. Its
-sections are Standings and the chapters (one floor many lives; the first
-departures; company on the road; work that passed between people; what carried
-into the next decision; the reach of the expedition; where the record ends), those
-the run gives nothing for being left out. The section names stand in a slim column
-on the left, fixed while the page scrolls, with the section being read marked; a
-window narrower than 900 px turns it into a bar along the top. The seed is in the
-page title and nowhere else. A sheet shows only what says something new: a kind
-line is not repeated as a fact, a fact the heading or table already gives is left
-out, and what is empty is not mentioned.
+biography is generated once per report. A sticky sidebar links every history
+chapter and contains the complete player leaderboard, ordered by cumulative XP
+with fallen players included and ascending player ID breaking ties. It also has
+the compiled world's full bestiary, every place and every floor boss; each entry
+opens its existing sheet. The story starts with its chapters instead of a second
+top-ten board. On windows narrower than 900 px, the guide becomes a scrollable
+panel above the story. Wallet-loss events remain in the chronicle and can still
+affect drift, but they are omitted from life-story beats and their causal prose.
+The seed is in the page title and nowhere else. A sheet shows only what says
+something new: a kind line is not repeated as a fact, a fact the heading or table
+already gives is left out, and what is empty is not mentioned.
 
 Every entity in the prose (player, place, boss, creature, item, recorded fight) is a
 link, battle logs included, and so is every term of the game: a status, wound, body
@@ -456,15 +456,17 @@ of fact, a career, a boss pattern, a condition, a habit, a scale, and the report
 own words (level, col, last blow, damage dealt). An entity link is underlined in its kind's colour; a term has
 a dotted rule and a quiet tint by its family.
 
-Hovering or focusing any of them shows a small tooltip: what kind of thing it is,
-its name, and what its sheet opens with, links and all. A mention that stands for
-someone's figure carries a line of its own, shown under the name: the figure behind
-the word. Once shown, a tooltip
-ignores closing for two seconds, counted down by a small ring in its top-left
-corner, so the pointer can cross the gap to it; after that it stays while the
-pointer is on it or on its term. A term inside a tooltip opens a tooltip of its own
-beside it, and can be clicked. Tooltips work inside open sheets as in the story and
-are announced through `aria-describedby`; Escape closes a tooltip before a dialog.
+Hovering briefly or focusing any of them shows a small tooltip: what kind of thing
+it is, its name, and what its sheet opens with, links and all. A mention that stands
+for someone's figure carries a line of its own, shown under the name: the figure
+behind the word. A hover waits 120 ms before showing its tooltip, so a quick pass
+does not open one. Only one tooltip can be open at a time; it stays for 500 ms after
+the pointer leaves, counted down by a small ring in its upper-right corner, so the
+pointer can cross the gap to it. Terms inside a tooltip can be clicked. Tooltips
+work inside open sheets as in the story and are announced through
+`aria-describedby`; Escape closes a tooltip before a dialog.
+Weapon and armor tooltips include current durability, combat values, upgrade limits,
+weapon type where applicable, and vendor prices.
 Touch has no hover, so a tap goes straight to the sheet. Clicking opens the full
 sheet as a floating dialog. Dialogs stack: a link inside a sheet opens another on
 top, a step down and to the right, leaving the one beneath as it was. Escape, the

@@ -315,13 +315,21 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
 }
 #[test]
+fn wallet_loss_is_recorded_but_not_repeated_as_a_life_story_beat() {
+    let mut saved=fixture();let loss=event(&mut saved,"wealth-loss",vec![PlayerId(0)],100);saved.world.chronicle[loss.index()].value=157;
+    let html=render(&saved);
+    let kind=&saved.content.chronicle_kinds[saved.world.chronicle[loss.index()].kind.index()];
+    assert_eq!(kind.name,"wealth-loss");assert_eq!(kind.significance,0);
+    assert!(!html.contains("Lost 157 col from recent savings."));
+}
+#[test]
 fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dismisses_one_at_a_time() {
     let mut saved=fixture();event(&mut saved,"death",vec![PlayerId(0)],100);
     let html=render(&saved);
-    for gone in ["<aside","id=\"inspector\"","id=\"scrim\"","class=\"panes\"","pane-back"] {assert!(!html.contains(gone),"the inspector's {gone} is gone");}
+    for gone in ["id=\"inspector\"","id=\"scrim\"","class=\"panes\"","pane-back"] {assert!(!html.contains(gone),"the inspector's {gone} is gone");}
     assert_eq!(html.matches("<div id=\"modals\"></div>").count(),1,"dialogs are built into one container");
     assert_eq!(html.matches("<div id=\"tips\"></div>").count(),1,"tooltips are built into one container");
-    assert!(html.contains("<body><div id=\"page\"><nav class=\"toc\""),"the contents and the story are one element a dialog can make inert");
+    assert!(html.contains("<body><div id=\"page\"><aside class=\"world-sidebar\""),"the reference sidebar and the story are one element a dialog can make inert");
     let script=include_str!("app.js");
     // Dialogs stack: opening pushes one over the last, which goes inert with the page behind.
     for stacking in ["const stack = [];","stack.push({ key, layer, opener: from ?? null });","if (below) below.layer.inert = true;","page.inert = true;","layer.style.setProperty('--depth'"] {assert!(script.contains(stacking),"missing {stacking}");}
@@ -338,7 +346,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
     let tip=style.split("\n.tip {").nth(1).unwrap().split('}').next().unwrap();
     assert!(!tip.contains("pointer-events: none;"),"a tooltip takes the pointer, so the reader can move into it");
-    assert!(style.contains("#modals, #tips, .toc, .fights { display: none !important; }"),"print leaves the dialogs out");
+    assert!(style.contains("#modals, #tips, .world-sidebar, .fights { display: none !important; }"),"print leaves the dialogs out");
 }
 #[test]
 fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
@@ -357,8 +365,8 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     assert_eq!(standings.players[0].xp,99);
     assert_eq!(standings.players[5].strength,0);
     let html=render(&saved);
-    assert!(html.contains("<h2>The ten strongest</h2>"));
-    assert!(html.contains("data-ref=\"p2\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
+    assert!(!html.contains("<h2>The ten strongest</h2>")&&!html.contains("id=\"standings\""));
+    assert!(html.contains("class=\"leaderboard-row\" data-rank=\"1\"")&&html.contains("data-ref=\"p2\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
     let sheet=sheet_in(&html,"p2");
     // The labels are terms now; what they say is unchanged.
     let sheet=unlinked(sheet);
@@ -366,16 +374,17 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     assert!(unlinked(&html).contains("Level 2 · Fallen"));
 }
 #[test]
-fn standings_list_ten_players_and_every_mention_shares_the_rank() {
+fn sidebar_leaderboard_lists_every_player_and_every_mention_shares_the_rank() {
     let mut saved=fixture();
     saved.content.population.count=12;saved.world=World::new(&saved.content,&a2_battle::BattlePack::default(),1);saved.world.chronicle.clear();
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index).unwrap();}
     event(&mut saved,"death",vec![PlayerId(11)],100);
     let html=render(&saved);
-    let board=html.split("<ol class=\"board\">").nth(1).unwrap().split("</ol>").next().unwrap();
-    assert_eq!(board.matches("<li data-rank=").count(),10);
-    assert!(board.contains("data-ref=\"p11\"")&&board.contains("data-medal=\"gold\""));
-    assert!(!board.contains("data-ref=\"p1\""));
+    let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
+    assert_eq!(sidebar.matches("class=\"leaderboard-row\"").count(),12);
+    assert!(sidebar.contains("data-ref=\"p11\"")&&sidebar.contains("data-medal=\"gold\""));
+    assert!(sidebar.contains("data-ref=\"p1\""),"players below tenth place remain listed");
+    assert!(!html.contains("<ol class=\"board\">"));
     assert!(html.matches("data-ref=\"p11\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\"").count()>=2);
 }
 #[test]
@@ -398,6 +407,29 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     assert!(tip_of(&html,&format!("g{}",weapon.0)).starts_with("Durability 17 / "),"a piece's tooltip gives its wear and not the kind line again");
     assert!(!gear.contains("<dt>Upgrade</dt>")&&!gear.contains("<dt>Class</dt>")&&!gear.contains("<dt>Rarity</dt>"),"the title and the kind line already say the plus, the class and the rarity: {gear}");
     assert!(!html.contains("<forged & blade>"));
+}
+#[test]
+fn weapon_and_armor_tooltips_show_their_combat_and_vendor_stats() {
+    let mut saved=fixture();
+    let weapon=saved.world.players[0].weapon.unwrap();
+    let weapon_kind=saved.world.items[weapon.index()].kind;
+    let weapon_def=&mut saved.content.items[weapon_kind.index()];
+    weapon_def.attack=42;weapon_def.per_plus=7;weapon_def.max_plus=9;weapon_def.durability=85;weapon_def.buy_price=120;weapon_def.sell_price=48;
+    saved.world.items[weapon.index()].plus=3;saved.world.items[weapon.index()].durability=17;
+    let armor_kind=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Armor).unwrap().id;
+    let armor=&mut saved.content.items[armor_kind.index()];
+    armor.defense=34;armor.durability=73;armor.buy_price=90;armor.sell_price=27;
+
+    let ctx=context(&saved);
+    ctx.mention(Ref::Gear(weapon));ctx.mention(Ref::Kind(armor_kind));
+    let library=ctx.library();
+    let weapon_tip=tip_of(&library,&Ref::Gear(weapon).key());
+    assert!(weapon_tip.contains("Durability 17 / 85")&&weapon_tip.contains("Attack 63"),"weapon preview gives its current attack and wear: {weapon_tip}");
+    assert!(weapon_tip.contains("+7 per upgrade")&&weapon_tip.contains("maximum +9"),"weapon preview gives its upgrade limits: {weapon_tip}");
+    assert!(weapon_tip.contains("Buy 120")&&weapon_tip.contains("sell 48 col"),"weapon preview gives vendor values: {weapon_tip}");
+    let armor_tip=tip_of(&library,&Ref::Kind(armor_kind).key());
+    assert!(armor_tip.contains("Durability 73")&&armor_tip.contains("Defense 34"),"armor preview gives durability and defense: {armor_tip}");
+    assert!(armor_tip.contains("Buy 90")&&armor_tip.contains("sell 27 col"),"armor preview gives vendor values: {armor_tip}");
 }
 #[test]
 fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
@@ -566,7 +598,7 @@ fn links_inside_a_sheet_open_through_the_same_handler_as_links_in_the_story() {
     assert!(script.contains("if (openModal(keyOf(mention), mention)) event.preventDefault();"));
     assert!(script.contains("entry.content.cloneNode(true)"));
     // The tooltip is served the same way, from the entry and not from the mention.
-    assert!(script.contains("const mention = node?.closest?.(MENTION);")&&script.contains("tipLine('tip-text', entry.dataset.tip)"));
+    assert!(script.contains("const mention = event.target.closest?.(MENTION);")&&script.contains("if (holder && shown?.el === holder) {")&&script.contains("tipLine('tip-text', entry.dataset.tip)"));
 }
 #[test]
 fn a_life_story_links_the_people_and_places_it_names() {
@@ -776,15 +808,15 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
     }
 }
 #[test]
-fn terms_are_explained_in_chapters_standings_lives_and_entity_sheets_alike() {
+fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let mut saved=fixture();
     let death=event(&mut saved,"death",vec![PlayerId(0)],100);
     saved.world.fights.push(kept_fight(&saved,vec![death]));
     let html=render(&saved);
     let story=html.split("<template").next().unwrap();
     let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\" href=\"#{key}\">")};
-    let board=story.split("<ol class=\"board\">").nth(1).unwrap().split("</ol>").next().unwrap();
-    assert!(board.contains(&format!("{}Level</a> 1",term(Word::Level)))&&board.contains(&format!("{}XP</a>",term(Word::Xp))),"standings: {board}");
+    let leaderboard=story.split("<ol class=\"sidebar-players\">").nth(1).unwrap().split("</ol>").next().unwrap();
+    assert!(leaderboard.contains(&format!("{}Level</a> 1",term(Word::Level)))&&leaderboard.contains(&format!("{}XP</a>",term(Word::Xp))),"sidebar rankings name their terms: {leaderboard}");
     let chapters=story.split("<section id=\"chapter-0\">").nth(1).unwrap();
     assert!(chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
     // A life: what the player is, what they hold and what they carry are all terms or links.
@@ -899,35 +931,41 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     assert!(worn.contains("<span class=\"slot\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
 }
 #[test]
-fn the_page_has_a_contents_column_that_names_sections_and_nothing_of_the_runs_making() {
+fn the_world_sidebar_links_history_players_places_and_the_bestiary() {
     let mut saved=fixture();event(&mut saved,"death",vec![PlayerId(0)],100);
+    for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index*11).unwrap();}
     let html=render(&saved);
-    let nav=html.split("<nav class=\"toc\"").nth(1).unwrap().split("</nav>").next().unwrap();
-    assert!(nav.contains("href=\"#standings\"")&&nav.contains("href=\"#chapter-0\"")&&!nav.contains("<div"),"section names and nothing else: {nav}");
+    let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
+    assert!(sidebar.contains("World guide")&&sidebar.contains("href=\"#chapter-0\""),"the chapters are reachable from the guide: {sidebar}");
+    assert!(!html.contains("class=\"toc\"")&&!html.contains("id=\"standings\"")&&!html.contains("The ten strongest"));
+    let players:Vec<_>=sidebar.split("data-ref=\"p").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<u32>().unwrap()).collect();
+    let expected:Vec<_>=Standings::new(&saved).order.iter().map(|id|id.0).collect();
+    assert_eq!(players,expected,"the complete leaderboard follows rank order");
+    assert_eq!(sidebar.matches("class=\"bestiary-entry\"").count(),saved.content.monsters.len(),"every compiled creature appears in the bestiary");
+    assert_eq!(sidebar.matches("class=\"place-entry\"").count(),saved.content.locations.len(),"every place appears in the world index");
+    for monster in &saved.content.monsters {assert!(html.contains(&format!("data-sheet=\"m{}\"",monster.id.0)),"{} has an entry",monster.name);}
     assert!(html.contains("<title>A world history · seed 1</title>"),"the seed rides in the title");
     for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history"] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
     let style=include_str!("style.css");
-    assert!(style.contains("#page { display: grid; grid-template-columns: var(--toc-width) minmax(0, 1fr); }")&&style.contains("position: sticky;"),"the contents stay beside the story as it scrolls");
-    assert!(style.contains("@media (max-width: 900px) {\n    #page { display: block; }"),"a narrow window gives the contents a bar along the top");
-    assert!(include_str!("app.js").contains("aria-current"),"the script marks the section being read");
+    assert!(style.contains("#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }")&&style.contains(".world-sidebar {\n    position: sticky;"),"the world guide stays beside the story as it scrolls");
+    assert!(style.contains("@media (max-width: 900px) {\n    #page { display: block; }")&&style.contains("height: min(38vh, 24rem);"),"a narrow window keeps the guide reachable without a side column");
+    assert!(include_str!("app.js").contains(".chapter-nav a[data-chapter]"),"the script marks the section being read");
 }
 #[test]
-fn a_tooltip_holds_for_a_grace_period_and_then_for_as_long_as_the_pointer_is_in_it() {
+fn tooltips_wait_for_hover_intent_and_never_stack() {
     let script=include_str!("app.js");
-    assert!(script.contains("const GRACE = 2000;"),"about two seconds");
-    // Closing is scheduled for when the grace has run out, never before, and is cancelled by the pointer returning.
-    assert!(script.contains("tip.closing = setTimeout(() => closeTips(shown.indexOf(tip)), Math.max(0, tip.since + GRACE - performance.now()));"));
-    assert!(script.contains("clearTimeout(tip.closing);"));
-    // The pointer in a tooltip holds it and the ones it was opened from; a term inside one opens a tooltip over it.
-    assert!(script.contains("const holder = node?.closest?.('.tip');")&&script.contains("holdTips(mention ? level + 1 : level);"));
-    // The countdown is a ring in the tooltip's corner that the stylesheet runs for exactly the grace.
+    assert!(script.contains("const HOVER_DELAY = 120;")&&script.contains("const GRACE = 500;"),"hover waits briefly and the timer runs for half a second");
+    assert!(script.contains("let shown = null;")&&!script.contains("const shown = [];"),"only one tooltip can exist at a time");
+    assert!(script.contains("pendingTarget = target;")&&script.contains("if (pendingTarget !== target) return;")&&script.contains("openTip(target, pointer);"),"a quick pass over a mention cancels before the tooltip appears");
+    assert!(script.contains("if (holder && shown?.el === holder) {"),"hovering the open tooltip keeps it visible without opening a nested one");
+    // The countdown ring sits inside the tooltip card's upper-right corner.
     assert!(script.contains("class=\"tip-timer\"")&&script.contains("el.style.setProperty('--grace', `${GRACE}ms`);"));
     let style=include_str!("style.css");
-    assert!(style.contains("animation: tip-grace var(--grace) linear forwards;")&&style.contains(".tip-timer { position: absolute; top: -9px; left: -9px;"));
+    assert!(style.contains("animation: tip-grace var(--grace) linear forwards;")&&style.contains(".tip-timer { position: absolute; top: 8px; right: 8px;"));
     // Focus still shows a tooltip, which describes its term; Escape closes the topmost thing, a tooltip before a dialog.
     assert!(script.contains("document.addEventListener('focusin'")&&script.contains("target.setAttribute('aria-describedby', el.id);"));
     let escape=script.split("if (event.key === 'Escape') {").nth(1).unwrap();
-    assert!(escape.find("closeTips(0)").unwrap()<escape.find("closeTop()").unwrap());
+    assert!(escape.find("closeTip()").unwrap()<escape.find("closeTop()").unwrap());
 }
 #[test]
 fn common_gauges_do_not_expand_the_codex_to_unused_weapon_techniques() {
