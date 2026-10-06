@@ -111,7 +111,9 @@ impl World {
         }
     }
 
-    pub(crate) fn truth(&self,key:&FactKey)->Option<i32> {
+    /// What is so of a fact in this minute, where the pack says how it is known. A reader
+    /// of a finished run may ask; a decision never holds a world to ask it of.
+    pub fn truth(&self,key:&FactKey)->Option<i32> {
         if !valid_fact(&self.content,&(*key).into()){return None;}
         let truth=self.content.runtime.truth(key.kind)?;
         match truth {

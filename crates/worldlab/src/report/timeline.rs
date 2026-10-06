@@ -170,7 +170,7 @@ impl Ctx<'_> {
             for (day,fallen) in &by_day {
                 let x=(scale.midday(*day)-2).clamp(0,scale.width-4);
                 for (index,player) in fallen.iter().enumerate() {
-                    body.push_str(&self.mark(Ref::Player(*player),"player","",&format!("<rect class=\"tl-death\" x=\"{x}\" y=\"{}\" width=\"4\" height=\"4\"/>",height-5*(i64::try_from(index).expect("deaths fit")+1))));
+                    body.push_str(&self.mark(Ref::Death(*player),"death","",&format!("<rect class=\"tl-death\" x=\"{x}\" y=\"{}\" width=\"4\" height=\"4\"/>",height-5*(i64::try_from(index).expect("deaths fit")+1))));
                 }
             }
             let (worst_day,worst)=by_day.iter().min_by_key(|(day,fallen)|(std::cmp::Reverse(fallen.len()),**day)).expect("someone died");

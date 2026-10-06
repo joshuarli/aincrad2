@@ -19,8 +19,8 @@ use super::{escape,grouped,rarity_name,readable};
 use crate::storage::SavedRun;
 
 /// The most works a page lists of one field, and of one kind of event among them.
-const PER_FIELD:usize=3;
-const PER_KIND:usize=2;
+pub(super) const PER_FIELD:usize=3;
+pub(super) const PER_KIND:usize=2;
 /// The most events of a work's story its sheet lists.
 const STORY_LINES:usize=12;
 
@@ -485,7 +485,7 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
             write!(out,"<h3>{}</h3><ul class=\"worklist\">",work.field.title()).expect("string write");field=Some(work.field);
         }
         let event=ctx.chronicled(work.event);
-        write!(out,"<li data-field=\"{}\"><span class=\"day\">Day {}</span><span class=\"told\">{}</span>{}</li>",work.field.name(),event.time.day(),ctx.told_event(event),ctx.mention(Ref::Work(work.event))).expect("string write");
+        write!(out,"<li data-field=\"{}\"><span class=\"day\">Day {}</span><span class=\"told\">{}{}</span>{}</li>",work.field.name(),event.time.day(),ctx.told_event(event),ctx.why_of(event),ctx.mention(Ref::Work(work.event))).expect("string write");
     }
     out.push_str("</ul></section>");out
 }

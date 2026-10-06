@@ -208,5 +208,13 @@ pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:Chronicle
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct StoryMatch { pub storylet:StoryletId, pub time:SimTime, pub actors:Vec<PlayerId>, pub event:EventId }
 
+/// A belief a traced decision rested on, as it was held when the decision was made:
+/// what was believed, what was then so where the pack can say, and how it had come to
+/// be held (from whom or what, at how many removes, and when) where it still was.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct DecisionRecord {pub time:SimTime,pub player:PlayerId,pub trace:crate::agent::DecisionTrace,pub turn:Turn,pub report:a2_protocol::TurnReport}
+pub struct BeliefUsed {pub key:FactKey,pub value:i32,pub truth:Option<i32>,pub held:Option<(Source,u8,SimTime)>}
+/// One traced decision. `recorded` is the chronicle's length when it began, so whatever
+/// the person is recorded doing from there until their next decision came of this one;
+/// `method` is what they were pursuing once it was made.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct DecisionRecord {pub time:SimTime,pub player:PlayerId,pub trace:crate::agent::DecisionTrace,pub turn:Turn,pub report:a2_protocol::TurnReport,pub recorded:u32,pub method:Option<MethodId>,pub beliefs:Vec<BeliefUsed>}

@@ -428,7 +428,11 @@ fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
 fn run_world(options:&RunOptions)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
     let _=run(options)?;
-    let path=root.join("history.html");write_history(&storage::load(root)?,&path)?;Ok(path)
+    // The page links to decisions, so their scoring is regenerated and kept beside the run before it is written.
+    let mut saved=storage::load(root)?;
+    saved.decisions=a2_worldlab::decisions::keep(&saved)?;
+    a2_worldlab::decisions::write(root,&saved.decisions)?;
+    let path=root.join("history.html");write_history(&saved,&path)?;Ok(path)
 }
 #[cfg(feature="memory-audit")]
 fn audit_memory(path:&Path)->Result<()> {
@@ -926,7 +930,7 @@ mod tests {
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:3}}).action_failure.is_none());
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
-        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
+        let saved=SavedRun {decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);

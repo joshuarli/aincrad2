@@ -1,0 +1,131 @@
+//! Why it happened: the why behind a line, and the sheet of a death.
+use super::*;
+use a2_analysis::why::{self,Decisions};
+use a2_sim::state::Life;
+
+/// Eight days of the shipped world with the decisions its page links to kept: the run of
+/// `corpus(1)`, wanted as a saved run is wanted and traced from the first minute.
+fn reasoned()->&'static (SavedRun,String) {
+    static RUN:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
+    RUN.get_or_init(||{
+        let content=crate::test_support::content();let (pack,text)=battle();
+        let world=corpus(1).clone();
+        let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:world.content.as_ref().clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
+        let wants=crate::decisions::wanted(&saved);
+        let traced=crate::decisions::trace(World::new(content,pack,1),&wants,&[],saved.world.time).unwrap();
+        saved.decisions=crate::decisions::within_budget(&saved,traced);
+        let html=render(&saved);
+        (saved,html)
+    })
+}
+fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
+fn rows(table:&str)->Vec<&str> {table.split("<tbody>").nth(1).unwrap().split("</tbody>").next().unwrap().split("<tr").skip(1).collect()}
+
+#[test]
+fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_replayed() {
+    let (saved,_)=reasoned();
+    let wants=crate::decisions::wanted(saved);
+    let dead=saved.world.players.iter().filter(|player|!player.is_alive()).count();
+    assert!(dead>0&&wants.len()>dead&&!saved.decisions.is_empty()&&saved.decisions.len()<=crate::decisions::BUDGET);
+    assert_eq!(&wants[..dead],&why::want_deaths(&saved.world)[..],"what led to each death is wanted first");
+    assert!(saved.decisions.iter().all(|decision|wants.iter().any(|want|want.player==decision.player&&decision.time>=want.from&&decision.time<=want.to)),"nothing is kept that nothing links to");
+    // Replayed in two runs of days from a stored state, as a saved run is, the same decisions come out.
+    let (content,pack)=(crate::test_support::content(),&battle().0);
+    let mut first=World::new(content,pack,1);first.run_until(SimTime(3*1440));
+    let stored=World::restore(&saved.content,pack,&first.snapshot()).unwrap();
+    let mut halves=crate::decisions::trace(World::new(content,pack,1),&wants,&[],SimTime(3*1440)).unwrap();
+    halves.extend(crate::decisions::trace(stored,&wants,&[],saved.world.time).unwrap());
+    assert_eq!(crate::decisions::within_budget(saved,halves),saved.decisions);
+}
+
+#[test]
+fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
+    let (saved,html)=reasoned();let world=&saved.world;let content=&saved.content;
+    let decisions=Decisions::new(world.players.len(),&saved.decisions);
+    let (mut whys,mut scored)=(0,0);
+    for player in &world.players {
+        let sheet=sheet_in(html,&Ref::Player(player.id).key());
+        let Some(story)=sheet.split("<ol class=\"story\">").nth(1).map(|rest|rest.split("</ol>").next().unwrap()) else {continue;};
+        for key in story.split("<a class=\"why\" href=\"#").skip(1).map(|rest|rest.split('"').next().unwrap()) {
+            // A death's line opens the death; any other the why of an event its person did.
+            if key==Ref::Death(player.id).key() {assert!(!player.is_alive());continue;}
+            let event=&world.chronicle[key[1..].parse::<usize>().unwrap()];
+            assert!(key.starts_with('y')&&event.actors.first()==Some(&player.id)&&!event.reasons.is_empty());
+            let why=sheet_in(html,key);whys+=1;
+            assert!(why.contains("<h3>The reasons recorded on the event</h3>"));
+            let Some(decision)=decisions.behind(content,event) else {assert!(why.contains("What this was chosen from was not kept."));continue;};
+            scored+=1;
+            if decision.options.is_empty() {continue;}
+            let options=rows(why.split("<h3>What they were choosing between</h3>").nth(1).expect("the options are told"));
+            assert_eq!(options.len(),decision.options.len());
+            for (row,option) in options.iter().zip(&decision.options) {
+                let name=escape(&readable(&content.methods[usize::from(option.id)].name));
+                assert!(row.contains(&format!("<th scope=\"row\">{name}"))&&row.contains(&format!("<td class=\"num\">{}</td>",option.utility)),"{row}");
+                assert_eq!(row.contains("data-chosen"),decision.method.is_some_and(|method|method.0==option.id));
+                assert_eq!(row.matches(" +").count()+row.matches(" −").count(),option.terms.len(),"each term is said with its weight: {row}");
+            }
+            if let (Some((margin,_)),Some(other))=(decision.margin(),decision.runner_up()) {
+                let other=escape(&readable(&content.methods[usize::from(other.id)].name));
+                assert!(unlinked(why).contains(&if margin>=0 {format!("It stood {margin} above {other}")} else {format!("It stood {} below {other}",-margin)}),"{}",unlinked(why));
+            }
+            assert_eq!(why.matches("<ul class=\"believed\">").count(),1+usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
+        }
+    }
+    assert!(whys>100&&scored*10>=whys*8,"most whys of {whys} have their scoring kept: {scored}");
+}
+
+#[test]
+fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
+    let (saved,html)=reasoned();let world=&saved.world;
+    let decisions=Decisions::new(world.players.len(),&saved.decisions);
+    let mut chained=0;
+    for player in world.players.iter().filter(|player|!player.is_alive()) {
+        let key=Ref::Death(player.id).key();
+        let Life::Dead {at,..}=player.life else {unreachable!()};
+        // The person's own sheet opens on it, and so does the square of the day on the run's timeline.
+        assert!(sheet_in(html,&Ref::Player(player.id).key()).contains(&format!("<p class=\"lede\"><a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"death\">Died day {}</a>",at.day())));
+        assert!(html.contains(&format!("<a class=\"tl-mark\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"death\"><rect class=\"tl-death\"")));
+        let sheet=sheet_in(html,&key);
+        let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();
+        let place=escape(&proper_name(&saved.content.locations[story.place.index()].name));
+        assert!(sheet.contains(&format!("data-eyebrow=\"Death · day {}\"",at.day())));
+        assert!(unlinked(sheet).contains(&format!(" died on day {}, ",at.day()))&&unlinked(sheet).contains(&format!(" in {place}, ")),"{}",unlinked(sheet));
+        assert_eq!(sheet.matches("<p class=\"verdict\"").count(),1+story.wrong.iter().filter(|wrong|wrong.key.kind!=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap()||wrong.key.a!=u32::from(story.place.0)).count(),"what it came of is said plainly, once");
+        assert_eq!(sheet.contains("This death followed from a false belief."),story.underrated());
+        let chain=sheet.split("<h3>The chain, backwards from the last blow</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
+        for step in ["The fight","Who was with them","What they carried","Why they were there","What they believed of it"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
+        if let Some(fight)=story.fight {assert!(opened(chain).contains(&Ref::Fight(fight).key().as_str()),"the kept fight is linked");}
+        for (other,_) in &story.with {assert!(opened(chain).contains(&Ref::Player(*other).key().as_str()),"whoever was with them is named");}
+        assert_eq!(chain.contains("Nobody: they were alone."),story.with.is_empty());
+        // The last decisions, one row each with its margin, and the first close call said in words.
+        if story.chain.is_empty() {assert!(sheet.contains("No decision of theirs falls in the half day before"));continue;}
+        chained+=1;
+        let scored=rows(sheet.split("as they were scored</h3>").nth(1).unwrap());
+        assert_eq!(scored.len(),story.chain.len());
+        for (index,(row,decision)) in scored.iter().zip(&story.chain).enumerate() {
+            assert_eq!(row.contains("data-close"),story.close==Some(index));
+            if let Some((margin,_))=decision.margin() {assert!(row.contains(&format!("<td class=\"num\">{}{}</td>",if margin<0 {"−"} else {"+"},margin.unsigned_abs())),"{row}");}
+        }
+        assert_eq!(sheet.contains("The earliest point another choice was scored close"),story.close.is_some());
+        assert_eq!(sheet.contains("In none of them was another choice scored close"),story.close.is_none());
+    }
+    assert!(chained>0,"some of the dead decided something in their last half day");
+    for key in templates(html).iter().filter(|(key,_,_)|key.starts_with('d')&&key[1..].chars().all(|digit|digit.is_ascii_digit())).map(|(key,_,body)|(key,opened(body))).flat_map(|(_,keys)|keys) {
+        assert!(html.contains(&format!("<template data-sheet=\"{key}\"")),"{key} is opened from a death and has an entry");
+    }
+}
+
+#[test]
+fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kept() {
+    let (kept,_)=reasoned();
+    let saved=SavedRun {decisions:Vec::new(),..kept.clone()};
+    let ctx=context(&saved);
+    let dead=saved.world.players.iter().find(|player|!player.is_alive()).unwrap();
+    let death=sheet(&ctx,Ref::Death(dead.id));
+    assert!(death.contains("This run was saved without the scoring of its decisions, so what they chose between in their last half day is not told."));
+    assert!(death.contains("<h3>The chain, backwards from the last blow</h3>")&&!death.contains("as they were scored"));
+    let event=saved.world.chronicle.iter().find(|event|!event.reasons.is_empty()&&!event.actors.is_empty()).unwrap();
+    let told=sheet(&ctx,Ref::Why(event.id));
+    assert!(told.contains("This run was saved without the scoring of its decisions: only the reasons on the event remain.")&&told.contains("<h3>The reasons recorded on the event</h3>")&&!told.contains("What they were choosing between"));
+}

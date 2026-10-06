@@ -58,7 +58,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         commitments, messages, locations, bosses, floors, market, queue, chronicle: _,
         propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traces, content, battle, links,
+        money_sinks: _, fights, fight_count: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
         waters, chests, batches, dwellings, weather: _, first_made, lots,
     } = world;
     bytes(1, size_of::<World>())
@@ -82,13 +82,14 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns)
         + vec_backing(propagation) + table(stories, |story| vec_backing(&story.actors))
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
+        + vec_backing(traced)
         + table(traces, |record| {
             let trace = &record.trace;
             table(&trace.careers, |candidate| table(&candidate.terms, reason_backing))
                 + table(&trace.methods, |candidate| table(&candidate.terms, reason_backing))
                 + table(&trace.proposals, |proposal| table(&proposal.terms, reason_backing))
                 + vec_backing(&trace.obligations) + turn_backing(&record.turn)
-                + vec_backing(&record.report.act_failures)
+                + vec_backing(&record.report.act_failures) + vec_backing(&record.beliefs)
         })
         + table(fights, fight_backing)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)

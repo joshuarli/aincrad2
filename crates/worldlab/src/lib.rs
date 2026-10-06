@@ -8,6 +8,7 @@ pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + S
 
 pub mod storage;
 pub mod report;
+pub mod decisions;
 
 #[cfg(test)]
 pub(crate) mod test_support;

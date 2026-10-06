@@ -16,6 +16,8 @@ mod works;
 mod things;
 mod ties;
 mod timeline;
+mod facts;
+mod why;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
@@ -173,7 +175,7 @@ impl Tab {
 
 /// The run's packs with another moment's world: the run as it stood then.
 fn standing(saved:&SavedRun,world:&World)->SavedRun {
-    SavedRun {root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
+    SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
 }
 
 /// The tabs of a run, in order: one for each floor completed, then the floor the run was
@@ -196,6 +198,31 @@ fn tabs(saved:&SavedRun)->Vec<Tab> {
     }
     tabs.last_mut().expect("a run has at least the tab of the floor it began on").last=true;
     tabs
+}
+
+/// The life stories of one moment of a run, as its page tells them.
+fn biographies(saved:&SavedRun,scores:&[i64],detections:&[Detection])->BiographyIndex {
+    BiographyIndex::with_fights(&saved.world,&saved.content,scores,detections,&a2_analysis::fights::promoted(&saved.world,&saved.content,&saved.text))
+}
+
+/// The events a page of this run opens a why on: in every tab, the event behind each line
+/// of each life story, each notable work the tab lists, and what each of the dead was set
+/// on when they died.
+pub fn explained(saved:&SavedRun)->Vec<EventId> {
+    let mut events=BTreeSet::new();
+    for tab in tabs(saved) {
+        let (world,content)=(&tab.saved.world,&tab.saved.content);
+        let scores=history::significance_scores(world,content);let detections=stories::detect(world,content);
+        let told=biographies(&tab.saved,&scores,&detections);
+        let none=a2_analysis::why::Decisions::new(world.players.len(),&[]);
+        let notable=a2_analysis::works::notable(world,content);
+        events.extend(a2_analysis::works::shown(&notable,|work|tab.tells(world.chronicle[work.event.index()].time),works::PER_FIELD,works::PER_KIND).into_iter().map(|work|work.event).filter(|event|why::explains(&world.chronicle[event.index()])));
+        for player in &world.players {
+            events.extend(told.lines(player.id).iter().filter_map(|line|why::line_event(world,player.id,line)));
+            events.extend(a2_analysis::why::death_story(world,content,&none,player.id).and_then(|story|story.pursuing).map(|(_,taken)|taken));
+        }
+    }
+    events.into_iter().collect()
 }
 
 /// Rendering consumes the completed run only; it neither advances nor replays it.
@@ -436,7 +463,7 @@ fn page(tab:&Tab,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],detec
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),BiographyIndex::with_fights(&saved.world,&saved.content,scores,detections,&a2_analysis::fights::promoted(&saved.world,&saved.content,&saved.text)))
+    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores,detections))
         .standing(tab.moment(),tab.floor,shared);
     let guide=guide(&ctx,tab,chapters);
     let survivors=world.players.iter().filter(|player|player.is_alive()).count();

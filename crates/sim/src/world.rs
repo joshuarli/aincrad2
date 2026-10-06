@@ -59,6 +59,8 @@ pub struct World {
     /// Every count of something made or caught that is followed from hand to hand, by its id.
     pub lots:Vec<crate::life::Lot>,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
+    /// Everyone else whose decisions are traced too, ascending.
+    #[serde(skip)] pub traced:Vec<PlayerId>,
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
     #[serde(skip,default="empty_content")] pub content:Arc<Content>,
     #[serde(skip)] pub battle:Arc<BattlePack>,
@@ -100,7 +102,7 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,propagation:Vec::new(),stories:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
@@ -241,7 +243,10 @@ impl World {
         if !self.players[player.index()].is_alive(){return;}
         self.daily_review(player);
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return;}
+        let tracing=self.trace_player==Some(player)||self.traced.binary_search(&player).is_ok();
         for _ in 0..3 {
+            // What a decision records from here on is its own doing: the review's changes, its acts and its episode.
+            let recorded=u32::try_from(self.chronicle.len()).expect("chronicle fits");
             let (turn,uses,trace)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let mut view=self.observe_view_minding(player,held);
@@ -271,15 +276,23 @@ impl World {
             std::mem::swap(&mut projection.mind,&mut self.players[player.index()].mind);
             let mut view=self.borrow_projection(player,projection);
             let opportunities=self.offer_opportunities_view(&view);view.set_opportunities(opportunities);
-            let trace=(self.trace_player==Some(player)).then(||crate::agent::trace_view(&view,&self.content));
+            let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
             let (turn,uses)=crate::agent::decide_with_evidence_view(&view,&self.content);
             self.players[player.index()].mind=view.into_projection().mind;
             (turn,uses,trace)
             });
+            // A traced decision keeps the beliefs it rested on as they were held, beside what was so in that minute.
+            let beliefs:Vec<BeliefUsed>=if tracing {uses.iter().map(|used|{
+                let key=FactKey::from(&used.fact);
+                BeliefUsed {key,value:used.value,truth:self.truth(&key),held:self.players[player.index()].beliefs.iter().find(|belief|belief.key==key).map(|belief|(belief.source.clone(),belief.hops,belief.learned))}
+            }).collect()} else {Vec::new()};
             let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
             self.count_turn_report(player,&report);
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
-            if let Some(trace)=trace {self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone()});}
+            if let Some(trace)=trace {
+                let method=self.players[player.index()].mind.intention.as_ref().map(|intention|intention.method);
+                self.traces.push(DecisionRecord {time:self.time,player,trace,turn,report:report.clone(),recorded,method,beliefs});
+            }
             if report.action_failure.is_none(){return;}
         }
         self.wait_after_rejection(player);

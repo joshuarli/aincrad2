@@ -33,9 +33,9 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     assert_eq!(lane(drawn,"Alive").unwrap().0,format!("{alive} of {}",world.players.len()));
     let (count,deaths)=lane(drawn,"Deaths").unwrap();
     assert_eq!((count.parse::<usize>().unwrap(),deaths.matches("class=\"tl-death\"").count()),(world.players.len()-alive,world.players.len()-alive),"one square for each of the dead");
-    let mut fallen:Vec<String>=told.deaths.iter().map(|death|Ref::Player(death.player).key()).collect();fallen.sort();
+    let mut fallen:Vec<String>=told.deaths.iter().map(|death|Ref::Death(death.player).key()).collect();fallen.sort();
     let mut squares:Vec<String>=marked(deaths).into_iter().map(str::to_owned).collect();squares.sort();
-    assert_eq!(squares,fallen,"each square opens the one who died");
+    assert_eq!(squares,fallen,"each square opens the death it is");
     let (kept,fights)=lane(drawn,"Kept fights").unwrap();
     assert_eq!(kept,format!("{} of {}",world.fights.len(),grouped(u64::from(world.fight_count))));
     assert_eq!(marked(fights),world.fights.iter().map(|fight|Ref::Fight(fight.id).key()).collect::<Vec<_>>(),"every kept fight is a mark, in the order they were fought");

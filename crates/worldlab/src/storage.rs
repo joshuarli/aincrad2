@@ -60,6 +60,8 @@ pub struct SavedRun {
     pub inputs: Vec<Input>,
     /// One for each floor `meta` lists, in the same order.
     pub floors: Vec<FloorSnapshot>,
+    /// The decisions whose scoring was kept beside the run; none where it was saved without them.
+    pub decisions: Vec<a2_analysis::why::Decision>,
 }
 
 pub fn encode<T: Serialize>(value: &T) -> Result<Vec<u8>> {
@@ -168,7 +170,8 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let inputs = read_inputs(&root.join("inputs.log"))?;
     if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
     let floors = load_floors(root, &meta, &content, &battle, &world)?;
-    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs, floors })
+    let decisions = crate::decisions::read(root)?;
+    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs, floors, decisions })
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this
