@@ -279,23 +279,51 @@ pub(super) fn weapon_attack(content: &Content, kind: ItemKindId, plus: u8, durab
     if durability == 0 { u32::try_from(mul_div(i64::from(attack), 1, 2)).expect("weapon attack fits") } else { attack }
 }
 
-// Equip working owned weapons by effective attack and owned armor by base
-// defense. Armor has no wear penalty; item IDs resolve otherwise equal choices.
+/// The type of weapon the person is for, read off their own sheet.
+pub(super) fn own_weapon_type(view: &AgentView<'_>, content: &Content) -> Option<WeaponTypeId> {
+    crate::sheet::starting_weapon_type(content, view.me.sheet.traits())
+}
+
+/// How a weapon ranks for someone of weapon type `own`: by effective attack, one of their
+/// own type counting for as much more as another type must have to be taken over it.
+pub(super) fn weapon_rank(content: &Content, own: Option<WeaponTypeId>, kind: ItemKindId, plus: u8, durability: u16) -> u64 {
+    let favor = if content.items[kind.index()].weapon_type == own { u64::from(content.tuning.weapon_type_margin) } else { 0 };
+    u64::from(weapon_attack(content, kind, plus, durability)) * (1000 + favor)
+}
+
+/// Whether the person would take up such a weapon in place of what is in their hand: it
+/// is of their own type, or enough stronger to be worth changing type for.
+pub(super) fn takes_weapon(view: &AgentView<'_>, content: &Content, kind: ItemKindId, plus: u8, durability: u16) -> bool {
+    let own = own_weapon_type(view, content);
+    content.items[kind.index()].weapon_type == own
+        || view.me.weapon.as_ref().is_none_or(|held| weapon_rank(content, own, kind, plus, durability) > weapon_rank(content, own, held.kind, held.plus, held.durability))
+}
+
+/// Whether a quest's reward is worth the quest: anything but a weapon is, and a weapon
+/// if the person would take it up unworn.
+pub(super) fn wants_reward(view: &AgentView<'_>, content: &Content, reward: ItemKindId) -> bool {
+    content.items.get(reward.index()).is_none_or(|item| item.kind != ItemKind::Weapon || takes_weapon(view, content, reward, 0, 1))
+}
+
+// Equip working owned weapons by effective attack, a person's own type before another
+// that is not clearly stronger, and owned armor by base defense. Armor has no wear
+// penalty; item IDs resolve otherwise equal choices.
 pub(super) fn equip_owned(view: &AgentView<'_>, content: &Content, acts: &mut Vec<Act>) {
+    let own = own_weapon_type(view, content);
     for kind in [ItemKind::Weapon, ItemKind::Armor] {
         let candidate = view.me.inventory.iter().filter(|entry| entry.item.is_some() && !content.is_retired(entry.kind) && content.items[entry.kind.index()].kind == kind)
             .filter(|entry| kind == ItemKind::Armor || entry.durability > 0)
             .min_by_key(|entry| {
                 let (strength, durability) = match kind {
-                    ItemKind::Weapon => (weapon_attack(content, entry.kind, entry.plus, entry.durability), entry.durability),
-                    ItemKind::Armor => (u32::from(content.items[entry.kind.index()].defense), 0),
+                    ItemKind::Weapon => (weapon_rank(content, own, entry.kind, entry.plus, entry.durability), entry.durability),
+                    ItemKind::Armor => (u64::from(content.items[entry.kind.index()].defense), 0),
                     _ => unreachable!("only wearable equipment is selected"),
                 };
                 (std::cmp::Reverse(strength), std::cmp::Reverse(durability), entry.item)
             });
         if let Some(best) = candidate {
             let improves = match kind {
-                ItemKind::Weapon => view.me.weapon.as_ref().is_none_or(|weapon| weapon_attack(content, best.kind, best.plus, best.durability) > weapon_attack(content, weapon.kind, weapon.plus, weapon.durability)),
+                ItemKind::Weapon => view.me.weapon.as_ref().is_none_or(|weapon| weapon_rank(content, own, best.kind, best.plus, best.durability) > weapon_rank(content, own, weapon.kind, weapon.plus, weapon.durability)),
                 ItemKind::Armor => content.items[best.kind.index()].defense > view.me.armor.as_ref().map_or(0, |armor| content.items[armor.kind.index()].defense),
                 _ => unreachable!("only wearable equipment is selected"),
             };
@@ -494,6 +522,7 @@ pub(super) fn offer_respects_resources(view: &Deliberation, content: &Content, o
 
 /// Replacing sold equipment borrows an episode and uses only quoted stock or
 /// previously learned prices. The next observation supplies the new unique ID.
+/// Any weapon is better than none, so a person's own type is only looked for first.
 pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
     if view.me.weapon.is_some() || view.me.inventory.iter().any(|entry| entry.item.is_some() && entry.durability > 0 && content.items[entry.kind.index()].kind == ItemKind::Weapon) { return None; }
     if let Some(commission) = view.commitments.iter().find(|commitment| {
@@ -518,9 +547,10 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
             .map(|quote| u64::from(quote.buy_price) * u64::from(*qty))
     } else { None }).sum::<u64>();
     let affordable = u64::from(uncommitted_col(view)).saturating_sub(spent);
+    let own = own_weapon_type(view, content);
     let local = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |quote| (vendor.vendor, quote)))
         .filter(|(_, quote)| content.items[quote.kind.index()].kind == ItemKind::Weapon && u64::from(quote.buy_price) <= affordable)
-        .min_by_key(|(vendor, quote)| (quote.buy_price, quote.kind, *vendor));
+        .min_by_key(|(vendor, quote)| (content.items[quote.kind.index()].weapon_type != own, quote.buy_price, quote.kind, *vendor));
     let action = if let Some((vendor, quote)) = local {
         acts.push(Act::Buy { vendor, item: quote.kind, qty: 1 });
         Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }
@@ -532,9 +562,9 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
                 let price = u32::try_from(belief.value).ok()?;
                 let location = LocationId(u16::try_from(belief.fact.a).ok()?);
                 if content.items.get(item.index())?.kind != ItemKind::Weapon || u64::from(price) > affordable || location == view.me.location { return None; }
-                route(view, content, location).map(|(next, minutes)| (minutes, price, location, item, next))
+                route(view, content, location).map(|(next, minutes)| (content.items[item.index()].weapon_type != own, minutes, price, location, item, next))
             }).min()?;
-        Action::Travel { to: destination.4 }
+        Action::Travel { to: destination.5 }
     };
     if group_follower(view) && matches!(action, Action::Travel { .. }) && !acts.contains(&Act::LeaveParty) { acts.push(Act::LeaveParty); }
     Some(action)
@@ -1288,6 +1318,50 @@ mod tests {
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Equip { .. })));
         actor.me.weapon.as_mut().unwrap().durability = 0;
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+    }
+
+    #[test]
+    fn a_person_keeps_to_their_own_weapon_type_until_another_is_clearly_stronger() {
+        use a2_content::{TraitAbout, TraitDef, TraitFamily};
+        let mut content = pack();
+        content.tuning.weapon_type_margin = 250;
+        let (mace, sword) = (WeaponTypeId(0), WeaponTypeId(1));
+        let aptitude = TraitId(u16::try_from(content.traits.len()).unwrap());
+        content.traits.push(TraitDef { family: TraitFamily::Aptitude, about: TraitAbout::Weapon(mace), ..TraitDef::axis(aptitude, "aptitude-mace") });
+        // A practice mace and a shop mace, a practice sword, and a sword a tier above both practice pieces.
+        for (id, attack, price, kind) in [(0, 20, 100, mace), (1, 30, 900, mace), (2, 20, 80, sword), (3, 32, 0, sword)] {
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("weapon-{id}"), kind: ItemKind::Weapon, rarity: a2_content::ItemRarity::Common, attack, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: price, sell_price: 0, weapon_type: Some(kind) });
+        }
+        let mut actor = view();
+        actor.me.sheet.traits.push(SheetTrait { kind: aptitude, level: 1 });
+        let held = |plus| Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus, durability: 100 });
+        let owned = |item, kind, plus| InventoryEntry { item: Some(ItemId(item)), kind: ItemKindId(kind), qty: 1, plus, durability: 100 };
+        let equips = |actor: &Observation| decide(actor, &content).acts.into_iter().find(|act| matches!(act, Act::Equip { .. }));
+        // A plus on another type is not worth the change; a plus on their own is taken at once.
+        actor.me.weapon = held(0);
+        actor.me.inventory = vec![owned(5, 2, 1)];
+        assert_eq!(equips(&actor), None, "a sword a fifth stronger is left in the pack");
+        actor.me.inventory.push(owned(6, 0, 1));
+        assert_eq!(equips(&actor), Some(Act::Equip { item: ItemId(6) }));
+        // A tier up is: until their own is within the margin of it.
+        actor.me.inventory = vec![owned(7, 3, 0)];
+        assert_eq!(equips(&actor), Some(Act::Equip { item: ItemId(7) }));
+        assert!(wants_reward(&subjective(&actor, &mut content.clone()), &content, ItemKindId(3)));
+        actor.me.weapon = held(2);
+        assert_eq!(equips(&actor), None, "32 against a practice mace at +2 is a seventh stronger");
+        assert!(!wants_reward(&subjective(&actor, &mut content.clone()), &content, ItemKindId(3)));
+        // With nothing in hand any weapon will do, and their own type is bought first where it can be afforded.
+        actor.me.weapon = None;
+        actor.me.inventory.clear();
+        actor.me.col = 100;
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(2), buy_price: 80, sell_price: 0 }, VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 0 }], buyback: vec![], services: vec![] });
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(0), qty: 1 }));
+        actor.me.col = 90;
+        assert!(decide(&actor, &content).acts.contains(&Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }));
+        // Someone with no aptitude is of the type of the weapon everyone is handed.
+        actor.me.sheet.traits.clear();
+        content.population.weapon = ItemKindId(2);
+        assert_eq!(own_weapon_type(&subjective(&actor, &mut content.clone()), &content), Some(sword));
     }
 
     #[test]

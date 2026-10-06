@@ -45,7 +45,7 @@ pub(super) fn target(view: &Deliberation, content: &Content, goal: GoalKindId) -
         Condition::LocationKnown => location_selector(view, content, Selector::FrontierTarget).map_or(-1, |l| i32::from(l.0)),
         Condition::KnownLocationsAtLeast => known_locations(view, content) + 1,
         Condition::OwnsTargetItem => view.me.quests.iter().chain(&view.here.quest_givers).filter(|quest| !quest.completed)
-            .filter(|quest| !view.me.inventory.iter().any(|entry| entry.kind == quest.reward && entry.qty > 0))
+            .filter(|quest| !view.me.inventory.iter().any(|entry| entry.kind == quest.reward && entry.qty > 0) && wants_reward(view, content, quest.reward))
             .min_by_key(|quest| quest.quest).map_or(i32::from(content.population.potion.0), |quest| i32::from(quest.reward.0)),
         Condition::BossDefeated | Condition::Ongoing => 0,
         unknown => panic!("unregistered goal condition {unknown:?}"),

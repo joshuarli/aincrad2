@@ -144,7 +144,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         Selector::BestKnownSmith => best_smith(view, content)?,
                         Selector::BestKnownMaterialSeller => material_seller(view, content)?,
                         Selector::UpgradedWeaponSeller => view.here.players.iter().filter(|player| player.player != view.me.id)
-                            .filter(|player| player.weapon.as_ref().is_some_and(|weapon| i32::from(weapon.plus) >= goal.target && weapon.durability > 0))
+                            .filter(|player| player.weapon.as_ref().is_some_and(|weapon| i32::from(weapon.plus) >= goal.target && weapon.durability > 0 && takes_weapon(view, content, weapon.kind, weapon.plus, weapon.durability)))
                             .min_by_key(|player| (player.weapon.as_ref().expect("filtered weapon").plus, player.player))?.player,
                         Selector::MatchingTargetItemSeller => view.here.players.iter().filter(|player| player.player != view.me.id)
                             .filter(|player| player.weapon.as_ref().is_some_and(|weapon| i32::from(weapon.kind.0) == goal.target && weapon.durability > 0))
@@ -264,11 +264,11 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     let candidate = view.here.vendors.iter().flat_map(|v| v.stock.iter().map(move |s| (v, s)))
                         .filter(|(_, s)| !content.is_retired(s.kind) && content.items[s.kind.index()].kind == wanted && s.buy_price <= uncommitted_col(view) && (content.runtime.goal_complete(goal.kind) != Condition::OwnsTargetItem || i32::from(s.kind.0) == goal.target))
                         .filter(|(_, stock)| wanted != ItemKind::Armor || content.items[stock.kind.index()].defense > owned_armor_defense(view, content))
-                        .min_by_key(|(vendor, stock)| (std::cmp::Reverse(if wanted == ItemKind::Armor { content.items[stock.kind.index()].defense } else { 0 }), stock.buy_price, stock.kind, vendor.vendor))?;
+                        .min_by_key(|(vendor, stock)| (wanted == ItemKind::Weapon && content.items[stock.kind.index()].weapon_type != own_weapon_type(view, content), std::cmp::Reverse(if wanted == ItemKind::Armor { content.items[stock.kind.index()].defense } else { 0 }), stock.buy_price, stock.kind, vendor.vendor))?;
                     BoundStep::Act(Act::Buy { vendor: candidate.0.vendor, item: candidate.1.kind, qty: 1 })
                 }
                 VerbName::TakeQuest | VerbName::TurnIn => {
-                    let quest = view.here.quest_givers.iter().find(|q| if content.runtime.verb_name(verb.id) == Some(VerbName::TurnIn) { q.accepted && !q.completed } else { !q.accepted && !q.completed })?;
+                    let quest = view.here.quest_givers.iter().find(|q| if content.runtime.verb_name(verb.id) == Some(VerbName::TurnIn) { q.accepted && !q.completed } else { !q.accepted && !q.completed && wants_reward(view, content, q.reward) })?;
                     BoundStep::Act(if content.runtime.verb_name(verb.id) == Some(VerbName::TurnIn) { Act::TurnIn { quest: quest.quest } } else { Act::TakeQuest { quest: quest.quest } })
                 }
                 VerbName::Tell => {
