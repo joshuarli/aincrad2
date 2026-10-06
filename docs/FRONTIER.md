@@ -118,9 +118,9 @@ when Lind did not come back from the Irrational Cube
 ## 2. Order
 
 ```
-enrichment ──► the owner ──► F0 ─────► story ──────► F1–F4 ───────────► F5 ─────► F6, F7 ──► F8 ──────► F9
-E0–E9 on       reads         floors    STORY.md      companies, builds,  floors    roles,     floors     telling
-floor 1                      1 to 3                  the raid, guilds    4 to 6    markets    7 to 10
+enrichment ──► F0 ─────► story ──────► F1–F4 ───────────► F5 ─────► F6, F7 ──► F8 ──────► F9
+E0–E9 on       floors    STORY.md      companies, builds,  floors    roles,     floors     telling
+floor 1        1 to 3                  the raid, guilds    4 to 6    markets    7 to 10
 ```
 
 F0 is built before the story campaign and the rest of this plan after it
@@ -128,9 +128,9 @@ F0 is built before the story campaign and the rest of this plan after it
 arrives, all ten floors and the shared parts; `pack.kdl` lists floors 1 to 3 until the
 later stages pass.
 
-The enrichment campaign is finished on the first floor as it stands. Then the owner
-reads the HTML history. That review is a stopping point: this plan begins after it
-and may be changed by it.
+The enrichment campaign is finished on the first floor as it stands, and this plan
+begins when it closes, with no stop between ([DECISIONS.md](DECISIONS.md) D66). The
+owner reads the HTML history as the floors are built.
 
 The floors arrive in three stages, and nothing else is built on a floor that has not
 passed (§4.4). The first stage is the three floors this plan was first written for.
