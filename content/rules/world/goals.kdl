@@ -56,7 +56,7 @@ goal "sell-knowledge" {
 goal "trade-for-profit" {
     complete "wallet-at-least"
     abandon-after-failures 3
-    methods "keep-a-stall"
+    methods "keep-a-stall" "carry-stock"
 }
 
 goal "keep-company" {

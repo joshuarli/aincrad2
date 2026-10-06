@@ -15,6 +15,7 @@ pub(crate) fn input(view: &Deliberation, content: &Content, name: Input, argumen
         Input::CraftMaterialNeeded => if craft_material_zone(view, content).is_some() { 1000 } else { 0 },
         Input::HasWares => if has_wares(view, content) { 1000 } else { 0 },
         Input::CraftSuppliesKnown => if supply_run(view, content).is_some() { 1000 } else { 0 },
+        Input::StockDearerElsewhere => if dearest_stock_town(view, content).is_some() { 1000 } else { 0 },
         Input::Trait => {
             let Some(ConsiderationArgument::Trait(id)) = argument else { panic!("trait input requires a trait argument"); };
             view.mind.traits.iter().find(|t| t.kind == *id).map_or(0, |t| i32::from(t.value.get()))

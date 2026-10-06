@@ -292,6 +292,31 @@ pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKi
         }).min().map(|(_, _, location)| location))
 }
 
+/// What a town is believed to charge for a unit of a stock: the price last carried away
+/// from it, or else what it ordinarily charges.
+fn town_price(view: &AgentView<'_>, content: &Content, town: LocationId, stock: a2_base::Stock) -> u32 {
+    fact_kind(content, FactName::StockPrice).and_then(|kind| view.beliefs.iter().find(|held| held.fact.kind == kind && held.fact.a == u32::from(town.0) && held.fact.b == stock.index() as u32))
+        .and_then(|held| u32::try_from(held.value).ok())
+        .unwrap_or_else(|| content.stock_market(town).map_or(0, |market| u32::from(market.prices[stock.index()])))
+}
+
+/// Where a dealer would carry the load they hold: the town they know the way to and
+/// would walk to that pays most for it over the town they stand in, when that is more
+/// by at least the part of a shop's price a dealer gives away to whoever burns the
+/// stuff. Bulk between people goes by the price of the town they stand in, so a load
+/// bought where it is cheap is worth the road to where it is dear.
+pub(super) fn dearest_stock_town(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    if !deals_in_bulk(view, content) || content.stock_market(view.me.location).is_none() { return None; }
+    let load = stock_to_part_with(view, content);
+    let worth = |town: LocationId| a2_base::Stock::ALL.iter().map(|stock| u64::from(load[stock.index()]) * u64::from(town_price(view, content, town, *stock))).sum::<u64>();
+    let here = worth(view.me.location);
+    if here == 0 { return None; }
+    let least = here + mul_div(i64::try_from(here).ok()?, 1000 - i64::from(content.crafting.maker_discount.min(1000)), 1000).max(1) as u64;
+    content.stock_markets.iter().map(|market| market.location).filter(|town| *town != view.me.location && knows_location(view, content, *town) && risk(view, content, *town) <= 0)
+        .filter_map(|town| { let there = worth(town); (there >= least).then_some(())?; route(view, content, town).map(|(_, minutes)| (std::cmp::Reverse(there), minutes, town)) })
+        .min().map(|(_, _, town)| town)
+}
+
 /// Where a maker would go for what their craft wants next: the source of the first
 /// thing wanted that has one they would go to.
 pub(super) fn craft_material_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
@@ -452,6 +477,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::WorkStation => station_town(view, content, choose_recipe(view, content, false)?.station),
         Selector::CraftMaterialZone => craft_material_zone(view, content),
         Selector::CraftSupplyLocation => supply_run(view, content).map(|(location, _, _)| location),
+        Selector::DearestStockTown => dearest_stock_town(view, content),
         Selector::TemperingStation => station_town(view, content, next_tempering(view, content)?.station),
         Selector::BestHuntingZone => hunting_zone(view, content, false),
         Selector::BestTrainingZone => training_zone(view, content),

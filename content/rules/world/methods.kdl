@@ -246,6 +246,18 @@ method "keep-a-stall" {
     step "hang-out"
 }
 
+// Between people bulk goes by the price of the town they stand in, so a load taken in
+// where it is cheap is carried to the town that charges most for it, when that is
+// enough more to be worth the road.
+method "carry-stock" {
+    for "trade-for-profit"
+    min-minutes 60
+    consider "stock-dearer-elsewhere" gate=#true
+    consider "greedy"
+    step "travel" selector="dearest-stock-town"
+    step "hang-out"
+}
+
 method "invite-friend" {
     for "keep-company"
     min-minutes 60

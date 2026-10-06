@@ -593,6 +593,30 @@ mod tests {
     }
 
     #[test]
+    fn a_dealer_carries_a_load_to_the_town_that_pays_enough_more_for_it() {
+        let mut content=pack();
+        for (id,name,slot) in [(0,"hunter",None),(1,"smith",Some(SMITHING)),(2,"merchant",None)] {content.careers.push(CareerDef {id:CareerId(id),name:name.into(),slot,goals:Vec::new(),considerations:Vec::new()});}
+        content.crafting.maker_discount=800;
+        // The hollow is made a second town that deals in bulk, and pays half as much again for hide and a tenth more for metal.
+        content.locations[HOLLOW.index()].safe=true;
+        content.stock_markets.push(a2_content::StockMarketDef {location:HOLLOW,prices:[30,37,10,26,32]});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+        let me=PlayerId(0);
+        let carried=|world:&World|{let seen=world.observe(me);let view=AgentView::from_observation(&seen);crate::agent::routes::dearest_stock_town(&Deliberation::new(&view,&world.content),&world.content)};
+        world.add_stock(me,Stock::Hide,24).unwrap();
+        assert_eq!(carried(&world),None,"someone who does not deal in bulk carries none about");
+        calling(&mut world,me,2);
+        assert_eq!(carried(&world),Some(HOLLOW),"twenty hides beyond their own four fetch half as much again there");
+        world.players[me.index()].making.stocks=[4,24,0,0,0];
+        assert_eq!(carried(&world),None,"a tenth more for the metal is not worth the road");
+        // What they last paid there is believed before what the town ordinarily charges.
+        believe(&mut world,me,FactName::StockPrice,u32::from(HOLLOW.0),Stock::Metal.index() as u32,60);
+        assert_eq!(carried(&world),Some(HOLLOW));
+        world.players[me.index()].body.location=HOLLOW;
+        assert_eq!(carried(&world),None,"nowhere pays more than where they stand");
+    }
+
+    #[test]
     fn a_chest_known_of_is_walked_to_by_whoever_can_open_it() {
         let mut world=world();let me=PlayerId(0);
         believe(&mut world,me,FactName::ChestUnopened,0,0,1);
