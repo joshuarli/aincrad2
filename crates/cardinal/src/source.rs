@@ -23,7 +23,7 @@ pub(crate) struct SourceText { pub blake3:[u8;32], pub text:String, pub nodes:Ve
 /// Parses a KDL file. Line endings are normalized first so a checkout's newline
 /// convention never changes a fingerprint.
 pub(crate) fn parse_source(path:&Path)->Result<SourceText> {
-    let text=std::fs::read_to_string(path).map_err(|error|Error::new(error).context(format!("reading {}",path.display())))?.replace("\r\n","\n");
+    let text=std::fs::read_to_string(path).map_err(|error|Error::from(error).context(format!("reading {}",path.display())))?.replace("\r\n","\n");
     let parsed=kdl::parse(&text).map_err(|error|Error::new(format!("{}:{error}",path.display())))?;
     let nodes=parsed.into_iter().map(|node|SourceNode {path:path.display().to_string(),line:node.line(),node}).collect();
     Ok(SourceText {blake3:*blake3::hash(text.as_bytes()).as_bytes(),text,nodes})
@@ -34,7 +34,7 @@ pub(crate) fn parse_source(path:&Path)->Result<SourceText> {
 /// part of what it compiles to.
 pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
     fn walk(dir:&Path,files:&mut Vec<std::path::PathBuf>)->Result<()> {
-        for entry in std::fs::read_dir(dir).map_err(|error|Error::new(error).context(format!("reading {}",dir.display())))? {
+        for entry in std::fs::read_dir(dir).map_err(|error|Error::from(error).context(format!("reading {}",dir.display())))? {
             let path=entry?.path();
             if path.is_dir() { walk(&path,files)?; }
             else if path.extension().is_some_and(|extension|extension=="kdl") { files.push(path); }
@@ -202,7 +202,7 @@ pub fn export_facet(tree:&Path,facet:&str,into:&Path)->Result<()> {
         if let Some(parent)=to.parent() { std::fs::create_dir_all(parent)?; }
         // Each declaration as it was written, so what a test looks for in the text is there.
         let text:String=file.nodes.iter().map(|source|format!("{}\n",&file.text[source.node.span()])).collect();
-        std::fs::write(&to,text).map_err(|error|Error::new(error).context(format!("writing {}",to.display())))?;
+        std::fs::write(&to,text).map_err(|error|Error::from(error).context(format!("writing {}",to.display())))?;
     }
     Ok(())
 }
@@ -229,8 +229,8 @@ pub(crate) fn write_lock(lock_path:&Path,lock:&str)->Result<()> {
     if previous!=lock {
         static NEXT_LOCK:std::sync::atomic::AtomicU32=std::sync::atomic::AtomicU32::new(0);
         let temporary=lock_path.with_extension(format!("lock.{}.{}.tmp",std::process::id(),NEXT_LOCK.fetch_add(1,std::sync::atomic::Ordering::Relaxed)));
-        std::fs::write(&temporary,lock).map_err(|error|Error::new(error).context(format!("writing {}",temporary.display())))?;
-        std::fs::rename(&temporary,lock_path).map_err(|error|Error::new(error).context(format!("replacing {}",lock_path.display())))?;
+        std::fs::write(&temporary,lock).map_err(|error|Error::from(error).context(format!("writing {}",temporary.display())))?;
+        std::fs::rename(&temporary,lock_path).map_err(|error|Error::from(error).context(format!("replacing {}",lock_path.display())))?;
     }
     Ok(())
 }
@@ -248,3 +248,69 @@ pub(crate) fn children(node:&Node)->&[Node] {node.children().unwrap_or_default()
 pub(crate) fn field<'a>(node:&'a Node,name:&str)->Option<&'a Node> {children(node).iter().find(|child|child.name()==name)}
 pub(crate) fn text(node:&Node,name:&str)->Option<String> {field(node,name).and_then(|child|string(child,0)).map(str::to_owned)}
 pub(crate) fn number(node:&Node,name:&str)->Option<i128> {field(node,name).and_then(|child|integer(child,0))}
+
+/// A child path within a declaration. Repeated children have a zero-based ordinal
+/// among children with that name; unique children have no ordinal.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NumericField { pub name:String, pub ordinal:Option<usize> }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NumericSlot { Argument(usize), Property(String) }
+
+/// One authored integer in the active world facet. Byte spans refer to the source
+/// file with CRLF normalized to LF, just as the compiler fingerprints it. A patch
+/// replaces the immediate child containing the number; declaration-header integers
+/// have no such child. This inventory does not infer whether a number is structural.
+#[derive(Clone, Debug)]
+pub struct NumericDeclared {
+    pub path:String, pub category:String, pub name:String,
+    pub fields:Vec<NumericField>, pub slot:NumericSlot, pub value:i128,
+    pub line:usize, pub value_span:std::ops::Range<usize>,
+    pub patch_field_span:Option<std::ops::Range<usize>>,
+}
+
+/// Enumerates positional integers and integer properties using the same active
+/// floors, facet selection and parser as compilation. Strings containing digits
+/// are strings and never appear in the inventory.
+pub fn numeric_declarations(tree:&Path)->Result<Vec<NumericDeclared>> {
+    fn visit(node:&Node, source:&SourceNode, fields:&[NumericField], patch_span:Option<std::ops::Range<usize>>, out:&mut Vec<NumericDeclared>) {
+        let mut argument=0;
+        for entry in node.entries() {
+            let slot=if let Some(name)=entry.name() {NumericSlot::Property(name.to_owned())} else {let slot=NumericSlot::Argument(argument);argument+=1;slot};
+            if let Some(value)=entry.value().as_integer() {
+                out.push(NumericDeclared {path:source.path.clone(),category:source.category().to_owned(),name:string(&source.node,0).unwrap_or_default().to_owned(),fields:fields.to_vec(),slot,value,line:node.line(),value_span:entry.value_span(),patch_field_span:patch_span.clone()});
+            }
+        }
+        let siblings=children(node);
+        for (index,child) in siblings.iter().enumerate() {
+            let ordinal=(siblings.iter().filter(|other|other.name()==child.name()).count()>1).then(||siblings[..index].iter().filter(|other|other.name()==child.name()).count());
+            let mut path=fields.to_vec();path.push(NumericField {name:child.name().to_owned(),ordinal});
+            visit(child,source,&path,patch_span.clone().or_else(||Some(child.span())),out);
+        }
+    }
+    let mut out=Vec::new();
+    for file in read_facet(tree,Facet::World)? {
+        for mut source in file.nodes {source.path=file.path.clone();visit(&source.node,&source,&[],None,&mut out);}
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod numeric_tests {
+    use super::*;
+    #[test]
+    fn numeric_inventory_has_exact_normalized_value_spans() {
+        let root=std::env::temp_dir().join(format!("a2-numeric-sources-{}",std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let text="pack \"world\"\r\nmedicine \"rules\" {\r\n    fee 12 tax=-3\r\n    vector 0 10 20\r\n    label \"123\"\r\n    row -2 50\r\n    row -1 120\r\n}\r\n";
+        std::fs::write(root.join("rules.kdl"),text).unwrap();
+        let numbers=numeric_declarations(&root).unwrap();
+        assert_eq!(numbers.iter().map(|number|number.value).collect::<Vec<_>>(),vec![12,-3,0,10,20,-2,50,-1,120]);
+        let normalized=text.replace("\r\n","\n");
+        for number in &numbers {assert_eq!(normalized[number.value_span.clone()].parse::<i128>().unwrap(),number.value);assert!(normalized[number.patch_field_span.clone().unwrap()].starts_with(&number.fields[0].name));}
+        assert_eq!(numbers[1].slot,NumericSlot::Property("tax".into()));
+        assert_eq!(numbers[4].slot,NumericSlot::Argument(2));
+        assert_eq!(numbers[5].fields[0].ordinal,Some(0));assert_eq!(numbers[7].fields[0].ordinal,Some(1));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}

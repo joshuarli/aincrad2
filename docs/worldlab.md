@@ -85,16 +85,16 @@ an unknown command or option is an error). Commands:
   [protocol.md §6](protocol.md#6-the-text-client-worldlab-play)).
 - Read a run: `history`, `verify`, `summary`, `stuck`, `weekly`, `bio`, `sample`, `player`,
   `chronicle`, `item`, `fact`, `rel`, `stories`, `why`, `trace`.
-- Compare: `compare`, `bench`.
+- Compare: `compare`, `ablate`, `sweep`, `bench`.
 
-**Run options** (`run`, `world`, `batch`, `play`): `--seed` (default 1),
+**Run options** (`run`, `world`, `batch`, `ablate`, `sweep`, `play`): `--seed` (default 1),
 `--content` (the content tree root), `--battle-content` and `--battle-text` (the
 battle rules and narration directories; all three default to `content`),
 `--players`, `--floors` (highest built floor to run to; defaults to the highest
 floor listed in the pack), `--overlay` (repeatable; [content-cardinal.md
 §8](content-cardinal.md#8-overlays-ab-experiments)), `--day-cap` (default 365)
 and `-o`/`--output`. `run` and `play` save a run directory only when given `-o`;
-`world` and `batch` require it. The output directory must not exist yet. The
+`world`, `batch`, `ablate` and `sweep` require it. The output directory must not exist yet. The
 battle pack must cover the world pack, or the command stops.
 
 `world --progress` prints each completed day to stderr while the simulation runs.
@@ -360,12 +360,74 @@ errors), `biographies.txt`, `biography-grades.csv` and `qualitative-review.json`
 The default is `1..3`, which is what judging a change takes; one seed is enough to
 smoke-test a merge.
 
-`compare A B` needs two batches with the same seeds. For every metric present in
+`compare A B` needs two batches with the same seeds. For every metric measurable in
 both it prints the median in A and in B, the paired median difference, a 95%
 bootstrap interval of it (1,000 resamples, fixed stream) and whether the interval
 excludes zero ("exceeds noise"), with the number of pairs. Seeds are paired
 (seed k in A against seed k in B), and keyed RNG streams make that meaningful. A
-missing metric stays missing; it is not zero.
+missing metric stays missing, except supported sparse instrumentation counts:
+the row must have `funnel.schema_version=1`, `funnel.boss_count` and positive `instrumentation.state_bytes`,
+the key must name an actual `Stage` and `Reason`, the stage must have explicit
+global attempts and passes, and a boss ID must be within
+that row's pack. Such an omitted count is measured zero. An explicitly
+unavailable metric, a missing rate or legacy data without metadata remains
+unavailable. Rates appear first, followed by final outcomes and other metrics.
+
+### Ablations and scalar sweeps
+
+`ablate --seeds 1,2,42 --day-cap 200 -o experiments/off` runs a whole-pack
+baseline and six paired variants. Each disables one subsystem:
+
+| Variant | Exact content transformation |
+|---|---|
+| `eating` | Remove the fare rules, using the existing no-fare behavior. |
+| `leisure` | Reset leisure rules; remove authored pastimes, tastes and lifestyles; remove their enjoyment modifiers from retained traits and conditions. |
+| `medicine` | Reset medicine rules to their disabled defaults. |
+| `shelf` | Remove remedies and reset apothecary rules. |
+| `styles` | Remove fighting-style definitions. |
+| `cast` | Disable authored population members, retaining ordinary seeded population generation. |
+
+`--only eating,medicine` selects a diagnostic subset; `--only none` runs one
+neutral variant. The neutral variant retains the same pack fingerprint, final
+hashes and semantic metrics as the baseline. Timing measurements are excluded
+from experiment effects. All variants refresh and validate their runtime data,
+check battle mirrors and stop on a run invariant failure.
+
+`sweep NAME=A..B[:STEP] --seeds 1,2,42 --day-cap 200 -o experiments/number`
+runs one baseline and each requested scalar point. `NAME` is a generated
+selector from the [tuning catalogue](TUNING.md), or an unambiguous scalar field
+name. Array cells require their full selector. Endpoints and steps are signed
+integers; the omitted step is `1` ascending or `-1` descending. A step must be
+nonzero and point toward the endpoint. The grid includes the endpoint only if
+the step lands on it, and permits at most 10,001 points. Sweeping population
+count together with `--players` is an error.
+
+Each point freezes the active source tree and overlays, preserving their order,
+and compiles the exact scalar change through Cardinal. It uses a validated
+overlay when its semantics match the authored replacement, otherwise a frozen
+source replacement. Original files and locks are untouched. A masking overlay
+is unsupported rather than silently overriding the selected value. Invalid or
+unsupported points are recorded individually; setup and IO failures stop the
+command.
+
+Both commands use the same deterministic parallel seed runner as `batch`, once
+per seed and variant. They preserve `whole/metrics.json`, `metrics.csv` and saved
+seed runs, with equivalent directories for each variant. Sweeps also retain
+`parameter.json` and frozen point sources under `variants/point-NNNN`.
+`experiment.json` format 1 records code and pack fingerprints, seeds, day cap,
+population, trial status, differences, intervals and sensitivity estimates.
+These diagnostic experiments do not write the full batch evaluation or its
+additional replay runs. Only the listed variants are measured.
+
+Effect rows report the paired seed count and deterministic 95% median bootstrap
+interval. Funnel rates, including formed raids per actual call, precede final
+outcomes. Missing rates stay undefined when their denominator is zero. A pilot
+seed estimate scales the observed bootstrap half-width by the square root of
+the pair count: its target is ten percentage points for rates, or a relative
+tenth of a nonzero final-outcome baseline. It assumes exchangeable seeds and
+stable noise and is not a power calculation. Fewer than three pairs, a
+zero-width pilot or unavailable baseline is inconclusive; three seeds alone
+do not establish that a ten-percent change can be detected.
 
 ### Standard metrics
 
@@ -399,7 +461,9 @@ whose fall completes its floor. An ID means the boss in that run's pack;
 variants must preserve the boss mapping when these keys are paired.
 The gate and refusal names are the domain enums in
 `crates/sim/src/instrumentation.rs`. `funnel.boss_count` gives the number of valid
-dense boss IDs for typed readers of sparse count rows; an absent count row in
+dense boss IDs for typed readers of sparse count rows. `funnel.schema_version=1`
+identifies the supported stage and refusal catalogue; changing its names or
+meaning requires a version bump. An absent count row in
 this supported catalogue is zero, while a never-evaluated rate remains
 undefined. A batch without this instrumentation metadata does not establish
 zero counts. `instrumentation.state_bytes` counts the

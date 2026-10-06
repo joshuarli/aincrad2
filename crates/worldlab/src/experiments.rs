@@ -1,0 +1,314 @@
+//! Paired native experiments over validated content variants.
+use super::*;
+use a2_base::fixed::ceil_div;
+use a2_content::stats::Stat;
+use a2_sim::instrumentation::{Reason,Stage,SCHEMA_VERSION};
+use a2_worldlab::tuning_catalogue::{self,ParameterError};
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize)]
+#[serde(rename_all="kebab-case")]
+pub(super) enum Subsystem {Eating,Leisure,Medicine,Shelf,Styles,Cast}
+impl Subsystem {
+    const ALL:[Self;6]=[Self::Eating,Self::Leisure,Self::Medicine,Self::Shelf,Self::Styles,Self::Cast];
+    fn name(self)->&'static str {match self {Self::Eating=>"eating",Self::Leisure=>"leisure",Self::Medicine=>"medicine",Self::Shelf=>"shelf",Self::Styles=>"styles",Self::Cast=>"cast"}}
+}
+fn selection(text:Option<&str>)->Result<Vec<Subsystem>> {
+    let Some(text)=text else {return Ok(Subsystem::ALL.to_vec());};
+    if text=="none" {return Ok(Vec::new());}
+    let mut selected=Vec::new();
+    for name in text.split(',') {
+        let found=Subsystem::ALL.into_iter().find(|system|system.name()==name).ok_or_else(||format!("unknown ablation subsystem {name}; expected eating, leisure, medicine, shelf, styles, cast or none"))?;
+        if selected.contains(&found) {return Err(format!("duplicate ablation subsystem {name}").into());}selected.push(found);
+    }
+    Ok(selected)
+}
+fn without(content:&Arc<Content>,disabled:&[Subsystem])->Result<Arc<Content>> {
+    content.validate_runtime_cache()?;content.validate_runtime()?;
+    if disabled.is_empty() {return Ok(Arc::clone(content));}
+    let mut pack=content.as_ref().clone();
+    for subsystem in disabled {match subsystem {
+        Subsystem::Eating=>pack.fare=None,
+        Subsystem::Leisure=>{
+            pack.leisure=Default::default();pack.pastimes.clear();pack.pastime_tastes.clear();pack.lifestyles.clear();
+            // Enjoyment modifiers refer to removed pastime IDs; all other traits and
+            // conditions retain their slots and their effects on the remaining world.
+            for modifiers in pack.traits.iter_mut().map(|held|&mut held.modifiers).chain(pack.conditions.iter_mut().map(|held|&mut held.modifiers)) {modifiers.retain(|modifier|!matches!(modifier.stat,Stat::Enjoys(_)));}
+        },
+        Subsystem::Medicine=>pack.medicine=Default::default(),
+        Subsystem::Shelf=>{pack.remedies.clear();pack.apothecary=Default::default();},
+        Subsystem::Styles=>pack.styles.clear(),
+        Subsystem::Cast=>pack.population.cast=false,
+    }}
+    pack.resolve_runtime()?;pack.validate_runtime()?;pack.validate_runtime_cache()?;
+    Ok(Arc::new(pack))
+}
+
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub(super) struct Sweep {pub parameter:String,pub values:Vec<i64>}
+impl Sweep {
+    pub(super) fn parse(text:&str)->Result<Self> {
+        let (parameter,range)=text.split_once('=').ok_or("sweep requires NAME=A..B[:STEP]")?;
+        if parameter.is_empty() {return Err("sweep parameter name is empty".into());}
+        let (range,step)=range.rsplit_once(':').map_or((range,None),|(range,step)|(range,Some(step)));
+        let (from,to)=range.split_once("..").ok_or("sweep requires a range A..B")?;
+        let (from,to)=(number::<i64>(from,"sweep start").map_err(|error|error.to_string())?,number::<i64>(to,"sweep end").map_err(|error|error.to_string())?);
+        let step=step.map(|step|number::<i64>(step,"sweep step").map_err(|error|error.to_string())).transpose()?.unwrap_or(if from<=to {1} else {-1});
+        if step==0||(from<to&&step<0)||(from>to&&step>0) {return Err("sweep step must be nonzero and move toward the endpoint".into());}
+        let mut values=Vec::new();let mut point=i128::from(from);
+        loop {
+            if values.len()==10_001 {return Err("sweep range contains more than 10001 points".into());}
+            values.push(i64::try_from(point)?);
+            let next=point+i128::from(step);
+            if point==i128::from(to)||(step>0&&next>i128::from(to))||(step<0&&next<i128::from(to)) {break;}point=next;
+        }
+        Ok(Self {parameter:parameter.into(),values})
+    }
+}
+
+#[derive(Clone,Debug,Serialize)]
+struct Sensitivity {target_change:Option<i64>,estimated_pairs:Option<u64>,observed_pairs:usize,status:String}
+#[derive(Clone,Debug,Serialize)]
+pub(super) struct Effect {metric:String,pairs:usize,baseline:i64,variant:i64,difference:i64,interval:(i64,i64),exceeds_noise:bool,sensitivity:Sensitivity}
+#[derive(Clone,Copy)]
+enum Count {Attempts,Passed,Refused}
+fn count_key(name:&str)->Option<(Option<u32>,Stage,Count)> {
+    let mut parts=name.strip_prefix("funnel.")?.split('.');let first=parts.next()?;
+    let (boss,stage_name)=if let Some(boss)=first.strip_prefix("boss").and_then(|id|id.parse::<u32>().ok()) {
+        if first!=format!("boss{boss}") {return None;}(Some(boss),parts.next()?)
+    } else {(None,first)};
+    let stage=Stage::ALL.into_iter().find(|stage|stage.name()==stage_name)?;
+    let count=match parts.next()? {"attempts"=>Count::Attempts,"passed"=>Count::Passed,"refused"=>{let name=parts.next()?;Reason::ALL.into_iter().find(|reason|reason.name()==name)?;Count::Refused},_=>return None};
+    parts.next().is_none().then_some((boss,stage,count))
+}
+fn value(row:&BatchRow,name:&str)->Option<i64> {
+    if let Some(value)=row.metrics.values.get(name) {return Some(*value);}
+    if row.metrics.unavailable.iter().any(|missing|missing==name) {return None;}
+    if row.metrics.values.get("funnel.schema_version")!=Some(&i64::from(SCHEMA_VERSION)) {return None;}
+    let bosses=*row.metrics.values.get("funnel.boss_count")?;
+    if bosses<0||*row.metrics.values.get("instrumentation.state_bytes")?<=0 {return None;}
+    let (boss,stage,count)=count_key(name)?;
+    if !row.metrics.values.contains_key(&format!("funnel.{}.attempts",stage.name()))||!row.metrics.values.contains_key(&format!("funnel.{}.passed",stage.name())) {return None;}
+    if boss.is_some_and(|boss|i64::from(boss)>=bosses) {return None;}
+    match count {Count::Attempts|Count::Passed|Count::Refused=>Some(0)}
+}
+fn timing_metric(name:&str)->bool {name=="elapsed_micros"||name=="decisions_per_second"||name.starts_with("ns_per_")||name.ends_with(".elapsed_nanos")||name.ends_with(".exclusive_nanos")||name.ends_with(".ns_per_invocation")}
+fn outcome(name:&str)->bool {name=="deaths"||name=="day"||name.starts_with("clear_day")||name.ends_with(".fallen_day")}
+fn rate(name:&str)->bool {name.starts_with("funnel.")&&name.ends_with("_permille")}
+/// Scale the measured bootstrap half-width by the square root of the pair count.
+/// This is a pilot planning estimate, not a power calculation: exchangeable seeds
+/// and stable noise are assumptions, and a constant small pilot establishes no
+/// population variance from which a seed requirement could be inferred.
+fn sensitivity(name:&str,baseline:i64,difference:i64,interval:(i64,i64),pairs:usize)->Sensitivity {
+    let target=if rate(name) {Some(100)} else if outcome(name)&&baseline!=0 {baseline.checked_abs().map(|value|ceil_div(value,10).max(1))} else {None};
+    let mut result=Sensitivity {target_change:target,estimated_pairs:None,observed_pairs:pairs,status:"not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics".into()};
+    let Some(target)=target else {return result;};
+    if pairs<3 {result.status="inconclusive: fewer than three observed pairs".into();return result;}
+    let half=difference.checked_sub(interval.0).and_then(i64::checked_abs).zip(interval.1.checked_sub(difference).and_then(i64::checked_abs)).map(|(lo,hi)|lo.max(hi));
+    let Some(half)=half else {result.status="inconclusive: interval magnitude exceeds numeric range".into();return result;};
+    if half==0 {result.status="inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured".into();return result;}
+    let numerator=i64::try_from(pairs).ok().and_then(|pairs|pairs.checked_mul(half)).and_then(|value|value.checked_mul(half));
+    let denominator=target.checked_mul(target);
+    if let (Some(numerator),Some(denominator))=(numerator,denominator) {result.estimated_pairs=u64::try_from(ceil_div(numerator,denominator).max(3)).ok();result.status="pilot estimate from bootstrap width; exchangeable-seed and square-root scaling assumptions, not proven power".into();}
+    else {result.status="inconclusive: seed estimate exceeds numeric range".into();}
+    result
+}
+pub(super) fn paired(a:&[BatchRow],b:&[BatchRow],timing:bool)->Result<Vec<Effect>> {
+    fn indexed(rows:&[BatchRow])->Result<BTreeMap<u64,&BatchRow>> {
+        let mut by=BTreeMap::new();for row in rows {if by.insert(row.seed,row).is_some() {return Err(format!("duplicate seed {} in comparison",row.seed).into());}}Ok(by)
+    }
+    let a=indexed(a)?;let b=indexed(b)?;
+    if a.is_empty()||a.keys().ne(b.keys()) {return Err("comparison requires identical non-empty seed sets".into());}
+    let names:BTreeSet<_>=a.values().chain(b.values()).flat_map(|row|row.metrics.values.keys().chain(&row.metrics.unavailable).cloned()).collect();
+    let mut effects=Vec::new();
+    for name in names {
+        if !timing&&timing_metric(&name) {continue;}
+        let pairs:Vec<_>=a.iter().filter_map(|(seed,row)|value(row,&name).zip(value(b[seed],&name))).collect();
+        if pairs.is_empty() {continue;}
+        let av:Vec<_>=pairs.iter().map(|(a,_)|*a).collect();let bv:Vec<_>=pairs.iter().map(|(_,b)|*b).collect();
+        let differences:Vec<_>=pairs.iter().map(|(a,b)|b.checked_sub(*a).ok_or("paired difference overflows")).collect::<std::result::Result<_,_>>()?;
+        let key=u64::from_le_bytes(blake3::hash(name.as_bytes()).as_bytes()[..8].try_into()?);
+        let interval=bootstrap(&differences,key);let baseline=statistics::median(&av).expect("nonempty pairs");let difference=statistics::median(&differences).expect("nonempty pairs");
+        effects.push(Effect {sensitivity:sensitivity(&name,baseline,difference,interval,pairs.len()),metric:name,pairs:pairs.len(),baseline,variant:statistics::median(&bv).expect("nonempty pairs"),difference,interval,exceeds_noise:interval.0>0||interval.1<0});
+    }
+    effects.sort_by_key(|effect|(!rate(&effect.metric),!outcome(&effect.metric),effect.metric.clone()));Ok(effects)
+}
+pub(super) fn print_effects(label:&str,effects:&[Effect],compact:bool) {
+    println!("{label}");
+    println!("metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise | pairs | tenth-change pilot estimate");
+    let mut group=None;
+    for effect in effects {
+        let moved=effect.difference!=0||effect.interval!=(0,0);
+        if compact&&!moved&&!rate(&effect.metric)&&!outcome(&effect.metric) {continue;}
+        let next=if rate(&effect.metric) {"Funnel rates"} else if outcome(&effect.metric) {"Final outcomes"} else {"Other measured changes and counts"};
+        if group!=Some(next) {println!("{next}");group=Some(next);}
+        let estimate=effect.sensitivity.estimated_pairs.map_or_else(||effect.sensitivity.status.clone(),|pairs|format!("about {pairs} pairs for {} units, planning estimate",effect.sensitivity.target_change.expect("an estimate has a target")));
+        println!("{} | {} | {} | {} | [{}, {}] | {} | {} | {}",effect.metric,effect.baseline,effect.variant,effect.difference,effect.interval.0,effect.interval.1,effect.exceeds_noise,effect.pairs,estimate);
+    }
+    if group.is_none() {println!("No measured change in the available metrics.");}
+    println!("Rates target 100/1000 (ten percentage points); final outcomes target a relative tenth of a nonzero baseline. Pilot estimates scale empirical bootstrap width and do not establish power or guarantee that three seeds can detect that change.");
+}
+
+#[derive(Serialize)]
+#[serde(tag="status",rename_all="kebab-case")]
+enum TrialStatus {Measured,Invalid {reason:String},Unsupported {reason:String}}
+#[derive(Serialize)]
+struct Trial {name:String,value:Option<i64>,disabled:Vec<Subsystem>,content_fingerprint:Option<String>,#[serde(flatten)] status:TrialStatus,effects:Vec<Effect>}
+#[derive(Serialize)]
+struct Report {format:u32,command:String,code:String,baseline_fingerprint:String,battle_fingerprint:String,seeds:Vec<u64>,day_cap:u32,players:u32,parameter:Option<String>,trials:Vec<Trial>,notes:String}
+fn prepare(options:&RunOptions)->Result<PathBuf> {
+    let root=options.output.clone().ok_or("experiments require --output to preserve their runs and compiled variants")?;
+    if root.exists() {return Err(format!("experiment output already exists: {}",root.display()).into());}
+    if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}fs::create_dir(&root)?;Ok(root)
+}
+fn measured(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,root:&Path)->Result<Vec<BatchRow>> {
+    content.validate_runtime_cache()?;content.validate_runtime()?;a2_cardinal::battle::check_bridge(content,&battle.pack)?;
+    let mut options=options.clone();options.output=Some(root.to_owned());
+    let rows=batch_kernel(seeds,&options,content,battle)?;write_batch_metrics(root,&rows)?;
+    for row in &rows {if let Some(error)=&row.invariant_error {return Err(format!("experiment {} seed {} violates an invariant: {error}",root.display(),row.seed).into());}}
+    Ok(rows)
+}
+fn report(command:&str,options:&RunOptions,content:&Content,battle:&BattleRules,seeds:Vec<u64>,parameter:Option<String>)->Result<Report> {
+    Ok(Report {format:1,command:command.into(),code:storage::code_identity()?,baseline_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&battle.pack.fingerprint()),seeds,day_cap:options.day_cap,players:u32::from(content.population.count),parameter,trials:Vec::new(),notes:"Per-variant metrics and saved runs are preserved. Comparisons pair identical seeds and use deterministic median bootstrap intervals. Unsupported/invalid scalar points are explicit; setup/IO and invariant failures stop the command. Missing rates remain undefined. Seed sensitivity is a pilot estimate from observed bootstrap width, not a power guarantee. Only the variants listed here were measured.".into()})
+}
+fn checkpoint(root:&Path,report:&Report)->Result<()> {fs::write(root.join("experiment.json"),serde_json::to_vec_pretty(report)?).map_err(Into::into)}
+pub(super) fn ablate(seed_text:&str,options:&RunOptions,only:Option<&str>)->Result<()> {
+    let selected=selection(only)?;let seeds=experiment_seeds(seed_text)?;
+    let content=compile(options)?;let battle=compile_battle(options,&content)?;let root=prepare(options)?;
+    let mut report=report("ablate",options,&content,&battle,seeds.clone(),None)?;
+    let baseline=measured(&seeds,options,&content,&battle,&root.join("whole"))?;checkpoint(&root,&report)?;
+    let variants:Vec<Vec<Subsystem>>=if selected.is_empty() {vec![Vec::new()]} else {selected.into_iter().map(|system|vec![system]).collect()};
+    for disabled in variants {
+        let name=disabled.first().map_or("none",|system|system.name()).to_owned();let changed=without(&content,&disabled)?;
+        let rows=measured(&seeds,options,&changed,&battle,&root.join(&name))?;let effects=paired(&baseline,&rows,false)?;
+        print_effects(&format!("Ablation: {name}"),&effects,true);
+        report.trials.push(Trial {name,value:None,disabled,content_fingerprint:Some(a2_sim::world::hex(&changed.fingerprint())),status:TrialStatus::Measured,effects});checkpoint(&root,&report)?;
+    }
+    println!("experiment: {}",root.join("experiment.json").display());Ok(())
+}
+pub(super) fn sweep(seed_text:&str,options:&RunOptions,sweep:&Sweep)->Result<()> {
+    let parameter=tuning_catalogue::resolve_parameter(&options.content,&sweep.parameter)?;
+    if options.players.is_some()&&parameter.category=="population"&&parameter.selector.ends_with(".count.arg[0]") {return Err("sweeping population count conflicts with the --players override".into());}
+    let seeds=experiment_seeds(seed_text)?;let content=compile(options)?;let battle=compile_battle(options,&content)?;let root=prepare(options)?;
+    let mut report=report("sweep",options,&content,&battle,seeds.clone(),Some(parameter.selector.clone()))?;
+    fs::write(root.join("parameter.json"),serde_json::to_vec_pretty(&parameter)?)?;
+    let baseline=measured(&seeds,options,&content,&battle,&root.join("whole"))?;checkpoint(&root,&report)?;
+    for (index,&point) in sweep.values.iter().enumerate() {
+        let name=format!("point-{index:04}");let scratch=root.join("variants").join(&name);
+        let compiled=tuning_catalogue::compile_variant_with_overlays(&options.content,&scratch,&parameter.selector,point,&options.overlay);
+        let (fingerprint,status,effects)=match compiled {
+            Ok(mut changed)=>{
+                apply_run_overrides(&mut changed,options)?;let changed=Arc::new(changed);
+                let rows=measured(&seeds,options,&changed,&battle,&root.join(&name))?;let effects=paired(&baseline,&rows,false)?;
+                print_effects(&format!("Sweep: {}={point}",parameter.selector),&effects,true);
+                (Some(a2_sim::world::hex(&changed.fingerprint())),TrialStatus::Measured,effects)
+            },
+            Err(ParameterError::Invalid {reason,..})=>{println!("Sweep: {}={point} invalid: {reason}",parameter.selector);(None,TrialStatus::Invalid {reason},Vec::new())},
+            Err(ParameterError::Unsupported {reason,..})=>{println!("Sweep: {}={point} unsupported: {reason}",parameter.selector);(None,TrialStatus::Unsupported {reason},Vec::new())},
+            Err(ParameterError::Setup(error))=>return Err(error),
+        };
+        report.trials.push(Trial {name,value:Some(point),disabled:Vec::new(),content_fingerprint:fingerprint,status,effects});checkpoint(&root,&report)?;
+    }
+    println!("experiment: {}",root.join("experiment.json").display());Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn row(seed:u64,values:&[(&str,i64)],unavailable:&[&str])->BatchRow {
+        let mut metrics=Metrics {values:values.iter().map(|(key,value)|((*key).into(),*value)).collect(),unavailable:unavailable.iter().map(|key|(*key).into()).collect()};
+        if metrics.values.contains_key("instrumentation.state_bytes") {metrics.values.insert("funnel.schema_version".into(),i64::from(SCHEMA_VERSION));}
+        if metrics.values.contains_key("instrumentation.state_bytes") {for stage in Stage::ALL {metrics.values.entry(format!("funnel.{}.attempts",stage.name())).or_insert(0);metrics.values.entry(format!("funnel.{}.passed",stage.name())).or_insert(0);}}
+        BatchRow {seed,metrics,patterns:Vec::new(),elapsed_micros:0,final_hash:String::new(),invariant_error:None,peak_state_bytes:0}
+    }
+    fn packs()->&'static (Arc<Content>,BattleRules) {
+        static PACKS:std::sync::OnceLock<(Arc<Content>,BattleRules)>=std::sync::OnceLock::new();
+        PACKS.get_or_init(||{let options=options();let content=compile(&options).unwrap();let battle=compile_battle(&options,&content).unwrap();(content,battle)})
+    }
+    fn options()->RunOptions {
+        let content=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        RunOptions {content:content.clone(),battle_content:content.clone(),battle_text:content,players:Some(3),day_cap:1,..Default::default()}
+    }
+    #[test]
+    fn sweep_ranges_are_signed_directional_bounded_and_never_default_bad_steps() {
+        assert_eq!(Sweep::parse("raid-min-size=1..5:2").unwrap(),Sweep {parameter:"raid-min-size".into(),values:vec![1,3,5]});
+        assert_eq!(Sweep::parse("value=2..-2").unwrap().values,vec![2,1,0,-1,-2]);
+        assert_eq!(Sweep::parse("value=-3..2:2").unwrap().values,vec![-3,-1,1]);
+        assert_eq!(Sweep::parse("value=4..4:-1").unwrap().values,vec![4]);
+        for invalid in ["value=1..3:0","value=1..3:-1","value=3..1:1","value=0..10001","=1..2","value=1..","value=1","value=1..2:bad"] {assert!(Sweep::parse(invalid).is_err(),"{invalid}");}
+    }
+    #[test]
+    fn experiment_commands_keep_run_options_and_reject_unrelated_flags() {
+        let Parsed::Command(Cmd::Ablate {seeds,options,only})=parse(["ablate","--seeds","1,2,42","--only","eating,medicine","--day-cap","200","-o","off"].map(OsString::from)).unwrap() else {panic!("not ablate");};
+        assert_eq!((seeds.as_str(),options.day_cap,options.output,only.as_deref()),("1,2,42",200,Some(PathBuf::from("off")),Some("eating,medicine")));
+        let Parsed::Command(Cmd::Sweep {seeds,range,..})=parse(["sweep","wallet=300..302:2"].map(OsString::from)).unwrap() else {panic!("not sweep");};
+        assert_eq!(seeds,"1..3");assert_eq!(range.values,vec![300,302]);
+        assert!(parse(["sweep","wallet=1..2","--only","eating"].map(OsString::from)).is_err());
+        assert_eq!(selection(Some("none")).unwrap(),Vec::new());
+        for invalid in ["none,eating","eating,eating","unknown",""] {assert!(selection(Some(invalid)).is_err());}
+    }
+    #[test]
+    fn pilot_sensitivity_uses_measured_width_and_reports_unmeasured_noise() {
+        let measured=sensitivity("funnel.boss0.formed_per_called_permille",500,0,(-200,200),3);
+        assert_eq!((measured.target_change,measured.estimated_pairs),(Some(100),Some(12)));
+        assert_eq!(sensitivity("deaths",10,0,(-2,2),3).estimated_pairs,Some(12));
+        for result in [sensitivity("deaths",10,0,(0,0),3),sensitivity("deaths",10,0,(-2,2),2),sensitivity("deaths",0,0,(-2,2),3)] {assert!(result.estimated_pairs.is_none());}
+    }
+    #[test]
+    fn sparse_supported_counts_are_zero_but_rates_and_legacy_unavailability_are_not() {
+        let measured=row(1,&[("funnel.boss_count",2),("instrumentation.state_bytes",48)],&["funnel.boss0.boss-win.rate_permille"]);
+        for name in ["funnel.boss0.boss-win.passed","funnel.boss1.boss-arrival.refused.late","funnel.boss-signup.refused.under-level"] {assert_eq!(value(&measured,name),Some(0),"{name}");}
+        for name in ["funnel.boss2.boss-win.passed","funnel.boss0.not-a-stage.passed","funnel.boss0.boss-win.refused.not-a-reason","funnel.boss0.boss-win.rate_permille","clear_day"] {assert_eq!(value(&measured,name),None,"{name}");}
+        assert_eq!(value(&row(1,&[],&[]),"funnel.boss0.boss-win.passed"),None);
+        let mut old_schema=measured.clone();old_schema.metrics.values.remove("funnel.schema_version");assert_eq!(value(&old_schema,"funnel.boss0.boss-win.passed"),None);
+        old_schema.metrics.values.insert("funnel.schema_version".into(),2);assert_eq!(value(&old_schema,"funnel.boss0.boss-win.passed"),None);
+        let mut old_stage=measured.clone();old_stage.metrics.values.remove("funnel.boss-arrival.attempts");assert_eq!(value(&old_stage,"funnel.boss1.boss-arrival.refused.late"),None);
+        let unavailable=row(1,&[("funnel.boss_count",2),("instrumentation.state_bytes",48)],&["funnel.boss0.boss-win.passed"]);
+        assert_eq!(value(&unavailable,"funnel.boss0.boss-win.passed"),None);
+    }
+    #[test]
+    fn paired_effects_preserve_seed_identity_and_include_new_refusals_from_zero() {
+        let baseline:Vec<_>=[1,2,3].into_iter().map(|seed|row(seed,&[("funnel.boss_count",1),("instrumentation.state_bytes",48)],&["clear_day"])).collect();
+        let variant:Vec<_>=[3,1,2].into_iter().map(|seed|row(seed,&[("funnel.boss_count",1),("instrumentation.state_bytes",48),("funnel.boss0.boss-arrival.refused.late",5)],&[])).collect();
+        let effects=paired(&baseline,&variant,false).unwrap();let late=effects.iter().find(|effect|effect.metric.ends_with("refused.late")).unwrap();
+        assert_eq!((late.pairs,late.baseline,late.variant,late.difference,late.interval),(3,0,5,5,(5,5)));
+        assert!(!effects.iter().any(|effect|effect.metric=="clear_day"));
+        assert!(paired(&baseline,&variant[..2],false).is_err());
+        let duplicate=vec![variant[0].clone(),variant[0].clone()];assert!(paired(&duplicate,&duplicate,false).is_err());
+    }
+    #[test]
+    fn an_empty_ablation_preserves_the_pack_and_the_batchs_semantic_results() {
+        let (content,battle)=packs();let unchanged=without(content,&[]).unwrap();assert_eq!(unchanged.to_bytes(),content.to_bytes());
+        let options=RunOptions {players:Some(3),day_cap:1,..Default::default()};
+        let whole=batch_kernel(&[1,2,3],&options,content,battle).unwrap();let neutral=batch_kernel(&[1,2,3],&options,&unchanged,battle).unwrap();
+        assert!(whole.iter().chain(&neutral).all(|row|row.invariant_error.is_none()));
+        assert_eq!(whole.iter().map(|row|(&row.final_hash,&row.patterns,&row.invariant_error)).collect::<Vec<_>>(),neutral.iter().map(|row|(&row.final_hash,&row.patterns,&row.invariant_error)).collect::<Vec<_>>());
+        assert!(paired(&whole,&neutral,false).unwrap().iter().all(|effect|effect.difference==0&&effect.interval==(0,0)));
+    }
+    #[test]
+    fn every_named_ablation_runs_with_invariants_and_preserves_battle_mirrors() {
+        let (content,battle)=packs();
+        for system in Subsystem::ALL {
+            let off=without(content,&[system]).unwrap();assert_ne!(off.fingerprint(),content.fingerprint());a2_cardinal::battle::check_bridge(&off,&battle.pack).unwrap();
+            let mut world=World::new_shared(off,Arc::clone(&battle.pack),1);world.run_until(SimTime(1440));world.validate_invariants().unwrap();
+            match system {Subsystem::Eating=>assert!(world.content.fare.is_none()),Subsystem::Leisure=>assert!(world.observe(a2_base::ids::PlayerId(0)).here.life.leisure.pastimes.is_empty()),Subsystem::Medicine=>assert!(!world.content.medicine.on()),Subsystem::Shelf=>assert!(world.content.remedies.is_empty()),Subsystem::Styles=>assert!(world.content.styles.is_empty()),Subsystem::Cast=>assert!(world.players.iter().all(|player|!world.content.cast.iter().any(|member|member.handle==player.name)))}
+        }
+    }
+    #[test]
+    fn scalar_sweep_changes_saved_birth_money_records_invalid_points_and_preserves_sources() {
+        let root=std::env::temp_dir().join(format!("a2-experiment-wallet-{}",std::process::id()));
+        if root.exists() {fs::remove_dir_all(&root).unwrap();}
+        let options=RunOptions {output:Some(root.clone()),..options()};
+        let source=options.content.join("rules/world/population.kdl");let source_before=fs::read(&source).unwrap();let locks:Vec<_>=["ids.lock","battle.ids.lock","text.ids.lock"].into_iter().map(|name|{let path=options.content.join(name);let bytes=fs::read(&path).unwrap();(path,bytes)}).collect();
+        let parameter=tuning_catalogue::parameters(&options.content).unwrap().into_iter().find(|number|number.category=="population"&&number.selector.ends_with(".wallet.arg[0]")).unwrap();
+        sweep("1,2,42",&options,&Sweep {parameter:parameter.selector,values:vec![-1,parameter.value+7]}).unwrap();
+        let report:serde_json::Value=serde_json::from_slice(&fs::read(root.join("experiment.json")).unwrap()).unwrap();
+        assert_eq!(report["trials"][0]["status"],"invalid");assert!(!root.join("point-0000").exists());assert_eq!(report["trials"][1]["status"],"measured");
+        for seed in [1,2,42] {
+            let baseline=storage::load(&root.join(format!("whole/s{seed}"))).unwrap();let variant=storage::load(&root.join(format!("point-0001/s{seed}"))).unwrap();
+            assert_eq!(variant.world.money_initial,baseline.world.money_initial+21);
+            assert_eq!(a2_analysis::economy::economy(&variant.world,&variant.content).began_with,a2_analysis::economy::economy(&baseline.world,&baseline.content).began_with+21);
+            assert_ne!(variant.world.hash(),baseline.world.hash());variant.world.validate_invariants().unwrap();
+        }
+        assert_eq!(fs::read(source).unwrap(),source_before);for (lock,before) in locks {assert_eq!(fs::read(lock).unwrap(),before);}fs::remove_dir_all(root).unwrap();
+    }
+}

@@ -4,6 +4,7 @@
 mod client;
 mod reader;
 mod stuck;
+mod experiments;
 
 #[cfg(feature="allocation-audit")]
 #[global_allocator]
@@ -60,6 +61,8 @@ Commands:
   why <RUN> <EVENT> [--deep]
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
   batch [--seeds <SEEDS>] [RUN OPTIONS]
+  ablate [--seeds <SEEDS>] [--only <SUBSYSTEMS>] [RUN OPTIONS]
+  sweep <NAME=A..B[:STEP]> [--seeds <SEEDS>] [RUN OPTIONS]
   compare <A> <B>
   trait-value <BATCH> [--json]
   cast <BATCH>
@@ -67,7 +70,7 @@ Commands:
   play --as <PLAYER> [--json] [RUN OPTIONS]
   help
 
-RUN OPTIONS (run, world, batch and play):
+RUN OPTIONS (run, world, batch, ablate, sweep and play):
   --seed <SEED>                  [default: 1]
   --content <CONTENT>            [default: content]
   --battle-content <DIR>         The battle rules directory fights are resolved under [default: content]
@@ -90,7 +93,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","stuck","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","stuck","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -132,6 +135,8 @@ enum Cmd {
     Why { run:PathBuf, event:u32, deep:bool },
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions },
+    Ablate { seeds:String, options:RunOptions, only:Option<String> },
+    Sweep { seeds:String, options:RunOptions, range:experiments::Sweep },
     Compare { a:PathBuf, b:PathBuf },
     /// `json` prints every measured row as data in place of the tables.
     TraitValue { batch:PathBuf, json:bool },
@@ -177,9 +182,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let mut bench_day_cap=None;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut only=None;
     while let Some(arg)=parser.next()? {
-        let runs=matches!(name.as_str(),"run"|"world"|"batch"|"play");
+        let runs=matches!(name.as_str(),"run"|"world"|"batch"|"ablate"|"sweep"|"play");
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
@@ -196,7 +201,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("day-cap") if runs=>options.day_cap=numeric(&mut parser,"--day-cap")?,
             Long("progress") if name=="world"=>progress=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
-            Long("seeds") if name=="batch"=>seeds=Some(text(&mut parser)?),
+            Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
+            Long("only") if name=="ablate"=>only=Some(text(&mut parser)?),
             Long("why") if matches!(name.as_str(),"bio"|"sample")=>why=true,
             Long("alive") if name=="sample"=>alive=Some(numeric(&mut parser,"--alive")?),
             Long("dead") if name=="sample"=>dead=Some(numeric(&mut parser,"--dead")?),
@@ -235,6 +241,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options}}
+        "ablate"=>{positionals(values,[])?;Cmd::Ablate {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,only}}
+        "sweep"=>{let [range]=positionals(values,["NAME=A..B[:STEP]"])?;let range=experiments::Sweep::parse(&range).map_err(|error|error.to_string())?;Cmd::Sweep {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,range}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
         "trait-value"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::TraitValue {batch:batch.into(),json}}
         "cast"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::Cast {batch:batch.into()}}
@@ -329,6 +337,8 @@ fn execute(cmd:Cmd)->Result<()> {
             if deep {let actor=event.actors.first().ok_or("system event has no player decision")?; trace(&saved,*actor,SimTime(event.time.0.saturating_sub(1440)),event.time)?;} }
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
         Cmd::Batch { seeds,options } => batch(&seeds,&options)?,
+        Cmd::Ablate { seeds,options,only } => experiments::ablate(&seeds,&options,only.as_deref())?,
+        Cmd::Sweep { seeds,options,range } => experiments::sweep(&seeds,&options,&range)?,
         Cmd::Compare { a,b } => compare(&a,&b)?,
         Cmd::TraitValue { batch,json } => trait_value(&batch,json)?,
         Cmd::Cast { batch } => cast(&batch)?,
@@ -347,6 +357,10 @@ fn parse_time(value:&str)->Result<SimTime> {
 fn cap_time(days:u32)->Result<SimTime> {if days==0 {return Err("day cap must be positive".into());}Ok(SimTime(days.checked_mul(1440).ok_or("day cap exceeds time range")?))}
 fn compile(options:&RunOptions)->Result<Arc<Content>> {
     let mut content=a2_cardinal::compile_with_overlays(&options.content,&options.overlay)?;
+    apply_run_overrides(&mut content,options)?;
+    Ok(Arc::new(content))
+}
+fn apply_run_overrides(content:&mut Content,options:&RunOptions)->Result<()> {
     if let Some(players)=options.players { if players==0 {return Err("players must be positive".into());}
         // A handle names only its owner, so the generated names are the rest, and only the people nobody wrote need one.
         content.population.count=players;let generated=content.names.len()-content.cast.len();
@@ -359,7 +373,7 @@ fn compile(options:&RunOptions)->Result<Arc<Content>> {
     }
     // Run overrides change the floor index and boss ordering used by shared worlds.
     content.resolve_runtime()?;
-    Ok(Arc::new(content))
+    Ok(())
 }
 /// What fights are resolved under and told with.
 struct BattleRules {pack:Arc<a2_battle::BattlePack>,text:a2_battle_text::NarrationPack}
@@ -634,14 +648,26 @@ fn seeds(value:&str)->Result<Vec<u64>> {
 }
 fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
     let root=options.output.as_ref().ok_or("batch requires --output")?;
-    if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()){fs::create_dir_all(parent)?;}
-    let seeds=seeds(seed_text)?;let mut seen=BTreeSet::new();
-    for &seed in &seeds {if !seen.insert(seed) {return Err(format!("duplicate seed {seed}").into());}}
+    let seeds=experiment_seeds(seed_text)?;
     let content=compile(options)?;let battle=compile_battle(options,&content)?;
-    fs::create_dir(root)?;
-    let results:Vec<Result<(BatchRow,String)>>=a2_base::native_parallel::map(&seeds, |&seed| {
-        let mut per_run=options.clone();per_run.seed=seed;per_run.output=Some(root.join(format!("s{seed}")));
-        let run=run_with_content(&per_run,&content,&battle)?;
+    let rows=batch_kernel(&seeds,options,&content,&battle)?;
+    write_batch_metrics(root,&rows)?;
+    biography_review(root,&rows)?;
+    evaluation(root,&rows)
+}
+fn experiment_seeds(text:&str)->Result<Vec<u64>> {
+    let seeds=seeds(text)?;let mut seen=BTreeSet::new();
+    if seeds.is_empty() {return Err("an experiment requires at least one seed".into());}
+    for &seed in &seeds {if !seen.insert(seed) {return Err(format!("duplicate seed {seed}").into());}}
+    Ok(seeds)
+}
+/// Independent worlds share frozen packs and are collected in requested seed order.
+/// A caller may omit output when comparing semantic results in memory.
+fn batch_kernel(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&BattleRules)->Result<Vec<BatchRow>> {
+    if let Some(root)=&options.output {if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}fs::create_dir(root)?;}
+    let results:Vec<Result<(BatchRow,String)>>=a2_base::native_parallel::map(seeds, |&seed| {
+        let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
+        let run=run_with_content(&per_run,content,battle)?;
         let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state_bytes;
         let mut measured=run_metrics(&run)?;
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
@@ -654,13 +680,15 @@ fn batch(seed_text:&str,options:&RunOptions)->Result<()> {
     });
     let mut rows=Vec::with_capacity(results.len());
     for result in results {let (row,message)=result?;rows.push(row);println!("{message}");}
+    Ok(rows)
+}
+fn write_batch_metrics(root:&Path,rows:&[BatchRow])->Result<()> {
     fs::write(root.join("metrics.json"),serde_json::to_vec_pretty(&rows)?)?;
     let names:BTreeSet<_>=rows.iter().flat_map(|row|row.metrics.values.keys().cloned()).collect();
     let mut csv=String::from("seed");for name in &names {csv.push(',');csv.push_str(&csv_cell(name));}csv.push('\n');
-    for row in &rows {csv.push_str(&row.seed.to_string());for name in &names {csv.push(',');if let Some(value)=row.metrics.values.get(name){csv.push_str(&value.to_string());}}csv.push('\n');}
+    for row in rows {csv.push_str(&row.seed.to_string());for name in &names {csv.push(',');if let Some(value)=row.metrics.values.get(name){csv.push_str(&value.to_string());}}csv.push('\n');}
     fs::write(root.join("metrics.csv"),csv)?;
-    biography_review(root,&rows)?;
-    evaluation(root,&rows)
+    Ok(())
 }
 fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
     let mut biographies=String::new();
@@ -748,17 +776,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
 }
 fn read_rows(root:&Path)->Result<Vec<BatchRow>> {serde_json::from_slice(&fs::read(root.join("metrics.json"))?).map_err(Into::into)}
 fn compare(a:&Path,b:&Path)->Result<()> {
-    let a:BTreeMap<_,_>=read_rows(a)?.into_iter().map(|r|(r.seed,r)).collect();let b:BTreeMap<_,_>=read_rows(b)?.into_iter().map(|r|(r.seed,r)).collect();
-    if a.is_empty()||a.keys().ne(b.keys()) {return Err("comparison requires identical non-empty seed sets".into());}
-    let names:BTreeSet<_>=a.values().chain(b.values()).flat_map(|r|r.metrics.values.keys().cloned()).collect();
-    println!("metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise");
-    for (index,name) in names.iter().enumerate() {
-        let pairs:Vec<_>=a.iter().filter_map(|(seed,row)|row.metrics.values.get(name).zip(b[seed].metrics.values.get(name)).map(|(a,b)|(*a,*b))).collect();
-        if pairs.is_empty(){continue;}
-        let av:Vec<_>=pairs.iter().map(|(a,_)|*a).collect();let bv:Vec<_>=pairs.iter().map(|(_,b)|*b).collect();let differences:Vec<_>=pairs.iter().map(|(a,b)|b-a).collect();
-        let (lo,hi)=bootstrap(&differences,index as u64);
-        println!("{} | {} | {} | {} | [{}, {}] | {} ({} pairs)",name,statistics::median(&av).expect("nonempty"),statistics::median(&bv).expect("nonempty"),statistics::median(&differences).expect("nonempty"),lo,hi,lo>0||hi<0,pairs.len());
-    }Ok(())
+    experiments::print_effects("A against B",&experiments::paired(&read_rows(a)?,&read_rows(b)?,true)?,false);Ok(())
 }
 /// What became of each authored person in every world of a batch, then one line for each
 /// across them.

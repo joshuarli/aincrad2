@@ -22,11 +22,13 @@ impl From<String> for Value { fn from(text: String) -> Value { Value::String(tex
 
 /// A positional argument (no name) or a property.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Entry { name: Option<String>, value: Value }
+pub struct Entry { name: Option<String>, value: Value, value_span: Range<usize> }
 
 impl Entry {
     pub fn name(&self) -> Option<&str> { self.name.as_deref() }
     pub fn value(&self) -> &Value { &self.value }
+    /// The value token in normalized source text; synthetic entries have no source span.
+    pub fn value_span(&self) -> Range<usize> { self.value_span.clone() }
 }
 
 /// `children` is `None` for a node written without braces and `Some` (possibly empty) for one written with them.
@@ -37,7 +39,7 @@ impl Node {
     /// A node that was not read from a file: it has no line and no source text.
     pub fn new(name: &str) -> Node { Node { name: name.to_owned(), entries: Vec::new(), children: None, line: 0, span: 0..0 } }
     /// Adds a positional argument.
-    pub fn push(&mut self, value: impl Into<Value>) { self.entries.push(Entry { name: None, value: value.into() }); }
+    pub fn push(&mut self, value: impl Into<Value>) { self.entries.push(Entry { name: None, value: value.into(), value_span: 0..0 }); }
     pub fn name(&self) -> &str { &self.name }
     pub fn entries(&self) -> &[Entry] { &self.entries }
     pub fn children(&self) -> Option<&[Node]> { self.children.as_deref() }
@@ -158,15 +160,19 @@ impl Reader<'_> {
     /// One argument or one property.
     fn entry(&mut self) -> Result<Entry, ParseError> {
         let (line, column) = (self.line, self.column());
+        let start = self.at;
         let first = self.value()?;
+        let first_span = start..self.at;
         let followed_by_equals = { let before = (self.at, self.line, self.line_start); self.skip_inline()?; let found = self.peek() == Some('='); (self.at, self.line, self.line_start) = before; found };
-        if !followed_by_equals { return Ok(Entry { name: None, value: first }); }
+        if !followed_by_equals { return Ok(Entry { name: None, value: first, value_span: first_span }); }
         let Value::String(name) = first else { return Err(ParseError { line, column, message: "a property name is a word or a quoted string".to_owned() }) };
         self.skip_inline()?;
         self.bump();
         self.skip_inline()?;
         if self.peek().is_none_or(|c| self.at_newline() || ";{}".contains(c)) { return self.error(format!("property `{name}` has no value")); }
-        Ok(Entry { name: Some(name), value: self.value()? })
+        let start = self.at;
+        let value = self.value()?;
+        Ok(Entry { name: Some(name), value, value_span: start..self.at })
     }
 
     fn value(&mut self) -> Result<Value, ParseError> {
