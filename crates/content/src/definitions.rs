@@ -320,10 +320,11 @@ definition!(
     /// pays for a graded thing of each grade against its listed price. A cook values an
     /// ingredient at `cook_premium` of that and an angler asks `ask_premium` of it.
     /// `casual_stress` is the stress at which someone by a water takes an hour with a line,
-    /// and `bait_stock` how many of a bait an angler keeps by them.
+    /// `bait_stock` how many of a bait an angler keeps by them, and `creel` how many fish
+    /// an angler carries before taking them to be sold.
     #[derive(Default)] AnglingDef { skill_gain:u16, empty_at_novice:u16, empty_at_master:u16, rare_shift:u16, grade_step:u16, grade_luck:u16,
     contest_rounds:u8, contest_even:u16, contest_floor:u16, contest_cap:u16, rod_pull:u16, find_base:u16,
-    worth_by_grade:[u16;5], cook_premium:u16, ask_premium:u16, casual_stress:u16, bait_stock:u16 });
+    worth_by_grade:[u16;5], cook_premium:u16, ask_premium:u16, casual_stress:u16, bait_stock:u16, creel:u16 });
 definition!(
     /// The one way anything is made: gear, a part, a furnishing, a tool, a dish, a drink.
     /// `tier` is the rarity of what it makes. `servings` is what a dish feeds, absent on

@@ -65,7 +65,7 @@ const PASTIME:&[Field]=&[req("title",T),req("describe",T),opt("needs",T),req("fe
 
 const W5:&[Is]=&[Is::Whole,Is::Whole,Is::Whole,Is::Whole,Is::Whole];
 const ANGLING:&[Field]=&[req("skill-gain",W),req("empty-at-novice",W),req("empty-at-master",W),req("rare-shift",W),req("grade-step",W),req("grade-luck",W),req("contest-rounds",W),req("contest-even",W),req("contest-floor",W),req("contest-cap",W),
-    req("rod-pull",W),req("find-base",W),req("worth-by-grade",W5),req("cook-premium",W),req("ask-premium",W),req("casual-stress",W),req("bait-stock",W)];
+    req("rod-pull",W),req("find-base",W),req("worth-by-grade",W5),req("cook-premium",W),req("ask-premium",W),req("casual-stress",W),req("bait-stock",W),req("creel",W)];
 
 fn shape(category:&str)->Option<&'static [Field]> {
     Some(match category {
@@ -249,7 +249,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             let worth=d.one("worth-by-grade").expect(CHECKED);
             pack.angling=AnglingDef {skill_gain:d.whole("skill-gain")?,empty_at_novice:d.whole("empty-at-novice")?,empty_at_master:d.whole("empty-at-master")?,rare_shift:d.whole("rare-shift")?,grade_step:d.whole("grade-step")?,grade_luck:d.whole("grade-luck")?,
                 contest_rounds:d.whole("contest-rounds")?,contest_even:d.whole("contest-even")?,contest_floor:d.whole("contest-floor")?,contest_cap:d.whole("contest-cap")?,rod_pull:d.whole("rod-pull")?,find_base:d.whole("find-base")?,
-                worth_by_grade:[d.at(worth,0)?,d.at(worth,1)?,d.at(worth,2)?,d.at(worth,3)?,d.at(worth,4)?],cook_premium:d.whole("cook-premium")?,ask_premium:d.whole("ask-premium")?,casual_stress:d.whole("casual-stress")?,bait_stock:d.whole("bait-stock")?};
+                worth_by_grade:[d.at(worth,0)?,d.at(worth,1)?,d.at(worth,2)?,d.at(worth,3)?,d.at(worth,4)?],cook_premium:d.whole("cook-premium")?,ask_premium:d.whole("ask-premium")?,casual_stress:d.whole("casual-stress")?,bait_stock:d.whole("bait-stock")?,creel:d.whole("creel")?};
             let angling=&pack.angling;
             if angling.grade_step==0||angling.contest_rounds==0||angling.empty_at_master>angling.empty_at_novice||angling.empty_at_novice>1000||angling.contest_floor>angling.contest_cap||angling.contest_cap>1000||angling.grade_luck>1000||angling.worth_by_grade.contains(&0) {
                 return Err(source.error("angling needs a positive grade-step, contest-rounds and worth for each grade, empty-at-master no more than empty-at-novice, and chances of 0..1000 with contest-floor no more than contest-cap"));

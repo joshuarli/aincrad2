@@ -1,0 +1,31 @@
+pack "world"
+
+// What the water leaves in a life story.
+template "biography-hidden-water" {
+    text "Found {water}, a water nobody had shown them, in {location}."
+}
+template "biography-rare-catch" {
+    text "Landed a first {fish} at {location}."
+}
+template "biography-trophy-catch" {
+    text "Landed a trophy {fish} at {location}."
+}
+template "biography-named-fish-lost" {
+    text "Hooked {fish} at {location}, and lost it."
+}
+template "biography-named-fish-landed" {
+    text "Landed {fish} at {location}."
+}
+template "biography-water-secret-sold" {
+    text "Sold {other} the way to a hidden water for {value} col."
+}
+template "biography-water-secret-bought" {
+    text "Paid {other} {value} col for the way to a hidden water."
+}
+// A life lived by the line, told once: with what was sold of the catch, and without.
+template "biography-angler" {
+    text "Lived by the line: {hours} hours by the water and {caught} fish landed."
+}
+template "biography-angler-sold" {
+    text "Lived by the line: {hours} hours by the water, {caught} fish landed and {passed} of them sold."
+}

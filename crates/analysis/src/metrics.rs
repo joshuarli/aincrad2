@@ -199,6 +199,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     values.insert("items.mended_by_shop".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_none())).count() as i64);
     values.insert("players_wearing_made_part".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.prosthetic.is_some())).count() as i64);
     values.insert("players_missing_part".into(),world.players.iter().filter(|player|player.injuries.iter().any(|injury|injury.bare_loss())).count() as i64);
+    water(world,content,values);
     // What the living could do at the end: the sum of their levels, a plain measure of the population's strength.
     values.insert("living_level_sum".into(),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.body.level)).sum());
     let misinformation=&world.misinformation_metrics;
@@ -221,6 +222,42 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
         if !values.contains_key(&name){metrics.unavailable.push(name);}
     }
     metrics
+}
+
+/// The water: how long lines were in it and how many people held one, what was landed by
+/// rarity and by grade, how much of the catch reached someone else and how much of that a
+/// cook, what vendors took and paid for, how many hidden waters were found, told of and
+/// sold, and how each water's great fish fared.
+fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+    let anglers=||world.players.iter().map(|player|&player.larder.angling);
+    values.insert("water.hours".into(),world.waters.iter().map(|water|i64::from(water.tally.hours)).sum());
+    values.insert("water.empty_hours".into(),world.waters.iter().map(|water|i64::from(water.tally.empty)).sum());
+    values.insert("water.people_who_fished".into(),anglers().filter(|angling|angling.hours>0).count() as i64);
+    for (index,rarity) in a2_content::ItemRarity::ALL.iter().enumerate() {
+        values.insert(format!("water.caught.rarity.{}",rarity.name()),world.waters.iter().flat_map(|water|&water.tally.caught[index]).map(|count|i64::from(*count)).sum());
+    }
+    for grade in 0..5 {
+        values.insert(format!("water.caught.grade.{}",grade+1),world.waters.iter().flat_map(|water|water.tally.caught.iter().map(move |row|i64::from(row[grade]))).sum());
+    }
+    values.insert("water.caught".into(),anglers().map(|angling|i64::from(angling.caught)).sum());
+    values.insert("water.traded".into(),anglers().map(|angling|i64::from(angling.traded)).sum());
+    values.insert("water.traded_to_cooks".into(),anglers().map(|angling|i64::from(angling.to_cooks)).sum());
+    values.insert("water.people_who_traded_fish".into(),anglers().filter(|angling|angling.traded>0).count() as i64);
+    values.insert("water.sold_to_vendors".into(),anglers().map(|angling|i64::from(angling.sold)).sum());
+    values.insert("water.col_from_vendors".into(),anglers().map(|angling|i64::from(angling.earned)).sum());
+    let hidden=content.facts.iter().find(|fact|fact.name=="hidden-water").map(|fact|fact.id);
+    let told:BTreeSet<_>=world.propagation.iter().filter(|record|Some(record.key.kind)==hidden&&record.value!=0&&matches!(record.source,a2_sim::state::Source::Told(_))).map(|record|(record.learner,record.key.a)).collect();
+    values.insert("water.hidden.found".into(),world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="hidden-water-found").count() as i64);
+    values.insert("water.hidden.told".into(),told.len() as i64);
+    values.insert("water.hidden.sold".into(),world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="water-secret-sold").count() as i64);
+    let (mut hooked,mut lost,mut landed)=(0i64,0i64,0i64);
+    for (state,water) in world.waters.iter().zip(&content.waters) {
+        let Some(named)=water.named_fish else {continue;};
+        let name=&content.items[named.index()].name;
+        for (what,count) in [("hooked",state.tally.hooked),("lost",state.tally.lost),("landed",state.tally.landed)] {values.insert(format!("water.named.{name}.{what}"),i64::from(count));}
+        hooked+=i64::from(state.tally.hooked);lost+=i64::from(state.tally.lost);landed+=i64::from(state.tally.landed);
+    }
+    values.insert("water.named.hooked".into(),hooked);values.insert("water.named.lost".into(),lost);values.insert("water.named.landed".into(),landed);
 }
 
 #[cfg(test)]
@@ -306,6 +343,40 @@ mod tests {
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
         let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap();
         assert_eq!(measure(&restored,&restored.content).values,measured.values);
+    }
+
+    #[test]
+    fn the_water_is_measured_from_what_each_water_gave_and_what_each_angler_did_with_it() {
+        use a2_base::ids::{EventId,ItemKindId,LocationId,WaterId};
+        use a2_sim::life::{Angling,WaterState,WaterTally};
+        use a2_sim::state::{ChronicleEvent,FactKey,PropagationRecord,Source};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=4;
+        let king=ItemKindId(0);
+        let water=|id:u16,named_fish|a2_content::WaterDef {id:WaterId(id),name:format!("water {id}"),location:LocationId(0),hidden:id==1,describe:String::new(),stock_per_day:10,named_fish,catches:Vec::new()};
+        content.waters=vec![water(0,Some(king)),water(1,None)];
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.propagation.clear();
+        let mut caught=[[0u32;5];6];caught[a2_content::ItemRarity::Poor as usize]=[4,3,0,0,0];caught[a2_content::ItemRarity::Rare as usize][4]=2;
+        world.waters=vec![WaterState {stock:3,tally:WaterTally {hours:30,empty:21,caught,hooked:3,lost:2,landed:1}},
+            WaterState {stock:10,tally:WaterTally {hours:5,empty:4,caught:{let mut pool=[[0u32;5];6];pool[a2_content::ItemRarity::Poor as usize][1]=1;pool},hooked:0,lost:0,landed:0}}];
+        world.players[0].larder.angling=Angling {hours:20,caught:7,traded:3,to_cooks:2,sold:4,earned:55,records:Vec::new()};
+        world.players[1].larder.angling=Angling {hours:15,caught:3,traded:0,to_cooks:0,sold:3,earned:9,records:Vec::new()};
+        let kind=|name:&str|content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id;
+        let event=|id:u32,name:&str,actors:&[u32]|ChronicleEvent {id:EventId(id),time:a2_base::SimTime(10),kind:kind(name),actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:1};
+        world.chronicle=vec![event(0,"hidden-water-found",&[0]),event(1,"water-secret-sold",&[0,1])];
+        let secret=FactKey {kind:content.facts.iter().find(|fact|fact.name=="hidden-water").unwrap().id,a:1,b:0};
+        let learned=|learner:u32,source|PropagationRecord {time:a2_base::SimTime(10),learner:PlayerId(learner),key:secret,value:1,confidence:a2_base::Permille::ONE,source,hops:1};
+        // Found by one, told to two, one of whom heard it twice.
+        world.propagation=vec![learned(0,Source::Observed),learned(1,Source::Told(PlayerId(0))),learned(2,Source::Told(PlayerId(1))),learned(2,Source::Told(PlayerId(0)))];
+        let measured=measure(&world,&content).values;
+        let read=|name:&str|measured[&format!("water.{name}")];
+        assert_eq!((read("hours"),read("empty_hours"),read("people_who_fished")),(35,25,2));
+        assert_eq!((read("caught"),read("caught.rarity.poor"),read("caught.rarity.rare"),read("caught.rarity.common")),(10,8,2,0));
+        assert_eq!([1,2,3,4,5].map(|grade|read(&format!("caught.grade.{grade}"))),[4,4,0,0,2]);
+        assert_eq!((read("traded"),read("traded_to_cooks"),read("people_who_traded_fish"),read("sold_to_vendors"),read("col_from_vendors")),(3,2,1,7,64));
+        assert_eq!((read("hidden.found"),read("hidden.told"),read("hidden.sold")),(1,2,1));
+        let fish=&content.items[king.index()].name;
+        assert_eq!((read("named.hooked"),read("named.lost"),read("named.landed"),read(&format!("named.{fish}.landed"))),(3,2,1,1));
     }
 
     #[test]

@@ -20,14 +20,15 @@ pub const MAX_RECORDS:usize=12;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Record { pub fish:ItemKindId, pub grade:u8 }
 /// What a person's time by the water comes to: hours with a line, fish landed, fish
-/// passed to someone else in trade and how many of those went to someone who cooks, and
-/// the catches worth remembering, ascending by fish. Only a fish that is rare, or one
-/// landed at the best grade there is, is remembered.
+/// passed to someone else in trade and how many of those went to someone who cooks, fish
+/// sold to a vendor and the col that brought, and the catches worth remembering,
+/// ascending by fish. Only a fish that is rare, or one landed at the best grade there
+/// is, is remembered.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct Angling { pub hours:u16, pub caught:u16, pub traded:u16, pub to_cooks:u16, pub records:Vec<Record> }
+pub struct Angling { pub hours:u16, pub caught:u16, pub traded:u16, pub to_cooks:u16, pub sold:u16, pub earned:u32, pub records:Vec<Record> }
 impl Angling {
     pub(crate) fn backing(&self)->u64 {
-        let Angling {hours:_,caught:_,traded:_,to_cooks:_,records}=self;
+        let Angling {hours:_,caught:_,traded:_,to_cooks:_,sold:_,earned:_,records}=self;
         crate::memory::vec_backing(records)
     }
 }
@@ -215,12 +216,15 @@ impl World {
         if !kept {return;}
         self.remember_catch(id,location,line.fish,grade,named);
     }
-    /// Keeps the best an angler has done with a fish worth remembering, and tells of the
-    /// first time: a rare kind landed, or any kind landed at the best grade there is.
+    /// Keeps the best an angler has done with a fish worth remembering, and tells what a
+    /// life story would: the first trophy of a life, the first trophy of each rare kind,
+    /// and otherwise the first of a rare kind. A master's every minnow is a trophy, and
+    /// past the first none of them is news.
     fn remember_catch(&mut self,id:PlayerId,location:LocationId,fish:ItemKindId,grade:u8,named:bool) {
         let rare=rarity_of(&self.content,fish)>=ItemRarity::Rare;
         if !rare&&grade<5 {return;}
         let records=&mut self.players[id.index()].larder.angling.records;
+        let had_trophy=records.iter().any(|record|record.grade==5);
         let (first,best_before)=match records.binary_search_by_key(&fish,|record|record.fish) {
             Ok(at)=>{let before=records[at].grade;records[at].grade=before.max(grade);(false,before)},
             Err(_) if records.len()>=MAX_RECORDS=>return,
@@ -228,11 +232,12 @@ impl World {
         };
         // The great fish of a water is told by its landing, which says all of this.
         if named {return;}
-        if first&&rare {self.record(ChronicleName::RareCatch,vec![id],location,None,None,i32::from(fish.0));}
-        if grade==5&&best_before<5 {self.record(ChronicleName::TrophyCatch,vec![id],location,None,None,i32::from(fish.0));}
+        if grade==5&&best_before<5&&(rare||!had_trophy) {self.record(ChronicleName::TrophyCatch,vec![id],location,None,None,i32::from(fish.0));}
+        else if first&&rare {self.record(ChronicleName::RareCatch,vec![id],location,None,None,i32::from(fish.0));}
     }
     /// Sells graded things of one kind from the pantry to a vendor of the place, the
-    /// poorest first, each for what the vendor pays for its grade.
+    /// poorest first, each for what the vendor pays for its grade. A day's catch sold is
+    /// an everyday thing and is not told; an angler's own count keeps what it came to.
     pub(crate) fn sell_graded(&mut self,id:PlayerId,vendor:VendorId,item:ItemKindId,qty:u16)->Result<(),Failure> {
         if qty==0 {return Err(Failure::InvalidParams);}
         let location=self.players[id.index()].body.location;
@@ -249,7 +254,10 @@ impl World {
         let balance=self.players[id.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
         for (grade,taken) in sold {self.take_graded(id,item,grade,taken).expect("what was counted is held");}
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);
-        self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(price).expect("validated price fits"));
+        if self.content.fish.iter().any(|fish|fish.item==item) {
+            let angling=&mut self.players[id.index()].larder.angling;
+            angling.sold=angling.sold.saturating_add(qty);angling.earned=angling.earned.saturating_add(price);
+        }
         Ok(())
     }
     /// Counts fish that passed from one person to another in trade, and those that went
@@ -317,7 +325,7 @@ mod tests {
             catches:vec![line(minnow,600,0),CatchDef {hours:Some((17,20)),..line(trout,200,100)},line(char,100,100),CatchDef {bait:Some(worm),..line(king,100,500)}]});
         content.waters.push(WaterDef {id:POOL,name:"Pool".into(),location:FIELD,hidden:true,describe:String::new(),stock_per_day:5,named_fish:None,catches:vec![CatchDef {weather:Some(Weather::Clear),..line(koi,1000,0)}]});
         content.angling=AnglingDef {skill_gain:12,empty_at_novice:550,empty_at_master:150,rare_shift:400,grade_step:150,grade_luck:150,contest_rounds:3,contest_even:500,contest_floor:50,contest_cap:950,rod_pull:60,find_base:1000,
-            worth_by_grade:[700,1000,1300,1700,2500],cook_premium:1500,ask_premium:1200,casual_stress:30,bait_stock:6};
+            worth_by_grade:[700,1000,1300,1700,2500],cook_premium:1500,ask_premium:1200,casual_stress:30,bait_stock:6,creel:12};
         for name in ["commitment-kept","fair-trade"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}
         content.skills.push(SkillDef {id:FISHING,name:"fishing".into()});content.skills.push(SkillDef {id:COOKING,name:"cooking".into()});
         content.pastimes.push(PastimeDef {id:PastimeId(0),name:"fishing".into(),title:"Fishing".into(),describe:String::new(),needs:Some(PastimeNeed::Water),fee:0,eases_per_hour:8,leaves:None,company:Company::Either,liked_by:Vec::new(),also_gives:Some(PastimeGift::Skill(FISHING))});
@@ -525,7 +533,7 @@ mod tests {
         world.explore_waters(ME,FIELD,EpisodeId(1));
         assert_eq!(events(&world,"hidden-water-found"),1,"it is found once");
         // What the finder catches there teaches what the fish rises to.
-        skilled(&mut world,ME,600);
+        skilled(&mut world,ME,300);
         for _ in 0..3 {fish(&mut world,ME,POOL,6).unwrap();}
         assert!(held(&world,ME,"koi")>0);
         assert!(world.players[ME.index()].beliefs.iter().any(|belief|belief.key==FactKey {kind:FactKindId(1),a:u32::from(POOL.0),b:u32::from(kind("koi").0)}));
@@ -579,6 +587,9 @@ mod tests {
         assert_eq!(world.players[ME.index()].larder.pantry.iter().map(|entry|(entry.grade,entry.qty)).collect::<Vec<_>>(),[(5,1)],"the trophy is kept for last");
         assert!(sell(&mut world,trout,1).is_empty());
         assert_eq!(world.players[ME.index()].wallet,404,"a trophy fetches two and a half times the price");
+        let angling=&world.players[ME.index()].larder.angling;
+        assert_eq!((angling.sold,angling.earned,angling.traded),(4,104,0),"what a vendor took is counted apart from what went to people");
+        assert!(world.chronicle.is_empty(),"and a catch sold is an everyday thing nobody tells of");
         world.queue.clear();world.players[ME.index()].activity=None;world.validate_invariants().unwrap();
     }
 
@@ -603,9 +614,10 @@ mod tests {
     }
 
     #[test]
-    fn a_trophy_is_told_once_for_each_kind_and_a_snapshot_keeps_an_anglers_time() {
+    fn the_first_trophy_of_a_life_is_told_then_only_a_rare_kinds_and_a_snapshot_keeps_an_anglers_time() {
+        let only=|fish:&str|vec![CatchDef {fish:kind(fish),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
         let mut content=pack();
-        content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("minnow"),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
+        content.waters[BANK.index()].catches=only("minnow");
         let mut world=world_of(&content);
         skilled(&mut world,ME,1000);
         for _ in 0..3 {fish(&mut world,ME,BANK,6).unwrap();}
@@ -615,6 +627,16 @@ mod tests {
         assert_eq!(angling.records,[Record {fish:kind("minnow"),grade:5}]);
         assert_eq!(held(&world,ME,"minnow"),u32::from(angling.caught));
         world.validate_invariants().unwrap();
+        // A trophy of another everyday kind is remembered and is no longer news; a rare kind's is, and is told as the trophy it is.
+        let mut later=world.clone();
+        std::sync::Arc::make_mut(&mut later.content).waters[BANK.index()].catches=only("trout");
+        for _ in 0..2 {fish(&mut later,ME,BANK,6).unwrap();}
+        assert_eq!(later.players[ME.index()].larder.angling.records,[Record {fish:kind("minnow"),grade:5},Record {fish:kind("trout"),grade:5}]);
+        assert_eq!((events(&later,"trophy-catch"),events(&later,"rare-catch")),(1,0));
+        std::sync::Arc::make_mut(&mut later.content).waters[BANK.index()].catches=only("koi");
+        for _ in 0..2 {fish(&mut later,ME,BANK,6).unwrap();}
+        assert!(held(&later,ME,"koi")>1);
+        assert_eq!((events(&later,"trophy-catch"),events(&later,"rare-catch")),(2,0));
         let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
         assert_eq!(restored.hash(),world.hash());
         assert_eq!((&restored.players[ME.index()].larder.angling,&restored.waters),(&angling,&world.waters));

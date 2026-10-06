@@ -241,6 +241,7 @@ impl Reader<'_> {
         }
         if !here.quest_givers.is_empty() {lines.push(format!("Quests offered: {}",each(&here.quest_givers,|quest|self.quest(quest))));}
         if !here.landmarks.is_empty() {lines.push(format!("Landmarks: {}",here.landmarks.join(" · ")));}
+        if !here.life.waters.is_empty() {lines.push(format!("Waters: {}",each(&here.life.waters,|seen|format!("{} ({}), {} fish left today",self.content().waters[seen.water.index()].name,seen.water.0,seen.stock))));}
         if !here.routes.is_empty() {lines.push(format!("Routes: {}",each(&here.routes,|route|format!("{}, {}",self.place(route.to),scales::duration(u32::from(route.minutes))))));}
         lines
     }

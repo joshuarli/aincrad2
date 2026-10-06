@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "kebab-case")]
 pub enum Condition {
     BossDefeated,
+    CreelFull,
     FatigueHigh,
     FriendUnavailable,
     KnowledgeSalesAtLeast,
@@ -33,6 +34,7 @@ pub enum Condition {
 impl Condition {
     pub const ALL: &'static [Self] = &[
         Self::BossDefeated,
+        Self::CreelFull,
         Self::FatigueHigh,
         Self::FriendUnavailable,
         Self::KnowledgeSalesAtLeast,
@@ -56,6 +58,7 @@ impl Condition {
     ];
     pub const NAMES: &'static [&'static str] = &[
         "boss-defeated",
+        "creel-full",
         "fatigue-high",
         "friend-unavailable",
         "knowledge-sales-at-least",
@@ -80,6 +83,7 @@ impl Condition {
     pub const fn name(self) -> &'static str {
         match self {
             Self::BossDefeated => "boss-defeated",
+            Self::CreelFull => "creel-full",
             Self::FatigueHigh => "fatigue-high",
             Self::FriendUnavailable => "friend-unavailable",
             Self::KnowledgeSalesAtLeast => "knowledge-sales-at-least",
@@ -105,6 +109,7 @@ impl Condition {
     pub fn parse(name: &str) -> Option<Self> {
         match name {
             "boss-defeated" => Some(Self::BossDefeated),
+            "creel-full" => Some(Self::CreelFull),
             "fatigue-high" => Some(Self::FatigueHigh),
             "friend-unavailable" => Some(Self::FriendUnavailable),
             "knowledge-sales-at-least" => Some(Self::KnowledgeSalesAtLeast),

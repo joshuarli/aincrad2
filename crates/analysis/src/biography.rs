@@ -65,7 +65,7 @@ impl BiographyIndex {
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 enum Emphasis {Recognition,Consequence,CausalConsequence,Death}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
-enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Recognition,Ending}
+enum Theme {Survival,Promises,Career,Personality,Boss,Discovery,Relationships,Equipment,Water,Recognition,Ending}
 struct Candidate {line:BiographyLine,emphasis:Emphasis,theme:Theme,score:i64,mandatory:bool}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
@@ -199,6 +199,16 @@ impl Context<'_> {
             "abandoned" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-abandoned",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Relationships)),
             "abandoned" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-abandoner",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Relationships)),
             "discovery" if self.content.locations[event.location.index()].hidden=>Some((self.point(event,"biography-discovery",&[]),Emphasis::Recognition,Theme::Discovery)),
+            // A found water is named by the event's value, and a catch names its fish the same way.
+            "hidden-water-found" if personal=>Some((self.point(event,"biography-hidden-water",&[("{water}",self.content.waters[usize::try_from(event.value).expect("a water id is nonnegative")].name.as_str().into())]),Emphasis::Recognition,Theme::Discovery)),
+            "rare-catch"|"trophy-catch"|"named-fish-lost"|"named-fish-landed" if personal=>{
+                let fish=self.content.items.get(usize::try_from(event.value).expect("an item kind is nonnegative")).expect("a catch names an item of the pack");
+                let (template,emphasis)=match kind {"rare-catch"=>("biography-rare-catch",Emphasis::Recognition),"trophy-catch"=>("biography-trophy-catch",Emphasis::Recognition),"named-fish-lost"=>("biography-named-fish-lost",Emphasis::Consequence),_=>("biography-named-fish-landed",Emphasis::Consequence)};
+                Some((self.point(event,template,&[("{fish}",Told::naming(&fish.name,Entity::Kind(fish.id)))]),emphasis,Theme::Water))
+            }
+            // The seller is recorded before the buyer.
+            "water-secret-sold" if personal&&event.actors.len()>=2=>Some((self.point(event,"biography-water-secret-sold",&[("{other}",self.player(event.actors[1]))]),Emphasis::Consequence,Theme::Water)),
+            "water-secret-sold" if event.actors.get(1)==Some(&player)=>Some((self.point(event,"biography-water-secret-bought",&[("{other}",self.player(primary))]),Emphasis::Consequence,Theme::Water)),
             "loot-after-death"|"inheritance" if personal&&event.actors.len()>=2=>{
                 let other=event.actors[1];let Life::Dead {at,event:death}=self.world.players[other.index()].life else{return None;};
                 if (at,death)>=(event.time,event.id){return None;}
@@ -206,6 +216,21 @@ impl Context<'_> {
             }
             _=>None,
         }
+    }
+    /// A life lived by the line, for someone who took up the angler's trade and landed
+    /// something at it: from the day they took it up to their last, with what their time
+    /// by the water came to. It weighs what taking up the trade weighed, and cites no
+    /// event: it rests on a count of hours and fish that no one event records, and a line
+    /// that cited the day the trade was taken up would give way to one telling why.
+    fn angler(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)])->Option<Candidate> {
+        let person=&self.world.players[player.index()];let angling=&person.larder.angling;
+        if angling.caught==0 {return None;}
+        let trade=self.content.careers.iter().find(|career|career.name=="angler")?.id;
+        let (taken_up,score)=events.iter().find(|(event,_)|self.kind(event)=="career-change"&&event.actors.first()==Some(&player)&&event.value==i32::from(trade.0))?;
+        let last=match person.life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at};
+        let passed=u32::from(angling.sold)+u32::from(angling.traded);
+        let told=self.template(if passed>0 {"biography-angler-sold"} else {"biography-angler"},&[("{hours}",angling.hours.to_string().into()),("{caught}",angling.caught.to_string().into()),("{passed}",passed.to_string().into())]);
+        Some(Candidate {line:BiographyLine::new(taken_up.time,last,told,Vec::new()),emphasis:Emphasis::Recognition,theme:Theme::Career,score:*score,mandatory:false})
     }
     fn life(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)],detections:&[Detection])->Vec<BiographyLine> {
         if events.is_empty(){return Vec::new();}
@@ -232,6 +257,7 @@ impl Context<'_> {
         for told in self.promoted.iter().filter(|told|told.player==player) {
             candidates.push(Candidate {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false});
         }
+        candidates.extend(self.angler(player,events));
         if self.world.players[player.index()].is_alive()&&matches!(self.world.ended,Some(EndReason::FloorCleared {..}))
             &&!events.iter().any(|(event,_)|matches!(self.kind(event),"boss-clear"|"boss-cleared")) {
             let evidence=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended").map(|event|vec![event.id]).unwrap_or_default();
@@ -351,6 +377,41 @@ mod tests {
         assert_eq!(index(&world,&content).opening(PlayerId(0)).text,who);
         world.players[0].sheet.traits=vec![(insects.id,1)];
         assert_eq!(index(&world,&content).opening(PlayerId(0)).text,format!("{who}, {}",insects.levels[0].to_lowercase()));
+    }
+
+    #[test]
+    fn the_water_is_told_in_the_lives_of_those_it_happened_to() {
+        let (mut content,mut world)=fixture();
+        content.waters.push(a2_content::WaterDef {id:a2_base::ids::WaterId(0),name:"The Amber Pool".into(),location:LocationId(0),hidden:true,describe:String::new(),stock_per_day:1,named_fish:None,catches:Vec::new()});
+        let angler=i32::from(content.careers.iter().find(|career|career.name=="angler").unwrap().id.0);
+        let fish=content.items[0].name.clone();
+        world.chronicle=vec![recorded(&content,0,1440,"career-change",&[0],angler),recorded(&content,1,2*1440,"hidden-water-found",&[0],0),
+            recorded(&content,2,3*1440,"rare-catch",&[0],0),recorded(&content,3,4*1440,"named-fish-lost",&[0],0),recorded(&content,4,5*1440,"named-fish-landed",&[0],0),
+            recorded(&content,5,6*1440,"water-secret-sold",&[0,1],80),recorded(&content,6,6*1440,"trophy-catch",&[2],0)];
+        world.players[0].larder.angling=a2_sim::life::Angling {hours:120,caught:40,traded:5,to_cooks:5,sold:30,earned:200,records:Vec::new()};
+        world.players[2].larder.angling.caught=3;
+        world.time=SimTime(8*1440);
+        let lives=BiographyIndex::new(&world,&content,&history::significance_scores(&world,&content));
+        let shape=|lives:&BiographyIndex,player:u32|lives.lines(PlayerId(player)).iter().map(|line|(line.from.day(),line.to.day(),line.evidence.iter().map(|event|event.0).collect::<Vec<_>>())).collect::<Vec<_>>();
+        // A life by the line spans the days of the trade. The landing outweighs the loss, and those two are what
+        // the water gets of one life: the first of a rare kind and the sale give way to them.
+        assert_eq!(shape(&lives,0),[(1,8,vec![]),(2,2,vec![1]),(4,4,vec![3]),(5,5,vec![4])]);
+        let own=lives.lines(PlayerId(0));
+        for counted in ["120","40","35"] {assert!(own[0].text.contains(counted),"{}",own[0].text);}
+        assert!(own[1].text.contains("The Amber Pool"));
+        assert!(own[2].text.contains(&fish)&&own[3].text.contains(&fish));
+        assert_eq!(own[3].mentions.iter().map(|mention|mention.entity).collect::<Vec<_>>(),[Entity::Kind(content.items[0].id),Entity::Location(LocationId(0))]);
+        // The buyer's life has the sale from their side.
+        assert_eq!(shape(&lives,1),[(6,6,vec![5])]);
+        assert!(lives.lines(PlayerId(1))[0].text.contains(history::player_name(&world,&content,PlayerId(0)))&&lives.lines(PlayerId(1))[0].text.contains("80"));
+        // Someone who landed a few and never took up the trade has the catch and no life by the line.
+        assert_eq!(shape(&lives,2),[(6,6,vec![6])]);
+        // An angler who sold nothing is not said to have sold, and one who died is told to their last day.
+        world.players[0].larder.angling.sold=0;world.players[0].larder.angling.traded=0;
+        world.players[0].life=Life::Dead {at:SimTime(5*1440+1),event:EventId(99)};
+        let lives=BiographyIndex::new(&world,&content,&history::significance_scores(&world,&content));
+        assert_eq!(shape(&lives,0)[0],(1,5,vec![]));
+        assert!(!lives.lines(PlayerId(0))[0].text.contains(" 0 "));
     }
 
     #[test]

@@ -31,4 +31,6 @@ angling "fishing" {
     casual-stress 30
     // How many of a bait an angler keeps by them.
     bait-stock 6
+    // How many fish an angler carries before taking them to be sold: about a good day's catch.
+    creel 12
 }

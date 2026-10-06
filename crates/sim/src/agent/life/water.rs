@@ -6,7 +6,7 @@ use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::{CareerName, FactName, SkillName, VerbName};
 use a2_content::{CatchDef, Content, ItemKind, ItemRarity, LocationKind, ToolKind, WaterDef};
-use a2_protocol::{Act, Action, Bundle, Good, Proposal};
+use a2_protocol::{Act, Action, BoundStep, Bundle, Good, IntentionStatus, Proposal};
 use super::Candidate;
 use crate::agent::{belief, knows_location, leads_company, group_follower, risk, route, uncommitted_col, window, Deliberation};
 use crate::life::water::{bites_at, graded_worth, has_a_secret, wants_a_rod};
@@ -91,6 +91,26 @@ pub(in crate::agent) fn fish_here(view: &Deliberation, content: &Content, named:
         .max_by_key(|water| (hour_worth(view, content, water), std::cmp::Reverse(water.id)))
         .map(|water| Action::Fish { water: water.id, hours: bout_hours(content) })
 }
+/// How many fish are in the pantry, and how many of them an angler would keep back for a cook.
+fn creel(view: &Deliberation, content: &Content) -> (u32, u32) {
+    view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind)).fold((0, 0), |(all, better), entry| {
+        let qty = u32::from(entry.qty);
+        (all + qty, better + if content.items[entry.kind.index()].rarity >= ItemRarity::Uncommon { qty } else { 0 })
+    })
+}
+/// Whether the person has fished enough for now: the creel holds what an angler carries
+/// to be sold, the pantry has no room for another kind of catch, or no water here has a
+/// fish left in it today.
+pub(in crate::agent) fn creel_full(view: &Deliberation, content: &Content) -> bool {
+    creel(view, content).0 >= u32::from(content.angling.creel) || view.me.larder.pantry.len() >= crate::life::MAX_PANTRY || !view.here.life.waters.iter().any(|seen| seen.stock > 0)
+}
+/// Whether the step an intention has come to works a line at a water the person is not
+/// standing by. Something drew them away after the walk there was done, and the plan
+/// no longer holds.
+pub(in crate::agent) fn line_out_of_reach(view: &Deliberation, intention: &IntentionStatus) -> bool {
+    matches!(intention.steps.get(usize::from(intention.step)), Some(BoundStep::Action(Action::Fish { water, .. }) | BoundStep::Repeat { action: Action::Fish { water, .. }, .. })
+        if !view.here.life.waters.iter().any(|seen| seen.water == *water))
+}
 /// The nearest place outside the towns that the person knows of, has not searched and
 /// would dare to: where a water nobody has found might be.
 pub(in crate::agent) fn unsearched_place(view: &Deliberation, content: &Content) -> Option<LocationId> {
@@ -149,7 +169,8 @@ pub(in crate::agent) fn graded_value(view: &Deliberation, content: &Content, kin
 }
 
 /// An angler sells the catch where there is a vendor, keeping the better fish back
-/// for a cook when they know of one; keeps bait by them for the waters they fish; and
+/// for a cook when they know of one, until those alone would fill the creel; keeps bait
+/// by them for the waters they fish; and
 /// anyone by a water with a rod, or the skill, takes an hour with a line when their
 /// nerves want it. A sale matters as much as the col it brings, bait as much as it
 /// costs, and an hour's fishing as much as the stress it would ease.
@@ -158,7 +179,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if content.waters.is_empty() { return offered; }
     if is_angler(view, content) {
         if let Some(vendor) = view.here.vendors.first() {
-            let keeps_best = catch_buyer_location(view, content).is_some();
+            let keeps_best = creel(view, content).1 < u32::from(content.angling.creel) && catch_buyer_location(view, content).is_some();
             let mut sold: Vec<(ItemKindId, u32, u32)> = Vec::new();
             for entry in view.me.larder.pantry.iter().filter(|entry| is_fish(content, entry.kind)) {
                 if keeps_best && content.items[entry.kind.index()].rarity >= ItemRarity::Uncommon { continue; }
@@ -202,7 +223,7 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{decide, pack, prepared, view, zone_belief};
     use crate::view::AgentView;
-    use a2_base::{Permille, SimTime, Weather};
+    use a2_base::{Permille, Weather};
     use a2_content::*;
     use a2_protocol::*;
 
@@ -237,7 +258,7 @@ mod tests {
             catches: vec![line(MINNOW, 700, 0), CatchDef { hours: Some((17, 20)), ..line(TROUT, 200, 100) }, CatchDef { bait: Some(WORM), weather: Some(Weather::Fog), ..line(KING, 100, 500) }] });
         content.waters.push(WaterDef { id: POOL, name: "pool".into(), location: FIELD, hidden: true, describe: String::new(), stock_per_day: 20, named_fish: None, catches: vec![line(TROUT, 1000, 0)] });
         content.angling = AnglingDef { skill_gain: 12, empty_at_novice: 550, empty_at_master: 150, rare_shift: 400, grade_step: 150, grade_luck: 150, contest_rounds: 3, contest_even: 500, contest_floor: 50, contest_cap: 950, rod_pull: 60, find_base: 150,
-            worth_by_grade: [700, 1000, 1300, 1700, 2500], cook_premium: 1500, ask_premium: 1200, casual_stress: 30, bait_stock: 6 };
+            worth_by_grade: [700, 1000, 1300, 1700, 2500], cook_premium: 1500, ask_premium: 1200, casual_stress: 30, bait_stock: 6, creel: 12 };
         content.tuning.fatigue_penalty_at = 700;
         for name in ["fishing", "cooking"] { content.skills.push(SkillDef { id: SkillId(u16::try_from(content.skills.len()).unwrap()), name: name.into() }); }
         for name in ["hidden-water", "fish-rises", "player-skill", "player-location"] {
@@ -246,7 +267,8 @@ mod tests {
         content.verbs.push(VerbDef { id: VerbId(2), name: "fish".into(), kind: VerbKind::Action, resolver: "fish".into(), describe: "Fish".into(), min_minutes: 60, max_minutes: 240, fatigue_per_hour: 15, learns: vec![], chronicles: vec![] });
         content.goals.push(GoalDef { id: GoalKindId(1), name: "work-the-water".into(), complete: "ongoing".into(), abandon_after_failures: 3, abandon_if: Vec::new(), methods: vec![MethodId(1)] });
         let step = |verb, selector: &str| StepDef { operator: StepOperator::Verb(VerbId(verb)), selector: Some(selector.into()), argument: None, until: None };
-        content.methods.push(MethodDef { id: MethodId(1), name: "fish-the-best-water".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![], steps: vec![step(0, "fishing-water"), step(2, "fishing-water"), step(0, "nearest-safe-town")] });
+        content.methods.push(MethodDef { id: MethodId(1), name: "fish-the-best-water".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![],
+            steps: vec![step(0, "fishing-water"), StepDef { until: Some("creel-full".into()), ..step(2, "fishing-water") }, step(0, "nearest-safe-town")] });
         content.careers.push(CareerDef { id: ANGLER, name: "angler".into(), slot: Some(FISHING), goals: vec![(GoalKindId(1), 900)], considerations: vec![] });
         content
     }
@@ -334,9 +356,65 @@ mod tests {
         actor.beliefs.push(belief(PLAYER_SKILL, 7, u32::from(COOKING.0), 300));
         actor.beliefs.push(belief(PLAYER_LOCATION, 7, 0, 0));
         assert_eq!(decide(&actor, &content).acts.iter().filter(|act| matches!(act, Act::Sell { .. })).cloned().collect::<Vec<_>>(), [Act::Sell { vendor: VendorId(0), item: MINNOW, qty: 4 }]);
+        // Once the better fish alone would fill the creel there is no keeping them back.
+        actor.me.larder.pantry.push(fish(TROUT, 3, 10));
+        assert_eq!(decide(&actor, &content).acts.iter().filter(|act| matches!(act, Act::Sell { .. })).cloned().collect::<Vec<_>>(),
+            [Act::Sell { vendor: VendorId(0), item: TROUT, qty: 12 }, Act::Sell { vendor: VendorId(0), item: MINNOW, qty: 4 }]);
         // Someone who does not fish for a living sells nothing of what they caught.
         actor.mind.career = Some(CareerId(0));
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Sell { .. })));
+    }
+
+    #[test]
+    fn an_angler_fishes_bout_after_bout_until_the_creel_is_full_or_the_water_is_out() {
+        let content = waters();
+        let mut there = at_the_field(angler(200));
+        there.mind = crate::agent::fixtures::review(&there, &content);
+        let bout = Action::Fish { water: BANK, hours: 4 };
+        assert_eq!(decide(&there, &content).action, bout);
+        let after_a_bout = |there: &mut Observation| {
+            there.time.minute_of_day += 240;
+            there.last_outcome = Some(ActionOutcome { action: bout.clone(), minutes: 240, encounters_won: 0, damage_taken: 0, potions_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+            there.mind = crate::agent::fixtures::review(there, &content);
+        };
+        there.me.larder.pantry = vec![fish(MINNOW, 1, 11), fish(WORM, 1, 30)];
+        after_a_bout(&mut there);
+        assert_eq!(decide(&there, &content).action, bout, "eleven fish are not yet a creel, and bait is not fish");
+        let full = |there: &Observation| asked(there, &content, creel_full);
+        assert!(!full(&there));
+        // A twelfth fills it, and the catch is carried to town.
+        there.me.larder.pantry[0].qty = 12;
+        assert!(full(&there));
+        after_a_bout(&mut there);
+        assert_eq!(decide(&there, &content).action, Action::Travel { to: LocationId(0) });
+        // So does a pantry with no room for another kind, and a water with nothing left in it today.
+        let mut crowded = there.clone();
+        crowded.me.larder.pantry = (0..u16::try_from(crate::life::MAX_PANTRY).unwrap()).map(|kind| fish(ItemKindId(100 + kind), 1, 1)).collect();
+        assert!(full(&crowded));
+        let mut emptied = there.clone();
+        emptied.me.larder.pantry.clear();
+        assert!(!full(&emptied));
+        emptied.here.life.waters[0].stock = 0;
+        assert!(full(&emptied));
+    }
+
+    #[test]
+    fn a_plan_to_fish_does_not_outlast_being_drawn_away_from_the_water() {
+        let content = waters();
+        let mut there = at_the_field(angler(200));
+        there.mind = crate::agent::fixtures::review(&there, &content);
+        assert_eq!(decide(&there, &content).action, Action::Fish { water: BANK, hours: 4 });
+        // Something takes them to town with the bout still planned.
+        let mut drawn = there.clone();
+        drawn.me.location = LocationId(0); drawn.here = view().here;
+        drawn.time.minute_of_day += 20;
+        let (mind, cause) = crate::agent::fixtures::review_with_cause(&drawn, &content);
+        assert_eq!(cause, crate::agent::ReviewCause::AssumptionBroken);
+        drawn.mind = mind;
+        assert_eq!(decide(&drawn, &content).action, Action::Travel { to: FIELD }, "and the walk to the water is made again");
+        // Standing by the water, the same plan holds.
+        there.time.minute_of_day += 20;
+        assert_eq!(crate::agent::fixtures::review_with_cause(&there, &content).1, crate::agent::ReviewCause::Retained);
     }
 
     #[test]
@@ -361,7 +439,7 @@ mod tests {
         let content = waters();
         let mut actor = at_the_field(view());
         actor.me.stress = 40;
-        let offered = |actor: &Observation| asked(actor, &content, |view, content| candidates(view, content));
+        let offered = |actor: &Observation| asked(actor, &content, candidates);
         assert_eq!(offered(&actor), [], "with neither a rod nor the skill");
         actor.me.inventory.push(InventoryEntry { item: None, kind: ROD, qty: 1, plus: 0, durability: 0 });
         assert_eq!(offered(&actor), [Candidate { score: 40, acts: Vec::new(), action: Some(Action::Fish { water: BANK, hours: 1 }) }]);
@@ -381,12 +459,12 @@ mod tests {
         let content = waters();
         let mut seller = angler(300);
         seller.me.larder.pantry = vec![fish(MINNOW, 2, 5), fish(TROUT, 3, 2), fish(WORM, 1, 9)];
-        let offer = asked(&seller, &content, |view, content| catch_offer(view, content)).expect("there is a catch to offer");
+        let offer = asked(&seller, &content, catch_offer).expect("there is a catch to offer");
         // Two good trout at 26 and five fair minnows at 2: 62 col at a vendor, and a fifth more asked.
         let Proposal::Exchange { give, want, .. } = &offer else { panic!("a catch is offered in exchange") };
         assert_eq!(give.goods, [Good::Graded { kind: TROUT, grade: 3, qty: 2 }, Good::Graded { kind: MINNOW, grade: 2, qty: 5 }]);
         assert_eq!(want.goods, [Good::Col { amount: 74 }]);
-        assert_eq!(asked(&seller, &content, |view, content| catch_for_buyer(view, content)), 62);
+        assert_eq!(asked(&seller, &content, catch_for_buyer), 62);
         let value = |actor: &Observation, incoming| asked(actor, &content, |view, content| crate::agent::bundle_value_for(view, content, give, incoming));
         let mut cook = view();
         assert_eq!((value(&seller, false), value(&cook, true)), (62, 62));
@@ -404,6 +482,5 @@ mod tests {
         seller.beliefs.push(belief(PLAYER_LOCATION, 7, 0, 2));
         seller.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: 0, b: 2 }, value: 30, ..zone_belief(0, 0) });
         assert_eq!(buyer(&seller), (None, Some(LocationId(2))));
-        let _ = SimTime::ZERO;
     }
 }
