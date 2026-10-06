@@ -12,7 +12,8 @@ angling "fishing" {
     rare-shift 400
     // Proficiency past a fish's least for each grade above scrawny, the same step a maker's reach is counted in.
     grade-step 150
-    // The chance of a catch one grade better than skill alone brings.
+    // The chance of a catch one grade better than skill alone brings. Skill and a rod bring a
+    // fish to prime at the most, so a trophy is always this luck, on top of mastery.
     grade-luck 150
     // A water's great fish is fought over three draws; each is even when the angler's pull matches its strength.
     contest-rounds 3
@@ -25,11 +26,9 @@ angling "fishing" {
     find-base 150
     // What a vendor pays for a scrawny, a fair, a good, a prime and a trophy thing, against its listed price.
     worth-by-grade 700 1000 1300 1700 2500
-    // A cook counts an ingredient at half again what a vendor pays; an angler asks a fifth over it.
+    // A cook counts an ingredient at half again what a vendor pays, and an angler bait they have a line for at half again its price; an angler asks a fifth over what a vendor pays.
     cook-premium 1500
     ask-premium 1200
-    // The stress at which someone by a water with a rod takes an hour with a line.
-    casual-stress 30
     // How many of a bait an angler keeps by them.
     bait-stock 6
     // How many fish an angler carries before taking them to be sold: about a good day's catch.

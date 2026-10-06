@@ -46,11 +46,13 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
             used * i64::from(buy) + (amount - used) * i64::from(rest)
         }
         // Graded things are worth what a vendor pays for them, more for an ingredient coming to a cook.
-        // Food and drink offered to someone who would otherwise buy its like are worth what a shop
-        // asks for that, and to someone already provided for they are worth nothing.
+        // A dish offered is worth what a shop would charge for one as good to someone who keeps none as
+        // good by them, and nothing to someone who does; a drink offered is worth what a shop asks to
+        // someone who would keep one by them, and nothing to someone already provided for.
         Good::Graded { kind, grade, qty } => {
             let class = content.items[kind.index()].kind;
-            if incoming && matches!(class, ItemKind::Food | ItemKind::Drink) {
+            if incoming && class == ItemKind::Food { return life::larder::served_value(view, content, *kind, *grade, *qty); }
+            if incoming && class == ItemKind::Drink {
                 let wanted = life::larder::would_keep(view, content, *kind).min(u32::from(*qty));
                 return i64::from(shop_worth(content, *kind)) * i64::from(wanted);
             }

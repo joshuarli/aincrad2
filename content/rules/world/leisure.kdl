@@ -21,15 +21,12 @@ leisure "rules" {
     // A feast day spent alone.
     strain "alone" 6
 
-    // What a day begun in a condition puts on whoever holds it.
-    daily "slept-rough" cause="slept-rough"
-    daily "hungry" cause="unfed"
-
     // Mourning: a tie of this warmth or more is mourned, and stress does not fade for the
     // days it lasts.
     grief "grieving" from=300 days=3 warmest=45
-    // Once a month, for whoever longs for outside this much.
-    homesick "homesick" every-days=30 from=650
+    // Once a month, for whoever longs for outside this much: first when the newness has
+    // worn off, a week and a half in.
+    homesick "homesick" first-day=10 every-days=30 from=650
 
     // The moods stress brings on. A broken nerve keeps a person in town for its days.
     good-spirits "in-good-spirits" below=20
@@ -75,6 +72,17 @@ leisure "rules" {
     // for it. A view someone knows of, in country that is no danger to them, is walked
     // to from up to `walk-minutes` away when it would be worth more than what is to hand.
     seek relax-from=40 urge-per-stress=60 evening-from=1080 evening-urge=3000 hours=2 daily-minutes=120 travel-from=80 walk-minutes=40
+    // The shape of a day. Work is the plan; the evening begins at `evening-from` above;
+    // the night runs from eleven, when the taverns' last talk ends, to `wake` at six.
+    // Each level a person is driven moves their evening and their bedtime half an hour
+    // later, and each level easygoing half an hour earlier. A night's sleep matters
+    // `night-urge` on the scale plans are weighed on, as an evening does, and as much
+    // again for someone as tired as tiredness is let to get; so most people sleep at
+    // night and those whose plan matters a good deal work through it until they tire.
+    // Someone whose purse does not cover `keep-days` of a bunk and `meals` plain meals a
+    // day is hard up: they spend on nothing but bed and board, and if what they meant to
+    // do earns nothing, earning their keep matters `work-urge` to them by day.
+    day wake=360 night-from=1380 late-per-level=30 night-urge=3000 work-urge=3000 keep-days=3 meals=2
     // An outing is proposed to begin this long from now and waits this long for both to come.
     outing notice-minutes=30 window-minutes=180
     // A bout is proposed only by someone under this much stress.

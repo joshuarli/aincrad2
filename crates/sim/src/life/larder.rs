@@ -132,6 +132,16 @@ impl World {
         self.apply_condition(player,fed,grade);
         self.players[player.index()].larder.ate_today=true;
     }
+    /// What a creature that fell leaves for the table: each ingredient the pack says
+    /// comes from its kind, by the pack's chance, into the pantry of whoever of those who
+    /// felled it has the turn and the room.
+    pub(crate) fn game_drops(&mut self,winners:&[PlayerId],monster:MonsterId,rng:&mut a2_base::rng::Pcg32) {
+        let content=std::sync::Arc::clone(&self.content);
+        let Some(chance)=content.fare.as_ref().map(|fare|fare.game_chance).filter(|chance|*chance>0) else {return;};
+        for game in content.ingredients.iter().filter(|raw|raw.from==a2_content::Origin::Drop(monster)) {
+            if rng.roll(a2_base::fixed::Permille::new(i32::from(chance))) {self.store_drop(winners,game.item);}
+        }
+    }
     /// What grows wild in the place, and the waters hidden in it.
     pub(crate) fn explore_larder(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.explore_waters(player,location,episode);}
     pub(crate) fn validate_larder(&self)->Result<(),String> {
@@ -209,6 +219,9 @@ impl World {
             let tally=&mut self.players[id.index()].larder.tally;tally.cups=tally.cups.saturating_add(1);
         }
         if drink.strength>0 {
+            // A drink taken where there is a tavern is a day of the pastime that is an evening's
+            // drinking, for whoever comes to be known as a regular; it eases nothing of itself.
+            if self.content.town(location).is_some()&&let Some(evening)=self.content.pastimes.iter().find(|pastime|pastime.also_gives==Some(a2_content::PastimeGift::Habit(fare.alcohol))).map(|pastime|pastime.id) {self.count_pastime(id,evening,0);}
             self.feed_habit(id,fare,fare.alcohol);
             let larder=&mut self.players[id.index()].larder;
             larder.drunk_today=larder.drunk_today.saturating_add(drink.strength);larder.tally.drinks=larder.tally.drinks.saturating_add(1);
@@ -374,7 +387,7 @@ pub(crate) mod fixture {
         let alcohol=habit("alcohol",50,craving,3);
         let caffeine=habit("caffeine",100,withdrawal,3);
         let Served {bread,chowder,feast,coffee,ale,cider,loin,cress,beer,tavern}=serve(content,LocationId(0),Some(poisoned));
-        content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,
+        content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,
             alert,jittery,caffeine,tipsy,drunk,alcohol,drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:1000,loose_proposals:200,
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         for name in ["fine-meal","taste-of-home","first-drunk","secret-slipped","drunk-promise","became-dependent","got-out"] {
@@ -425,6 +438,46 @@ mod table_tests {
         assert!(bare.players.iter().all(|player|player.conditions.is_empty()));
         assert_eq!(bare.eat_or_drink(P,ItemKindId(1),2),Err(Failure::NotAllowedHere));
         assert!(!bare.too_drunk_to_work(P));
+    }
+
+    #[test]
+    fn a_drink_taken_where_there_is_a_tavern_counts_toward_being_known_as_a_regular_there() {
+        use a2_content::{Company, LifestyleDef, LifestyleSource, LifestyleUnit, PastimeDef, PastimeGift, PastimeNeed, TraitDef, TraitFamily};
+        let (mut content,table)=laid();
+        let regular=TraitId(u16::try_from(content.traits.len()).unwrap());
+        content.traits.push(TraitDef {family:TraitFamily::Lifestyle,levels:vec!["Tavern regular".into()],..TraitDef::axis(regular,"tavern-regular")});
+        content.pastimes.push(PastimeDef {id:PastimeId(0),name:"evening-drinking".into(),title:"An evening's drinking".into(),describe:String::new(),needs:Some(PastimeNeed::Tavern),fee:24,eases_per_hour:12,leaves:None,company:Company::Together,liked_by:Vec::new(),also_gives:Some(PastimeGift::Habit(table.alcohol))});
+        content.lifestyles.push(LifestyleDef {earns:regular,source:LifestyleSource::Pastime(PastimeId(0)),unit:LifestyleUnit::Days,first:2,each:2,fades:false,lost_by:None});
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lifestyle-earned".into(),significance:10,magnitude_curve:None,template:"{actors}".into()});
+        let mut world=blank(&content);
+        world.players[0].sheet.age=30;
+        world.add_graded(P,table.ale,2,3).unwrap();world.add_graded(P,table.coffee,2,1).unwrap();
+        world.eat_or_drink(P,table.ale,2).unwrap();world.eat_or_drink(P,table.ale,2).unwrap();world.eat_or_drink(P,table.coffee,2).unwrap();
+        assert_eq!(world.players[0].leisure.level(regular),0,"two ales and a coffee in one day are one day's drinking");
+        world.time=world.time.plus_minutes(1440);
+        world.eat_or_drink(P,table.ale,2).unwrap();
+        assert_eq!((world.players[0].leisure.level(regular),told(&world,"lifestyle-earned").len()),(1,1),"a second day of it makes a regular");
+        // Out in the fields a drink is only a drink.
+        let mut afield=blank(&content);
+        afield.players[0].sheet.age=30;afield.players[0].body.location=LocationId(1);
+        afield.add_graded(P,table.ale,2,1).unwrap();afield.eat_or_drink(P,table.ale,2).unwrap();
+        assert!(afield.players[0].leisure.earning.is_empty());
+    }
+
+    #[test]
+    fn a_creature_that_falls_leaves_the_ingredients_the_pack_says_come_from_it() {
+        let (mut content,table)=laid();
+        content.ingredients.iter_mut().find(|raw|raw.item==table.cress).unwrap().from=a2_content::Origin::Drop(MonsterId(0));
+        content.materials_rules.game_grades=[0,0,1000,0,0];
+        let mut world=blank(&content);
+        let mut rng=stream(world.seed,RngTag::Drop,1,2);
+        world.game_drops(&[P],MonsterId(0),&mut rng);
+        assert!(world.players[0].larder.pantry.is_empty(),"nothing falls where the pack gives game no chance");
+        std::sync::Arc::make_mut(&mut world.content).fare.as_mut().unwrap().game_chance=1000;
+        world.game_drops(&[P],MonsterId(1),&mut rng);
+        assert!(world.players[0].larder.pantry.is_empty(),"nor from a creature the pack names for nothing");
+        world.game_drops(&[P],MonsterId(0),&mut rng);world.game_drops(&[P],MonsterId(0),&mut rng);
+        assert_eq!(world.players[0].larder.pantry,[Graded {kind:table.cress,grade:3,qty:2}],"into the pantry of whoever felled it, at the grade it fell at");
     }
 
     #[test]

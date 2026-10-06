@@ -21,7 +21,6 @@ tuning {
     // Recovery and activity durations: fatigue points per hour; durations in simulation minutes.
     rest-fatigue-per-hour 150
     rest-full-hp-minutes 360
-    inn-stay-minutes 720
     explore-minutes 120
     repair-minutes 20
     write-guide-minutes 60
