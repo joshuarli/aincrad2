@@ -73,6 +73,24 @@ In order of how much they change.
 3. Bound what grows with the crowd.
 4. Only then choose between (1), (2) and (3), with numbers.
 
+## The shape of the parallel part, whichever is chosen
+
+No locks, and no async. The work is computation, never waiting, so there is nothing for
+an async runtime to schedule around; it would add an executor, an order of completion to
+be undone, and a second scheduler beside the event queue, which already is the
+lightweight-task scheduler of this program (a person's continuation is their next wake
+event). What avoids locks is the shape of the work, not the kind of thread:
+
+1. freeze: the world is borrowed immutably for the step;
+2. map: bounded workers (`a2_base::native_parallel`, scoped threads, no new dependency)
+   each take a slice of the step's deciders, or a place, and return what they would do
+   as values they own;
+3. apply: one thread applies the results in the fixed order.
+
+Nothing is shared and written at once, so there is nothing to lock. Async belongs at the
+edge, where the simulation waits on a controller outside it (a person in a browser, a
+model over a network), not inside a run.
+
 ## Not doing
 
 - Threads inside a run before the measurement says they are the answer.
