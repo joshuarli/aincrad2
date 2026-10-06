@@ -201,19 +201,26 @@ impl<'a> Ctx<'a> {
             // in a page of several tabs a mention inside an entry leaves it to the page's script,
             // which reads it from the tab's own leaderboard, so that an entry otherwise the same
             // in two tabs is stored once.
-            Ref::Player(_) if self.shared&&self.writing.get().is_some()=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\">{label}</a>"),
+            Ref::Player(_) if self.shared&&self.writing.get().is_some()=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\">{label}</a>"),
             Ref::Player(id)=>{
                 let standing=self.standings.players[id.index()];
-                format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
+                format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
             },
-            Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
-            Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
-            Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
-            Ref::Work(id)=>format!("<a class=\"chip work\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
+            Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
+            Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
+            Ref::Fight(id)=>format!("<a class=\"chip\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
+            Ref::Work(id)=>format!("<a class=\"chip work\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
             // A term is mentioned far more often than anything else, so its link carries the
             // key and little more: the key's first word is what the stylesheet tints it by.
             // A technique also says where it stands, so that a skill does not read like a plain cut.
-            Ref::Term(term)=>format!("<a data-term=\"{key}\" href=\"#{key}\"{}{}>{label}</a>",self.standing_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
+            Ref::Term(term)=>format!("<a data-term=\"{key}\"{}{}{}>{label}</a>",self.standing_attr(term),self.status_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
+        }
+    }
+    /// A status keeps its authored name as a presentation hook; its numeric key changes with pack order.
+    fn status_attr(&self,term:Term)->String {
+        match term {
+            Term::Rule(Rule::Status(status))=>format!(" data-status=\"{}\"",escape(&self.saved.battle.statuses[status.index()].name)),
+            _=>String::new(),
         }
     }
     /// The attribute a technique is marked by wherever it is named or explained: where it

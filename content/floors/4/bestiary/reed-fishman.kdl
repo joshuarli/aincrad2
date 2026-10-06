@@ -32,7 +32,7 @@ battle {
         cooldown 300
     }
 
-    equipment "reed-fishman-blade" slot="main-hand" integrity=100 {
+    equipment "reed-fishman-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
         grants "fishman-pole-sweep"

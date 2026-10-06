@@ -70,14 +70,14 @@ determinism: ## Determinism seeds and battle scenarios: two separate runs must p
 	cargo xtask determinism
 
 # ── running ───────────────────────────────────────────────────────────────────
-run: ## Simulate the built floors and write their offline HTML history (SEED=n)
+run: ## Write offline HTML history with daily progress (SEED=n, PLAYERS=n, FLOORS=n; defaults from content)
 	cargo build --profile iteration -p a2-worldlab
 	@mkdir -p runs
 	@set -eu; run_dir=$$(mktemp -d runs/run.XXXXXX); \
 		rmdir "$$run_dir"; \
 		run_source=$$(mktemp -d runs/run-source.XXXXXX); \
 		cp target/iteration/worldlab "$$run_source/worldlab"; \
-		"$$run_source/worldlab" world --seed $(SEED) --content content -o "$$run_dir"; \
+		"$$run_source/worldlab" world --progress --seed $(SEED) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) --content content -o "$$run_dir"; \
 		mv "$$run_source/worldlab" "$$run_dir/worldlab"; \
 		rmdir "$$run_source"; \
 		printf 'Open %s/history.html in your browser.\n' "$$run_dir"

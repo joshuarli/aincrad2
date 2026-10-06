@@ -37,11 +37,11 @@ fn calc(lines: &[Line], source: Source<'_>, accounts: &Accounts, links: &dyn Lin
     let mut out = String::from("<ol>");
     for line in lines.iter().filter(|line| line.stage != "event") {
         let label = explain::stage_concept(line.stage).map_or_else(|| escape(line.stage), |concept| word(links, concept, line.stage));
-        write!(out, "<li data-event=\"{}\"><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.event.0, line.stage, calc_line(line, source, accounts, links)).expect("string write");
+        write!(out, "<li><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.stage, calc_line(line, source, accounts, links)).expect("string write");
     }
     out.push_str("</ol><ul class=\"caused\">");
     for line in lines.iter().filter(|line| line.stage == "event") {
-        write!(out, "<li data-event=\"{}\">{}</li>", line.event.0, calc_line(line, source, accounts, links)).expect("string write");
+        write!(out, "<li>{}</li>", calc_line(line, source, accounts, links)).expect("string write");
     }
     out.push_str("</ul>");
     out
@@ -144,6 +144,8 @@ struct Between {
     channel: ChannelId,
     amount: i32,
     emphasis:DamageEmphasis,
+    first_tick: u32,
+    last_tick: u32,
 }
 
 /// A sentence tells the damage it gives a figure for: what its blows took, as they landed,
@@ -168,7 +170,10 @@ fn accounts(reading: &Reading<'_>, narration: &Narration) -> Accounts {
         let amount = delivered[&event.id];
         if amount == 0 || told.contains(&event.id) || between.is_empty() { continue; }
         let after = narration.sentences.iter().rposition(|sentence| reading.beats[sentence.beat as usize].span.1 <= event.tick).unwrap_or(0);
-        match between[after].iter_mut().find(|known| (known.target, known.channel) == (target, channel)) { Some(entry) => entry.amount += amount, None => between[after].push(Between { target, channel, amount, emphasis:DamageEmphasis::Usual }) }
+        match between[after].iter_mut().find(|known| (known.target, known.channel) == (target, channel)) {
+            Some(entry) => { entry.amount += amount; entry.last_tick = event.tick; }
+            None => between[after].push(Between { target, channel, amount, emphasis:DamageEmphasis::Usual, first_tick:event.tick, last_tick:event.tick }),
+        }
     }
     amounts.extend(between.iter().flatten().map(|entry| entry.amount));
     amounts.sort_unstable();
@@ -182,10 +187,11 @@ fn accounts(reading: &Reading<'_>, narration: &Narration) -> Accounts {
 }
 
 /// What a telling does not say of the damage that fell between its sentences.
-fn between_blows(source: Source<'_>, unsaid: &Between, links: &dyn Links) -> String {
-    let Between { target, channel, amount, emphasis } = *unsaid;
+fn between_blows(source: Source<'_>, unsaid: &Between, tick_gap: u32, links: &dyn Links) -> String {
+    let Between { target, channel, amount, emphasis, first_tick, last_tick } = *unsaid;
     let channel = links.link(Mention::Channel(channel), &naming::term(source, TermKind::Channel, u16::from(channel.0), &source.pack.channels[channel.index()].name));
-    format!("<li><div class=\"beat\" data-kind=\"between\"><span class=\"line\">{} took <span class=\"damage-value\" data-damage=\"{amount}\" data-emphasis=\"{}\">{amount}</span> {channel} damage between blows.</span></div></li>", name_of(source, target, links),emphasis.name())
+    let spacing = tick_spacing_attribute(tick_gap);
+    format!("<li{spacing}><div class=\"beat\" data-kind=\"between\" data-tick=\"{first_tick}\" data-tick-end=\"{last_tick}\"><span class=\"line\">{} took <span class=\"damage-value\" data-damage=\"{amount}\" data-emphasis=\"{}\">{amount}</span> {channel} damage between blows.</span></div></li>", name_of(source, target, links),emphasis.name())
 }
 
 /// A combatant as the narration names them, as markup.
@@ -210,11 +216,13 @@ mod damage_tier_tests {
 }
 
 /// A sentence as a step: the sentence and nothing after it, expandable in place when it
-/// has a calculation behind it. A sentence that tells several blows (a technique that
-/// reached several at once, a run of exchanges) opens onto the calculation of each, under
-/// the name of whoever that blow was at.
-fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, links: &dyn Links) -> String {
+/// has a calculation behind it. A sentence that tells several blows, whether one move
+/// reaching several targets or a series of attacks, opens each calculation under whoever
+/// that blow targeted.
+fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, links: &dyn Links) -> String {
     let source = reading.source;
+    let tick = reading.beats[sentence.beat as usize].span.0;
+    let spacing = tick_spacing_attribute(tick_gap);
     // An interpretation is a turn in the telling, never a strike with a calculation of its own.
     let lead = sentence.evidence.first().filter(|_| sentence.storylet.is_none()).and_then(|id| source.log.get(*id));
     let kind = match lead.map(|event| event.kind) {
@@ -230,15 +238,21 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, links: 
         sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind { EventKind::AttackResolved { target, .. } => Some((target, explain::explain(source, event.id))), _ => None }).collect()
     } else { Vec::new() };
     let calculation: String = match &blows[..] {
-        [] => return format!("<li><div class=\"beat\" data-kind=\"{kind}\" data-beat=\"{}\">{line}</div></li>", sentence.beat),
+        [] => return format!("<li{spacing}><div class=\"beat\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\">{line}</div></li>", sentence.beat),
         [(_, lines)] => calc(lines, source, accounts, links),
         several => several.iter().map(|(target, lines)| format!("<section class=\"blow\" data-target=\"{}\"><h5>{}</h5>{}</section>", target.0, name_of(source, *target, links), calc(lines, source, accounts, links))).collect(),
     };
-    format!("<li><details class=\"hit\" data-kind=\"{kind}\" data-beat=\"{}\" data-blows=\"{}\"><summary>{line}</summary><div class=\"calc\">{calculation}</div></details></li>", sentence.beat, blows.len())
+    format!("<li{spacing}><details class=\"hit\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\" data-blows=\"{}\"><summary>{line}</summary><div class=\"calc\">{calculation}</div></details></li>", sentence.beat, blows.len())
 }
 
-/// The fragment: a headline, the three tiers behind a switch, and the play-by-play in
-/// rounds whose strikes open onto their calculation.
+/// Tick gaps add visible breathing room without letting long pauses create huge blanks.
+fn tick_spacing_attribute(ticks: u32) -> String {
+    let pixels = ticks.min(8) * 4;
+    if pixels == 0 { String::new() } else { format!(" style=\"--tick-space: {pixels}px\"") }
+}
+
+/// The fragment: a non-repeating headline, selectable summary and full tiers, and one
+/// continuous timeline whose strikes open onto their calculation.
 pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> String {
     let headline = narrate(reading, Tier::Headline, viewpoint);
     let summary = narrate(reading, Tier::Summary, viewpoint);
@@ -246,25 +260,30 @@ pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> 
     let accounts = accounts(reading, &full);
     let quoted = Figures { links, amounts: &accounts.damage_values, counted: false };
     let mut out = String::from("<article class=\"battle-sheet\" data-battle-sheet>");
-    write!(out, "<h3 class=\"headline\" data-tier-text=\"headline\">{}</h3>", headline.html(&quoted)).expect("string write");
-    out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"true\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"false\">Blow by blow</button></div>");
-    write!(out, "<section class=\"tier\" data-tier-panel=\"summary\"><p>{}</p></section>", summary.html(&quoted)).expect("string write");
-    out.push_str("<section class=\"tier\" data-tier-panel=\"full\" hidden>");
-    // A new round begins whenever the fight pauses: a gap of more than a few ticks.
-    let mut round = 0;
+    let headline_repeats = headline.sentences.iter().any(|headline| {
+        summary.sentences.iter().chain(full.sentences.iter()).any(|sentence| sentence.text == headline.text)
+    });
+    if !headline_repeats {
+        write!(out, "<h3 class=\"headline\" data-tier-text=\"headline\">{}</h3>", headline.html(&quoted)).expect("string write");
+    }
+    out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"false\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"true\">Blow by blow</button></div>");
+    write!(out, "<section class=\"tier\" data-tier-panel=\"summary\" hidden><p>{}</p></section>", summary.html(&quoted)).expect("string write");
+    out.push_str("<section class=\"tier\" data-tier-panel=\"full\">");
+    out.push_str("<ol class=\"steps\">");
     let mut last_tick: Option<u32> = None;
     for (index, sentence) in full.sentences.iter().enumerate() {
-        let tick = reading.beats[sentence.beat as usize].span.0;
-        if last_tick.is_none_or(|last| tick > last + 6) {
-            if round > 0 { out.push_str("</ol></section>"); }
-            round += 1;
-            write!(out, "<section class=\"round\"><h4>{} {round}</h4><ol class=\"steps\">", word(links, Concept::Exchange, "Exchange")).expect("string write");
+        let span = reading.beats[sentence.beat as usize].span;
+        let tick = span.0;
+        let tick_gap = last_tick.map_or(0, |last| tick.saturating_sub(last));
+        last_tick = Some(last_tick.map_or(span.1, |last| last.max(span.1)));
+        out.push_str(&step(reading, sentence, &accounts, tick_gap, links));
+        for unsaid in &accounts.between[index] {
+            let tick_gap = last_tick.map_or(0, |last| unsaid.first_tick.saturating_sub(last));
+            out.push_str(&between_blows(reading.source, unsaid, tick_gap, links));
+            last_tick = Some(last_tick.map_or(unsaid.last_tick, |last| last.max(unsaid.last_tick)));
         }
-        last_tick = Some(reading.beats[sentence.beat as usize].span.1);
-        out.push_str(&step(reading, sentence, &accounts, links));
-        for unsaid in &accounts.between[index] { out.push_str(&between_blows(reading.source, unsaid, links)); }
     }
-    if round > 0 { out.push_str("</ol></section>"); }
+    out.push_str("</ol>");
     out.push_str("</section></article>");
     out
 }

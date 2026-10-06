@@ -371,78 +371,78 @@ world {
 
 battle {    item "highland-draught" ability="drink-draught" mirrors-item="Highland Draught"
 
-    equipment "mesa-fleuret" slot="main-hand" integrity=164 encumbrance=3 mirrors-item="Mesa Fleuret" {
+    equipment "mesa-fleuret" slot="main-hand" integrity=164 encumbrance=3 tags="able-to-parry" mirrors-item="Mesa Fleuret" {
         weapon family="rapier" power=13 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
-    equipment "wind-hook" slot="main-hand" integrity=170 encumbrance=5 mirrors-item="Wind Hook" {
+    equipment "wind-hook" slot="main-hand" integrity=170 encumbrance=5 tags="able-to-parry" mirrors-item="Wind Hook" {
         weapon family="hand-axe" power=15 channel="slash" penetration=80 reach=0 hands=1 block=4
     }
 
-    equipment "herdsman-mace" slot="main-hand" integrity=176 encumbrance=6 mirrors-item="Herdsman Mace" {
+    equipment "herdsman-mace" slot="main-hand" integrity=176 encumbrance=6 tags="able-to-parry" mirrors-item="Herdsman Mace" {
         weapon family="mace" power=15 channel="blunt" penetration=180 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "redstone-spear" slot="main-hand" integrity=182 encumbrance=5 mirrors-item="Redstone Spear" {
+    equipment "redstone-spear" slot="main-hand" integrity=182 encumbrance=5 tags="able-to-parry" mirrors-item="Redstone Spear" {
         weapon family="spear" power=15 channel="pierce" penetration=150 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "ur-broadblade" slot="main-hand" integrity=188 encumbrance=10 mirrors-item="Ur Broadblade" {
+    equipment "ur-broadblade" slot="main-hand" integrity=188 encumbrance=10 tags="able-to-parry" mirrors-item="Ur Broadblade" {
         weapon family="greatsword" power=19 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
-    equipment "taurus-pick" slot="main-hand" integrity=194 encumbrance=6 mirrors-item="Taurus Pick" {
+    equipment "taurus-pick" slot="main-hand" integrity=194 encumbrance=6 tags="able-to-parry" mirrors-item="Taurus Pick" {
         weapon family="war-pick" power=17 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
-    equipment "gale-staff" slot="main-hand" integrity=200 encumbrance=5 mirrors-item="Gale Staff" {
+    equipment "gale-staff" slot="main-hand" integrity=200 encumbrance=5 tags="able-to-parry" mirrors-item="Gale Staff" {
         weapon family="staff" power=17 channel="blunt" penetration=20 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "kingbreaker-axe" slot="main-hand" integrity=206 encumbrance=12 mirrors-item="Kingbreaker Axe" {
+    equipment "kingbreaker-axe" slot="main-hand" integrity=206 encumbrance=12 tags="able-to-parry" mirrors-item="Kingbreaker Axe" {
         weapon family="greataxe" power=21 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 
-    equipment "bullbous-horn-maul" slot="main-hand" integrity=180 encumbrance=8 mirrors-item="Bullbous Horn Maul" {
+    equipment "bullbous-horn-maul" slot="main-hand" integrity=180 encumbrance=8 tags="able-to-parry" mirrors-item="Bullbous Horn Maul" {
         weapon family="hammer" power=17 channel="blunt" penetration=250 reach=0 hands=1 block=7
     }
 
-    equipment "mesa-plain-sword" slot="main-hand" integrity=180 encumbrance=5 mirrors-item="Mesa Plain Sword" {
+    equipment "mesa-plain-sword" slot="main-hand" integrity=180 encumbrance=5 tags="able-to-parry" mirrors-item="Mesa Plain Sword" {
         weapon family="sword" power=15 channel="slash" penetration=120 reach=0 hands=1 block=7
     }
 
-    equipment "mesa-plain-curved-sword" slot="main-hand" integrity=176 encumbrance=4 mirrors-item="Mesa Plain Curved Sword" {
+    equipment "mesa-plain-curved-sword" slot="main-hand" integrity=176 encumbrance=4 tags="able-to-parry" mirrors-item="Mesa Plain Curved Sword" {
         weapon family="curved-sword" power=14 channel="slash" penetration=100 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "mesa-plain-knife" slot="main-hand" integrity=164 encumbrance=2 mirrors-item="Mesa Plain Knife" {
+    equipment "mesa-plain-knife" slot="main-hand" integrity=164 encumbrance=2 tags="able-to-parry" mirrors-item="Mesa Plain Knife" {
         weapon family="knife" power=15 channel="pierce" penetration=200 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=5
     }
 
-    equipment "mesa-plain-greataxe" slot="main-hand" integrity=196 encumbrance=11 mirrors-item="Mesa Plain Greataxe" {
+    equipment "mesa-plain-greataxe" slot="main-hand" integrity=196 encumbrance=11 tags="able-to-parry" mirrors-item="Mesa Plain Greataxe" {
         weapon family="greataxe" power=17 channel="slash" penetration=80 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 
-    equipment "mesa-plain-staff" slot="main-hand" integrity=168 encumbrance=6 mirrors-item="Mesa Plain Staff" {
+    equipment "mesa-plain-staff" slot="main-hand" integrity=168 encumbrance=6 tags="able-to-parry" mirrors-item="Mesa Plain Staff" {
         weapon family="staff" power=15 channel="blunt" penetration=0 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "mesa-plain-halberd" slot="main-hand" integrity=188 encumbrance=9 mirrors-item="Mesa Plain Halberd" {
+    equipment "mesa-plain-halberd" slot="main-hand" integrity=188 encumbrance=9 tags="able-to-parry" mirrors-item="Mesa Plain Halberd" {
         weapon family="halberd" power=16 channel="pierce" penetration=220 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "mesa-plain-hammer" slot="main-hand" integrity=184 encumbrance=8 mirrors-item="Mesa Plain Hammer" {
+    equipment "mesa-plain-hammer" slot="main-hand" integrity=184 encumbrance=8 tags="able-to-parry" mirrors-item="Mesa Plain Hammer" {
         weapon family="hammer" power=15 channel="blunt" penetration=60 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-3
     }

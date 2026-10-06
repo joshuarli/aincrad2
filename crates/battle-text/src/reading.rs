@@ -66,9 +66,11 @@ pub struct Features {
     pub severed: bool,
     /// The part the moment is about is a made one, worn where a lost part was.
     pub made: bool,
+    pub prosthetic: Option<ProstheticId>,
     pub dropped: bool,
     pub item: Option<EquipmentId>,
     pub item_provenance: u32,
+    pub consumable: Option<ItemRef>,
     pub armor: Option<EquipmentId>,
     pub cue: Option<CueId>,
     pub gauge: Option<GaugeId>,
@@ -202,6 +204,8 @@ impl<'a> Reading<'a> {
         let mut owner: Vec<Option<u32>> = vec![None; events.len()];
         let mut beats: Vec<Beat<'a>> = Vec::new();
         let mut hits = 0;
+        // Count catches per runner so later attempts can be worded as repeats.
+        let mut failed_flees: Vec<(ActorId, u16)> = Vec::new();
         for (index, event) in events.iter().enumerate() {
             let parent = event.cause.filter(|cause| Some(*cause) != root).and_then(|cause| source.index_of(cause)).and_then(|at| owner[at]);
             // Everything one combatant brought into the fight from before it is one moment, however many hurts it was.
@@ -316,6 +320,7 @@ impl<'a> Reading<'a> {
                         features.wound = wound;
                         features.severed = wound.is_none() && prosthetic.is_none();
                         features.made = prosthetic.is_some();
+                        features.prosthetic = prosthetic;
                     }
                     features.actor = Some(actor);
                 }
@@ -347,9 +352,19 @@ impl<'a> Reading<'a> {
                 EventKind::ActionInterrupted { actor, ability, by, .. } => { if features.actor.is_none() { features.actor = Some(actor); features.target = by; features.ability = Some(ability); } }
                 EventKind::Intercepted { protector, protected, attacker } => { features.other = Some(attacker); if features.actor.is_none() { features.actor = Some(protector); features.target = Some(protected); } }
                 EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::Left { actor, how: Leave::Flee | Leave::Surrender }
-                | EventKind::TriggerCapped { actor } | EventKind::MoraleStateChanged { actor, .. } | EventKind::Moved { actor, .. } | EventKind::IntentRejected { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
-                EventKind::Stabilized { actor, by } | EventKind::Treated { actor, by, .. } | EventKind::TempoGranted { actor, by } | EventKind::SurrenderRefused { actor, by } | EventKind::Caught { actor, by } => {
-                    if features.actor.is_none() || matches!(event.kind, EventKind::Caught { .. } | EventKind::SurrenderRefused { .. }) { features.actor = Some(actor); features.target = Some(by); }
+                | EventKind::TriggerCapped { actor } | EventKind::IntentRejected { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
+                EventKind::MoraleStateChanged { actor, .. } | EventKind::Moved { actor, .. } => { features.actor = Some(actor); }
+                EventKind::Stabilized { actor, by } | EventKind::Treated { actor, by, .. } | EventKind::TempoGranted { actor, by } | EventKind::SurrenderRefused { actor, by } => {
+                    if features.actor.is_none() || matches!(event.kind, EventKind::SurrenderRefused { .. }) { features.actor = Some(actor); features.target = Some(by); }
+                }
+                EventKind::Caught { actor, by } => {
+                    let count = match failed_flees.iter_mut().find(|(known, _)| *known == actor) {
+                        Some((_, count)) => { *count += 1; *count },
+                        None => { failed_flees.push((actor, 1)); 1 },
+                    };
+                    features.actor = Some(actor);
+                    features.target = Some(by);
+                    features.count = count;
                 }
                 EventKind::SpeechAct { actor, ability, target } => { features.actor = Some(actor); features.target = target; features.ability = Some(ability); }
                 EventKind::Reacted { actor, ability, against } => { if features.actor.is_none() { features.actor = Some(actor); features.target = Some(against); features.ability = Some(ability); } }
@@ -368,7 +383,7 @@ impl<'a> Reading<'a> {
                     features.ending = Some(match result { SideResult::Fled => Ending::Routed, SideResult::Surrendered => Ending::Yielded, SideResult::Stalemate => Ending::Stalemate, SideResult::Won | SideResult::Lost => Ending::Killed });
                 }
                 EventKind::ObjectiveMet { side } => features.side = Some(side),
-                EventKind::ItemUsed { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
+                EventKind::ItemUsed { actor, item } => { features.actor = Some(actor); features.consumable = Some(item); }
                 EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
             }
         }

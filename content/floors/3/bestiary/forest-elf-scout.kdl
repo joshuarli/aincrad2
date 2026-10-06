@@ -39,7 +39,7 @@ battle {
         cooldown 120
     }
 
-    equipment "forest-elf-scout-spear" slot="main-hand" integrity=100 {
+    equipment "forest-elf-scout-spear" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="spear" power=4 channel="pierce" penetration=200 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-46
         grants "forest-elf-scout-mist-thrust"

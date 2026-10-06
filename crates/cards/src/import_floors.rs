@@ -95,6 +95,14 @@ impl<'a> Writer<'a, '_> {
             .chain(["natural".to_owned(), "hide".to_owned()]).collect()
     }
 
+    /// The tag a weapon held in the main hand carries when its type has a technique that
+    /// turns a blow. A way of fighting waits on a blow only with something in hand to turn
+    /// it, and knows that by this tag and not by the techniques, so a weapon written
+    /// without it is fought with as if it could not parry.
+    fn turner(&self, weapon_type: &str) -> &'static str {
+        if self.importer.have.arms.iter().any(|arm| arm.weapon_type == weapon_type && arm.parries) { " tags=\"able-to-parry\"" } else { "" }
+    }
+
     /// Where on a body a natural weapon of a type sits: the slot meant for it if the
     /// body has one, or else the body's catch-all.
     fn mount(&self, body: &str, weapon_type: &str, taken: &[String]) -> Option<String> {
@@ -156,7 +164,7 @@ impl<'a> Writer<'a, '_> {
             let grants: String = if index == 0 { mine.iter().map(|known| format!("        grants {:?}\n", known.id)).collect() } else { String::new() };
             if in_hand {
                 let (hands, block) = kind.map_or((1, 6), |kind| (kind.hands, if kind.hands == 2 { 5 } else { 6 }));
-                let _ = write!(battle, "    equipment {:?} slot=\"main-hand\" integrity=100 {{\n        weapon family={:?} power={} channel={:?}{penetration} hands={hands} block={block}\n        modifier stat=\"accuracy\" kind=\"flat\" amount={}\n{grants}    }}\n\n", weapon.id, weapon.weapon_type, power.clamp(2, 8), channel(weapon.channel), -50 + i32::from(weapon.accuracy));
+                let _ = write!(battle, "    equipment {:?} slot=\"main-hand\" integrity=100{} {{\n        weapon family={:?} power={} channel={:?}{penetration} hands={hands} block={block}\n        modifier stat=\"accuracy\" kind=\"flat\" amount={}\n{grants}    }}\n\n", weapon.id, self.turner(&weapon.weapon_type), weapon.weapon_type, power.clamp(2, 8), channel(weapon.channel), -50 + i32::from(weapon.accuracy));
                 carried.push(weapon.id.clone());
             } else {
                 let Some(slot) = self.mount(&card.body, &weapon.weapon_type, &taken) else {
@@ -347,7 +355,7 @@ impl<'a> Writer<'a, '_> {
             let base = kind.map_or(14, |kind| stock_power(kind, &moves));
             let power = (base + 2 * u32::from(weapon.power)).saturating_sub(5);
             let (reach, hands, block) = kind.map_or((0, 1, 7), |kind| (u8::from(kind.reach == Reach::Long), kind.hands, match kind.reach { Reach::Short => 4, Reach::Medium => 7, Reach::Long => 5 }));
-            let _ = write!(battle, "\n    equipment {:?} slot=\"main-hand\" integrity={} encumbrance={} mirrors-item={:?} {{\n        weapon family={:?} power={power} channel={:?} penetration={} reach={reach} hands={hands} block={block}\n", weapon.id, weapon.durability, weapon.encumbrance, weapon.name, weapon.weapon_type, channel(weapon.channel), weapon.penetration);
+            let _ = write!(battle, "\n    equipment {:?} slot=\"main-hand\" integrity={} encumbrance={}{} mirrors-item={:?} {{\n        weapon family={:?} power={power} channel={:?} penetration={} reach={reach} hands={hands} block={block}\n", weapon.id, weapon.durability, weapon.encumbrance, self.turner(&weapon.weapon_type), weapon.name, weapon.weapon_type, channel(weapon.channel), weapon.penetration);
             if weapon.accuracy != 0 { let _ = writeln!(battle, "        modifier stat=\"accuracy\" kind=\"flat\" amount={}", weapon.accuracy); }
             battle.push_str("    }\n");
             let _ = writeln!(text, "    term \"equipment\" {:?} {:?}", weapon.id, weapon.name);

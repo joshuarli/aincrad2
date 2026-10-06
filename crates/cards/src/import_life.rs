@@ -384,8 +384,10 @@ mod tests {
         let written: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
         for path in before.keys().filter(|path| owns(path)) { assert!(written.contains(&path.as_str()), "{path} is a life pack's file and the pack writes it"); }
         for path in ["floors/1/town.kdl", "floors/1/workshop.kdl", "floors/2/waters.kdl", "floors/10/library.kdl", "larder/drinks.kdl", "rules/world/pastimes.kdl", "rules/world/scales.kdl", "rules/world/traits.kdl"] { assert!(written.contains(&path), "{path} is written"); }
+        // What is counted below is the first floor's and no floor's, so the copy is built from
+        // its first floor alone; the cards of every floor are counted where every floor is built.
+        crate::import::tests::lists(&dir, "1");
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
-        // The tree builds its first floor, so the world pack holds that floor's cards and those of no floor.
         assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), [1]);
         let built: Vec<Part> = shipped().into_iter().filter(|part| crate::life_check::floor_of(&part.part).is_none_or(|floor| floor == 1)).collect();
         // The imported conditions and the one written by hand beside them, of being afraid.
@@ -424,8 +426,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
-    /// Only the first floor is built, so nothing that runs the game would notice the life
-    /// of the floors above it ceasing to compile. Built with every floor the tree holds,
+    /// Only the lowest floors are built, so nothing that runs the game would notice the life
+    /// of the floors above them ceasing to compile. Built with every floor the tree holds,
     /// the three packs compile and hold to one another, and every card of every floor is
     /// in its table.
     #[test]
