@@ -226,10 +226,11 @@ planned in [FRONTIER.md](FRONTIER.md).
 
 **Deliverables**
 
-- **Crime.** Player-killing and the orange cursor system, theft and fraud
-  (including the upgrade-swap scam), bounties, safe-zone rules, harassment
-  protection. Criminal careers become possible and costly. This is where the
-  reputation system gets its sharpest test.
+- **Renown.** Fame as how many have heard of a person's deeds, karma as a small lean
+  the world gives the kind and takes from the cruel, and player-killing with the orange
+  and red marks, bounties and safe-zone rules: planned in [RENOWN.md](RENOWN.md).
+- **Crime short of killing.** Theft and fraud (including the upgrade-swap scam) and
+  harassment protection. Criminal careers become possible and costly.
 - **1,000 players.** Hot/cold split of player state if profiling demands it;
   hierarchical fidelity *only if measured* and only keyed to simulation state.
 - **Event storylets (Cardinal events).** Field bosses that appear on their own, rare
