@@ -272,6 +272,7 @@ vendor "horunka-potions" {
     smith #false
     stock "Herbal Draught" price=50
     stock "Blank Page" price=20
+    stock "Sawn Timber" price=30
 }
 
 vendor "tolbana-general" {
@@ -291,6 +292,7 @@ vendor "tolbana-general" {
     stock "Kobold Hide Vest" price=700
     stock "Herbal Draught" price=50
     stock "Blank Page" price=20
+    stock "Bolt of Cloth" price=36
 }
 
 vendor "tolbana-smith" {

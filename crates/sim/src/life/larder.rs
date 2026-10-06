@@ -513,6 +513,18 @@ mod table_tests {
     }
 
     #[test]
+    fn what_a_tavern_sells_to_eat_and_drink_is_seen_there_and_not_remembered() {
+        let (mut content,table)=laid();
+        content.facts.push(FactKindDef {id:FactKindId(0),name:"vendor-price".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("vendor-price".into()),track:false,floor:1,cap:40});
+        let mut world=blank(&content);
+        world.observe_facts(P);
+        let priced:Vec<u32>=world.players[0].beliefs.iter().map(|belief|belief.key.b).collect();
+        assert_eq!(priced,[1],"the potion's price is worth knowing elsewhere; the board is read where it hangs");
+        let board:Vec<ItemKindId>=world.observe(P).here.vendors.iter().find(|vendor|vendor.vendor==table.tavern).unwrap().stock.iter().map(|stock|stock.kind).collect();
+        assert_eq!(board,fixture::PRICES.map(|(index,_)|ItemKindId(table.bread.0+index)));
+    }
+
+    #[test]
     fn a_cup_wakes_a_second_jangles_and_each_feeds_the_habit() {
         let (mut world,table)=world();
         world.add_graded(P,table.coffee,2,3).unwrap();
@@ -594,8 +606,6 @@ mod table_tests {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let mut content=a2_cardinal::compile(&directory).unwrap();
         content.population.count=12;
-        let start=content.population.start;
-        let served=fixture::serve(&mut content,start,None);
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let mut world=World::new(&content,&battle,42);
         world.run_until(SimTime(360+3*1440+1));
@@ -604,7 +614,7 @@ mod table_tests {
         let (days,fed,meals,spent)=(sum(|tally|u32::from(tally.days)),sum(|tally|u32::from(tally.fed_days)),sum(|tally|u32::from(tally.meals)),sum(|tally|tally.spent_food));
         assert!(fed*4>=days*3,"{fed} of {days} person-days had a proper meal");
         assert!(meals>=fed&&spent>0&&u64::from(spent)<=world.money_sinks);
-        assert!(world.players.iter().any(|player|player.larder.pantry.iter().any(|held|held.kind==served.bread)),"somebody keeps bread by for the road");
+        assert!(world.players.iter().any(|player|player.larder.pantry.iter().any(|held|content.items[held.kind.index()].kind==ItemKind::Food)),"somebody keeps a meal by for the road");
         world.validate_invariants().unwrap();
     }
 

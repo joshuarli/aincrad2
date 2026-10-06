@@ -635,6 +635,7 @@ pub enum Ground { Town, Village, Field, Labyrinth, BossRoom }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Zone {
     pub id: String,
+    pub name: String,
     pub ground: Ground,
     pub hidden: bool,
 }
@@ -643,6 +644,7 @@ pub struct Zone {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Creature {
     pub id: String,
+    pub name: String,
     pub plan: Option<String>,
     pub boss: bool,
 }
@@ -655,14 +657,37 @@ pub struct Plan {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum GoodKind { Material, Weapon, Armor, Other }
+pub enum GoodKind { Material, Key, Weapon, Armor, Other }
 
 /// An item kind of the world, with its rarity as the cards spell one.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Good {
     pub id: String,
+    pub name: String,
     pub kind: GoodKind,
     pub rarity: String,
+}
+
+/// Someone who sells: where their counter is, and what is on it, each by id.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Shop {
+    pub id: String,
+    pub name: String,
+    pub zone: String,
+    pub sells: Vec<String>,
+}
+
+/// What a made weapon of one type starts from in a fight: the numbers of the dearest
+/// weapon of the type that a shop sells, or of the plain weapon of the type where no
+/// shop sells one. `parries` says a weapon of the type held in the main hand can parry.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Arm {
+    pub weapon_type: String,
+    pub power: i32,
+    pub hands: u8,
+    pub reach: u8,
+    pub block: i32,
+    pub parries: bool,
 }
 
 /// What breaking a part of a floor's lord yields.
@@ -691,6 +716,8 @@ pub struct Inventory {
     pub goods: Vec<Good>,
     pub part_drops: Vec<PartDrop>,
     pub vendors: Vec<String>,
+    pub shops: Vec<Shop>,
+    pub arms: Vec<Arm>,
     pub quests: Vec<String>,
     pub skills: Vec<String>,
     /// The world's weapon types, which every world weapon says it is one of.
@@ -749,30 +776,47 @@ impl Inventory {
         let mut part_tags: BTreeSet<String> = BTreeSet::new();
         for body in &battle.bodies { for part in &body.parts { for tag in &part.tags { part_tags.insert(battle.tags[tag.index()].clone()); } } }
         let zones = world.locations.iter().map(|location| Zone {
-            id: hyphenated(&location.name), hidden: location.hidden,
+            id: hyphenated(&location.name), name: location.name.clone(), hidden: location.hidden,
             ground: match location.kind { a2_content::LocationKind::Town => Ground::Town, a2_content::LocationKind::Village => Ground::Village, a2_content::LocationKind::Field => Ground::Field, a2_content::LocationKind::Labyrinth => Ground::Labyrinth, a2_content::LocationKind::Boss => Ground::BossRoom },
         }).collect();
         let plan = |species: &a2_battle::pack::SpeciesDef| battle.bodies[species.body.index()].name.clone();
         let bosses = battle.bridge.iter().flat_map(|bridge| &bridge.bosses);
         let mut creatures: Vec<Creature> = world.monsters.iter().map(|monster| Creature {
-            id: hyphenated(&monster.name), boss: false,
+            id: hyphenated(&monster.name), name: monster.name.clone(), boss: false,
             plan: battle.species.iter().find(|species| species.mirrors.as_deref() == Some(monster.name.as_str())).map(plan),
         }).collect();
         creatures.extend(world.bosses.iter().map(|boss| Creature {
-            id: hyphenated(&boss.name), boss: true,
+            id: hyphenated(&boss.name), name: boss.name.clone(), boss: true,
             plan: bosses.clone().find(|bridge| bridge.mirrors == boss.name).map(|bridge| plan(&battle.species[bridge.species.index()])),
         }));
         let plans = battle.bodies.iter().map(|body| Plan { id: body.name.clone(), parts: body.parts.iter().map(|part| (part.name.clone(), part.severable)).collect() }).collect();
         let goods = world.items.iter().map(|item| Good {
-            id: hyphenated(&item.name),
-            kind: match item.kind { a2_content::ItemKind::Material => GoodKind::Material, a2_content::ItemKind::Weapon => GoodKind::Weapon, a2_content::ItemKind::Armor => GoodKind::Armor, _ => GoodKind::Other },
+            id: hyphenated(&item.name), name: item.name.clone(),
+            kind: match item.kind { a2_content::ItemKind::Material => GoodKind::Material, a2_content::ItemKind::Key => GoodKind::Key, a2_content::ItemKind::Weapon => GoodKind::Weapon, a2_content::ItemKind::Armor => GoodKind::Armor, _ => GoodKind::Other },
             rarity: match item.rarity { a2_content::ItemRarity::Poor => "poor", a2_content::ItemRarity::Common => "common", a2_content::ItemRarity::Uncommon => "uncommon", a2_content::ItemRarity::Rare => "rare", a2_content::ItemRarity::Epic => "epic", a2_content::ItemRarity::Legendary => "legendary" }.to_owned(),
         }).collect();
         let part_drops = bosses.flat_map(|bridge| bridge.drops.iter().map(|(part, item)| PartDrop { boss: hyphenated(&bridge.mirrors), part: battle.tags[part.index()].clone(), item: hyphenated(item) })).collect();
+        let shops = world.vendors.iter().map(|vendor| Shop {
+            id: hyphenated(&vendor.name), name: vendor.name.clone(), zone: hyphenated(&world.locations[vendor.location.index()].name),
+            sells: vendor.stock.iter().map(|stock| hyphenated(&world.items[stock.item.index()].name)).collect(),
+        }).collect();
+        // The dearest weapon of a type on any counter is the one a made weapon is measured
+        // against; ties go to the first written.
+        let sold = |kind| world.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| world.items[stock.item.index()].weapon_type == Some(kind))
+            .min_by_key(|stock| (std::cmp::Reverse(stock.price), stock.item)).map(|stock| world.items[stock.item.index()].name.as_str());
+        let tagged = |equipment: &a2_battle::pack::EquipmentDef| equipment.tags.iter().any(|tag| battle.tags[tag.index()] == "able-to-parry");
+        let arms = world.weapon_types.iter().filter_map(|kind| {
+            let of_type = |equipment: &&a2_battle::pack::EquipmentDef| matches!(&equipment.kind, a2_battle::pack::EquipKind::Weapon(weapon) if battle.families[weapon.family.index()].name == kind.name);
+            let held = |equipment: &&a2_battle::pack::EquipmentDef| !equipment.natural && battle.slots[equipment.slot.index()] == "main-hand";
+            let shop = sold(kind.id).and_then(|name| battle.equipment.iter().filter(of_type).find(|equipment| equipment.mirrors.as_deref() == Some(name)));
+            let from = shop.or_else(|| battle.equipment.iter().filter(of_type).filter(held).find(|equipment| equipment.mirrors.is_none()))?;
+            let a2_battle::pack::EquipKind::Weapon(weapon) = &from.kind else { return None; };
+            Some(Arm { weapon_type: kind.name.clone(), power: weapon.power, hands: weapon.hands, reach: weapon.reach, block: weapon.block, parries: battle.equipment.iter().filter(of_type).filter(held).any(tagged) })
+        }).collect();
         Inventory {
             entries, gauges: battle.gauges.iter().map(|gauge| gauge.name.clone()).collect(), stats: battle.stats.iter().map(|stat| stat.name.clone()).collect(), part_tags: part_tags.into_iter().collect(),
             zones, creatures, plans, goods, part_drops,
-            vendors: world.vendors.iter().map(|vendor| hyphenated(&vendor.name)).collect(), quests: world.quests.iter().map(|quest| hyphenated(&quest.name)).collect(),
+            vendors: world.vendors.iter().map(|vendor| hyphenated(&vendor.name)).collect(), shops, arms, quests: world.quests.iter().map(|quest| hyphenated(&quest.name)).collect(),
             skills: world.skills.iter().map(|skill| skill.name.clone()).collect(),
             weapon_types: world.weapon_types.iter().map(|kind| kind.name.clone()).collect(),
         }
@@ -799,6 +843,37 @@ impl Inventory {
             rows.push(format!("  {name:?}: {}", line(words.iter().map(|word| serde_json::json!(word)).collect())));
         }
         format!("{{\n{}\n}}", rows.join(",\n"))
+    }
+
+    /// The inventory without what the named declarations brought: what a tree held before
+    /// the files that declare them were written into it. Each is a pack (`world` or
+    /// `battle`), a category and a name, as the content tree spells them.
+    pub fn without(mut self, declared: &[(String, String, String)]) -> Inventory {
+        for (facet, category, name) in declared {
+            let (hyphens, slug) = (hyphenated(name), slug(name));
+            let mut drop = |kinds: &[Kind], id: &str| for kind in kinds { if let Some(list) = self.entries.get_mut(kind) { list.retain(|(known, _)| known != id); } };
+            match (facet.as_str(), category.as_str()) {
+                ("world", "item") => { drop(&[Kind::Item, Kind::Weapon, Kind::Armor], &slug); self.goods.retain(|good| good.id != hyphens); }
+                ("world", "vendor") => { drop(&[Kind::Vendor], &slug); self.vendors.retain(|vendor| *vendor != hyphens); self.shops.retain(|shop| shop.id != hyphens); }
+                ("world", "shelf") => for shop in self.shops.iter_mut().filter(|shop| shop.id == hyphens) { shop.sells.clear(); },
+                ("world", "weapon-type") => self.weapon_types.retain(|kind| kind != name),
+                ("world", "location") => { drop(&[Kind::Zone], &slug); self.zones.retain(|zone| zone.id != hyphens); }
+                ("world", "monster") => { drop(&[Kind::Monster], &slug); self.creatures.retain(|creature| creature.boss || creature.id != hyphens); }
+                ("world", "boss") => { drop(&[Kind::Boss], &slug); self.creatures.retain(|creature| !creature.boss || creature.id != hyphens); }
+                ("world", "quest") => { drop(&[Kind::Quest], &slug); self.quests.retain(|quest| *quest != hyphens); }
+                ("battle", "family") => drop(&[Kind::WeaponType], name),
+                ("battle", "ability") => drop(&[Kind::Move], name),
+                ("battle", "status") => drop(&[Kind::Status], name),
+                ("battle", "body-plan") => { drop(&[Kind::BodyPlan], name); self.plans.retain(|plan| plan.id != *name); }
+                ("battle", "species") => drop(&[Kind::Monster], name),
+                ("battle", "equipment") => drop(&[Kind::Weapon, Kind::Armor], name),
+                ("battle", "item") => drop(&[Kind::Item], name),
+                ("battle", "cue") => drop(&[Kind::Cue], name),
+                ("battle", "doctrine") => drop(&[Kind::Doctrine], name),
+                _ => {}
+            }
+        }
+        self
     }
 
     pub fn has(&self, kind: Kind, id: &str) -> bool { self.entries.get(&kind).is_some_and(|list| list.iter().any(|(known, _)| known == id)) }

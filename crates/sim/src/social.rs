@@ -158,7 +158,9 @@ impl World {
                 Some(FactName::ZoneMaterial)=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
                 Some(FactName::Route)=>for edge in &self.content.edges {if !edge.hidden&&(edge.from==location||edge.to==location){keys.push(FactKey {kind:def.id,a:u32::from(edge.from.0),b:u32::from(edge.to.0)});}},
                 Some(FactName::QuestAvailable)=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
-                Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in &vendor.stock {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}},
+                // What a tavern or a grocer has on the board is read off it by whoever stands there, and is not kept:
+                // a price for every dish, drink and staple in every town would crowd out everything else a person knows.
+                Some(FactName::VendorPrice)=>for vendor in &self.content.vendors {if vendor.location==location{for stock in &vendor.stock {if !matches!(self.content.items[stock.item.index()].kind,a2_content::ItemKind::Food|a2_content::ItemKind::Drink|a2_content::ItemKind::Ingredient) {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:u32::from(stock.item.0)});}}}},
                 Some(FactName::PlayerAlive)=>for p in &self.players {
                     if !self.content.locations[location.index()].monument&&!present.contains(&p.id){continue;}
                     let key=FactKey {kind:def.id,a:p.id.0,b:0};

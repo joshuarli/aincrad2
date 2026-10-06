@@ -1,0 +1,165 @@
+pack "world"
+
+// Imported from content cards.
+// The ways to spend an hour that ease the nerves, and who enjoys which.
+
+pastime "fishing" {
+    title "Fishing"
+    describe "An hour spent watching a float or feeling a line, with the next bite important enough to hold attention and unimportant enough to let everything else loosen."
+    needs "water"
+    fee 0
+    eases-per-hour 8
+    company "either"
+    liked-by "angler" amount=100
+    liked-by "keen-eyed" amount=20
+    also-gives-skill "fishing"
+}
+
+pastime "meal-out" {
+    title "A meal out"
+    describe "Choosing a table, ordering something made by another hand and staying long enough to notice the room turns feeding oneself into a small occasion."
+    needs "tavern"
+    fee 25
+    eases-per-hour 10
+    leaves "in-good-spirits"
+    company "together"
+    liked-by "restaurant-regular" amount=100
+    liked-by "warm-hearted" amount=20
+}
+
+pastime "evening-drinking" {
+    title "An evening's drinking"
+    describe "Two or three hours around a tavern table where the cups give conversation a rhythm and nobody has to pretend the day is still being worked on."
+    needs "tavern"
+    fee 24
+    eases-per-hour 12
+    leaves "tipsy"
+    company "together"
+    liked-by "tavern-regular" amount=100
+    also-gives-habit "alcohol"
+}
+
+pastime "bath" {
+    title "A bath"
+    describe "Armor comes off, hot water reaches the shoulders and there is nothing useful to do until the heat has done its work."
+    needs "bath"
+    fee 15
+    eases-per-hour 14
+    leaves "clean-and-rested"
+    company "either"
+    liked-by "bath-regular" amount=100
+    liked-by "restful-sleeper" amount=20
+}
+
+pastime "nap-in-grass" {
+    title "A nap in the grass"
+    describe "A coat under the head and half an hour of sun or shade can turn an unwanted gap in the day into enough rest to make the road home easier."
+    fee 0
+    eases-per-hour 6
+    leaves "refreshed"
+    company "alone"
+    liked-by "field-napper" amount=100
+    liked-by "hardy" amount=10
+}
+
+pastime "sparring" {
+    title "Sparring"
+    describe "Blunted intent without mortal stakes: enough speed to expose bad habits, enough restraint to stop when somebody has learned what went wrong."
+    needs "partner"
+    fee 0
+    eases-per-hour 7
+    company "together"
+    liked-by "sparring-hand" amount=100
+    liked-by "cool-under-pressure" amount=10
+    also-gives-skill "combat"
+}
+
+pastime "dice" {
+    title "Dice"
+    describe "A cup, a handful of marked cubes and just enough coin on the table to make each throw matter before it is forgotten."
+    needs "tavern"
+    fee 10
+    eases-per-hour 9
+    leaves "in-good-spirits"
+    company "together"
+    liked-by "dice-regular" amount=100
+    liked-by "sharp-dealer" amount=20
+    also-gives-habit "dice"
+}
+
+pastime "walk-to-view" {
+    title "A walk to a view"
+    describe "Taking a road for where it ends rather than what must be done there, then standing long enough for distance to make immediate problems smaller."
+    needs "vista"
+    fee 0
+    eases-per-hour 9
+    company "either"
+    liked-by "walker" amount=100
+    liked-by "keen-eyed" amount=15
+}
+
+pastime "reading" {
+    title "Reading"
+    describe "A lamp, a dry seat and pages that ask for attention in an orderly way; even a manual can be restful when nobody needs an answer immediately."
+    fee 0
+    eases-per-hour 8
+    company "alone"
+    liked-by "reader" amount=100
+    liked-by "capacious-memory" amount=20
+}
+
+pastime "eating-together" {
+    title "Eating together"
+    describe "The same pot divided around a table, with second helpings, small complaints and pauses that would feel awkward if everyone were not also eating."
+    needs "kitchen"
+    fee 5
+    eases-per-hour 11
+    leaves "in-good-spirits"
+    company "together"
+    liked-by "table-companion" amount=100
+    liked-by "warm-hearted" amount=25
+}
+
+pastime "evening-in" {
+    title "An evening in"
+    describe "Boots by the door, familiar things within reach and no obligation to spend the last hours of the day in public."
+    fee 0
+    eases-per-hour 12
+    leaves "in-good-spirits"
+    company "either"
+    liked-by "homebody" amount=100
+    liked-by "restful-sleeper" amount=15
+}
+
+pastime "tending-plot" {
+    title "Tending a plot"
+    describe "Pulling weeds, tying stems and checking soil gives the hands a sequence of small problems whose answers stay solved after the hour is over."
+    needs "garden"
+    fee 0
+    eases-per-hour 10
+    company "alone"
+    liked-by "gardener" amount=100
+    liked-by "steady-hands" amount=15
+}
+
+pastime "cooking-at-home" {
+    title "Cooking at home"
+    describe "Making supper from what is already in the larder turns an address into somewhere lived in, especially when the result can be handed to another person."
+    needs "kitchen"
+    fee 0
+    eases-per-hour 10
+    company "either"
+    liked-by "home-cook" amount=100
+    liked-by "deft-fingers" amount=15
+    also-gives-skill "cooking"
+}
+
+pastime "market-browsing" {
+    title "Browsing the market"
+    describe "Walking the stalls without a required purchase leaves room to notice new produce, overheard prices and the small changes that say a town is alive."
+    fee 0
+    eases-per-hour 7
+    company "either"
+    liked-by "market-regular" amount=100
+    liked-by "sharp-dealer" amount=20
+}

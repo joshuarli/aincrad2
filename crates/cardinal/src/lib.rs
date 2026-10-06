@@ -17,7 +17,7 @@ mod tables;
 use source::*;
 use kdl::Node;
 pub use error::{Error, Result};
-pub use source::export_facet;
+pub use source::{declarations,export_facet,Declared};
 
 const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","recipe","chest","dwelling","vista","feast-day","errand","pastime"];
 
@@ -106,7 +106,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"upgrade"|"commitment"|"template") {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"upgrade"|"commitment"|"template"|"shelf") {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || matches!(source.category(),"template"|"commitment")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
@@ -399,7 +399,9 @@ mod tests {
     fn an_accepted_quest_teaches_its_source_and_earned_weapon_is_equipped() {
         use a2_base::ids::PlayerId;
         use a2_sim::World;
-        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let mut world=World::new(&pack,&a2_battle::BattlePack::default(),1);
+        // Nothing is eaten or drunk here: the quest is handed in at seven in the evening, when
+        // someone with the tavern's session before them would sit down to it first.
+        let fixture=Fixture::new();let mut pack=compile(&fixture.dir).unwrap();pack.fare=None;let mut world=World::new(&pack,&a2_battle::BattlePack::default(),1);
         let player=PlayerId(0);let quest=&pack.quests[0];world.setup_external(player,0).unwrap();
         world.players[player.index()].body.location=quest.location;world.players[player.index()].visited.push(quest.location);
         assert_eq!(world.advance_until_external(),Some(player));world.queue.clear();
@@ -661,7 +663,7 @@ mod tests {
         let stands=|member:&CastDef,axis:&str|member.temperament.iter().find(|(kind,_)|*kind==held(axis)).map(|(_,value)|*value);
         assert_eq!((stands(kirito,"boldness"),stands(kirito,"sociability"),stands(kirito,"loyalty"),stands(asuna,"ambition")),(Some(Permille::new(900)),Some(Permille::new(200)),None,Some(Permille::new(1000))));
         for member in &pack.cast {for (_,value) in &member.temperament {assert_eq!(i32::from(pack.temperament_level(*value).1)*100,(i32::from(value.get())-500).abs());}}
-        assert_eq!((asuna.sheet.budget,asuna.starts_with.iter().map(|id|pack.conditions[id.index()].name.as_str()).collect::<Vec<_>>()),(33,vec!["broken-nerve"]));
+        assert_eq!((asuna.sheet.budget,asuna.starts_with.iter().map(|id|pack.conditions[id.index()].name.as_str()).collect::<Vec<_>>()),(40,vec!["broken-nerve"]));
         assert_eq!((named("dale").tier,named("mito").tier),(CastTier::Tied,CastTier::Extended));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         let overlay=fixture.root.join("no-cast.kdl");std::fs::write(&overlay,"patch population { cast #false }\n").unwrap();
@@ -696,10 +698,10 @@ mod tests {
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(70,16,15,36));
+        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(91,16,15,36));
         assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).max().unwrap().index(),35,"the dishes of the backgrounds come first, whoever else names one");
         let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
-        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,15,13,5,18,8,2,2,0]);
+        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle].map(count),[7,16,14,5,23,8,2,2,14]);
         // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.
         assert_eq!(pack.traits[..7].iter().map(|def|def.name.as_str()).collect::<Vec<_>>(),["boldness","ambition","curiosity","sociability","loyalty","greed","longing"]);
         assert_eq!(pack.population.trait_ranges.iter().map(|range|range.0).collect::<Vec<_>>(),pack.traits[..7].iter().map(|def|def.id).collect::<Vec<_>>());
@@ -709,14 +711,14 @@ mod tests {
         assert_eq!(pack.scales[pack.runtime.scale(ScaleName::TemperamentLevel).unwrap().index()].rungs.iter().map(|rung|rung.at).collect::<Vec<_>>(),[50,150,250,350,450]);
         let sword=pack.weapon_types.iter().find(|kind|kind.name=="sword").unwrap().id;
         assert!(pack.items.iter().all(|item|(item.kind==ItemKind::Weapon)==item.weapon_type.is_some()),"every weapon is of a type and nothing else is");
-        assert_eq!(pack.items.iter().filter(|item|item.weapon_type==Some(sword)).map(|item|item.name.as_str()).collect::<Vec<_>>(),["Recruit's Practice Blade","Anneal Blade","Tolbana Iron Sword"]);
+        assert_eq!(pack.items.iter().filter(|item|item.weapon_type==Some(sword)).map(|item|item.name.as_str()).collect::<Vec<_>>(),["Recruit's Practice Blade","Anneal Blade","Tolbana Iron Sword","Kobold-Iron Sword"]);
         let population=&pack.population;
-        assert_eq!((population.sheet_budget,population.refund_cap,population.flaw_chance,population.flaw_level_two),(20,333,450,300));
+        assert_eq!((population.sheet_budget,population.refund_cap,population.flaw_chance,population.flaw_level_two),(20,334,450,300));
         assert_eq!((population.backgrounds.len(),population.weapon_types.len(),population.buys.len()),(16,11,6));
         // Each type handed out comes with a practice weapon of that type, which the starting town sells.
         assert_eq!(population.starting_weapons.iter().map(|(kind,_)|*kind).collect::<Vec<_>>(),population.weapon_types.iter().map(|(kind,_)|*kind).collect::<Vec<_>>());
-        let starting_town=pack.vendors.iter().find(|vendor|vendor.location==population.start).unwrap();
-        for (kind,weapon) in &population.starting_weapons {assert_eq!(pack.items[weapon.index()].weapon_type,Some(*kind));assert!(starting_town.stock.iter().any(|stock|stock.item==*weapon));}
+        let sold_at_start=|item:a2_base::ids::ItemKindId|pack.vendors.iter().filter(|vendor|vendor.location==population.start).any(|vendor|vendor.stock.iter().any(|stock|stock.item==item));
+        for (kind,weapon) in &population.starting_weapons {assert_eq!(pack.items[weapon.index()].weapon_type,Some(*kind));assert!(sold_at_start(*weapon),"{}",pack.items[weapon.index()].name);}
         assert_eq!(pack.tuning.weapon_type_margin,250);
         assert_eq!((pack.tuning.carry_kinds_per_point,pack.tuning.belief_capacity_step,pack.tuning.haggle_step,pack.tuning.persuasion_weight),(2,8,20,50));
         // Every background can be afforded with a weapon aptitude beside it, and what it grants is written.
@@ -744,7 +746,7 @@ mod tests {
             ("traits.kdl","modifier stat=\"family-gain:sword\"","modifier stat=\"family-gain:whip\"","modifier names an unknown weapon type whip"),
             ("drift.kdl","trait \"greed\" 40","trait \"hardy\" 40","drift wealth-loss moves hardy, which is not a temperament axis"),
             ("population.kdl","    trait \"longing\" 0 500 1000\n","","every temperament axis, and nothing else, needs one population distribution"),
-            ("population.kdl","refund-cap 333","refund-cap 1333","are permille"),
+            ("population.kdl","refund-cap 334","refund-cap 1334","are permille"),
             ("population.kdl","background \"cook\" share=3","background \"nurse\" share=3","background nurse is given a share twice"),
             ("population.kdl","weapon-type \"halberd\" share=4","weapon-type \"halberd\" share=0","a weapon-type line needs a positive share"),
             ("population.kdl","buy \"gift\" share=40","buy \"flaw\" share=40","points cannot buy a flaw"),
