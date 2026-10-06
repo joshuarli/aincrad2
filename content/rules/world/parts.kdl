@@ -1,0 +1,105 @@
+pack "world"
+
+// Imported from content cards.
+// The made parts one craft makes for another: hafts, grips, fittings, casks and pots.
+
+recipe "make-ash-haft" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes-part "haft" qty=1
+    difficulty 30
+    minutes 40
+    fuel "wood" 4
+    in-book "The Joiner's Rule"
+}
+
+recipe "make-riven-hafts" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes-part "haft" qty=2
+    difficulty 130
+    minutes 60
+    fuel "wood" 6
+    in-book "The Joiner's Rule"
+}
+
+recipe "make-cask" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes-part "cask" qty=1
+    difficulty 100
+    minutes 60
+    fuel "wood" 6
+    part "fittings" 1
+    in-book "The Joiner's Rule"
+}
+
+recipe "make-firkins" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes-part "cask" qty=2
+    difficulty 150
+    minutes 60
+    fuel "wood" 10
+    part "fittings" 1
+    in-book "The Joiner's Rule"
+}
+
+recipe "make-cord-grip" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes-part "grip" qty=1
+    difficulty 20
+    minutes 30
+    fuel "fibre" 3
+    in-book "Straight Seams"
+}
+
+recipe "make-leather-grips" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes-part "grip" qty=2
+    difficulty 120
+    minutes 50
+    fuel "hide" 6
+    in-book "Straight Seams"
+}
+
+recipe "make-plain-fittings" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes-part "fittings" qty=1
+    difficulty 30
+    minutes 35
+    fuel "metal" 4
+    in-book "Hoops and Hinges"
+}
+
+recipe "make-fittings-by-the-set" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes-part "fittings" qty=2
+    difficulty 140
+    minutes 60
+    fuel "metal" 6
+    in-book "Hoops and Hinges"
+}
+
+recipe "make-pot" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes-part "pot" qty=1
+    difficulty 60
+    minutes 50
+    fuel "metal" 5
+    in-book "Hoops and Hinges"
+}

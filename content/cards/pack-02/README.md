@@ -1,12 +1,11 @@
 # Card pack 02: the life of the ten floors
 
-The answer, so far, to `docs/content/ENRICHMENT-PROMPT.md`. Most of these cards
-describe things the game does not have yet (the enrichment campaign,
-`docs/ENRICHMENT.md`). `a2-cards check-cards` reads and checks every one of them.
-`a2-cards import-cards` imports the three kinds the game has: the scales, conditions
-and habits are the world pack's `rules/world/scales.kdl`, `conditions.kdl` and
-`habits.kdl`. The rest are kept here as received so that each milestone can import the
-kinds it implements.
+The answer, so far, to `docs/content/ENRICHMENT-PROMPT.md`: the life of the
+enrichment campaign (`docs/ENRICHMENT.md`). `a2-cards check-cards` reads and checks
+every card. `a2-cards import-cards` writes every kind the world pack has a table for
+into the content tree, which is every kind but the cast: the cast's files under
+`content/cast/` are written and kept by hand, and their cards are only checked. What
+the import writes, and by what rules, is under "What the import writes".
 
 ## What is here
 
@@ -19,7 +18,7 @@ Four parts of thirteen: `shared-rules` (166 cards in two files, as it arrived),
 | `shared-rules-2.json` | 91 traits (7 temperament axes, 16 gifts, 14 flaws, 5 fears, 23 aptitudes, 8 knacks, 2 appetite, 2 keeping, 14 lifestyle), 16 backgrounds, 14 pastimes |
 | `shared-cast.json` | 35 cast members: 14 core, 21 extended (Sachi's four clubmates, Klein's five friends, twelve others) |
 | `shared-larder.json` | 108 cards: 17 ingredients (the grocer's staples), 14 dishes, 13 drinks, 22 furnishings, 31 recipes (9 for the five parts, 22 for the furnishings), 6 books (five primers and one of facts), 5 feast days |
-| `floor-01.json` | 133 cards: 1 floor-life, 3 materials, 8 keys, 12 ingredients, 16 fish, 4 waters, 14 dishes, 6 drinks, 3 towns, 9 gear (7 rare, 2 epic), 2 tools, 3 furnishings, 19 recipes, 10 books, 8 chests, 10 dwellings, 2 vistas, 3 errands |
+| `floor-01.json` | 160 cards: 1 floor-life, 10 materials, 8 keys, 12 ingredients, 16 fish, 4 waters, 14 dishes, 6 drinks, 3 towns, 14 gear (5 uncommon, 7 rare, 2 epic), 2 tools, 3 furnishings, 34 recipes, 10 books, 8 chests, 10 dwellings, 2 vistas, 3 errands |
 
 `shared-larder.json` and `floor-01.json` did not arrive from outside: they were written
 here to the same request, with `docs/ENRICHMENT.md` as the spec for floor 1.
@@ -76,9 +75,10 @@ plain ASCII, full stops and a length.
 - **The stress scale is on 0 to 1000.** Stress in the game is 0 to 100 with nerve
   shaken at 60. The import writes each rung at `(at + 50) / 10`, so "shaken" is at 60.
   It writes the belief-age scale's rungs at `at / 100`, in whole days.
-- **`jittery` slows carpentry, a skill the game does not have.** The import leaves
-  that modifier out with a comment in its place; it comes back by itself when the
-  world pack defines the skill and the cards are imported again.
+- **A modifier whose argument the world pack lacks is left out.** The import writes a
+  comment in its place, and it comes back by itself when the pack defines the thing
+  and the cards are imported again. Nothing is left out for that reason now: `jittery`
+  slows carpentry, which the game has.
 - **There are 91 traits where the request asked for 70 to 90.** The least it asks of
   each family (7 axes, 16 gifts, 14 flaws, 5 fears, 23 aptitudes, 8 knacks, 4 of
   appetite and keeping, 14 lifestyle) comes to 91.
@@ -139,8 +139,9 @@ plain ASCII, full stops and a length.
 ### `shared-larder` and `floor-01`
 
 Where the plan (`docs/ENRICHMENT.md`) and the request disagree, or §5 of the request
-lacks something, this is what was chosen. The first seven are places the cards could
-not do what the plan or the request says.
+lacks something, this is what was chosen. Four of them were closed when
+the pack was imported, by amending the cards; each says so, and "What was amended at
+import" lists the cards.
 
 - **The plan's five shop books are split between the two parts.** The request wants
   five primers sold everywhere and two or three shop books a floor; the plan gives
@@ -150,18 +151,22 @@ not do what the plan or the request says.
   Hammer*, *Needle and Awl* and *A Forester's Table* are floor 1's shop books. The
   other three primers are new titles: *Hoops and Hinges*, *Straight Seams*, *The
   Common Pot*.
-- **The trout rod is in *Lake and Pan*, not *The Joiner's Rule*.** A shared book
-  cannot teach a floor's recipe and floor 1 has no carpentry shop book. So no rod can
-  be made in a world until that chest is found (it has three copies). Move the recipe
-  if rods should be common.
-- **Most of the plan's plain gear cannot be written.** A `gear` card is rare or epic
-  and a recipe can only make a card or a §5 id, and §5 has four things the floor's
-  shops sell, not ten. So there are recipes for the practice blade, the Tolbana Iron
-  Sword (uncommon in §5; the plan says common), the Novice's Traveling Cloak and the
-  Kobold Hide Vest (standing for the plan's wolf-pelt cloak and boar-hide vest), and
-  none for an iron mace, spearhead, hand-axe or rapier, nor for the kobold-iron
-  weapons one per type. Floor 1 therefore has 19 recipes where the request asks 24 to
-  32, and 4 that make existing gear where it asks 10.
+- **The trout rod is in *The Joiner's Rule*, as the plan says.** It was in *Lake and
+  Pan*, because a shared book cannot teach a floor's recipe and floor 1 has no
+  carpentry shop book; no rod could then be made in a world until that chest was
+  found. The primer now teaches it, the one recipe of a floor a primer teaches, and
+  the checker allows that by name. The pike rod stays in *Lake and Pan*.
+- **The plan's plain gear is written.** The game now has a practice weapon and a
+  Tolbana weapon for each of eleven weapon types, and the Tolbana ones are common. Each
+  of the eleven has a common recipe in *The Apprentice's Hammer*, the hafted ones
+  (spear, mace, hatchet, greataxe, staff, halberd) asking for a `haft` and the rest for
+  a `grip`. Five kobold-iron weapons (sword, scimitar, rapier, spear, mace) are new
+  `gear` cards, uncommon, with their recipes in *Kobold Ironwork*; each asks for a
+  part and no key. A `gear` card may therefore be uncommon, which the request's shape
+  did not allow: an uncommon made weapon has the power of its floor's shop weapons.
+  The Novice's Traveling Cloak and the Kobold Hide Vest still stand for the plan's
+  wolf-pelt cloak and boar-hide vest. Floor 1 has 34 recipes where the request asks
+  24 to 32 and 14 gear cards where it asks 7 to 10.
 - **Sixteen fish, three of them rare.** That is the plan's vocabulary; the request
   asks 11 to 14 with two rare. Drop on import if the count matters.
 - **The Millrace Widow gives no key and no dish names her.** The plan's eight keys
@@ -175,21 +180,33 @@ not do what the plan or the request says.
   are `shared-larder` drinks. `herbal-draught` reuses the §5 consumable's id on a
   `drink` card. Both ask for "any greens", and no staple is of group `greens` (onions
   were left out for this), so greens are always foraged.
-- **Nepent Ovule is a key.** §5 has it as an uncommon material dropped every time; the
+- **Nepent Ovule is a key.** §5 had it as an uncommon material dropped every time; the
   plan makes it a key, so it is a rare `key` with chance 200 and has no `material`
-  card. That leaves three bulk materials feeding hide, bone and metal. Nothing on the
-  floor feeds wood or fibre; `scarce` can name one stock and names fibre.
-- **Hollow Amber is found, not dropped.** §5 and the game have the Warren Burrower
+  card. The game now agrees: the item is a rare key and a Flowering Nepent drops it
+  one time in five. The quest that asks for one (Secret Medicine of the Forest) still
+  asks for one, so it is finished about a fifth as often as before.
+- **Every stock has a source on floor 1.** As received, three bulk materials fed hide,
+  bone and metal and nothing fed wood or fibre. The floor's creatures now leave what
+  they are made of, each a `material` card: a nepent its stalk (wood 2) and its vine
+  (fibre 1), a wolf its pelt (hide 2) beside the fang, the wasp its chitin (bone 2),
+  the burrower its hide (hide 3). Horunka's shop sells Sawn Timber (wood 1, 30 col) and
+  Tolbana's Bolt of Cloth (fibre 1, 36 col): a bought unit costs 30 or 36 col where a
+  stalk that holds two units is worth 20, so hunting is the better source. `scarce`
+  still names fibre.
+- **Hollow Amber is found, not dropped.** §5 and the game had the Warren Burrower
   drop it at 700‰; the plan has it a rare find in the Hidden Hollow. The card follows
   the plan (`find`, `hidden-hollow`). §4 gives no chance for a find; it is 60, on the
-  creature scale.
+  creature scale. The game now agrees: the burrower drops its hide and not the amber,
+  and the amber is a key. Until exploring the Hollow turns keys up, no amber enters a
+  world, and the third and fourth temper of a weapon, which ask for it, cannot be
+  done.
 - **`lord-s-tail-spine` keeps §5's id and rarity (rare) and takes the plan's name**,
   The Lord's Tail-Spike.
 - **A harvest condition names one part.** Burrower's Claw is `right-digger` severed,
   where the plan means either forelimb. Sentinel's Plate is `torso` intact: the plate
   is equipment, not a part, so the torso under it stands for it.
-- ***Lake and Pan* crosses crafts.** Its `craft` is carpentry (two rods and a staff)
-  and it also lists six fish dishes. Every other book teaches one craft.
+- ***Lake and Pan* crosses crafts.** Its `craft` is carpentry (the pike rod and a
+  staff) and it also lists six fish dishes. Every other book teaches one craft.
 - **House dishes and house drinks are in no book**, which is how they stay found
   nowhere else. Feast-day dishes are in *The Common Pot*: a tavern serves them one day
   a year and a cook may make them on any.
@@ -227,3 +244,67 @@ not do what the plan or the request says.
   chest, which hold more and comfort no more.
 - **Feast days** are 21 December (45), 1 January (56), 21 March (135), 21 June (227)
   and 23 September (321), counted from 6 November.
+
+## What was amended at import
+
+The cards here are no longer as they were first written in these places:
+
+- `floor-01`, seven new `material` cards: `wolf-pelt`, `burrower-hide`, `wasp-chitin`,
+  `nepent-stalk`, `nepent-vine`, `sawn-timber`, `bolt-of-cloth`.
+- `floor-01`, five new `gear` cards, all uncommon: `kobold-iron-sword`,
+  `kobold-iron-scimitar`, `kobold-iron-rapier`, `kobold-iron-spear`,
+  `kobold-iron-mace`; and their five new `recipe` cards, `make-` and the same ids.
+- `floor-01`, ten new `recipe` cards for the Tolbana weapons: `make-tolbana-iron-sabre`,
+  `-rapier`, `-spear`, `-mace`, `-knife`, `-hatchet`, `-greatsword`, `-greataxe`,
+  `-halberd` and `make-tolbana-ironshod-staff`.
+- `floor-01` / recipe `make-tolbana-iron-sword`: common where it was uncommon, at
+  difficulty 120 where it was 220.
+- `floor-01` / recipe `make-trout-rod`: its book is `the-joiners-rule` where it was
+  `lake-and-pan`.
+- `floor-01` / book `the-apprentices-hammer`: teaches the ten new Tolbana recipes, and
+  its description says so.
+- `floor-01` / book `kobold-ironwork`: teaches the five kobold-iron recipes, and its
+  description says so.
+- `floor-01` / book `lake-and-pan`: no longer teaches `make-trout-rod`, and its
+  description speaks of one rod.
+- `shared-larder` / book `the-joiners-rule`: teaches `make-trout-rod`, and its
+  description names the rod.
+
+## What the import writes
+
+Every generated file carries the line `// Imported from content cards.`; a file that
+loses it has been taken over by hand and an import leaves it alone. What belongs to no
+floor is under `content/rules/world/` (scales, conditions, habits, traits,
+backgrounds, pastimes, furnishings, parts, library, calendar) and `content/larder/`
+(staples, dishes, drinks). A floor's things are in six files of its directory:
+`waters.kdl`, `larder.kdl`, `workshop.kdl`, `library.kdl`, `dwellings.kdl` and
+`town.kdl`.
+
+- **A holdable thing is an item and an entry in its kind's table**, keyed by the
+  item's display name. A reference by card id is written as that name, the tree's own
+  where the tree already had the thing under that id.
+- **Prices.** A thing whose card gives a price costs that and sells back for a quarter
+  of it; a fish sells for the whole of its price. A thing whose card gives none (a
+  key, made gear, a rod, a furnishing, a book no shop sells, a dish no tavern serves)
+  has no price.
+- **A dish or a drink is three things**: its item, its `dish` or `drink` entry, and a
+  `recipe` named by the card's id. A drink's card says no minutes: a cup made in a
+  kitchen is 10 minutes, a brew or a still's run 60 minutes of work before it stands.
+  A drink that heals is a consumable with a counterpart in a fight.
+- **Made gear** is a world item, its battle equipment and its name. A weapon's attack
+  is 14 and 8 more for each point of the card's power, and it tempers two steps for
+  each point and two more. In a fight it starts from the dearest weapon of its type a
+  shop of the tree sells (the plain weapon of the type where none does) and has two
+  points of power more for each point of the card's above a shop weapon's; a main-hand weapon whose family can parry is able to. Armor
+  follows the rules every imported armor does.
+- **Towns become shops.** Each town's tavern is a vendor (`<zone>-tavern`) selling the
+  dishes and drinks of no floor that have a price, but for draughts and for what a
+  feast day is kept with, and the town's house dish and house drink. Each town's
+  grocer (`<zone>-grocer`) sells every staple the town's card does not say it lacks,
+  and every book sold everywhere. An ingredient or a book whose card names one vendor
+  goes on that vendor's counter, as a `shelf` of it. No tool is sold: no tool's card
+  says a shop sells it.
+- **Traits.** The seven temperament axes are written under the names the game reads
+  them by: courage as boldness, drive as ambition, steadfastness as loyalty, grasping
+  as greed. A knack's placeholder modifier is left out and its technique written; a
+  fear writes what is feared.

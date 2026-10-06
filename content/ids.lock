@@ -35,6 +35,8 @@ cast "yulier" 32
 cast "yolko" 33
 cast "caynz" 34
 monster "Frenzy Boar" 0
+item "Nepent Stalk" 0
+item "Nepent Vine" 1
 monster "Little Nepent" 1
 monster "Flowering Nepent" 2
 monster "Ruin Kobold Sentry" 3
@@ -42,8 +44,11 @@ monster "Ruin Kobold Guard" 4
 monster "Ruin Kobold Trooper" 5
 monster "Ruin Kobold Vanguard" 6
 monster "Ruin Kobold Sentinel" 7
+item "Wasp Chitin" 2
 monster "Thornback Wasp" 8
+item "Burrower Hide" 3
 monster "Warren Burrower" 9
+item "Wolf Pelt" 4
 monster "Dire Wolf" 10
 monster "Hill Wolf" 11
 pattern "Axe and Buckler" 0
@@ -51,45 +56,216 @@ pattern "Sentinels" 1
 pattern "Nodachi" 2
 pattern "Talwar" 3
 boss "Illfang the Kobold Lord" 0
-item "Boar Hide" 0
-item "Wolf Fang" 1
-item "Nepent Ovule" 2
-item "Hollow Amber" 3
-item "Kobold Iron" 4
-item "Recruit's Practice Blade" 5
-item "Anneal Blade" 6
-item "Tolbana Iron Sword" 7
-item "Recruit's Practice Sabre" 8
-item "Tolbana Iron Sabre" 9
-item "Recruit's Practice Rapier" 10
-item "Tolbana Iron Rapier" 11
-item "Recruit's Practice Spear" 12
-item "Tolbana Iron Spear" 13
-item "Recruit's Practice Mace" 14
-item "Tolbana Iron Mace" 15
-item "Recruit's Practice Knife" 16
-item "Tolbana Iron Knife" 17
-item "Recruit's Practice Hatchet" 18
-item "Tolbana Iron Hatchet" 19
-item "Recruit's Practice Greatsword" 20
-item "Tolbana Iron Greatsword" 21
-item "Recruit's Practice Greataxe" 22
-item "Tolbana Iron Greataxe" 23
-item "Recruit's Practice Staff" 24
-item "Tolbana Ironshod Staff" 25
-item "Recruit's Practice Halberd" 26
-item "Tolbana Iron Halberd" 27
-item "Novice's Traveling Cloak" 28
-item "Kobold Hide Vest" 29
-item "Coat of Midnight" 30
-item "Herbal Draught" 31
-item "Blank Page" 32
-item "Guide" 33
-item "Iron Hand" 34
-item "Braced Arm" 35
-item "Peg Leg" 36
-item "Lord's Tail Spine" 37
+dwelling "The Dairy Loft" 0
+dwelling "Over the Whetstone" 1
+dwelling "The Bell Room" 2
+dwelling "The Tanner's Back Room" 3
+dwelling "The Gatehouse Garret" 4
+dwelling "The Church Dormitory" 5
+dwelling "Miller's Rest" 6
+dwelling "The Chandler's Shop" 7
+dwelling "The Old Forge" 8
+dwelling "Hollow Farm" 9
+item "Boar Hide" 5
+item "Wolf Fang" 6
+item "Nepent Ovule" 7
+item "Hollow Amber" 8
+item "Kobold Iron" 9
+item "Sawn Timber" 10
+item "Bolt of Cloth" 11
+item "Recruit's Practice Blade" 12
+item "Anneal Blade" 13
+item "Tolbana Iron Sword" 14
+item "Recruit's Practice Sabre" 15
+item "Tolbana Iron Sabre" 16
+item "Recruit's Practice Rapier" 17
+item "Tolbana Iron Rapier" 18
+item "Recruit's Practice Spear" 19
+item "Tolbana Iron Spear" 20
+item "Recruit's Practice Mace" 21
+item "Tolbana Iron Mace" 22
+item "Recruit's Practice Knife" 23
+item "Tolbana Iron Knife" 24
+item "Recruit's Practice Hatchet" 25
+item "Tolbana Iron Hatchet" 26
+item "Recruit's Practice Greatsword" 27
+item "Tolbana Iron Greatsword" 28
+item "Recruit's Practice Greataxe" 29
+item "Tolbana Iron Greataxe" 30
+item "Recruit's Practice Staff" 31
+item "Tolbana Ironshod Staff" 32
+item "Recruit's Practice Halberd" 33
+item "Tolbana Iron Halberd" 34
+item "Novice's Traveling Cloak" 35
+item "Kobold Hide Vest" 36
+item "Coat of Midnight" 37
+item "Herbal Draught" 38
+item "Blank Page" 39
+item "Guide" 40
+item "Iron Hand" 41
+item "Braced Arm" 42
+item "Peg Leg" 43
+item "Lord's Tail Spine" 44
+item "Boar Loin" 45
+item "Wolf Haunch" 46
+item "Nepent Shoots" 47
+item "Field Hare" 48
+item "Mutton" 49
+item "Hill Thyme" 50
+item "Watercress" 51
+item "Brown Cap Mushroom" 52
+item "Wild Honey" 53
+item "Crab Apples" 54
+item "Wasp Grubs" 55
+item "Red Worms" 56
+item "Hunter's Stew" 57
+recipe "hunters-stew" 0
+item "Mutton Pie" 58
+recipe "mutton-pie" 1
+item "Sardines on Toast" 59
+recipe "sardines-on-toast" 2
+item "Black Bread with Cream" 60
+recipe "black-bread-with-cream" 3
+item "Boar Skewers" 61
+recipe "boar-skewers" 4
+item "Grilled Rainbow Trout with Herb Butter" 62
+recipe "grilled-trout-with-herb-butter" 5
+item "Eel over Rice" 63
+recipe "eel-over-rice" 6
+item "Fisherman's Chowder" 64
+recipe "fishermans-chowder" 7
+item "Mushroom Soup" 65
+recipe "mushroom-soup" 8
+item "Honey Cakes" 66
+recipe "honey-cakes" 9
+item "Salt-Baked Koi" 67
+recipe "salt-baked-koi" 10
+item "Salt Salmon and Rice" 68
+recipe "salt-salmon-and-rice" 11
+item "Poached Glass Pike with Cress" 69
+recipe "poached-glass-pike" 12
+item "The Old King, Served Whole" 70
+recipe "the-old-king-served-whole" 13
+item "Horunka Cider" 71
+recipe "horunka-cider" 14
+item "Tolbana Black Ale" 72
+recipe "tolbana-black-ale" 15
+item "Honey Milk" 73
+recipe "honey-milk" 16
+item "Hill Tea" 74
+recipe "hill-tea" 17
+item "Forest Mead" 75
+recipe "forest-mead" 18
+item "Old Mill Clear" 76
+recipe "old-mill-clear" 19
+item "The Apprentice's Hammer" 77
+item "Needle and Awl" 78
+item "A Forester's Table" 79
+item "On the Curing of Hides" 80
+item "Kobold Ironwork" 81
+item "The Hollow Notebook" 82
+item "Lake and Pan" 83
+item "The Cellarman's Hand" 84
+item "The Lord's Armory" 85
+item "The Angler's Almanac" 86
+chest "hollow-root-cache" 0
+chest "fishers-hut-locker" 1
+chest "old-mill-cellar" 2
+chest "watch-post-strongbox" 3
+chest "warrens-forge-niche" 4
+chest "den-drowned-shelf" 5
+chest "den-web-sack" 6
+chest "depths-armour-stand" 7
 quest "Secret Medicine of the Forest" 0
+vista "The Beacon Stone" 0
+vista "The Rim" 1
+errand "hides-for-the-tanner" 0
+errand "wolves-at-the-dairy" 1
+errand "bait-for-the-old-hunter" 2
+vendor "town-of-beginnings-tavern" 0
+vendor "town-of-beginnings-grocer" 1
+vendor "horunka-tavern" 2
+vendor "horunka-grocer" 3
+vendor "tolbana-tavern" 4
+vendor "tolbana-grocer" 5
+item "Mud Minnow" 87
+item "Pond Loach" 88
+item "Silver Sardine" 89
+item "River Dace" 90
+item "Brown Perch" 91
+item "Pond Carp" 92
+item "Crayfish" 93
+item "Rainbow Trout" 94
+item "Speckled Char" 95
+item "Whiskered Catfish" 96
+item "River Eel" 97
+item "Golden Koi" 98
+item "Moonscale Salmon" 99
+item "Glass Pike" 100
+item "The Old King of the Mere" 101
+item "The Millrace Widow" 102
+water "The Mere" 0
+water "The Millrace" 1
+water "Horunka Pond" 2
+water "The Amber Pool" 3
+item "Alpha Fang" 103
+item "Queen's Sting" 104
+item "Sentinel's Plate" 105
+item "Burrower's Claw" 106
+item "The Old King's Scale" 107
+item "Amber-Set Rapier" 108
+recipe "make-amber-set-rapier" 20
+item "Hollow Charm" 109
+recipe "make-hollow-charm" 21
+item "Fang-Edged Falchion" 110
+recipe "make-fang-edged-falchion" 22
+item "Stinger" 111
+recipe "make-stinger" 23
+item "Sentinel Coat" 112
+recipe "make-sentinel-coat" 24
+item "Burrower Gauntlets" 113
+recipe "make-burrower-gauntlets" 25
+item "Sap-Cured Wading Staff" 114
+recipe "make-wading-staff" 26
+item "Kingscale Mail" 115
+recipe "make-kingscale-mail" 27
+item "The Lord's Edge" 116
+recipe "make-the-lords-edge" 28
+item "Kobold-Iron Sword" 117
+recipe "make-kobold-iron-sword" 29
+item "Kobold-Iron Scimitar" 118
+recipe "make-kobold-iron-scimitar" 30
+item "Kobold-Iron Rapier" 119
+recipe "make-kobold-iron-rapier" 31
+item "Kobold-Iron Spear" 120
+recipe "make-kobold-iron-spear" 32
+item "Kobold-Iron Mace" 121
+recipe "make-kobold-iron-mace" 33
+item "Trout Rod" 122
+recipe "make-trout-rod" 34
+item "Pike Rod" 123
+recipe "make-pike-rod" 35
+item "Boar-Hide Door Curtain" 124
+recipe "make-boar-hide-door-curtain" 36
+item "Hide Sling Chairs" 125
+recipe "make-hide-sling-chairs" 37
+item "Kobold Cresset" 126
+recipe "make-kobold-cresset" 38
+recipe "make-recruit-s-practice-blade" 39
+recipe "make-tolbana-iron-sword" 40
+recipe "make-tolbana-iron-sabre" 41
+recipe "make-tolbana-iron-rapier" 42
+recipe "make-tolbana-iron-spear" 43
+recipe "make-tolbana-iron-mace" 44
+recipe "make-tolbana-iron-knife" 45
+recipe "make-tolbana-iron-hatchet" 46
+recipe "make-tolbana-iron-greatsword" 47
+recipe "make-tolbana-iron-greataxe" 48
+recipe "make-tolbana-ironshod-staff" 49
+recipe "make-tolbana-iron-halberd" 50
+recipe "make-kobold-iron-fittings" 51
+recipe "make-novice-s-traveling-cloak" 52
+recipe "make-kobold-hide-vest" 53
 location "Town of Beginnings" 0
 location "West Field" 1
 location "Horunka" 2
@@ -114,10 +290,10 @@ edge "route-8" 8
 edge "route-9" 9
 edge "route-10" 10
 edge "route-11" 11
-vendor "tob-general" 0
-vendor "horunka-potions" 1
-vendor "tolbana-general" 2
-vendor "tolbana-smith" 3
+vendor "tob-general" 6
+vendor "horunka-potions" 7
+vendor "tolbana-general" 8
+vendor "tolbana-smith" 9
 encounter-table "West Field" 0
 encounter-table "Horunka Forest" 1
 encounter-table "Hidden Hollow" 2
@@ -126,6 +302,76 @@ encounter-table "Town Watch Beat" 4
 encounter-table "Kobold Warrens" 5
 encounter-table "Sunken Spider Den" 6
 encounter-table "Burrow Depths" 7
+item "Black Bread" 127
+recipe "black-bread" 54
+item "Barley Porridge" 128
+recipe "porridge" 55
+item "Boiled Eggs" 129
+recipe "boiled-eggs" 56
+item "Plain Stew" 130
+recipe "plain-stew" 57
+item "Fish on a Stick" 131
+recipe "fish-on-a-stick" 58
+item "Butter and Sugar Toast" 132
+recipe "sugar-toast" 59
+item "Rice Balls" 133
+recipe "rice-balls" 60
+item "Tea over Rice" 134
+recipe "tea-over-rice" 61
+item "Sweet Bean Buns" 135
+recipe "sweet-bean-buns" 62
+item "Egg Fried Rice" 136
+recipe "egg-fried-rice" 63
+item "Midwinter Cream Cake" 137
+recipe "cream-cake" 64
+item "Rice Cake Soup" 138
+recipe "rice-cake-soup" 65
+item "Three-Colour Dumplings" 139
+recipe "three-colour-dumplings" 66
+item "Red Bean Rice" 140
+recipe "red-bean-rice" 67
+item "Warm Milk" 141
+recipe "warm-milk" 68
+item "Pressed Fruit Juice" 142
+recipe "pressed-fruit" 69
+item "Green Tea" 143
+recipe "green-tea" 70
+item "Strong Black Tea" 144
+recipe "black-tea" 71
+item "Coffee" 145
+recipe "coffee" 72
+item "Milk Coffee" 146
+recipe "milk-coffee" 73
+item "Chilled Barley Tea" 147
+recipe "chilled-barley-tea" 74
+item "Small Beer" 148
+recipe "small-beer" 75
+item "Barley Ale" 149
+recipe "barley-ale" 76
+item "Rough Cider" 150
+recipe "rough-cider" 77
+item "Table Wine" 151
+recipe "table-wine" 78
+recipe "herbal-draught" 79
+item "Strong Draught" 152
+recipe "strong-draught" 80
+item "Flour" 153
+item "Salt" 154
+item "Butter" 155
+item "Eggs" 156
+item "Milk" 157
+item "Cream" 158
+item "Rice" 159
+item "Sugar" 160
+item "Cooking Oil" 161
+item "Vinegar" 162
+item "Dried Red Beans" 163
+item "Coffee Beans" 164
+item "Tea Leaf" 165
+item "Hops" 166
+item "Barley" 167
+item "Leaven" 168
+item "Black Pepper" 169
 background "middle-schooler" 0
 background "high-schooler" 1
 background "university-student" 2
@@ -142,6 +388,11 @@ background "hardcore-gamer" 12
 background "farmers-child" 13
 background "retired-worker" 14
 background "service-worker" 15
+feast-day "midwinter" 0
+feast-day "turn-of-the-year" 1
+feast-day "first-day-of-spring" 2
+feast-day "midsummer" 3
+feast-day "harvest-day" 4
 career "frontliner" 0
 career "hunter" 1
 career "scout" 2
@@ -339,6 +590,50 @@ fact "player-occupation" 16
 fact "player-skill" 17
 fact "reputation" 18
 fact "monster-technique" 19
+item "Plank Bed" 170
+recipe "make-plank-bed" 81
+item "Box Bed" 171
+recipe "make-box-bed" 82
+item "Straw Tick" 172
+recipe "make-straw-tick" 83
+item "Quilt and Bolster" 173
+recipe "make-quilt-and-bolster" 84
+item "Trestle Table" 174
+recipe "make-trestle-table" 85
+item "Joined Table" 175
+recipe "make-joined-table" 86
+item "Three-Legged Stools" 176
+recipe "make-stools" 87
+item "Ladder-Back Chairs" 177
+recipe "make-ladder-back-chairs" 88
+item "Tallow Lamp" 178
+recipe "make-tallow-lamp" 89
+item "Horn Lantern" 179
+recipe "make-horn-lantern" 90
+item "Rag Rug" 180
+recipe "make-rag-rug" 91
+item "Hide Rug" 181
+recipe "make-hide-rug" 92
+item "Wall Shelf" 182
+recipe "make-wall-shelf" 93
+item "Standing Bookcase" 183
+recipe "make-standing-bookcase" 94
+item "Iron Brazier" 184
+recipe "make-iron-brazier" 95
+item "Box Stove" 185
+recipe "make-box-stove" 96
+item "Washtub" 186
+recipe "make-washtub" 97
+item "Soaking Tub" 187
+recipe "make-soaking-tub" 98
+item "Sacking Curtains" 188
+recipe "make-sacking-curtains" 99
+item "Plank Chest" 189
+recipe "make-plank-chest" 100
+item "Iron-Bound Chest" 190
+recipe "make-iron-bound-chest" 101
+item "Mantel Shelf" 191
+recipe "make-mantel-shelf" 102
 goal "level-up" 0
 goal "upgrade-weapon" 1
 goal "acquire-item" 2
@@ -354,6 +649,12 @@ habit "alcohol" 0
 habit "caffeine" 1
 habit "dice" 2
 scale "temperament-level" 0
+item "Hoops and Hinges" 192
+item "Straight Seams" 193
+item "The Joiner's Rule" 194
+item "The Common Pot" 195
+item "Small Beer and Better" 196
+item "On Keeping House" 197
 method "hunt-best-zone" 0
 method "party-hunt" 1
 method "level-by-quest" 2
@@ -396,6 +697,29 @@ method "buy-armor-for-training" 38
 method "buy-armor-for-boss" 39
 method "find-upgrade-material-source" 40
 method "continue-formed-raid" 41
+recipe "make-ash-haft" 103
+recipe "make-riven-hafts" 104
+recipe "make-cask" 105
+recipe "make-firkins" 106
+recipe "make-cord-grip" 107
+recipe "make-leather-grips" 108
+recipe "make-plain-fittings" 109
+recipe "make-fittings-by-the-set" 110
+recipe "make-pot" 111
+pastime "fishing" 0
+pastime "meal-out" 1
+pastime "evening-drinking" 2
+pastime "bath" 3
+pastime "nap-in-grass" 4
+pastime "sparring" 5
+pastime "dice" 6
+pastime "walk-to-view" 7
+pastime "reading" 8
+pastime "eating-together" 9
+pastime "evening-in" 10
+pastime "tending-plot" 11
+pastime "cooking-at-home" 12
+pastime "market-browsing" 13
 scale "skill-proficiency" 1
 scale "belief-confidence" 2
 scale "belief-age" 3
@@ -489,55 +813,76 @@ trait "warm-hearted" 17
 trait "restful-sleeper" 18
 trait "light-footed" 19
 trait "iron-will" 20
-trait "field-sense" 21
-trait "slow-learner" 22
-trait "clumsy" 23
-trait "slight-build" 24
-trait "tires-easily" 25
-trait "rattled-easily" 26
-trait "tongue-tied" 27
-trait "easy-mark" 28
-trait "slow-healer" 29
-trait "forgetful" 30
-trait "cold-natured" 31
-trait "restless-sleeper" 32
-trait "heavy-footed" 33
-trait "weak-nerve" 34
-trait "afraid-of-deep-water" 35
-trait "afraid-of-dark-places" 36
-trait "afraid-of-heights" 37
-trait "afraid-of-insects" 38
-trait "afraid-of-blood" 39
-trait "aptitude-curved-sword" 40
-trait "aptitude-greataxe" 41
-trait "aptitude-greatsword" 42
-trait "aptitude-halberd" 43
-trait "aptitude-hammer" 44
-trait "aptitude-hand-axe" 45
-trait "aptitude-katana" 46
-trait "aptitude-knife" 47
-trait "aptitude-mace" 48
-trait "aptitude-rapier" 49
-trait "aptitude-spear" 50
-trait "aptitude-staff" 51
-trait "aptitude-sword" 52
-trait "aptitude-unarmed" 53
-trait "aptitude-war-pick" 54
-trait "aptitude-smithing" 55
-trait "aptitude-searching" 56
-trait "aptitude-combat" 57
-trait "knack-riposte" 58
-trait "knack-parry" 59
-trait "knack-feint" 60
-trait "knack-charge" 61
-trait "knack-aimed-blow" 62
-trait "knack-guard" 63
-trait "knack-dodge" 64
-trait "knack-first-strike" 65
-trait "small-appetite" 66
-trait "hearty-appetite" 67
-trait "travels-light" 68
-trait "keeps-everything" 69
+trait "deft-fingers" 21
+trait "field-sense" 22
+trait "slow-learner" 23
+trait "clumsy" 24
+trait "slight-build" 25
+trait "tires-easily" 26
+trait "rattled-easily" 27
+trait "tongue-tied" 28
+trait "easy-mark" 29
+trait "slow-healer" 30
+trait "forgetful" 31
+trait "cold-natured" 32
+trait "restless-sleeper" 33
+trait "heavy-footed" 34
+trait "weak-nerve" 35
+trait "fumble-fingered" 36
+trait "afraid-of-deep-water" 37
+trait "afraid-of-dark-places" 38
+trait "afraid-of-heights" 39
+trait "afraid-of-insects" 40
+trait "afraid-of-blood" 41
+trait "aptitude-curved-sword" 42
+trait "aptitude-greataxe" 43
+trait "aptitude-greatsword" 44
+trait "aptitude-halberd" 45
+trait "aptitude-hammer" 46
+trait "aptitude-hand-axe" 47
+trait "aptitude-katana" 48
+trait "aptitude-knife" 49
+trait "aptitude-mace" 50
+trait "aptitude-rapier" 51
+trait "aptitude-spear" 52
+trait "aptitude-staff" 53
+trait "aptitude-sword" 54
+trait "aptitude-unarmed" 55
+trait "aptitude-war-pick" 56
+trait "aptitude-smithing" 57
+trait "aptitude-tailoring" 58
+trait "aptitude-carpentry" 59
+trait "aptitude-cooking" 60
+trait "aptitude-mixing" 61
+trait "aptitude-fishing" 62
+trait "aptitude-searching" 63
+trait "aptitude-combat" 64
+trait "knack-riposte" 65
+trait "knack-parry" 66
+trait "knack-feint" 67
+trait "knack-charge" 68
+trait "knack-aimed-blow" 69
+trait "knack-guard" 70
+trait "knack-dodge" 71
+trait "knack-first-strike" 72
+trait "small-appetite" 73
+trait "hearty-appetite" 74
+trait "travels-light" 75
+trait "keeps-everything" 76
+trait "angler" 77
+trait "tavern-regular" 78
+trait "bath-regular" 79
+trait "field-napper" 80
+trait "sparring-hand" 81
+trait "dice-regular" 82
+trait "walker" 83
+trait "reader" 84
+trait "table-companion" 85
+trait "homebody" 86
+trait "gardener" 87
+trait "home-cook" 88
+trait "market-regular" 89
+trait "restaurant-regular" 90
 curve "linear" 0
 curve "inverse" 1
 curve "boolean-gate" 2

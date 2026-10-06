@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Display;
 
 use crate::cards::{GoodKind, Ground, Inventory};
-use crate::life::{ArmorSlot, Background, Book, Brewing, Card, CastMember, CastTier, Chest, Condition, Dish, Drink, DrinkKind, Dwelling, Errand, Family, FeastDay, Fine, Fish, FloorLife, Furnishing, Gear, Habit, How, Ingredient, Key, Kind, Material, Modifier, ModifierKind, Part, Pastime, Portion, Recipe, Scale, Source, Tenure, Tool, Town, Trait, Vista, Water};
+use crate::life::{ArmorSlot, Background, Book, Brewing, Card, CastMember, CastTier, Chest, Condition, Dish, Drink, DrinkKind, Dwelling, Errand, Family, FeastDay, Fish, FloorLife, Furnishing, Gear, Habit, How, Ingredient, Key, Kind, Material, Modifier, ModifierKind, Part, Pastime, Portion, Rank, Recipe, Scale, Source, Tenure, Tool, Town, Trait, Vista, Water};
 
 pub const STOCKS: [&str; 5] = ["hide", "metal", "wood", "fibre", "bone"];
 pub const CRAFTS: [&str; 5] = ["smithing", "tailoring", "carpentry", "cooking", "mixing"];
@@ -90,12 +90,12 @@ const ALLOWANCES: &[Allowance] = &[
         why: "it reaches a table as any fish, in Fish on a Stick" },
     Allowance { problem: "floor-01 / fish millrace-widow: no dish names it",
         why: "the floor's second named fish is a trophy and a price: no key comes from her and no dish is hers" },
-    Allowance { problem: "floors / material nepent-ovule: is an uncommon material that exists and has no card",
-        why: "the ovule is written as a key of the floor, wanted by a recipe, and not as fuel" },
     Allowance { problem: "floor-01 / key hollow-amber: chance 60 from a find, which the scales give no chance for",
         why: "the amber is found in the Hidden Hollow and not dropped; with no scale for a find it is put on a creature's" },
     Allowance { problem: "floor-01 / book lake-and-pan: is a book of carpentry and teaches 6 dishes; a dish is taught by a book of cooking",
-        why: "the fisher's book teaches the rods and the staff, which are carpentry, and what to do with the catch beside them" },
+        why: "the fisher's book teaches the pike rod and the staff, which are carpentry, and what to do with the catch beside them" },
+    Allowance { problem: "shared-larder / book the-joiners-rule: belongs to no floor and teaches `make-trout-rod`, a recipe of floor-01",
+        why: "the plain rod is in the carpentry primer so that a rod can be made wherever the primer is sold; it is the one recipe of a floor a primer teaches" },
     Allowance { problem: "floor-01 / dwelling the-church-dormitory: rent 30 is outside 150..=450 for a let room of its floor",
         why: "the request asks every floor for one nearly free and poor place, and no rent on the scale is nearly free" },
     Allowance { problem: "floor-01: holds 3 furnishing cards, a kind the request does not ask of this part",
@@ -108,10 +108,10 @@ const ALLOWANCES: &[Allowance] = &[
         why: "the first floor's healing draught is the Herbal Draught that exists, so it and the strong draught are brewed from shared-larder cards" },
     Allowance { problem: "floor-01: 2 attempts at the food of home where the request asks 1",
         why: "the floor's catch makes two dishes of home, eel over rice and salted salmon with rice, and neither is less of an attempt than the other" },
-    Allowance { problem: "floor-01: 19 recipe cards where the request asks 24 to 32",
-        why: "the first floor's shops sell four things a recipe could make, and a gear card can only be rare or epic, so the plain recipes the request counts on cannot be written" },
-    Allowance { problem: "floor-01: 4 recipes that make gear that exists where the request asks at least 10",
-        why: "the first floor's shops sell four things a recipe could make, not ten" },
+    Allowance { problem: "floor-01: 14 gear cards where the request asks 7 to 10",
+        why: "the first floor's kobold-iron weapons are five uncommon made things beside the nine rare and epic ones the request counts" },
+    Allowance { problem: "floor-01: 34 recipe cards where the request asks 24 to 32",
+        why: "the first floor's shops sell a weapon of each of eleven types and each has its plain recipe, where the request counted on ten plain recipes in all" },
 ];
 
 /// What a check found: the problems, and those set aside by a named allowance, each
@@ -226,7 +226,7 @@ impl<'a> Pack<'a> {
 }
 
 /// The floor a part is of: `floor-03` is 3. The shared parts are of none.
-fn floor_of(part: &str) -> Option<u8> {
+pub(crate) fn floor_of(part: &str) -> Option<u8> {
     let floor: u8 = part.strip_prefix("floor-")?.parse().ok()?;
     (crate::cards::FLOORS.contains(&floor) && part == format!("floor-{floor:02}")).then_some(floor)
 }
@@ -556,9 +556,9 @@ fn gear(at: At<'_>, card: &Gear, report: &mut Report) {
     match (&card.weapon, &card.armor) {
         (Some(weapon), None) => {
             if !listed(&WEAPON_TYPES, &weapon.weapon_type) { report.at(at, format!("weapon type `{}` is not on the list", weapon.weapon_type)); }
-            // A floor's shop weapons are one above its number, a rare one more, an epic two more.
-            let power = above(at.part) + 2 + match card.rarity { Fine::Rare => 1, Fine::Epic => 2 };
-            if weapon.power != power { report.at(at, format!("power {}: {} {} weapon of its floor has {power}", weapon.power, if card.rarity == Fine::Epic { "an" } else { "a" }, card.rarity.name())); }
+            // A floor's shop weapons are one above its number, and so is an uncommon made one; a rare is one more, an epic two more.
+            let power = above(at.part) + 2 + match card.rarity { Rank::Uncommon => 0, Rank::Rare => 1, Rank::Epic => 2 };
+            if weapon.power != power { report.at(at, format!("power {}: {} {} weapon of its floor has {power}", weapon.power, if card.rarity == Rank::Rare { "a" } else { "an" }, card.rarity.name())); }
             if !(-10..=10).contains(&weapon.accuracy) { report.at(at, format!("accuracy {} is outside -10..10", weapon.accuracy)); }
             if weapon.penetration > 1000 { report.at(at, format!("penetration {} is outside 0..1000", weapon.penetration)); }
             if weapon.encumbrance > 12 { report.at(at, format!("encumbrance {} is outside 0..12", weapon.encumbrance)); }
@@ -597,7 +597,7 @@ fn made<'a>(id: &str, pack: &'a Pack<'_>, have: &'a Inventory) -> Option<(Made, 
     if let Some(found) = pack.tools.get(id) { return Some((Made::Weapon, Some(&found.card.rarity))); }
     if let Some(found) = pack.gear.get(id) { return Some((if found.card.weapon.is_some() { Made::Weapon } else { Made::Armor }, Some(found.card.rarity.name()))); }
     let good = have.goods.iter().find(|good| good.id == id)?;
-    match good.kind { GoodKind::Weapon => Some((Made::Weapon, Some(&good.rarity))), GoodKind::Armor => Some((Made::Armor, Some(&good.rarity))), GoodKind::Material | GoodKind::Other => None }
+    match good.kind { GoodKind::Weapon => Some((Made::Weapon, Some(&good.rarity))), GoodKind::Armor => Some((Made::Armor, Some(&good.rarity))), GoodKind::Material | GoodKind::Key | GoodKind::Other => None }
 }
 
 fn recipe(at: At<'_>, card: &Recipe, pack: &Pack<'_>, have: &Inventory, report: &mut Report) {
@@ -875,8 +875,8 @@ fn ids(parts: &[Part], have: &Inventory, report: &mut Report) {
             if let Some(first) = defined.insert((kind, id.clone()), &part.part) { report.at(at, format!("also defined in {first}")); }
             if let Some(name) = card.label() && let Some(other) = names.insert((kind, name.to_lowercase()), id.clone()) && other != id { report.at(at, format!("shares the name \"{name}\" with {other}")); }
             // A material card is about a drop that exists, and a key may be one of the
-            // world's rare materials under its own id. A town is its zone; a floor's life has no id.
-            let reuses = match kind { Kind::Material | Kind::Town | Kind::FloorLife => true, Kind::Key => have.goods.iter().any(|good| good.id == id && good.kind == GoodKind::Material), _ => false };
+            // world's keys or rare materials under its own id. A town is its zone; a floor's life has no id.
+            let reuses = match kind { Kind::Material | Kind::Town | Kind::FloorLife => true, Kind::Key => have.goods.iter().any(|good| good.id == id && matches!(good.kind, GoodKind::Material | GoodKind::Key)), _ => false };
             if !reuses && let Some(what) = have.exists(&id) { report.at(at, format!("is the id of {} {what} that exists; refer to it, do not define it again", if what == "item" { "an" } else { "a" })); }
             match (card.floor(), floor) {
                 (Some(Some(said)), Some(floor)) => if said != floor { report.at(at, format!("is of floor {said} but written in {}", part.part)); },
@@ -950,6 +950,9 @@ fn closes(parts: &[Part], pack: &Pack<'_>, have: &Inventory, report: &mut Report
         let bulk = matches!(good.rarity.as_str(), "poor" | "common" | "uncommon");
         if bulk && !pack.materials.contains_key(good.id.as_str()) { report.missing(Kind::Material, &good.id, format!("is {} {} material that exists and has no card", if good.rarity == "uncommon" { "an" } else { "a" }, good.rarity)); }
         if !bulk && !pack.keys.contains_key(good.id.as_str()) { report.missing(Kind::Key, &good.id, format!("is {} {} material that exists and is not a key", if good.rarity == "epic" { "an" } else { "a" }, good.rarity)); }
+    }
+    for good in have.goods.iter().filter(|good| good.kind == GoodKind::Key) {
+        if !pack.keys.contains_key(good.id.as_str()) { report.missing(Kind::Key, &good.id, "is a key that exists and has no card"); }
     }
     for drop in &have.part_drops { if !pack.keys.contains_key(drop.item.as_str()) { report.missing(Kind::Key, &drop.item, format!("is what breaking `{}` of `{}` yields and is not a key", drop.part, drop.boss)); } }
     for zone in &have.zones { if matches!(zone.ground, Ground::Town | Ground::Village) && !pack.towns.contains_key(zone.id.as_str()) { report.missing(Kind::Town, &zone.id, "is a town or village that exists and has no card"); } }
@@ -1038,8 +1041,8 @@ fn counts(parts: &[Part], pack: &Pack<'_>, have: &Inventory, report: &mut Report
                 want(cards().filter(|card| matches!(card, Card::Drink(card) if card.kind == DrinkKind::Draught)).count(), Asked::AtLeast(2), "draughts");
                 want(cards().filter(|card| matches!(card, Card::Drink(card) if card.kind == DrinkKind::Soft)).count(), Asked::AtLeast(1), "drinks for those who do not drink");
                 want(of(Kind::Gear), Asked::Between(7, 10), "gear cards");
-                want(cards().filter(|card| matches!(card, Card::Gear(card) if card.rarity == Fine::Rare)).count(), Asked::Between(5, 7), "rare gear");
-                want(cards().filter(|card| matches!(card, Card::Gear(card) if card.rarity == Fine::Epic)).count(), Asked::Between(1, 2), "epic gear");
+                want(cards().filter(|card| matches!(card, Card::Gear(card) if card.rarity == Rank::Rare)).count(), Asked::Between(5, 7), "rare gear");
+                want(cards().filter(|card| matches!(card, Card::Gear(card) if card.rarity == Rank::Epic)).count(), Asked::Between(1, 2), "epic gear");
                 let recipes = || pack.recipes.values().filter(|found| found.part == name);
                 let crafts: BTreeSet<&str> = recipes().filter(|found| pack.gear.contains_key(found.card.makes.as_str())).map(|found| found.card.craft.as_str()).collect();
                 want(crafts.len(), Asked::AtLeast(3), "crafts making its gear");
@@ -1144,7 +1147,16 @@ pub fn check(parts: &[Part], have: &Inventory) -> Checked {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cards::tests::inventory;
+
+    /// What the shipped packs hold apart from what an import of this pack wrote into
+    /// them: the pack is checked against that, as `check-cards` checks it.
+    fn inventory() -> &'static Inventory {
+        static HAVE: std::sync::OnceLock<Inventory> = std::sync::OnceLock::new();
+        HAVE.get_or_init(|| {
+            let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+            crate::cards::tests::inventory().clone().without(&crate::import::brought(&tree, crate::import_life::owns).unwrap())
+        })
+    }
 
     const SHIPPED: [&str; 5] = [
         include_str!("../../../content/cards/pack-02/floor-01.json"), include_str!("../../../content/cards/pack-02/shared-cast.json"), include_str!("../../../content/cards/pack-02/shared-larder.json"),
@@ -1198,7 +1210,7 @@ mod tests {
             ("\"id\": \"boar-hide\", \"floor\": 1, \"stock\": \"hide\", \"worth\": 1", "\"id\": \"boar-hide\", \"floor\": 1, \"stock\": \"hide\", \"worth\": 3", "floor-01 / material boar-hide: worth 3 is outside 1..2 for a common drop of its floor"),
             ("\"type\": \"rapier\", \"power\": 3", "\"type\": \"rapier\", \"power\": 5", "floor-01 / gear amber-set-rapier: power 5: a rare weapon of its floor has 3"),
             ("\"fuel\": [{\"stock\": \"wood\", \"amount\": 4}]", "\"fuel\": [{\"stock\": \"wood\", \"amount\": 40}]", "shared-larder / recipe make-ash-haft: asks for 40 fuel; what it makes asks 3..6"),
-            ("\"tier\": \"uncommon\", \"makes\": \"tolbana-iron-sword\"", "\"tier\": \"common\", \"makes\": \"tolbana-iron-sword\"", "floor-01 / recipe make-tolbana-iron-sword: is common and `tolbana-iron-sword` is uncommon"),
+            ("\"tier\": \"common\", \"makes\": \"tolbana-iron-sword\"", "\"tier\": \"uncommon\", \"makes\": \"tolbana-iron-sword\"", "floor-01 / recipe make-tolbana-iron-sword: is uncommon and `tolbana-iron-sword` is common"),
             ("\"rent_weekly\": 420", "\"rent_weekly\": 4200", "floor-01 / dwelling the-dairy-loft: rent 4200 is outside 150..=450 for a let room of its floor"),
             ("\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"hidden-hollow\"", "\"id\": \"hollow-root-cache\", \"floor\": 1, \"zone\": \"tolbana\"", "floor-01 / chest hollow-root-cache: zone `tolbana` is not a labyrinth or a hidden place"),
             ("\"house_dish\": \"sardines-on-toast\"", "\"house_dish\": \"black-bread\"", "floor-01 / town town-of-beginnings: house dish `black-bread` is no dish of this floor with a tavern's price"),

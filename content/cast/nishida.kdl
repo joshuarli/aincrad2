@@ -8,8 +8,7 @@ cast "nishida" {
     tier "core"
     age 58
     background "retired-worker"
-    // 30 points when everything below can be held; 19 is what the sheet costs until then.
-    budget 19
+    budget 30
     comfort-food "white fish simmered in soy sauce"
     weapon-type "staff"
     temperament "curiosity" end="low" level=4
@@ -20,10 +19,7 @@ cast "nishida" {
     trait "cool-under-pressure" 3
     trait "restful-sleeper" 1
     trait "field-sense" 1
-    // Tires easily II when the sheet is whole. Until then it cannot be: at II this sheet would cost 15 points
-    // and give back 6, and a sheet is given back at most a third of what it costs.
-    trait "tires-easily" 1
-    // The world has no such trait yet:
-    // trait "aptitude-fishing" 5
+    trait "tires-easily" 2
+    trait "aptitude-fishing" 5
     starts "Carrying a staff he will never swing, asking the townsfolk where the nearest water is and whether anything lives in it."
 }
