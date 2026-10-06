@@ -263,41 +263,41 @@ world {
 
 battle {    item "highland-draught-nine" ability="drink-draught" mirrors-item="Blackland Draught"
 
-    equipment "karn-greatsword" slot="main-hand" integrity=318 encumbrance=10 mirrors-item="Karn Greatsword" {
+    equipment "karn-greatsword" slot="main-hand" integrity=318 encumbrance=10 tags="able-to-parry" mirrors-item="Karn Greatsword" {
         weapon family="greatsword" power=31 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }
 
-    equipment "blackland-pick" slot="main-hand" integrity=324 encumbrance=6 mirrors-item="Blackland Pick" {
+    equipment "blackland-pick" slot="main-hand" integrity=324 encumbrance=6 tags="able-to-parry" mirrors-item="Blackland Pick" {
         weapon family="war-pick" power=29 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
-    equipment "dark-elf-rapier" slot="main-hand" integrity=330 encumbrance=3 mirrors-item="Dark Elf Rapier" {
+    equipment "dark-elf-rapier" slot="main-hand" integrity=330 encumbrance=3 tags="able-to-parry" mirrors-item="Dark Elf Rapier" {
         weapon family="rapier" power=27 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
-    equipment "castle-halberd" slot="main-hand" integrity=336 encumbrance=9 mirrors-item="Castle Halberd" {
+    equipment "castle-halberd" slot="main-hand" integrity=336 encumbrance=9 tags="able-to-parry" mirrors-item="Castle Halberd" {
         weapon family="halberd" power=30 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "hound-mace" slot="main-hand" integrity=342 encumbrance=6 mirrors-item="Hound Mace" {
+    equipment "hound-mace" slot="main-hand" integrity=342 encumbrance=6 tags="able-to-parry" mirrors-item="Hound Mace" {
         weapon family="mace" power=31 channel="blunt" penetration=180 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "basalt-axe" slot="main-hand" integrity=348 encumbrance=12 mirrors-item="Basalt Axe" {
+    equipment "basalt-axe" slot="main-hand" integrity=348 encumbrance=12 tags="able-to-parry" mirrors-item="Basalt Axe" {
         weapon family="greataxe" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }
 
-    equipment "ridge-spear" slot="main-hand" integrity=354 encumbrance=5 mirrors-item="Ridge Spear" {
+    equipment "ridge-spear" slot="main-hand" integrity=354 encumbrance=5 tags="able-to-parry" mirrors-item="Ridge Spear" {
         weapon family="spear" power=31 channel="pierce" penetration=150 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "wyvern-blackblade" slot="main-hand" integrity=360 encumbrance=10 mirrors-item="Wyvern Blackblade" {
+    equipment "wyvern-blackblade" slot="main-hand" integrity=360 encumbrance=10 tags="able-to-parry" mirrors-item="Wyvern Blackblade" {
         weapon family="greatsword" power=35 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-3
     }

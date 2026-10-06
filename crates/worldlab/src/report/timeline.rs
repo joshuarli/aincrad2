@@ -25,15 +25,7 @@ const BAND_MINUTES:u32=MINUTES_PER_DAY/2;
 const QUIET_DAYS:u32=7;
 /// How far apart the rows of a lifeline's story lane sit.
 const STORY_PITCH:i64=8;
-/// How much of a story line a marker's title says: enough to tell which line it is.
-const TOLD_TITLE:usize=56;
 
-/// The opening of a sentence, cut at a word where it runs past `most` letters.
-fn clipped(text:&str,most:usize)->String {
-    if text.chars().count()<=most {return text.to_owned();}
-    let cut:String=text.chars().take(most).collect();
-    format!("{}…",cut.rsplit_once(' ').map_or(cut.as_str(),|(head,_)|head))
-}
 
 /// The first minute of a day.
 pub(super) fn day_start(day:u32)->SimTime {SimTime((day*MINUTES_PER_DAY).saturating_sub(T0_MINUTE_OF_DAY))}
@@ -100,7 +92,7 @@ impl Ctx<'_> {
     /// A link drawn as a mark: it opens `target` and is named by its entry. `kind` and `attrs` style it.
     fn mark(&self,target:Ref,kind:&str,attrs:&str,shape:&str)->String {
         let key=self.key(target);
-        format!("<a class=\"tl-mark\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"{kind}\"{attrs}>{shape}</a>")
+        format!("<a class=\"tl-mark\" data-ref=\"{key}\" data-kind=\"{kind}\"{attrs}>{shape}</a>")
     }
     /// A kept fight as a mark tinted by how it came out.
     fn fight_mark(&self,fight:Ref,shape:&str)->String {
@@ -306,7 +298,8 @@ impl Ctx<'_> {
                 let y=i64::try_from(index).expect("lines fit")*STORY_PITCH+STORY_PITCH/2+1;
                 let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
                 // The whole row answers the pointer, so a line can be found from anywhere along it.
-                write!(body,"<a class=\"tl-told\" href=\"#told-{index}\" data-told=\"{index}\"><title>{days} · {}</title><path class=\"tl-row\" d=\"M0 {y}H{}\"/>{}<circle cx=\"{x0}\" cy=\"{y}\" r=\"3\"/></a>",escape(&clipped(&line.text,TOLD_TITLE)),scale.width,if x1-x0>=3 {format!("<path d=\"M{x0} {y}H{x1}\"/>")} else {String::new()}).expect("string write");
+                // Its title is its days alone: the line itself is told once, in the story below.
+                write!(body,"<a class=\"tl-told\" href=\"#told-{index}\" data-told=\"{index}\"><title>{days}</title><path class=\"tl-row\" d=\"M0 {y}H{}\"/>{}<circle cx=\"{x0}\" cy=\"{y}\" r=\"3\"/></a>",scale.width,if x1-x0>=3 {format!("<path d=\"M{x0} {y}H{x1}\"/>")} else {String::new()}).expect("string write");
             }
             out.push_str(&lane("","Story",&super::works::plural(i64::try_from(lines.len()).expect("lines fit"),"line","lines"),&scale,height,"The lines of the life story, each where it happened",&body));
         }

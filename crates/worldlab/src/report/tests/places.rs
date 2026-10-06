@@ -37,7 +37,7 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
                 assert_eq!(mark.matches("class=\"tl-death\"").count(),held.fell.len(),"a square for each who died there");
                 here+=held.here.len();fell+=held.fell.len();
             }
-            assert!(map.contains(&format!("aria-label=\"Floor {number}: {here} people in {} places, {fell} died here\"",layout.spots.len())));
+            assert!(map.contains(&format!("aria-label=\"Floor {number}: {here} people in {} places, {fell} deaths here\"",layout.spots.len())));
             // The ways of the floor are drawn, a closed one as closed.
             let inner:Vec<&a2_content::EdgeDef>=content.edges.iter().filter(|edge|floor.locations.contains(&edge.from)&&floor.locations.contains(&edge.to)).collect();
             assert_eq!(map.matches("class=\"map-way\"").count(),inner.len());

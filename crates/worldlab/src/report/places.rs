@@ -90,11 +90,11 @@ impl<'a> Ctx<'a> {
             // The dead: a square each under the place, a row of eight at most.
             let below=y+radius+if under {17} else {3};
             let fell:String=(0..held.fell.len()).map(|index|{let index=i64::try_from(index).expect("deaths fit");format!("<rect class=\"tl-death\" x=\"{}\" y=\"{}\" width=\"4\" height=\"4\"/>",x-radius+(index%8)*5,below+(index/8)*5)}).collect();
-            write!(nodes,"<a class=\"tl-mark map-place\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"location\" data-ground=\"{}\" data-note=\"{}\"><circle cx=\"{x}\" cy=\"{y}\" r=\"{radius}\"/>{count}{label}{fell}</a>",ground(place.kind),escape(&note.join(" · "))).expect("string write");
+            write!(nodes,"<a class=\"tl-mark map-place\" data-ref=\"{key}\" data-kind=\"location\" data-ground=\"{}\" data-note=\"{}\"><circle cx=\"{x}\" cy=\"{y}\" r=\"{radius}\"/>{count}{label}{fell}</a>",ground(place.kind),escape(&note.join(" · "))).expect("string write");
         }
         let here:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].here.len()).sum();
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();
-        format!("<svg class=\"tl-plot map\" viewBox=\"0 0 {WIDTH} {height}\" role=\"img\" aria-label=\"Floor {}: {here} people in {} places, {fell} died here\">{ways}{gates}{nodes}</svg>",floor.number,layout.spots.len())
+        format!("<svg class=\"tl-plot map\" viewBox=\"0 0 {WIDTH} {height}\" role=\"img\" aria-label=\"Floor {}: {here} people in {} places, {fell} deaths here\">{ways}{gates}{nodes}</svg>",floor.number,layout.spots.len())
     }
     /// Where everyone was on one floor, week by week: a column a week, as tall as the
     /// time spent on the floor that week, divided by place in the order of the map.
@@ -125,7 +125,7 @@ impl<'a> Ctx<'a> {
         let content=&self.saved.content;
         let floors=self.floors_reached();
         if floors.is_empty() {return String::new();}
-        let mut out=format!("<section id=\"{anchor}\" class=\"places\"><p class=\"label\">Where it happened</p><h2>{TITLE}</h2><p class=\"note\">Each floor as its places and the ways between them, {}: a place is drawn larger the more people are in it and says how many, and has a square for each who died there. A dashed way is closed, a dotted one hidden until found. Under each map, where everyone was week by week: a column is the time spent on the floor that week, divided by place. Hover names a place and a click opens it.</p><ul class=\"map-legend\">{}</ul>",self.moment.when(),
+        let mut out=format!("<section id=\"{anchor}\" class=\"places\"><p class=\"label\">Where it happened</p><h2>{TITLE}</h2><p class=\"note\">Each floor as its places and the ways between them, {}: a place is drawn larger the more people are in it and says how many, and has a square for each death there. A dashed way is closed, a dotted one hidden until found. Under each map, where everyone was week by week: a column is the time spent on the floor that week, divided by place. Hover names a place and a click opens it.</p><ul class=\"map-legend\">{}</ul>",self.moment.when(),
             [("haven","safe ground"),("field","field"),("labyrinth","labyrinth"),("boss","boss room")].iter().map(|(ground,said)|format!("<li data-ground=\"{ground}\"><i aria-hidden=\"true\"></i>{said}</li>")).collect::<String>());
         for floor in floors {
             let layout=places::layout(content,floor);

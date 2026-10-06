@@ -90,11 +90,22 @@ an unknown command or option is an error). Commands:
 **Run options** (`run`, `world`, `batch`, `play`): `--seed` (default 1),
 `--content` (the content tree root), `--battle-content` and `--battle-text` (the
 battle rules and narration directories; all three default to `content`),
-`--players`, `--overlay` (repeatable; [content-cardinal.md
+`--players`, `--floors` (highest built floor to run to; defaults to the highest
+floor listed in the pack), `--overlay` (repeatable; [content-cardinal.md
 §8](content-cardinal.md#8-overlays-ab-experiments)), `--day-cap` (default 365)
 and `-o`/`--output`. `run` and `play` save a run directory only when given `-o`;
 `world` and `batch` require it. The output directory must not exist yet. The
 battle pack must cover the world pack, or the command stops.
+
+`world --progress` prints each completed day to stderr while the simulation runs.
+`make run` enables this by default.
+
+For the Makefile history run, pass `make run PLAYERS=1000` to override the
+population. Without `PLAYERS`, `make run` uses the count in
+`content/rules/world/population.kdl` (currently 200).
+Pass `FLOORS=1` to stop at the first floor; without it, `make run` uses the
+highest floor listed in `content/pack.kdl` (currently 3). For example,
+`make run PLAYERS=1000 FLOORS=1` runs 1,000 players to the first-floor clear.
 
 **Arguments.** A player is an id or a unique name. `item` and `why` take numeric
 ids. `fact <kind> <a> [--b N]` takes a fact-kind name and its first argument (an
@@ -1168,8 +1179,9 @@ Below the summary: who went in, each with the strength they entered at as a word
 of the health scale and any status they entered in because of a condition
 ("enters hungry from Hungry"); expanding one gives the shares of strength below
 which they drink and leave, the draughts brought and old wounds. Then comes the
-fight as the battle narrator tells it from the record resolved again: a headline, a summary, and one continuous blow-by-blow,
-switched in place. Steps sit farther apart as their tick gap grows, at four pixels
+fight as the battle narrator tells it from the record resolved again: a headline unless
+its sentence is already in the summary or full narration. Blow by blow is shown first;
+the summary can be switched in. Steps sit farther apart as their tick gap grows, at four pixels
 per tick up to a 32-pixel cap; steps from the same tick stay together. A faint rail
 follows each step through the telling. A blow that wounded opens onto its own calculation (margin,
 guard, armor, wound) taken from the engine's trace, never recomputed. The blow by

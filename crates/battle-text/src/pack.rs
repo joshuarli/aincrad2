@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 7;
+pub const NARRATION_FORMAT: u32 = 9;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -218,6 +218,22 @@ pub enum Hole {
     Reached,
     /// Everyone such a technique was meant for and did not reach.
     Missed,
+    /// The gauge value before a `gauge-changed` event.
+    GaugeFrom,
+    /// The gauge value after a `gauge-changed` event.
+    GaugeTo,
+    /// A movement's starting range band.
+    BandFrom,
+    /// A movement's ending range band.
+    BandTo,
+    /// The morale state reached by a `morale-state-changed` event.
+    Morale,
+    /// The consumable used by an `item-used` event.
+    Consumable,
+    /// The distinct body parts an entrant already had hurt or missing.
+    HurtParts,
+    /// The prosthetic replacing an absent body part when someone entered.
+    Prosthetic,
 }
 
 /// Verbs for one way of striking, by how much the blow did.
@@ -341,6 +357,12 @@ pub fn offered(key: &str, hole: Hole) -> bool {
         Hole::Ward => matches!(key, "attack-resolved" | "sweep-struck" | "dealt"),
         Hole::States => key == "left",
         Hole::Reached | Hole::Missed => key == "sweep",
+        Hole::GaugeFrom | Hole::GaugeTo => key == "gauge-changed",
+        Hole::BandFrom | Hole::BandTo => key == "moved",
+        Hole::Morale => key == "morale-state-changed",
+        Hole::Consumable => key == "item-used",
+        Hole::HurtParts => key == "entered-hurt",
+        Hole::Prosthetic => key == "entered-hurt",
         _ => true,
     }
 }
@@ -376,12 +398,18 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Maker => key == "recall-maker",
         Hole::Mender => key == "recall-mender",
         Hole::Item => matches!(key, "item-dropped" | "item-recovered" | "weapon-worn"),
+        Hole::Consumable => key == "item-used",
         Hole::Armor => matches!(key, "armor-damaged"),
         Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected" | "attack-resolved" | "sweep"),
         Hole::Status => matches!(key, "status-applied" | "status-expired"),
-        Hole::Wound => matches!(key, "wound-created"),
+        Hole::Wound => matches!(key, "wound-created" | "recall-wound"),
         Hole::Cue => matches!(key, "action-intent-observed"),
         Hole::Gauge => matches!(key, "gauge-changed"),
+        Hole::GaugeFrom | Hole::GaugeTo => key == "gauge-changed",
+        Hole::BandFrom | Hole::BandTo => key == "moved",
+        Hole::Morale => key == "morale-state-changed",
+        Hole::HurtParts => key == "entered-hurt",
+        Hole::Prosthetic => false,
         Hole::Fact => matches!(key, "fact-learned"),
     }
 }

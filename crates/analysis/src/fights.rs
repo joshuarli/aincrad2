@@ -166,6 +166,10 @@ pub fn entity(world: &World, fight: &FightRecord, mention: Mention) -> Option<En
             Some(item) => Entity::Gear(ItemId(item)),
             None => world.links.equipment.iter().position(|mirrored| *mirrored == Some(equipment)).map_or(Entity::Rule(Rule::Equipment(equipment)), |kind| Entity::Kind(ItemKindId(u16::try_from(kind).expect("item kinds fit")))),
         },
+        Mention::Consumable(item) => match world.links.consumables.iter().position(|mirrored| *mirrored == Some(item)) {
+            Some(kind) => Entity::Kind(ItemKindId(u16::try_from(kind).expect("item kinds fit"))),
+            None => return None,
+        },
         // The dossier keys whoever made or mended a piece by player id.
         Mention::Outsider(key) => Entity::Player(PlayerId(key)),
         Mention::Status(id) => Entity::Rule(Rule::Status(id)),

@@ -117,7 +117,7 @@ impl<'a> Ctx<'a> {
             let (anchor,tx,ty)=if ux>300 {("start",x+9,y+3)} else if ux< -300 {("end",x-9,y+3)} else if uy<0 {("middle",x,y-9)} else {("middle",x,y+16)};
             let key=self.key(Ref::Player(tie.other));
             let gone=if world.players[tie.other.index()].is_alive() {""} else {" data-gone"};
-            write!(nodes,"<a class=\"ego-node\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\"{gone}><circle cx=\"{x}\" cy=\"{y}\" r=\"5\"/><text x=\"{tx}\" y=\"{ty}\" text-anchor=\"{anchor}\">{}</text></a>",escape(&self.label(Ref::Player(tie.other)))).expect("string write");
+            write!(nodes,"<a class=\"ego-node\" data-ref=\"{key}\" data-kind=\"player\"{gone}><circle cx=\"{x}\" cy=\"{y}\" r=\"5\"/><text x=\"{tx}\" y=\"{ty}\" text-anchor=\"{anchor}\">{}</text></a>",escape(&self.label(Ref::Player(tie.other)))).expect("string write");
         }
         sorts.sort();
         let legend:String=sorts.iter().map(|sort|format!("<li data-sort=\"{}\"><i aria-hidden=\"true\"></i>{}</li>",sort_name(*sort),sort_said(*sort))).collect();

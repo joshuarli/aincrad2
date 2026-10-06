@@ -1073,7 +1073,8 @@ floor. Pacing, population and staging are the owner's to confirm.
 
 The content does not exist. Floors 2 to 10 have only the first pack's base, and
 their life was asked for and never written. The request in
-[content/ENRICHMENT-PROMPT.md](content/ENRICHMENT-PROMPT.md) is rewritten as the
+`docs/content/ENRICHMENT-PROMPT.md` (since retired; [FRONTIER.md](FRONTIER.md) §11
+lists what it asked that nothing has yet answered) is rewritten as the
 request for the expansion: what the nine floors lack, what the first floor lacks of
 the frontier's kinds, the shared additions (the apothecary's shelf, support skills,
 technique libraries), and a rewrite of every floor's creatures and bosses in the

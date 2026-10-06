@@ -47,7 +47,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
     for player in &world.players {
         let sheet=sheet_in(html,&Ref::Player(player.id).key());
         let Some(story)=sheet.split("<ol class=\"story\">").nth(1).map(|rest|rest.split("</ol>").next().unwrap()) else {continue;};
-        for key in story.split("<a class=\"why\" href=\"#").skip(1).map(|rest|rest.split('"').next().unwrap()) {
+        for key in story.split("<a class=\"why\" data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()) {
             // A death's line opens the death; any other the why of an event its person did.
             if key==Ref::Death(player.id).key() {assert!(!player.is_alive());continue;}
             let event=&world.chronicle[key[1..].parse::<usize>().unwrap()];
@@ -84,8 +84,8 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let key=Ref::Death(player.id).key();
         let Life::Dead {at,..}=player.life else {unreachable!()};
         // The person's own sheet opens on it, and so does the square of the day on the run's timeline.
-        assert!(sheet_in(html,&Ref::Player(player.id).key()).contains(&format!("<p class=\"lede\"><a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"death\">Died day {}</a>",at.day())));
-        assert!(html.contains(&format!("<a class=\"tl-mark\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"death\"><rect class=\"tl-death\"")));
+        assert!(sheet_in(html,&Ref::Player(player.id).key()).contains(&format!("<p class=\"lede\"><a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">Died day {}</a>",at.day())));
+        assert!(html.contains(&format!("<a class=\"tl-mark\" data-ref=\"{key}\" data-kind=\"death\"><rect class=\"tl-death\"")));
         let sheet=sheet_in(html,&key);
         let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();
         let place=escape(&proper_name(&saved.content.locations[story.place.index()].name));

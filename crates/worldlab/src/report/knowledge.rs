@@ -60,7 +60,7 @@ impl<'a> Ctx<'a> {
             let note=format!("Day {}: {}",hearing.time.day(),self.hearing_said(hearing,false));
             let wrong=travel.misheard.iter().any(|misheard|misheard.learner==hearing.learner&&misheard.heard==hearing.time);
             let (anchor,tx)=if x>scale.width-120 {("end",x-7)} else {("start",x+7)};
-            write!(nodes,"<a class=\"tl-mark kn-node\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\" data-note=\"{note}\"{}{}><circle cx=\"{x}\" cy=\"{}\" r=\"3.5\"/><text x=\"{tx}\" y=\"{}\" text-anchor=\"{anchor}\">{}</text></a>",if parent[index].is_none() {" data-root"} else {""},if wrong {" data-wrong"} else {""},y(index),y(index)+3,escape(&self.label(Ref::Player(hearing.learner)))).expect("string write");
+            write!(nodes,"<a class=\"tl-mark kn-node\" data-ref=\"{key}\" data-kind=\"player\" data-note=\"{note}\"{}{}><circle cx=\"{x}\" cy=\"{}\" r=\"3.5\"/><text x=\"{tx}\" y=\"{}\" text-anchor=\"{anchor}\">{}</text></a>",if parent[index].is_none() {" data-root"} else {""},if wrong {" data-wrong"} else {""},y(index),y(index)+3,escape(&self.label(Ref::Player(hearing.learner)))).expect("string write");
         }
         let said=format!("The first {} to hold it, each where they first did",drawn.len());
         format!("<div class=\"timeline life\">{}{}</div>",lane("","Heard",&format!("{} of {}",drawn.len(),travel.hearings.len()),&scale,height,&said,&format!("{edges}{nodes}")),axis(&scale,world.time.day()))

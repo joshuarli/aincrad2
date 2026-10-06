@@ -30,7 +30,7 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "dust-skeleton-blade" slot="main-hand" integrity=100 {
+    equipment "dust-skeleton-blade" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="sword" power=4 channel="slash" penetration=40 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "skeleton-rattle-feint"

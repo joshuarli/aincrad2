@@ -120,7 +120,7 @@ impl<'a> Ctx<'a> {
         let Some(event)=line_event(&self.saved.world,player,line) else {return String::new();};
         if self.saved.content.runtime.chronicle_name(self.event(event).kind)==Some(ChronicleName::Death) {
             let key=self.key(Ref::Death(player));
-            return format!("<a class=\"why\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"death\">why</a>");
+            return format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"death\">why</a>");
         }
         self.mention(Ref::Why(event))
     }

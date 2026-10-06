@@ -13,9 +13,9 @@ fn lane<'a>(timeline:&'a str,name:&str)->Option<(&'a str,&'a str)> {
 }
 /// The keys the marks of a drawing open.
 fn marked(drawing:&str)->Vec<&str> {
-    drawing.split("<a class=\"tl-mark\" href=\"#").skip(1).map(|rest|{
+    drawing.split("<a class=\"tl-mark\" data-ref=\"").skip(1).map(|rest|{
         let key=rest.split('"').next().unwrap();
-        assert!(rest.starts_with(&format!("{key}\" data-ref=\"{key}\"")),"a mark's address is its entry's key");key
+        key
     }).collect()
 }
 /// A person's lifeline on their sheet.

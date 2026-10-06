@@ -1195,9 +1195,9 @@ habits, 91 traits, 16 backgrounds, 14 pastimes), from which §3, §4.4, §7 and 
 this plan are written; `shared-larder` (108 cards); `shared-cast` (35 sheets); and
 `floor-01` (160 cards). `a2-cards check-cards` checks the whole pack against that
 request's rules, and `import-cards` writes the kinds the game has. The life of
-floors 2 to 10 never came. That file is now the request for it and for what the
-next campaign needs besides ([FRONTIER.md](FRONTIER.md) §11), written against the
-tree as this campaign leaves it.
+floors 2 to 10 came later, as pack 03. The file is gone: the history of
+`docs/content/` keeps it, and [FRONTIER.md](FRONTIER.md) §11 says what it asked for
+that is still to be asked.
 
 Milestone by milestone, the cards are imported into the tree below as the kinds they
 describe are built: E0 takes the scales, conditions and habits; E1 the traits and

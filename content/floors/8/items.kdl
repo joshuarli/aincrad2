@@ -263,41 +263,41 @@ world {
 
 battle {    item "canopy-draught" ability="drink-draught" mirrors-item="Canopy Draught"
 
-    equipment "frieven-fleuret" slot="main-hand" integrity=296 encumbrance=3 mirrors-item="Frieven Fleuret" {
+    equipment "frieven-fleuret" slot="main-hand" integrity=296 encumbrance=3 tags="able-to-parry" mirrors-item="Frieven Fleuret" {
         weapon family="rapier" power=25 channel="pierce" penetration=140 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=7
     }
 
-    equipment "branch-sabre" slot="main-hand" integrity=302 encumbrance=4 mirrors-item="Branch Sabre" {
+    equipment "branch-sabre" slot="main-hand" integrity=302 encumbrance=4 tags="able-to-parry" mirrors-item="Branch Sabre" {
         weapon family="curved-sword" power=26 channel="slash" penetration=60 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "resin-mace" slot="main-hand" integrity=308 encumbrance=6 mirrors-item="Resin Mace" {
+    equipment "resin-mace" slot="main-hand" integrity=308 encumbrance=6 tags="able-to-parry" mirrors-item="Resin Mace" {
         weapon family="mace" power=27 channel="blunt" penetration=180 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=-1
     }
 
-    equipment "mantis-pick" slot="main-hand" integrity=314 encumbrance=6 mirrors-item="Mantis Pick" {
+    equipment "mantis-pick" slot="main-hand" integrity=314 encumbrance=6 tags="able-to-parry" mirrors-item="Mantis Pick" {
         weapon family="war-pick" power=27 channel="pierce" penetration=320 reach=0 hands=1 block=7
     }
 
-    equipment "canopy-spear" slot="main-hand" integrity=320 encumbrance=5 mirrors-item="Canopy Spear" {
+    equipment "canopy-spear" slot="main-hand" integrity=320 encumbrance=5 tags="able-to-parry" mirrors-item="Canopy Spear" {
         weapon family="spear" power=29 channel="pierce" penetration=150 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "ironarm-staff" slot="main-hand" integrity=326 encumbrance=5 mirrors-item="Ironarm Staff" {
+    equipment "ironarm-staff" slot="main-hand" integrity=326 encumbrance=5 tags="able-to-parry" mirrors-item="Ironarm Staff" {
         weapon family="staff" power=29 channel="blunt" penetration=20 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "crown-halberd" slot="main-hand" integrity=332 encumbrance=9 mirrors-item="Crown Halberd" {
+    equipment "crown-halberd" slot="main-hand" integrity=332 encumbrance=9 tags="able-to-parry" mirrors-item="Crown Halberd" {
         weapon family="halberd" power=30 channel="slash" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "canopy-kings-axe" slot="main-hand" integrity=338 encumbrance=12 mirrors-item="Canopy King's Axe" {
+    equipment "canopy-kings-axe" slot="main-hand" integrity=338 encumbrance=12 tags="able-to-parry" mirrors-item="Canopy King's Axe" {
         weapon family="greataxe" power=33 channel="slash" penetration=100 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-5
     }

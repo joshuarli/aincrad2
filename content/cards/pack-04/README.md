@@ -1,6 +1,8 @@
 # Card pack 04: what floors 1 to 3 still lacked
 
-The answer to `docs/content/FLOORS-1-3-PROMPT.md`, which arrived on 2026-10-06 as
+The answer to the request for what floors 1 to 3 still lacked
+(`docs/content/FLOORS-1-3-PROMPT.md`, retired once answered: the history of
+`docs/content/` keeps it), which arrived on 2026-10-06 as
 one JSON document, `floors-1-3.json`: 238 cards in eight parts. It rewrites the
 creatures and bosses of floors 2 and 3 under their ids, gives each of the three
 floors a field boss, turns each labyrinth into a chain of levels, re-peoples the
@@ -17,7 +19,7 @@ and is written only when asked.
 |---|---|
 | `floors-1-3.json` | the document as it arrived |
 | `parts/` | the same eight parts, one file each, as received |
-| `corrected/` | the eight parts as they are imported: three values changed |
+| `corrected/` | the eight parts as they are imported: five values changed |
 
 | Part | Cards |
 |---|---|
@@ -76,6 +78,16 @@ still left by something.
 | A key is a drop from a creature that is a boss now | 2 keys | `bullbous-horn` and `regina-silk-heart` were drops from the field boss as a creature. Mended in pack 03: each is a boss's part. |
 | A new creature met below the fourth level | 1 level | `fogbound-ascent`, the second level of floor 3, meets `mist-moth`. **Allowed**, by its exact words: the level meets two kinds of creature and a level meets at least two, so the moth cannot be taken out without choosing what replaces it. |
 
+Two more values were corrected when floors 2 and 3 were first built beside floor 1.
+The check does not look for this; the compiler's tests of the built packs do: no two
+creatures of the built floors are one body plan fighting by one doctrine, since that
+is one creature twice with other numbers. A card's `boldness`, `retreat_below` and
+`focus` are not carried over, so its doctrine is all of how it fights.
+
+| As received | Count | What was done |
+|---|---|---|
+| A creature of a body and doctrine the first floor has | 2 monsters | `windwasp` (floor 2) was an `insect` fighting as `mob`, which is the first floor's Thornback Wasp; `hollow-warden` (floor 3) was a `plant` fighting as `mob`, which is the first floor's Little Nepent. Both were made `bold`; the warden is `mob` again since the rule became "not on the same floor or the next, and never with the same techniques", which a floor-3 plant with its own moves keeps. What follows is true of the wasp alone. Their notes say the one "comes on until dead" and the other "feels nothing and holds whoever it catches until one of them is still", and `bold` presses whatever it costs, never covers up and never leaves. It also throws the creature's own skill once it is hurt (the dust dart, the root drag), which `mob` never did. Two things are lost with `mob`, the only doctrine that throws a heavy blow and aims at a limb: the warden's hollow crush is no longer thrown, and the wasp no longer goes for the legs first as its notes have it. **Corrected here.** |
+
 Four of the checker's rules are looser than the request's words, on purpose. A
 creature's hit points are 48 a level give or take a tenth, as the request's own
 example is. A zone's ways out are compared with the ways the tree has, not with
@@ -128,6 +140,11 @@ battle pack (`tags="taurus humanoid guardian"`), which is where a fear looks.
   pack's for the kind, and the card's ticks are not carried over (5 things a
   floor). What a kind leaves outside a fight is taken from the plain remedy of that
   kind already on the shelf: a bandage leaves a wound dressed.
+- **A weapon held in the hand can parry where its type can.** A shop's weapon, and
+  the hammer or spear a creature carries, is tagged `able-to-parry` when the plain
+  weapon of its type is. A way of fighting waits on a blow only with something in
+  hand to turn it, and knows that by the tag: without it the floor's own swords were
+  fought with as if they could not parry. This is written for every floor of pack 01.
 - **A price buys back at a quarter**, as everything on the apothecary's shelf does.
 - As pack 01's import does: a status a technique applies at a chance becomes that
   share of its time, every time (52 techniques); what a creature resists and is

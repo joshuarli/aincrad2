@@ -93,18 +93,17 @@ phrase "item-dropped" {
 }
 // What someone brought into the fight from an earlier one.
 phrase "entered-hurt" {
-    text "{actor} came into it with {actor.their} {part} not yet right from the last time."
-    text "{actor}'s {part} still carried an older hurt."
-    text "{actor} was not whole coming in: the {part} had not mended."
+    text "{actor} entered with an old injury affecting {hurt-parts}."
+    text "Earlier injuries still affected {actor}: {hurt-parts}."
+    text "{actor} carried old damage in {hurt-parts} into the fight."
 }
 phrase "entered-hurt" when="count-at-least=2" {
-    text "{actor} came into it carrying more than one old hurt, the {part} among them."
-    text "{actor} had not mended from the last time: the {part}, and not only the {part}."
-    text "{actor} was a long way from whole coming in."
+    text "{actor} entered with {count} old injuries affecting {hurt-parts}."
+    text "Earlier injuries still affected {actor} in {hurt-parts}; there were {count} of them."
 }
 phrase "entered-hurt" when="severed=true" {
-    text "{actor} came into it without {actor.their} {part}."
-    text "Where {actor}'s {part} had been there was nothing, and had been nothing for a while."
+    text "{actor} entered with {actor.their} {part} already missing."
+    text "{actor} had already lost {actor.their} {part} before this fight began."
 }
 phrase "weapon-worn" {
     text "{actor}'s {item} had nothing left of its edge."
@@ -197,9 +196,8 @@ phrase "guard-resolved" when="held=false" {
 }
 // A made part: what someone wears where a part was lost, and what a blow does to it.
 phrase "entered-hurt" when="made=true" {
-    text "{actor} came into it with a made thing of iron and leather where {actor.their} {part} had been."
-    text "Where {actor}'s {part} had been there was the work of a smith, strapped on and trusted."
-    text "{actor} fought with a made {part} in place of the one {actor.they} had lost."
+    text "{actor} entered with the {prosthetic} in place of {actor.their} lost {part}."
+    text "A {prosthetic} replaced the {part} {actor} had lost."
 }
 phrase "part-condition-changed" when="made=true" {
     text "The blow rang on {actor}'s made {part} and bent it out of true."

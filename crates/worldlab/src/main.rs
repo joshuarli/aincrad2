@@ -69,9 +69,13 @@ RUN OPTIONS (run, world, batch and play):
   --battle-content <DIR>         The battle rules directory fights are resolved under [default: content]
   --battle-text <DIR>            The narration directory kept fights are told with [default: content]
   --players <PLAYERS>
+  --floors <N>                   Highest built floor to run to [default: highest floor in content]
   --overlay <OVERLAY>            May be given more than once
   --day-cap <DAYS>               [default: 365]
   -o, --output <OUTPUT>
+
+world-only option:
+  --progress                     Print each completed simulation day
 
 Other defaults:
   batch --seeds 1..3 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
@@ -93,18 +97,19 @@ struct RunOptions {
     /// The narration directory kept fights are told with.
     battle_text:PathBuf,
     players:Option<u16>,
+    floors:Option<u8>,
     overlay:Vec<PathBuf>,
     day_cap:u32,
     output:Option<PathBuf>,
 }
 
 impl Default for RunOptions {
-    fn default()->Self { RunOptions {seed:1,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,overlay:Vec::new(),day_cap:365,output:None} }
+    fn default()->Self { RunOptions {seed:1,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None} }
 }
 
 enum Cmd {
     Run { options:RunOptions },
-    Told { options:RunOptions },
+    Told { options:RunOptions, progress:bool },
     History { run:PathBuf, output:Option<PathBuf> },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
@@ -166,7 +171,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let mut bench_day_cap=None;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json)=(false,false,false);
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"play");
         match arg {
@@ -179,9 +184,11 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("battle-text") if runs=>options.battle_text=path(&mut parser)?,
             Long("players") if name=="bench"=>bench_players=Some(text(&mut parser)?),
             Long("players") if runs=>options.players=Some(numeric(&mut parser,"--players")?),
+            Long("floors") if runs=>options.floors=Some(numeric(&mut parser,"--floors")?),
             Long("overlay") if runs=>options.overlay.push(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>options.day_cap=numeric(&mut parser,"--day-cap")?,
+            Long("progress") if name=="world"=>progress=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
             Long("seeds") if name=="batch"=>seeds=Some(text(&mut parser)?),
             Long("why") if matches!(name.as_str(),"bio"|"sample")=>why=true,
@@ -203,7 +210,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     }
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
-        "world"=>{positionals(values,[])?;Cmd::Told {options}}
+        "world"=>{positionals(values,[])?;Cmd::Told {options,progress}}
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output}}
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
@@ -255,7 +262,7 @@ fn main() -> ExitCode {
 fn execute(cmd:Cmd)->Result<()> {
     match cmd {
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
-        Cmd::Told { options } => { let path=run_world(&options)?;println!("{}",path.display()); }
+        Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
         Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
         #[cfg(feature="memory-audit")]
         Cmd::AuditMemory { run } => audit_memory(&run)?,
@@ -330,6 +337,12 @@ fn compile(options:&RunOptions)->Result<Arc<Content>> {
         // A handle names only its owner, so the generated names are the rest, and only the people nobody wrote need one.
         content.population.count=players;let generated=content.names.len()-content.cast.len();
         if usize::from(players)-content.cast_present().count()>generated{return Err(format!("population {players} exceeds {generated} generated unique names").into());} }
+    if let Some(highest_floor)=options.floors {
+        if highest_floor==0 {return Err("floors must be positive".into());}
+        if !content.floors.iter().any(|floor|floor.number==highest_floor) {return Err(format!("floor {highest_floor} is not built in the content pack").into());}
+        // Runtime floor state and the run-ending boss both derive from this list.
+        content.floors.retain(|floor|floor.number<=highest_floor);
+    }
     Ok(Arc::new(content))
 }
 /// What fights are resolved under and told with.
@@ -342,9 +355,15 @@ fn compile_battle(options:&RunOptions,content:&Content)->Result<BattleRules> {
     Ok(BattleRules {pack:Arc::new(pack),text})
 }
 fn run(options:&RunOptions)->Result<MeasuredRun> {
-    let content=compile(options)?; let battle=compile_battle(options,&content)?; run_with_content(options,&content,&battle)
+    run_with_progress(options,false)
+}
+fn run_with_progress(options:&RunOptions,progress:bool)->Result<MeasuredRun> {
+    let content=compile(options)?; let battle=compile_battle(options,&content)?; run_with_content_progress(options,&content,&battle,progress)
 }
 fn run_with_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules)->Result<MeasuredRun> {
+    run_with_content_progress(options,content,battle,false)
+}
+fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,progress:bool)->Result<MeasuredRun> {
     let simulate=|| -> Result<(World,u64,u64)> {
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
     if let Some(root)=&options.output {unmeasured(|| storage::create(root,content,&battle.pack,&battle.text,&world))?;}
@@ -354,6 +373,7 @@ fn run_with_content(options:&RunOptions,content:&Arc<Content>,battle:&BattleRule
         let start=Instant::now();world.run_until(SimTime(day.checked_mul(1440).expect("validated cap")));elapsed+=start.elapsed();
         peak=peak.max(state_bytes(&world));
         if let Some(root)=&options.output {unmeasured(|| storage::write_snapshot(&root.join(format!("snapshots/d{day:03}.bin")),&world))?;}
+        if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
         if world.ended.is_some() {break;}
     }
     world.finish_stalled();peak=peak.max(state_bytes(&world));
@@ -426,8 +446,11 @@ fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
     fs::write(path,a2_worldlab::report::render(saved)).map_err(Into::into)
 }
 fn run_world(options:&RunOptions)->Result<PathBuf> {
+    run_world_with_progress(options,false)
+}
+fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
-    let _=run(options)?;
+    let _=run_with_progress(options,progress)?;
     // The page links to decisions, so their scoring is regenerated and kept beside the run before it is written.
     let mut saved=storage::load(root)?;
     saved.decisions=a2_worldlab::decisions::keep(&saved)?;
@@ -818,7 +841,7 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     let code=storage::code_identity()?;
     for count in players.split(',') {
         let count:u16=count.parse()?;if count==0 {return Err("benchmark population must be positive".into());}
-        let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None};
+        let options=RunOptions {seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None};
         let run=run(&options)?;run.world.validate_invariants().map_err(|error|format!("benchmark population {count}: {error}"))?;
         let metrics=run_metrics(&run)?;
         println!("native {count}, cap {day_cap} days: {} µs, {} snapshot bytes",run.elapsed_micros,metrics.values["snapshot_bytes"]);
@@ -965,7 +988,7 @@ mod tests {
     #[test]
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
-        let options=RunOptions {seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone())};
+        let options=RunOptions {seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone())};
         batch("42,1",&options).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
@@ -1014,13 +1037,13 @@ mod tests {
     #[test]
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
-        let options=RunOptions {seed:1,content:"unused".into(),players:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone())};
+        let options=RunOptions {seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone())};
         assert!(batch("1,1",&options).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
     fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
-        let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone())};
+        let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone())};
         let path=run_world(&options).unwrap();let saved=storage::load(&root).unwrap();
         assert_eq!(path,root.join("history.html"));
         assert_eq!(fs::read_to_string(path).unwrap(),a2_worldlab::report::render(&saved));
@@ -1034,7 +1057,7 @@ mod tests {
     #[test]
     fn replay_is_trusted_only_where_it_arrives_at_the_recorded_state() {
         let root=std::env::temp_dir().join(format!("a2-reproduction-guard-{}",std::process::id()));
-        let options=RunOptions {seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone())};
+        let options=RunOptions {seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone())};
         let _=run(&options).unwrap();let saved=storage::load(&root).unwrap();
         // Inside a recorded day, up to its stored boundary; and through to the final state.
         require_reproduction(&saved,SimTime(1500),SimTime(2000)).unwrap();
@@ -1054,7 +1077,7 @@ mod tests {
     #[cfg(feature="memory-audit")]
     fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
         let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
-        let options=RunOptions {seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone())};
+        let options=RunOptions {seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone())};
         let _=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
         audit_memory(&root).unwrap();let saved=storage::load(&root).unwrap();
         let audit:serde_json::Value=serde_json::from_slice(&fs::read(root.join("memory-audit.json")).unwrap()).unwrap();
@@ -1097,8 +1120,10 @@ mod tests {
     #[test]
     fn a_floors_fall_is_stored_at_its_exact_minute_and_checked_when_the_run_is_loaded() {
         use a2_protocol::{Action,Turn};
-        let mut content=test_support::content().clone();content.population.count=6;
-        let rules=battle_rules();let boss=content.floors[0].boss.unwrap();
+        // A world of the first floor alone, so that the run ends when that floor falls.
+        let first=test_support::first_floor();
+        let mut content=first.content.clone();content.population.count=6;
+        let rules=&BattleRules {pack:Arc::new(first.battle.clone()),text:first.text.clone()};let boss=content.floors[0].boss.unwrap();
         // One seasoned fighter walks in on a lord with a sliver of strength left; some seed's fight is a win.
         let poised=|seed:u64|{
             let mut world=World::new(&content,&rules.pack,seed);

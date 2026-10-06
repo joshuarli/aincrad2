@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 use a2_battle::ids::*;
 use a2_battle::pack::{EquipKind, GuardKind};
-use a2_battle::record::{Condition, Degree, EventKind};
+use a2_battle::record::{Condition, Degree, EventKind, MoraleState};
 use a2_battle::setup::SideResult;
 
 use crate::dossier::Pronouns;
@@ -204,6 +204,19 @@ impl<'r, 'a> Narrator<'r, 'a> {
 
     fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String { naming::term(self.reading.source, kind, id, fallback) }
 
+    /// Names a body part within the entrant's body plan, so lists keep the same anatomy
+    /// mentions as single-part sentences.
+    fn part(&self, owner: ActorId, part: PartId, holding: Option<FamilyId>) -> Option<Marked> {
+        let source = self.reading.source;
+        let body = source.entrant(owner)?.body;
+        let def = &source.pack.bodies[body.index()].parts[part.index()];
+        let name = holding.map_or_else(
+            || source.text.term(TermKind::Part, def.name_tag.0).map_or_else(|| plain(&def.name), |term| term.text.clone()),
+            |family| format!("{} hand", self.term(TermKind::Family, u16::from(family.0), &source.pack.families[family.index()].name)),
+        );
+        Some(Marked::mention(&name, Mention::Part { body, part }))
+    }
+
     fn species_term(&self, species: SpeciesId, plural: bool) -> String { naming::species_term(self.reading.source, species, plural) }
 
     /// Whether the combatant has a proper name in the dossier.
@@ -340,16 +353,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let source = self.reading.source;
         let pack = source.pack;
         Some(match hole {
-            Hole::Part => {
-                let (part, owner) = (features.part?, features.part_of?);
-                let body = source.entrant(owner)?.body;
-                // A hand is named for what it does: the hand holding the sword is the sword hand.
-                let name = if let Some(family) = features.part_holds { format!("{} hand", self.term(TermKind::Family, u16::from(family.0), &pack.families[family.index()].name)) } else {
-                    let def = &pack.bodies[body.index()].parts[part.index()];
-                    source.text.term(TermKind::Part, def.name_tag.0).map_or_else(|| plain(&def.name), |term| term.text.clone())
-                };
-                Marked::mention(&name, Mention::Part { body, part })
-            }
+            Hole::Part => self.part(features.part_of?, features.part?, features.part_holds)?,
             Hole::Ability => {
                 let ability = features.ability?;
                 let name = &pack.abilities[ability.index()].name;
@@ -364,6 +368,36 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Hole::Wound => { let wound = features.wound?; Marked::mention(&self.term(TermKind::Wound, u16::from(wound.0), &pack.wounds[wound.index()].name), Mention::Wound(wound)) }
             Hole::Cue => { let cue = features.cue?; Marked::mention(&self.term(TermKind::Cue, cue.0, &pack.cues[cue.index()].name), Mention::Cue(cue)) }
             Hole::Gauge => { let gauge = features.gauge?; Marked::mention(&self.term(TermKind::Gauge, u16::from(gauge.0), &pack.gauges[gauge.index()].name), Mention::Gauge(gauge)) }
+            Hole::GaugeFrom | Hole::GaugeTo => {
+                let EventKind::GaugeChanged { from, to, .. } = source.log.events.get(frame.lead)?.kind else { return None; };
+                match hole { Hole::GaugeFrom => from.to_string(), Hole::GaugeTo => to.to_string(), _ => unreachable!() }.into()
+            }
+            Hole::BandFrom | Hole::BandTo => {
+                let EventKind::Moved { from, to, .. } = source.log.events.get(frame.lead)?.kind else { return None; };
+                match hole { Hole::BandFrom => from + 1, Hole::BandTo => to + 1, _ => unreachable!() }.to_string().into()
+            }
+            Hole::Morale => {
+                let EventKind::MoraleStateChanged { state, .. } = source.log.events.get(frame.lead)?.kind else { return None; };
+                match state { MoraleState::Steady => "steady", MoraleState::Shaken => "shaken", MoraleState::Broken => "broken" }.into()
+            }
+            Hole::Consumable => {
+                let item = features.consumable?;
+                Marked::mention(&self.term(TermKind::Item, item.0, &pack.items[item.index()].name), Mention::Consumable(item))
+            }
+            Hole::HurtParts => {
+                let actor = features.actor?;
+                let mut parts = Vec::new();
+                for event in &source.log.events {
+                    if let EventKind::EnteredHurt { actor: hurt, part, .. } = event.kind && hurt == actor && !parts.iter().any(|(known, _): &(PartId, Marked)| *known == part) {
+                        parts.push((part, marked!("the ", self.part(actor, part, None)?)));
+                    }
+                }
+                join(parts.into_iter().map(|(_, part)| part).collect())
+            }
+            Hole::Prosthetic => {
+                let prosthetic = features.prosthetic?;
+                Marked::mention(&pack.prosthetics[prosthetic.index()].name, Mention::Prosthetic(prosthetic))
+            }
             Hole::Fact => { let fact = features.fact?; Marked::mention(&self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name), Mention::Fact(fact)) }
             Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()).into(),
             Hole::Verb => {
