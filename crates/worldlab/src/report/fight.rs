@@ -20,8 +20,8 @@ pub(super) struct Tally {
     /// The tick at which the fight's script brought them in, for those not there at the start.
     pub(super) arrived:Option<u32>,
     pub(super) start:i32,pub(super) end:i32,pub(super) max:i32,pub(super) state:LifeState,
-    /// Vitality their blows took from others, and vitality blows took from them.
-    pub(super) dealt:i64,pub(super) taken:i64,pub(super) kills:u16,
+    /// Vitality their blows took from others, took from them, and they recovered.
+    pub(super) dealt:i64,pub(super) taken:i64,pub(super) healed:i64,pub(super) kills:u16,
     /// Theirs was the last blow of the fight that felled anyone.
     pub(super) last_blow:bool,
     /// Their vitality at the end is what the log's blows and announced changes leave it at.
@@ -34,7 +34,7 @@ pub(super) struct Tally {
 pub(super) fn tally(pack:&a2_battle::BattlePack,fight:&FightRecord,outcome:&Outcome)->Vec<Tally> {
     let mut rows:Vec<Tally>=outcome.carryover.iter().map(|carry|{
         let entered=fights::entrants(fight).find(|combatant|combatant.id==carry.actor).expect("everyone carried out of a fight entered it");
-        Tally {actor:carry.actor,side:entered.side,species:entered.species,arrived:None,start:carry.vitality_start,end:carry.vitality,max:carry.vitality_max,state:carry.status,dealt:0,taken:0,kills:carry.kills,last_blow:false,settled:true}
+        Tally {actor:carry.actor,side:entered.side,species:entered.species,arrived:None,start:carry.vitality_start,end:carry.vitality,max:carry.vitality_max,state:carry.status,dealt:0,taken:0,healed:0,kills:carry.kills,last_blow:false,settled:true}
     }).collect();
     let at=|rows:&[Tally],actor:ActorId|rows.iter().position(|row|row.actor==actor).expect("the log names only combatants");
     // Vitality as the log lets it be followed, to know what each blow found left to take.
@@ -48,7 +48,7 @@ pub(super) fn tally(pack:&a2_battle::BattlePack,fight:&FightRecord,outcome:&Outc
                 left[row]-=lost;rows[row].taken+=i64::from(lost);
                 if let Some(by)=by.filter(|by|*by!=target) {let dealer=at(&rows,by);rows[dealer].dealt+=i64::from(lost);}
             },
-            EventKind::GaugeChanged {actor,gauge,to,..} if gauge==pack.core.vitality=>{let row=at(&rows,actor);left[row]=to;},
+            EventKind::GaugeChanged {actor,gauge,from,to} if gauge==pack.core.vitality=>{let row=at(&rows,actor);rows[row].healed+=(i64::from(to)-i64::from(from)).max(0);left[row]=to;},
             EventKind::Died {by:Some(by),..}|EventKind::Downed {by:Some(by),..}=>last=Some(by),
             _=>{},
         }
@@ -143,6 +143,17 @@ fn state_name(state:LifeState)->(&'static str,&'static str) {
 }
 fn fighters(count:usize)->String {format!("{count} fighter{}",if count==1 {""} else {"s"})}
 fn fighters_sentence(count:usize)->String {if count==1 {"One fighter".into()} else {format!("{count} fighters")}}
+fn relative_emphasis(values:&[i64],value:i64)->&'static str {
+    if values.is_empty()||value<=values[(values.len()-1)/2] {return "usual";}
+    if values.len()>=5&&value>=values[values.len()-values.len()/10-1] {"extreme"} else {"high"}
+}
+fn reward_loot(ctx:&Ctx<'_>,loot:&a2_sim::bridge::FightLoot)->String {
+    use a2_sim::bridge::FightLoot;
+    match *loot {
+        FightLoot::Stack {kind,quantity}=>format!("{}{}",ctx.mention(Ref::Kind(kind)),if quantity>1 {format!(" ×{quantity}")} else {String::new()}),
+        FightLoot::Unique {item}=>ctx.mention(Ref::Gear(item)),
+    }
+}
 /// Remaining strength over a lighter trace of what the fight removed.
 fn hp_bar(before:i32,after:i32,max:i32,label:&str)->String {
     let pct=|value:i32|mul_div(i64::from(value.max(0)),100,i64::from(max.max(1))).min(100);
@@ -195,16 +206,20 @@ impl<'a> Ctx<'a> {
         let facts=Facts::default().add("Length",format!("{} {}",outcome.duration,self.mention_as(Rule::Concept(a2_battle_text::Concept::Tick),"ticks")))
             .add(self.mention_as(Word::LastBlow,"Last blow"),last);
         out.push_str(&facts.html("totals"));
-        write!(out,"<div class=\"tally-scroll\"><table class=\"tally-table\"><thead><tr><th scope=\"col\">Combatant</th><th scope=\"col\">{}</th><th scope=\"col\" colspan=\"2\">{} start → end / max</th><th scope=\"col\">{}</th><th scope=\"col\" class=\"num\">{}</th><th scope=\"col\" class=\"num\">{}</th><th scope=\"col\" class=\"num\">{}</th></tr></thead><tbody>",
+        out.push_str(&self.fight_rewards(fight));
+        let mut damage_values:Vec<i64>=rows.iter().flat_map(|row|[row.dealt,row.taken]).filter(|value|*value>0).collect();damage_values.sort_unstable();
+        let mut healing_values:Vec<i64>=rows.iter().map(|row|row.healed).filter(|value|*value>0).collect();healing_values.sort_unstable();
+        write!(out,"<div class=\"tally-scroll\"><table class=\"tally-table\"><thead><tr><th scope=\"col\">Combatant</th><th scope=\"col\">{}</th><th scope=\"col\" colspan=\"2\">{} start → end / max</th><th scope=\"col\">{}</th><th scope=\"col\" class=\"num\">{}</th><th scope=\"col\" class=\"num\">{}</th><th scope=\"col\" class=\"num\">Healed</th><th scope=\"col\" class=\"num\">{}</th></tr></thead><tbody>",
             self.mention_as(Word::Side,"Side"),self.mention_as(vitality,"Vitality"),self.mention_as(Word::Outcome,"Outcome"),
             self.mention_as(Word::DamageDealt,"Dealt"),self.mention_as(Word::DamageTaken,"Taken"),self.mention_as(Word::Kills,"Kills")).expect("string write");
         for row in &rows {
             let (state,state_key)=state_name(row.state);
             let arrived=row.arrived.map_or(String::new(),|tick|format!("<span class=\"meta\">arrived at tick {tick}</span>"));
             let blow=if row.last_blow {format!("<span class=\"tag\">{}</span>",self.mention_as(Word::LastBlow,"last blow"))} else {String::new()};
-            write!(out,"<tr data-actor=\"{}\" data-outcome=\"{state_key}\"><th scope=\"row\">{}{arrived}</th><td>{}</td><td class=\"bar\">{}</td><td class=\"num\" data-vitality=\"{} {} {}\">{} → {} / {}</td><td><span class=\"state\" data-state=\"{state_key}\">{state}</span></td><td class=\"num\" data-dealt=\"{}\">{}{blow}</td><td class=\"num\" data-taken=\"{}\">{}</td><td class=\"num\">{}</td></tr>",
+            write!(out,"<tr data-actor=\"{}\" data-outcome=\"{state_key}\"><th scope=\"row\">{}{arrived}</th><td>{}</td><td class=\"bar\">{}</td><td class=\"num\" data-vitality=\"{} {} {}\">{} → {} / {}</td><td><span class=\"state\" data-state=\"{state_key}\">{state}</span></td><td class=\"num\"><span class=\"damage-value\" data-damage=\"{}\" data-emphasis=\"{}\">{}</span>{blow}</td><td class=\"num\"><span class=\"damage-value\" data-damage=\"{}\" data-emphasis=\"{}\">{}</span></td><td class=\"num\"><span class=\"healing-value\" data-healing=\"{}\" data-emphasis=\"{}\">+{}</span></td><td class=\"num\">{}</td></tr>",
                 row.actor.0,self.combatant(fight,&rows,row),side_name(row.side),hp_bar(row.start,row.end,row.max,&format!("{} of {} vitality left",row.end,row.max)),
-                row.start,row.end,row.max,row.start,row.end,row.max,row.dealt,row.dealt,row.taken,row.taken,row.kills).expect("string write");
+                row.start,row.end,row.max,row.start,row.end,row.max,row.dealt,relative_emphasis(&damage_values,row.dealt),row.dealt,row.taken,relative_emphasis(&damage_values,row.taken),row.taken,
+                row.healed,relative_emphasis(&healing_values,row.healed),row.healed,row.kills).expect("string write");
         }
         out.push_str("</tbody></table></div>");
         out.push_str(&self.doings_table(fight,&rows,outcome));
@@ -212,6 +227,20 @@ impl<'a> Ctx<'a> {
             write!(out,"<p class=\"note\">Some {} here changed between blows without the log saying so, so damage taken does not add up to the change for everyone.</p>",self.mention_as(vitality,"vitality")).expect("string write");
         }
         out.push_str("</section>");out
+    }
+    fn fight_rewards(&self,fight:&FightRecord)->String {
+        let mut out=String::from("<div class=\"reward-summary\" data-rewards><h3>XP and loot</h3>");
+        if fight.rewards.is_empty() {
+            out.push_str("<p class=\"empty\">No XP or loot was awarded.</p>");
+        } else {
+            out.push_str("<ul class=\"reward-list\">");
+            for reward in &fight.rewards {
+                let loot=if reward.loot.is_empty() {"No loot".to_owned()} else {reward.loot.iter().map(|loot|reward_loot(self,loot)).collect::<Vec<_>>().join(" · ")};
+                write!(out,"<li data-reward-player=\"{}\"><span class=\"reward-recipient\">{}</span><span class=\"xp-gain\" data-xp=\"{}\">{} XP</span><span class=\"col-gain\" data-col=\"{}\">+{} col</span><span class=\"loot-obtained\" data-loot>Loot: {loot}</span></li>",reward.player.0,self.mention(Ref::Player(reward.player)),reward.xp,reward.xp,reward.col,reward.col).expect("string write");
+            }
+            out.push_str("</ul>");
+        }
+        out.push_str("</div>");out
     }
     /// Who did what to whom: for each combatant who struck, was wounded or had a status put
     /// on them, the techniques they used with how many landed, the wounds they took with

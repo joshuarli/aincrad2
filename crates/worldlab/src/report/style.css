@@ -597,6 +597,20 @@ main > section > p + p { margin-top: var(--space-4); }
 .tally-table tbody tr + tr > * { border-top: 1px solid var(--line); }
 .tally-table tbody th { font-weight: 600; }
 .tally-table .num { text-align: right; }
+.reward-summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--sunken); }
+.reward-summary h3 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; }
+.reward-list { list-style: none; display: grid; gap: var(--space-2); margin: 0; padding: 0; }
+.reward-list li { display: grid; grid-template-columns: minmax(8rem, .6fr) auto auto minmax(10rem, 1.4fr); align-items: baseline; gap: var(--space-3); font-size: var(--text-sm); }
+.reward-recipient { font-weight: 600; }
+.xp-gain, .col-gain { font-variant-numeric: tabular-nums; }
+.loot-obtained { color: var(--text-muted); }
+.loot-obtained [data-ref] { color: var(--text); }
+.damage-value, .healing-value { font-variant-numeric: tabular-nums; }
+.damage-value { color: var(--bad); }
+.damage-value[data-damage="0"] { color: inherit; }
+.healing-value { color: var(--good); }
+.damage-value[data-emphasis="high"], .healing-value[data-emphasis="high"] { font-weight: 700; }
+.damage-value[data-emphasis="extreme"], .healing-value[data-emphasis="extreme"] { font-weight: 800; text-shadow: 0 0 .7em color-mix(in srgb, currentColor 65%, transparent); }
 /* Who did what to whom: lists of several lines per cell, so these may wrap. */
 .tally-table.doings th, .tally-table.doings td { vertical-align: top; white-space: normal; }
 .tally-table.doings td { min-width: 11rem; }

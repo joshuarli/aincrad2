@@ -31,18 +31,43 @@ pub fn escape(text: &str) -> String {
 /// One of the sheet's own words for a notion of the rules.
 fn word(links: &dyn Links, concept: Concept, label: &str) -> String { links.link(Mention::Concept(concept), label) }
 
-fn calc(lines: &[Line], links: &dyn Links) -> String {
+fn calc(lines: &[Line], source: Source<'_>, delivered: &BTreeMap<EventId, i32>, damage_values: &[i32], healing_values: &[i32], links: &dyn Links) -> String {
     let mut out = String::from("<div class=\"calc\"><ol>");
     for line in lines.iter().filter(|line| line.stage != "event") {
         let label = explain::stage_concept(line.stage).map_or_else(|| escape(line.stage), |concept| word(links, concept, line.stage));
-        write!(out, "<li data-event=\"{}\"><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.event.0, line.stage, line.html(links)).expect("string write");
+        write!(out, "<li data-event=\"{}\"><span class=\"stage\" data-stage=\"{}\">{label}</span> {}</li>", line.event.0, line.stage, calc_line(line, source, delivered, damage_values, healing_values, links)).expect("string write");
     }
     out.push_str("</ol><ul class=\"caused\">");
     for line in lines.iter().filter(|line| line.stage == "event") {
-        write!(out, "<li data-event=\"{}\">{}</li>", line.event.0, line.html(links)).expect("string write");
+        write!(out, "<li data-event=\"{}\">{}</li>", line.event.0, calc_line(line, source, delivered, damage_values, healing_values, links)).expect("string write");
     }
     out.push_str("</ul></div>");
     out
+}
+
+/// Calculation traces carry the actual vitality loss and recovery too, so they use the same
+/// colors and fight-relative emphasis as the telling and tally.
+fn calc_line(line: &Line, source: Source<'_>, delivered: &BTreeMap<EventId, i32>, damage_values: &[i32], healing_values: &[i32], links: &dyn Links) -> String {
+    let mut html = line.html(links);
+    match source.log.get(line.event).map(|event| event.kind) {
+        Some(EventKind::DamageApplied { .. }) => {
+            let amount = delivered.get(&line.event).copied().unwrap_or(0);
+            if amount > 0 {
+                let needle = format!("−{amount}");
+                if let Some(at) = html.rfind(&needle) {
+                    let tier = damage_emphasis(damage_values, amount).name();
+                    html.replace_range(at..at + needle.len(), &format!("<span class=\"damage-value\" data-emphasis=\"{tier}\">{needle}</span>"));
+                }
+            }
+        }
+        Some(EventKind::GaugeChanged { gauge, from, to, .. }) if gauge == source.pack.core.vitality && to > from => {
+            let amount = to - from;
+            let tier = damage_emphasis(healing_values, amount).name();
+            write!(html, " <span class=\"healing-value\" data-healing=\"{amount}\" data-emphasis=\"{tier}\">+{amount} recovered</span>").expect("string write");
+        }
+        _ => {}
+    }
+    html
 }
 
 /// The terms of the rules a sentence tells of without a word that names them: the
@@ -76,6 +101,24 @@ struct Dealt {
     /// Whoever the sentence tells one landed blow against, when it tells exactly that and
     /// nothing else: no miss, no fall, no part lost, no one else harmed.
     struck: Option<ActorId>,
+    emphasis:DamageEmphasis,
+}
+
+#[derive(Clone,Copy,Default,PartialEq,Eq,Debug)]
+enum DamageEmphasis {
+    #[default]
+    Usual,
+    High,
+    Extreme,
+}
+
+impl DamageEmphasis {
+    fn name(self)->&'static str {match self {Self::Usual=>"usual",Self::High=>"high",Self::Extreme=>"extreme"}}
+}
+
+fn damage_emphasis(sorted:&[i32],amount:i32)->DamageEmphasis {
+    if sorted.is_empty()||amount<=sorted[(sorted.len()-1)/2] {return DamageEmphasis::Usual;}
+    if sorted.len()>=5&&amount>=sorted[sorted.len()-sorted.len()/10-1] {DamageEmphasis::Extreme} else {DamageEmphasis::High}
 }
 
 /// A status laid on someone, and by whom when the log says.
@@ -117,6 +160,9 @@ fn vitality_delivered(source: Source<'_>) -> BTreeMap<EventId, i32> {
 struct Accounts {
     dealt: Vec<Dealt>,
     between: Vec<Vec<Between>>,
+    delivered: BTreeMap<EventId, i32>,
+    damage_values: Vec<i32>,
+    healing_values: Vec<i32>,
 }
 
 /// Damage a telling does not say, to one combatant in one channel.
@@ -125,6 +171,7 @@ struct Between {
     target: ActorId,
     channel: ChannelId,
     amount: i32,
+    emphasis:DamageEmphasis,
 }
 
 /// What each sentence of a telling dealt, from the events it covers and no others: an
@@ -136,7 +183,7 @@ fn dealt(reading: &Reading<'_>, narration: &Narration) -> Accounts {
     let (delivered, renewed) = (vitality_delivered(source), reading::renewals(source));
     let alone: BTreeSet<EventId> = narration.sentences.iter().filter(|sentence| sentence.storylet.is_none() && sentence.evidence.len() == 1).map(|sentence| sentence.evidence[0]).collect();
     let mut claimed = BTreeSet::new();
-    let dealt: Vec<Dealt> = narration.sentences.iter().map(|sentence| {
+    let mut dealt: Vec<Dealt> = narration.sentences.iter().map(|sentence| {
         let mut dealt = Dealt::default();
         if sentence.storylet.is_some() { return dealt; }
         let sole = sentence.evidence.len() == 1;
@@ -171,16 +218,25 @@ fn dealt(reading: &Reading<'_>, narration: &Narration) -> Accounts {
         let amount = delivered[&event.id];
         if amount == 0 || claimed.contains(&event.id) || between.is_empty() { continue; }
         let after = narration.sentences.iter().rposition(|sentence| reading.beats[sentence.beat as usize].span.1 <= event.tick).unwrap_or(0);
-        match between[after].iter_mut().find(|known| (known.target, known.channel) == (target, channel)) { Some(entry) => entry.amount += amount, None => between[after].push(Between { target, channel, amount }) }
+        match between[after].iter_mut().find(|known| (known.target, known.channel) == (target, channel)) { Some(entry) => entry.amount += amount, None => between[after].push(Between { target, channel, amount, emphasis:DamageEmphasis::Usual }) }
     }
-    Accounts { dealt, between }
+    let mut amounts:Vec<i32>=dealt.iter().map(Dealt::total).chain(between.iter().flatten().map(|entry|entry.amount)).filter(|amount|*amount>0).collect();
+    amounts.sort_unstable();
+    for entry in &mut dealt {entry.emphasis=damage_emphasis(&amounts,entry.total());}
+    for entry in between.iter_mut().flatten() {entry.emphasis=damage_emphasis(&amounts,entry.amount);}
+    let mut healing_values: Vec<i32> = source.log.events.iter().filter_map(|event| match event.kind {
+        EventKind::GaugeChanged { gauge, from, to, .. } if gauge == source.pack.core.vitality && to > from => Some(to - from),
+        _ => None,
+    }).collect();
+    healing_values.sort_unstable();
+    Accounts { dealt, between, delivered, damage_values: amounts, healing_values }
 }
 
 /// What a telling does not say of the damage that fell between its sentences.
 fn between_blows(source: Source<'_>, unsaid: &Between, links: &dyn Links) -> String {
-    let Between { target, channel, amount } = *unsaid;
+    let Between { target, channel, amount, emphasis } = *unsaid;
     let channel = links.link(Mention::Channel(channel), &naming::term(source, TermKind::Channel, u16::from(channel.0), &source.pack.channels[channel.index()].name));
-    format!("<li><div class=\"beat\" data-kind=\"between\"><span class=\"line\">{} took <span class=\"outcome between\" data-damage=\"{amount}\">{amount} {channel}</span> damage between blows.</span></div></li>", name_of(source, target, links))
+    format!("<li><div class=\"beat\" data-kind=\"between\"><span class=\"line\">{} took <span class=\"outcome between\" data-damage=\"{amount}\"><span class=\"damage-value\" data-emphasis=\"{}\">{amount}</span> {channel}</span> damage between blows.</span></div></li>", name_of(source, target, links),emphasis.name())
 }
 
 /// The words for a status in a sentence, and whether they are the pack's own telling of
@@ -194,7 +250,7 @@ fn status_words(source: Source<'_>, status: StatusId) -> (String, bool) {
 /// "6 slash" or "6 slash and 2 fire", each channel a mention of itself.
 fn damage_words(source: Source<'_>, dealt: &Dealt, links: &dyn Links) -> String {
     let parts: Vec<String> = dealt.damage.iter().filter(|(_, amount)| *amount > 0).map(|(channel, amount)| {
-        format!("{amount} {}", links.link(Mention::Channel(*channel), &naming::term(source, TermKind::Channel, u16::from(channel.0), &source.pack.channels[channel.index()].name)))
+        format!("<span class=\"damage-value\" data-emphasis=\"{}\">{amount}</span> {}",dealt.emphasis.name(),links.link(Mention::Channel(*channel), &naming::term(source, TermKind::Channel, u16::from(channel.0), &source.pack.channels[channel.index()].name)))
     }).collect();
     parts.join(" and ")
 }
@@ -218,7 +274,7 @@ fn told(reading: &Reading<'_>, sentence: &Sentence, dealt: &Dealt, links: &dyn L
     let puts: Vec<&Put> = dealt.statuses.iter().filter(|put| !sentence.spans.iter().any(|span| span.mention == Mention::Status(put.status))).collect();
     let shown: Vec<StatusId> = puts.iter().map(|put| put.status).collect();
     let damage = damage_words(source, dealt, links);
-    let outcome = |class: &str| format!(" class=\"{class}\" data-damage=\"{}\"", dealt.total());
+    let outcome = |class: &str| format!(" class=\"{class}\" data-damage=\"{}\" data-emphasis=\"{}\"", dealt.total(),dealt.emphasis.name());
     let words = |put: &Put| { let (words, told) = status_words(source, put.status); (told, links.link(Mention::Status(put.status), &words)) };
     if let Some(target) = dealt.struck && !damage.is_empty()
         && let Some(last) = sentence.spans.last() && sentence.text.ends_with('.') && last.range.end == sentence.text.len() - 1
@@ -248,8 +304,23 @@ fn join_and(mut parts: Vec<String>) -> String {
     match parts.pop() { Some(last) if parts.is_empty() => last, Some(last) => format!("{} and {last}", parts.join(", ")), None => String::new() }
 }
 
+#[cfg(test)]
+mod damage_tier_tests {
+    use super::*;
+
+    #[test]
+    fn damage_emphasis_uses_the_fight_distribution() {
+        let sorted=[1,2,3,4,5,6,7,8,9,30];
+        assert_eq!(damage_emphasis(&sorted,4),DamageEmphasis::Usual);
+        assert_eq!(damage_emphasis(&sorted,6),DamageEmphasis::High);
+        assert_eq!(damage_emphasis(&sorted,30),DamageEmphasis::Extreme);
+        assert_eq!(damage_emphasis(&[4,12],12),DamageEmphasis::High,"two blows still distinguish a larger-than-usual hit");
+        assert_eq!(damage_emphasis(&[12],12),DamageEmphasis::Usual,"a lone hit is usual for its fight");
+    }
+}
+
 /// A sentence as a step: expandable in place when it has a calculation behind it.
-fn step(reading: &Reading<'_>, narration: &Narration, index: usize, dealt: &Dealt, links: &dyn Links) -> String {
+fn step(reading: &Reading<'_>, narration: &Narration, index: usize, dealt: &Dealt, delivered: &BTreeMap<EventId, i32>, damage_values: &[i32], healing_values: &[i32], links: &dyn Links) -> String {
     let source = reading.source;
     let sentence = &narration.sentences[index];
     // An interpretation is a turn in the telling, never a strike with a calculation of its own.
@@ -269,7 +340,7 @@ fn step(reading: &Reading<'_>, narration: &Narration, index: usize, dealt: &Deal
     let line = format!("<span class=\"line\">{told}{tag}{asides}</span>");
     let lines = match (source.trace, sentence.evidence.first()) { (Some(_), Some(first)) if kind == "strike" => explain::explain(source, *first), _ => Vec::new() };
     if lines.is_empty() { format!("<li><div class=\"beat\" data-kind=\"{kind}\" data-beat=\"{}\">{line}</div></li>", sentence.beat) }
-    else { format!("<li><details class=\"hit\" data-kind=\"{kind}\" data-beat=\"{}\"><summary>{line}</summary>{}</details></li>", sentence.beat, calc(&lines, links)) }
+    else { format!("<li><details class=\"hit\" data-kind=\"{kind}\" data-beat=\"{}\"><summary>{line}</summary>{}</details></li>", sentence.beat, calc(&lines, source, delivered, damage_values, healing_values, links)) }
 }
 
 /// The fragment: a headline, the three tiers behind a switch, and the play-by-play in
@@ -286,7 +357,7 @@ pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> 
     // A new round begins whenever the fight pauses: a gap of more than a few ticks.
     let mut round = 0;
     let mut last_tick: Option<u32> = None;
-    let Accounts { dealt, between } = dealt(reading, &full);
+    let Accounts { dealt, between, delivered, damage_values, healing_values } = dealt(reading, &full);
     for index in 0..full.sentences.len() {
         let tick = reading.beats[full.sentences[index].beat as usize].span.0;
         if last_tick.is_none_or(|last| tick > last + 6) {
@@ -295,7 +366,7 @@ pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> 
             write!(out, "<section class=\"round\"><h4>{} {round}</h4><ol class=\"steps\">", word(links, Concept::Exchange, "Exchange")).expect("string write");
         }
         last_tick = Some(reading.beats[full.sentences[index].beat as usize].span.1);
-        out.push_str(&step(reading, &full, index, &dealt[index], links));
+        out.push_str(&step(reading, &full, index, &dealt[index], &delivered, &damage_values, &healing_values, links));
         for unsaid in &between[index] { out.push_str(&between_blows(reading.source, unsaid, links)); }
     }
     if round > 0 { out.push_str("</ol></section>"); }

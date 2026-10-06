@@ -51,7 +51,7 @@ fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     let players=vec![PlayerId(0),PlayerId(1)];
     let setup=world.encounter_setup(&players,monster,2,EpisodeId(9),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new()}
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new()}
 }
 /// An attempt on the floor boss the run kept: the first player alone, beaten.
 fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
@@ -59,7 +59,7 @@ fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     let players=vec![PlayerId(0)];
     let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(9),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new()}
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new()}
 }
 fn context(saved:&SavedRun)->Ctx<'_> {
     let scores=history::significance_scores(&saved.world,&saved.content);
@@ -116,7 +116,7 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
         let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
         (!outcome.carryover[3].alive).then_some((setup,outcome))
     }).expect("three of the eleventh level beat him in some attempt");
-    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new()});
+    saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new()});
     outcome
 }
 
@@ -646,6 +646,7 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
     let mut saved=fixture();
     saved.content.names[saved.world.players[0].name.index()]="<fighter & friend>".into();
     won_boss_fight(&mut saved);
+    saved.world.fights[0].rewards=vec![a2_sim::bridge::FightReward {player:PlayerId(0),xp:125,col:41,loot:vec![a2_sim::bridge::FightLoot::Stack {kind:a2_base::ids::ItemKindId(0),quantity:2}]}];
     let fight=&saved.world.fights[0];
     let outcome=a2_analysis::fights::replay(&saved.battle,fight);
     assert_eq!(outcome.state_digest,fight.digest,"the summary is of the fight that was fought");
@@ -657,12 +658,15 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
     let body=sheet.split_once('>').unwrap().1;
     assert!(body.starts_with("<section class=\"tally\" data-battle-summary>"),"the summary is the first thing in the sheet");
     let summary=body.split("</section>").next().unwrap();
+    assert!(summary.contains("data-rewards")&&summary.contains("data-xp=\"125\">125 XP")&&summary.contains("data-col=\"41\">+41 col")&&summary.contains("data-ref=\"k0\""),"the summary names exact XP, currency and loot rewards by recipient");
     assert!(body.find("data-battle-sheet").unwrap()>summary.len(),"the telling comes after it");
     assert!(summary.contains("&lt;fighter &amp; friend&gt;")&&!summary.contains("<fighter")&&!summary.contains("&amp;lt;")&&!summary.contains("&amp;amp;"),"a hostile name is escaped once in the summary");
     // One row for everyone who was ever in it, the guard who arrived included.
     let rows=super::fight::tally(&saved.battle,fight,&outcome);
     assert_eq!(rows.len(),outcome.carryover.len());
     assert!(rows.len()>fight.setup.combatants.len()&&rows.iter().any(|row|row.arrived.is_some()),"whoever the fight called in has a row");
+    let healed:i64=outcome.log.events.iter().filter_map(|event|match event.kind {EventKind::GaugeChanged {gauge,from,to,..} if gauge==saved.battle.core.vitality=>Some((i64::from(to)-i64::from(from)).max(0)),_=>None}).sum();
+    assert_eq!(rows.iter().map(|row|row.healed).sum::<i64>(),healed,"the green recovery totals follow announced vitality increases");
     let table=summary.split("<table class=\"tally-table doings\">").next().unwrap();
     assert_eq!(table.matches("<tr data-actor=").count(),rows.len());
     for (row,(carry,share)) in rows.iter().zip(outcome.carryover.iter().zip(&outcome.contribution)) {
@@ -673,7 +677,7 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
         assert_eq!(if side>0 {row.dealt*1000/side} else {0},i64::from(share.damage_share),"actor {}",row.actor.0);
         let line=table.split(&format!("<tr data-actor=\"{}\"",row.actor.0)).nth(1).unwrap().split("</tr>").next().unwrap();
         assert!(line.contains(&format!("data-vitality=\"{} {} {}\">{} → {} / {}</td>",carry.vitality_start,carry.vitality,carry.vitality_max,carry.vitality_start,carry.vitality,carry.vitality_max)),"start, end and most vitality: {line}");
-        assert!(line.contains(&format!("data-dealt=\"{}\">{}",row.dealt,row.dealt))&&line.contains(&format!("data-taken=\"{}\">{}</td>",row.taken,row.taken)),"damage dealt and taken: {line}");
+        assert!(line.contains(&format!("data-damage=\"{}\"",row.dealt))&&line.contains(&format!("data-damage=\"{}\"",row.taken))&&line.contains(&format!("data-healing=\"{}\"",row.healed)),"damage and recovered vitality are reported with their relative emphasis: {line}");
         let state=match carry.status {LifeState::Active=>"alive",LifeState::Downed=>"down",LifeState::Dead=>"dead",LifeState::Fled=>"fled",LifeState::Surrendered=>"yielded"};
         assert!(line.contains(&format!("data-outcome=\"{state}\"")));
         assert!(line.contains("data-ref=\""),"every combatant is a link: {line}");
@@ -702,8 +706,13 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));
     let library=ctx.library();
     let sheet=sheet_in(&library,"e0");
+    assert!(sheet.contains("class=\"damage-value\"")&&sheet.contains("data-emphasis=\""),"damage amounts carry color and relative emphasis");
+    assert!(sheet.contains("data-healing=\""),"vitality recovered is shown as a green summary number");
+    let style=include_str!("style.css");
+    assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
     let (_,full,calculations)=panels(sheet);
     let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">")).then_some(key)};
+    assert!(calculations.contains("class=\"damage-value\""),"opened calculation traces color and tier the actual vitality loss");
     // A status the fight put on someone and the telling names.
     let (status,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>mentioned(Term::Rule(Rule::Status(status))).map(|key|(status,key)),_=>None}).expect("the log names a status");
     let (def,text)=(&pack.statuses[status.index()],entry_text(&library,&key));

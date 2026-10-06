@@ -9,7 +9,7 @@ use a2_base::fixed::mul_div;
 use a2_battle::pack::BossBridge;
 use a2_battle::{ActorId,Arena,Build,Carryover,CombatantSetup,Equipped,KnowledgeFact,Limits,Objective,Outcome,Placement,Provenance,Setup,SideSetup,Subject};
 use a2_protocol::{Reason,ReasonRef};
-use crate::bridge::{MONSTERS,PARTY,confidence_byte};
+use crate::bridge::{FightLoot,MONSTERS,PARTY,confidence_byte};
 use crate::combat::Met;
 use crate::state::*;
 use crate::World;
@@ -144,7 +144,7 @@ impl World {
             let (pack,mapping)=(&self.battle,self.boss_mapping(boss.id));
             let body=&pack.bodies[pack.species[mapping.species.index()].body.index()];
             let yielded:Vec<ItemKindId>=lord.broken.iter().flat_map(|part|self.links.boss_drops[boss.id.index()].iter().filter(|(tag,_)|body.parts[part.index()].tags.contains(tag)).map(|(_,item)|*item)).collect();
-            for kind in yielded {self.combat_drop(&living,location,kind,None);}
+            for kind in yielded {if let Some((owner,loot))=self.combat_drop(&living,location,kind,None) {self.record_fight_loot(fight,owner,loot);}}
         }
         let cleared=!lord.alive&&!living.is_empty();
         if cleared {
@@ -155,6 +155,7 @@ impl World {
                 .unwrap_or(living[0]);
             let item=self.create_item(boss.reward,winner);
             if self.players[winner.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(location));}
+            if self.items[item.index()].owner==ItemOwner::Player(winner) {self.record_fight_loot(fight,winner,FightLoot::Unique {item});}
             let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
             let clear=self.record(ChronicleName::BossCleared,members.clone(),location,None,None,i32::from(boss.id.0));
             for &member in &living {
@@ -392,6 +393,8 @@ pub(crate) mod tests {
         assert_eq!(ambitious.fights[0].players[usize::from(struck.actor.0)],winner);
         let prize=&ambitious.items[last.item.unwrap().index()];
         assert_eq!((prize.kind,&prize.owner),(COAT,&ItemOwner::Player(winner)));
+        let receipt=ambitious.fights[0].rewards.iter().find(|reward|reward.player==winner).unwrap();
+        assert!(receipt.loot.contains(&FightLoot::Unique {item:last.item.unwrap()}),"the boss prize is included in the fight receipt");
         let loser=ambitious.players.iter().find(|player|player.id!=winner).unwrap().id;
         let relation=|world:&World|world.players[loser.index()].relations.iter().find(|relation|relation.to==winner).unwrap().clone();
         assert_eq!(relation(&calm).affinity.get(),0);assert_eq!(relation(&ambitious).affinity.get(),-100);

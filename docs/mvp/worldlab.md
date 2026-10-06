@@ -115,7 +115,7 @@ matches), `observations.json` (emergence patterns detected, with evidence) and
 executable that made the run. Binary files are postcard (packs and snapshots
 behind a format header, `inputs.log` as length-prefixed frames).
 
-`meta.format` is `RUN_FORMAT` (`6`); the other formats are in
+`meta.format` is `RUN_FORMAT` (`7`); the other formats are in
 [STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. `meta.code` is the digest of the executable that wrote the run; whether
@@ -566,6 +566,10 @@ kills are the re-resolved outcome's own. Damage is added up from the log as the
 engine counts it, a blow counting for what its target had left; if a pack ever lets
 vitality change between blows unannounced, the summary says its totals do not add
 up rather than pretending they do.
+The summary also gives XP, Col and item loot to each recipient, taken from the kept
+fight's award receipt, and shows vitality restored alongside damage. Damage amounts are red;
+above-usual hits are bold, and the fight's extreme hits are bold with a glow. Restored
+vitality is green, with the same relative emphasis.
 
 Below the summary: who went in, each with the strength they entered at as a word
 of the health scale and any status they entered in because of a condition
@@ -605,8 +609,9 @@ gave. Life stories link the players and places they name, and lines taken from a
 fight link what the fight's telling does. Titles are attributes and cannot hold
 links; a term's tooltip is read from its sheet and so has them. Repeated evidence
 for one fight produces one chip per biography line and per chapter. Routine fights
-have no retained battle detail. XP and levels come from the final body state; the
-chronicle contains no level-up events.
+have no retained battle detail. Run-wide XP and levels come from the final body state;
+each kept fight also records the XP, Col and item loot it actually awarded. The chronicle
+contains no level-up events.
 
 ### The page's parts
 

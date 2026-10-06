@@ -10,7 +10,7 @@ use a2_battle::{ActorId,LifeState,Recorder,SideResult,SocialKind};
 use a2_content::ItemKind;
 use a2_content::stats::Stat;
 use a2_protocol::{Reason,ReasonRef};
-use crate::bridge::{FightRecord,FightResult,PARTY};
+use crate::bridge::{FightLoot,FightRecord,FightResult,FightReward,PARTY};
 use crate::state::*;
 use crate::rng::{stream,RngTag};
 use crate::World;
@@ -35,6 +35,21 @@ pub(crate) struct Fought {pub won:bool,pub broke_off:bool}
 pub(crate) enum Met {Monsters {monster:MonsterId,count:u16},Boss(BossId)}
 /// How a meeting came out, and for a boss what the fight left, for whoever settles the attempt.
 pub(crate) struct Engaged {pub fought:Fought,pub outcome:Option<Box<a2_battle::Outcome>>,pub party:Vec<PlayerId>}
+
+fn record_loot(rewards:&mut Vec<FightReward>,player:PlayerId,loot:FightLoot) {
+    let index=match rewards.binary_search_by_key(&player,|reward|reward.player) {
+        Ok(index)=>index,
+        Err(index)=>{rewards.insert(index,FightReward {player,xp:0,col:0,loot:Vec::new()});index},
+    };
+    let receipt=&mut rewards[index].loot;
+    match loot {
+        FightLoot::Stack {kind,quantity}=>match receipt.iter_mut().find(|known|matches!(known,FightLoot::Stack {kind:known,..} if *known==kind)) {
+            Some(FightLoot::Stack {quantity:known,..})=>*known=known.checked_add(quantity).expect("fight stack reward fits"),
+            _=>receipt.push(FightLoot::Stack {kind,quantity}),
+        },
+        FightLoot::Unique {item}=>receipt.push(FightLoot::Unique {item}),
+    }
+}
 
 impl World {
     pub(crate) fn living_members(&self,members:&[PlayerId])->Vec<PlayerId> {
@@ -236,6 +251,7 @@ impl World {
         let survivors=self.living_members(&party);
         let won=outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won)&&!survivors.is_empty();
         let mut hunt=None;
+        let mut rewards=Vec::new();
         if won&&let Some((monster,_,definition))=&hunted {
             let monster=*monster;
             let winners=self.living_members(&held);
@@ -252,18 +268,22 @@ impl World {
             let mut rng=stream(self.seed,RngTag::Drop,u64::from(episode.0),u64::from(index));
             let col=rng.range(u32::from(definition.col_min),u32::from(definition.col_max)+1)*slain;
             let each=u32::try_from(mul_div(i64::from(col),1,i64::try_from(winners.len()).expect("party fits"))).expect("col fits");
+            rewards=Vec::with_capacity(winners.len());
             let event=self.record(ChronicleName::Hunt,winners.clone(),location,None,None,cause);hunt=Some(event);
             for (position,&member) in winners.iter().enumerate() {
                 let reward=each+if position==0 {col-each*u32::try_from(winners.len()).expect("party fits")}else{0};
                 self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);
-                self.gain_xp(member,xp);
+                let gained=self.gain_xp(member,xp);
+                rewards.push(FightReward {player:member,xp:gained,col:reward,loot:Vec::new()});
                 let gain=u16::try_from(mul_div(i64::from(self.content.tuning.combat_skill_gain),i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
                 for &other in &winners {if other!=member {self.relation_effect(member,other,RelRuleName::PartyHunt,event,None);}}
             }
             // Whoever did most of the work has a claim on what falls, whoever's turn it is to take it.
             let claim=u16::try_from(self.bridge().loot_claim.clamp(0,1000)).expect("clamped");
             let claimant=outcome.contribution.iter().take(party.len()).filter(|share|share.damage_share>=claim).max_by_key(|share|(share.damage_share,std::cmp::Reverse(share.actor))).map(|share|party[usize::from(share.actor.0)]).filter(|id|winners.contains(id));
-            for _ in 0..slain {for drop in &definition.drops {if rng.roll(drop.chance) {for _ in 0..drop.quantity {self.combat_drop(&winners,location,drop.item,claimant.map(|by|(by,monster)));}}}}
+            for _ in 0..slain {for drop in &definition.drops {if rng.roll(drop.chance) {for _ in 0..drop.quantity {
+                if let Some((owner,loot))=self.combat_drop(&winners,location,drop.item,claimant.map(|by|(by,monster))) {record_loot(&mut rewards,owner,loot);}
+            }}}}
         }
         // What people did to each other, as the engine's rules saw it.
         let who=|actor:ActorId|party.get(usize::from(actor.0)).copied();
@@ -308,7 +328,7 @@ impl World {
             Met::Monsters {monster,count}=>(monster,count,None,significance),
             Met::Boss(boss)=>(self.content.bosses[boss.index()].sentinel,1,Some(boss),significance.max(weights.raid.max(1))),
         };
-        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices});
+        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
         let fought=Fought {won,broke_off:!won&&!survivors.is_empty()};
         Engaged {fought,outcome:boss.map(|_|Box::new(outcome)),party}
     }
@@ -329,7 +349,7 @@ impl World {
     /// Hands one drop to whoever's turn it is. A thing of its own (a blade, a coat) keeps
     /// where it came from: `won` is who did most to win it and from what. When the turn
     /// falls to someone else, the one with the claim sees it go, and remembers.
-    pub(crate) fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId,won:Option<(PlayerId,MonsterId)>) {
+    pub(crate) fn combat_drop(&mut self,members:&[PlayerId],location:LocationId,kind:ItemKindId,won:Option<(PlayerId,MonsterId)>)->Option<(PlayerId,FightLoot)> {
         let unique=matches!(self.content.items[kind.index()].kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide);
         let content=self.content.clone();
         let owner=self.loot_owner(members,|player|if unique {player.unique_items.len()<16}else{player.inventory.get(&kind).is_some_and(|qty|*qty<u16::MAX)||(!player.inventory.contains_key(&kind)&&player.inventory.len()<crate::conditions::stack_kinds(&content,player))});
@@ -340,9 +360,16 @@ impl World {
                     let event=self.record(ChronicleName::LootClaim,vec![claimant,owner],location,Some(item),None,0);
                     self.relation_effect(claimant,owner,RelRuleName::LootEnvy,event,None);
                 }
-            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;}
+                Some((owner,FightLoot::Unique {item}))
+            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;Some((owner,FightLoot::Stack {kind,quantity:1}))}
         }
-        else if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}
+        else {if unique {let item=self.create_item(kind,members[0]);self.items[item.index()].won=won;self.transfer_item(item,ItemOwner::Location(location));}None}
+    }
+
+    /// Adds a world-awarded boss drop to its kept fight's receipt.
+    pub(crate) fn record_fight_loot(&mut self,fight:FightId,player:PlayerId,loot:FightLoot) {
+        let record=self.fights.iter_mut().find(|record|record.id==fight).expect("a boss reward belongs to its kept fight");
+        record_loot(&mut record.rewards,player,loot);
     }
 
     /// Death: the receipt and its reasons, what the dead carried passing to `heirs` (or
@@ -1050,6 +1077,22 @@ pub(crate) mod tests {
         assert_eq!(world.players[0].inventory[&ItemKindId(1)]+world.players[1].inventory[&ItemKindId(1)]+world.players.iter().map(|player|player.episode_potions).sum::<u16>(),6,"two draughts each, one more each from the drops, less what was drunk");
         assert_eq!(world.players[0].wallet,6);assert_eq!(world.players[1].wallet,4);
         assert_eq!(world.parties[0].loot_cursor,2);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn kept_hunts_record_the_xp_and_loot_the_world_awarded() {
+        let mut world=fixture(1);
+        let wallet_before=world.players[0].wallet;
+        std::sync::Arc::make_mut(&mut world.battle).bridge.as_mut().unwrap().retain.raid=1;
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        world.players[0].raid=Some(RaidId(0));
+        let (world,_)=episode_where(&world,&[PlayerId(0)],BOAR,1,|_,fought|fought.won);
+        let fight=&world.fights[0];
+        assert_eq!(fight.rewards.len(),1);
+        assert_eq!((fight.rewards[0].player,fight.rewards[0].xp),(PlayerId(0),world.players[0].body.xp));
+        assert_eq!(fight.rewards[0].col,world.players[0].wallet-wallet_before,"the receipt records the currency added by the hunt");
+        assert!(fight.rewards[0].loot.iter().any(|loot|matches!(loot,crate::bridge::FightLoot::Stack {kind:ItemKindId(1),quantity:1})),"the draught drop is on the receipt for whoever received it");
         world.validate_invariants().unwrap();
     }
 
