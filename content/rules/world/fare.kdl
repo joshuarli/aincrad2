@@ -1,0 +1,75 @@
+pack "world"
+
+// The table and the cup: what eating and drinking do to a person, and what a person
+// does about them. Grades run 1 to 5, shares are permille, times of day are minutes
+// after midnight.
+
+fare {
+    // A dish leaves its eater fed at the dish's grade. Everyone arrives having eaten
+    // a plain meal; whoever goes without ends hungry and stays there.
+    fed "well-fed"
+    arrive-grade 2
+    floor "hungry"
+    // Something eaten raw stops the hunger and gives nothing; one time in four a raw
+    // thing that carries a risk brings it on.
+    raw "peckish"
+    raw-risk 250
+    savour "fish" "fish-savour"
+    savour "red-meat" "red-meat-savour"
+    savour "greens" "greens-savour"
+    savour "sweet" "sweet-savour"
+    savour "grain" "grain-savour"
+    savour "dairy" "dairy-savour"
+    // The same dish again within three meals gives its savour at half its grade.
+    last-meals 3
+    repeat-savour 500
+    // What a shop sells is plain; a tavern's own dish and drink are good.
+    shop-grade 2
+    house-grade 3
+    // A food of home lifts homesickness when it is at least good.
+    homesick "homesick"
+    comfort-grade 3
+    // A superb meal is one to remember.
+    fine-grade 5
+
+    alert "alert"
+    jittery "jittery"
+    caffeine "caffeine"
+    tipsy "tipsy"
+    drunk "drunk"
+    alcohol "alcohol"
+    drinking-age 20
+    // Four ales in a day make an ordinary person drunk and the first makes them tipsy.
+    // A habit past its tolerance threshold takes half as much again.
+    tolerance 1000
+    tipsy-share 250
+    habit-tolerance 1500
+    // Half the time, someone drunk at a tavern session says one thing they meant to keep.
+    slip-chance 500
+    // What being drunk adds to how a proposal is weighed, on the scale its threshold is on.
+    loose-proposals 200
+
+    // Eating matters most, then the evening's drink, then a cup.
+    eat-score 600
+    drink-score 400
+    cup-score 300
+    // With a fight planned, a person eats again when two hours of the meal are left.
+    fed-margin 120
+    // A meal may cost a twentieth of what a person has free, a cup a fiftieth, an
+    // evening's drink a tenth; two servings are kept for the road.
+    meal-budget 50
+    cup-budget 20
+    drink-budget 100
+    reserve-meals 2
+    // A first cup is taken between six and noon, every day by a regular and by the
+    // ambitious who can afford one.
+    cup-from 360
+    cup-until 720
+    cup-habit 300
+    cup-ambition 600
+    // The sessions from seven are the evening's. The sociable drink for the company;
+    // the strained drink to be drunk.
+    evening-from 1140
+    drink-sociability 600
+    drink-stress 40
+}

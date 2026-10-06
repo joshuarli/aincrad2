@@ -310,7 +310,8 @@ mod tests {
     #[test]
     fn the_shipped_meal_chain_runs_from_well_fed_to_hungry_and_stops() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let content=a2_cardinal::compile(&directory).unwrap();
+        // Nobody arrives fed here: the meal whose chain is followed is the one given below.
+        let mut content=a2_cardinal::compile(&directory).unwrap();content.fare=None;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
         let named=|name:&str|content.conditions.iter().find(|condition|condition.name==name).unwrap();
         let (fed,peckish,hungry)=(named("well-fed"),named("peckish"),named("hungry"));
@@ -533,8 +534,9 @@ mod tests {
     #[test]
     fn the_shipped_world_schedules_no_condition_end_when_nothing_applies_one() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        // An authored person may begin with a condition, so nobody here is authored.
-        let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;
+        // An authored person may begin with a condition, so nobody here is authored; and
+        // where a pack has rules for eating everyone arrives fed, so this one has none.
+        let mut content=a2_cardinal::compile(&directory).unwrap();content.population.cast=false;content.fare=None;
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);

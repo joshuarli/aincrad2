@@ -6,7 +6,7 @@ use a2_base::fixed::{mul_div, Permille, Signed};
 use a2_base::ids::*;
 use a2_content::FactType;
 use a2_content::stats::Stat;
-use a2_protocol::{Action, Bundle, Failure, Good, Proposal, ShareMode, Window};
+use a2_protocol::{Action, Bundle, Failure, Good, Proposal, Window};
 use crate::rng::{stream, RngTag};
 use crate::state::*;
 use crate::World;
@@ -740,6 +740,7 @@ impl World {
     pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
         let attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
         let exchange_facts=self.content.tuning.gossip_facts>0;
+        self.slips(location,&attendees);
         // Everyone in this conversation can perceive these players directly;
         // traveling players are absent from the departure location's perception.
         let visible:BTreeSet<PlayerId>=self.players.iter().filter(|p|exchange_facts&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel {..}))).map(|p|p.id).collect();
@@ -766,7 +767,7 @@ impl World {
                 for fact in topics.into_iter().filter(|f| {
                     let kind=&self.content.facts[f.key.kind.index()];
                     if visible.contains(&PlayerId(f.key.a))&&(self.content.runtime.fact_name(kind.id)==Some(FactName::PlayerAlive)&&f.value==1||self.content.runtime.fact_name(kind.id)==Some(FactName::PlayerLocation)&&f.value==i32::from(location.0)){return false;}
-                    match share {ShareMode::Open=>true,ShareMode::Guarded=>kind.secrecy.get()<300,ShareMode::Secretive=>self.content.runtime.fact_name(kind.id)==Some(FactName::Reputation)||self.content.runtime.fact_name(kind.id)==Some(FactName::PlayerAlive)&&f.value==0}
+                    !crate::life::larder::withheld(&self.content,&share,f)
                 }).take(usize::from(self.content.tuning.gossip_facts)).collect::<Vec<_>>() {self.tell_fact(speaker,listener,fact);}
             }
             let event=self.record(ChronicleName::Conversation,vec![a,b],location,None,None,0);self.relation_effect(a,b,RelRuleName::Conversation,event,None);self.relation_effect(b,a,RelRuleName::Conversation,event,None);
@@ -796,6 +797,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
 mod tests {
     use super::*;
     use a2_base::{Curve, SimTime};
+    use a2_protocol::ShareMode;
     use a2_content::*;
 
     fn fixture()->World {

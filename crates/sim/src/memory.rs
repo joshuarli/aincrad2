@@ -252,7 +252,7 @@ fn goal_backing(goal: &a2_protocol::GoalStatus) -> u64 {
 fn reason_backing(reason: &Reason) -> u64 {
     match &reason.reference {
         ReasonRef::Consideration {name,..} => string_backing(name),
-        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) | ReasonRef::Appeal(_) => 0,
+        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) | ReasonRef::Appeal(_) | ReasonRef::Condition(_) => 0,
     }
 }
 
@@ -312,7 +312,7 @@ fn content_backing(content: &Content) -> u64 {
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
-        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes,
+        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, fare,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -369,6 +369,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(feast_days, feast_day_def_backing)
         + table(errands, errand_def_backing)
         + table(pastimes, pastime_def_backing)
+        + fare.as_ref().map_or(0, |fare| vec_backing(&fare.savours))
         + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
@@ -1126,7 +1127,7 @@ mod tests {
             +world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2280,40,24,12,0,2,6),"a person is 2,280 B, 76 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<RecipeId>(),size_of::<Graded>()),(2328,40,72,12,0,2,6),"a person is 2,328 B, 124 B of it daily life; 2 B for each recipe known and 6 B for each pantry entry, 144 B at the pantry's bound");
     }
 
     #[test]

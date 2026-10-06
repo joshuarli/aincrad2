@@ -1,0 +1,40 @@
+pack "world"
+
+// What the table and the cup put in the chronicle. A meal, a cup and an evening's drink
+// are routine and are only counted; these are the firsts, the thresholds and what
+// passed between two people.
+
+chronicle "fine-meal" {
+    significance 150
+    template "{p0} sat down in {loc} to a meal they would still be describing a week later."
+}
+
+chronicle "taste-of-home" {
+    significance 300
+    template "{p0} ate something in {loc} that tasted nearly like home."
+}
+
+chronicle "first-drunk" {
+    significance 150
+    template "{p0} got drunk in {loc}, for the first time since the gates closed."
+}
+
+chronicle "secret-slipped" {
+    significance 400
+    template "{p0}, drunk at a table in {loc}, said in front of {p1} what they had meant to keep."
+}
+
+chronicle "drunk-promise" {
+    significance 350
+    template "{p0}, drunk in {loc}, gave {p1} their word."
+}
+
+chronicle "became-dependent" {
+    significance 500
+    template "{p0} found, in {loc}, that a day without it had become a day to be got through."
+}
+
+chronicle "got-out" {
+    significance 600
+    template "{p0} had gone without for long enough that it no longer had hold of them."
+}

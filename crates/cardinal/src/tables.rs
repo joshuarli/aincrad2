@@ -272,6 +272,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             }
             // Read below, once every dish a background names has its place.
             "cast"=>{}
+            "fare"=>fare::compile(source,ids,pack)?,
             category if life::owns(category)=>life::compile(source,ids,pack)?,
             _=>return Err(source.error("unsupported category")),
         }
@@ -437,6 +438,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     validate_sheets(nodes,pack)?;
     validate_cast(nodes,pack)?;
     life::validate(nodes,pack)?;
+    fare::validate(nodes,pack)?;
     for (_,min,mode,max) in pack.population.trait_ranges.iter() {if min>mode || mode>max || *max>1000{return Err(fail("trait ranges require min <= mode <= max <= 1000"));}}
     let tuning=&pack.tuning;
     for (name,value) in [("player-upgrade-skill-divisor",tuning.player_upgrade_skill_divisor),("conflicting-evidence-divisor",tuning.conflicting_evidence_divisor),("misinformation-trust-divisor",tuning.misinformation_trust_divisor)] {
@@ -554,7 +556,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
 
 fn validate_fields(source:&SourceNode)->Result<()> {
     // These were held to their shapes when they were read.
-    if life::owns(source.category()) {return Ok(());}
+    if life::owns(source.category()) || source.category()=="fare" {return Ok(());}
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","xp-per-level","discovery-xp","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","inn-stay-minutes","explore-minutes","upgrade-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","raid-min-level","raid-min-size","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","carry-kinds-per-point","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin"],
         "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","potion","potion-count","combat-skill","friend-count","friend-min","friend-max","trait","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],

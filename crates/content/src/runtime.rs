@@ -126,6 +126,14 @@ names!(ChronicleName {
     UpgradeSuccess => "upgrade-success",
     WealthLoss => "wealth-loss",
     WrongBeliefUse => "wrong-belief-use",
+    // The table and the cup.
+    BecameDependent => "became-dependent",
+    DrunkPromise => "drunk-promise",
+    FineMeal => "fine-meal",
+    FirstDrunk => "first-drunk",
+    GotOut => "got-out",
+    SecretSlipped => "secret-slipped",
+    TasteOfHome => "taste-of-home",
 });
 
 names!(CurveName {

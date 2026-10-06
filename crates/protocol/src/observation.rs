@@ -58,9 +58,11 @@ contract! {
     /// Made or caught things of one kind and one grade (1..=5).
     pub struct Graded { pub kind: ItemKindId, pub grade: u8, pub qty: u16 }
 
-    /// What the person has to eat and drink, ascending by kind and then grade.
+    /// What the person has to eat and drink, ascending by kind and then grade; the dishes
+    /// of their last meals, the latest first; and the strength of what they have drunk
+    /// since midnight.
     #[derive(Default)]
-    pub struct LarderStatus { pub pantry: Vec<Graded> }
+    pub struct LarderStatus { pub pantry: Vec<Graded>, pub last_meals: Vec<ItemKindId>, pub drunk_today: u16 }
 
     /// Where the person lives, who with, and the last day the rent is paid for.
     pub struct HomeStatus { pub dwelling: DwellingId, pub housemates: Vec<PlayerId>, pub paid_through_day: u32 }
@@ -182,6 +184,8 @@ contract! {
         Trait(TraitId),
         /// How well the proposal being weighed was put by the one who made it.
         Appeal(PlayerId),
+        /// Something the person is carrying for now that weighed on the choice.
+        Condition(ConditionId),
     }
 
     pub struct Reason {

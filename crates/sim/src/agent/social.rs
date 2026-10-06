@@ -190,6 +190,8 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
     }
     // A proposal put well is worth more than the same proposal put badly.
     if message.appeal != 0 { terms.push(Reason { reference: ReasonRef::Appeal(message.from), weight: i32::from(message.appeal) * i32::from(content.tuning.persuasion_weight) }); }
+    // Drink loosens: the same proposal is worth more to someone drunk.
+    terms.extend(super::life::larder::loosened(view, content));
     let mut risk = match proposal {
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Friend if edge.is_some_and(|edge| edge.friend) => i32::from(content.tuning.proposal_threshold) + 1000,

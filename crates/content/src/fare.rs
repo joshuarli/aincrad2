@@ -1,0 +1,74 @@
+//! The rules of the table and the cup: what eating and drinking do to a person, and what
+//! a person does about them. A pack has one, or none and then nothing is eaten or drunk.
+
+use a2_base::ids::{ConditionId, HabitId};
+use serde::{Deserialize, Serialize};
+use crate::FoodGroup;
+
+/// The most meals back a person remembers what they ate.
+pub const MAX_LAST_MEALS: usize = 4;
+
+/// Every number is the pack's. Grades run 1..=5, shares are permille, and times of day
+/// are minutes after midnight.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct FareDef {
+    // ── The table ──
+    /// What a dish leaves in the meal slot, at the dish's grade, and the grade everyone
+    /// arrives holding it at.
+    pub fed: ConditionId, pub arrive_grade: u8,
+    /// What going without comes down to and stays at.
+    pub floor: ConditionId,
+    /// What something eaten raw leaves in the meal slot.
+    pub raw: ConditionId,
+    /// The condition each savour gives, beside being fed.
+    pub savours: Vec<(FoodGroup, ConditionId)>,
+    /// A dish eaten again within this many meals gives its savour at `repeat_savour` of
+    /// its grade, rounded down, and none at all below grade 1.
+    pub last_meals: u8, pub repeat_savour: u16,
+    /// The chance that a raw ingredient which carries a risk brings it on.
+    pub raw_risk: u16,
+    /// The grade something is bought at, and the grade of a tavern's own dish or drink.
+    pub shop_grade: u8, pub house_grade: u8,
+    /// What a person's food of home lifts, when it is made at `comfort_grade` or better.
+    pub homesick: ConditionId, pub comfort_grade: u8,
+    /// The grade from which a meal is one to remember.
+    pub fine_grade: u8,
+    // ── The cup ──
+    /// A stimulant leaves `alert`, or `jittery` on someone already alert, and feeds `caffeine`.
+    pub alert: ConditionId, pub jittery: ConditionId, pub caffeine: HabitId,
+    /// Drink leaves `tipsy` and then `drunk`, and feeds `alcohol`.
+    pub tipsy: ConditionId, pub drunk: ConditionId, pub alcohol: HabitId,
+    /// Nobody younger drinks alcohol.
+    pub drinking_age: u8,
+    /// The strength drunk in one day that makes an ordinary person drunk; `tipsy_share`
+    /// of a person's own measure makes them tipsy; and a habit past its tolerance
+    /// threshold scales that measure to `habit_tolerance`.
+    pub tolerance: u16, pub tipsy_share: u16, pub habit_tolerance: u16,
+    /// The chance that someone drunk at a tavern session lets slip something they keep.
+    pub slip_chance: u16,
+    /// How much readier someone drunk is to agree to what is proposed to them.
+    pub loose_proposals: u16,
+    // ── What people do ──
+    /// How much eating, a cup and an evening's drinking matter beside the rest of daily life.
+    pub eat_score: u16, pub cup_score: u16, pub drink_score: u16,
+    /// A person eats again this many minutes before a meal runs out when a fight is planned.
+    pub fed_margin: u16,
+    /// The share of what they have free that a person will pay for one meal, for a cup
+    /// and for an evening's drink; and the servings they keep by them for the road.
+    pub meal_budget: u16, pub cup_budget: u16, pub drink_budget: u16, pub reserve_meals: u8,
+    /// The hours a first cup is taken between, the hold of the habit from which it is
+    /// taken every day, and the ambition from which someone takes it without the habit.
+    pub cup_from: u16, pub cup_until: u16, pub cup_habit: u16, pub cup_ambition: u16,
+    /// The hour from which a tavern session is an evening's drinking, the sociability
+    /// from which a person drinks for the company, and the stress from which they drink
+    /// to be drunk.
+    pub evening_from: u16, pub drink_sociability: u16, pub drink_stress: u16,
+}
+
+impl FareDef {
+    pub fn savour(&self, group: FoodGroup) -> Option<ConditionId> { self.savours.iter().find(|(known, _)| *known == group).map(|(_, condition)| *condition) }
+    /// The grade a repeated dish's savour is given at; 0 is none.
+    pub fn repeated_grade(&self, grade: u8) -> u8 { u8::try_from(a2_base::fixed::mul_div(i64::from(grade), i64::from(self.repeat_savour), 1000)).expect("a share of a grade fits") }
+    /// The strength that makes tipsy someone whose own measure is `tolerance`.
+    pub fn tipsy_at(&self, tolerance: i64) -> i64 { a2_base::fixed::mul_div(tolerance, i64::from(self.tipsy_share), 1000) }
+}

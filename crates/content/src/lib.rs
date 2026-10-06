@@ -4,12 +4,14 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 14;
+pub const PACK_FORMAT: u32 = 15;
 
 #[macro_use]
 pub mod stats;
 mod definitions;
 pub use definitions::*;
+mod fare;
+pub use fare::{FareDef, MAX_LAST_MEALS};
 pub mod registry;
 pub mod runtime;
 pub mod sheet;
@@ -89,6 +91,8 @@ pub struct Content {
     pub feast_days: Vec<FeastDayDef>,
     pub errands: Vec<ErrandDef>,
     pub pastimes: Vec<PastimeDef>,
+    /// What eating and drinking do; without it nothing is eaten or drunk.
+    pub fare: Option<FareDef>,
     pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
@@ -183,6 +187,7 @@ impl Content {
             feast_days: Vec::new(),
             errands: Vec::new(),
             pastimes: Vec::new(),
+            fare: None,
             templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),
