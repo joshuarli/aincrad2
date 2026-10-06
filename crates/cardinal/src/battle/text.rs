@@ -68,7 +68,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
 }
 
 /// Names a template can never use for a person, because they are holes of their own.
-const HOLES: &[&str] = &["part", "weapon", "item", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender"];
+const HOLES: &[&str] = &["part", "weapon", "item", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed"];
 
 /// Compiles one template. `people` are the person holes the key offers: an event kind's
 /// role table, or the roles of the storylets a `present` key realizes.
@@ -91,10 +91,12 @@ fn template(at: At<'_>, key: &str, people: &[(&str, Role)], text: &str) -> Resul
                 match name {
                     "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
                     "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact, "maker" => Hole::Maker, "mender" => Hole::Mender,
+                    "damage" => Hole::Damage, "amount" => Hole::Amount, "channel" => Hole::Channel, "degree" => Hole::Degree, "ward" => Hole::Ward, "states" => Hole::States, "reached" => Hole::Reached, "missed" => Hole::Missed,
                     other => return Err(at.error(format!("unknown hole {{{other}}} for {key}; roles here: {}", people.iter().map(|(alias, _)| *alias).collect::<Vec<_>>().join(", ")))),
                 }
             }
         };
+        if !offered(key, hole) { return Err(at.error(format!("`{{{inner}}}` has nothing to say in a phrase for {key}"))); }
         pieces.push(Piece::Hole(hole));
         rest = &rest[close + 1..];
     }
@@ -252,7 +254,7 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
     let weight: i32 = weight_at.arg_int(0)?;
     if !(0..=1000).contains(&weight) { return Err(weight_at.error(format!("weight {weight} is out of range: weights are on the 0..=1000 significance scale"))); }
     let present = at.kid("present")?.ok_or_else(|| at.error("a storylet needs a `present \"<phrase key>\"`"))?.arg_str(0)?;
-    if EVENT_KEYS.contains(&present) || COMPOSED_KEYS.contains(&present) { return Err(at.error(format!("present key `{present}` is the key of an event kind; a storylet needs a phrase key of its own"))); }
+    if EVENT_KEYS.contains(&present) || COMPOSED_KEYS.contains(&present) || CLAUSE_KEYS.contains(&present) { return Err(at.error(format!("present key `{present}` is the key of an event kind; a storylet needs a phrase key of its own"))); }
     let supersedes = at.named("supersedes").map(|line| { line.allow(&[], &[])?; line.arg_str(0) }).collect::<Result<Vec<_>>>()?;
     Ok(Draft { at, storylet: Storylet { name: name.to_owned(), kind: StoryletKind::Observe, anchor, roles, requires, temporal, weight, present: KeyId(0), supersedes: Vec::new() }, present, supersedes })
 }
@@ -269,6 +271,9 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
     let (nodes, sources) = read_pack(dir, crate::source::Facet::Text, CATEGORIES, SINGLETONS)?;
     let names = PackNames { pack };
     let mut text = NarrationPack { name: crate::source::pack_name(dir)?, sources, battle: pack.fingerprint(), beat_threshold: 400, line_threshold: 100, summary_limit: 12, promote_threshold: 600, weights: vec![-1; KINDS], ..NarrationPack::default() };
+    // A technique's standing is read from these tags of the battle pack, where it uses them.
+    let rank = |name: &str| pack.tags.iter().position(|tag| tag == name).map(|index| a2_battle::TagId(index as u16));
+    text.ranks = Ranks { basic: rank("basic"), skill: rank("skill"), heavy: rank("heavy"), ultimate: rank("ultimate") };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let located = |category: &str| -> Error { nodes.iter().find(|source| source.category() == category).map_or_else(|| Error::new(format!("{}: narration pack", dir.display())), |source| source.error("in this pack")) };
 
@@ -315,6 +320,8 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
             "gauge" => (TermKind::Gauge, u16::from(names.gauge(at, name)?.0)),
             "fact" => (TermKind::Fact, names.fact(at, name)?.0),
             "item" => (TermKind::Item, names.item(at, name)?.0),
+            "degree" => (TermKind::Degree, degree(at, name)? as u16),
+            "guard" => (TermKind::Guard, match name { "block" => GuardKind::Block, "parry" => GuardKind::Parry, other => return Err(at.error(format!("unknown guard {other}"))) } as u16),
             other => return Err(at.error(format!("unknown term kind {other}"))),
         };
         if text.terms.iter().any(|term| term.kind == kind && term.id == id) { return Err(at.error("duplicate term")); }
@@ -360,7 +367,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         at.allow(&["when"], &["text"])?;
         let key = at.arg_str(0)?;
         let presented = drafts.iter().find(|draft| draft.present == key);
-        if !EVENT_KEYS.contains(&key) && !COMPOSED_KEYS.contains(&key) && presented.is_none() { return Err(at.error(format!("unknown phrase key {key}: it is neither an event kind nor the `present` key of a storylet"))); }
+        if !EVENT_KEYS.contains(&key) && !COMPOSED_KEYS.contains(&key) && !CLAUSE_KEYS.contains(&key) && presented.is_none() { return Err(at.error(format!("unknown phrase key {key}: it is neither an event kind nor the `present` key of a storylet"))); }
         let people: Vec<(&str, Role)> = match presented {
             Some(draft) => draft.storylet.roles.iter().zip(Role::SLOTS).map(|(role, slot)| (role.name.as_str(), slot)).collect(),
             None => roles(key).to_vec(),
@@ -410,6 +417,22 @@ fn check(text: &NarrationPack, nodes: &[SourceNode], dir: &Path) -> Result<()> {
             template.pieces.iter().all(|piece| match piece { Piece::Text(_) => true, Piece::Hole(hole) => guaranteed(key, *hole) })
         })));
         if !has_fallback { return Err(Error::new(format!("{}: `{key}` has no fallback template: add a `phrase \"{key}\"` with no `when` whose text uses only holes every such moment can fill", dir.display()))); }
+    }
+    // A strike and the clauses it is assembled from say exactly what there is to say, so
+    // each needs an unconditional wording for every combination of what there can be.
+    for key in ["attack-resolved"].into_iter().chain(CLAUSE_KEYS) {
+        let owed = owed(key);
+        let id = text.key(key);
+        for chosen in 0..1usize << owed.len() {
+            let wanted: Vec<Hole> = owed.iter().enumerate().filter(|(bit, _)| chosen & (1 << bit) != 0).map(|(_, hole)| *hole).collect();
+            // A move reached someone or missed someone, and the other clauses are said only when there is something for them to say.
+            if wanted.is_empty() && matches!(key, "sweep" | "left" | "spent") { continue; }
+            let says = |template: &Template| template.pieces.iter().all(|piece| match piece { Piece::Text(_) => true, Piece::Hole(hole) => wanted.contains(hole) || (!owed.contains(hole) && guaranteed(key, *hole)) }) && wanted.iter().all(|hole| template.pieces.contains(&Piece::Hole(*hole)));
+            if !id.is_some_and(|id| text.phrases.iter().any(|phrase| phrase.key == id && phrase.when.is_empty() && phrase.texts.iter().any(says))) {
+                let holes = if wanted.is_empty() { "none of them".to_owned() } else { wanted.iter().map(|hole| format!("{hole:?}").to_lowercase()).collect::<Vec<_>>().join(" and ") };
+                return Err(Error::new(format!("{}: `{key}` cannot always be said: add a `phrase \"{key}\"` with no `when` whose text has {holes} among its holes for {} and otherwise only holes every such moment can fill", dir.display(), owed.iter().map(|hole| format!("{hole:?}").to_lowercase()).collect::<Vec<_>>().join(", "))));
+            }
+        }
     }
     Ok(())
 }
@@ -462,6 +485,73 @@ mod tests {
         text.phrases.retain(|phrase| phrase.key != fled || !phrase.when.is_empty());
         let error = check(&text, &[], Path::new("content")).unwrap_err().to_string();
         assert!(error.contains("`fled` has no fallback template"), "{error}");
+    }
+
+    #[test]
+    fn a_strike_and_its_clauses_need_an_unconditional_wording_for_everything_there_can_be_to_say() {
+        let pack = battle();
+        let (shipped, _) = compile_text_unlocked(&root().join("content"), &pack).unwrap();
+        let has = |template: &Template, hole: Hole| template.pieces.contains(&Piece::Hole(hole));
+        // Each of these is one combination a blow can come to: without its last unconditional wording the pack is refused.
+        for (key, with, without, named) in [
+            ("attack-resolved", vec![Hole::Damage, Hole::Ability], vec![], "damage and ability"),
+            ("attack-resolved", vec![Hole::Ability], vec![Hole::Damage], "ability"),
+            ("attack-resolved", vec![], vec![Hole::Damage, Hole::Ability], "none of them"),
+            ("dealt", vec![Hole::Degree], vec![Hole::Ward], "degree"),
+            ("left", vec![Hole::Wound, Hole::States], vec![], "wound and states"),
+            ("sweep", vec![Hole::Missed], vec![Hole::Reached], "missed"),
+            ("spent", vec![Hole::Degree], vec![], "degree"),
+            ("sweep-struck", vec![Hole::Damage], vec![], "damage"),
+        ] {
+            let mut text = shipped.clone();
+            let id = text.key(key).unwrap();
+            for phrase in text.phrases.iter_mut().filter(|phrase| phrase.key == id && phrase.when.is_empty()) {
+                phrase.texts.retain(|template| !(with.iter().all(|hole| has(template, *hole)) && without.iter().all(|hole| !has(template, *hole))));
+            }
+            text.phrases.retain(|phrase| !phrase.texts.is_empty());
+            let error = check(&text, &[], Path::new("content")).unwrap_err().to_string();
+            assert!(error.contains(&format!("`{key}` cannot always be said")) && error.contains(&format!("has {named} among its holes")), "{key} without {named}: {error}");
+        }
+        // A hole that words a blow's outcome means nothing where no blow is told.
+        for (extra, expected) in [
+            ("phrase \"died\" {\n    text \"{actor} died of {damage}.\"\n}\n", "`{damage}` has nothing to say in a phrase for died"),
+            ("phrase \"attack-resolved\" {\n    text \"{attacker} did {amount} to {victim}.\"\n}\n", "`{amount}` has nothing to say in a phrase for attack-resolved"),
+            ("phrase \"dealt\" {\n    text \"{reached}\"\n}\n", "`{reached}` has nothing to say in a phrase for dealt"),
+        ] {
+            let (dir, error) = with_extra("offered", extra, None);
+            assert!(error.contains(expected), "wanted `{expected}` in {error}");
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+
+    #[test]
+    fn a_technique_stands_where_its_tags_its_uses_and_its_price_put_it() {
+        let pack = battle();
+        let (text, _) = compile_text_unlocked(&root().join("content"), &pack).unwrap();
+        assert!(text.ranks.basic.is_some() && text.ranks.skill.is_some() && text.ranks.heavy.is_some() && text.ranks.ultimate.is_some(), "the shipped pack tags its basic blows, its skills, its heavy blows and its ultimates");
+        let standing = |name: &str| text.standing(&pack, a2_battle::AbilityId(pack.abilities.iter().position(|def| def.name == name).unwrap_or_else(|| panic!("no ability {name}")) as u16));
+        // A plain cut, an aimed one and an answering one are basic; a sword skill is a skill; a creature's heavy blow is its signature.
+        for name in ["slash", "aimed-cut", "riposte", "guard", "cleave"] { assert_eq!(standing(name), Standing::Basic, "{name}"); }
+        for name in ["slant", "vertical", "horizontal", "feint", "tail-sweep"] { assert_eq!(standing(name), Standing::Skill, "{name}"); }
+        for name in ["skull-splitter", "body-crush", "ukifune"] { assert_eq!(standing(name), Standing::Signature, "{name}"); }
+        for name in ["vorpal-strike", "flashing-penetrator", "whirlwind", "tsumujiguruma"] { assert_eq!(standing(name), Standing::Ultimate, "{name}"); }
+        // Every weapon a person can be handed has exactly one, and nothing else carries the mark.
+        let ultimates = |family: &a2_battle::pack::FamilyDef| family.abilities.iter().filter(|ability| text.standing(&pack, **ability) == Standing::Ultimate).count();
+        for family in pack.families.iter().filter(|family| family.abilities.iter().any(|ability| pack.abilities[ability.index()].proficiency > 0)) { assert_eq!(ultimates(family), 1, "{} has {} ultimates", family.name, ultimates(family)); }
+        // Nothing but what the pack says of a technique decides it: the same blow moves up as it is rationed.
+        let slash = pack.abilities.iter().position(|def| def.name == "slash").unwrap();
+        let moved = |change: &dyn Fn(&mut a2_battle::pack::AbilityDef)| { let mut pack = pack.clone(); change(&mut pack.abilities[slash]); text.standing(&pack, a2_battle::AbilityId(slash as u16)) };
+        assert_eq!(moved(&|def| def.tags.clear()), Standing::Basic);
+        assert_eq!(moved(&|def| { def.tags.clear(); def.cooldown = 40; }), Standing::Skill);
+        assert_eq!(moved(&|def| { def.tags.clear(); def.proficiency = 300; }), Standing::Skill);
+        assert_eq!(moved(&|def| def.cooldown = 40), Standing::Basic, "a blow tagged basic is basic whatever else it carries");
+        assert_eq!(moved(&|def| def.charges = 1), Standing::Signature);
+        if let Some(momentum) = pack.core.momentum { assert_eq!(moved(&|def| def.costs.push((momentum, 300))), Standing::Signature); }
+        let ultimate = a2_battle::TagId(u16::MAX);
+        let marked = NarrationPack { ranks: Ranks { ultimate: Some(ultimate), ..text.ranks }, ..text.clone() };
+        let mut tagged = pack.clone();
+        tagged.abilities[slash].tags.push(ultimate);
+        assert_eq!(marked.standing(&tagged, a2_battle::AbilityId(slash as u16)), Standing::Ultimate, "the ultimate tag outranks everything, the basic tag included");
     }
 
     #[test]

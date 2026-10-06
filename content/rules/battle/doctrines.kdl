@@ -2,6 +2,14 @@ pack "battle"
 
 // Ready-made ways of fighting. A creature names one; a boss or a people may add their own beside it.
 
+// A weapon's last word (its technique tagged `ultimate`) is slow to come, seen coming the whole
+// way, and leaves whoever threw it standing still. Every way of fighting below that uses one asks
+// first whether the enemy can do anything about it, and a mind cannot see behind a guard, so two
+// things stand for that: its own last blow got through a moment ago, so no guard was up then; and
+// the enemy is busy, with a blow begun at someone else or in the gap after one of their own. Each
+// also keeps strength in hand for the stillness after. How much, and whether it will throw one
+// with nobody beside it to share the enemy's attention, is where they differ.
+
 doctrine "swing" {
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="tag:basic"
@@ -25,6 +33,9 @@ doctrine "bold" {
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="tag:charge" target="nearest" when="not(in-range(engaged))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
+    // Its weapon's last word early, into any gap, while it is still nearly whole. Hurt, it goes
+    // to the technique below instead.
+    rule do="tag:ultimate" when="and(cmp(ticks-since(hit-dealt), le, const(30)), or(cmp(watched-read, ge, const(1)), opening(engaged)), cmp(gauge-share(vitality), ge, const(700)))"
     rule do="tag:skill" when="and(cmp(gauge-share(vitality), lt, const(400)), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="tag:basic"
     utility damage=1000 defense=200 escape=50 idle=10
@@ -43,6 +54,9 @@ doctrine "cautious" {
     rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), not(has-tag(able-to-parry)), cmp(gauge-share(stamina), ge, const(150)))"
     rule do="watch" target="self" when="cmp(threat-eta, le, const(14))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
+    // Its weapon's last word only in company, nearly whole, and with nothing in sight that could
+    // land before it is over.
+    rule do="tag:ultimate" when="and(cmp(count(allies), ge, const(1)), cmp(ticks-since(hit-dealt), le, const(30)), or(cmp(watched-read, ge, const(1)), opening(engaged)), cmp(gauge-share(vitality), ge, const(700)), cmp(threat-eta, gt, const(20)))"
     // One return cut, straight off a parry, a moment's watching or a blow taken. A second
     // on the heels of the first goes into a gap that is closing and is still recovering
     // when the next blow lands.
@@ -72,6 +86,9 @@ doctrine "opportunist" {
     rule do="tag:skill" target="lowest(gauge-share(vitality))" when="and(cmp(count(enemies), ge, const(2)), cmp(gauge-share(stamina), ge, const(600)))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))" when="cmp(count(enemies), ge, const(2))"
     rule do="watch" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(200)))"
+    // Its weapon's last word only in company. Alone, the stillness after it is exactly the
+    // opening this way of fighting lives on in others.
+    rule do="tag:ultimate" when="and(cmp(count(allies), ge, const(1)), cmp(ticks-since(hit-dealt), le, const(30)), or(cmp(watched-read, ge, const(1)), opening(engaged)), cmp(gauge-share(vitality), ge, const(500)))"
     rule do="tag:basic" when="and(opening(engaged), cmp(ticks-since(acted), le, const(12)), expects(skill))"
     // One return cut, straight off a dodge, a moment's watching or a blow taken; never
     // a second on the heels of the first.
@@ -95,6 +112,9 @@ doctrine "skilled" {
     rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
     rule do="recover-weapon" target="self" when="has-tag(disarmed)"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
+    // The weapon's last word as soon as the fight has paid for it, in company or alone, with
+    // nothing about to land.
+    rule do="tag:ultimate" when="and(cmp(ticks-since(hit-dealt), le, const(30)), or(cmp(watched-read, ge, const(1)), opening(engaged)), cmp(gauge-share(vitality), ge, const(450)), cmp(threat-eta, gt, const(10)))"
     rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic"
     utility damage=1000 defense=300 escape=100 idle=10
@@ -114,6 +134,9 @@ doctrine "honorable" {
     rule do="tag:parry" target="self" when="and(cmp(threat-eta, le, const(6)), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="watch" target="self" when="and(cmp(threat-eta, le, const(14)), has-tag(able-to-parry), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="advance" target="nearest" when="not(in-range(engaged))"
+    // Its weapon's last word only in company and by the book: nothing coming, and strength enough
+    // to answer for the stillness after.
+    rule do="tag:ultimate" when="and(cmp(count(allies), ge, const(1)), cmp(ticks-since(hit-dealt), le, const(30)), or(cmp(watched-read, ge, const(1)), opening(engaged)), cmp(gauge-share(vitality), ge, const(500)), cmp(threat-eta, gt, const(14)))"
     rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
     rule do="tag:basic"
     utility damage=800 defense=500 escape=400 idle=10
@@ -195,6 +218,9 @@ doctrine "duelist" {
     rule do="advance" target="nearest" when="not(in-range(engaged))"
     rule do="tag:skill" target="lowest(gauge-share(vitality))" when="and(cmp(count(enemies), ge, const(2)), cmp(gauge-share(stamina), ge, const(600)))"
     rule do="tag:basic" target="lowest(gauge-share(vitality))" when="cmp(count(enemies), ge, const(2))"
+    // The weapon's last word only in company. It will not stake a duel on one blow that leaves it
+    // standing still.
+    rule do="tag:ultimate" when="and(cmp(count(allies), ge, const(1)), cmp(ticks-since(hit-dealt), le, const(30)), or(cmp(watched-read, ge, const(1)), opening(engaged)), cmp(gauge-share(vitality), ge, const(500)), cmp(threat-eta, gt, const(10)))"
     rule do="tag:feint" when="and(cmp(ticks-since(missed), le, const(40)), cmp(gauge-share(stamina), ge, const(300)))"
     rule do="tag:riposte" when="opening(engaged)"
     rule do="tag:skill" when="cmp(gauge-share(stamina), ge, const(600))"
