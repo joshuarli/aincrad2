@@ -97,6 +97,11 @@ definition!(PatternDef { id:PatternId, name:String });
 definition!(BossPhaseDef { below_hp:Permille, pattern:PatternId, hp:u32 });
 definition!(BossDef { id:BossId, name:String, location:LocationId, phases:Vec<BossPhaseDef>, sentinel:MonsterId, reward:ItemKindId, recommended_power:u32 });
 definition!(
+    /// One built floor and what was written under it, each list in source order. What is
+    /// written outside every floor (a rule, a weapon type, a person) is in no floor's lists.
+    /// `boss` is the one whose fall completes the floor.
+    FloorDef { number:u8, locations:Vec<LocationId>, monsters:Vec<MonsterId>, boss:Option<BossId>, items:Vec<ItemKindId>, vendors:Vec<VendorId>, quests:Vec<QuestId> });
+definition!(
     /// `weapon_type` is what kind of weapon a weapon is, where it says; nothing else has one.
     ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16, weapon_type:Option<WeaponTypeId> });
 definition!(

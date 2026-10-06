@@ -87,6 +87,14 @@ pub(crate) fn manifest(dir:&Path)->Result<Option<Manifest>> {
     Ok(Some(found))
 }
 
+/// The floor a file is written under, from its path within the pack: `floors/<n>/…` is
+/// floor `n`'s, and anything else is no floor's.
+pub(crate) fn floor_of(rel:&str)->Result<Option<u8>> {
+    let Some(rest)=rel.strip_prefix("floors/") else { return Ok(None); };
+    let name=rest.split('/').next().unwrap_or_default();
+    name.parse::<u8>().map(Some).map_err(|_|Error::new(format!("{rel}: a floor's directory is named by its number, 0 to 255")))
+}
+
 /// What a pack is called: what its tree's manifest says, or else its directory's name.
 pub(crate) fn pack_name(dir:&Path)->Result<String> {
     Ok(match manifest(dir)? {Some(found)=>found.name,None=>dir.file_name().map(|name|name.to_string_lossy().into_owned()).unwrap_or_default()})

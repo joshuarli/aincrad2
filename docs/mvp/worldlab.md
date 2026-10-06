@@ -105,20 +105,34 @@ executable cannot reproduce to the stored hash.
 ### A run directory
 
 `meta.json` (format, seed, content and battle fingerprints, code identity,
-players, day cap, end reason, final hash, elapsed time), `content.pack`,
-`battle.pack`, `battle-text.pack`, `snapshots/` (`d000.bin` and one per
-simulated day, then `final.bin`), `inputs.log` (the external players' turns;
-empty for an all-heuristic run), `chronicle.bin`, `fights.bin` (kept fights,
-boss attempts among them), `propagation.bin`, `story-log.bin` (observe-storylet
-matches), `observations.json` (emergence patterns detected, with evidence) and
+players, day cap, end reason, final hash, elapsed time, and `floors`: each
+floor completed, in the order they fell, with its number, its boss, the minute
+and day the boss fell and the hash of the world stored for that minute),
+`content.pack`, `battle.pack`, `battle-text.pack`, `snapshots/` (`d000.bin` and
+one per simulated day, then `final.bin`, and `floor-NN.bin` for each completed
+floor), `inputs.log` (the external players' turns; empty for an all-heuristic
+run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
+`propagation.bin`, `story-log.bin` (observe-storylet matches),
+`observations.json` (emergence patterns detected, with evidence) and
 `peak-state-bytes.txt`. `history` adds `history.html`; `make mvp` also keeps the
 executable that made the run. Binary files are postcard (packs and snapshots
 behind a format header, `inputs.log` as length-prefixed frames).
 
+A floor is completed when the boss the pack names as that floor's is recorded as
+cleared. Its snapshot is the world at the end of the minute the boss fell, not
+the end of that day. It is written when the run is saved, by replaying from the
+last day boundary stored before that minute (from `d000.bin` when days were not
+stored) with the turns logged up to it, so it is a state the run passed through.
+A run saved inside the minute of a clear lists that floor at its next save.
+Readers that replay take a floor's snapshot as a stored state like any day's.
+
 `meta.format` is `RUN_FORMAT` (`7`); the other formats are in
 [STRUCTURE.md §4](../STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
-refused. `meta.code` is the digest of the executable that wrote the run; whether
+refused. So is one with a listed floor whose snapshot is missing, is not at the
+listed minute and hash, is not the world at that floor's completion or holds
+inputs the run does not, and one whose final world has completed a floor that
+is not listed. `meta.code` is the digest of the executable that wrote the run; whether
 another build may replay the run is decided by reproducing the stored hashes.
 
 ### `summary`
@@ -438,12 +452,14 @@ it does not simulate or replay, and works with any build whose pack and snapshot
 formats are compatible.
 
 Repeated mentions share one entry in the page's library, so each player
-biography is generated once per report. A sticky sidebar links every history
+biography is generated once per tab. A sticky sidebar links every history
 chapter and contains the complete player leaderboard, ordered by cumulative XP
 with fallen players included and ascending player ID breaking ties. It also has
-the compiled world's full bestiary, every place and every floor boss; each entry
-opens its existing sheet. The story starts with its chapters instead of a second
-top-ten board. On windows narrower than 900 px, the guide becomes a scrollable
+the bestiary, places and floor bosses of the floors reached (with one built
+floor, the compiled world's full lists); each entry opens its existing sheet.
+With more than one built floor a boss is listed with its floor and whether it
+had fallen, and a place's sheet names its floor. The story starts with its
+chapters instead of a second top-ten board. On windows narrower than 900 px, the guide becomes a scrollable
 panel above the story. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
 The seed is in the page title and nowhere else. A sheet shows only what says
@@ -478,13 +494,52 @@ focus returns to the link that opened it. A link to something already open retur
 to it. While a dialog is open the page behind is inert and does not scroll. The
 address names the topmost dialog, so `history.html#p0` (player 0) or `#e12` (kept
 fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
-`m` (creature), `k` (kind of item) and `g` (a piece of gear).
+`m` (creature), `k` (kind of item) and `g` (a piece of gear). An address may
+name a tab before the key (see below); without one it means the last tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
 however often it is mentioned, and a mention carries only its key, so file size grows
 with entities and terms rather than with mentions. The term library contains
 only terms reachable from the rendered history, entity sheets and their nested
 explanations; it does not eagerly render the entire content vocabulary.
+
+### A tab per floor
+
+The page has one tab for each floor the run completed, holding the history as it
+stood at the minute that floor's boss fell (the floor's snapshot, §2): the
+standings, every sheet with the life story as far as it had gone, the fights kept
+by then, and the bestiary, places and bosses of the floors reached by then. A run
+that stopped on a floor it had not completed (everyone dead, stalled, the day
+cap, still running) ends on that floor's tab, labelled unfinished and standing at
+the end of the run. A run that ended at its last floor's fall has no tab after
+that floor's. The last tab is the one shown first, and a run on one floor has one
+tab.
+
+A tab's chapters tell its floor: what was recorded after the floor below fell
+(from the start, for the first) up to its own moment. What a chapter says of how
+things stand (who lives, careers, the largest purse) is the tab's moment's, and
+a pattern is told in the tab whose stretch holds some of its evidence. The
+ending chapter says how that floor ended. What a codex entry counts across
+players it counts at the tab's moment, and says so ("when floor 1 fell").
+
+The tab bar is at the top of the world guide and stays there as the guide
+scrolls. A tab is a link: `history.html#floor-1` shows that tab, `#floor-1/p0`
+opens player 0's sheet as that tab has it, and `#floor-1/chapter-2` goes to its
+third chapter. A name with no tab before it (`#p0`, `#chapter-2`) means the last
+tab, and the last tab's own addresses are written that way. Choosing a tab is a
+step in the browser's history, so Back returns to the tab before; opening and
+closing sheets rewrites the address in place, tab included. Sheets, tooltips and
+the guide work inside the shown tab, and a mention opens that tab's entry and no
+other's. Without the script every tab is shown, one after another.
+
+Each tab's entries are rendered from its own world. An entry that comes out
+byte-identical in several tabs (a term of the rules, a creature, an item or a
+kept fight that has not changed) is stored once and serves them all; where tabs
+differ, each distinct entry is stored once and names the tabs it serves in
+`data-floors`. Where a player stands differs from tab to tab, so in a page of
+several tabs a player mention inside an entry does not carry it: the script
+gives it the standing of the shown tab's leaderboard. A page of one tab is
+written as it always was.
 
 ### Words before numbers
 
@@ -617,9 +672,9 @@ contains no level-up events.
 
 Presentation lives in `crates/worldlab/src/report/`: `style.css` (the design
 system: scales, light and dark color roles, components), `app.js` (the one small
-embedded script, which knows nothing of kinds: a mention names a key and the library
-holds one entry per key), `sheets.rs` (mentions and the library), `codex.rs` and
-`fight.rs`. The page follows the reader's color scheme and reduced-motion
+embedded script, which knows nothing of kinds: a mention names a key and each
+tab's library holds one entry per key), `sheets.rs` (mentions and the library),
+`codex.rs` and `fight.rs`. The page follows the reader's color scheme and reduced-motion
 preference, reads as plain text without the script, prints without dialogs or
 tooltips, and uses no external assets.
 

@@ -26,8 +26,8 @@ fn make_fixture()->SavedRun {
     content.population.count=6;content.population.cast=false;
     let (pack,text)=battle();
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
-    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0};
-    SavedRun {root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),world,inputs:vec![]}
+    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+    SavedRun {root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]}
 }
 /// Recorded fights from a fixed eight-day corpus, reused without rerunning decisions.
 fn corpus(seed:u64)->&'static World {
@@ -483,8 +483,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         let world=corpus(seed).clone();
         world.validate_invariants().unwrap();
         assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
-        let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0};
-        let saved=SavedRun {root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![]};
+        let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
+        let saved=SavedRun {root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
         let ctx=context(&saved);
         // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
         let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
@@ -1041,7 +1041,7 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     let content=crate::test_support::content();let (pack,text)=battle();
     let mut world=corpus(3).clone();
     // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
-    let run=SavedRun {root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:world.clone(),inputs:vec![]};
+    let run=SavedRun {root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:world.clone(),inputs:vec![],floors:vec![]};
     let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
     let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
     let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");
@@ -1330,4 +1330,195 @@ fn a_family_of_trait_says_its_price_and_what_it_does_and_those_nothing_reads_are
     let dark=named("afraid-of-dark-places");
     let dark=unlinked(&sheet_in(&library,&Ref::Term(Term::Trait(dark.id)).key()));
     assert!(dark.contains(&format!("the labyrinth and a boss room counts as {} level more dangerous than they believe it for each level of the fear",content.fighting.feared_danger_per_level)),"{dark}");
+}
+
+/// A run of two floors with the world of each one's fall, built by hand: the shipped pack
+/// with a floor written above its one (a throne room and its lord), the first floor
+/// falling on day 5 to the first two players with a fight already kept, then a death on
+/// day 7 and the second floor falling on day 9 to the first player alone, who by then
+/// leads the standings the sixth had led. `saved` stands at the second fall.
+fn two_floors()->(SavedRun,crate::storage::FloorSnapshot,crate::storage::FloorSnapshot) {
+    use crate::storage::FloorSnapshot;
+    let mut saved=fixture();
+    let lair=saved.content.bosses[0].location;
+    let throne=LocationId(u16::try_from(saved.content.locations.len()).unwrap());
+    let mut room=saved.content.locations[lair.index()].clone();room.id=throne;room.name="Taurus Throne".into();saved.content.locations.push(room);
+    let lord=BossId(1);
+    let mut boss=saved.content.bosses[0].clone();boss.id=lord;boss.name="Asterius the Taurus King".into();boss.location=throne;saved.content.bosses.push(boss);
+    saved.content.floors.push(a2_content::FloorDef {number:2,locations:vec![throne],monsters:vec![],boss:Some(lord),items:vec![],vendors:vec![],quests:vec![]});
+    saved.world=World::new(&saved.content,&saved.battle,1);saved.world.chronicle.clear();
+    for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(100*index).unwrap();}
+    let hurt=event(&mut saved,"near-death",vec![PlayerId(0)],100);
+    let fight=kept_fight(&saved,vec![hurt]);saved.world.fights.push(fight);
+    // Someone with a life of their own before the first fall, who will not outlive the second floor.
+    event(&mut saved,"near-death",vec![PlayerId(3)],200);
+    let cleared=|saved:&mut SavedRun,by:Vec<PlayerId>,day:u32,boss:BossId,room:LocationId|{
+        saved.world.time=SimTime(day*1440);
+        let fell=event(saved,"boss-cleared",by,day*1440);
+        let recorded=&mut saved.world.chronicle[fell.index()];recorded.value=i32::from(boss.0);recorded.location=room;
+        FloorSnapshot {floor:u8::try_from(boss.0+1).unwrap(),boss,time:saved.world.time,world:saved.world.clone()}
+    };
+    let first=cleared(&mut saved,vec![PlayerId(0),PlayerId(1)],5,BossId(0),lair);
+    let death=event(&mut saved,"death",vec![PlayerId(3)],7*1440);
+    saved.world.players[3].life=a2_sim::state::Life::Dead {at:SimTime(7*1440),event:death};
+    saved.world.players[0].body.level=4;
+    let second=cleared(&mut saved,vec![PlayerId(0)],9,lord,throne);
+    (saved,first,second)
+}
+/// One tab's two panels: its part of the guide and its story.
+fn tab_panels<'a>(html:&'a str,tab:&str)->(&'a str,&'a str) {
+    let opening=format!("<div class=\"floor-panel\" data-floor-panel=\"{tab}\"");
+    let mut panels=html.split(&opening).skip(1).map(|rest|rest.split("<div class=\"floor-panel\"").next().unwrap());
+    let guide=panels.next().expect("the tab has a guide panel").split("</aside>").next().unwrap();
+    let story=panels.next().expect("the tab has a story panel").split("<div id=\"modals\">").next().unwrap();
+    assert!(panels.next().is_none(),"a tab has two panels");
+    (guide,story)
+}
+/// Every template of the page with the tabs it serves: `None` is all of them.
+fn templates(html:&str)->Vec<(&str,Option<Vec<&str>>,&str)> {
+    html.split("<template data-sheet=\"").skip(1).map(|rest|{
+        let template=rest.split("</template>").next().unwrap();
+        let (head,body)=template.split_once('>').unwrap();
+        let serves=head.split("data-floors=\"").nth(1).map(|list|list.split('"').next().unwrap().split(' ').collect());
+        (head.split('"').next().unwrap(),serves,body)
+    }).collect()
+}
+/// The entry a tab opens for a key: the one template that serves it there.
+fn entry_in<'a>(html:&'a str,tab:&str,key:&str)->&'a str {
+    let serving:Vec<&str>=templates(html).into_iter().filter(|(known,serves,_)|*known==key&&serves.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(_,_,body)|body).collect();
+    assert_eq!(serving.len(),1,"{tab} has one entry for {key}");serving[0]
+}
+/// The players of a guide panel's leaderboard, first to last.
+fn leaderboard(guide:&str)->Vec<u32> {
+    guide.split("class=\"leaderboard-row\"").skip(1).map(|row|row.split("data-ref=\"p").nth(1).unwrap().split('"').next().unwrap().parse().unwrap()).collect()
+}
+
+#[test]
+fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor_fell() {
+    let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
+    let html=render(&saved);
+    // Two tabs, the last one shown: real links a reader can tab to, each naming its floor in the address.
+    let bar=html.split("<nav class=\"floor-tabs\" aria-label=\"Floors\">").nth(1).unwrap().split("</nav>").next().unwrap();
+    assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>cleared day 9</small></a>");
+    assert!(html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-1\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-2\">"),"the earlier tab waits unseen");
+    assert!(html.contains("<noscript><style>.floor-panel[hidden] { display: contents; }</style></noscript>"),"without the script every tab is read in turn");
+    assert!(html.contains("<body><div id=\"page\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
+    let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
+    // The standings are each moment's own.
+    assert_eq!(leaderboard(lower_guide),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
+    assert_eq!(leaderboard(upper_guide),[0,5,4,3,2,1],"by the second the first player had passed them all");
+    assert!(lower_guide.contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"0\"")&&upper_guide.contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
+    // So is each person's sheet: the one who died on the second floor is alive in the first tab's.
+    let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
+    assert!(unlinked(then).contains("<p class=\"lede\">Alive · level 1")&&!then.contains("Died day"),"{then}");
+    assert!(unlinked(later).contains("<p class=\"lede\">Died day 7")&&unlinked(later).contains("<dt>Server rank</dt><dd>#4</dd>"),"{later}");
+    assert!(unlinked(then).contains("<dt>Server rank</dt><dd>#3</dd>"));
+    // A life story is the life so far: the second floor's fall is in neither tab for one who was not there to see the first.
+    let (winner_then,winner_later)=(unlinked(entry_in(&html,"floor-1","p0")),unlinked(entry_in(&html,"floor-2","p0")));
+    assert_eq!((winner_then.matches("Helped defeat the floor boss.").count(),winner_later.matches("Helped defeat the floor boss.").count()),(1,2));
+    assert_eq!((unlinked(then).matches("Survived until the floor was cleared.").count(),unlinked(later).matches("Survived until the floor was cleared.").count()),(1,1),"the dead saw one floor fall");
+    // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
+    let all=templates(&html);
+    let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
+    let level=Ref::Term(Term::Word(Word::Level)).key();
+    for shared in [level.as_str(),"m0","e0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
+    for own in ["p0","p3"] {assert_eq!(stored(own),[Some(vec!["floor-1"]),Some(vec!["floor-2"])],"{own} differs and is kept for each tab");}
+    assert!(all.len()<2*all.iter().filter(|(_,serves,_)|serves.as_ref().is_none_or(|tabs|tabs.contains(&"floor-2"))).count()*3/4,"two tabs store far fewer than two libraries");
+    // An entry kept for several tabs does not say where a player stands: the page's script reads that from the tab's own leaderboard.
+    let fight=entry_in(&html,"floor-1","e0");
+    assert!(fight.contains("data-ref=\"p0\" data-kind=\"player\">")&&!fight.contains("data-kind=\"player\" data-tier=")&&!fight.contains("data-rank="),"a fight's fighters carry no tab's standing");
+    // No tab can open another's entry: whatever a tab's panels and entries mention, that tab has an entry for.
+    for tab in ["floor-1","floor-2"] {
+        let (guide,story)=tab_panels(&html,tab);
+        let served:Vec<(&str,&str)>=all.iter().filter(|(_,serves,_)|serves.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(key,_,body)|(*key,*body)).collect();
+        let mentioned=|text:&str|text.split("data-term=\"").skip(1).chain(text.split("data-ref=\"").skip(1)).map(|rest|rest.split('"').next().unwrap().to_owned()).collect::<Vec<_>>();
+        for key in [guide,story].into_iter().chain(served.iter().map(|(_,body)|*body)).flat_map(mentioned) {
+            assert_eq!(served.iter().filter(|(known,_)|*known==key).count(),1,"{tab} opens exactly one entry for {key}");
+        }
+    }
+    // The floors reached by then: the first tab knows nothing of the floor above.
+    assert!(!lower_guide.contains("Taurus Throne")&&!lower_guide.contains("Asterius")&&upper_guide.contains("Taurus Throne")&&upper_guide.contains("Asterius the Taurus King"));
+    assert_eq!((lower_guide.matches("class=\"place-entry\"").count(),upper_guide.matches("class=\"place-entry\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
+    assert!(lower_guide.contains("<small>Floor 1 · fell day 5</small>")&&!lower_guide.contains("Floor 2 ·"));
+    assert!(upper_guide.contains("<small>Floor 1 · fell day 5</small>")&&upper_guide.contains("<small>Floor 2 · fell day 9</small>"));
+    assert_eq!(stored("b1"),[Some(vec!["floor-2"])],"the upper lord has an entry only where his floor has been reached");
+    assert!(html.contains("data-eyebrow=\"Floor 2 boss\"")&&html.contains("data-eyebrow=\"Floor 1 boss\""));
+    // Each tab's chapters tell its own floor, between the fall below and its own.
+    let (lower,upper)=(unlinked(lower_story),unlinked(upper_story));
+    assert!(lower.contains("6 players began in Town of Beginnings.")&&lower.contains("On day 5, the players defeated Illfang the Kobold Lord and cleared floor 1. 6 of 6 players were alive to go on."),"{lower}");
+    assert!(lower.contains("A history of 6 players as it stood when floor 1 fell, on day 5.")&&lower.contains("By the time floor 1 fell, players had visited")&&!lower.contains("died"),"{lower}");
+    assert!(upper.contains("6 of 6 players were alive when floor 1 fell on day 5. The objective that followed was Asterius the Taurus King, the floor boss of floor 2;"),"{upper}");
+    assert!(upper.contains("The first death after floor 1 fell was")&&upper.contains("on day 7")&&upper.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{upper}");
+    assert!(upper.contains("Across the run, players visited")&&!upper.contains("began in"),"the last tab stands at the ending");
+    assert_eq!(lower_story.matches("<dd>Cleared</dd>").count()+upper_story.matches("<dd>Cleared</dd>").count(),2);
+    assert!(lower_story.contains("<dd>6 of 6</dd>")&&upper_story.contains("<dd>5 of 6</dd>"));
+    // A chapter's address is bare in the last tab and under the tab's name in an earlier one, so no two share one.
+    assert!(upper_story.contains("<section id=\"chapter-0\">")&&upper_guide.contains("href=\"#chapter-0\" data-chapter=\"chapter-0\""));
+    assert!(lower_story.contains("<section id=\"floor-1/chapter-0\">")&&lower_guide.contains("href=\"#floor-1/chapter-0\" data-chapter=\"floor-1/chapter-0\""));
+    let page=html.split("<template").next().unwrap();
+    let ids:Vec<&str>=page.split(" id=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
+    assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(),ids.len(),"every id in the page is one element's: {ids:?}");
+    // What an earlier moment's codex counts, it counts as of that moment.
+    let counted:Vec<&str>=all.iter().filter(|(key,serves,_)|["skill-","career-","fact-"].iter().any(|family|key.starts_with(family))&&serves.as_deref()==Some(&["floor-1"][..])).map(|(key,_,_)|*key).collect();
+    assert!(!counted.is_empty(),"some skill, career or kind of fact is counted in both tabs");
+    for key in counted {
+        let (then,later)=(unlinked(entry_in(&html,"floor-1",key)),unlinked(entry_in(&html,"floor-2",key)));
+        assert!(then.contains("when floor 1 fell")&&!then.contains("the run"),"{key} at the first fall: {then}");
+        assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor"),"{key} at the ending: {later}");
+    }
+    // The page keeps to words in every tab.
+    let told=without_calculations(&html);
+    assert!(!told.contains('‰')&&!told.contains("permille"),"no tab counts in thousandths outside a calculation");
+    assert_eq!(html,render(&saved),"a page of tabs renders the same twice");
+}
+#[test]
+fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
+    let script=include_str!("app.js");
+    // The address is `tab/name`; a bare name is the last tab's. Tabs are read from the bar, and each has its own library.
+    assert!(script.contains("const lastTab = tabs.at(-1);")&&script.contains("const addressOf = (tab, name) => (tab === lastTab ? name : name ? `${tab}/${name}` : tab);"));
+    assert!(script.contains("for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);"),"an entry serves the tabs it names, or all of them");
+    let follow=script.split("function openFromAddress() {").nth(1).unwrap().split("\n}\n").next().unwrap();
+    for step in ["const tab = libraries.has(head) ? head : lastTab;","if (tab !== currentTab) {","while (stack.length > 0) closeTop();","showTab(tab);","!openModal(rest, null)","document.getElementById(addressOf(tab, rest))?.scrollIntoView();"] {assert!(follow.contains(step),"following an address: {step}");}
+    assert!(follow.find("showTab(tab);").unwrap()<follow.find("openModal(rest, null)").unwrap(),"the tab is shown before its entry is opened, so the entry is that tab's");
+    // Showing a tab swaps the library every lookup goes through, so nothing of another tab can open.
+    let show=script.split("function showTab(tab) {").nth(1).unwrap().split("\n}\n").next().unwrap();
+    assert!(show.contains("library = libraries.get(tab);")&&show.contains("panel.hidden = panel.dataset.floorPanel !== tab;")&&show.contains("link.setAttribute('aria-current', 'true');"));
+    assert!(script.contains("if (!library.has(key)) return false;")&&script.contains("const entry = library.get(keyOf(target));"));
+    // Choosing a tab is a step Back returns from; opening a sheet rewrites the address in place, tab and all.
+    assert!(script.contains("history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);"));
+    assert!(script.contains("const address = addressOf(currentTab, stack.at(-1)?.key ?? '');")&&script.contains("window.addEventListener('hashchange', openFromAddress);"));
+    // Every mention's own address opens it in its tab, and a mention in a shared entry is given its tab's standing.
+    assert!(script.contains("mention.setAttribute('href', `#${addressOf(tab, key)}`);")&&script.contains("dress(dialog, currentTab);")&&script.contains("for (const name of ['tier', 'rank', 'medal']) if (standing[name]) mention.dataset[name] = standing[name];"));
+    let style=include_str!("style.css");
+    assert!(style.contains(".floor-panel { display: contents; }")&&style.contains(".floor-panel[hidden] { display: none; }"),"a tab's panels lay out as the page always did, and the others are gone");
+    // What the script resolves against is in the page: the second tab's sheet for someone is a different entry from the first's.
+    let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
+    let html=render(&saved);
+    assert_ne!(entry_in(&html,"floor-2","p3"),entry_in(&html,"floor-1","p3"));
+    assert_eq!(html.matches("<a href=\"#floor-2\" data-floor=\"floor-2\"").count(),1);
+}
+#[test]
+fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() {
+    let (mut saved,first,_)=two_floors();
+    // The second floor never fell: the run stalled on it on day 9.
+    saved.world.chronicle.pop();saved.world.ended=Some(EndReason::Stalled);saved.floors=vec![first];
+    let html=render(&saved);
+    let bar=html.split("<nav class=\"floor-tabs\" aria-label=\"Floors\">").nth(1).unwrap().split("</nav>").next().unwrap();
+    assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>unfinished · day 9</small></a>");
+    let (guide,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
+    assert!(story.contains("<dd>Stalled</dd>")&&tab_panels(&html,"floor-1").1.contains("<dd>Cleared</dd>"));
+    assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
+    assert!(told.contains("No attempt on the boss of floor 2 appears in the chronicle."),"{told}");
+    assert!(guide.contains("<small>Floor 1 · fell day 5</small>")&&guide.contains("<small>Floor 2 · standing</small>"));
+    assert_eq!(leaderboard(guide),[0,5,4,3,2,1]);
+    // A run that never completed a floor has the one tab, of the floor it began on.
+    let mut never=fixture();never.world.time=SimTime(3*1440);
+    let html=render(&never);
+    assert!(html.contains("<nav class=\"floor-tabs\" aria-label=\"Floors\"><a href=\"#floor-1\" data-floor=\"floor-1\" aria-current=\"true\"><span>Floor 1</span><small>unfinished · day 3</small></a></nav>"));
+    assert!(!html.contains(" hidden>")&&!html.contains("<noscript>")&&!html.contains("data-floors="),"one tab hides nothing and shares nothing");
+    assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."));
+    // A run that ended at its floor's fall has the one tab too, of that floor completed.
+    let (mut ended,first,_)=two_floors();ended.world=first.world.clone();ended.floors=vec![first];
+    let html=render(&ended);
+    assert!(html.contains("<span>Floor 1</span><small>cleared day 5</small></a></nav>")&&html.matches("data-floor=\"").count()==1);
 }

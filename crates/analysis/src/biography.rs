@@ -3,7 +3,7 @@ use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{SimTime,ids::{EventId,PlayerId,TraitId}};
 use a2_content::{Content,LocationKind,StoryletKind,TraitFamily,runtime::ScaleName};
 use a2_protocol::ReasonRef;
-use a2_sim::{World,state::{ChronicleEvent,EndReason,Life}};
+use a2_sim::{World,state::{ChronicleEvent,Life}};
 use crate::{character,history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
 
 mod fare;
@@ -53,7 +53,7 @@ impl BiographyIndex {
             if let Some(commitment)=event.commitment {commitments.entry(commitment).or_default().push(event);}
         }
         let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template.text.as_str())).collect();
-        let context=Context {world,content,templates,by_id,commitments,promoted};
+        let context=Context {world,content,templates,by_id,commitments,promoted,clears:crate::floors::clears(world,content)};
         let players=events.iter().enumerate().map(|(index,events)|context.life(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
         Self {players,openings}
@@ -73,6 +73,8 @@ struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a str>,
     by_id:BTreeMap<EventId,&'a ChronicleEvent>,commitments:BTreeMap<a2_base::ids::CommitmentId,Vec<&'a ChronicleEvent>>,
     promoted:&'a [crate::fights::Promoted],
+    /// The floors completed by the time of this history, in the order they fell.
+    clears:Vec<crate::floors::Clear>,
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
@@ -145,6 +147,8 @@ impl Context<'_> {
     fn place(&self,location:a2_base::ids::LocationId)->Told {Told::naming(&self.content.locations[location.index()].name,Entity::Location(location))}
     fn point(&self,event:&ChronicleEvent,template:&str,extra:&[(&str,Told)])->BiographyLine {
         let mut values=vec![("{location}",self.place(event.location)),("{value}",event.value.to_string().into())];
+        // A line may say which floor it happened on, when the place is a floor's.
+        if let Some(floor)=crate::floors::of_location(self.content,event.location) {values.push(("{floor}",floor.number.to_string().into()));}
         values.extend_from_slice(extra);
         BiographyLine::new(event.time,event.time,self.template(template,&values),vec![event.id])
     }
@@ -360,7 +364,10 @@ impl Context<'_> {
         let mut candidates=Vec::new();
         candidates.extend(self.favourite(player));
         for (event,score) in events {
-            if let Some((line,emphasis,theme))=self.turn(event,player) {candidates.push(Candidate {line,emphasis,theme,score:*score,mandatory:self.kind(event)=="death"&&event.actors.first()==Some(&player)});}
+            // A death is always told, and so is each floor's fall for whoever was in the room:
+            // two floors' falls read alike and are still two days of a life.
+            let mandatory=self.kind(event)=="death"&&event.actors.first()==Some(&player)||self.clears.iter().any(|clear|clear.event==event.id);
+            if let Some((line,emphasis,theme))=self.turn(event,player) {candidates.push(Candidate {line,emphasis,theme,score:*score,mandatory});}
         }
         let mut recognized=BTreeMap::<&str,&Detection>::new();
         for detection in detections.iter().filter(|detection|detection.actors.contains(&player)&&!detection.evidence.is_empty()) {
@@ -384,10 +391,16 @@ impl Context<'_> {
         }
         candidates.extend(self.angler(player,events));
         candidates.extend(self.fare_lines(player));
-        if self.world.players[player.index()].is_alive()&&matches!(self.world.ended,Some(EndReason::FloorCleared {..}))
-            &&!events.iter().any(|(event,_)|matches!(self.kind(event),"boss-clear"|"boss-cleared")) {
-            let evidence=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended").map(|event|vec![event.id]).unwrap_or_default();
-            candidates.push(Candidate {line:BiographyLine::new(self.world.time,self.world.time,self.template("biography-ending-clear",&[]),evidence),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
+        // Each floor that fell while this person lived, without them in the room, is a day they
+        // lived to see. Whoever was in the room has the clear itself as a line. A fall that
+        // ended the run rests on the run's ending, which is what was survived to; a fall the
+        // run went on past rests on the clear.
+        let ending=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended");
+        for clear in &self.clears {
+            let Some(cleared)=self.by_id.get(&clear.event).copied() else{continue;};
+            if !self.alive_at(player,cleared)||cleared.actors.contains(&player){continue;}
+            let evidence=ending.filter(|ended|ended.time==clear.time).map_or(clear.event,|ended|ended.id);
+            candidates.push(Candidate {line:BiographyLine::new(clear.time,clear.time,self.template("biography-ending-clear",&[("{floor}",clear.floor.to_string().into())]),vec![evidence]),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true});
         }
         candidates.sort_by_key(|candidate|(std::cmp::Reverse(candidate.mandatory),std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
         let mut selected=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();
@@ -726,12 +739,36 @@ mod tests {
         let mut harm=recorded(&content,2,20,"misinformation-harm",&[0],5);
         harm.reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:a2_base::ids::FactKindId(0),a:12,b:0}),weight:998});
         let mut close_call=recorded(&content,3,25,"near-death",&[0],10);close_call.reasons.push(Reason {reference:ReasonRef::Event(EventId(2)),weight:100});
-        world.chronicle=vec![recorded(&content,0,10,"wrong-belief-use",&[0],0),recorded(&content,1,11,"misinformation-attribution-unknown",&[0],0),harm,close_call];
-        world.time=SimTime(30);world.ended=Some(EndReason::FloorCleared {boss:a2_base::ids::BossId(0)});
+        // The floor's boss falls to two others: the clear is in the chronicle, as it is in every run that had one.
+        let boss=content.floors[0].boss.expect("the first floor has a boss");
+        world.chronicle=vec![recorded(&content,0,10,"wrong-belief-use",&[0],0),recorded(&content,1,11,"misinformation-attribution-unknown",&[0],0),harm,close_call,recorded(&content,4,30,"boss-cleared",&[1,2],i32::from(boss.0))];
+        world.time=SimTime(30);world.ended=Some(a2_sim::state::EndReason::FloorCleared {boss});
         let biography=index(&world,&content);let text=biography.lines(PlayerId(0)).iter().map(|line|line.render(true)).collect::<Vec<_>>().join("\n");
         assert!(text.contains("misinformation"));assert!(text.contains("until the floor was cleared"));
         for diagnostic in ["wrong-belief-use","misinformation-attribution-unknown","belief 0(12,0)","+998","[misinformation-harm]","took part in defeating"] {assert!(!text.contains(diagnostic),"{diagnostic}");}
         assert!(biography.lines(PlayerId(3)).is_empty());
+    }
+    #[test]
+    fn each_floor_that_fell_is_a_line_for_whoever_lived_to_see_it_without_being_there() {
+        let (mut content,mut world)=fixture();
+        // A second floor above the first, its boss a second boss.
+        let first=content.floors[0].boss.unwrap();let second=a2_base::ids::BossId(first.0+1);
+        content.floors.push(a2_content::FloorDef {number:2,locations:Vec::new(),monsters:Vec::new(),boss:Some(second),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
+        // One clears the first floor alone; another dies on the second; the third clears it.
+        world.chronicle=vec![recorded(&content,0,5,"near-death",&[0],10),recorded(&content,1,5,"near-death",&[2],10),
+            recorded(&content,2,2*1440,"boss-cleared",&[1],i32::from(first.0)),recorded(&content,3,4*1440,"death",&[2],0),recorded(&content,4,6*1440,"boss-cleared",&[0],i32::from(second.0))];
+        world.players[2].life=Life::Dead {at:SimTime(4*1440),event:EventId(3)};world.time=SimTime(6*1440);
+        let lives=index(&world,&content);
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")).map(|line|(line.from.day(),line.text.as_str(),line.evidence.clone())).collect::<Vec<_>>();
+        let (survived,helped)=("Survived until the floor was cleared.","Helped defeat the floor boss.");
+        assert_eq!(told(0),[(SimTime(2*1440).day(),survived,vec![EventId(2)]),(SimTime(6*1440).day(),helped,vec![EventId(4)])]);
+        assert_eq!(told(1),[(SimTime(2*1440).day(),helped,vec![EventId(2)]),(SimTime(6*1440).day(),survived,vec![EventId(4)])]);
+        assert_eq!(told(2),[(SimTime(2*1440).day(),survived,vec![EventId(2)])],"the dead saw the first floor fall and not the second");
+        // The history as it stood when the first floor fell says nothing of the second.
+        world.chronicle.truncate(3);world.players[2].life=Life::Alive;world.time=SimTime(2*1440);
+        let earlier=index(&world,&content);
+        assert_eq!(earlier.lines(PlayerId(0)).iter().filter(|line|line.text.contains("floor")).count(),1);
+        assert_eq!(earlier.lines(PlayerId(2)).iter().filter(|line|line.text.contains("floor")).map(|line|line.text.as_str()).collect::<Vec<_>>(),[survived]);
     }
     #[test]
     fn a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to() {

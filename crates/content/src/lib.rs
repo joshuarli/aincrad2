@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack binary format. Bump on any layout change.
-pub const PACK_FORMAT: u32 = 21;
+pub const PACK_FORMAT: u32 = 22;
 
 #[macro_use]
 pub mod stats;
@@ -47,6 +47,8 @@ pub struct Content {
     pub encounter_tables: Vec<EncounterTableDef>,
     pub patterns: Vec<PatternDef>,
     pub bosses: Vec<BossDef>,
+    /// The built floors in ascending order of their numbers.
+    pub floors: Vec<FloorDef>,
     pub items: Vec<ItemKindDef>,
     pub vendors: Vec<VendorDef>,
     pub quests: Vec<QuestDef>,
@@ -159,6 +161,7 @@ impl Content {
             encounter_tables: Vec::new(),
             patterns: Vec::new(),
             bosses: Vec::new(),
+            floors: Vec::new(),
             items: Vec::new(),
             vendors: Vec::new(),
             quests: Vec::new(),

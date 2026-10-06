@@ -742,7 +742,7 @@ impl<'a> Ctx<'a> {
                 let (least,most)=(ladder.read(i32::MIN),ladder.read(i32::MAX));
                 let summary=Prose::new("A skill a player holds in one of two ").then(self.the(Word::SkillSlot)).say("s. ").name(Word::Proficiency,"Proficiency")
                     .say(" with it grows with use, from ").name(Term::Scale(ladder.def.id),least.short()).say(" toward ").name(Term::Scale(ladder.def.id),most.short())
-                    .say(format!(", and is lost when the skill leaves its slot. {holders} of {} players ended the run with it slotted.",saved.world.players.len()));
+                    .say(format!(", and is lost when the skill leaves its slot. {}.",self.moment.count(holders,saved.world.players.len(),"ended the run with it slotted","had it slotted")));
                 Explained::new("Skill",title,summary).fact("Slotted by",self.list(careers))
             },
             Term::Fact(id)=>{
@@ -752,7 +752,7 @@ impl<'a> Ctx<'a> {
                     article(&spaced(def.value)),if about.is_empty() {"the world at large".to_owned()} else {article(&about)},if def.decay_per_day>0 {format!("fades by {} of certainty a day",percent(i64::from(def.decay_per_day)))} else {"does not fade".to_owned()},
                     percent(i64::from(def.secrecy.get())),percent(i64::from(def.news.get())),if def.price>0 {format!("; it sells for about {} col",def.price)} else {String::new()}));
                 let holders=saved.world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==id)).count();
-                Explained::new("Kind of fact",title,summary).fact("Held by",Prose::new(format!("{holders} of {} players at the end of the run",saved.world.players.len())))
+                Explained::new("Kind of fact",title,summary).fact("Held by",Prose::new(format!("{holders} of {} players {}",saved.world.players.len(),self.moment.when())))
                     .fact("Lies",Prose::new(if def.lie_allowed {"May be told falsely"} else {"Cannot be told falsely"}))
             },
             Term::Career(id)=>{
@@ -761,7 +761,7 @@ impl<'a> Ctx<'a> {
                 let goals=def.goals.iter().map(|(goal,weight)|format!("{} {}",readable(&content.goals[goal.index()].name),percent(i64::from(*weight)))).collect::<Vec<_>>().join(", ");
                 let mut summary=Prose::new(format!("A career: a player's own chosen way of getting by, which weights the goals they take up{}.",if goals.is_empty() {String::new()} else {format!(" ({goals})")}));
                 if let Some(skill)=def.slot {summary=summary.say(" It wants ").then(self.the(Term::Skill(skill))).say(" slotted.");}
-                summary=summary.say(format!(" {holders} of {} players ended the run in it; a change of career takes one better by {} on {} reviews running.",saved.world.players.len(),percent(i64::from(content.tuning.career_margin)),content.tuning.career_reviews));
+                summary=summary.say(format!(" {}; a change of career takes one better by {} on {} reviews running.",self.moment.count(holders,saved.world.players.len(),"ended the run in it","were in it"),percent(i64::from(content.tuning.career_margin)),content.tuning.career_reviews));
                 Explained::new("Career",title,summary)
             },
             Term::Trait(id)=>{
@@ -809,7 +809,7 @@ impl<'a> Ctx<'a> {
                     .fact("In a fight",family.map_or_else(Prose::default,|family|self.rule(family).say(": the family whose techniques its weapons share")))
             },
             Term::Pattern(id)=>{
-                let phases:Vec<Prose>=content.bosses.iter().flat_map(|boss|boss.phases.iter().enumerate().filter(|(_,phase)|phase.pattern==id).map(move |(index,phase)|(boss,index,phase)))
+                let phases:Vec<Prose>=content.bosses.iter().filter(|boss|self.reached_boss(boss.id)).flat_map(|boss|boss.phases.iter().enumerate().filter(|(_,phase)|phase.pattern==id).map(move |(index,phase)|(boss,index,phase)))
                     .map(|(boss,index,phase)|self.the(Ref::Boss(boss.id)).say(if index==0 {" from the start".to_owned()} else {format!(" below {} of its strength",percent(i64::from(phase.below_hp.get())))})).collect();
                 let name=&content.patterns[id.index()].name;
                 let looks=pack.bridge.iter().flat_map(|bridge|&bridge.bosses).flat_map(|boss|&boss.patterns).find(|(pattern,_)|pattern==name).map(|(_,tag)|self.tagged(*tag)).unwrap_or_default();
@@ -843,7 +843,7 @@ impl<'a> Ctx<'a> {
                     .fact("Read on",self.the(Term::Scale(self.scale(ScaleName::Habit).def.id)))
                     .fact("Tolerance",Prose::new("from ").then(self.scaled(ScaleName::Habit,i32::from(def.tolerance_at))))
                     .fact("Dependence",Prose::new("from ").then(self.scaled(ScaleName::Habit,i32::from(def.dependence_at))).say(": a day without then brings on ").then(self.the(Term::Condition(def.without))))
-                    .fact("Held by",Prose::new(format!("{holders} of {} players at the end of the run",saved.world.players.len())))
+                    .fact("Held by",Prose::new(format!("{holders} of {} players {}",saved.world.players.len(),self.moment.when())))
             },
             Term::Scale(id)=>{
                 let def=&content.scales[id.index()];

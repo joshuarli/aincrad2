@@ -68,7 +68,32 @@ impl BattleIndex {
 
 /// Entries by key: those asked for and not yet written, and those written.
 #[derive(Default)]
-struct Library {known:BTreeSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,String>}
+struct Library {known:BTreeSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>}
+
+/// One written entry as the page stores it: an inert template. `head` is its attributes
+/// and `body` its sheet. Two tabs whose entry for a key is the same in both store it once.
+#[derive(Clone,PartialEq,Eq)]
+pub(super) struct Template {head:String,body:String}
+impl Template {
+    /// The template element. `tabs` names the tabs it serves when it does not serve them all.
+    pub(super) fn html(&self,tabs:Option<&str>)->String {
+        format!("<template {}{}>{}</template>",self.head,tabs.map_or(String::new(),|tabs|format!(" data-floors=\"{tabs}\"")),self.body)
+    }
+}
+
+/// When a history stands. The last tab stands at the end of the run; a tab before it
+/// stands at the fall of a floor the run went on past.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub(super) enum Moment {End,FloorFell(u8)}
+impl Moment {
+    /// "12 of 100 players ended the run in it", or of an earlier moment "12 of 100 players
+    /// were in it when floor 1 fell": `ended` and `stood` are how each is said.
+    pub(super) fn count(self,holders:usize,of:usize,ended:&str,stood:&str)->String {
+        match self {Self::End=>format!("{holders} of {of} players {ended}"),Self::FloorFell(floor)=>format!("{holders} of {of} players {stood} when floor {floor} fell")}
+    }
+    /// "at the end of the run", or "when floor 1 fell".
+    pub(super) fn when(self)->String {match self {Self::End=>"at the end of the run".into(),Self::FloorFell(floor)=>format!("when floor {floor} fell")}}
+}
 
 /// One thing the page can open. `kind` styles it and `tip` is what hovering over a
 /// mention of it says, as plain text; `body` and `attrs` are trusted markup, `attrs` for
@@ -118,11 +143,26 @@ pub(super) struct Ctx<'a> {
     pub(super) names:OnceCell<NamedTerms>,
     /// The entry being written, which prose in it does not link back to.
     pub(super) writing:Cell<Option<Ref>>,
+    pub(super) moment:Moment,
+    /// The last floor this history has reached, when the pack names floors: what belongs to
+    /// a floor above it is not yet part of this history.
+    pub(super) reached:Option<u8>,
+    /// Whether the page holds other tabs, whose entries this history's are stored with.
+    shared:bool,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {saved,standings,biographies,battles:BattleIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None)}
+        Self {saved,standings,biographies,battles:BattleIndex::new(saved),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false}
     }
+    /// The same history as one tab of a page: standing at `moment`, having reached no floor
+    /// above `reached`, and `shared` when the page has other tabs.
+    pub(super) fn standing(mut self,moment:Moment,reached:Option<u8>,shared:bool)->Self {self.moment=moment;self.reached=reached;self.shared=shared;self}
+    /// Whether something the pack places on a floor is on one this history has reached.
+    /// What belongs to no floor is everywhere.
+    fn within(&self,floor:Option<&a2_content::FloorDef>)->bool {floor.zip(self.reached).is_none_or(|(floor,reached)|floor.number<=reached)}
+    pub(super) fn reached_location(&self,id:LocationId)->bool {self.within(a2_analysis::floors::of_location(&self.saved.content,id))}
+    pub(super) fn reached_monster(&self,id:MonsterId)->bool {self.within(self.saved.content.floors.iter().find(|floor|floor.monsters.contains(&id)))}
+    pub(super) fn reached_boss(&self,id:BossId)->bool {self.within(a2_analysis::floors::of_boss(&self.saved.content,id))}
 
     /// The inline link for something, under its own name; its entry joins the library the
     /// first time it is mentioned.
@@ -144,6 +184,11 @@ impl<'a> Ctx<'a> {
         }
         let label=escape(&label.map_or_else(||self.label(target),str::to_owned));
         match target {
+            // Where someone stands changes from one tab to the next. A mention in the page says it;
+            // in a page of several tabs a mention inside an entry leaves it to the page's script,
+            // which reads it from the tab's own leaderboard, so that an entry otherwise the same
+            // in two tabs is stored once.
+            Ref::Player(_) if self.shared&&self.writing.get().is_some()=>format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\">{label}</a>"),
             Ref::Player(id)=>{
                 let standing=self.standings.players[id.index()];
                 format!("<a class=\"ref\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
@@ -209,19 +254,23 @@ impl<'a> Ctx<'a> {
             .map(|index|self.mention(self.battles.targets[index])).collect();
         if chips.is_empty() {String::new()} else {format!("<span class=\"fights\">{chips}</span>")}
     }
-    /// Every entry reachable from what was mentioned so far, as inert templates. Writing
-    /// an entry mentions what its sheet links to, so the queue runs until nothing new is named.
-    pub(super) fn library(&self)->String {
+    /// Every entry reachable from what was mentioned so far, by key. Writing an entry
+    /// mentions what its sheet links to, so the queue runs until nothing new is named.
+    pub(super) fn entries(&self)->BTreeMap<String,Template> {
         loop {
             let next=self.library.borrow_mut().queued.pop_front();
             let Some(target)=next else {break;};
             self.writing.set(Some(target));
             let entry=self.entry(target);let key=target.key();
-            let html=format!("<template data-sheet=\"{key}\" data-eyebrow=\"{}\" data-title=\"{}\" data-kind=\"{}\" data-tip=\"{}\"{}>{}</template>",escape(&entry.eyebrow),escape(&entry.title),entry.kind,escape(&entry.tip),entry.attrs,entry.body);
-            self.library.borrow_mut().sheets.insert(key,html);
+            let head=format!("data-sheet=\"{key}\" data-eyebrow=\"{}\" data-title=\"{}\" data-kind=\"{}\" data-tip=\"{}\"{}",escape(&entry.eyebrow),escape(&entry.title),entry.kind,escape(&entry.tip),entry.attrs);
+            self.library.borrow_mut().sheets.insert(key,Template {head,body:entry.body});
         }
-        self.library.borrow().sheets.values().map(String::as_str).collect()
+        self.writing.set(None);
+        self.library.borrow().sheets.clone()
     }
+    /// The entries as the inert templates of a page with this one history in it.
+    #[cfg(test)]
+    pub(super) fn library(&self)->String {self.entries().values().map(|template|template.html(None)).collect()}
 
     fn entry(&self,target:Ref)->Entry {
         let saved=self.saved;let kind=entity_kind(target);
@@ -233,6 +282,7 @@ impl<'a> Ctx<'a> {
                 let ground=if place.safe {Word::SafeHaven} else {Word::DangerousGround};
                 let mut facts=Facts::default().add("Ground",self.mention(ground)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
                     .add("Visited by",format!("{} of {} players",visitors,saved.world.players.len()));
+                if saved.content.floors.len()>1&&let Some(floor)=a2_analysis::floors::of_location(&saved.content,id) {facts=facts.add("Floor",floor.number);}
                 let creatures=self.creatures_at(place);
                 if !creatures.is_empty() {facts=facts.add("Creatures",creatures.into_iter().map(|monster|self.mention(Ref::Monster(monster))).collect::<Vec<_>>().join(" · "));}
                 Entry {kind,eyebrow:proper_name(&place_name(place.kind)),title:self.label(target),
@@ -274,13 +324,15 @@ impl<'a> Ctx<'a> {
             write!(body,"<li>{}.</li>",self.prose(&said)).expect("string write");
         }
         body.push_str("</ol>");
-        Entry {kind:"boss",eyebrow:"Floor boss".into(),title:self.label(Ref::Boss(id)),tip:format!("{} phases · advised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
+        // With one floor "the floor boss" says which; with more, the floor is named.
+        let eyebrow=match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>format!("Floor {} boss",floor.number),_=>"Floor boss".into()};
+        Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:format!("{} phases · advised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
     }
     /// A kind of creature: what it is, where it is met and what it may leave behind.
     fn monster_sheet(&self,id:MonsterId)->Entry {
         let saved=self.saved;let monster=&saved.content.monsters[id.index()];
-        let haunts:Vec<String>=saved.content.locations.iter().filter(|place|self.creatures_at(place).contains(&id)).map(|place|self.mention(Ref::Location(place.id))).collect();
-        let guarded:Vec<String>=saved.content.bosses.iter().filter(|boss|boss.sentinel==id).map(|boss|self.mention(Ref::Boss(boss.id))).collect();
+        let haunts:Vec<String>=saved.content.locations.iter().filter(|place|self.reached_location(place.id)&&self.creatures_at(place).contains(&id)).map(|place|self.mention(Ref::Location(place.id))).collect();
+        let guarded:Vec<String>=saved.content.bosses.iter().filter(|boss|self.reached_boss(boss.id)&&boss.sentinel==id).map(|boss|self.mention(Ref::Boss(boss.id))).collect();
         let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},scales::percent(i64::from(drop.chance.get())))).collect();
         let mut facts=Facts::default().add(self.mention_as(Word::Level,"Level"),monster.level)
             .add(self.mention_as(Word::Col,"Col"),format!("{}–{}",monster.col_min,monster.col_max));

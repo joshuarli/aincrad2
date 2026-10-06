@@ -9,6 +9,7 @@ mod fare;
 pub mod metrics;
 pub mod stories;
 pub mod fights;
+pub mod floors;
 pub mod told;
 pub mod scales;
 pub mod character;

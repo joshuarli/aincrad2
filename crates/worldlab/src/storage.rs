@@ -1,7 +1,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use a2_base::SimTime;
+use a2_analysis::floors::{self,Clear};
+use a2_base::{SimTime,ids::BossId};
 use a2_content::Content;
 use a2_sim::World;
 use crate::Result;
@@ -21,6 +22,28 @@ pub struct RunMeta {
     pub end_reason: String,
     pub final_hash: String,
     pub elapsed_micros: u64,
+    /// The floors completed, in the order they fell.
+    pub floors: Vec<FloorMeta>,
+}
+
+/// A floor's completion as a run's metadata lists it: the minute its boss fell, the day
+/// that minute is in, and the hash of the world stored for it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FloorMeta {
+    pub floor: u8,
+    pub boss: String,
+    pub minute: u32,
+    pub day: u32,
+    pub hash: String,
+}
+
+/// The world as it stood at the end of the minute a floor's boss fell.
+#[derive(Clone)]
+pub struct FloorSnapshot {
+    pub floor: u8,
+    pub boss: BossId,
+    pub time: SimTime,
+    pub world: World,
 }
 
 pub use a2_sim::state::InputRecord as Input;
@@ -35,6 +58,8 @@ pub struct SavedRun {
     pub text: a2_battle_text::NarrationPack,
     pub world: World,
     pub inputs: Vec<Input>,
+    /// One for each floor `meta` lists, in the same order.
+    pub floors: Vec<FloorSnapshot>,
 }
 
 pub fn encode<T: Serialize>(value: &T) -> Result<Vec<u8>> {
@@ -47,6 +72,20 @@ pub fn write_binary<T: Serialize>(path: &Path, value: &T) -> Result<()> {
 
 pub fn write_snapshot(path: &Path, world: &World) -> Result<()> {
     fs::write(path, world.snapshot()).map_err(Into::into)
+}
+
+pub fn floor_path(root: &Path, floor: u8) -> PathBuf {
+    root.join(format!("snapshots/floor-{floor:02}.bin"))
+}
+
+/// Stores the world at a floor's completion and returns its entry for the run's metadata.
+pub fn write_floor(root: &Path, clear: &Clear, world: &World) -> Result<FloorMeta> {
+    write_snapshot(&floor_path(root, clear.floor), world)?;
+    Ok(floor_meta(clear, world))
+}
+
+pub fn floor_meta(clear: &Clear, world: &World) -> FloorMeta {
+    FloorMeta { floor: clear.floor, boss: world.content.bosses[clear.boss.index()].name.clone(), minute: clear.time.0, day: clear.time.day(), hash: a2_sim::world::hex(&world.hash()) }
 }
 
 pub fn read_binary<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T> {
@@ -128,7 +167,39 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     }
     let inputs = read_inputs(&root.join("inputs.log"))?;
     if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
-    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs })
+    let floors = load_floors(root, &meta, &content, &battle, &world)?;
+    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs, floors })
+}
+
+/// Each listed floor's stored world, required to be the state the metadata names: of this
+/// run, at that minute, with that hash, ending on that floor's clear and holding a prefix
+/// of the run's inputs. The final world must list the same completions; the one it may
+/// add is a clear in a minute the run was saved inside, which has no settled state yet.
+fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battle::BattlePack, world: &World) -> Result<Vec<FloorSnapshot>> {
+    let mut stored = Vec::with_capacity(meta.floors.len());
+    for listed in &meta.floors {
+        let mismatch = |what: &str| format!("stored snapshot of floor {} {what}", listed.floor);
+        let snapshot = World::restore(content, battle, &fs::read(floor_path(root, listed.floor))?)
+            .map_err(|error| mismatch(&format!("cannot be restored: {error}")))?;
+        if snapshot.content_fp != world.content_fp || snapshot.seed != meta.seed || snapshot.players.len() != meta.players as usize
+            || snapshot.time.0 != listed.minute || a2_sim::world::hex(&snapshot.hash()) != listed.hash {
+            return Err(mismatch("does not match run metadata").into());
+        }
+        let Some(clear) = floors::clears(&snapshot, content).last().copied().filter(|clear| clear.floor == listed.floor && clear.time == snapshot.time) else {
+            return Err(mismatch("is not the world at that floor's completion").into());
+        };
+        if !world.input_log.starts_with(&snapshot.input_log) { return Err(mismatch("holds inputs the run does not").into()); }
+        stored.push(FloorSnapshot { floor: clear.floor, boss: clear.boss, time: clear.time, world: snapshot });
+    }
+    let completed = floors::clears(world, content);
+    if stored.len() > completed.len() { return Err("run metadata lists a floor the final snapshot has not completed".into()); }
+    for (index, clear) in completed.iter().enumerate() {
+        match stored.get(index) {
+            Some(floor) => if (floor.floor, floor.time) != (clear.floor, clear.time) { return Err(format!("stored snapshot of floor {} is not where the final snapshot completes floor {}", floor.floor, clear.floor).into()); },
+            None => if world.time != clear.time || world.ended.is_some() { return Err(format!("run lacks the snapshot of floor {}", clear.floor).into()); },
+        }
+    }
+    Ok(stored)
 }
 
 /// The first stored day boundary at or after `time` that lies before the end of the run.
@@ -177,7 +248,7 @@ mod tests {
     fn run_format_rejects_old_snapshots_before_loading_content() {
         let root=std::env::temp_dir().join(format!("a2-old-run-format-test-{}",std::process::id()));
         fs::create_dir(&root).unwrap();
-        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0};
+        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,floors:Vec::new()};
         fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
         let error=load(&root).err().expect("old run formats must fail");
         assert_eq!(error.to_string(),format!("run format 1, expected {RUN_FORMAT}"));
@@ -232,7 +303,7 @@ mod snapshot_tests {
             content_fingerprint: a2_sim::world::hex(&content.fingerprint()), battle_fingerprint: a2_sim::world::hex(&world.battle_fp),
             code: code_identity().unwrap(), players: 0, day_cap: 1,
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),
-            elapsed_micros: 0 };
+            elapsed_micros: 0, floors: Vec::new() };
         finish(&root, &meta, &world, &[]).unwrap();
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());

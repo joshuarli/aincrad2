@@ -43,7 +43,12 @@ fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolic
 fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Content> {
     let mut nodes=Vec::new();
     let mut sources=Vec::new();
+    // What each floor's own files declare, kept until the declarations have ids.
+    let mut placed=Vec::new();
     for file in source::read_facet(dir,source::Facet::World)? {
+        if let Some(floor)=source::floor_of(&file.path)? {
+            for source in file.nodes.iter().filter(|source|FLOOR_CATEGORIES.contains(&source.category())) {placed.push((floor,source.clone()));}
+        }
         sources.push(SourceFile {path:file.path,blake3:file.blake3});
         absorb(file.nodes,false,&mut nodes)?;
     }
@@ -68,11 +73,43 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     let mut pack=Content::empty(&source::pack_name(dir)?);
     pack.meta.sources=sources;
     tables::compile(&nodes,&ids,&mut pack)?;
+    pack.floors=floors_table(dir,&placed,&ids)?;
     tables::validate(&nodes,&pack)?;
     pack.resolve_runtime().map_err(Error::new)?;
     if matches!(policy,IdPolicy::Dense) { pack.validate_runtime().map_err(Error::new)?; }
     write_lock(&lock_path,&lock)?;
     Ok(pack)
+}
+
+/// The kinds of declaration a floor is said to hold when written under it.
+const FLOOR_CATEGORIES:&[&str]=&["location","monster","boss","item","vendor","quest"];
+
+/// The floors a pack is built from, each with what its own files declare, in source order.
+/// A floor the manifest lists has a row even when nothing was written under it; a plain
+/// directory has the floors its paths name.
+fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids)->Result<Vec<FloorDef>> {
+    use a2_base::ids::{BossId,ItemKindId,LocationId,MonsterId,QuestId,VendorId};
+    let mut floors=std::collections::BTreeMap::<u8,FloorDef>::new();
+    let row=|number|FloorDef {number,locations:Vec::new(),monsters:Vec::new(),boss:None,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+    for listed in source::manifest(dir)?.map(|manifest|manifest.floors).unwrap_or_default() {
+        let number=u8::try_from(listed).map_err(|_|Error::new(format!("{}: floor {listed} is past 255, the last a pack can number",dir.join(source::MANIFEST).display())))?;
+        floors.insert(number,row(number));
+    }
+    for (number,source) in placed {
+        let floor=floors.entry(*number).or_insert_with(||row(*number));
+        let id=ids.values[&(source.category().to_owned(),source.name()?.to_owned())];
+        match source.category() {
+            "location"=>floor.locations.push(LocationId(id)),
+            "monster"=>floor.monsters.push(MonsterId(id)),
+            // A floor is complete when its boss falls, so a second boss under one floor needs saying which of them that is.
+            "boss"=>if floor.boss.replace(BossId(id)).is_some() {return Err(source.error(format!("floor {number} already has a boss; only one boss's fall completes a floor")));},
+            "item"=>floor.items.push(ItemKindId(id)),
+            "vendor"=>floor.vendors.push(VendorId(id)),
+            "quest"=>floor.quests.push(QuestId(id)),
+            other=>unreachable!("{other} is not a floor category"),
+        }
+    }
+    Ok(floors.into_values().collect())
 }
 
 /// Takes one file's declarations into the pack being read. An overlay may patch what
@@ -871,6 +908,59 @@ mod tests {
         fixture.replace("skills.kdl","retired=#true", "retired=#false");assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("cannot become active"));
         let fixture=Fixture::new();compile_legacy(&fixture.dir).unwrap();fixture.replace("skills.kdl","skill \"smithing\"", "skill \"smithing\" retired=#true");
         assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("reference to retired skill smithing"));
+    }
+
+    /// A second floor small enough to read: a boss room up a stair from the first lord's, its
+    /// lord, and one thing only that floor sells.
+    const SECOND_FLOOR:&str="location \"Taurus Throne\" {\n    kind \"boss\"\n    safe #false\n    level-min 0\n    level-max 0\n    inn-price 0\n    encounters-per-hour 0\n    spawn-pool 0\n    respawn-per-hour 0\n}\nedge \"floor-2-stair\" {\n    from \"Illfang's Chamber\"\n    to \"Taurus Throne\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n}\npattern \"Hammer\" {\n}\nboss \"Asterius the Taurus King\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2400\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=3000\n}\n";
+
+    #[test]
+    fn the_shipped_pack_knows_what_its_one_floor_holds() {
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let pack=compile(&root).unwrap();
+        let [floor]=pack.floors.as_slice() else {panic!("the shipped tree builds one floor, not {}",pack.floors.len())};
+        assert_eq!(floor.number,1);
+        assert_eq!(floor.locations,pack.locations.iter().map(|location|location.id).collect::<Vec<_>>(),"its twelve places, in source order");
+        assert_eq!(floor.locations.len(),12);
+        assert_eq!(floor.monsters,pack.monsters.iter().map(|monster|monster.id).collect::<Vec<_>>(),"every creature is written in the floor's bestiary");
+        assert_eq!(floor.boss.map(|boss|pack.bosses[boss.index()].name.as_str()),Some("Illfang the Kobold Lord"));
+        assert_eq!(floor.vendors,pack.vendors.iter().map(|vendor|vendor.id).collect::<Vec<_>>());
+        assert_eq!(floor.quests,pack.quests.iter().map(|quest|quest.id).collect::<Vec<_>>());
+        // What is written under a floor is that floor's, in source order: every weapon and coat
+        // the shipped world has. What every floor shares (the larder, furnishings, books) is no floor's.
+        assert!(floor.items.windows(2).all(|pair|pair[0]<pair[1])&&floor.items.len()<pack.items.len());
+        assert!(pack.items.iter().filter(|item|matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor)).all(|item|floor.items.contains(&item.id)));
+        assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().floors,pack.floors,"the table is part of the pack");
+    }
+
+    #[test]
+    fn a_second_floor_has_its_own_row_and_one_boss_and_what_the_rules_declare_is_no_floors() {
+        let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();
+        std::fs::create_dir_all(fixture.dir.join("floors/2")).unwrap();
+        std::fs::write(fixture.dir.join("floors/2/world.kdl"),SECOND_FLOOR).unwrap();
+        let pack=compile(&fixture.dir).unwrap();
+        let [lower,upper]=pack.floors.as_slice() else {panic!("two floors are built, not {}",pack.floors.len())};
+        assert_eq!((lower.number,upper.number),(1,2));
+        assert_eq!(lower,&first.floors[0],"a floor above adds nothing to the one below");
+        let throne=pack.locations.iter().find(|location|location.name=="Taurus Throne").unwrap().id;
+        let lord=pack.bosses.iter().find(|boss|boss.name=="Asterius the Taurus King").unwrap().id;
+        assert_eq!(upper,&FloorDef {number:2,locations:vec![throne],monsters:Vec::new(),boss:Some(lord),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
+        assert_ne!(lower.boss,upper.boss);
+        // What the rules declare is no floor's, though it is in the pack like anything else.
+        let rules=fixture.file("skills.kdl");let source=std::fs::read_to_string(&rules).unwrap();
+        std::fs::write(&rules,format!("{source}\nitem \"Founder's Token\" {{\n    rarity \"poor\"\n    kind \"material\"\n    buy-price 0\n    sell-price 1\n}}\n")).unwrap();
+        let with_token=compile(&fixture.dir).unwrap();
+        let token=with_token.items.iter().find(|item|item.name=="Founder's Token").expect("the rules' item is in the pack").id;
+        assert!(with_token.floors.iter().all(|floor|!floor.items.contains(&token)));
+        assert_eq!(with_token.floors.iter().map(|floor|floor.items.len()).collect::<Vec<_>>(),[lower.items.len(),0]);
+        std::fs::write(&rules,source).unwrap();
+        // A directory that is not a number is not a floor, and one floor has one boss.
+        std::fs::write(fixture.dir.join("floors/2/rival.kdl"),"boss \"Baran the General Taurus\" {\n    location \"Taurus Throne\"\n    sentinel \"Ruin Kobold Sentinel\"\n    reward \"Coat of Midnight\"\n    recommended-power 2000\n    phase 1 below-hp=1000 pattern=\"Hammer\" hp=2000\n}\n").unwrap();
+        let error=compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains("floor 2 already has a boss")&&(error.contains("rival.kdl:1:")||error.contains("world.kdl:")),"{error}");
+        std::fs::remove_file(fixture.dir.join("floors/2/rival.kdl")).unwrap();
+        std::fs::rename(fixture.dir.join("floors/2"),fixture.dir.join("floors/upper")).unwrap();
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("a floor's directory is named by its number"));
     }
 
 }

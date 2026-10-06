@@ -320,7 +320,7 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
-        leisure, pastime_tastes, lifestyles,
+        leisure, pastime_tastes, lifestyles, floors,
     } = content;
     vec_backing(retired)
         + pack_meta_backing(meta)
@@ -332,6 +332,7 @@ fn content_backing(content: &Content) -> u64 {
         + table(encounter_tables, encounter_table_def_backing)
         + table(patterns, pattern_def_backing)
         + table(bosses, boss_def_backing)
+        + table(floors, floor_def_backing)
         + table(items, item_kind_def_backing)
         + vec_backing(&crafting.stations)
         + table(vendors, vendor_def_backing)
@@ -614,6 +615,11 @@ fn household_def_backing(value: &a2_content::HouseholdDef) -> u64 {
 fn floor_life_def_backing(value: &a2_content::FloorLifeDef) -> u64 {
     let a2_content::FloorLifeDef {floor: _, weather, weather_note, scarce: _, tempering_keys} = value;
     vec_backing(weather) + string_backing(weather_note) + vec_backing(tempering_keys)
+}
+
+fn floor_def_backing(value: &a2_content::FloorDef) -> u64 {
+    let a2_content::FloorDef {number: _, locations, monsters, boss: _, items, vendors, quests} = value;
+    vec_backing(locations) + vec_backing(monsters) + vec_backing(items) + vec_backing(vendors) + vec_backing(quests)
 }
 
 fn feast_day_def_backing(value: &a2_content::FeastDayDef) -> u64 {
